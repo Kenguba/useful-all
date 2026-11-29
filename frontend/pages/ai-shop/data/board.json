@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-11-29 08:12",
+ "updated_at": "2026-11-29 08:23",
  "source": "AI价网 + cardnav + PriceAI + aibijia + 16688/aicdks/catfk 直拉 按商家遍历合并",
  "groups": [
   {
@@ -747,7 +747,7 @@
      "price": 9.34,
      "shop": "阿秋AI",
      "platform": "自建站",
-     "stock": 25,
+     "stock": 20,
      "title": "upi源头Plus独享成品账号|· 家宽手搓 |· 未接🐴 |· 账密+2FA· 质保首登· 诚招代理 |·日抛产品",
      "url": "https://www.16688.store/goods/G90917734",
      "kind": "",
@@ -757,7 +757,7 @@
        "price": 9.34,
        "shop": "阿秋AI",
        "platform": "自建站",
-       "stock": 25,
+       "stock": 20,
        "url": "https://www.16688.store/goods/G90917734"
       },
       {
@@ -8907,7 +8907,7 @@
        "price": 25.44,
        "shop": "土豆AI小铺",
        "platform": "自建站",
-       "stock": 33,
+       "stock": 32,
        "url": "https://www.16688.store/goods/G83853676"
       },
       {
@@ -9091,7 +9091,7 @@
        "price": 25.44,
        "shop": "土豆AI小铺",
        "platform": "自建站",
-       "stock": 33,
+       "stock": 32,
        "url": "https://www.16688.store/goods/G83853676"
       },
       {
@@ -10970,7 +10970,7 @@
      "price": 0.6,
      "shop": "词生量",
      "platform": "链动小铺",
-     "stock": 500,
+     "stock": 499,
      "title": "🔥 CDK 美国实卡codex 长效 单次接马 可以二验 支持api",
      "url": "https://wzyp.cn/item/85qtcu",
      "kind": "",
@@ -15982,6 +15982,16 @@
      "same_source": 1
     },
     {
+     "price": 3.08,
+     "shop": "X-AI 【KYC源头】",
+     "platform": "自建站",
+     "stock": null,
+     "title": "Claude 认证KYC 0刀卡弹kyc",
+     "url": "https://www.16688.store/goods/G79123863",
+     "kind": "0刀",
+     "same_source": 1
+    },
+    {
      "price": 3.2,
      "shop": "牛店",
      "platform": "链动小铺",
@@ -16378,46 +16388,6 @@
      "url": "https://wzyp.cn/item/ahp77n",
      "kind": "0刀",
      "same_source": 1
-    },
-    {
-     "price": 10.0,
-     "shop": "AI中转站",
-     "platform": "链动小铺",
-     "stock": 93,
-     "title": "低倍满血中转站10刀卡密 PLUS号池低至0.13倍率 pro低至0.25倍率",
-     "url": "https://wzyp.cn/item/kiwldt",
-     "kind": "0刀",
-     "same_source": 4,
-     "sources": [
-      {
-       "price": 10.0,
-       "shop": "AI中转站",
-       "platform": "链动小铺",
-       "stock": 93,
-       "url": "https://wzyp.cn/item/kiwldt"
-      },
-      {
-       "price": 10.5,
-       "shop": "aicdks",
-       "platform": "aicdks",
-       "stock": 93,
-       "url": "https://aicdks.com/product/101434"
-      },
-      {
-       "price": 10.93,
-       "shop": "KingMax",
-       "platform": "链动小铺",
-       "stock": 93,
-       "url": "https://wzyp.cn/item/d7zhkn"
-      },
-      {
-       "price": 13.3,
-       "shop": "ai不源头（看公告）",
-       "platform": "链动小铺",
-       "stock": 93,
-       "url": "https://wzyp.cn/item/lrwocp"
-      }
-     ]
     }
    ]
   }
@@ -22943,6 +22913,11 @@
    3.0,
    1
   ],
+  "https://16688.store/goods/G79123863": [
+   29931864,
+   3.08,
+   1
+  ],
   "wzyp:oudp42": [
    29896832,
    3.2,
@@ -23032,11 +23007,6 @@
    3
   ],
   "wzyp:ahp77n": [
-   29896832,
-   10.0,
-   3
-  ],
-  "wzyp:kiwldt": [
    29896832,
    10.0,
    3
