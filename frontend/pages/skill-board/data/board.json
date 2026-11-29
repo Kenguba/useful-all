@@ -1,6 +1,6 @@
 {
  "date": "2026-11-29",
- "generatedAt": "2026-11-29T03:31:40.126463Z",
+ "generatedAt": "2026-11-29T03:42:38.659156Z",
  "stats": {
   "trackedSkills": "10,000+",
   "dataSources": 4,
@@ -124,8 +124,8 @@
   {
    "rank": 1,
    "repo": "morluto/rea",
-   "stars": 482355,
-   "starsDelta1d": 41,
+   "stars": 482363,
+   "starsDelta1d": 49,
    "blurb": "用 Agent 做软件逆向与二进制分析",
    "maintainer": "社区",
    "url": "https://github.com/morluto/rea"
@@ -133,7 +133,7 @@
   {
    "rank": 2,
    "repo": "mattpocock/skills",
-   "stars": 334884,
+   "stars": 334886,
    "starsDelta1d": 563,
    "blurb": "实战技能：作者 .agents 目录原样公开",
    "maintainer": "知名开发者",
@@ -151,8 +151,8 @@
   {
    "rank": 4,
    "repo": "affaan-m/ECC",
-   "stars": 312551,
-   "starsDelta1d": 18,
+   "stars": 312557,
+   "starsDelta1d": 24,
    "blurb": "Agent 优化：技能、记忆、安全",
    "maintainer": "社区",
    "url": "https://github.com/affaan-m/ECC"
@@ -160,8 +160,8 @@
   {
    "rank": 5,
    "repo": "multica-ai/andrej-karpathy-skills",
-   "stars": 236791,
-   "starsDelta1d": 23,
+   "stars": 236793,
+   "starsDelta1d": 25,
    "blurb": "一个 CLAUDE.md 纠正编码坏习惯",
    "maintainer": "社区",
    "url": "https://github.com/multica-ai/andrej-karpathy-skills"
@@ -169,7 +169,7 @@
   {
    "rank": 6,
    "repo": "anthropics/skills",
-   "stars": 201993,
+   "stars": 201995,
    "starsDelta1d": 454,
    "blurb": "官方 Agent Skills 公开仓库",
    "maintainer": "官方组织",
@@ -178,7 +178,7 @@
   {
    "rank": 7,
    "repo": "DietrichGebert/ponytail",
-   "stars": 200893,
+   "stars": 200896,
    "starsDelta1d": 724,
    "blurb": "让 Agent 像最懒的资深工程师",
    "maintainer": "社区",
@@ -196,7 +196,7 @@
   {
    "rank": 9,
    "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
-   "stars": 155599,
+   "stars": 155601,
    "starsDelta1d": 428,
    "blurb": "专业 UI/UX 设计智能技能",
    "maintainer": "社区",
@@ -205,7 +205,7 @@
   {
    "rank": 10,
    "repo": "shadcn-ui/ui",
-   "stars": 129376,
+   "stars": 129378,
    "starsDelta1d": 93,
    "blurb": "可组合 React 组件库",
    "maintainer": "官方组织",
