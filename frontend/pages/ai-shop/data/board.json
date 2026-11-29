@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-11-30 07:20",
+ "updated_at": "2026-11-30 07:32",
  "source": "AI价网 + cardnav + PriceAI + aibijia + 16688/aicdks/catfk 直拉 按商家遍历合并",
  "groups": [
   {
@@ -929,7 +929,7 @@
        "price": 8.72,
        "shop": "aicdks",
        "platform": "aicdks",
-       "stock": 6,
+       "stock": 5,
        "url": "https://aicdks.com/product/117683"
       },
       {
@@ -1667,7 +1667,7 @@
      "price": 10.68,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 82,
+     "stock": 81,
      "title": "Plus 成品号 （5H）IC邮箱 未接马 当日新产 账密2FA格式（upi渠道）质保一小时",
      "url": "https://aicdks.com/product/108157",
      "kind": "",
@@ -2788,7 +2788,7 @@
      "price": 6.29,
      "shop": "翻车咩萝",
      "platform": "链动小铺",
-     "stock": 5,
+     "stock": 4,
      "title": "Plus（upi渠道）CPA格式 已接马！ 没有质保！！！",
      "url": "https://wzyp.cn/item/xhip9j",
      "kind": "",
@@ -7450,7 +7450,7 @@
      "price": 5.5,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 666,
+     "stock": 664,
      "title": "反重力antigravity 24小时自助代过 CDK激活（失败投诉直接退，不墨迹成功就不退）",
      "url": "https://aicdks.com/product/101274",
      "kind": "激活链接·免绑卡",
@@ -7750,7 +7750,7 @@
      "price": 5.95,
      "shop": "GPT小店",
      "platform": "",
-     "stock": 1926,
+     "stock": 1925,
      "title": "反重力antigravity过验证  24小时自助代过  CDK激活 只能激活谷歌邮箱",
      "url": "https://shuka.cc/item/ydv2g3",
      "kind": "激活链接·免绑卡",
@@ -7760,7 +7760,7 @@
        "price": 5.95,
        "shop": "GPT小店",
        "platform": "",
-       "stock": 1926,
+       "stock": 1925,
        "url": "https://shuka.cc/item/ydv2g3"
       },
       {
@@ -7813,7 +7813,7 @@
      "price": 7.16,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 19,
+     "stock": 18,
      "title": "反重力成品 可以用Gemini4 和 opus 5.5",
      "url": "https://aicdks.com/product/116318",
      "kind": "成品号",
@@ -8269,7 +8269,7 @@
      "price": 7.16,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 19,
+     "stock": 18,
      "title": "反重力成品 可以用Gemini4 和 opus 5.5",
      "url": "https://aicdks.com/product/116318",
      "kind": "成品号",
@@ -8585,7 +8585,7 @@
      "price": 29.75,
      "shop": "教长",
      "platform": "链动小铺",
-     "stock": 43,
+     "stock": 41,
      "title": "Gemini 白号成品号｜已过 18+ 免改区｜包反重力 Antigravity 可用｜带 RT 带 2FA",
      "url": "https://wzyp.cn/item/9ar4mb",
      "kind": "成品号",
@@ -8595,7 +8595,7 @@
        "price": 29.75,
        "shop": "教长",
        "platform": "链动小铺",
-       "stock": 43,
+       "stock": 41,
        "url": "https://wzyp.cn/item/9ar4mb"
       },
       {
@@ -8696,17 +8696,6 @@
      "url": "https://catfk.com/item/hbzbag",
      "kind": "成品号",
      "same_source": 1
-    },
-    {
-     "price": 40.99,
-     "shop": "LLID.ME｜老霖出海账号商城",
-     "platform": "",
-     "stock": null,
-     "title": "【Gemini Pro 3-6个月会员成品号】免费送永久美区谷歌邮箱｜包含反重力Antigravity · 3个月Pro成品送永久美区Gmail邮箱",
-     "url": "https://www.llid.me/products/gemini",
-     "kind": "成品号",
-     "same_source": 1,
-     "pc": "2026-11-30"
     },
     {
      "price": 43.5,
@@ -10304,7 +10293,7 @@
     {
      "price": 0.6,
      "shop": "AI 超市",
-     "platform": "catfk",
+     "platform": "云猫寄售",
      "stock": 98,
      "title": "Codex Free-接马-Outlook-CDK",
      "url": "https://catfk.com/item/oylvgu",
@@ -11007,7 +10996,7 @@
     {
      "price": 0.7,
      "shop": "AI 超市",
-     "platform": "catfk",
+     "platform": "云猫寄售",
      "stock": 50,
      "title": "Codex Free-接马-iCloud-精品-CDK",
      "url": "https://catfk.com/item/qpjf5y",
@@ -11907,7 +11896,7 @@
       {
        "price": 0.96,
        "shop": "快到碗里来",
-       "platform": "catfk",
+       "platform": "云猫寄售",
        "stock": 5,
        "url": "https://catfk.com/item/mxsap0"
       },
@@ -21541,23 +21530,6 @@
   "catfk:hbzbag": [
    29933151,
    38.5,
-   1
-  ],
-  "https://llid.me/products/gemini": [
-   29909025,
-   49.9,
-   1,
-   10039,
-   40.68,
-   1,
-   839,
-   40.99,
-   1,
-   12990,
-   49.9,
-   1,
-   114,
-   40.99,
    1
   ],
   "wzyp:ftfds1": [
