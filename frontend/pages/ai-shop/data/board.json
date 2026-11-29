@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-11-30 06:13",
+ "updated_at": "2026-11-30 06:24",
  "source": "AI价网 + cardnav + PriceAI + aibijia + 16688/aicdks/catfk 直拉 按商家遍历合并",
  "groups": [
   {
@@ -1667,7 +1667,7 @@
      "price": 10.68,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 84,
+     "stock": 83,
      "title": "Plus 成品号 （5H）IC邮箱 未接马 当日新产 账密2FA格式（upi渠道）质保一小时",
      "url": "https://aicdks.com/product/108157",
      "kind": "",
@@ -3540,7 +3540,7 @@
        "price": 9.81,
        "shop": "aicdks",
        "platform": "aicdks",
-       "stock": 28,
+       "stock": 27,
        "url": "https://aicdks.com/product/114764"
       },
       {
@@ -3892,7 +3892,7 @@
        "price": 11.05,
        "shop": "aicdks",
        "platform": "aicdks",
-       "stock": 23,
+       "stock": 22,
        "url": "https://aicdks.com/product/104923"
       },
       {
@@ -4904,7 +4904,7 @@
      "price": 13.02,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 74,
+     "stock": 23,
      "title": "iCloud邮箱Plus独享成品号 已接马 质保1小时内首登 精品宽限期耐活老号，随机带0-3张重置卡",
      "url": "https://aicdks.com/product/116750",
      "kind": "",
@@ -10308,7 +10308,7 @@
      "price": 0.62,
      "shop": "若真AI--对接🐎RZAI",
      "platform": "自建站",
-     "stock": 707,
+     "stock": 706,
      "title": "Codex自动接短信|尊享急速|最快10秒|可导出所有格式|支持api对接| 推荐指数：⭐⭐⭐⭐⭐",
      "url": "https://www.16688.store/goods/G32151041",
      "kind": "",
@@ -10318,7 +10318,7 @@
        "price": 0.62,
        "shop": "若真AI--对接🐎RZAI",
        "platform": "自建站",
-       "stock": 707,
+       "stock": 706,
        "url": "https://www.16688.store/goods/G32151041"
       },
       {
@@ -13821,7 +13821,7 @@
      "price": 2.78,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 63,
+     "stock": 41,
      "title": "Muse AI 10亿token 稳定成品号谷歌邮箱 账号密码2fa发货 质保2天",
      "url": "https://aicdks.com/product/114262",
      "kind": "10亿·成品号",
@@ -14607,7 +14607,7 @@
      "title": "muse成品账号｜20 亿额度｜仅质保发货后 1 小时内",
      "url": "https://abogain.de5.net/item/442",
      "kind": "成品号",
-     "same_source": 12,
+     "same_source": 13,
      "sources": [
       {
        "price": 4.4,
@@ -14622,6 +14622,13 @@
        "platform": "",
        "stock": null,
        "url": "https://aizzx.me/item/442"
+      },
+      {
+       "price": 4.52,
+       "shop": "阿博|abostack AI批发店铺",
+       "platform": "",
+       "stock": null,
+       "url": "https://ai.abostack.com/item/442"
       },
       {
        "price": 4.84,
@@ -15691,16 +15698,6 @@
     },
     {
      "price": 3.0,
-     "shop": "AI不源头",
-     "platform": "云猫寄售",
-     "stock": 37,
-     "title": "美国4513（验证试用0刀卡）",
-     "url": "https://catfk.com/item/5kgeyr",
-     "kind": "0刀",
-     "same_source": 1
-    },
-    {
-     "price": 3.0,
      "shop": "苏哲AI - ChatGPT Plus / Claude / Gemini / SuperGrok 订阅充值一站式服务",
      "platform": "",
      "stock": 470,
@@ -15729,6 +15726,16 @@
      "kind": "0刀",
      "same_source": 1,
      "pc": "2026-11-18"
+    },
+    {
+     "price": 3.0,
+     "shop": "AI不源头",
+     "platform": "catfk",
+     "stock": 37,
+     "title": "美国4513（验证试用0刀卡）",
+     "url": "https://catfk.com/item/5kgeyr",
+     "kind": "0刀",
+     "same_source": 1
     },
     {
      "price": 3.2,
@@ -23279,11 +23286,6 @@
    3.0,
    3
   ],
-  "catfk:5kgeyr": [
-   29896832,
-   3.0,
-   1
-  ],
   "https://suzhe.ai/product/card_virtual_3": [
    29896832,
    3.0,
@@ -23299,6 +23301,11 @@
    2.8,
    1,
    11152,
+   3.0,
+   1
+  ],
+  "catfk:5kgeyr": [
+   29896832,
    3.0,
    1
   ],
