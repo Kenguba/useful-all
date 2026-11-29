@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-11-30 05:50",
+ "updated_at": "2026-11-30 06:02",
  "source": "AI价网 + cardnav + PriceAI + aibijia + 16688/aicdks/catfk 直拉 按商家遍历合并",
  "groups": [
   {
@@ -62,7 +62,7 @@
      "price": 6.68,
      "shop": "号商继续压",
      "platform": "自建站",
-     "stock": 185,
+     "stock": 184,
      "title": "🚀源头直出🚀Plus 精品号【纯手搓】个人适用IC邮箱 未接🐴 当日新产 账密2FA格式（upi渠道）质保一小时对接CHUANQI01",
      "url": "https://www.16688.store/goods/G19975439",
      "kind": "",
@@ -73,7 +73,7 @@
      "price": 6.75,
      "shop": "FranklyBuilds的AI小店",
      "platform": "链动小铺",
-     "stock": 84,
+     "stock": 83,
      "title": "🚀源头直出🚀Plus 精品号【纯手搓】个人适用IC邮箱 未接🐴 当日新产 账密2FA格式。质保一小时",
      "url": "https://wzyp.cn/item/9ueqg7",
      "kind": "",
@@ -83,7 +83,7 @@
        "price": 6.75,
        "shop": "FranklyBuilds的AI小店",
        "platform": "链动小铺",
-       "stock": 84,
+       "stock": 83,
        "url": "https://wzyp.cn/item/9ueqg7"
       },
       {
@@ -663,7 +663,7 @@
        "price": 7.14,
        "shop": "chiyu",
        "platform": "链动小铺",
-       "stock": 84,
+       "stock": 83,
        "url": "https://wzyp.cn/item/o4ayqy"
       }
      ],
@@ -700,7 +700,7 @@
      "price": 7.21,
      "shop": "阿秋AI",
      "platform": "自建站",
-     "stock": 11,
+     "stock": 10,
      "title": "29号upi源头Plus独享成品账号|· 家宽手搓 |· 未接🐴 |· 账密+2FA· 质保首登· 诚招代理 |·日抛产品",
      "url": "https://www.16688.store/goods/G90917734",
      "kind": "",
@@ -710,7 +710,7 @@
        "price": 7.21,
        "shop": "阿秋AI",
        "platform": "自建站",
-       "stock": 11,
+       "stock": 10,
        "url": "https://www.16688.store/goods/G90917734"
       },
       {
@@ -894,7 +894,7 @@
      "price": 7.52,
      "shop": "鹰鹰小铺",
      "platform": "链动小铺",
-     "stock": 84,
+     "stock": 83,
      "title": "G Plus 未接马 质保首登",
      "url": "https://wzyp.cn/item/2pu3va",
      "kind": "",
@@ -1667,7 +1667,7 @@
      "price": 10.68,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 86,
+     "stock": 84,
      "title": "Plus 成品号 （5H）IC邮箱 未接马 当日新产 账密2FA格式（upi渠道）质保一小时",
      "url": "https://aicdks.com/product/108157",
      "kind": "",
@@ -8501,6 +8501,13 @@
        "url": "https://www.16688.store/goods/G98162488"
       },
       {
+       "price": 25.44,
+       "shop": "土豆AI小铺",
+       "platform": "自建站",
+       "stock": 42,
+       "url": "https://www.16688.store/goods/G83853676"
+      },
+      {
        "price": 28.13,
        "shop": "派大星（7000人群）",
        "platform": "16688",
@@ -8672,6 +8679,13 @@
        "platform": "16688",
        "stock": 11,
        "url": "https://www.16688.store/goods/G74097490"
+      },
+      {
+       "price": 31.66,
+       "shop": "土豆AI小铺",
+       "platform": "自建站",
+       "stock": 11,
+       "url": "https://www.16688.store/goods/G42175446"
       }
      ],
      "pc": "2026-11-30"
@@ -9302,15 +9316,15 @@
       },
       {
        "price": 396.0,
-       "shop": "哈哈哈的云小店",
-       "platform": "云猫寄售",
+       "shop": "商家4361",
+       "platform": "catfk",
        "stock": 24,
        "url": "https://catfk.com/item/zokp1h"
       },
       {
        "price": 400.0,
        "shop": "个性个性AI源头批发",
-       "platform": "云猫寄售",
+       "platform": "catfk",
        "stock": 24,
        "url": "https://catfk.com/item/auypbd"
       }
@@ -11888,8 +11902,8 @@
       },
       {
        "price": 1.32,
-       "shop": "哈哈哈的云小店",
-       "platform": "云猫寄售",
+       "shop": "商家4361",
+       "platform": "catfk",
        "stock": 5,
        "url": "https://catfk.com/item/qs557w"
       }
@@ -12283,8 +12297,8 @@
       },
       {
        "price": 1.35,
-       "shop": "哈哈哈的云小店",
-       "platform": "云猫寄售",
+       "shop": "商家4361",
+       "platform": "catfk",
        "stock": 85,
        "url": "https://catfk.com/item/cbv7uw"
       }
@@ -21440,6 +21454,9 @@
    1,
    48,
    25.44,
+   1,
+   23,
+   24.75,
    1
   ],
   "wzyp:7inohe": [
@@ -21538,6 +21555,9 @@
    1,
    48,
    31.66,
+   1,
+   23,
+   30.8,
    1
   ],
   "wzyp:ofgnm8": [
