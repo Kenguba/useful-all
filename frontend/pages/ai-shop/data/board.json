@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-11-29 08:34",
+ "updated_at": "2026-11-29 08:46",
  "source": "AI价网 + cardnav + PriceAI + aibijia + 16688/aicdks/catfk 直拉 按商家遍历合并",
  "groups": [
   {
@@ -168,6 +168,17 @@
        "url": "https://www.16688.store/goods/G39398562"
       }
      ],
+     "pc": "2026-11-29"
+    },
+    {
+     "price": 9.25,
+     "shop": "圆梦AI",
+     "platform": "自建站",
+     "stock": 7,
+     "title": "Plus | 成品号 iCloud|11.29|一号一住宅IP| UPI | 未绑定手机 | 邮箱+G密码+2FA |购买前，详细查看| 质保半小时",
+     "url": "https://www.16688.store/goods/G65063507",
+     "kind": "",
+     "same_source": 1,
      "pc": "2026-11-29"
     },
     {
@@ -1125,17 +1136,6 @@
       }
      ],
      "pc": "2026-11-28"
-    },
-    {
-     "price": 9.56,
-     "shop": "圆梦AI",
-     "platform": "自建站",
-     "stock": 7,
-     "title": "Plus | 成品号 iCloud|11.29|一号一住宅IP| UPI | 未绑定手机 | 邮箱+G密码+2FA |购买前，详细查看| 质保半小时",
-     "url": "https://www.16688.store/goods/G65063507",
-     "kind": "",
-     "same_source": 1,
-     "pc": "2026-11-29"
     },
     {
      "price": 9.76,
@@ -8859,7 +8859,7 @@
      "price": 24.5,
      "shop": "297jun的ai小铺",
      "platform": "自建站",
-     "stock": 4,
+     "stock": 1,
      "title": "Gemini Pro反重力协议3个月 pro成品号（JSON文件，带账号信息。随机地区，包首登）",
      "url": "https://www.16688.store/goods/G58039271",
      "kind": "成品号",
@@ -9043,7 +9043,7 @@
      "price": 24.5,
      "shop": "297jun的ai小铺",
      "platform": "自建站",
-     "stock": 4,
+     "stock": 1,
      "title": "Gemini Pro反重力协议3个月 pro成品号（JSON文件，带账号信息。随机地区，包首登）",
      "url": "https://www.16688.store/goods/G58039271",
      "kind": "成品号",
@@ -9241,17 +9241,6 @@
        "url": "https://wzyp.cn/item/y4zgmk"
       }
      ]
-    },
-    {
-     "price": 30.37,
-     "shop": "aicdks",
-     "platform": "aicdks",
-     "stock": 25,
-     "title": "【反重力】混区 Antigravity 成品号（已过验证，可直接登录使用）",
-     "url": "https://aicdks.com/product/102363",
-     "kind": "成品号",
-     "same_source": 1,
-     "pc": "2026-11-27"
     },
     {
      "price": 30.8,
@@ -9630,7 +9619,7 @@
      "price": 61.0,
      "shop": "byy",
      "platform": "catfk",
-     "stock": 1018,
+     "stock": 1017,
      "title": "【独家渠道保首登】Antigravity3/6个月成品号三或六个月 包反重力Gemini Pro带RT",
      "url": "https://catfk.com/item/3q0kyf",
      "kind": "成品号",
@@ -9640,7 +9629,7 @@
        "price": 61.0,
        "shop": "byy",
        "platform": "catfk",
-       "stock": 1018,
+       "stock": 1017,
        "url": "https://catfk.com/item/3q0kyf"
       },
       {
@@ -9652,8 +9641,8 @@
       },
       {
        "price": 61.6,
-       "shop": "哈哈哈的云小店",
-       "platform": "云猫寄售",
+       "shop": "商家4361",
+       "platform": "catfk",
        "stock": 1017,
        "url": "https://catfk.com/item/g84fdm"
       },
@@ -9825,6 +9814,16 @@
        "url": "https://wzyp.cn/item/32e68d"
       }
      ]
+    },
+    {
+     "price": 94.6,
+     "shop": "aicdks",
+     "platform": "aicdks",
+     "stock": 21,
+     "title": "Gemini pro反重力独享会员号【三个月】已过验证RT登陆",
+     "url": "https://aicdks.com/product/124056",
+     "kind": "成品号",
+     "same_source": 1
     }
    ]
   },
@@ -9851,8 +9850,8 @@
       },
       {
        "price": 396.0,
-       "shop": "哈哈哈的云小店",
-       "platform": "云猫寄售",
+       "shop": "商家4361",
+       "platform": "catfk",
        "stock": 24,
        "url": "https://catfk.com/item/zokp1h"
       },
@@ -12695,8 +12694,8 @@
       },
       {
        "price": 1.32,
-       "shop": "哈哈哈的云小店",
-       "platform": "云猫寄售",
+       "shop": "商家4361",
+       "platform": "catfk",
        "stock": 7,
        "url": "https://catfk.com/item/qs557w"
       }
@@ -16427,6 +16426,17 @@
    9.25,
    1
   ],
+  "https://16688.store/goods/G65063507": [
+   29931843,
+   9.77,
+   1,
+   11,
+   9.56,
+   1,
+   33,
+   9.25,
+   1
+  ],
   "wzyp:pb7z4r": [
    29896832,
    21.0,
@@ -16638,14 +16648,6 @@
    3,
    4059,
    9.79,
-   1
-  ],
-  "https://16688.store/goods/G65063507": [
-   29931843,
-   9.77,
-   1,
-   11,
-   9.56,
    1
   ],
   "https://16688.store/goods/G96943828": [
@@ -21390,17 +21392,6 @@
    28.88,
    3
   ],
-  "aicdks:102363": [
-   29899341,
-   26.48,
-   1,
-   27916,
-   28.2,
-   1,
-   2140,
-   30.37,
-   1
-  ],
   "https://16688.store/goods/G74097490": [
    29931277,
    30.8,
@@ -21820,6 +21811,11 @@
   "wzyp:955pa4": [
    29931579,
    72.6,
+   1
+  ],
+  "aicdks:124056": [
+   29931675,
+   94.6,
    1
   ],
   "catfk:7qw9wf": [
