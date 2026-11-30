@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-01 05:32",
+ "updated_at": "2026-12-01 05:44",
  "source": "AI价网 + cardnav + PriceAI + aibijia + 16688/aicdks/catfk 直拉 按商家遍历合并",
  "groups": [
   {
@@ -366,40 +366,6 @@
        "platform": "16688",
        "stock": 27,
        "url": "https://www.16688.store/goods/G23396055"
-      }
-     ],
-     "pc": "2026-12-01"
-    },
-    {
-     "price": 9.25,
-     "shop": "圆梦AI",
-     "platform": "自建站",
-     "stock": 10,
-     "title": "Plus | 日抛成品号 iCloud|11.30|一号一住宅IP| UPI | 未绑定手机 | 邮箱+G密码+2FA |购买前，详细查看| 质保半小时|质保网页PLUS",
-     "url": "https://www.16688.store/goods/G65063507",
-     "kind": "",
-     "same_source": 3,
-     "sources": [
-      {
-       "price": 9.25,
-       "shop": "圆梦AI",
-       "platform": "自建站",
-       "stock": 10,
-       "url": "https://www.16688.store/goods/G65063507"
-      },
-      {
-       "price": 11.0,
-       "shop": "👑XAI店铺（全品类✨超市）🔥",
-       "platform": "16688",
-       "stock": 10,
-       "url": "https://www.16688.store/goods/G18656499"
-      },
-      {
-       "price": 11.0,
-       "shop": "Muse海贼团",
-       "platform": "16688",
-       "stock": 10,
-       "url": "https://www.16688.store/goods/G13489654"
       }
      ],
      "pc": "2026-12-01"
@@ -1331,6 +1297,32 @@
       }
      ],
      "pc": "2026-11-30"
+    },
+    {
+     "price": 11.0,
+     "shop": "👑XAI店铺（全品类✨超市）🔥",
+     "platform": "16688",
+     "stock": 10,
+     "title": "Plus | 日抛成品号  iCloud|11.30|一号一住宅IP| UPI | 未绑定手机 | 邮箱+G密码+2FA |购买前，详细查看| 质保半小时|质保网页PLUS",
+     "url": "https://www.16688.store/goods/G18656499",
+     "kind": "",
+     "same_source": 2,
+     "sources": [
+      {
+       "price": 11.0,
+       "shop": "👑XAI店铺（全品类✨超市）🔥",
+       "platform": "16688",
+       "stock": 10,
+       "url": "https://www.16688.store/goods/G18656499"
+      },
+      {
+       "price": 11.0,
+       "shop": "Muse海贼团",
+       "platform": "16688",
+       "stock": 10,
+       "url": "https://www.16688.store/goods/G13489654"
+      }
+     ]
     },
     {
      "price": 11.9,
@@ -3323,7 +3315,7 @@
        "price": 9.81,
        "shop": "aicdks",
        "platform": "aicdks",
-       "stock": 28,
+       "stock": 23,
        "url": "https://aicdks.com/product/114764"
       },
       {
@@ -7473,7 +7465,7 @@
      "price": 14.27,
      "shop": "985-Ai小铺-源头供货-招代理-分销码：9856666",
      "platform": "自建站",
-     "stock": 11,
+     "stock": 8,
      "title": "Gemini Plus 会员 6个月（兑换链接) 无需绑卡|可使用反重力|直接激活| 质保12 小时内激活",
      "url": "https://www.16688.store/goods/G91602177",
      "kind": "激活链接·免绑卡",
@@ -7483,7 +7475,7 @@
        "price": 14.27,
        "shop": "985-Ai小铺-源头供货-招代理-分销码：9856666",
        "platform": "自建站",
-       "stock": 11,
+       "stock": 8,
        "url": "https://www.16688.store/goods/G91602177"
       },
       {
@@ -7837,7 +7829,7 @@
      "title": "【无会员】已过反重力验证的邮箱带rt【随机地区】",
      "url": "https://wzyp.cn/item/wc52o7",
      "kind": "成品号",
-     "same_source": 8,
+     "same_source": 7,
      "sources": [
       {
        "price": 19.5,
@@ -7935,7 +7927,7 @@
      "title": "【无会员】已过反重力验证的邮箱带rt【随机地区】",
      "url": "https://wzyp.cn/item/wc52o7",
      "kind": "成品号",
-     "same_source": 8,
+     "same_source": 7,
      "sources": [
       {
        "price": 19.5,
@@ -8250,7 +8242,7 @@
      "price": 34.72,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 23,
+     "stock": 22,
      "title": "反重力成品 可以用Gemini4 和 opus 5.5",
      "url": "https://aicdks.com/product/116318",
      "kind": "成品号",
@@ -8949,7 +8941,7 @@
      "title": "高质量反重力Pro-可用4A-Antigravity成品号(3个月(已过验证，可直接登录，带RT的Json格式",
      "url": "https://wzyp.cn/item/zm3v8w",
      "kind": "成品号",
-     "same_source": 3,
+     "same_source": 4,
      "sources": [
       {
        "price": 53.9,
@@ -10064,14 +10056,14 @@
     },
     {
      "price": 154.2,
-     "shop": "稳定硬货Ai",
+     "shop": "zero AI源头",
      "platform": "自建站",
      "stock": null,
-     "title": "【98%成功率】Claude K※C认证服务 订阅人脸验证 ip是哪都能过 不成功不要钱",
-     "url": "https://www.16688.store/goods/G81702356",
-     "kind": "成品号",
+     "title": "Claude Pro【IOS美区】直充",
+     "url": "https://www.16688.store/goods/G52145908",
+     "kind": "Pro·代充",
      "same_source": 1,
-     "pc": "2026-12-01"
+     "pc": "2026-11-30"
     }
    ]
   },
@@ -16521,38 +16513,6 @@
    8.62,
    1
   ],
-  "https://16688.store/goods/G65063507": [
-   29931843,
-   9.77,
-   1,
-   11,
-   9.56,
-   1,
-   33,
-   9.25,
-   1,
-   56,
-   9.77,
-   1,
-   1468,
-   9.25,
-   1,
-   121,
-   10.28,
-   1,
-   23,
-   10.79,
-   1,
-   24,
-   10.38,
-   1,
-   36,
-   10.28,
-   1,
-   707,
-   9.25,
-   1
-  ],
   "wzyp:su8zbr": [
    29906866,
    26.0,
@@ -16886,6 +16846,11 @@
    10.4,
    1,
    3154,
+   11.0,
+   1
+  ],
+  "https://16688.store/goods/G18656499": [
+   29932087,
    11.0,
    1
   ],
@@ -23951,14 +23916,23 @@
    154.2,
    1
   ],
-  "https://16688.store/goods/G81702356": [
+  "https://16688.store/goods/G52145908": [
    29930909,
-   174.76,
+   163.45,
    1,
-   659,
-   164.48,
+   12,
+   138.78,
    1,
-   2870,
+   181,
+   163.45,
+   1,
+   1228,
+   150.09,
+   1,
+   439,
+   163.45,
+   1,
+   918,
    154.2,
    1
   ],
