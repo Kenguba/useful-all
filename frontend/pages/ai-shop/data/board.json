@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-01 03:28",
+ "updated_at": "2026-12-01 03:40",
  "source": "AI价网 + cardnav + PriceAI + aibijia + 16688/aicdks/catfk 直拉 按商家遍历合并",
  "groups": [
   {
@@ -97,7 +97,7 @@
        "price": 7.73,
        "shop": "蚂蚁AI",
        "platform": "链动小铺",
-       "stock": 26,
+       "stock": 23,
        "url": "https://wzyp.cn/item/ed4dat"
       },
       {
@@ -118,7 +118,7 @@
        "price": 8.18,
        "shop": "aicdks",
        "platform": "aicdks",
-       "stock": 26,
+       "stock": 23,
        "url": "https://aicdks.com/product/117683"
       },
       {
@@ -2060,7 +2060,7 @@
        "price": 9.95,
        "shop": "aicdks",
        "platform": "aicdks",
-       "stock": 60,
+       "stock": 59,
        "url": "https://aicdks.com/product/104923"
       },
       {
@@ -3132,7 +3132,7 @@
      "title": "PLUS 已接吗 部分带重置 仅反代无账密|401可刷新|格式可选 质保1h",
      "url": "https://www.16688.store/goods/G37421411",
      "kind": "",
-     "same_source": 7,
+     "same_source": 6,
      "sources": [
       {
        "price": 9.09,
@@ -3140,13 +3140,6 @@
        "platform": "16688",
        "stock": 104,
        "url": "https://www.16688.store/goods/G37421411"
-      },
-      {
-       "price": 9.25,
-       "shop": "欧一",
-       "platform": "自建站",
-       "stock": 104,
-       "url": "https://www.16688.store/goods/G90193442"
       },
       {
        "price": 9.47,
@@ -6963,7 +6956,7 @@
      "price": 5.5,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 421,
+     "stock": 419,
      "title": "反重力antigravity 24小时自助代过 CDK激活（失败投诉直接退，不墨迹成功就不退）",
      "url": "https://aicdks.com/product/101274",
      "kind": "激活链接·免绑卡",
@@ -7554,7 +7547,7 @@
      "title": "Gemini Plus 会员 6个月（兑换链接) 无需绑卡|可使用反重力|直接激活| 质保12 小时内激活",
      "url": "https://www.16688.store/goods/G91602177",
      "kind": "激活链接·免绑卡",
-     "same_source": 22,
+     "same_source": 21,
      "sources": [
       {
        "price": 14.27,
@@ -8001,7 +7994,7 @@
      "title": "【无会员】已过反重力验证的邮箱带rt【随机地区】",
      "url": "https://wzyp.cn/item/oqz76p",
      "kind": "成品号",
-     "same_source": 4,
+     "same_source": 5,
      "sources": [
       {
        "price": 22.15,
@@ -8281,7 +8274,7 @@
      "price": 34.72,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 26,
+     "stock": 25,
      "title": "反重力成品 可以用Gemini4 和 opus 5.5",
      "url": "https://aicdks.com/product/116318",
      "kind": "成品号",
@@ -8392,7 +8385,7 @@
      "title": "3个月|无质保|高质量反重力Pro-可用4A-成品号((已过验证，可直接登录，带RT的Json格式",
      "url": "https://wzyp.cn/item/w6pgyh",
      "kind": "成品号",
-     "same_source": 19,
+     "same_source": 18,
      "sources": [
       {
        "price": 44.5,
@@ -8532,7 +8525,7 @@
      "price": 49.44,
      "shop": "My的Ai小铺",
      "platform": "链动小铺",
-     "stock": 58,
+     "stock": 53,
      "title": "已过验证，可直接登录 3个月|无质保|高质量反重力Pro-可用4A-成品号((带RT的Json格式›",
      "url": "https://wzyp.cn/item/c6bhn2",
      "kind": "成品号",
@@ -9318,18 +9311,7 @@
      "title": "【官方充值】G。rok Ultra 卡充CDK 一个月（质保订阅）",
      "url": "https://www.16688.store/goods/G88685942",
      "kind": "成品号",
-     "same_source": 1
-    },
-    {
-     "price": 1436.12,
-     "shop": "ZeroAi.Si",
-     "platform": "自建站",
-     "stock": 20,
-     "title": "【官方充值】G。rok Ultra 美区 卡充CDK 一个月（质保订阅）",
-     "url": "https://www.16688.store/goods/G52720487",
-     "kind": "成品号",
-     "same_source": 1,
-     "pc": "2026-12-01"
+     "same_source": 2
     },
     {
      "price": 1437.88,
@@ -9374,10 +9356,10 @@
     },
     {
      "price": 2380.0,
-     "shop": "闪电AI 让您与神对话",
+     "shop": "electagpt.com",
      "platform": "",
      "stock": 1,
-     "title": "SuperGrok Heavy · 默认规格",
+     "title": "SuperGrok Heavy",
      "url": "https://electagpt.com/products/grok-heavy",
      "kind": "成品号",
      "same_source": 1
@@ -9705,7 +9687,7 @@
      "price": 148.0,
      "shop": "小久",
      "platform": "",
-     "stock": 144,
+     "stock": 143,
      "title": "【官方充值】Claude  pro",
      "url": "https://98-xj.com/products/claude pro",
      "kind": "代充",
@@ -9885,17 +9867,6 @@
     },
     {
      "price": 154.2,
-     "shop": "稳定硬货Ai",
-     "platform": "自建站",
-     "stock": null,
-     "title": "【98%成功率】Claude K※C认证服务 订阅人脸验证 ip是哪都能过 不成功不要钱",
-     "url": "https://www.16688.store/goods/G81702356",
-     "kind": "成品号",
-     "same_source": 1,
-     "pc": "2026-12-01"
-    },
-    {
-     "price": 154.2,
      "shop": "zero AI源头",
      "platform": "自建站",
      "stock": null,
@@ -9904,6 +9875,17 @@
      "kind": "Pro·代充",
      "same_source": 1,
      "pc": "2026-11-30"
+    },
+    {
+     "price": 154.2,
+     "shop": "稳定硬货Ai",
+     "platform": "自建站",
+     "stock": null,
+     "title": "【98%成功率】Claude K※C认证服务 订阅人脸验证 ip是哪都能过 不成功不要钱",
+     "url": "https://www.16688.store/goods/G81702356",
+     "kind": "成品号",
+     "same_source": 1,
+     "pc": "2026-12-01"
     },
     {
      "price": 155.0,
@@ -23496,14 +23478,6 @@
    1408.36,
    1
   ],
-  "https://16688.store/goods/G52720487": [
-   29931277,
-   1518.0,
-   1,
-   3137,
-   1436.12,
-   1
-  ],
   "wzyp:qfqv2d": [
    29896832,
    715.0,
@@ -23763,17 +23737,6 @@
    152.14,
    1
   ],
-  "https://16688.store/goods/G81702356": [
-   29930909,
-   174.76,
-   1,
-   659,
-   164.48,
-   1,
-   2870,
-   154.2,
-   1
-  ],
   "https://16688.store/goods/G52145908": [
    29930909,
    163.45,
@@ -23791,6 +23754,17 @@
    163.45,
    1,
    918,
+   154.2,
+   1
+  ],
+  "https://16688.store/goods/G81702356": [
+   29930909,
+   174.76,
+   1,
+   659,
+   164.48,
+   1,
+   2870,
    154.2,
    1
   ],
