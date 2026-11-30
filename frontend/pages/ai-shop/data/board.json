@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-01 05:09",
+ "updated_at": "2026-12-01 05:21",
  "source": "AI价网 + cardnav + PriceAI + aibijia + 16688/aicdks/catfk 直拉 按商家遍历合并",
  "groups": [
   {
@@ -69,7 +69,7 @@
      "price": 6.17,
      "shop": "传统ai",
      "platform": "自建站",
-     "stock": 173,
+     "stock": 168,
      "title": "gopay渠道 手搓plus 带账密2FA 未接🐴 质保一小时内首登 5h 默认日抛。分销码DC261130HGNZ8QNA",
      "url": "https://www.16688.store/goods/G43898635",
      "kind": "",
@@ -107,7 +107,7 @@
      "price": 8.18,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 138,
+     "stock": 143,
      "title": "【Upi渠道】Plus独享成品账号纯手工 未接马 iCloud邮箱 质保首登 发货 · 账密+2FA",
      "url": "https://aicdks.com/product/117683",
      "kind": "",
@@ -366,6 +366,40 @@
        "platform": "16688",
        "stock": 27,
        "url": "https://www.16688.store/goods/G23396055"
+      }
+     ],
+     "pc": "2026-12-01"
+    },
+    {
+     "price": 9.25,
+     "shop": "圆梦AI",
+     "platform": "自建站",
+     "stock": 10,
+     "title": "Plus | 日抛成品号 iCloud|11.30|一号一住宅IP| UPI | 未绑定手机 | 邮箱+G密码+2FA |购买前，详细查看| 质保半小时|质保网页PLUS",
+     "url": "https://www.16688.store/goods/G65063507",
+     "kind": "",
+     "same_source": 3,
+     "sources": [
+      {
+       "price": 9.25,
+       "shop": "圆梦AI",
+       "platform": "自建站",
+       "stock": 10,
+       "url": "https://www.16688.store/goods/G65063507"
+      },
+      {
+       "price": 11.0,
+       "shop": "👑XAI店铺（全品类✨超市）🔥",
+       "platform": "16688",
+       "stock": 10,
+       "url": "https://www.16688.store/goods/G18656499"
+      },
+      {
+       "price": 11.0,
+       "shop": "Muse海贼团",
+       "platform": "16688",
+       "stock": 10,
+       "url": "https://www.16688.store/goods/G13489654"
       }
      ],
      "pc": "2026-12-01"
@@ -1242,32 +1276,6 @@
       }
      ],
      "pc": "2026-11-30"
-    },
-    {
-     "price": 11.0,
-     "shop": "👑XAI店铺（全品类✨超市）🔥",
-     "platform": "16688",
-     "stock": 10,
-     "title": "Plus | 日抛成品号  iCloud|11.30|一号一住宅IP| UPI | 未绑定手机 | 邮箱+G密码+2FA |购买前，详细查看| 质保半小时|质保网页PLUS",
-     "url": "https://www.16688.store/goods/G18656499",
-     "kind": "",
-     "same_source": 2,
-     "sources": [
-      {
-       "price": 11.0,
-       "shop": "👑XAI店铺（全品类✨超市）🔥",
-       "platform": "16688",
-       "stock": 10,
-       "url": "https://www.16688.store/goods/G18656499"
-      },
-      {
-       "price": 11.0,
-       "shop": "Muse海贼团",
-       "platform": "16688",
-       "stock": 10,
-       "url": "https://www.16688.store/goods/G13489654"
-      }
-     ]
     },
     {
      "price": 11.0,
@@ -10069,14 +10077,14 @@
     },
     {
      "price": 154.2,
-     "shop": "稳定硬货Ai",
+     "shop": "zero AI源头",
      "platform": "自建站",
      "stock": null,
-     "title": "【98%成功率】Claude K※C认证服务 订阅人脸验证 ip是哪都能过 不成功不要钱",
-     "url": "https://www.16688.store/goods/G81702356",
-     "kind": "成品号",
+     "title": "Claude Pro【IOS美区】直充",
+     "url": "https://www.16688.store/goods/G52145908",
+     "kind": "Pro·代充",
      "same_source": 1,
-     "pc": "2026-12-01"
+     "pc": "2026-11-30"
     }
    ]
   },
@@ -16526,6 +16534,38 @@
    8.62,
    1
   ],
+  "https://16688.store/goods/G65063507": [
+   29931843,
+   9.77,
+   1,
+   11,
+   9.56,
+   1,
+   33,
+   9.25,
+   1,
+   56,
+   9.77,
+   1,
+   1468,
+   9.25,
+   1,
+   121,
+   10.28,
+   1,
+   23,
+   10.79,
+   1,
+   24,
+   10.38,
+   1,
+   36,
+   10.28,
+   1,
+   707,
+   9.25,
+   1
+  ],
   "wzyp:su8zbr": [
    29906866,
    26.0,
@@ -16851,11 +16891,6 @@
    9.9,
    1,
    1758,
-   11.0,
-   1
-  ],
-  "https://16688.store/goods/G18656499": [
-   29932087,
    11.0,
    1
   ],
@@ -19894,6 +19929,9 @@
    1,
    11,
    8.79,
+   1,
+   23,
+   9.05,
    1
   ],
   "wzyp:1rsrme": [
@@ -23905,14 +23943,23 @@
    154.2,
    1
   ],
-  "https://16688.store/goods/G81702356": [
+  "https://16688.store/goods/G52145908": [
    29930909,
-   174.76,
+   163.45,
    1,
-   659,
-   164.48,
+   12,
+   138.78,
    1,
-   2870,
+   181,
+   163.45,
+   1,
+   1228,
+   150.09,
+   1,
+   439,
+   163.45,
+   1,
+   918,
    154.2,
    1
   ],
