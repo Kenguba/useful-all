@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-11-30 08:46",
+ "updated_at": "2026-11-30 08:58",
  "source": "AI价网 + cardnav + PriceAI + aibijia + 16688/aicdks/catfk 直拉 按商家遍历合并",
  "groups": [
   {
@@ -62,7 +62,7 @@
      "price": 6.68,
      "shop": "号商继续压",
      "platform": "自建站",
-     "stock": 131,
+     "stock": 128,
      "title": "🚀源头直出🚀Plus 精品号【纯手搓】个人适用IC邮箱 未接🐴 当日新产 账密2FA格式（upi渠道）质保一小时对接CHUANQI01",
      "url": "https://www.16688.store/goods/G19975439",
      "kind": "",
@@ -73,7 +73,7 @@
      "price": 6.75,
      "shop": "FranklyBuilds的AI小店",
      "platform": "链动小铺",
-     "stock": 78,
+     "stock": 77,
      "title": "🚀源头直出🚀Plus 精品号【纯手搓】个人适用IC邮箱 未接🐴 当日新产 账密2FA格式。质保一小时",
      "url": "https://wzyp.cn/item/9ueqg7",
      "kind": "",
@@ -83,7 +83,7 @@
        "price": 6.75,
        "shop": "FranklyBuilds的AI小店",
        "platform": "链动小铺",
-       "stock": 78,
+       "stock": 77,
        "url": "https://wzyp.cn/item/9ueqg7"
       },
       {
@@ -700,7 +700,7 @@
      "price": 7.21,
      "shop": "阿秋AI",
      "platform": "自建站",
-     "stock": 8,
+     "stock": 7,
      "title": "29号upi源头Plus独享成品账号|· 家宽手搓 |· 未接🐴 |· 账密+2FA· 质保首登· 诚招代理 |·日抛产品",
      "url": "https://www.16688.store/goods/G90917734",
      "kind": "",
@@ -710,7 +710,7 @@
        "price": 7.21,
        "shop": "阿秋AI",
        "platform": "自建站",
-       "stock": 8,
+       "stock": 7,
        "url": "https://www.16688.store/goods/G90917734"
       },
       {
@@ -873,7 +873,7 @@
      "price": 7.52,
      "shop": "鹰鹰小铺",
      "platform": "链动小铺",
-     "stock": 77,
+     "stock": 75,
      "title": "G Plus 未接马 质保首登",
      "url": "https://wzyp.cn/item/2pu3va",
      "kind": "",
@@ -2767,7 +2767,7 @@
      "price": 6.29,
      "shop": "翻车咩萝",
      "platform": "链动小铺",
-     "stock": 3,
+     "stock": 2,
      "title": "Plus（upi渠道）CPA格式 已接马！ 没有质保！！！",
      "url": "https://wzyp.cn/item/xhip9j",
      "kind": "",
@@ -3468,7 +3468,7 @@
        "price": 9.81,
        "shop": "aicdks",
        "platform": "aicdks",
-       "stock": 14,
+       "stock": 13,
        "url": "https://aicdks.com/product/114764"
       },
       {
@@ -7405,7 +7405,7 @@
      "price": 5.5,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 663,
+     "stock": 661,
      "title": "反重力antigravity 24小时自助代过 CDK激活（失败投诉直接退，不墨迹成功就不退）",
      "url": "https://aicdks.com/product/101274",
      "kind": "激活链接·免绑卡",
@@ -7971,7 +7971,7 @@
        "price": 12.1,
        "shop": "aicdks",
        "platform": "aicdks",
-       "stock": 13,
+       "stock": 10,
        "url": "https://aicdks.com/product/108094"
       },
       {
@@ -8283,7 +8283,7 @@
        "price": 12.1,
        "shop": "aicdks",
        "platform": "aicdks",
-       "stock": 13,
+       "stock": 10,
        "url": "https://aicdks.com/product/108094"
       },
       {
@@ -8384,6 +8384,13 @@
        "url": "https://www.16688.store/goods/G98162488"
       },
       {
+       "price": 25.44,
+       "shop": "土豆AI小铺",
+       "platform": "自建站",
+       "stock": 42,
+       "url": "https://www.16688.store/goods/G83853676"
+      },
+      {
        "price": 27.68,
        "shop": "👑NEON AI｜霓虹玩家AI👑(专注精品✨)🔥",
        "platform": "16688",
@@ -8411,7 +8418,7 @@
      "price": 24.5,
      "shop": "297jun的ai小铺",
      "platform": "自建站",
-     "stock": 36,
+     "stock": 33,
      "title": "Gemini Pro反重力协议3个月 pro成品号（JSON文件，带账号信息。随机地区，包首登）",
      "url": "https://www.16688.store/goods/G58039271",
      "kind": "成品号",
@@ -8579,6 +8586,13 @@
        "platform": "16688",
        "stock": 11,
        "url": "https://www.16688.store/goods/G74097490"
+      },
+      {
+       "price": 31.66,
+       "shop": "土豆AI小铺",
+       "platform": "自建站",
+       "stock": 11,
+       "url": "https://www.16688.store/goods/G42175446"
       }
      ],
      "pc": "2026-11-30"
@@ -9269,7 +9283,7 @@
       {
        "price": 400.0,
        "shop": "个性个性AI源头批发",
-       "platform": "云猫寄售",
+       "platform": "catfk",
        "stock": 24,
        "url": "https://catfk.com/item/auypbd"
       }
@@ -9699,7 +9713,7 @@
      "price": 148.0,
      "shop": "小久",
      "platform": "",
-     "stock": 176,
+     "stock": 175,
      "title": "【官方充值】Claude  pro",
      "url": "https://98-xj.com/products/claude pro",
      "kind": "代充",
@@ -10261,22 +10275,26 @@
      "pc": "2026-11-27"
     },
     {
-     "price": 0.62,
-     "shop": "若真AI--对接🐎RZAI",
-     "platform": "自建站",
-     "stock": 706,
-     "title": "Codex自动接短信|尊享急速|最快10秒|可导出所有格式|支持api对接| 推荐指数：⭐⭐⭐⭐⭐",
-     "url": "https://www.16688.store/goods/G32151041",
+     "price": 0.65,
+     "shop": "小智AI｜对接马：xzAI",
+     "platform": "链动小铺",
+     "stock": 500,
+     "title": "美国实卡codex 短效单次接马Plus接马【超高质量】CDK",
+     "url": "https://wzyp.cn/item/qbmefo",
      "kind": "",
-     "same_source": 10,
+     "same_source": 1,
+     "pc": "2026-11-22"
+    },
+    {
+     "price": 0.66,
+     "shop": "Muse海贼团",
+     "platform": "16688",
+     "stock": 707,
+     "title": "Codex自动接短信|尊享急速|最快10秒|可导出所有格式|支持api对接| 推荐指数：⭐⭐⭐⭐⭐",
+     "url": "https://www.16688.store/goods/G79774063",
+     "kind": "",
+     "same_source": 6,
      "sources": [
-      {
-       "price": 0.62,
-       "shop": "若真AI--对接🐎RZAI",
-       "platform": "自建站",
-       "stock": 706,
-       "url": "https://www.16688.store/goods/G32151041"
-      },
       {
        "price": 0.66,
        "shop": "Muse海贼团",
@@ -10297,19 +10315,15 @@
        "platform": "16688",
        "stock": 706,
        "url": "https://www.16688.store/goods/G27609399"
+      },
+      {
+       "price": 0.74,
+       "shop": "拥抱AI",
+       "platform": "自建站",
+       "stock": 706,
+       "url": "https://www.16688.store/goods/G50656435"
       }
      ]
-    },
-    {
-     "price": 0.65,
-     "shop": "小智AI｜对接马：xzAI",
-     "platform": "链动小铺",
-     "stock": 500,
-     "title": "美国实卡codex 短效单次接马Plus接马【超高质量】CDK",
-     "url": "https://wzyp.cn/item/qbmefo",
-     "kind": "",
-     "same_source": 1,
-     "pc": "2026-11-22"
     },
     {
      "price": 0.7,
@@ -10319,7 +10333,7 @@
      "title": "🔥 CDK 美+1codex 短效单次接马 自动化codex绑定 PLUS接马codex接马 在有效期内可以二次验证",
      "url": "https://wzyp.cn/item/wx3dki",
      "kind": "",
-     "same_source": 157,
+     "same_source": 158,
      "sources": [
       {
        "price": 0.7,
@@ -11182,7 +11196,7 @@
      "title": "🔥【性价比】codex一次性接马|美国实卡|自助换号|支持二验",
      "url": "https://wzyp.cn/item/wptge4",
      "kind": "",
-     "same_source": 33,
+     "same_source": 34,
      "sources": [
       {
        "price": 0.85,
@@ -11190,6 +11204,13 @@
        "platform": "链动小铺",
        "stock": 275,
        "url": "https://wzyp.cn/item/wptge4"
+      },
+      {
+       "price": 0.89,
+       "shop": "幻境MirageAI",
+       "platform": "链动小铺",
+       "stock": 274,
+       "url": "https://wzyp.cn/item/u04lhu"
       },
       {
        "price": 0.9,
@@ -11458,7 +11479,7 @@
      "title": "OpenAI Plus｜接马服务｜Codex验证码｜短信验证码 | Codex接马 | 验证码接马",
      "url": "https://wzyp.cn/item/5ko6aw",
      "kind": "",
-     "same_source": 26,
+     "same_source": 27,
      "sources": [
       {
        "price": 0.9,
@@ -11494,6 +11515,13 @@
        "platform": "链动小铺",
        "stock": 1236,
        "url": "https://wzyp.cn/item/jkspl1"
+      },
+      {
+       "price": 0.95,
+       "shop": "幻境MirageAI",
+       "platform": "链动小铺",
+       "stock": 1,
+       "url": "https://wzyp.cn/item/w1ztki"
       },
       {
        "price": 0.97,
@@ -15109,7 +15137,7 @@
      "price": 2.18,
      "shop": "AI小家",
      "platform": "链动小铺",
-     "stock": 321,
+     "stock": 320,
      "title": "VISA 0 刀虚拟卡 485954(G 需要手法)kiro不行无3ds介意别拍只包卡号正确不包能过验证",
      "url": "https://wzyp.cn/item/y8xcgh",
      "kind": "Visa",
@@ -21346,6 +21374,9 @@
    1,
    164,
    31.66,
+   1,
+   12,
+   30.8,
    1
   ],
   "wzyp:ofgnm8": [
@@ -22068,11 +22099,6 @@
    0.58,
    3
   ],
-  "https://16688.store/goods/G32151041": [
-   29930909,
-   0.62,
-   1
-  ],
   "wzyp:qbmefo": [
    29896773,
    0.65,
@@ -22083,6 +22109,11 @@
    20776,
    0.65,
    3
+  ],
+  "https://16688.store/goods/G79774063": [
+   29931043,
+   0.66,
+   1
   ],
   "wzyp:wx3dki": [
    29896773,
