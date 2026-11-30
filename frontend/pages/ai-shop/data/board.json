@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-01 07:16",
+ "updated_at": "2026-12-01 07:28",
  "source": "AI价网 + cardnav + PriceAI + aibijia + 16688/aicdks/catfk 直拉 按商家遍历合并",
  "groups": [
   {
@@ -239,7 +239,7 @@
      "price": 8.62,
      "shop": "阿秋AI",
      "platform": "自建站",
-     "stock": 17,
+     "stock": 16,
      "title": "30号upi源头Plus独享成品账号|· 家宽手搓 |· 未接🐴 |· 账密+2FA· 质保首登· 诚招代理 |·日抛产品",
      "url": "https://www.16688.store/goods/G90917734",
      "kind": "",
@@ -249,7 +249,7 @@
        "price": 8.62,
        "shop": "阿秋AI",
        "platform": "自建站",
-       "stock": 17,
+       "stock": 16,
        "url": "https://www.16688.store/goods/G90917734"
       },
       {
@@ -2358,7 +2358,7 @@
      "price": 8.74,
      "shop": "Moming AI",
      "platform": "自建站",
-     "stock": 5,
+     "stock": 4,
      "title": "UPI PLUS新号| 已接吗| 账密2fa+IC邮箱接吗| 拍下质保10分钟订阅",
      "url": "https://www.16688.store/goods/G22626460",
      "kind": "",
@@ -2368,7 +2368,7 @@
        "price": 8.74,
        "shop": "Moming AI",
        "platform": "自建站",
-       "stock": 5,
+       "stock": 4,
        "url": "https://www.16688.store/goods/G22626460"
       },
       {
@@ -6361,14 +6361,15 @@
    "name": "Antigravity 反重力 — 最便宜",
    "items": [
     {
-     "price": 2.75,
+     "price": 1.65,
      "shop": "奶龙小屋",
      "platform": "链动小铺",
-     "stock": 381,
+     "stock": 380,
      "title": "废料谷歌反重力成品号（小白勿拍）",
      "url": "https://wzyp.cn/item/g25f32",
      "kind": "成品号",
-     "same_source": 1
+     "same_source": 1,
+     "pc": "2026-12-01"
     },
     {
      "price": 4.5,
@@ -7994,14 +7995,15 @@
    "name": "Antigravity 反重力 — 已过验证成品号",
    "items": [
     {
-     "price": 2.75,
+     "price": 1.65,
      "shop": "奶龙小屋",
      "platform": "链动小铺",
-     "stock": 381,
+     "stock": 380,
      "title": "废料谷歌反重力成品号（小白勿拍）",
      "url": "https://wzyp.cn/item/g25f32",
      "kind": "成品号",
-     "same_source": 1
+     "same_source": 1,
+     "pc": "2026-12-01"
     },
     {
      "price": 18.0,
@@ -8856,7 +8858,7 @@
      "price": 49.44,
      "shop": "My的Ai小铺",
      "platform": "链动小铺",
-     "stock": 37,
+     "stock": 21,
      "title": "已过验证，可直接登录 3个月|无质保|高质量反重力Pro-可用4A-成品号((带RT的Json格式›",
      "url": "https://wzyp.cn/item/c6bhn2",
      "kind": "成品号",
@@ -10207,14 +10209,14 @@
     },
     {
      "price": 154.2,
-     "shop": "zero AI源头",
+     "shop": "稳定硬货Ai",
      "platform": "自建站",
      "stock": null,
-     "title": "Claude Pro【IOS美区】直充",
-     "url": "https://www.16688.store/goods/G52145908",
-     "kind": "Pro·代充",
+     "title": "【98%成功率】Claude K※C认证服务 订阅人脸验证 ip是哪都能过 不成功不要钱",
+     "url": "https://www.16688.store/goods/G81702356",
+     "kind": "成品号",
      "same_source": 1,
-     "pc": "2026-11-30"
+     "pc": "2026-12-01"
     }
    ]
   },
@@ -21164,6 +21166,9 @@
   "wzyp:g25f32": [
    29933818,
    2.75,
+   1,
+   870,
+   1.65,
    1
   ],
   "wzyp:vczg1b": [
@@ -22131,23 +22136,14 @@
    154.2,
    1
   ],
-  "https://16688.store/goods/G52145908": [
+  "https://16688.store/goods/G81702356": [
    29930909,
-   163.45,
+   174.76,
    1,
-   12,
-   138.78,
+   659,
+   164.48,
    1,
-   181,
-   163.45,
-   1,
-   1228,
-   150.09,
-   1,
-   439,
-   163.45,
-   1,
-   918,
+   2870,
    154.2,
    1
   ],
