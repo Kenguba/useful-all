@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-02 07:17",
+ "updated_at": "2026-12-02 07:29",
  "source": "AI价网 + cardnav + PriceAI + aibijia + 16688/aicdks/catfk 直拉 按商家遍历合并",
  "groups": [
   {
@@ -169,6 +169,13 @@
        "url": "https://www.16688.store/goods/G58013791"
       },
       {
+       "price": 6.72,
+       "shop": "牛马AI",
+       "platform": "自建站",
+       "stock": 62,
+       "url": "https://www.16688.store/goods/G44549086"
+      },
+      {
        "price": 10.0,
        "shop": "传统ai",
        "platform": "16688",
@@ -182,7 +189,7 @@
      "price": 7.71,
      "shop": "牛马AI",
      "platform": "自建站",
-     "stock": 5,
+     "stock": 4,
      "title": "【手搓gp】Plus成品号未接/🐎-ic邮箱-gopay渠道【质保1小时｜指纹注册｜印尼佬手搓】",
      "url": "https://www.16688.store/goods/G88334585",
      "kind": "",
@@ -192,7 +199,7 @@
        "price": 7.71,
        "shop": "牛马AI",
        "platform": "自建站",
-       "stock": 5,
+       "stock": 4,
        "url": "https://www.16688.store/goods/G88334585"
       },
       {
@@ -245,7 +252,7 @@
      "title": "G!P!T-Plus独享成品号，质保一小时内首登，支持登录网页，登录codex-需接🐴",
      "url": "https://www.16688.store/goods/G13084033",
      "kind": "",
-     "same_source": 9,
+     "same_source": 10,
      "sources": [
       {
        "price": 8.0,
@@ -1503,7 +1510,7 @@
      "title": "Plus独享账号|· 家宽手搓 |· 未接🐴|· 账密+2FA· 质保首登 渠道（GoPay+UPI）代理对接：DC261123PYSN3CBY",
      "url": "https://www.16688.store/goods/G86175690",
      "kind": "",
-     "same_source": 2,
+     "same_source": 1,
      "pc": "2026-12-02"
     },
     {
@@ -3787,7 +3794,7 @@
        "price": 11.45,
        "shop": "aicdks",
        "platform": "aicdks",
-       "stock": 36,
+       "stock": 35,
        "url": "https://aicdks.com/product/114764"
       },
       {
@@ -8093,13 +8100,6 @@
        "platform": "16688",
        "stock": 1,
        "url": "https://www.16688.store/goods/G33646918"
-      },
-      {
-       "price": 31.66,
-       "shop": "土豆AI小铺",
-       "platform": "自建站",
-       "stock": 1,
-       "url": "https://www.16688.store/goods/G42175446"
       }
      ]
     },
@@ -11824,7 +11824,7 @@
        "price": 1.02,
        "shop": "moyanovo",
        "platform": "链动小铺",
-       "stock": 133,
+       "stock": 131,
        "url": "https://wzyp.cn/item/prr1bz"
       },
       {
@@ -16248,6 +16248,9 @@
    1,
    12,
    6.72,
+   1,
+   36,
+   6.54,
    1
   ],
   "https://16688.store/goods/G88334585": [
@@ -17069,6 +17072,9 @@
    1,
    836,
    10.18,
+   1,
+   12,
+   9.9,
    1
   ],
   "https://16688.store/goods/G52072927": [
