@@ -968,6 +968,33 @@ def platforms_from_prefixes(pfx_map):
             ent['goods'] = list(PLATFORM_PREFIXES[c]['goods'])
     return PlatformMap(platforms)
 
+def _apply_overrides(lst, overrides):
+    """脚本二覆盖应用到一路候选行（rows 与 pai 共用）：同一链接只有一行时才动
+    （多规格共链接的价格不可归属，不碰）；现核售罄（stock==0）整行剔除；
+    否则以一手价/库存/起购量为准。返回 (保留行, 改价数, 售罄剔除数)。
+    2026-12-01 根因：此前只对聚合/直拉 rows 应用，PriceAI/aibijia 的 pai 行
+    从不经过覆盖，看板被打回含 3% 手续费的聚合价（见 main 内调用处）。"""
+    url_n = {}
+    for o in lst:
+        url_n[o['url'].split('?')[0]] = url_n.get(o['url'].split('?')[0], 0) + 1
+    n_p = n_s = 0
+    kept = []
+    for o in lst:
+        ov = overrides.get(o['url'].split('?')[0])
+        if ov and url_n[o['url'].split('?')[0]] == 1:
+            if ov.get('stock') == 0:
+                n_s += 1
+                continue  # 脚本二现核售罄：不进看板
+            if ov.get('price'):
+                o['price'] = ov['price']
+                n_p += 1
+            if isinstance(ov.get('stock'), int) and ov['stock'] > 0:
+                o['stock'] = ov['stock']
+            if ov.get('minq'):
+                o['minq'] = ov['minq']
+        kept.append(o)
+    return kept, n_p, n_s
+
 def apply_pool_round(log, pool, pool_src, ovr_pool, now_min):
     """把本轮全量池价并入历史表（原地更新 log），返回 (new, changed, overridden)。
     记录为三元交错差分数组 [首时刻, 首价, 首来源, 间隔, 新价, 新来源, …]，每个价格点
@@ -1239,26 +1266,7 @@ def main():
     print(f'stale-gate: dropped {_stale} zombie offers (>48h)', file=sys.stderr)
     # 应用脚本二覆盖到看板候选：同一链接只有一行时才动（多规格共链接的价格不可归属，不碰）
     if _overrides:
-        _url_n = {}
-        for o in rows:
-            _url_n[o['url'].split('?')[0]] = _url_n.get(o['url'].split('?')[0], 0) + 1
-        _ov_p = _ov_s = 0
-        _rows2 = []
-        for o in rows:
-            _ov = _overrides.get(o['url'].split('?')[0])
-            if _ov and _url_n[o['url'].split('?')[0]] == 1:
-                if _ov.get('stock') == 0:
-                    _ov_s += 1
-                    continue  # 脚本二现核售罄：不进看板
-                if _ov.get('price'):
-                    o['price'] = _ov['price']
-                    _ov_p += 1
-                if isinstance(_ov.get('stock'), int) and _ov['stock'] > 0:
-                    o['stock'] = _ov['stock']
-                if _ov.get('minq'):
-                    o['minq'] = _ov['minq']
-            _rows2.append(o)
-        rows = _rows2
+        rows, _ov_p, _ov_s = _apply_overrides(rows, _overrides)
         print(f'overrides: {len(_overrides)} fresh, price-applied {_ov_p}, soldout-dropped {_ov_s}', file=sys.stderr)
 
     # 死链剔除（ken 2026-11-10 改版）：已核实失效的链接（direct 标记 stock=null，
@@ -1284,6 +1292,9 @@ def main():
 
     _full_rows = list(_pool_rows)  # prepare 前的全量原始行（价格日志全量维护用，含被新鲜度门拦下的）
     _full_pai = list(pai)
+    if _overrides:  # pai 行同样以脚本二一手价为准：放 _full_pai 之后，只改看板候选、不动价格日志
+        pai, _ov_p2, _ov_s2 = _apply_overrides(pai, _overrides)
+        print(f'overrides(pai): price-applied {_ov_p2}, soldout-dropped {_ov_s2}', file=sys.stderr)
     rows = prepare_offers(rows)
     pai = prepare_offers(pai)
     # 低价地板（ken 2026-11-18 定）：看板 ¥1 以下先全删，唯一例外是 Codex 接码组
@@ -1339,8 +1350,14 @@ def main():
         ('Gemini pro 协议6个月（随机掉订阅 3小时到6个月 随机掉订阅 ）会掉订阅 体验版pro', 5.5, 'pptv', 'https://wzyp.cn/item/8gs79w'),
         ('Gemini Pro 兑换｜6个月CDK自助开通｜会掉订阅 体验版', 5.6, '纵享丝滑', 'https://wzyp.cn/item/och5a7'),
     ]
+    _pin_skip = 0
     for _t, _p, _s, _u in _AG_PINS:
+        if _overrides.get(_u.split('?')[0], {}).get('stock') == 0:
+            _pin_skip += 1
+            continue  # 脚本二现核售罄：定点件也下架，不再硬挂
         g4.append(dict(title=_t, price=_p, shop=_s, platform='链动小铺', stock=None, url=_u))
+    if _pin_skip:
+        print(f'ag-pins: skipped {_pin_skip} soldout', file=sys.stderr)
     g5 = _apply_floor(g5, 'ag-verified')
     g7 = _apply_floor(g7, 'grok-heavy')
     g6 = _apply_floor(g6, 'codex-sms', floor=False)  # 接码组照旧挂板（ken 2026-11-18 定）：只拦 ken 定性的引流
