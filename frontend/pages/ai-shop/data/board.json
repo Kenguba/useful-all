@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-02 06:42",
+ "updated_at": "2026-12-02 06:54",
  "source": "AI价网 + cardnav + PriceAI + aibijia + 16688/aicdks/catfk 直拉 按商家遍历合并",
  "groups": [
   {
@@ -169,13 +169,6 @@
        "url": "https://www.16688.store/goods/G58013791"
       },
       {
-       "price": 6.72,
-       "shop": "lzz_Codex小铺",
-       "platform": "自建站",
-       "stock": 65,
-       "url": "https://www.16688.store/goods/G48674333"
-      },
-      {
        "price": 10.0,
        "shop": "传统ai",
        "platform": "16688",
@@ -252,7 +245,7 @@
      "title": "G!P!T-Plus独享成品号，质保一小时内首登，支持登录网页，登录codex-需接🐴",
      "url": "https://www.16688.store/goods/G13084033",
      "kind": "",
-     "same_source": 9,
+     "same_source": 10,
      "sources": [
       {
        "price": 8.0,
@@ -452,7 +445,7 @@
      "title": "自营- Plus 成品号 未接  张密2FA发货（upi渠道 12.1新开）",
      "url": "https://www.16688.store/goods/G41758117",
      "kind": "",
-     "same_source": 46,
+     "same_source": 45,
      "sources": [
       {
        "price": 8.5,
@@ -1194,15 +1187,22 @@
      "pc": "2026-12-01"
     },
     {
-     "price": 9.45,
-     "shop": "👑XAI店铺（全品类✨超市）🔥",
+     "price": 9.27,
+     "shop": "牟利ai",
      "platform": "链动小铺",
-     "stock": 104,
-     "title": "【Upi渠道】Plus独享成品账号纯手工 |Codex未接|iCloud邮箱|质保首登| 发货  · 账密+2FA",
-     "url": "https://wzyp.cn/item/9vnnq1",
+     "stock": 83,
+     "title": "【Upi渠道】Plus独享成品账号纯手工 |Codex未接|iCloud邮箱|质保首登| 发货 · 账密+2FA",
+     "url": "https://wzyp.cn/item/mx62ct",
      "kind": "",
      "same_source": 12,
      "sources": [
+      {
+       "price": 9.27,
+       "shop": "牟利ai",
+       "platform": "链动小铺",
+       "stock": 83,
+       "url": "https://wzyp.cn/item/mx62ct"
+      },
       {
        "price": 9.45,
        "shop": "👑XAI店铺（全品类✨超市）🔥",
@@ -1216,13 +1216,6 @@
        "platform": "链动小铺",
        "stock": 103,
        "url": "https://wzyp.cn/item/9bwfnz"
-      },
-      {
-       "price": 10.0,
-       "shop": "蚂蚁AI",
-       "platform": "链动小铺",
-       "stock": 83,
-       "url": "https://wzyp.cn/item/ed4dat"
       },
       {
        "price": 10.13,
@@ -1280,8 +1273,7 @@
        "stock": 103,
        "url": "https://wzyp.cn/item/1yav1t"
       }
-     ],
-     "pc": "2026-12-01"
+     ]
     },
     {
      "price": 9.5,
@@ -1452,7 +1444,7 @@
      "price": 9.81,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 103,
+     "stock": 83,
      "title": "【Upi渠道】Plus独享成品账号纯手工 未接马 iCloud邮箱 质保首登 发货 · 账密+2FA",
      "url": "https://aicdks.com/product/117683",
      "kind": "",
@@ -9908,7 +9900,7 @@
       {
        "price": 4.6,
        "shop": "Moone",
-       "platform": "云猫寄售",
+       "platform": "catfk",
        "stock": 2,
        "url": "https://catfk.com/item/mpy3nn"
       },
@@ -10141,7 +10133,7 @@
      "price": 0.58,
      "shop": "词生量",
      "platform": "链动小铺",
-     "stock": 499,
+     "stock": 500,
      "title": "🔥 CDK 美国实卡codex 长效 单次接马 可以二验 支持api",
      "url": "https://wzyp.cn/item/85qtcu",
      "kind": "",
@@ -16272,6 +16264,9 @@
    1,
    11,
    6.54,
+   1,
+   12,
+   6.72,
    1
   ],
   "https://16688.store/goods/G88334585": [
@@ -16929,30 +16924,9 @@
    9.24,
    1
   ],
-  "wzyp:9vnnq1": [
-   29933386,
-   8.4,
-   1,
-   102,
-   8.93,
-   1,
-   103,
-   10.5,
-   1,
-   243,
-   10.48,
-   1,
-   363,
-   7.88,
-   1,
-   656,
-   10.5,
-   1,
-   58,
-   10.48,
-   1,
-   348,
-   9.45,
+  "wzyp:mx62ct": [
+   29936035,
+   9.27,
    1
   ],
   "wzyp:su8zbr": [
