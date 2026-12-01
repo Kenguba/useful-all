@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-02 07:40",
+ "updated_at": "2026-12-02 07:52",
  "source": "AI价网 + cardnav + PriceAI + aibijia + 16688/aicdks/catfk 直拉 按商家遍历合并",
  "groups": [
   {
@@ -155,7 +155,7 @@
      "price": 6.54,
      "shop": "ZH",
      "platform": "16688",
-     "stock": 64,
+     "stock": 62,
      "title": "gopay渠道 手搓plus 带账密2FA 未接🐴  质保一小时内首登 5h 默认日抛。",
      "url": "https://www.16688.store/goods/G58013791",
      "kind": "",
@@ -165,8 +165,15 @@
        "price": 6.54,
        "shop": "ZH",
        "platform": "16688",
-       "stock": 64,
+       "stock": 62,
        "url": "https://www.16688.store/goods/G58013791"
+      },
+      {
+       "price": 6.72,
+       "shop": "牛马AI",
+       "platform": "自建站",
+       "stock": 56,
+       "url": "https://www.16688.store/goods/G44549086"
       },
       {
        "price": 10.0,
@@ -199,21 +206,21 @@
        "price": 8.25,
        "shop": "👑XAI店铺（全品类✨超市）🔥",
        "platform": "16688",
-       "stock": 5,
+       "stock": 4,
        "url": "https://www.16688.store/goods/G96222198"
       },
       {
        "price": 8.25,
        "shop": "速速上车ai源头专卖",
        "platform": "16688",
-       "stock": 5,
+       "stock": 4,
        "url": "https://www.16688.store/goods/G50591155"
       },
       {
        "price": 8.25,
        "shop": "Muse海贼团",
        "platform": "16688",
-       "stock": 5,
+       "stock": 4,
        "url": "https://www.16688.store/goods/G85954872"
       },
       {
@@ -445,7 +452,7 @@
      "title": "自营- Plus 成品号 未接  张密2FA发货（upi渠道 12.1新开）",
      "url": "https://www.16688.store/goods/G41758117",
      "kind": "",
-     "same_source": 47,
+     "same_source": 46,
      "sources": [
       {
        "price": 8.5,
@@ -1187,22 +1194,15 @@
      "pc": "2026-12-01"
     },
     {
-     "price": 9.27,
-     "shop": "牟利ai",
+     "price": 9.45,
+     "shop": "👑XAI店铺（全品类✨超市）🔥",
      "platform": "链动小铺",
-     "stock": 83,
-     "title": "【Upi渠道】Plus独享成品账号纯手工 |Codex未接|iCloud邮箱|质保首登| 发货 · 账密+2FA",
-     "url": "https://wzyp.cn/item/mx62ct",
+     "stock": 104,
+     "title": "【Upi渠道】Plus独享成品账号纯手工 |Codex未接|iCloud邮箱|质保首登| 发货  · 账密+2FA",
+     "url": "https://wzyp.cn/item/9vnnq1",
      "kind": "",
      "same_source": 12,
      "sources": [
-      {
-       "price": 9.27,
-       "shop": "牟利ai",
-       "platform": "链动小铺",
-       "stock": 83,
-       "url": "https://wzyp.cn/item/mx62ct"
-      },
       {
        "price": 9.45,
        "shop": "👑XAI店铺（全品类✨超市）🔥",
@@ -1216,6 +1216,13 @@
        "platform": "链动小铺",
        "stock": 83,
        "url": "https://wzyp.cn/item/9bwfnz"
+      },
+      {
+       "price": 10.0,
+       "shop": "蚂蚁AI",
+       "platform": "链动小铺",
+       "stock": 83,
+       "url": "https://wzyp.cn/item/ed4dat"
       },
       {
        "price": 10.13,
@@ -1273,7 +1280,8 @@
        "stock": 83,
        "url": "https://wzyp.cn/item/1yav1t"
       }
-     ]
+     ],
+     "pc": "2026-12-01"
     },
     {
      "price": 9.5,
@@ -1503,7 +1511,7 @@
      "title": "Plus独享账号|· 家宽手搓 |· 未接🐴|· 账密+2FA· 质保首登 渠道（GoPay+UPI）代理对接：DC261123PYSN3CBY",
      "url": "https://www.16688.store/goods/G86175690",
      "kind": "",
-     "same_source": 1,
+     "same_source": 2,
      "pc": "2026-12-02"
     },
     {
@@ -7046,7 +7054,7 @@
      "title": "Gemini Plus 会员 6个月（兑换链接) 无需绑卡|可使用反重力|直接激活| 质保12 小时内激活",
      "url": "https://www.16688.store/goods/G91602177",
      "kind": "激活链接·免绑卡",
-     "same_source": 76,
+     "same_source": 84,
      "sources": [
       {
        "price": 14.88,
@@ -7143,7 +7151,7 @@
        "price": 15.5,
        "shop": "云边AI小卖部",
        "platform": "16688",
-       "stock": 9,
+       "stock": 8,
        "url": "https://www.16688.store/goods/G83552688"
       },
       {
@@ -7206,21 +7214,21 @@
        "price": 16.5,
        "shop": "小北AI",
        "platform": "16688",
-       "stock": 9,
+       "stock": 8,
        "url": "https://www.16688.store/goods/G24194534"
       },
       {
        "price": 16.5,
        "shop": "一梦AI货源 招代理 对接吗yimeng",
        "platform": "16688",
-       "stock": 9,
+       "stock": 8,
        "url": "https://www.16688.store/goods/G45871426"
       },
       {
        "price": 16.5,
        "shop": "Muse海贼团",
        "platform": "16688",
-       "stock": 9,
+       "stock": 8,
        "url": "https://www.16688.store/goods/G74719943"
       },
       {
@@ -14204,7 +14212,7 @@
      "price": 2.75,
      "shop": "小北AI",
      "platform": "16688",
-     "stock": 167,
+     "stock": 166,
      "title": "Muse丨10亿成品丨0封号丨独享账号丨美区注册",
      "url": "https://www.16688.store/goods/G57944183",
      "kind": "10亿·成品号",
@@ -14214,14 +14222,14 @@
        "price": 2.75,
        "shop": "小北AI",
        "platform": "16688",
-       "stock": 167,
+       "stock": 166,
        "url": "https://www.16688.store/goods/G57944183"
       },
       {
        "price": 2.75,
        "shop": "Muse海贼团",
        "platform": "16688",
-       "stock": 167,
+       "stock": 166,
        "url": "https://www.16688.store/goods/G65150105"
       },
       {
@@ -16247,6 +16255,9 @@
    1,
    12,
    6.72,
+   1,
+   11,
+   6.54,
    1
   ],
   "https://16688.store/goods/G88334585": [
@@ -16904,9 +16915,30 @@
    9.24,
    1
   ],
-  "wzyp:mx62ct": [
-   29936035,
-   9.27,
+  "wzyp:9vnnq1": [
+   29933386,
+   8.4,
+   1,
+   102,
+   8.93,
+   1,
+   103,
+   10.5,
+   1,
+   243,
+   10.48,
+   1,
+   363,
+   7.88,
+   1,
+   656,
+   10.5,
+   1,
+   58,
+   10.48,
+   1,
+   348,
+   9.45,
    1
   ],
   "wzyp:su8zbr": [
@@ -17071,6 +17103,9 @@
    1,
    12,
    9.9,
+   1,
+   23,
+   10.18,
    1
   ],
   "https://16688.store/goods/G52072927": [
