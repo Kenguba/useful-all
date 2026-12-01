@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-02 00:38",
+ "updated_at": "2026-12-02 00:50",
  "source": "AI价网 + cardnav + PriceAI + aibijia + 16688/aicdks/catfk 直拉 按商家遍历合并",
  "groups": [
   {
@@ -145,7 +145,7 @@
      "price": 6.17,
      "shop": "牛马AI",
      "platform": "自建站",
-     "stock": 20,
+     "stock": 13,
      "title": "【手搓gp】Plus成品号未接/🐎-ic邮箱-gopay渠道【质保1小时｜指纹注册｜印尼佬手搓】",
      "url": "https://www.16688.store/goods/G88334585",
      "kind": "",
@@ -155,7 +155,7 @@
        "price": 6.17,
        "shop": "牛马AI",
        "platform": "自建站",
-       "stock": 20,
+       "stock": 13,
        "url": "https://www.16688.store/goods/G88334585"
       },
       {
@@ -196,7 +196,7 @@
        "price": 6.72,
        "shop": "lzz_Codex小铺",
        "platform": "自建站",
-       "stock": 137,
+       "stock": 130,
        "url": "https://www.16688.store/goods/G48674333"
       },
       {
@@ -269,7 +269,7 @@
      "price": 8.22,
      "shop": "985-Ai小铺-源头供货-招代理-分销码：9856666",
      "platform": "自建站",
-     "stock": 50,
+     "stock": 48,
      "title": "G!P!T-Plus独享成品号，质保一小时内首登，支持登录网页，登录codex-需接🐴",
      "url": "https://www.16688.store/goods/G13084033",
      "kind": "",
@@ -279,7 +279,7 @@
        "price": 8.22,
        "shop": "985-Ai小铺-源头供货-招代理-分销码：9856666",
        "platform": "自建站",
-       "stock": 50,
+       "stock": 48,
        "url": "https://www.16688.store/goods/G13084033"
       },
       {
@@ -1861,7 +1861,8 @@
      "title": "自营1- Plus 成品号 可codex 张密2FA (upi渠道 12.1新开)",
      "url": "https://www.16688.store/goods/G67182106",
      "kind": "",
-     "same_source": 1
+     "same_source": 2,
+     "pc": "2026-12-02"
     },
     {
      "price": 9.71,
@@ -2385,7 +2386,7 @@
      "title": "PLUS已接马 仅反代无账密|部分带重置|401可刷新 质保1h",
      "url": "https://wzyp.cn/item/jfd1tf",
      "kind": "",
-     "same_source": 16,
+     "same_source": 17,
      "sources": [
       {
        "price": 8.68,
@@ -3320,7 +3321,7 @@
      "title": "【自营】Plus 已接马 仅反代 自助复活 质保一小时",
      "url": "https://wzyp.cn/item/sb47cr",
      "kind": "",
-     "same_source": 56,
+     "same_source": 57,
      "sources": [
       {
        "price": 9.0,
@@ -7028,7 +7029,7 @@
      "price": 5.5,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 250,
+     "stock": 248,
      "title": "反重力antigravity 24小时自助代过 CDK激活（失败投诉直接退，不墨迹成功就不退）",
      "url": "https://aicdks.com/product/101274",
      "kind": "激活链接·免绑卡",
@@ -8352,7 +8353,7 @@
      "price": 22.0,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 13,
+     "stock": 11,
      "title": "opus5.5可用 gemini成品号包Antigravity反重力（大部分6个月，10%三个月）",
      "url": "https://aicdks.com/product/104714",
      "kind": "成品号",
@@ -8390,7 +8391,7 @@
      "price": 22.0,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 13,
+     "stock": 11,
      "title": "opus5.5可用 gemini成品号包Antigravity反重力（大部分6个月，10%三个月）",
      "url": "https://aicdks.com/product/104714",
      "kind": "成品号",
@@ -8614,13 +8615,6 @@
        "platform": "16688",
        "stock": 1,
        "url": "https://www.16688.store/goods/G33646918"
-      },
-      {
-       "price": 31.66,
-       "shop": "土豆AI小铺",
-       "platform": "自建站",
-       "stock": 1,
-       "url": "https://www.16688.store/goods/G42175446"
       }
      ]
     },
@@ -8632,7 +8626,7 @@
      "title": "【特价福利】Gemini 白号🔥支持反重力Antigravity APP登录成品号｜已过验证可直接登录",
      "url": "https://wzyp.cn/item/vq2ei6",
      "kind": "成品号",
-     "same_source": 17,
+     "same_source": 16,
      "sources": [
       {
        "price": 31.99,
@@ -8656,18 +8650,18 @@
        "url": "https://wzyp.cn/item/iqmicf"
       },
       {
-       "price": 36.05,
-       "shop": "陆柒科技",
-       "platform": "链动小铺",
-       "stock": 24,
-       "url": "https://wzyp.cn/item/heot2f"
-      },
-      {
        "price": 38.28,
        "shop": "Aiopc",
        "platform": "链动小铺",
        "stock": 24,
        "url": "https://wzyp.cn/item/y9iu6y"
+      },
+      {
+       "price": 39.0,
+       "shop": "陆柒科技",
+       "platform": "链动小铺",
+       "stock": 4,
+       "url": "https://wzyp.cn/item/heot2f"
       },
       {
        "price": 41.8,
@@ -10452,7 +10446,7 @@
      "price": 0.58,
      "shop": "词生量",
      "platform": "链动小铺",
-     "stock": 369,
+     "stock": 499,
      "title": "🔥 CDK 美国实卡codex 长效 单次接马 可以二验 支持api",
      "url": "https://wzyp.cn/item/85qtcu",
      "kind": "",
@@ -13697,7 +13691,7 @@
      "price": 2.09,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 18,
+     "stock": 17,
      "title": "Muse 成品号 额度20亿token",
      "url": "https://aicdks.com/product/111456",
      "kind": "成品号",
@@ -14578,7 +14572,7 @@
      "price": 2.78,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 18,
+     "stock": 17,
      "title": "Muse AI 10亿token 稳定成品号谷歌邮箱 账号密码2fa发货 质保2天",
      "url": "https://aicdks.com/product/114262",
      "kind": "10亿·成品号",
@@ -16021,7 +16015,7 @@
      "price": 3.0,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 338,
+     "stock": 337,
      "title": "451311（验证试用0刀卡）不限制任何项目，项目自测，兑换后无售后（系统繁忙是在补货）",
      "url": "https://aicdks.com/product/107747",
      "kind": "0刀",
@@ -17322,6 +17316,9 @@
   "https://16688.store/goods/G67182106": [
    29935566,
    9.5,
+   1,
+   165,
+   9.77,
    1
   ],
   "https://16688.store/goods/G36654706": [
@@ -18020,6 +18017,9 @@
    1,
    23,
    8.94,
+   1,
+   12,
+   8.68,
    1
   ],
   "wzyp:fbiga5": [
