@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-02 04:45",
+ "updated_at": "2026-12-02 04:57",
  "source": "AI价网 + cardnav + PriceAI + aibijia + 16688/aicdks/catfk 直拉 按商家遍历合并",
  "groups": [
   {
@@ -167,6 +167,13 @@
        "platform": "16688",
        "stock": 82,
        "url": "https://www.16688.store/goods/G58013791"
+      },
+      {
+       "price": 6.72,
+       "shop": "牛马AI",
+       "platform": "自建站",
+       "stock": 79,
+       "url": "https://www.16688.store/goods/G44549086"
       },
       {
        "price": 10.0,
@@ -831,7 +838,7 @@
      "price": 8.72,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 38,
+     "stock": 36,
      "title": "Plus独享账号 · 新注册的upi账号 · 未接马 · 账密+2FA ·购物30分钟内质保",
      "url": "https://aicdks.com/product/104014",
      "kind": "",
@@ -2753,7 +2760,7 @@
      "price": 9.77,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 38,
+     "stock": 36,
      "title": "iCloud邮箱Plus独享成品号 已接马 质保1小时内首登 精品宽限期耐活老号，随机带0-3张重置卡",
      "url": "https://aicdks.com/product/116750",
      "kind": "",
@@ -6278,7 +6285,7 @@
      "title": "Gemini12个月Plus激活链接|需要绑卡|可使用反重力|质保24小时订阅|",
      "url": "https://www.16688.store/goods/G75112725",
      "kind": "激活链接·需绑卡",
-     "same_source": 61,
+     "same_source": 63,
      "sources": [
       {
        "price": 5.59,
@@ -6293,6 +6300,13 @@
        "platform": "16688",
        "stock": 61,
        "url": "https://www.16688.store/goods/G23443893"
+      },
+      {
+       "price": 5.67,
+       "shop": "牟利ai",
+       "platform": "链动小铺",
+       "stock": 51,
+       "url": "https://wzyp.cn/item/aeoju2"
       },
       {
        "price": 5.87,
@@ -6610,7 +6624,7 @@
        "url": "https://wzyp.cn/item/q0enx9"
       }
      ],
-     "pc": "2026-12-01"
+     "pc": "2026-12-02"
     },
     {
      "price": 6.05,
@@ -7884,6 +7898,13 @@
        "platform": "16688",
        "stock": 1,
        "url": "https://www.16688.store/goods/G33646918"
+      },
+      {
+       "price": 31.66,
+       "shop": "土豆AI小铺",
+       "platform": "自建站",
+       "stock": 1,
+       "url": "https://www.16688.store/goods/G42175446"
       }
      ]
     },
@@ -7895,7 +7916,7 @@
      "title": "【特价福利】Gemini 白号🔥支持反重力Antigravity APP登录成品号｜已过验证可直接登录",
      "url": "https://wzyp.cn/item/vq2ei6",
      "kind": "成品号",
-     "same_source": 18,
+     "same_source": 17,
      "sources": [
       {
        "price": 31.99,
@@ -9915,7 +9936,7 @@
      "price": 0.58,
      "shop": "词生量",
      "platform": "链动小铺",
-     "stock": 499,
+     "stock": 500,
      "title": "🔥 CDK 美国实卡codex 长效 单次接马 可以二验 支持api",
      "url": "https://wzyp.cn/item/85qtcu",
      "kind": "",
@@ -9994,7 +10015,7 @@
     {
      "price": 0.6,
      "shop": "AI 超市",
-     "platform": "云猫寄售",
+     "platform": "catfk",
      "stock": 98,
      "title": "Codex Free-接马-Outlook-CDK",
      "url": "https://catfk.com/item/oylvgu",
@@ -10599,7 +10620,7 @@
     {
      "price": 0.7,
      "shop": "AI 超市",
-     "platform": "云猫寄售",
+     "platform": "catfk",
      "stock": 47,
      "title": "Codex Free-接马-iCloud-精品-CDK",
      "url": "https://catfk.com/item/qpjf5y",
@@ -16031,6 +16052,9 @@
    1,
    24,
    6.72,
+   1,
+   36,
+   6.54,
    1
   ],
   "https://16688.store/goods/G88334585": [
@@ -21434,6 +21458,9 @@
    1,
    353,
    5.75,
+   1,
+   343,
+   5.59,
    1
   ],
   "wzyp:je4qbi": [
