@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-02 07:29",
+ "updated_at": "2026-12-02 07:40",
  "source": "AI价网 + cardnav + PriceAI + aibijia + 16688/aicdks/catfk 直拉 按商家遍历合并",
  "groups": [
   {
@@ -169,13 +169,6 @@
        "url": "https://www.16688.store/goods/G58013791"
       },
       {
-       "price": 6.72,
-       "shop": "牛马AI",
-       "platform": "自建站",
-       "stock": 62,
-       "url": "https://www.16688.store/goods/G44549086"
-      },
-      {
        "price": 10.0,
        "shop": "传统ai",
        "platform": "16688",
@@ -252,7 +245,7 @@
      "title": "G!P!T-Plus独享成品号，质保一小时内首登，支持登录网页，登录codex-需接🐴",
      "url": "https://www.16688.store/goods/G13084033",
      "kind": "",
-     "same_source": 10,
+     "same_source": 9,
      "sources": [
       {
        "price": 8.0,
@@ -452,7 +445,7 @@
      "title": "自营- Plus 成品号 未接  张密2FA发货（upi渠道 12.1新开）",
      "url": "https://www.16688.store/goods/G41758117",
      "kind": "",
-     "same_source": 46,
+     "same_source": 47,
      "sources": [
       {
        "price": 8.5,
@@ -775,7 +768,7 @@
      "price": 8.72,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 34,
+     "stock": 33,
      "title": "Plus独享账号 · 新注册的upi账号 · 未接马 · 账密+2FA ·购物30分钟内质保",
      "url": "https://aicdks.com/product/104014",
      "kind": "",
@@ -3064,7 +3057,7 @@
      "price": 9.77,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 34,
+     "stock": 33,
      "title": "iCloud邮箱Plus独享成品号 已接马 质保1小时内首登 精品宽限期耐活老号，随机带0-3张重置卡",
      "url": "https://aicdks.com/product/116750",
      "kind": "",
@@ -3759,7 +3752,7 @@
      "price": 10.3,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 36,
+     "stock": 31,
      "title": "【新产gopay】Plus 已接马 反代+网页",
      "url": "https://aicdks.com/product/106726",
      "kind": "",
@@ -7053,7 +7046,7 @@
      "title": "Gemini Plus 会员 6个月（兑换链接) 无需绑卡|可使用反重力|直接激活| 质保12 小时内激活",
      "url": "https://www.16688.store/goods/G91602177",
      "kind": "激活链接·免绑卡",
-     "same_source": 73,
+     "same_source": 76,
      "sources": [
       {
        "price": 14.88,
@@ -10193,7 +10186,7 @@
     {
      "price": 0.6,
      "shop": "AI 超市",
-     "platform": "云猫寄售",
+     "platform": "catfk",
      "stock": 98,
      "title": "Codex Free-接马-Outlook-CDK",
      "url": "https://catfk.com/item/oylvgu",
@@ -10798,7 +10791,7 @@
     {
      "price": 0.7,
      "shop": "AI 超市",
-     "platform": "云猫寄售",
+     "platform": "catfk",
      "stock": 47,
      "title": "Codex Free-接马-iCloud-精品-CDK",
      "url": "https://catfk.com/item/qpjf5y",
@@ -16251,6 +16244,9 @@
    1,
    36,
    6.54,
+   1,
+   12,
+   6.72,
    1
   ],
   "https://16688.store/goods/G88334585": [
@@ -21650,6 +21646,9 @@
    1,
    46,
    14.88,
+   1,
+   107,
+   15.3,
    1
   ],
   "wzyp:sxmo1e": [
