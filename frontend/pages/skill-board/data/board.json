@@ -1,18 +1,18 @@
 {
- "date": "2026-11-30",
- "generatedAt": "2026-12-01T01:01:39.311849Z",
+ "date": "2026-12-01",
+ "generatedAt": "2026-12-01T01:13:37.706354Z",
  "stats": {
   "trackedSkills": "10,000+",
   "dataSources": 4,
   "boards": 9,
-  "maxInstalls": 12402392,
+  "maxInstalls": 12432675,
   "maxInstallsSkill": "dev-god"
  },
  "highlights": [
-  "7 日动能最强：ai-music 周涨幅 +9.1%，安装量 781,778",
-  "社交声量第一：self-improving，近 7 天 X 提及 71+ 次、GitHub 提及 7 次",
-  "30 天新星第一：training-material-generator-userhgp 首次上榜仅 10 天，热度 0.994",
-  "星标日增最高：morluto/rea 单日 +1,465★"
+  "7 日动能最强：ai-video-generation 周涨幅 +31.3%，安装量 385,022",
+  "社交声量第一：proactive-agent，近 7 天 X 提及 89+ 次、GitHub 提及 1 次",
+  "30 天新星第一：training-material-generator-userhgp 首次上榜仅 11 天，热度 0.994",
+  "星标日增最高：obra/superpowers 单日 +929★"
  ],
  "installs": [
   {
@@ -26,7 +26,7 @@
    "repoUrl": "",
    "installsSkillssh": null,
    "downloadsClawhub": null,
-   "downloadsSkillhub": 12402392
+   "downloadsSkillhub": 12432675
   },
   {
    "rank": 2,
@@ -37,7 +37,7 @@
    "installCmd": "npx skills add https://github.com/vercel-labs/skills --skill find-skills",
    "url": "https://www.skills.sh/vercel-labs/skills/find-skills",
    "repoUrl": "https://github.com/vercel-labs/skills",
-   "installsSkillssh": 4598223,
+   "installsSkillssh": 4614593,
    "downloadsClawhub": null,
    "downloadsSkillhub": null
   },
@@ -52,7 +52,7 @@
    "repoUrl": "",
    "installsSkillssh": null,
    "downloadsClawhub": null,
-   "downloadsSkillhub": 11381192
+   "downloadsSkillhub": 11402251
   },
   {
    "rank": 4,
@@ -63,7 +63,7 @@
    "installCmd": "npx skills add https://github.com/vercel-labs/agent-browser --skill agent-browser",
    "url": "https://www.skills.sh/vercel-labs/agent-browser/agent-browser",
    "repoUrl": "https://github.com/vercel-labs/agent-browser",
-   "installsSkillssh": 1770156,
+   "installsSkillssh": 1787832,
    "downloadsClawhub": null,
    "downloadsSkillhub": null
   },
@@ -78,7 +78,7 @@
    "repoUrl": "",
    "installsSkillssh": null,
    "downloadsClawhub": null,
-   "downloadsSkillhub": 8057110
+   "downloadsSkillhub": 8208260
   },
   {
    "rank": 6,
@@ -91,7 +91,7 @@
    "repoUrl": "",
    "installsSkillssh": null,
    "downloadsClawhub": null,
-   "downloadsSkillhub": 7774251
+   "downloadsSkillhub": 8021767
   },
   {
    "rank": 7,
@@ -102,7 +102,7 @@
    "installCmd": "npx skills add https://github.com/heygen-com/hyperframes --skill hyperframes-cli",
    "url": "https://www.skills.sh/heygen-com/hyperframes/hyperframes-cli",
    "repoUrl": "https://github.com/heygen-com/hyperframes",
-   "installsSkillssh": 1763828,
+   "installsSkillssh": 1776814,
    "downloadsClawhub": null,
    "downloadsSkillhub": null
   },
@@ -117,15 +117,15 @@
    "repoUrl": "",
    "installsSkillssh": null,
    "downloadsClawhub": null,
-   "downloadsSkillhub": 6374464
+   "downloadsSkillhub": 6378768
   }
  ],
  "repos": [
   {
    "rank": 1,
    "repo": "morluto/rea",
-   "stars": 484822,
-   "starsDelta1d": 1465,
+   "stars": 484828,
+   "starsDelta1d": 6,
    "blurb": "用 Agent 做软件逆向与二进制分析",
    "maintainer": "社区",
    "url": "https://github.com/morluto/rea"
@@ -133,8 +133,8 @@
   {
    "rank": 2,
    "repo": "mattpocock/skills",
-   "stars": 336424,
-   "starsDelta1d": 755,
+   "stars": 336430,
+   "starsDelta1d": 829,
    "blurb": "实战技能：作者 .agents 目录原样公开",
    "maintainer": "知名开发者",
    "url": "https://github.com/mattpocock/skills"
@@ -142,8 +142,8 @@
   {
    "rank": 3,
    "repo": "obra/superpowers",
-   "stars": 330827,
-   "starsDelta1d": 697,
+   "stars": 330835,
+   "starsDelta1d": 929,
    "blurb": "技能框架 + 软件开发方法论",
    "maintainer": "知名开发者",
    "url": "https://github.com/obra/superpowers"
@@ -151,8 +151,8 @@
   {
    "rank": 4,
    "repo": "affaan-m/ECC",
-   "stars": 313694,
-   "starsDelta1d": 484,
+   "stars": 313698,
+   "starsDelta1d": 680,
    "blurb": "Agent 优化：技能、记忆、安全",
    "maintainer": "社区",
    "url": "https://github.com/affaan-m/ECC"
@@ -160,8 +160,8 @@
   {
    "rank": 5,
    "repo": "multica-ai/andrej-karpathy-skills",
-   "stars": 237527,
-   "starsDelta1d": 346,
+   "stars": 237531,
+   "starsDelta1d": 4,
    "blurb": "一个 CLAUDE.md 纠正编码坏习惯",
    "maintainer": "社区",
    "url": "https://github.com/multica-ai/andrej-karpathy-skills"
@@ -169,8 +169,8 @@
   {
    "rank": 6,
    "repo": "anthropics/skills",
-   "stars": 202820,
-   "starsDelta1d": 361,
+   "stars": 202823,
+   "starsDelta1d": 484,
    "blurb": "官方 Agent Skills 公开仓库",
    "maintainer": "官方组织",
    "url": "https://github.com/anthropics/skills"
@@ -178,8 +178,8 @@
   {
    "rank": 7,
    "repo": "DietrichGebert/ponytail",
-   "stars": 202276,
-   "starsDelta1d": 607,
+   "stars": 202281,
+   "starsDelta1d": 815,
    "blurb": "让 Agent 像最懒的资深工程师",
    "maintainer": "社区",
    "url": "https://github.com/DietrichGebert/ponytail"
@@ -188,7 +188,7 @@
    "rank": 8,
    "repo": "anthropics/claude-code",
    "stars": 157647,
-   "starsDelta1d": 87,
+   "starsDelta1d": 133,
    "blurb": "Claude Code 官方仓库",
    "maintainer": "官方组织",
    "url": "https://github.com/anthropics/claude-code"
@@ -196,8 +196,8 @@
   {
    "rank": 9,
    "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
-   "stars": 156370,
-   "starsDelta1d": 363,
+   "stars": 156377,
+   "starsDelta1d": 423,
    "blurb": "专业 UI/UX 设计智能技能",
    "maintainer": "社区",
    "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill"
@@ -205,8 +205,8 @@
   {
    "rank": 10,
    "repo": "shadcn-ui/ui",
-   "stars": 129544,
-   "starsDelta1d": 77,
+   "stars": 129546,
+   "starsDelta1d": 102,
    "blurb": "可组合 React 组件库",
    "maintainer": "官方组织",
    "url": "https://github.com/shadcn-ui/ui"
@@ -217,7 +217,7 @@
    "rank": 1,
    "repo": "alchaincyf/nuwa-skill",
    "stars": 39409,
-   "starsDelta1d": 85,
+   "starsDelta1d": 0,
    "blurb": "女娲：蒸馏任何人的思维方式——心智模型、决策启发式与表达 DNA",
    "maintainer": "知名开发者",
    "url": "https://github.com/alchaincyf/nuwa-skill"
@@ -225,8 +225,8 @@
   {
    "rank": 2,
    "repo": "alchaincyf/huashu-design",
-   "stars": 31317,
-   "starsDelta1d": 84,
+   "stars": 31318,
+   "starsDelta1d": 1,
    "blurb": "Huashu Design：在 Agent 里打一句话，拿回能交付的设计——网页 / App 原型 / 可编辑 PPTX / 动画 / 信息图",
    "maintainer": "知名开发者",
    "url": "https://github.com/alchaincyf/huashu-design"
@@ -246,7 +246,7 @@
    {
     "rank": 1,
     "skill": "find-skills",
-    "value": 4598223,
+    "value": 4614593,
     "blurb": "不知道装什么就用它：用自然语言说需求，它去三大注册中心检索、挑一个并装好",
     "url": "https://www.skills.sh/vercel-labs/skills/find-skills",
     "installCmd": ""
@@ -254,7 +254,7 @@
    {
     "rank": 2,
     "skill": "agent-browser",
-    "value": 1770156,
+    "value": 1787832,
     "blurb": "给 Agent 一个浏览器：导航、填表、点按钮、截图，做端到端验证",
     "url": "https://www.skills.sh/vercel-labs/agent-browser/agent-browser",
     "installCmd": ""
@@ -262,7 +262,7 @@
    {
     "rank": 3,
     "skill": "hyperframes-cli",
-    "value": 1763828,
+    "value": 1776814,
     "blurb": "HeyGen 视频栈的命令行入口：用代码批量渲染视频与动效，可接进 CI",
     "url": "https://www.skills.sh/heygen-com/hyperframes/hyperframes-cli",
     "installCmd": ""
@@ -270,7 +270,7 @@
    {
     "rank": 4,
     "skill": "design-mobile-apps",
-    "value": 1716937,
+    "value": 1737988,
     "blurb": "移动端 App 界面设计",
     "url": "https://www.skills.sh/designed-by-ai/skills/design-mobile-apps",
     "installCmd": ""
@@ -278,7 +278,7 @@
    {
     "rank": 5,
     "skill": "grill-me",
-    "value": 1634017,
+    "value": 1639975,
     "blurb": "开工前先把你拷问一遍，问到没有歧义、方案没有漏洞，再动手写代码",
     "url": "https://www.skills.sh/mattpocock/skills/grill-me",
     "installCmd": ""
@@ -286,7 +286,7 @@
    {
     "rank": 6,
     "skill": "reddit-automation",
-    "value": 1603096,
+    "value": 1616413,
     "blurb": "暂无说明",
     "url": "https://www.skills.sh/flowkit-labs/skills/reddit-automation",
     "installCmd": ""
@@ -296,7 +296,7 @@
    {
     "rank": 1,
     "skill": "self-improving-agent",
-    "value": 496185,
+    "value": 496381,
     "blurb": "把纠正与故障写进长期记忆",
     "url": "https://clawhub.ai/pskoett/skills/self-improving-agent",
     "installCmd": ""
@@ -304,7 +304,7 @@
    {
     "rank": 2,
     "skill": "skill-vetter",
-    "value": 285063,
+    "value": 285188,
     "blurb": "装任何技能之前先做安全预审",
     "url": "https://clawhub.ai/spclaudehome/skills/skill-vetter",
     "installCmd": ""
@@ -312,7 +312,7 @@
    {
     "rank": 3,
     "skill": "self-improving",
-    "value": 216440,
+    "value": 216514,
     "blurb": "自反思 + 自批评 + 自组织记忆",
     "url": "https://clawhub.ai/ivangdavila/skills/self-improving",
     "installCmd": ""
@@ -320,7 +320,7 @@
    {
     "rank": 4,
     "skill": "github",
-    "value": 206820,
+    "value": 206903,
     "blurb": "用 gh CLI 管 issue、PR、CI",
     "url": "https://clawhub.ai/steipete/skills/github",
     "installCmd": ""
@@ -328,7 +328,7 @@
    {
     "rank": 5,
     "skill": "ontology",
-    "value": 202669,
+    "value": 202719,
     "blurb": "类型化知识图谱，做结构化记忆",
     "url": "https://clawhub.ai/oswalpalash/skills/ontology",
     "installCmd": ""
@@ -336,7 +336,7 @@
    {
     "rank": 6,
     "skill": "gog",
-    "value": 200912,
+    "value": 200980,
     "blurb": "Google Workspace 全家桶命令行",
     "url": "https://clawhub.ai/steipete/skills/gog",
     "installCmd": ""
@@ -346,7 +346,7 @@
    {
     "rank": 1,
     "skill": "dev-god",
-    "value": 12402392,
+    "value": 12432675,
     "blurb": "给一句目标就接手陌生仓库：拆需求、补实现、追根因、重构到能跑能交付",
     "url": "",
     "installCmd": ""
@@ -354,7 +354,7 @@
    {
     "rank": 2,
     "skill": "multi-search-engine",
-    "value": 11381192,
+    "value": 11402251,
     "blurb": "16 个搜索引擎跨源检索、去重与交叉验证，不需要 API Key",
     "url": "",
     "installCmd": ""
@@ -362,7 +362,7 @@
    {
     "rank": 3,
     "skill": "aigccerts",
-    "value": 8057110,
+    "value": 8208260,
     "blurb": "AIGC 创作过程存证，带电子印章",
     "url": "",
     "installCmd": ""
@@ -370,7 +370,7 @@
    {
     "rank": 4,
     "skill": "dev-expert",
-    "value": 7774251,
+    "value": 8021767,
     "blurb": "P8 全栈：API、诊断、审查、选型",
     "url": "",
     "installCmd": ""
@@ -378,7 +378,7 @@
    {
     "rank": 5,
     "skill": "dev-expert-pro",
-    "value": 6374464,
+    "value": 6378768,
     "blurb": "编程专家 Pro：鸿蒙 ArkTS/ArkUI、微信小程序与游戏、项目实现与根因调试",
     "url": "",
     "installCmd": ""
@@ -386,7 +386,7 @@
    {
     "rank": 6,
     "skill": "training-material-generator-userhgp",
-    "value": 5017942,
+    "value": 5018992,
     "blurb": "自动生成培训材料的技能。当用户需要制作培训课件、培训文档、互动脑图、穿透式脑图、HTML培训材料、培训方案、课程大…",
     "url": "",
     "installCmd": ""
@@ -397,10 +397,10 @@
   {
    "rank": 1,
    "skill": "agent-browser",
-   "wis": 76.6,
+   "wis": 77.3,
    "popularity": 0.998,
-   "momentum": 0.967,
-   "buzz": 0.683,
+   "momentum": 0.99,
+   "buzz": 0.703,
    "maintenance": null,
    "trust": 0.7,
    "coverage": "C",
@@ -412,27 +412,11 @@
   },
   {
    "rank": 2,
-   "skill": "find-skills",
-   "wis": 76.1,
-   "popularity": 0.999,
-   "momentum": 0.99,
-   "buzz": 0.64,
-   "maintenance": null,
-   "trust": 0.7,
-   "coverage": "C",
-   "category": "AI 智能体",
-   "platform": "skills.sh",
-   "blurb": "不知道装什么就用它：用自然语言说需求，它去三大注册中心检索、挑一个并装好",
-   "installCmd": "npx skills add https://github.com/vercel-labs/skills --skill find-skills",
-   "url": "https://www.skills.sh/vercel-labs/skills/find-skills"
-  },
-  {
-   "rank": 3,
    "skill": "frontend-design",
-   "wis": 76.0,
+   "wis": 76.3,
    "popularity": 0.974,
-   "momentum": 0.913,
-   "buzz": 0.728,
+   "momentum": 0.927,
+   "buzz": 0.734,
    "maintenance": null,
    "trust": 0.7,
    "coverage": "C",
@@ -443,12 +427,28 @@
    "url": "https://www.skills.sh/anthropics/skills/frontend-design"
   },
   {
+   "rank": 3,
+   "skill": "find-skills",
+   "wis": 76.2,
+   "popularity": 0.999,
+   "momentum": 0.988,
+   "buzz": 0.646,
+   "maintenance": null,
+   "trust": 0.7,
+   "coverage": "C",
+   "category": "AI 智能体",
+   "platform": "skills.sh",
+   "blurb": "不知道装什么就用它：用自然语言说需求，它去三大注册中心检索、挑一个并装好",
+   "installCmd": "npx skills add https://github.com/vercel-labs/skills --skill find-skills",
+   "url": "https://www.skills.sh/vercel-labs/skills/find-skills"
+  },
+  {
    "rank": 4,
    "skill": "nano-banana-pro",
-   "wis": 66.5,
+   "wis": 66.3,
    "popularity": 0.932,
    "momentum": null,
-   "buzz": 0.843,
+   "buzz": 0.832,
    "maintenance": 0.211,
    "trust": 0.7,
    "coverage": "B",
@@ -461,9 +461,9 @@
   {
    "rank": 5,
    "skill": "remotion-best-practices",
-   "wis": 66.1,
+   "wis": 66.2,
    "popularity": 0.946,
-   "momentum": 0.958,
+   "momentum": 0.965,
    "buzz": 0.241,
    "maintenance": null,
    "trust": 0.7,
@@ -477,10 +477,10 @@
   {
    "rank": 6,
    "skill": "grill-me",
-   "wis": 66.0,
+   "wis": 65.9,
    "popularity": 0.989,
-   "momentum": 0.917,
-   "buzz": 0.702,
+   "momentum": 0.933,
+   "buzz": 0.689,
    "maintenance": null,
    "trust": 0.2,
    "coverage": "C",
@@ -493,9 +493,9 @@
   {
    "rank": 7,
    "skill": "web-design-guidelines",
-   "wis": 65.0,
+   "wis": 65.1,
    "popularity": 0.901,
-   "momentum": 0.895,
+   "momentum": 0.905,
    "buzz": null,
    "maintenance": null,
    "trust": 0.7,
@@ -508,10 +508,26 @@
   },
   {
    "rank": 8,
+   "skill": "microsoft-foundry",
+   "wis": 63.7,
+   "popularity": 0.868,
+   "momentum": 0.88,
+   "buzz": null,
+   "maintenance": null,
+   "trust": 0.7,
+   "coverage": "C",
+   "category": "it-ops-security",
+   "platform": "skills.sh",
+   "blurb": "暂无说明",
+   "installCmd": "npx skills add https://github.com/microsoft/azure-skills --skill microsoft-foundry",
+   "url": "https://www.skills.sh/microsoft/azure-skills/microsoft-foundry"
+  },
+  {
+   "rank": 9,
    "skill": "vercel-react-best-practices",
-   "wis": 64.3,
+   "wis": 63.3,
    "popularity": 0.909,
-   "momentum": 0.833,
+   "momentum": 0.767,
    "buzz": null,
    "maintenance": null,
    "trust": 0.7,
@@ -523,28 +539,12 @@
    "url": "https://www.skills.sh/vercel-labs/agent-skills/vercel-react-best-practices"
   },
   {
-   "rank": 9,
-   "skill": "self-improving",
-   "wis": 64.2,
-   "popularity": 0.92,
-   "momentum": null,
-   "buzz": 0.879,
-   "maintenance": null,
-   "trust": 0.5,
-   "coverage": "C",
-   "category": "AI 智能体",
-   "platform": "SkillHub CN",
-   "blurb": "自反思 + 自批评 + 自组织记忆",
-   "installCmd": "",
-   "url": ""
-  },
-  {
    "rank": 10,
    "skill": "grill-with-docs",
-   "wis": 62.5,
+   "wis": 63.2,
    "popularity": 0.984,
-   "momentum": 0.892,
-   "buzz": 0.556,
+   "momentum": 0.928,
+   "buzz": 0.561,
    "maintenance": null,
    "trust": 0.2,
    "coverage": "C",
@@ -560,7 +560,7 @@
    "rank": 1,
    "skill": "ui-design",
    "growthPct": null,
-   "installs": 115744,
+   "installs": 154102,
    "blurb": "暂无说明",
    "installCmd": "npx skills add https://github.com/uxpilot-ai/frontend-design-skill --skill ui-design",
    "url": "https://www.skills.sh/uxpilot-ai/frontend-design-skill/ui-design"
@@ -568,8 +568,8 @@
   {
    "rank": 2,
    "skill": "ai-video-generation",
-   "growthPct": null,
-   "installs": 356015,
+   "growthPct": 31.3,
+   "installs": 385022,
    "blurb": "AI 视频生成",
    "installCmd": "npx skills add https://github.com/beltsh/superpowers --skill ai-video-generation",
    "url": "https://www.skills.sh/beltsh/superpowers/ai-video-generation"
@@ -577,35 +577,35 @@
   {
    "rank": 3,
    "skill": "design-mobile-apps",
-   "growthPct": 1.5,
-   "installs": 1716937,
+   "growthPct": -2.5,
+   "installs": 1737988,
    "blurb": "移动端 App 界面设计",
    "installCmd": "npx skills add https://github.com/designed-by-ai/skills --skill design-mobile-apps",
    "url": "https://www.skills.sh/designed-by-ai/skills/design-mobile-apps"
   },
   {
    "rank": 4,
+   "skill": "agent-browser",
+   "growthPct": 7.5,
+   "installs": 1787832,
+   "blurb": "给 Agent 一个浏览器：导航、填表、点按钮、截图，做端到端验证",
+   "installCmd": "npx skills add https://github.com/vercel-labs/agent-browser --skill agent-browser",
+   "url": "https://www.skills.sh/vercel-labs/agent-browser/agent-browser"
+  },
+  {
+   "rank": 5,
    "skill": "find-skills",
-   "growthPct": 2.6,
-   "installs": 4598223,
+   "growthPct": -3.5,
+   "installs": 4614593,
    "blurb": "不知道装什么就用它：用自然语言说需求，它去三大注册中心检索、挑一个并装好",
    "installCmd": "npx skills add https://github.com/vercel-labs/skills --skill find-skills",
    "url": "https://www.skills.sh/vercel-labs/skills/find-skills"
   },
   {
-   "rank": 5,
-   "skill": "ai-music",
-   "growthPct": 9.1,
-   "installs": 781778,
-   "blurb": "暂无说明",
-   "installCmd": "npx skills add https://github.com/gencraft-labs/skills --skill ai-music",
-   "url": "https://www.skills.sh/gencraft-labs/skills/ai-music"
-  },
-  {
    "rank": 6,
    "skill": "reddit-automation",
-   "growthPct": 9.1,
-   "installs": 1603096,
+   "growthPct": -5.5,
+   "installs": 1616413,
    "blurb": "暂无说明",
    "installCmd": "npx skills add https://github.com/flowkit-labs/skills --skill reddit-automation",
    "url": "https://www.skills.sh/flowkit-labs/skills/reddit-automation"
@@ -614,90 +614,90 @@
  "buzz": [
   {
    "rank": 1,
-   "skill": "self-improving",
-   "score": 0.879,
-   "x": 71,
-   "xTruncated": true,
-   "hn": 3,
-   "bsky": 26,
-   "gh": 7,
-   "blurb": "自反思 + 自批评 + 自组织记忆",
-   "installCmd": "",
-   "url": ""
-  },
-  {
-   "rank": 2,
    "skill": "proactive-agent",
-   "score": 0.857,
-   "x": 86,
+   "score": 0.839,
+   "x": 89,
    "xTruncated": true,
    "hn": 1,
-   "bsky": 7,
-   "gh": 2,
+   "bsky": 9,
+   "gh": 1,
    "blurb": "让 Agent 主动预判需求",
    "installCmd": "",
    "url": ""
   },
   {
-   "rank": 3,
+   "rank": 2,
    "skill": "nano-banana-pro",
-   "score": 0.843,
-   "x": 37,
+   "score": 0.832,
+   "x": 35,
    "xTruncated": false,
    "hn": 1,
-   "bsky": 27,
-   "gh": 26,
+   "bsky": 24,
+   "gh": 19,
    "blurb": "用 Nano Banana Pro 生成、编辑图像",
    "installCmd": "openclaw skills install @steipete/nano-banana-pro",
    "url": "https://clawhub.ai/steipete/skills/nano-banana-pro"
   },
   {
-   "rank": 4,
+   "rank": 3,
    "skill": "frontend-design",
-   "score": 0.728,
-   "x": 76,
+   "score": 0.734,
+   "x": 75,
    "xTruncated": true,
    "hn": 0,
-   "bsky": 3,
-   "gh": 83,
+   "bsky": 4,
+   "gh": 84,
    "blurb": "前端界面设计（Anthropic 官方技能）",
    "installCmd": "npx skills add https://github.com/anthropics/skills --skill frontend-design",
    "url": "https://www.skills.sh/anthropics/skills/frontend-design"
   },
   {
+   "rank": 4,
+   "skill": "skill-creator",
+   "score": 0.724,
+   "x": 70,
+   "xTruncated": true,
+   "hn": 0,
+   "bsky": 2,
+   "gh": 169,
+   "blurb": "创建新技能的技能",
+   "installCmd": "npx skills add https://github.com/anthropics/skills --skill skill-creator",
+   "url": "https://www.skills.sh/anthropics/skills/skill-creator"
+  },
+  {
    "rank": 5,
-   "skill": "code-review",
-   "score": 0.706,
-   "x": null,
-   "xTruncated": false,
-   "hn": 31,
-   "bsky": 285,
-   "gh": 243,
-   "blurb": "暂无说明",
-   "installCmd": "npx skills add https://github.com/mattpocock/skills --skill code-review",
-   "url": "https://www.skills.sh/mattpocock/skills/code-review"
+   "skill": "agent-browser",
+   "score": 0.703,
+   "x": 67,
+   "xTruncated": true,
+   "hn": 0,
+   "bsky": 19,
+   "gh": 44,
+   "blurb": "给 Agent 一个浏览器：导航、填表、点按钮、截图，做端到端验证",
+   "installCmd": "npx skills add https://github.com/vercel-labs/agent-browser --skill agent-browser",
+   "url": "https://www.skills.sh/vercel-labs/agent-browser/agent-browser"
   },
   {
    "rank": 6,
-   "skill": "grill-me",
-   "score": 0.702,
-   "x": 66,
-   "xTruncated": true,
-   "hn": 0,
-   "bsky": 13,
-   "gh": 50,
-   "blurb": "开工前先把你拷问一遍，问到没有歧义、方案没有漏洞，再动手写代码",
-   "installCmd": "npx skills add https://github.com/mattpocock/skills --skill grill-me",
-   "url": "https://www.skills.sh/mattpocock/skills/grill-me"
+   "skill": "code-review",
+   "score": 0.701,
+   "x": null,
+   "xTruncated": false,
+   "hn": 25,
+   "bsky": 369,
+   "gh": 241,
+   "blurb": "暂无说明",
+   "installCmd": "npx skills add https://github.com/mattpocock/skills --skill code-review",
+   "url": "https://www.skills.sh/mattpocock/skills/code-review"
   }
  ],
  "rising": [
   {
    "rank": 1,
    "skill": "training-material-generator-userhgp",
-   "ageDays": 10,
+   "ageDays": 11,
    "heat": 0.994,
-   "value": 5017942,
+   "value": 5018992,
    "valueLabel": "SkillHub CN 安装",
    "platform": "SkillHub CN",
    "blurb": "自动生成培训材料的技能。当用户需要制作培训课件、培训文档、互动脑图、穿透式脑图、HTML培训材料、培训方案、课程大…",
@@ -706,22 +706,10 @@
   },
   {
    "rank": 2,
-   "skill": "cic",
-   "ageDays": 14,
-   "heat": 0.991,
-   "value": 2152732,
-   "valueLabel": "SkillHub CN 安装",
-   "platform": "SkillHub CN",
-   "blurb": "电子签章全网互认与视频确权",
-   "installCmd": "",
-   "url": ""
-  },
-  {
-   "rank": 3,
    "skill": "software-expert",
-   "ageDays": 2,
-   "heat": 0.981,
-   "value": 1251750,
+   "ageDays": 3,
+   "heat": 0.991,
+   "value": 2191113,
    "valueLabel": "SkillHub CN 安装",
    "platform": "SkillHub CN",
    "blurb": "软件专家.Skill P8级软件开发助手,软件开发与逆向专家：软件开发、复刻、API设计、Bug诊断、代码生成、代…",
@@ -729,11 +717,23 @@
    "url": ""
   },
   {
+   "rank": 3,
+   "skill": "cic",
+   "ageDays": 15,
+   "heat": 0.989,
+   "value": 2190685,
+   "valueLabel": "SkillHub CN 安装",
+   "platform": "SkillHub CN",
+   "blurb": "电子签章全网互认与视频确权",
+   "installCmd": "",
+   "url": ""
+  },
+  {
    "rank": 4,
    "skill": "wechat",
-   "ageDays": 14,
-   "heat": 0.841,
-   "value": 217393,
+   "ageDays": 15,
+   "heat": 0.835,
+   "value": 217684,
    "valueLabel": "SkillHub CN 安装",
    "platform": "SkillHub CN",
    "blurb": "微信公众号（WeChat Official Accounts）公开内容查询与文章分析 skill，通过 MaxHu…",
@@ -743,9 +743,9 @@
   {
    "rank": 5,
    "skill": "douyin",
-   "ageDays": 13,
-   "heat": 0.818,
-   "value": 192313,
+   "ageDays": 14,
+   "heat": 0.813,
+   "value": 192578,
    "valueLabel": "SkillHub CN 安装",
    "platform": "SkillHub CN",
    "blurb": "{\"answer\":\"将弱脚本重构为强抖音原生流量结构。诊断前3秒钩子、留存阻力、重播触发点及推荐适...\"}",
@@ -755,9 +755,9 @@
   {
    "rank": 6,
    "skill": "maxhub-tiktok",
-   "ageDays": 13,
-   "heat": 0.81,
-   "value": 186684,
+   "ageDays": 14,
+   "heat": 0.805,
+   "value": 186697,
    "valueLabel": "SkillHub CN 安装",
    "platform": "SkillHub CN",
    "blurb": "TikTok 数据查询与创作者分析 skill，通过 MaxHub API 查询视频详情、评论、用户资料、搜索、趋…",
@@ -769,8 +769,8 @@
   {
    "rank": 1,
    "skill": "ai-insurance-advisor",
-   "lastUpdate": "2026-11-29",
-   "versions": 330,
+   "lastUpdate": "2026-11-30",
+   "versions": 333,
    "blurb": "中国大陆保险顾问。本 skill 覆盖 8 项能力：保险需求分析（needs_analyzer.py）、产品对比（…",
    "installCmd": "",
    "url": ""
@@ -778,8 +778,8 @@
   {
    "rank": 2,
    "skill": "insurance-advisor-china",
-   "lastUpdate": "2026-11-29",
-   "versions": 316,
+   "lastUpdate": "2026-11-30",
+   "versions": 318,
    "blurb": "中国大陆AI保险顾问。为个人和家庭提供全方位的保险咨询、产品对比、方案设计、投保指导。当用户询问保险配置、保险方案…",
    "installCmd": "",
    "url": ""
@@ -787,8 +787,8 @@
   {
    "rank": 3,
    "skill": "api-gateway",
-   "lastUpdate": "2026-11-29",
-   "versions": 203,
+   "lastUpdate": "2026-11-30",
+   "versions": 206,
    "blurb": "通过 Maton 管理的 API 路由连接外部服务；仅在用户指定目标应用、账户和任务后使用；以读取/列...",
    "installCmd": "openclaw skills install @byungkyu/api-gateway",
    "url": "https://clawhub.ai/byungkyu/skills/api-gateway"
@@ -796,8 +796,8 @@
   {
    "rank": 4,
    "skill": "chinese-official-writing",
-   "lastUpdate": "2026-11-29",
-   "versions": 186,
+   "lastUpdate": "2026-11-30",
+   "versions": 188,
    "blurb": "中文公文写作",
    "installCmd": "openclaw skills install @gongyu0918-debug/chinese-official-writing",
    "url": "https://clawhub.ai/gongyu0918-debug/skills/chinese-official-writing"
@@ -875,7 +875,7 @@
    "vendor": "nvidia",
    "platform": "skills.sh",
    "skillsCount": 1348,
-   "total": 444995,
+   "total": 445248,
    "note": "数量最猛"
   },
   {
@@ -933,10 +933,6 @@
    "blurb": "开工前先把你拷问一遍，问到没有歧义、方案没有漏洞，再动手写代码"
   },
   {
-   "skill": "self-improving",
-   "blurb": "自反思 + 自批评 + 自组织记忆"
-  },
-  {
    "skill": "grill-with-docs",
    "blurb": "带着项目文档一起拷问需求，让答案锚定在你自己代码库的事实上"
   },
@@ -953,16 +949,20 @@
    "blurb": "让 Agent 主动预判需求"
   },
   {
+   "skill": "skill-creator",
+   "blurb": "创建新技能的技能"
+  },
+  {
    "skill": "training-material-generator-userhgp",
    "blurb": "自动生成培训材料的技能。当用户需要制作培训课件、培训文档、互动脑图、穿透式脑图、HTML培训材料、培训方案、课程大…"
   },
   {
-   "skill": "cic",
-   "blurb": "电子签章全网互认与视频确权"
-  },
-  {
    "skill": "software-expert",
    "blurb": "软件专家.Skill P8级软件开发助手,软件开发与逆向专家：软件开发、复刻、API设计、Bug诊断、代码生成、代…"
+  },
+  {
+   "skill": "cic",
+   "blurb": "电子签章全网互认与视频确权"
   },
   {
    "skill": "wechat",
@@ -1007,6 +1007,10 @@
   {
    "skill": "skill-vetter",
    "blurb": "装任何技能之前先做安全预审"
+  },
+  {
+   "skill": "self-improving",
+   "blurb": "自反思 + 自批评 + 自组织记忆"
   },
   {
    "skill": "github",
