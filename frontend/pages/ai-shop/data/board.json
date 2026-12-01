@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-01 20:09",
+ "updated_at": "2026-12-01 20:18",
  "source": "AI价网 + cardnav + PriceAI + aibijia + 16688/aicdks/catfk 直拉 按商家遍历合并",
  "groups": [
   {
@@ -1086,7 +1086,7 @@
      "same_source": 1
     },
     {
-     "price": 8.76,
+     "price": 9.5,
      "shop": "蚂蚁AI",
      "platform": "链动小铺",
      "stock": 1,
@@ -1096,7 +1096,7 @@
      "same_source": 16,
      "sources": [
       {
-       "price": 8.76,
+       "price": 9.5,
        "shop": "蚂蚁AI",
        "platform": "链动小铺",
        "stock": 1,
@@ -1201,7 +1201,8 @@
        "url": "https://wzyp.cn/item/j2y00z"
       }
      ],
-     "pc": "2026-12-01"
+     "pc": "2026-12-01",
+     "minq": 2
     },
     {
      "price": 8.8,
@@ -5994,47 +5995,6 @@
      ]
     },
     {
-     "price": 4.5,
-     "shop": "还没想好",
-     "platform": "链动小铺",
-     "stock": 0,
-     "title": "Gemini pro 协议6个月（随机掉订阅 3小时到6个月 随机掉订阅 ）会掉订阅 体验版pro",
-     "url": "https://wzyp.cn/item/vczg1b",
-     "kind": "协议CDK",
-     "same_source": 4,
-     "sources": [
-      {
-       "price": 4.5,
-       "shop": "还没想好",
-       "platform": "链动小铺",
-       "stock": 0,
-       "url": "https://wzyp.cn/item/vczg1b"
-      },
-      {
-       "price": 5.0,
-       "shop": "超级码少",
-       "platform": "链动小铺",
-       "stock": 0,
-       "url": "https://wzyp.cn/item/1rlg9v"
-      },
-      {
-       "price": 5.0,
-       "shop": "Ai供销社-源头供货-招代理-分销码：000000001",
-       "platform": "链动小铺",
-       "stock": 0,
-       "url": "https://wzyp.cn/item/5qimi2"
-      },
-      {
-       "price": 5.5,
-       "shop": "pptv",
-       "platform": "链动小铺",
-       "stock": 0,
-       "url": "https://wzyp.cn/item/8gs79w"
-      }
-     ],
-     "pc": "2026-12-01"
-    },
-    {
      "price": 5.0,
      "shop": "LXY的Ai百货",
      "platform": "链动小铺",
@@ -6943,17 +6903,6 @@
        "url": "https://wzyp.cn/item/q0enx9"
       }
      ],
-     "pc": "2026-12-01"
-    },
-    {
-     "price": 5.6,
-     "shop": "纵享丝滑",
-     "platform": "链动小铺",
-     "stock": 0,
-     "title": "Gemini Pro 兑换｜6个月CDK自助开通｜会掉订阅 体验版",
-     "url": "https://wzyp.cn/item/och5a7",
-     "kind": "协议CDK",
-     "same_source": 1,
      "pc": "2026-12-01"
     },
     {
@@ -8203,7 +8152,7 @@
      "pc": "2026-12-01"
     },
     {
-     "price": 30.78,
+     "price": 29.88,
      "shop": "教长",
      "platform": "链动小铺",
      "stock": 44,
@@ -8213,7 +8162,7 @@
      "same_source": 8,
      "sources": [
       {
-       "price": 30.78,
+       "price": 29.88,
        "shop": "教长",
        "platform": "链动小铺",
        "stock": 44,
@@ -9105,7 +9054,7 @@
      ]
     },
     {
-     "price": 1004.25,
+     "price": 975.0,
      "shop": "鹰鹰小铺",
      "platform": "链动小铺",
      "stock": 11,
@@ -9116,7 +9065,7 @@
      "pc": "2026-11-29"
     },
     {
-     "price": 1308.1,
+     "price": 1270.0,
      "shop": "沐风AI codex源头 诚招代理",
      "platform": "链动小铺",
      "stock": 3,
@@ -9137,7 +9086,7 @@
      "same_source": 2
     },
     {
-     "price": 1437.88,
+     "price": 1396.0,
      "shop": "ai成品",
      "platform": "链动小铺",
      "stock": 10,
@@ -9588,7 +9537,7 @@
      "same_source": 1
     },
     {
-     "price": 149.35,
+     "price": 145.0,
      "shop": "AI华强北",
      "platform": "链动小铺",
      "stock": 26,
@@ -10113,7 +10062,7 @@
      "same_source": 1
     },
     {
-     "price": 0.6,
+     "price": 0.58,
      "shop": "词生量",
      "platform": "链动小铺",
      "stock": 488,
@@ -14394,7 +14343,7 @@
    "name": "虚拟卡 — 最便宜",
    "items": [
     {
-     "price": 0.87,
+     "price": 0.84,
      "shop": "陈平安",
      "platform": "链动小铺",
      "stock": 2,
@@ -14578,7 +14527,7 @@
      ]
     },
     {
-     "price": 1.55,
+     "price": 1.5,
      "shop": "AI小家",
      "platform": "链动小铺",
      "stock": 2,
@@ -14937,7 +14886,7 @@
      ]
     },
     {
-     "price": 2.18,
+     "price": 2.12,
      "shop": "AI小家",
      "platform": "链动小铺",
      "stock": 297,
