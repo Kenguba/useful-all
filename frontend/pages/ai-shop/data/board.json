@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-02 06:54",
+ "updated_at": "2026-12-02 07:05",
  "source": "AI价网 + cardnav + PriceAI + aibijia + 16688/aicdks/catfk 直拉 按商家遍历合并",
  "groups": [
   {
@@ -279,14 +279,14 @@
        "price": 9.9,
        "shop": "爱搜 AISO",
        "platform": "16688",
-       "stock": 41,
+       "stock": 39,
        "url": "https://www.16688.store/goods/G47867491"
       },
       {
        "price": 10.8,
        "shop": "YUJI",
        "platform": "16688",
-       "stock": 41,
+       "stock": 39,
        "url": "https://www.16688.store/goods/G43297811"
       },
       {
@@ -445,7 +445,7 @@
      "title": "自营- Plus 成品号 未接  张密2FA发货（upi渠道 12.1新开）",
      "url": "https://www.16688.store/goods/G41758117",
      "kind": "",
-     "same_source": 45,
+     "same_source": 46,
      "sources": [
       {
        "price": 8.5,
@@ -768,7 +768,7 @@
      "price": 8.72,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 34,
+     "stock": 64,
      "title": "Plus独享账号 · 新注册的upi账号 · 未接马 · 账密+2FA ·购物30分钟内质保",
      "url": "https://aicdks.com/product/104014",
      "kind": "",
@@ -1187,22 +1187,15 @@
      "pc": "2026-12-01"
     },
     {
-     "price": 9.27,
-     "shop": "牟利ai",
+     "price": 9.45,
+     "shop": "👑XAI店铺（全品类✨超市）🔥",
      "platform": "链动小铺",
-     "stock": 83,
-     "title": "【Upi渠道】Plus独享成品账号纯手工 |Codex未接|iCloud邮箱|质保首登| 发货 · 账密+2FA",
-     "url": "https://wzyp.cn/item/mx62ct",
+     "stock": 104,
+     "title": "【Upi渠道】Plus独享成品账号纯手工 |Codex未接|iCloud邮箱|质保首登| 发货  · 账密+2FA",
+     "url": "https://wzyp.cn/item/9vnnq1",
      "kind": "",
      "same_source": 12,
      "sources": [
-      {
-       "price": 9.27,
-       "shop": "牟利ai",
-       "platform": "链动小铺",
-       "stock": 83,
-       "url": "https://wzyp.cn/item/mx62ct"
-      },
       {
        "price": 9.45,
        "shop": "👑XAI店铺（全品类✨超市）🔥",
@@ -1216,6 +1209,13 @@
        "platform": "链动小铺",
        "stock": 103,
        "url": "https://wzyp.cn/item/9bwfnz"
+      },
+      {
+       "price": 10.0,
+       "shop": "蚂蚁AI",
+       "platform": "链动小铺",
+       "stock": 83,
+       "url": "https://wzyp.cn/item/ed4dat"
       },
       {
        "price": 10.13,
@@ -1273,7 +1273,8 @@
        "stock": 103,
        "url": "https://wzyp.cn/item/1yav1t"
       }
-     ]
+     ],
+     "pc": "2026-12-01"
     },
     {
      "price": 9.5,
@@ -3071,7 +3072,7 @@
      "price": 9.77,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 34,
+     "stock": 64,
      "title": "iCloud邮箱Plus独享成品号 已接马 质保1小时内首登 精品宽限期耐活老号，随机带0-3张重置卡",
      "url": "https://aicdks.com/product/116750",
      "kind": "",
@@ -6509,7 +6510,7 @@
        "price": 5.67,
        "shop": "牟利ai",
        "platform": "链动小铺",
-       "stock": 51,
+       "stock": 50,
        "url": "https://wzyp.cn/item/aeoju2"
       },
       {
@@ -9192,10 +9193,10 @@
     },
     {
      "price": 2380.0,
-     "shop": "electagpt.com",
+     "shop": "闪电AI 让您与神对话",
      "platform": "",
      "stock": 1,
-     "title": "SuperGrok Heavy",
+     "title": "SuperGrok Heavy · 默认规格",
      "url": "https://electagpt.com/products/grok-heavy",
      "kind": "成品号",
      "same_source": 1
@@ -11086,7 +11087,7 @@
        "price": 0.89,
        "shop": "幻境MirageAI",
        "platform": "链动小铺",
-       "stock": 14,
+       "stock": 13,
        "url": "https://wzyp.cn/item/u04lhu"
       },
       {
@@ -14284,7 +14285,7 @@
      "price": 2.78,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 216,
+     "stock": 19,
      "title": "Muse AI 10亿token 稳定成品号谷歌邮箱 账号密码2fa发货 质保2天",
      "url": "https://aicdks.com/product/114262",
      "kind": "10亿·成品号",
@@ -16924,9 +16925,30 @@
    9.24,
    1
   ],
-  "wzyp:mx62ct": [
-   29936035,
-   9.27,
+  "wzyp:9vnnq1": [
+   29933386,
+   8.4,
+   1,
+   102,
+   8.93,
+   1,
+   103,
+   10.5,
+   1,
+   243,
+   10.48,
+   1,
+   363,
+   7.88,
+   1,
+   656,
+   10.5,
+   1,
+   58,
+   10.48,
+   1,
+   348,
+   9.45,
    1
   ],
   "wzyp:su8zbr": [
