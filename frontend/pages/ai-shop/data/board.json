@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-02 05:33",
+ "updated_at": "2026-12-02 05:54",
  "source": "AI价网 + cardnav + PriceAI + aibijia + 16688/aicdks/catfk 直拉 按商家遍历合并",
  "groups": [
   {
@@ -155,7 +155,7 @@
      "price": 6.54,
      "shop": "ZH",
      "platform": "16688",
-     "stock": 75,
+     "stock": 70,
      "title": "gopay渠道 手搓plus 带账密2FA 未接🐴  质保一小时内首登 5h 默认日抛。",
      "url": "https://www.16688.store/goods/G58013791",
      "kind": "",
@@ -165,15 +165,8 @@
        "price": 6.54,
        "shop": "ZH",
        "platform": "16688",
-       "stock": 75,
-       "url": "https://www.16688.store/goods/G58013791"
-      },
-      {
-       "price": 6.72,
-       "shop": "lzz_Codex小铺",
-       "platform": "自建站",
        "stock": 70,
-       "url": "https://www.16688.store/goods/G48674333"
+       "url": "https://www.16688.store/goods/G58013791"
       },
       {
        "price": 10.0,
@@ -1279,15 +1272,22 @@
      "pc": "2026-12-01"
     },
     {
-     "price": 9.45,
-     "shop": "👑XAI店铺（全品类✨超市）🔥",
+     "price": 9.27,
+     "shop": "牟利ai",
      "platform": "链动小铺",
-     "stock": 104,
-     "title": "【Upi渠道】Plus独享成品账号纯手工 |Codex未接|iCloud邮箱|质保首登| 发货  · 账密+2FA",
-     "url": "https://wzyp.cn/item/9vnnq1",
+     "stock": 103,
+     "title": "【Upi渠道】Plus独享成品账号纯手工 |Codex未接|iCloud邮箱|质保首登| 发货 · 账密+2FA",
+     "url": "https://wzyp.cn/item/mx62ct",
      "kind": "",
-     "same_source": 11,
+     "same_source": 12,
      "sources": [
+      {
+       "price": 9.27,
+       "shop": "牟利ai",
+       "platform": "链动小铺",
+       "stock": 103,
+       "url": "https://wzyp.cn/item/mx62ct"
+      },
       {
        "price": 9.45,
        "shop": "👑XAI店铺（全品类✨超市）🔥",
@@ -1301,13 +1301,6 @@
        "platform": "链动小铺",
        "stock": 103,
        "url": "https://wzyp.cn/item/9bwfnz"
-      },
-      {
-       "price": 10.0,
-       "shop": "蚂蚁AI",
-       "platform": "链动小铺",
-       "stock": 103,
-       "url": "https://wzyp.cn/item/ed4dat"
       },
       {
        "price": 10.13,
@@ -1365,8 +1358,7 @@
        "stock": 103,
        "url": "https://wzyp.cn/item/1yav1t"
       }
-     ],
-     "pc": "2026-12-01"
+     ]
     },
     {
      "price": 9.5,
@@ -1526,7 +1518,7 @@
      "price": 9.5,
      "shop": "一梦AI货源 招代理 对接吗yimeng",
      "platform": "16688",
-     "stock": 7,
+     "stock": 6,
      "title": "自营1- Plus 成品号 可codex 张密2FA (upi渠道 12.1新开)",
      "url": "https://www.16688.store/goods/G67182106",
      "kind": "",
@@ -1665,7 +1657,7 @@
      "title": "PLUS已接马 仅反代无账密|部分带重置|401可刷新 质保1h",
      "url": "https://wzyp.cn/item/jfd1tf",
      "kind": "",
-     "same_source": 20,
+     "same_source": 19,
      "sources": [
       {
        "price": 8.68,
@@ -6840,7 +6832,7 @@
      "title": "Gemini Plus 会员 6个月（兑换链接) 无需绑卡|可使用反重力|直接激活| 质保12 小时内激活",
      "url": "https://www.16688.store/goods/G91602177",
      "kind": "激活链接·免绑卡",
-     "same_source": 74,
+     "same_source": 73,
      "sources": [
       {
        "price": 14.88,
@@ -7887,6 +7879,13 @@
        "platform": "16688",
        "stock": 1,
        "url": "https://www.16688.store/goods/G33646918"
+      },
+      {
+       "price": 31.66,
+       "shop": "土豆AI小铺",
+       "platform": "自建站",
+       "stock": 1,
+       "url": "https://www.16688.store/goods/G42175446"
       }
      ]
     },
@@ -8907,7 +8906,7 @@
       {
        "price": 400.0,
        "shop": "个性个性AI源头批发",
-       "platform": "catfk",
+       "platform": "云猫寄售",
        "stock": 24,
        "url": "https://catfk.com/item/auypbd"
       }
@@ -13216,7 +13215,7 @@
        "price": 2.09,
        "shop": "aicdks",
        "platform": "aicdks",
-       "stock": 217,
+       "stock": 216,
        "url": "https://aicdks.com/product/111456"
       },
       {
@@ -16048,6 +16047,9 @@
    1,
    36,
    6.54,
+   1,
+   57,
+   6.72,
    1
   ],
   "https://16688.store/goods/G88334585": [
@@ -16991,30 +16993,9 @@
    9.24,
    1
   ],
-  "wzyp:9vnnq1": [
-   29933386,
-   8.4,
-   1,
-   102,
-   8.93,
-   1,
-   103,
-   10.5,
-   1,
-   243,
-   10.48,
-   1,
-   363,
-   7.88,
-   1,
-   656,
-   10.5,
-   1,
-   58,
-   10.48,
-   1,
-   348,
-   9.45,
+  "wzyp:mx62ct": [
+   29936035,
+   9.27,
    1
   ],
   "wzyp:su8zbr": [
@@ -21545,6 +21526,9 @@
    1,
    330,
    15.3,
+   1,
+   46,
+   14.88,
    1
   ],
   "wzyp:sxmo1e": [
