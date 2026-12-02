@@ -1,6 +1,6 @@
 # ip-check — IP 纯净度检测（IPPure 风格复刻）
 
-静态页组：主页 `index.html` 为 IP 查询主页，另有 12 个独立模块页（每页独立 URL，菜单点击跳转）；除 DNS 泄露检测的权威服务外无后端。多页共用部分（主题 / Cookie A / 导航 / 三出口检测 / 信任评分 / 安全信号 / DNS 泄露 / WebRTC / 设备指纹 / 出口历史）只存一份在 `shared/ipc-common.js` + `shared/ipc-common.css`，各页只写本页特有部分。
+静态页组：主页 `index.html` 为 IP 查询主页，另有 12 个独立模块页（每页独立 URL，菜单点击跳转）；除 DNS 泄露检测的权威服务外无后端。多页共用部分（主题 / Cookie A / 导航 / 三出口检测 / 信任评分 / 安全信号 / DNS 泄露 / WebRTC / 设备指纹 / 出口历史）只存一份在 `shared/ipc-common.js` + `shared/ipc-common.css`，各页只写本页特有部分。共享文件引用一律带版本号 `?v=N`，改共享文件必须同步把全部页面的 N 加一，防止浏览器拿旧缓存与新页面混版。
 
 ## 模块清单（与 ip.net.coffee 一一对应，检测项对齐、布局保留本站）
 
