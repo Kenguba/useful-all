@@ -1,0 +1,8 @@
+/* 首页分流出口汇总样式（Batch C 懒加载）：随 home/ipc-home-split.js 一同加载，表格渲染前必已就绪 */
+      .split-sum{font-size:13px;color:var(--text-secondary);line-height:1.6;padding:2px 0 8px}
+      .split-table{width:100%;border-collapse:collapse}
+      .split-table td{padding:8px 4px;font-size:13.5px;border-bottom:1px solid var(--divider-line);vertical-align:middle}
+      .split-table tr:last-child td{border-bottom:none}
+      .split-ip{font-weight:700;font-variant-numeric:tabular-nums;word-break:break-all}
+      .split-loc{color:var(--text-muted);font-size:12px}
+      .split-lat{color:var(--text-secondary);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
