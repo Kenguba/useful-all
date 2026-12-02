@@ -7,9 +7,9 @@
 <meta name="description" content="RTCPeerConnection + 公共 STUN 实测 ICE 候选，看 UDP 出口有没有绕开代理">
 <meta name="theme-color" content="#EEF6FA">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z' fill='%23229A4E'/></svg>">
-<link rel="preload" href="../shared/ipc-common.css?v=4" as="style">
-<link rel="preload" href="../shared/ipc-common.js?v=4" as="script">
-<link rel="stylesheet" href="../shared/ipc-common.css?v=4">
+<link rel="preload" href="../shared/ipc-common.css?v=5" as="style">
+<link rel="preload" href="../shared/ipc-common.js?v=5" as="script">
+<link rel="stylesheet" href="../shared/ipc-common.css?v=5">
 </head>
 <body>
 <div class="app-container">
@@ -23,23 +23,23 @@
   <main>
     <section class="ipc-card rv" style="--d:0s">
       <div class="ipc-card-hd"><span class="ipc-card-title">检测结果</span><button class="btn-pill" type="button" id="rerun">重新检测</button></div>
-      <div id="box"><div class="empty-note">检测中</div></div>
+      <div id="box" data-skel="kv:5"></div>
       <div class="ipc-card-note">内网地址（如 192.168 开头或 .local 掩码）没有定位价值，不算泄露；要看的是 srflx 公网候选与当前出口是否一致</div>
     </section>
     <section class="ipc-card rv" style="--d:.08s">
       <div class="ipc-card-hd"><span class="ipc-card-title">全部 ICE 候选</span></div>
-      <div id="candBox"><div class="empty-note">检测中</div></div>
+      <div id="candBox" data-skel="kv:4"></div>
     </section>
   </main>
   <footer class="ipc-footer" id="ipcFoot"></footer>
 </div>
 <div class="toast-banner" id="ipcToast"></div>
-<script src="../shared/ipc-common.js?v=4"></script>
+<script src="../shared/ipc-common.js?v=5"></script>
 <script>
 ipcChrome("webrtc");ipcReveal();
 async function run(){
-  $("box").innerHTML="<div class='empty-note'>"+L("检测中","Testing")+"</div>";
-  $("candBox").innerHTML="<div class='empty-note'>"+L("检测中","Testing")+"</div>";
+  $("box").innerHTML=skelFor($("box"));
+  $("candBox").innerHTML=skelFor($("candBox"));
   const exitIp=await probeV4().catch(()=> "");
   const r=await webrtcProbe(6000);
   if(!r.supported){$("box").innerHTML="<div class='empty-note'>"+L("当前浏览器不支持 WebRTC","WebRTC not supported in this browser")+"</div>";$("candBox").innerHTML="";return}

@@ -7,9 +7,9 @@
 <meta name="description" content="ChatGPT 与 Codex 出口 IP 纯净度、信任评分、属性、DNS、UDP 与指纹检测">
 <meta name="theme-color" content="#EEF6FA">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z' fill='%23229A4E'/></svg>">
-<link rel="preload" href="../shared/ipc-common.css?v=4" as="style">
-<link rel="preload" href="../shared/ipc-common.js?v=4" as="script">
-<link rel="stylesheet" href="../shared/ipc-common.css?v=4">
+<link rel="preload" href="../shared/ipc-common.css?v=5" as="style">
+<link rel="preload" href="../shared/ipc-common.js?v=5" as="script">
+<link rel="stylesheet" href="../shared/ipc-common.css?v=5">
 </head>
 <body>
 <div class="app-container">
@@ -22,19 +22,19 @@
   </header>
   <main>
     <section class="ipc-card rv" style="--d:0s"><div class="ipc-card-hd"><span class="ipc-card-title">出口 IP</span></div><div id="exitsBox"></div></section>
-    <section class="ipc-card rv" style="--d:.05s"><div class="ipc-card-hd"><span class="ipc-card-title">ChatGPT 信任评分（Trust Score）</span></div><div id="trustBox"><div class="empty-note">检测中</div></div></section>
-    <section class="ipc-card rv" style="--d:.1s"><div class="ipc-card-hd"><span class="ipc-card-title">ChatGPT 出口 IP 属性</span></div><div id="attrBox"><div class="empty-note">检测中</div></div></section>
-    <section class="ipc-card rv" style="--d:.15s"><div class="ipc-card-hd"><span class="ipc-card-title">ChatGPT 出口 IP 安全检测</span></div><div id="secBox"><div class="empty-note">检测中</div></div></section>
-    <section class="ipc-card rv" style="--d:.2s"><div class="ipc-card-hd"><span class="ipc-card-title">GPT · Codex 可用性检测</span><button class="btn-pill" type="button" onclick="location.reload()">刷新</button></div><div id="availBox"><div class="empty-note">检测中</div></div></section>
-    <section class="ipc-card rv" style="--d:.25s"><div class="ipc-card-hd"><span class="ipc-card-title">DNS 泄露检测</span></div><div id="dnsBox"><div class="empty-note">检测中</div></div></section>
-    <section class="ipc-card rv" style="--d:.3s"><div class="ipc-card-hd"><span class="ipc-card-title">WebRTC UDP 泄露检测</span></div><div id="rtcBox"><div class="empty-note">检测中</div></div></section>
+    <section class="ipc-card rv" style="--d:.05s"><div class="ipc-card-hd"><span class="ipc-card-title">ChatGPT 信任评分（Trust Score）</span></div><div id="trustBox" data-skel="trust:5"></div></section>
+    <section class="ipc-card rv" style="--d:.1s"><div class="ipc-card-hd"><span class="ipc-card-title">ChatGPT 出口 IP 属性</span></div><div id="attrBox" data-skel="kv:6"></div></section>
+    <section class="ipc-card rv" style="--d:.15s"><div class="ipc-card-hd"><span class="ipc-card-title">ChatGPT 出口 IP 安全检测</span></div><div id="secBox" data-skel="kv:5"></div></section>
+    <section class="ipc-card rv" style="--d:.2s"><div class="ipc-card-hd"><span class="ipc-card-title">GPT · Codex 可用性检测</span><button class="btn-pill" type="button" onclick="location.reload()">刷新</button></div><div id="availBox" data-skel="kv:3"></div></section>
+    <section class="ipc-card rv" style="--d:.25s"><div class="ipc-card-hd"><span class="ipc-card-title">DNS 泄露检测</span></div><div id="dnsBox" data-skel="kv:4"></div></section>
+    <section class="ipc-card rv" style="--d:.3s"><div class="ipc-card-hd"><span class="ipc-card-title">WebRTC UDP 泄露检测</span></div><div id="rtcBox" data-skel="kv:4"></div></section>
     <section class="ipc-card rv" style="--d:.35s"><div class="ipc-card-hd"><span class="ipc-card-title">ChatGPT 出口 IP 用户设备信息</span></div><div id="devBox"></div></section>
     <section class="ipc-card rv" style="--d:.4s"><div class="ipc-card-hd"><span class="ipc-card-title">ChatGPT 出口 IP 历史记录</span><button class="btn-pill" type="button" id="histClear">清除</button></div><div id="histBox"></div><div class="ipc-card-note">历史数据仅保存在浏览器本地，不上传</div></section>
   </main>
   <footer class="ipc-footer" id="ipcFoot"></footer>
 </div>
 <div class="toast-banner" id="ipcToast"></div>
-<script src="../shared/ipc-common.js?v=4"></script>
+<script src="../shared/ipc-common.js?v=5"></script>
 <script>
 initVendorPage({
   key:"gpt",supportName:"ChatGPT",exitHost:"chatgpt.com",exitLabel:"ChatGPT 出口 IP",

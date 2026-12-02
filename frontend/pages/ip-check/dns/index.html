@@ -7,9 +7,9 @@
 <meta name="description" content="权威日志法主检测、DoH 兜底：看你的 DNS 解析有没有走本地运营商泄露出去">
 <meta name="theme-color" content="#EEF6FA">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z' fill='%23229A4E'/></svg>">
-<link rel="preload" href="../shared/ipc-common.css?v=4" as="style">
-<link rel="preload" href="../shared/ipc-common.js?v=4" as="script">
-<link rel="stylesheet" href="../shared/ipc-common.css?v=4">
+<link rel="preload" href="../shared/ipc-common.css?v=5" as="style">
+<link rel="preload" href="../shared/ipc-common.js?v=5" as="script">
+<link rel="stylesheet" href="../shared/ipc-common.css?v=5">
 </head>
 <body>
 <div class="app-container">
@@ -23,18 +23,18 @@
   <main>
     <section class="ipc-card rv" style="--d:0s">
       <div class="ipc-card-hd"><span class="ipc-card-title">检测结果</span><button class="btn-pill" type="button" id="rerun">重新检测</button></div>
-      <div id="box"><div class="empty-note">检测中</div></div>
+      <div id="box" data-skel="kv:6"></div>
       <div class="ipc-card-note">权威日志法：页面触发浏览器解析随机子域名，请求回到本站权威 DNS 服务，服务直接记录来查询的解析器出口 IP 与 EDNS 子网；带 EDNS 子网视为已暴露，解析器国家与出口国家不一致视为泄露</div>
     </section>
   </main>
   <footer class="ipc-footer" id="ipcFoot"></footer>
 </div>
 <div class="toast-banner" id="ipcToast"></div>
-<script src="../shared/ipc-common.js?v=4"></script>
+<script src="../shared/ipc-common.js?v=5"></script>
 <script>
 ipcChrome("dns");ipcReveal();
 async function run(){
-  $("box").innerHTML="<div class='empty-note'>"+L("检测中，权威法最长约 6.5 秒","Testing, up to ~6.5s for the authoritative method")+"</div>";
+  $("box").innerHTML=skelFor($("box"));
   const exitIp=await probeV4().catch(()=> "");
   const r=await dnsLeakProbe(exitIp);
   const meta=dnsStatusMeta(r);

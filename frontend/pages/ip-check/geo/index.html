@@ -7,9 +7,9 @@
 <meta name="description" content="本机出口 IP 的多源共识定位、ASN 与运营商、WHOIS、路由历史与 BGP 拓扑详情">
 <meta name="theme-color" content="#EEF6FA">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z' fill='%23229A4E'/></svg>">
-<link rel="preload" href="../shared/ipc-common.css?v=4" as="style">
-<link rel="preload" href="../shared/ipc-common.js?v=4" as="script">
-<link rel="stylesheet" href="../shared/ipc-common.css?v=4">
+<link rel="preload" href="../shared/ipc-common.css?v=5" as="style">
+<link rel="preload" href="../shared/ipc-common.js?v=5" as="script">
+<link rel="stylesheet" href="../shared/ipc-common.css?v=5">
 </head>
 <body>
 <div class="app-container">
@@ -21,17 +21,17 @@
     </div>
   </header>
   <main>
-    <section class="ipc-card rv" style="--d:0s"><div class="ipc-card-hd"><span class="ipc-card-title">多源定位比对</span><span class="chip" id="consChip">检测中</span></div><div id="geoBox"><div class="empty-note">检测中</div></div></section>
-    <section class="ipc-card rv" style="--d:.05s"><div class="ipc-card-hd"><span class="ipc-card-title">位置与主机详情</span></div><div id="hostBox"><div class="empty-note">检测中</div></div></section>
-    <section class="ipc-card rv" style="--d:.1s"><div class="ipc-card-hd"><span class="ipc-card-title">ASN 与运营商</span></div><div id="asnBox"><div class="empty-note">检测中</div></div></section>
-    <section class="ipc-card rv" style="--d:.15s"><div class="ipc-card-hd"><span class="ipc-card-title">WHOIS / 企业</span></div><div id="whoisBox"><div class="empty-note">检测中</div></div></section>
-    <section class="ipc-card rv" style="--d:.2s"><div class="ipc-card-hd"><span class="ipc-card-title">ASN 路由历史</span></div><div id="histBox"><div class="empty-note">检测中</div></div></section>
-    <section class="ipc-card rv" style="--d:.25s"><div class="ipc-card-hd"><span class="ipc-card-title">BGP 拓扑与邻居</span></div><div id="bgpBox"><div class="empty-note">检测中</div></div></section>
+    <section class="ipc-card rv" style="--d:0s"><div class="ipc-card-hd"><span class="ipc-card-title">多源定位比对</span><span class="chip" id="consChip">检测中</span></div><div id="geoBox" data-skel="kv:8"></div></section>
+    <section class="ipc-card rv" style="--d:.05s"><div class="ipc-card-hd"><span class="ipc-card-title">位置与主机详情</span></div><div id="hostBox" data-skel="kv:6"></div></section>
+    <section class="ipc-card rv" style="--d:.1s"><div class="ipc-card-hd"><span class="ipc-card-title">ASN 与运营商</span></div><div id="asnBox" data-skel="kv:4"></div></section>
+    <section class="ipc-card rv" style="--d:.15s"><div class="ipc-card-hd"><span class="ipc-card-title">WHOIS / 企业</span></div><div id="whoisBox" data-skel="whois"></div></section>
+    <section class="ipc-card rv" style="--d:.2s"><div class="ipc-card-hd"><span class="ipc-card-title">ASN 路由历史</span></div><div id="histBox" data-skel="hist:3"></div></section>
+    <section class="ipc-card rv" style="--d:.25s"><div class="ipc-card-hd"><span class="ipc-card-title">BGP 拓扑与邻居</span></div><div id="bgpBox" data-skel="bgp"></div></section>
   </main>
   <footer class="ipc-footer" id="ipcFoot"></footer>
 </div>
 <div class="toast-banner" id="ipcToast"></div>
-<script src="../shared/ipc-common.js?v=4"></script>
+<script src="../shared/ipc-common.js?v=5"></script>
 <script>
 ipcChrome("geo");ipcReveal();
 function fmtNow(){const d=new Date();const z=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())+" "+z(d.getHours())+":"+z(d.getMinutes())}

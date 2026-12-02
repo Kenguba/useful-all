@@ -60,8 +60,9 @@ html.ipc-scroll-lock,body.ipc-scroll-lock{overflow:hidden}
 .panel-title{font-size:15px;font-weight:800}
 .panel-hint{font-size:12px;color:var(--text-muted)}
 .nav-menu-list{display:flex;flex-direction:column}
-.nav-menu-item{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:14px;width:100%;text-align:left;transition:background-color .18s ease}
+.nav-menu-item{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:14px;width:100%;text-align:left;transition:background-color .18s ease,transform .18s var(--ease-spring)}
 .nav-menu-item:hover{background:var(--card-sub-bg)}
+.nav-menu-item:active{transform:scale(.98)}
 .nav-menu-item.sliding-hover{background:var(--card-sub-bg)}
 .nav-menu-item.cur{background:var(--theme-tag-bg)}
 .nav-menu-icon{width:34px;height:34px;flex:none;border-radius:11px;background:var(--card-sub-bg);color:var(--theme-accent);display:inline-flex;align-items:center;justify-content:center}
@@ -69,8 +70,9 @@ html.ipc-scroll-lock,body.ipc-scroll-lock{overflow:hidden}
 .nav-menu-title{font-size:14.5px;font-weight:700;display:block}
 .nav-menu-desc{font-size:12px;color:var(--text-muted);margin-top:1px}
 .theme-swatch-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.theme-swatch-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;cursor:pointer;transition:background-color .18s ease}
-.theme-swatch-item:hover,.theme-swatch-item.active{background:var(--card-sub-bg)}
+.theme-swatch-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;cursor:pointer;transition:background-color .18s ease,transform .18s var(--ease-spring)}
+.theme-swatch-item:hover,.theme-swatch-item.active,.theme-swatch-item.sliding-hover{background:var(--card-sub-bg)}
+.theme-swatch-item:active{transform:scale(.97)}
 .swatch-orb-preview{width:22px;height:22px;flex:none;border-radius:50%}
 .swatch-label{font-size:12.5px;font-weight:600}
 
@@ -121,6 +123,21 @@ main{padding:2px 16px 0;display:flex;flex-direction:column;gap:16px}
 /* 骨架与入场 */
 .skl{display:inline-block;min-width:74px;height:13px;border-radius:6px;background:linear-gradient(90deg,var(--card-sub-bg) 25%,var(--divider-line) 50%,var(--card-sub-bg) 75%);background-size:200% 100%;animation:ipc-skl 1.25s ease-in-out infinite;vertical-align:-1px}
 @keyframes ipc-skl{from{background-position:180% 0}to{background-position:-20% 0}}
+/* 结构骨架尺寸（与最终 DOM 同高：kv 行、信任分数、刻度、整行、地图块、BGP 图块） */
+.skl-k{width:86px;height:15px;margin:2px 0}
+.skl-v{width:132px;height:15px;margin:2px 0}
+.skl-num{width:76px;height:40px;border-radius:9px}
+.skl-chip{width:64px;min-width:0;height:24px;border-radius:999px}
+.skl-track{display:block;width:100%;height:9px;border-radius:99px;margin:16px 0 14px}
+.skl-line{display:block;width:100%;height:14px}
+.skl-line.short{width:55%}
+.skl-row{padding:10px 0;border-bottom:1px solid var(--divider-line)}
+.skl-row:last-child{border-bottom:none}
+.skl-map{display:block;width:100%;height:300px;border-radius:14px}
+.skl-bgp{display:block;width:100%;height:190px;border-radius:12px;margin-bottom:6px}
+.news-item .skl-line.short{margin-top:7px}
+.sc-cell .skl-line{margin:3px 0}
+.sc-cell .skl-chip{display:block;margin:7px auto 2px}
 .rv{opacity:0;transform:translateY(12px)}
 .rv.in{opacity:1;transform:none;transition:opacity .55s ease var(--d,0s),transform .65s var(--ease-out) var(--d,0s)}
 .fade-swap{transition:opacity .18s ease}

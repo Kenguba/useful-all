@@ -7,9 +7,9 @@
 <meta name="description" content="从全球多个节点对目标 IP 或域名进行 Ping 延迟测试">
 <meta name="theme-color" content="#EEF6FA">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z' fill='%23229A4E'/></svg>">
-<link rel="preload" href="../shared/ipc-common.css?v=4" as="style">
-<link rel="preload" href="../shared/ipc-common.js?v=4" as="script">
-<link rel="stylesheet" href="../shared/ipc-common.css?v=4">
+<link rel="preload" href="../shared/ipc-common.css?v=5" as="style">
+<link rel="preload" href="../shared/ipc-common.js?v=5" as="script">
+<link rel="stylesheet" href="../shared/ipc-common.css?v=5">
 </head>
 <body>
 <div class="app-container">
@@ -30,7 +30,7 @@
   <footer class="ipc-footer" id="ipcFoot"></footer>
 </div>
 <div class="toast-banner" id="ipcToast"></div>
-<script src="../shared/ipc-common.js?v=4"></script>
+<script src="../shared/ipc-common.js?v=5"></script>
 <script>
 ipcChrome("ping");ipcReveal();
 /* Globalping 数据源：POST 创建测量拿到 id 后轮询结果，行按接口返回的探针列表渲染（数据驱动） */
@@ -72,7 +72,7 @@ let busy=false;
 async function run(target){
   if(busy)return;busy=true;
   const box=$("box");
-  box.innerHTML="<div class='empty-note'>正在向全球探针发起 Ping</div>";
+  box.innerHTML=skelHtml("table:10");
   $("stat").textContent="创建测量中";
   try{
     const created=await gpJson(GP,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"ping",target:target,limit:48,measurementOptions:{packets:3}})},15000);

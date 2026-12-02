@@ -101,6 +101,61 @@ window.IPC=(function(){
     let v=null;try{v=typeof fn==="function"?fn():fn}catch(e){}
     onceMap[key]=v;return v;
   }
+  /* 弹窗栈（全站唯一实现）：一层共享 backdrop、同一时刻只开一个面板；开新先关旧、切换全程 backdrop 不落不闪；面板关闭走 closing 快速淡出；滚动锁只在栈由空↔非空时各动一次。关闭入口分工：backdrop 点击 / ESC 走 requestClose；enableHistory 后栈自己 pushState，返回手势经 popstate 关最上层、程序关最后一个面板时顺带消费该历史条目；首页有自己的 SPA 历史，改用 setDelegate 把 requestClose 交回页面、由页面走自己的关闭路径（其 popstate 再经 set 同步视觉） */
+  const stack=(function(){
+    let bd=null,openEl=null,locked=false,histOn=false,histPushed=false,delegate=null;
+    function ensureBd(){
+      if(bd&&document.contains(bd))return bd;
+      bd=document.querySelector(".ipc-backdrop");
+      if(!bd){bd=document.createElement("div");bd.className="ipc-backdrop";document.body.appendChild(bd)}
+      if(!bd._ipcBound){bd._ipcBound=true;
+        ["touchmove","wheel"].forEach(ev=>bd.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+        bd.addEventListener("click",()=>requestClose());
+      }
+      return bd;
+    }
+    function visClose(el){
+      el.classList.add("closing");el.classList.remove("open");
+      el.querySelectorAll(".sliding-hover").forEach(x=>x.classList.remove("sliding-hover"));
+      setTimeout(()=>el.classList.remove("closing"),180);
+    }
+    function show(el){
+      if(!el||openEl===el)return;
+      if(openEl)visClose(openEl);
+      openEl=el;ensureBd().classList.add("open");
+      el.classList.remove("closing");el.classList.add("open");
+      if(!locked){locked=true;lockScroll()}
+    }
+    function hide(el){
+      if(!el||openEl!==el)return;
+      visClose(el);openEl=null;
+      if(bd)bd.classList.remove("open");
+      if(locked){locked=false;unlockScroll()}
+      if(histPushed){histPushed=false;try{history.back()}catch(e){}}
+    }
+    function open(el){
+      if(!el||openEl===el)return;
+      const wasEmpty=!openEl;
+      show(el);
+      if(wasEmpty&&histOn&&!histPushed){histPushed=true;try{history.pushState({ipcStack:1},"")}catch(e){histPushed=false}}
+    }
+    function requestClose(){
+      if(!openEl)return;
+      if(delegate){delegate(openEl);return}
+      if(histPushed){try{history.back()}catch(e){hide(openEl)}}
+      else hide(openEl);
+    }
+    document.addEventListener("keydown",e=>{if(e.key==="Escape")requestClose()});
+    window.addEventListener("popstate",()=>{if(histPushed){histPushed=false;if(openEl)hide(openEl)}});
+    return{
+      open:open,close:hide,requestClose:requestClose,
+      toggle:el=>{if(openEl===el)requestClose();else open(el)},
+      set:(el,on)=>{if(on)show(el);else hide(el)},
+      isOpen:el=>openEl===el,top:()=>openEl,
+      setDelegate:fn=>{delegate=fn},
+      enableHistory:()=>{histOn=true}
+    };
+  })();
   /* 数据域名预连接：本文件先于各页内联脚本执行，插入早于首次 fetch；按页只给各自实际调用的数据源（D 为域名表，map 值为下标，0 表示前五全量） */
   (function preconnect(){
     const D=["https://ipwho.is","https://ipinfo.io","https://ipapi.co","https://stat.ripe.net","https://dns.google","https://api.globalping.io"];
@@ -109,7 +164,7 @@ window.IPC=(function(){
     const sel=map[seg||"home"];
     (sel===0||sel===undefined?D.slice(0,5):sel.map(i=>D[i])).forEach(h=>{try{const l=document.createElement("link");l.rel="preconnect";l.href=h;l.crossOrigin="anonymous";document.head.appendChild(l)}catch(e){}});
   })();
-  return{lockScroll:lockScroll,unlockScroll:unlockScroll,attachPressDrag:attachPressDrag,prefetch:prefetch,bindPrefetch:bindPrefetch,speculation:speculation,lazyStart:lazyStart,idle:idle,loadOnce:loadOnce};
+  return{lockScroll:lockScroll,unlockScroll:unlockScroll,attachPressDrag:attachPressDrag,stack:stack,prefetch:prefetch,bindPrefetch:bindPrefetch,speculation:speculation,lazyStart:lazyStart,idle:idle,loadOnce:loadOnce};
 })();
 /* ip-check 子页面共享逻辑：主题/Cookie A、导航、数据源、出口探测、DNS/WebRTC、指纹
    与主页 index.html 同源实现，各子页只写本页特有部分，禁止复制本文件内容到页面里 */
@@ -348,20 +403,21 @@ function ipcChrome(activeKey){
   "</div></div>";
   const foot=$("ipcFoot");
   if(foot)foot.innerHTML="<div>"+L("定位多源共识 · RIPEstat 路由与 WHOIS · DNSBL 黑名单","Multi-source geolocation · RIPEstat · DNSBL")+"</div><div>"+L("全部检测均在本机浏览器实时执行","All checks run live in your browser")+"</div><div>"+L("本站无广告、无追踪脚本","No ads, no trackers")+"</div>";
-  const bd=$("ipcBackdrop");
-  function closePanels(){const anyOpen=document.querySelector(".ipc-panel.open");document.querySelectorAll(".ipc-panel.open").forEach(p=>{p.classList.add("closing");p.classList.remove("open");setTimeout(()=>p.classList.remove("closing"),180)});bd.classList.remove("open");if(anyOpen)IPC.unlockScroll()}
-  function openPanel(id){const p=$(id);const was=p.classList.contains("open");closePanels();if(!was){requestAnimationFrame(()=>{p.classList.add("open");bd.classList.add("open");IPC.lockScroll()})}}
-  ["touchmove","wheel"].forEach(ev=>bd.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
-  bd.addEventListener("click",closePanels);
+  /* 面板统一走共享弹窗栈：backdrop、滚动锁、ESC、返回手势都在栈里，页面不再自管开关 */
+  IPC.stack.enableHistory();
+  const navP=$("ipcNavPanel"),thP=$("ipcThemePanel");
   IPC.attachPressDrag({el:$("ipcMenuBtn"),threshold:420,itemSelector:".nav-menu-item",
-    onOpen:()=>{if(!$("ipcNavPanel").classList.contains("open"))openPanel("ipcNavPanel")},
+    onOpen:()=>{if(!IPC.stack.isOpen(navP))IPC.stack.open(navP)},
     onSelect:item=>item.click(),
-    onClick:()=>openPanel("ipcNavPanel")});
+    onClick:()=>IPC.stack.toggle(navP)});
   const db=$("darkModeBtn");
-  IPC.attachPressDrag({el:db,threshold:420,cancelOnLeave:true,
-    onOpen:()=>openPanel("ipcThemePanel"),
-    onTap:()=>{isDarkMode=!isDarkMode;db.classList.add("rotating");setTimeout(()=>db.classList.remove("rotating"),450);applyDark();applyThemeByGlobalIndex(currentGlobalThemeIndex);try{localStorage.setItem("ip-dark",isDarkMode?"1":"0")}catch(e){}writeSharedA();showToast(isDarkMode?L("已开启深色模式（长按可选 12 色主题）","Dark mode on (long-press for themes)"):L("已切换浅色模式","Light mode on"))}});
-  document.querySelectorAll(".theme-swatch-item").forEach(el=>el.addEventListener("click",()=>{applyThemeByGlobalIndex(Number(el.getAttribute("data-theme-idx")));closePanels();showToast(L("主题已切换","Theme changed"))}));
+  IPC.attachPressDrag({el:db,threshold:420,cancelOnLeave:true,itemSelector:".theme-swatch-item",
+    onOpen:()=>IPC.stack.open(thP),
+    onSlide:item=>{if(item){applyThemeByGlobalIndex(Number(item.getAttribute("data-theme-idx")));if(navigator.vibrate)navigator.vibrate(8)}},
+    onSelect:()=>{IPC.stack.close(thP);showToast(L("主题已切换","Theme changed"))},
+    onTap:()=>{if(IPC.stack.isOpen(thP)){IPC.stack.requestClose();return}isDarkMode=!isDarkMode;db.classList.add("rotating");setTimeout(()=>db.classList.remove("rotating"),450);applyDark();applyThemeByGlobalIndex(currentGlobalThemeIndex);try{localStorage.setItem("ip-dark",isDarkMode?"1":"0")}catch(e){}writeSharedA();showToast(isDarkMode?L("已开启深色模式（长按可选 12 色主题）","Dark mode on (long-press for themes)"):L("已切换浅色模式","Light mode on"))}});
+  document.querySelectorAll(".theme-swatch-item").forEach(el=>el.addEventListener("click",()=>{applyThemeByGlobalIndex(Number(el.getAttribute("data-theme-idx")));IPC.stack.close(thP);showToast(L("主题已切换","Theme changed"))}));
+  ipcSkeletons();
   $("langBtn").addEventListener("click",()=>{currentLang=currentLang==="en"?"zh":"en";try{localStorage.setItem("ip-lang",currentLang)}catch(e){}writeSharedA();location.reload()});
   IPC.bindPrefetch(head,".nav-menu-item");
   IPC.loadOnce("navSpec",()=>IPC.speculation(NAV_MODULES.map(m=>IPC_BASE+m.path)));
@@ -673,6 +729,28 @@ function exitHistory(key){
 }
 function kvRow(k,vHtml){return "<div class='kv-row'><span class='kv-k'>"+escapeHtml(k)+"</span><span class='kv-v'>"+vHtml+"</span></div>"}
 function skl(){return "<span class='skl'></span>"}
+/* 结构骨架（全站唯一实现）：按各渲染器的最终 DOM 同构生成——kv 行数、信任分块、历史条目、新闻行、场景格、表格行都与真实内容一一对应，数据到达逐块替换不跳版。页面只在容器上写 data-skel="种类:行数"，ipcChrome 时统一填充；重测重置用 skelFor(容器) 取回同一规格 */
+function skelKv(n){let h="";for(let i=0;i<n;i++)h+="<div class='kv-row'><span class='skl skl-k'></span><span class='skl skl-v'></span></div>";return h}
+function skelHist(n){let h="";for(let i=0;i<n;i++)h+="<div class='hist-item'><div class='hist-top'><span class='skl skl-k'></span><span class='skl skl-v'></span></div><div class='hist-meta'><span class='skl skl-line'></span></div></div>";return h}
+function skelHtml(spec){
+  const m=String(spec||"").split(":"),kind=m[0],n=parseInt(m[1],10)||0;
+  if(kind==="kv")return skelKv(n);
+  if(kind==="kvnote")return skelKv(n)+"<div class='ipc-card-note'><span class='skl skl-line'></span></div>";
+  if(kind==="trust")return "<div class='trust-wrap'><div style='display:flex;align-items:flex-end;gap:12px'><span class='skl skl-num'></span><span class='skl skl-chip'></span></div><div class='skl skl-track'></div></div>"+skelKv(n);
+  if(kind==="hist")return skelHist(n||3);
+  if(kind==="whois")return skelKv(4)+skelHist(1);
+  if(kind==="bgp"){let h="<div class='skl skl-bgp'></div>";for(let i=0;i<4;i++)h+="<div class='nb-row'><span class='skl skl-chip'></span><span class='skl skl-line'></span></div>";return h}
+  if(kind==="lines"){let h="";for(let i=0;i<(n||5);i++)h+="<div class='skl-row'><span class='skl skl-line'></span></div>";return h}
+  if(kind==="news"){let h="";for(let i=0;i<(n||6);i++)h+="<div class='news-item'><div class='skl skl-line'></div><div class='skl skl-line short'></div></div>";return h}
+  if(kind==="grid"){let h="<div class='sc-grid'>";for(let i=0;i<4;i++)h+="<div class='sc-cell'><div class='skl skl-line'></div><div class='skl skl-line'></div><span class='skl skl-chip'></span></div>";return h+"</div>"}
+  if(kind==="map")return "<div class='skl skl-map'></div>"+skelKv(1);
+  if(kind==="table"){const c="<span class='skl skl-k'></span>";let h="<table class='ipc-table'><tr><th>"+c+"</th><th>"+c+"</th><th>"+c+"</th><th>"+c+"</th><th>"+c+"</th></tr>";for(let i=0;i<(n||8);i++)h+="<tr><td><span class='skl skl-v'></span></td><td>"+c+"</td><td>"+c+"</td><td>"+c+"</td><td>"+c+"</td></tr>";return h+"</table>"}
+  return "";
+}
+function skelFor(el){return el?skelHtml(el.getAttribute("data-skel")):""}
+function ipcSkeletons(root){
+  (root||document).querySelectorAll("[data-skel]").forEach(el=>{if(!el.innerHTML.trim())el.innerHTML=skelHtml(el.getAttribute("data-skel"))});
+}
 function boolChip(v,okTxt,warnTxt){
   if(v===null||v===undefined)return "<span class='chip'>"+L("未测到","N/A")+"</span>";
   return v?"<span class='chip warn'>"+escapeHtml(warnTxt)+"</span>":"<span class='chip ok'>"+escapeHtml(okTxt)+"</span>";

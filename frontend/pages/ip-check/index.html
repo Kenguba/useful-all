@@ -7,7 +7,7 @@
 <meta name="description" content="IP 地址信息与纯净度检测：ASN、地理位置、人机流量比、IP 来源与属性、IPPure 系数">
 <meta name="theme-color" content="#EEF6FA">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z' fill='%23229A4E'/></svg>">
-<link rel="preload" href="shared/ipc-common.js?v=4" as="script">
+<link rel="preload" href="shared/ipc-common.js?v=5" as="script">
 <style>
     /* ================= 1. 核心动态 CSS 变量体系（完整继承 Ai比价.html 12色弥散系统） ================= */
     :root {
@@ -40,6 +40,8 @@
       --text-muted: #94A3B8;
       --pill-surface: #FFFFFF;
       --pill-shadow: 0 6px 20px rgba(15, 23, 42, 0.06), 0 2px 6px rgba(15, 23, 42, 0.03);
+      --ease-out: cubic-bezier(0.22, 0.9, 0.28, 1);
+      --ease-spring: cubic-bezier(0.34, 1.4, 0.44, 1);
     }
 
     /* 深色模式覆盖变量（单击右上角太阳按钮切换） */
@@ -253,9 +255,9 @@
 
     .theme-mode-btn.pressing,
     .hamburger-btn.pressing,
+    .theme-mode-btn:active,
     .hamburger-btn:active {
-      transform: scale(0.9);
-      box-shadow: 0 0 0 4px var(--search-glow);
+      transform: scale(0.93);
     }
 
     .sun-moon-svg {
@@ -274,83 +276,52 @@
       transform: rotate(180deg) scale(0.85);
     }
 
-    /* ================= 3.5 长按弹出的 12 色主题面板 & 汉堡导航下拉面板 ================= */
-    .theme-panel-backdrop,
-    .nav-menu-backdrop {
+    /* ================= 3.5 顶栏双弹窗（与子页共享同一套栈样式：实底面板 + 共享 backdrop，见 shared/ipc-common.css） ================= */
+    .ipc-backdrop {
       position: fixed;
       inset: 0;
       z-index: 98;
       background: rgba(15, 23, 42, 0.82);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.28s ease;
       overscroll-behavior: none;
     }
 
-    .theme-panel-backdrop.open,
-    .nav-menu-backdrop.open {
+    .ipc-backdrop.open {
       opacity: 1;
       pointer-events: auto;
     }
 
-    .theme-popover-panel,
-    .nav-dropdown-panel {
-      position: fixed;
-      top: 62px;
-      right: max(16px, calc((100vw - 560px) / 2 + 16px));
-      width: 296px;
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      border-radius: 24px;
-      padding: 14px;
-      box-shadow: 0 20px 40px -10px rgba(15, 23, 42, 0.18),
-                  0 4px 16px rgba(15, 23, 42, 0.06);
-      z-index: 101;
+    .ipc-panel {
+      position: absolute;
+      top: 52px;
+      right: 0;
+      width: min(338px, calc(100vw - 24px));
+      max-height: min(70vh, 560px);
+      overflow-y: auto;
       overscroll-behavior: none;
+      background: var(--card-bg);
+      border-radius: 22px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.20), 0 4px 16px rgba(15, 23, 42, 0.08);
+      padding: 14px;
+      z-index: 101;
       opacity: 0;
-      transform: translateY(-10px) scale(0.92);
+      transform: translateY(-8px) scale(0.985);
       transform-origin: top right;
       pointer-events: none;
       user-select: none;
-      transition: opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: opacity 0.24s ease, transform 0.3s var(--ease-out);
     }
 
-    [data-dark="true"] .theme-popover-panel,
-    [data-dark="true"] .nav-dropdown-panel {
-      background: rgba(21, 31, 50, 0.95);
-      border-color: rgba(255, 255, 255, 0.12);
-      box-shadow: 0 22px 44px -8px rgba(0, 0, 0, 0.55);
-    }
-
-    .theme-popover-panel.open,
-    .nav-dropdown-panel.open {
+    .ipc-panel.open {
       opacity: 1;
-      transform: translateY(0) scale(1);
+      transform: none;
       pointer-events: auto;
     }
 
-    .panel-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      padding: 0 4px;
-    }
-
-    .panel-title {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--text-primary);
-      letter-spacing: 0.3px;
-    }
-
-    .panel-hint {
-      font-size: 11px;
-      color: var(--text-secondary);
-      font-weight: 500;
+    .ipc-panel.closing {
+      transition: opacity 0.15s ease, transform 0.18s ease;
     }
 
     .theme-swatch-grid {
@@ -368,24 +339,20 @@
       background: rgba(248, 250, 252, 0.75);
       border: 1.5px solid transparent;
       cursor: pointer;
-      transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.18s var(--ease-spring), background-color 0.18s ease;
     }
 
     [data-dark="true"] .theme-swatch-item {
       background: rgba(30, 41, 59, 0.75);
     }
 
-    [data-dark="true"] .theme-swatch-item.active,
-    [data-dark="true"] .theme-swatch-item.sliding-hover {
-      background: rgba(30, 41, 59, 0.75);
-    }
-
     .theme-swatch-item.active,
     .theme-swatch-item.sliding-hover {
       background: var(--theme-tag-bg);
-      border-color: var(--theme-accent);
-      transform: scale(1.04);
-      box-shadow: 0 6px 16px -4px var(--search-glow);
+    }
+
+    .theme-swatch-item:active {
+      transform: scale(0.97);
     }
 
     .swatch-orb-preview {
@@ -429,7 +396,7 @@
       cursor: pointer;
       color: var(--text-primary);
       text-decoration: none;
-      transition: background-color 0.2s ease, transform 0.18s ease;
+      transition: background-color 0.18s ease, transform 0.18s var(--ease-spring);
     }
 
     @media (hover:hover) and (pointer:fine){
@@ -1575,8 +1542,8 @@
             </svg>
           </button>
 
-          <div class="theme-panel-backdrop" id="themeBackdrop"></div>
-          <div class="theme-popover-panel" id="themePopover">
+          <div class="ipc-backdrop" id="ipcBackdrop"></div>
+          <div class="ipc-panel" id="themePopover">
             <div class="panel-header">
               <span class="panel-title" id="panelTitle">12色弥散主题</span>
               <span class="panel-hint" id="panelHint">长按滑动或点击选择</span>
@@ -1584,8 +1551,7 @@
             <div class="theme-swatch-grid" id="themeSwatchGrid"></div>
           </div>
 
-          <div class="nav-menu-backdrop" id="navMenuBackdrop"></div>
-          <div class="nav-dropdown-panel" id="navDropdownPanel">
+          <div class="ipc-panel" id="navDropdownPanel">
             <div class="panel-header">
               <span class="panel-title" id="navPanelTitle">IPPure 检测模块</span>
               <span class="panel-hint" id="navPanelHint">点击直达对应模块</span>
@@ -1752,7 +1718,7 @@
 
   
 
-<script src="shared/ipc-common.js?v=4"></script>
+<script src="shared/ipc-common.js?v=5"></script>
 <script>"use strict";
 const $=id=>document.getElementById(id);
 /* ================= 12 色主题体系（新稿） ================= */
@@ -1957,7 +1923,9 @@ function renderThemeSwatches(){
 function updateSwatchActiveState(){
   document.querySelectorAll(".theme-swatch-item").forEach(el=>el.classList.toggle("active",Number(el.getAttribute("data-theme-idx"))===currentGlobalThemeIndex));
 }
-function panelVisual(open){const p=$("themePopover");const was=p.classList.contains("open");p.classList.toggle("open",open);$("themeBackdrop").classList.toggle("open",open);if(open&&!was)IPC.lockScroll();if(!open&&was)IPC.unlockScroll();if(!open)document.querySelectorAll(".theme-swatch-item").forEach(el=>el.classList.remove("sliding-hover"))}
+/* 顶栏双弹窗统一走共享弹窗栈（IPC.stack，见 shared/ipc-common.js）：一层 backdrop、互切不落、滚动锁与滑动高亮清理由栈负责；本页只保留 SPA 历史语义——栈的关闭请求（点 backdrop / ESC）交回本页关闭函数走 history.back()，popstate 再经 spaApply → panelVisual/menuVisual 同步视觉 */
+IPC.stack.setDelegate(el=>{if(el===$("themePopover"))closeThemePanel();else if(el===$("navDropdownPanel"))closeNavMenu()});
+function panelVisual(open){IPC.stack.set($("themePopover"),open)}
 function openThemePanel(){menuVisual(false);spaPush({menu:false,panel:true});panelVisual(true);if(navigator.vibrate)navigator.vibrate(18)}
 function closeThemePanel(){
   if(history.state&&history.state.spa&&history.state.spa.panel){history.back();return}
@@ -2008,17 +1976,9 @@ const NAV_ITEMS=[
 ];
 function renderNavMenu(){
   const list=$("navMenuList");if(!list)return;
-  list.innerHTML=NAV_ITEMS.map((it,i)=>"<a class='nav-menu-item' data-nav='"+i+"' href='javascript:void(0)'><span class='nav-menu-icon'>"+it.icon+"</span><span><span class='nav-menu-title'>"+(currentLang==="zh"?it.zh:it.en)+"</span><div class='nav-menu-desc'>"+(currentLang==="zh"?it.dzh:it.den)+"</div></span></a>").join("");
-  list.querySelectorAll("[data-nav]").forEach(a=>a.addEventListener("click",()=>{
-    const it=NAV_ITEMS[Number(a.getAttribute("data-nav"))];
-    location.href=it.href;
-  }));
-  /* 跳页预取：悬停/按下即拉目标页；推测预取作渐进增强，只注一次 */
-  list.querySelectorAll("[data-nav]").forEach(a=>{
-    const it=NAV_ITEMS[Number(a.getAttribute("data-nav"))];if(!it||!it.href)return;
-    const go=()=>IPC.prefetch(it.href);
-    a.addEventListener("pointerdown",go);a.addEventListener("mouseenter",go);a.addEventListener("touchstart",go,{passive:true});
-  });
+  list.innerHTML=NAV_ITEMS.map((it,i)=>"<a class='nav-menu-item' data-nav='"+i+"' href='"+it.href+"'><span class='nav-menu-icon'>"+it.icon+"</span><span><span class='nav-menu-title'>"+(currentLang==="zh"?it.zh:it.en)+"</span><div class='nav-menu-desc'>"+(currentLang==="zh"?it.dzh:it.den)+"</div></span></a>").join("");
+  /* 真实 href：普通点击走浏览器原生导航（可长按预览 / 复制链接 / 新标签打开）；PDR 拖选仍走 attachPressDrag 的 item.click()；预取统一走共享 bindPrefetch，推测预取作渐进增强只注一次 */
+  IPC.bindPrefetch(list,".nav-menu-item");
   IPC.loadOnce("navSpec",()=>IPC.speculation(NAV_ITEMS.filter(it=>it.href).map(it=>it.href)));
 }
 /* SPA 状态路由：菜单、快照弹窗、报告弹窗、主题面板都是历史条目，返回/前进按快照恢复界面 */
@@ -2053,7 +2013,7 @@ window.addEventListener("scroll",()=>{
   if(spaScrollTm)return;
   spaScrollTm=setTimeout(()=>{spaScrollTm=null;spaSaveY()},200);
 },{passive:true});
-function menuVisual(open){const p=$("navDropdownPanel");const was=p.classList.contains("open");p.classList.toggle("open",open);$("navMenuBackdrop").classList.toggle("open",open);if(open&&!was)IPC.lockScroll();if(!open&&was)IPC.unlockScroll();if(!open)document.querySelectorAll(".nav-menu-item").forEach(el=>el.classList.remove("sliding-hover"))}
+function menuVisual(open){IPC.stack.set($("navDropdownPanel"),open)}
 function toggleNavMenu(){
   if($("navDropdownPanel").classList.contains("open")){closeNavMenu();return}
   spaPush({menu:true});menuVisual(true);
@@ -3231,9 +3191,6 @@ function pushHistory(ip,cc){
 $("historyBar").addEventListener("click",e=>{const c=e.target.closest(".preset-chip");if(!c)return;const ip=c.getAttribute("data-ip");markPreset(ip);runQuery(ip,false,true)});
 renderHistory();
 $("langBtn").addEventListener("click",toggleLanguage);
-$("themeBackdrop").addEventListener("click",closeThemePanel);
-$("navMenuBackdrop").addEventListener("click",closeNavMenu);
-["themeBackdrop","navMenuBackdrop"].forEach(id=>{const bd=$(id);["touchmove","wheel"].forEach(ev=>bd.addEventListener(ev,e=>e.preventDefault(),{passive:false}))});
 
 const q=new URLSearchParams(location.search);
 const qip=(q.get("ip")||"").trim();

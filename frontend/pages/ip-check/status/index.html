@@ -7,9 +7,9 @@
 <meta name="description" content="聚合 Claude、OpenAI、Cloudflare、GitHub 等 30 个主流服务的官方运行状态，故障自动置顶">
 <meta name="theme-color" content="#EEF6FA">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z' fill='%23229A4E'/></svg>">
-<link rel="preload" href="../shared/ipc-common.css?v=4" as="style">
-<link rel="preload" href="../shared/ipc-common.js?v=4" as="script">
-<link rel="stylesheet" href="../shared/ipc-common.css?v=4">
+<link rel="preload" href="../shared/ipc-common.css?v=5" as="style">
+<link rel="preload" href="../shared/ipc-common.js?v=5" as="script">
+<link rel="stylesheet" href="../shared/ipc-common.css?v=5">
 </head>
 <body>
 <div class="app-container">
@@ -23,17 +23,17 @@
   <main>
     <section class="ipc-card rv" style="--d:0s">
       <div class="ipc-card-hd"><span class="ipc-card-title" id="sumTitle">当前故障</span><button class="btn-pill" type="button" id="rerun">刷新</button></div>
-      <div id="badBox"><div class="empty-note">加载中</div></div>
+      <div id="badBox" data-skel="kv:2"></div>
     </section>
     <section class="ipc-card rv" style="--d:.06s">
       <div class="ipc-card-hd"><span class="ipc-card-title">全部服务</span><span class="panel-hint" id="upd"></span></div>
-      <div id="allBox"><div class="empty-note">加载中</div></div>
+      <div id="allBox" data-skel="kv:30"></div>
     </section>
   </main>
   <footer class="ipc-footer" id="ipcFoot"></footer>
 </div>
 <div class="toast-banner" id="ipcToast"></div>
-<script src="../shared/ipc-common.js?v=4"></script>
+<script src="../shared/ipc-common.js?v=5"></script>
 <script>
 ipcChrome("status");ipcReveal();
 /* 服务表（数据驱动）：api 为官方 statuspage summary.json */
