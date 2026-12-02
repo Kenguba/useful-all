@@ -101,9 +101,9 @@ window.IPC=(function(){
     let v=null;try{v=typeof fn==="function"?fn():fn}catch(e){}
     onceMap[key]=v;return v;
   }
-  /* 弹窗栈（全站唯一实现）：一层共享 backdrop、同一时刻只开一个面板；开新先关旧、切换全程 backdrop 不落不闪；面板关闭走 closing 快速淡出；滚动锁只在栈由空↔非空时各动一次。关闭入口分工：backdrop 点击 / ESC 走 requestClose；enableHistory 后栈自己 pushState，返回手势经 popstate 关最上层、程序关最后一个面板时顺带消费该历史条目；首页有自己的 SPA 历史，改用 setDelegate 把 requestClose 交回页面、由页面走自己的关闭路径（其 popstate 再经 set 同步视觉） */
+  /* 弹窗栈（全站唯一实现）：一层共享 backdrop、同一时刻只开一个面板；开新先关旧、切换全程 backdrop 不落不闪；面板关闭走 closing 快速淡出；滚动锁只在栈由空↔非空时各动一次。关闭入口分工：backdrop 点击 / ESC 走 requestClose；enableHistory 后栈自己 pushState，返回手势经 popstate 关最上层、程序关最后一个面板时顺带消费该历史条目；全站（含主页）同款，主页的 SPA 历史只管它自己的快照/报告弹窗条目，与栈条目互不接管 */
   const stack=(function(){
-    let bd=null,openEl=null,locked=false,histOn=false,histPushed=false,delegate=null;
+    let bd=null,openEl=null,locked=false,histOn=false,histPushed=false;
     function ensureBd(){
       if(bd&&document.contains(bd))return bd;
       bd=document.querySelector(".ipc-backdrop");
@@ -141,7 +141,6 @@ window.IPC=(function(){
     }
     function requestClose(){
       if(!openEl)return;
-      if(delegate){delegate(openEl);return}
       if(histPushed){try{history.back()}catch(e){hide(openEl)}}
       else hide(openEl);
     }
@@ -152,7 +151,6 @@ window.IPC=(function(){
       toggle:el=>{if(openEl===el)requestClose();else open(el)},
       set:(el,on)=>{if(on)show(el);else hide(el)},
       isOpen:el=>openEl===el,top:()=>openEl,
-      setDelegate:fn=>{delegate=fn},
       enableHistory:()=>{histOn=true}
     };
   })();
