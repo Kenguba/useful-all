@@ -104,8 +104,8 @@ window.IPC=(function(){
   /* 数据域名预连接：本文件先于各页内联脚本执行，插入早于首次 fetch；按页只给各自实际调用的数据源（D 为域名表，map 值为下标，0 表示前五全量） */
   (function preconnect(){
     const D=["https://ipwho.is","https://ipinfo.io","https://ipapi.co","https://stat.ripe.net","https://dns.google","https://api.globalping.io"];
-    const seg=(location.pathname.match(/\/(claude|gpt|ip|dns|webrtc|cloudflare|ping|status|whois|news|card)\//)||[])[1];
-    const map={claude:0,gpt:0,ip:0,home:0,dns:[0,4],cloudflare:[0,1,2,4],whois:[0,1,2,3],card:[0,1,2,4],ping:[5],webrtc:[],status:[],news:[]};
+    const seg=(location.pathname.match(/\/(claude|gpt|ip|dns|webrtc|cloudflare|ping|status|whois|news|card|geo|risk|scenarios|ai|map|env)\//)||[])[1];
+    const map={claude:0,gpt:0,ip:0,home:0,geo:0,risk:0,scenarios:[0,1,2],ai:[0,1,2],map:[0,1,2],env:[],dns:[0,4],cloudflare:[0,1,2,4],whois:[0,1,2,3],card:[0,1,2,4],ping:[5],webrtc:[],status:[],news:[]};
     const sel=map[seg||"home"];
     (sel===0||sel===undefined?D.slice(0,5):sel.map(i=>D[i])).forEach(h=>{try{const l=document.createElement("link");l.rel="preconnect";l.href=h;l.crossOrigin="anonymous";document.head.appendChild(l)}catch(e){}});
   })();
@@ -308,11 +308,17 @@ function flagImg(cc){if(!cc||!/^[A-Za-z]{2}$/.test(cc))return"";const c=cc.toLow
 function isIPv4(ip){return /^\d{1,3}(\.\d{1,3}){3}$/.test(ip||"")}
 function validIp(ip){if(!ip)return false;if(isIPv4(ip))return ip.split(".").every(o=>Number(o)<=255);return /^[0-9a-fA-F:]+$/.test(ip)&&ip.includes(":")}
 
-/* ---------- 顶部导航（13 个模块，独立页面跳转） ---------- */
+/* ---------- 顶部导航（19 个模块，独立页面跳转） ---------- */
 const IPC_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><P/></svg>';
 function ipcIcon(p){return IPC_ICON.replace("<P/>",p)}
 const NAV_MODULES=[
   {key:"home",path:"",zh:"IP 查询",en:"IP Lookup",dzh:"本机出口、分流与连通摘要",den:"Exit IP, split routes & reachability",icon:ipcIcon('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>')},
+  {key:"geo",path:"geo/",zh:"IP 定位信息",en:"IP Geolocation",dzh:"多源共识定位与 ASN",den:"Multi-source geolocation & ASN",icon:ipcIcon('<path d="M12 21.2S5 15.9 5 10a7 7 0 1 1 14 0c0 5.9-7 11.2-7 11.2z"/><circle cx="12" cy="10" r="2.6"/>')},
+  {key:"risk",path:"risk/",zh:"IP 风险检测",en:"IP Risk Score",dzh:"纯净度、黑名单与风险信号",den:"Purity, DNSBL & risk signals",icon:ipcIcon('<path d="M12 3l7 2.8v5.4c0 4.4-2.9 7.4-7 9.3-4.1-1.9-7-4.9-7-9.3V5.8z"/><path d="M9.3 11.8l2 2 3.6-4.1"/>')},
+  {key:"scenarios",path:"scenarios/",zh:"适用场景",en:"Scenarios",dzh:"四大场景星级评定",den:"Star ratings for 4 scenarios",icon:ipcIcon('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>')},
+  {key:"ai",path:"ai/",zh:"AI 厂商支持",en:"AI Vendor Support",dzh:"四大模型可用性判定",den:"Availability of 4 AI vendors",icon:ipcIcon('<rect x="4" y="8.5" width="16" height="10.5" rx="2.5"/><path d="M12 8.5V5"/><circle cx="12" cy="3.8" r="1.2"/><circle cx="9" cy="13.5" r="0.7" fill="currentColor" stroke="none"/><circle cx="15" cy="13.5" r="0.7" fill="currentColor" stroke="none"/><path d="M9.5 16.5h5"/>')},
+  {key:"map",path:"map/",zh:"IP 出口地图",en:"IP Exit Map",dzh:"出口城市与经纬度",den:"Exit city & coordinates",icon:ipcIcon('<path d="M9 4.5L3.5 6.3v13.2L9 17.7l6 1.8 5.5-1.8V4.5L15 6.3 9 4.5z"/><path d="M9 4.5v13.2"/><path d="M15 6.3v13.2"/>')},
+  {key:"env",path:"env/",zh:"本机环境",en:"Local Environment",dzh:"指纹与 WebRTC 泄露检测",den:"Fingerprint & WebRTC leak test",icon:ipcIcon('<path d="M6.2 5.6A8 8 0 0 1 20 12c0 2.5-.4 4.7-1.2 6.7"/><path d="M4.5 9.5A8 8 0 0 0 4 12c0 3.2.8 6 2.3 8.4"/><path d="M8.6 8.2A5.2 5.2 0 0 1 17 12c0 3-.5 5.6-1.5 8"/><path d="M9 12a3.2 3.2 0 0 1 6.4.6c.2 3-.2 5.7-1.1 8.1"/><path d="M12.2 15.2c.1 2.3-.2 4.4-.9 6.3"/>')},
   {key:"claude",path:"claude/",zh:"Claude 检测",en:"Claude Check",dzh:"Claude 出口、信任评分与可用性",den:"Claude exit, trust score & availability",icon:ipcIcon('<path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/>')},
   {key:"ip",path:"ip/",zh:"IP 评分",en:"IP Score",dzh:"任意 IP 深度查询与风险评分",den:"Deep lookup & risk score for any IP",icon:ipcIcon('<path d="M12 3l7 2.8v5.4c0 4.4-2.9 7.4-7 9.3-4.1-1.9-7-4.9-7-9.3V5.8z"/><path d="M9.3 11.8l2 2 3.6-4.1"/>')},
   {key:"gpt",path:"gpt/",zh:"GPT 检测",en:"GPT Check",dzh:"ChatGPT / Codex 出口与可用性",den:"ChatGPT / Codex exit & availability",icon:ipcIcon('<rect x="4" y="8.5" width="16" height="10.5" rx="2.5"/><path d="M12 8.5V5"/><circle cx="12" cy="3.8" r="1.2"/>')},
@@ -813,4 +819,111 @@ async function initVendorPage(cfg){
   }
   paintHist();
   const cb=$("histClear");if(cb)cb.addEventListener("click",()=>{hist.clear();paintHist()});
+}
+
+/* ---------- 本机出口详情（geo / risk / scenarios / ai / map 五页共用，与主页同源口径，禁止各页复制） ---------- */
+window.IPC_LLM_LISTS={
+  "ChatGPT":["US","AU","TW","JP","SG","GB","DE","FR","CA","KR","NL","MY","TH","VN","PH","ID","IN","BR","MX","ES","IT","SE","NO","DK","FI","PL","NZ","IE","CH","AT","BE","PT","CZ","IL","AE"],
+  "Claude":["US","AU","JP","SG","GB","DE","FR","CA","KR","NL","TH","VN","PH","ID","IN","BR","MX","ES","IT","SE","NO","DK","FI","PL","NZ","IE","CH","AT","BE","PT","CZ","IL","AE"],
+  "Gemini":["US","AU","TW","JP","SG","GB","DE","FR","CA","KR","NL","MY","TH","VN","PH","ID","IN","BR","MX","ES","IT","SE","NO","DK","FI","PL","NZ","IE","CH","AT","BE","PT","CZ","IL","AE"],
+  "Grok":["US","AU","TW","JP","SG","GB","DE","FR","CA","KR","NL","MY","TH","VN","PH","ID","IN","BR","MX","ES","IT","SE","NO","DK","FI","PL","NZ","IE","CH","AT","BE","PT","CZ","IL","AE"]
+};
+window.IPC_VENDORS=[
+  {name:"ChatGPT",by:"OpenAI",host:"chatgpt.com"},
+  {name:"Claude",by:"Anthropic",host:"claude.ai"},
+  {name:"Gemini",by:"Google",host:"gemini.google.com"},
+  {name:"Grok",by:"xAI",host:"grok.com"}
+];
+/* 本机出口 IPv4（探不到时退回多源定位的 IP） */
+async function ipcOwnExitIp(){
+  try{const v4=await probeV4();if(v4)return v4}catch(e){}
+  const g=await geoMulti().catch(()=>null);
+  return g?g.ip:"";
+}
+/* 多源共识：多数国家为准，经纬度取均值（与主页 consensusLoc 同口径） */
+function ipcConsensus(rows){
+  const ok=(rows||[]).filter(Boolean);
+  const cnt={};ok.forEach(s=>{if(s.cc)cnt[s.cc]=(cnt[s.cc]||0)+1});
+  const cc=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]||"";
+  const inCc=ok.filter(s=>s.cc===cc);
+  const pick=k=>{for(const s of inCc){if(s[k])return s[k]}return""};
+  const lats=ok.filter(s=>s.lat!=null).map(s=>Number(s.lat)),lons=ok.filter(s=>s.lon!=null).map(s=>Number(s.lon));
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:undefined;
+  return{cc:cc,country:pick("country")||cc,region:pick("region"),city:pick("city"),lat:avg(lats),lon:avg(lons),postal:pick("postal"),tz:pick("tz"),agree:cnt[cc]||0,total:ok.length};
+}
+function ipcIpToNum(ip){if(!isIPv4(ip))return null;return ip.split(".").reduce((a,o)=>a*256+Number(o),0)}
+function ipcRange(cidr,ip){
+  if(cidr&&cidr.includes("/")){const[base,prefix]=cidr.split("/");const p=Number(prefix);
+    if(isIPv4(base)&&p>=0&&p<=32){const mask=p===0?0:(0xFFFFFFFF<<(32-p))>>>0;const start=(ipcIpToNum(base)&mask)>>>0;const end=(start|(~mask>>>0))>>>0;const n=x=>[x>>>24,(x>>>16)&255,(x>>>8)&255,x&255].join(".");return n(start)+" - "+n(end)}}
+  if(isIPv4(ip)){const o=ip.split(".");return o[0]+"."+o[1]+"."+o[2]+".0 - "+o[0]+"."+o[1]+"."+o[2]+".255"}
+  return"—";
+}
+function ipcPrefixSize(cidr){
+  if(!cidr||!cidr.includes("/"))return"";
+  const p=Number(cidr.split("/")[1]);if(isNaN(p))return"";
+  const bits=cidr.includes(":")?128:32;if(p<0||p>bits)return"";
+  const exp=bits-p;
+  if(exp>24)return "2^"+exp+L(" 个地址"," addresses");
+  return Math.pow(2,exp).toLocaleString("en-US")+L(" 个地址"," addresses");
+}
+function ipcFmtDT(s){if(!s)return"";return String(s).replace("T"," ").slice(0,16)}
+/* DNSBL 逐项：与 dnsbl 同三个名单，逐个给出命中 / 未命中 / 未测到 */
+async function ipcDnsblDetail(ip){
+  const lists=["zen.spamhaus.org","b.barracudacentral.org","bl.spamcop.net"];
+  if(!isIPv4(ip))return lists.map(n=>({name:n,status:"na"}));
+  const rev=ip.split(".").reverse().join(".");
+  const rs=await settled(lists.map(l=>fetchJSON("https://dns.google/resolve?name="+encodeURIComponent(rev+"."+l)+"&type=A",5000)));
+  return lists.map((n,i)=>{
+    const j=rs[i];
+    if(!j)return{name:n,status:"na"};
+    const ans=(j.Answer||[]).map(a=>a.data);
+    if(ans.some(a=>/^127\.255\./.test(a)))return{name:n,status:"na"};
+    return{name:n,status:ans.some(a=>/^127\.0\.0\./.test(a))?"hit":"clean"};
+  });
+}
+/* 四大场景星级（与主页 applyType 同口径） */
+function ipcScenes(cls,cc){
+  const t=cls?cls.type:"business";
+  const C=(cc||"").toUpperCase();
+  const llmOk=Object.keys(window.IPC_LLM_LISTS).filter(n=>(window.IPC_LLM_LISTS[n]||[]).includes(C)).length;
+  let tk,ec,sm;
+  if(t==="residential"){tk=5;ec=5;sm=5}
+  else if(t==="business"){tk=4;ec=5;sm=4}
+  else{tk=2;ec=3;sm=2}
+  const ai=llmOk>=4?(t==="hosting"?4:5):llmOk>=2?3:llmOk===1?2:1;
+  if(C==="CN"||C==="HK")tk=1;
+  if(C==="CN"){sm=1;if(ec>3)ec=3}
+  let sc=[["TikTok",tk],[L("跨境电商","E-commerce"),ec],[L("社媒运营","Social media"),sm],[L("AI 应用","AI apps"),ai]];
+  if(cls&&cls.vpn)sc=sc.map(s=>[s[0],Math.max(1,s[1]-1)]);
+  return sc;
+}
+function ipcStarsHtml(n){let h="";for(let i=1;i<=5;i++)h+="<span class='"+(i<=n?"sc-star-on":"sc-star-off")+"'>★</span>";return h}
+function ipcSuitTxt(n){
+  const zh=["非常适合","适合","一般","不太适合","不适合"],en=["Excellent","Good","Fair","Poor","Bad"];
+  return (currentLang==="en"?en:zh)[n>=5?0:n===4?1:n===3?2:n===2?3:4];
+}
+function ipcSuitCls(n){return n>=4?"ok":n===3?"warn":"bad"}
+/* 历史条目（路由历史 / WHOIS 历史共用，与主页 histItem 同构） */
+function ipcHistItem(h){
+  const meta=[];
+  if(h.place)meta.push("<span>"+flagImg(h.cc||"")+" "+escapeHtml(h.place)+"</span>");
+  if(h.first)meta.push("<span>"+L("首次出现","First seen")+"：<b>"+escapeHtml(h.first)+"</b></span>");
+  if(h.last)meta.push("<span>"+L("最近活跃","Last seen")+"：<b>"+escapeHtml(h.last)+"</b></span>");
+  if(h.extra)meta.push("<span>"+escapeHtml(h.extra)+"</span>");
+  return "<div class='hist-item'><div class='hist-top'><span class='dot-on'></span>"+(h.ttl?"<span class='ttl'>"+escapeHtml(h.ttl)+"</span>":"")+"<span class='org'>"+escapeHtml(h.org||"")+"</span><span class='cidr'>"+escapeHtml(h.cidr||"")+"</span></div>"+(meta.length?"<div class='hist-meta'>"+meta.join("")+"</div>":"")+"</div>";
+}
+/* BGP 拓扑 SVG（与主页同构：Origins → 上游 → Peers 汇总） */
+function ipcBgpSvg(o){
+  const ups=(o.neighbours||[]).filter(n=>n.side==="left").slice(0,3);
+  const downCount=(o.neighbours||[]).filter(n=>n.side==="right").length;
+  const upBoxes=ups.map((n,i)=>{
+    const y=20+i*56;
+    return "<rect x='208' y='"+y+"' width='140' height='42' rx='8' fill='#f4f9fc' stroke='#b9d2e0'/><text x='278' y='"+(y+26)+"' text-anchor='middle' font-size='11.5' fill='#23272e'>"+escapeHtml(("AS"+n.asn+" "+(n.holder||"")).slice(0,24))+"</text><path d='M136 100 L208 "+(y+21)+"' stroke='#9db6c4' marker-end='url(#ipcAr)'/><path d='M348 "+(y+21)+" L408 92' stroke='#9db6c4' marker-end='url(#ipcAr)'/>";
+  }).join("");
+  return "<svg viewBox='0 0 560 200' role='img' aria-label='BGP'>"+
+  "<defs><marker id='ipcAr' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='6' markerHeight='6' orient='auto-start-reverse'><path d='M0 0L10 5L0 10z' fill='#9db6c4'/></marker></defs>"+
+  "<rect x='8' y='66' width='128' height='66' rx='8' fill='#e9f9e4' stroke='#57b83e'/><text x='72' y='90' text-anchor='middle' font-size='12' fill='#2c7a1f' font-weight='700'>Origins</text><text x='72' y='108' text-anchor='middle' font-size='12' fill='#23272e' font-weight='600'>"+escapeHtml((o.asn||"AS—")+" "+((o.asnHolder||"").split(" ").slice(0,2).join(" ")))+"</text><text x='72' y='124' text-anchor='middle' font-size='10.5' fill='#6d7680'>"+escapeHtml(o.prefix||o.ip||"")+"</text>"+
+  upBoxes+
+  "<rect x='408' y='52' width='140' height='84' rx='8' fill='#eef4fb' stroke='#8fb8d8'/><text x='478' y='78' text-anchor='middle' font-size='12.5' fill='#1f5f8b' font-weight='700'>"+L("对等 / 下游","Peers")+"</text><text x='478' y='100' text-anchor='middle' font-size='11.5' fill='#3a3f47'>"+L("上游 ","Up ")+(o.neighbours||[]).filter(n=>n.side==="left").length+" · "+L("下游 ","Down ")+downCount+"</text><text x='478' y='118' text-anchor='middle' font-size='11' fill='#6d7680'>RIPEstat "+L("实时","live")+"</text>"+
+  "</svg>";
 }

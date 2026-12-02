@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>IP 风险检测 - 纯净度与黑名单 | IPPure</title>
+<meta name="description" content="本机出口 IP 的纯净度构成、DNS 黑名单逐项结果与风险信号明细">
+<meta name="theme-color" content="#EEF6FA">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z' fill='%23229A4E'/></svg>">
+<link rel="preload" href="../shared/ipc-common.css?v=4" as="style">
+<link rel="preload" href="../shared/ipc-common.js?v=4" as="script">
+<link rel="stylesheet" href="../shared/ipc-common.css?v=4">
+</head>
+<body>
+<div class="app-container">
+  <header class="hero-header">
+    <div id="ipcHead"></div>
+    <div class="page-head">
+      <div class="page-title">IP 风险检测</div>
+      <div class="page-sub">本机出口 IP 的纯净度构成、DNS 黑名单逐项与风险信号明细；任意 IP 的风险请用 IP 深度评分</div>
+    </div>
+  </header>
+  <main>
+    <section class="ipc-card rv" style="--d:0s"><div class="ipc-card-hd"><span class="ipc-card-title">IPPure 系数</span></div><div id="scoreBox"><div class="empty-note">检测中</div></div></section>
+    <section class="ipc-card rv" style="--d:.05s"><div class="ipc-card-hd"><span class="ipc-card-title">纯净度构成</span></div><div id="whyBox"><div class="empty-note">检测中</div></div></section>
+    <section class="ipc-card rv" style="--d:.1s"><div class="ipc-card-hd"><span class="ipc-card-title">DNS 黑名单逐项</span></div><div id="blBox"><div class="empty-note">检测中</div></div></section>
+    <section class="ipc-card rv" style="--d:.15s"><div class="ipc-card-hd"><span class="ipc-card-title">风险信号明细</span></div><div id="sigBox"><div class="empty-note">检测中</div></div></section>
+  </main>
+  <footer class="ipc-footer" id="ipcFoot"></footer>
+</div>
+<div class="toast-banner" id="ipcToast"></div>
+<script src="../shared/ipc-common.js?v=4"></script>
+<script>
+ipcChrome("risk");ipcReveal();
+async function run(){
+  const ip=await ipcOwnExitIp().catch(()=> "");
+  if(!ip){$("scoreBox").innerHTML="<div class='empty-note'>"+L("未测到本机出口 IP","Exit IP not measured")+"</div>";return}
+  const g=await geoMulti(ip).catch(()=>null);
+  const main=g?g.main:null;
+  const[net,ov,wh,ptr,bl,detail,sig]=await settled([
+    ripe("network-info",ip,7000).catch(()=>null),
+    ripe("as-overview",ip,7000).catch(()=>null),
+    ripe("whois",ip,9000).catch(()=>null),
+    ptrOf(ip).catch(()=> ""),
+    dnsbl(ip).catch(()=>({hits:0,checked:0,names:[]})),
+    ipcDnsblDetail(ip).catch(()=>[]),
+    securitySignals(ip).catch(()=>null)
+  ]);
+  let wmap={};
+  if(wh&&wh.records&&wh.records[0])wh.records[0].forEach(r=>{wmap[r.key]=r.value});
+  const holder=(ov&&ov.holder)||"";
+  const d={cc:main?main.cc:"",asnName:main?main.asnName:"",isp:main?main.isp:"",host:ptr||"",netname:(net&&net.prefix)||"",asnHolder:holder,whoisCountry:wmap.country||""};
+  const cls=classify(d);
+  const sc=computeScore(d,cls,bl);
+  const native=d.whoisCountry&&d.cc?(d.whoisCountry===d.cc):null;
+  const typeTxt=cls.type==="residential"?L("住宅 IP","Residential"):cls.type==="hosting"?L("机房 IP","Hosting / datacenter"):L("商宽 IP","Business");
+  const label=trustLabel(100-sc.score);
+  $("scoreBox").innerHTML="<div class='trust-wrap'><div style='display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap'><span class='trust-num'>"+sc.score+"<span style='font-size:16px;color:var(--text-secondary)'>%</span></span><span class='chip "+(sc.score<=25?"ok":sc.score<=60?"warn":"bad")+"'>"+label+"</span><span class='chip'>"+typeTxt+"</span></div>"+
+    "<div class='scale-track'><div class='scale-marker' id='mk' style='left:2%'></div></div><div class='scale-lbls'><span>0 "+L("极度纯净","Cleanest")+"</span><span>25</span><span>50</span><span>70</span><span>100 "+L("高危","High risk")+"</span></div></div>"+
+    "<div class='ipc-card-note'>"+L("IPPure 系数越低越纯净，由下方逐项信号透明加总，与主页同一口径","Lower is cleaner; summed transparently from the items below, same formula as the homepage")+"</div>";
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const mk=$("mk");if(mk)mk.style.left=Math.max(1,Math.min(99,sc.score))+"%"}));
+  $("whyBox").innerHTML=sc.why.map(w=>"<div class='kv-row'><span class='kv-k'>"+escapeHtml(w.k)+"</span><span class='kv-v'>"+escapeHtml(w.v)+"</span></div>").join("")+
+    kvRow(L("风险标签","Risk tags"),escapeHtml([typeTxt,native==null?L("注册地未知","Registry unknown"):native?L("原生","Native"):L("非原生（注册地 ","Non-native (registry ")+(d.whoisCountry||"?")+" ≠ "+L("定位 ","located ")+(d.cc||"?")+")",bl&&bl.hits?L("黑名单命中 ","Blocklist hits ")+bl.hits:""].filter(Boolean).join(" · ")));
+  $("blBox").innerHTML=(detail||[]).map(x=>"<div class='kv-row'><span class='kv-k'>"+escapeHtml(x.name)+"</span><span class='kv-v'>"+(x.status==="hit"?"<span class='chip bad'>"+L("命中","Listed")+"</span>":x.status==="clean"?"<span class='chip ok'>"+L("未命中","Not listed")+"</span>":"<span class='chip'>"+L("未测到","N/A")+"</span>")+"</span></div>").join("")+
+    "<div class='ipc-card-note'>"+(bl&&bl.checked?L("经 dns.google 实时查询 ","Live via dns.google: ")+bl.checked+L(" 个名单可查，命中 "," lists answered, ")+bl.hits+L(" 个"," hits"):L("名单方拒绝了公共解析器查询，结果未测到","Lists refused the public resolver; not measured"))+"</div>";
+  $("sigBox").innerHTML=[
+    kvRow("VPN",sig?boolChip(sig.vpn,L("未检测到","Not detected"),L("检测到","Detected")):"<span class='chip'>"+L("未测到","N/A")+"</span>"),
+    kvRow(L("代理 Proxy","Proxy"),sig?boolChip(sig.proxy,L("未检测到","Not detected"),L("检测到","Detected")):"<span class='chip'>"+L("未测到","N/A")+"</span>"),
+    kvRow("Tor",sig?boolChip(sig.tor,L("未检测到","Not detected"),L("检测到","Detected")):"<span class='chip'>"+L("未测到","N/A")+"</span>"),
+    kvRow(L("机房 / 数据中心","Datacenter"),sig?boolChip(sig.datacenter,L("未检测到","Not detected"),L("检测到","Detected")):(cls.hosting?"<span class='chip warn'>"+L("检测到","Detected")+"</span>":"<span class='chip'>"+L("未测到","N/A")+"</span>")),
+    kvRow(L("滥用记录","Abuse record"),sig?boolChip(sig.abuser,L("未检测到","Not detected"),L("检测到","Detected")):"<span class='chip'>"+L("未测到","N/A")+"</span>"),
+    kvRow(L("反向解析","Reverse DNS"),escapeHtml(ptr||L("无","None"))),
+    kvRow(L("注册地与定位","Registry vs location"),native==null?"—":(native?"<span class='chip ok'>"+L("一致 ","Match ")+escapeHtml(d.whoisCountry)+"</span>":"<span class='chip warn'>"+escapeHtml(d.whoisCountry||"?")+" ≠ "+escapeHtml(d.cc||"?")+"</span>")),
+    kvRow(L("原生 IP","Native IP"),native==null?"—":(native?"<span class='chip ok'>"+L("原生","Native")+"</span>":"<span class='chip warn'>"+L("非原生（广播）","Non-native (broadcast)")+"</span>")),
+    kvRow(L("网段","Prefix"),escapeHtml((net&&net.prefix)||"—"))
+  ].join("");
+}
+run();
+</script>
+</body>
+</html>

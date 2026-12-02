@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>IP 定位信息 - 多源共识与 ASN 详情 | IPPure</title>
+<meta name="description" content="本机出口 IP 的多源共识定位、ASN 与运营商、WHOIS、路由历史与 BGP 拓扑详情">
+<meta name="theme-color" content="#EEF6FA">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z' fill='%23229A4E'/></svg>">
+<link rel="preload" href="../shared/ipc-common.css?v=4" as="style">
+<link rel="preload" href="../shared/ipc-common.js?v=4" as="script">
+<link rel="stylesheet" href="../shared/ipc-common.css?v=4">
+</head>
+<body>
+<div class="app-container">
+  <header class="hero-header">
+    <div id="ipcHead"></div>
+    <div class="page-head">
+      <div class="page-title">IP 定位信息</div>
+      <div class="page-sub">多源共识定位、ASN 与运营商、WHOIS、路由历史与 BGP 拓扑，全部针对本机出口 IP 实时查询</div>
+    </div>
+  </header>
+  <main>
+    <section class="ipc-card rv" style="--d:0s"><div class="ipc-card-hd"><span class="ipc-card-title">多源定位比对</span><span class="chip" id="consChip">检测中</span></div><div id="geoBox"><div class="empty-note">检测中</div></div></section>
+    <section class="ipc-card rv" style="--d:.05s"><div class="ipc-card-hd"><span class="ipc-card-title">位置与主机详情</span></div><div id="hostBox"><div class="empty-note">检测中</div></div></section>
+    <section class="ipc-card rv" style="--d:.1s"><div class="ipc-card-hd"><span class="ipc-card-title">ASN 与运营商</span></div><div id="asnBox"><div class="empty-note">检测中</div></div></section>
+    <section class="ipc-card rv" style="--d:.15s"><div class="ipc-card-hd"><span class="ipc-card-title">WHOIS / 企业</span></div><div id="whoisBox"><div class="empty-note">检测中</div></div></section>
+    <section class="ipc-card rv" style="--d:.2s"><div class="ipc-card-hd"><span class="ipc-card-title">ASN 路由历史</span></div><div id="histBox"><div class="empty-note">检测中</div></div></section>
+    <section class="ipc-card rv" style="--d:.25s"><div class="ipc-card-hd"><span class="ipc-card-title">BGP 拓扑与邻居</span></div><div id="bgpBox"><div class="empty-note">检测中</div></div></section>
+  </main>
+  <footer class="ipc-footer" id="ipcFoot"></footer>
+</div>
+<div class="toast-banner" id="ipcToast"></div>
+<script src="../shared/ipc-common.js?v=4"></script>
+<script>
+ipcChrome("geo");ipcReveal();
+function fmtNow(){const d=new Date();const z=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())+" "+z(d.getHours())+":"+z(d.getMinutes())}
+function sortRows(rows,cc){if(!cc)return rows;const m=[],o=[];rows.forEach(r=>{(r.cc&&String(r.cc).toUpperCase()===String(cc).toUpperCase()?m:o).push(r)});return m.concat(o)}
+function paintGeo(rows,cons){
+  $("consChip").textContent=L("共识 ","Consensus ")+cons.agree+"/"+cons.total;
+  $("geoBox").innerHTML=rows.map(r=>"<div class='kv-row'><span class='kv-k'>"+escapeHtml(r.src)+"</span><span class='kv-v'>"+flagImg(r.cc)+escapeHtml(r.place||"—")+"</span></div>").join("")+
+    "<div class='kv-row'><span class='kv-k'>"+L("共识定位","Consensus")+"</span><span class='kv-v'>"+flagImg(cons.cc)+escapeHtml([cons.country,cons.region,cons.city].filter(Boolean).join(" · ")||"—")+"</span></div>";
+}
+async function run(){
+  const ip=await ipcOwnExitIp().catch(()=> "");
+  if(!ip){$("geoBox").innerHTML="<div class='empty-note'>"+L("未测到本机出口 IP","Exit IP not measured")+"</div>";return}
+  const g=await geoMulti(ip).catch(()=>null);
+  if(!g){$("geoBox").innerHTML="<div class='empty-note'>"+L("定位数据源未返回","No geolocation data")+"</div>";return}
+  let rows=g.rows.map(s=>({src:s.src,cc:s.cc,place:[s.country||s.cc,s.region,s.city].filter(Boolean).join(", ")}));
+  let cons=ipcConsensus(g.rows);
+  paintGeo(sortRows(rows,cons.cc),cons);
+  const main=g.main;
+  const[net,ptr]=await settled([
+    ripe("network-info",ip,7000).catch(()=>null),
+    ptrOf(ip).catch(()=> "")
+  ]);
+  const asn=(net&&net.asns&&net.asns[0])?("AS"+net.asns[0]):(main.asn||"");
+  const prefix=(net&&net.prefix)||main.network||"";
+  const[ov2,wh2,geo2]=await settled([
+    asn?ripe("as-overview",asn).catch(()=>null):Promise.resolve(null),
+    ripe("whois",ip).catch(()=>null),
+    ripe("geoloc",ip).catch(()=>null)
+  ]);
+  const holder=(ov2&&ov2.holder)||"";
+  $("hostBox").innerHTML=[
+    kvRow(L("主机名","Hostname"),escapeHtml(ptr||L("无反向解析","No reverse DNS"))),
+    kvRow(L("探测时间","Detect time"),fmtNow()),
+    kvRow(L("时区 / 邮编","Timezone / Postal"),escapeHtml((cons.tz||"—")+(cons.postal?" • "+cons.postal:""))),
+    kvRow(L("网段规模","Subnet"),escapeHtml(prefix?(prefix+" • "+ipcPrefixSize(prefix)):"—")),
+    kvRow(L("域名 / 网络名","Domain / Netname"),escapeHtml(main.domain||"—")),
+    kvRow(L("IP 段","IP range"),escapeHtml(ipcRange(prefix,ip)))
+  ].join("");
+  $("asnBox").innerHTML=[
+    kvRow("ASN",escapeHtml(asn||"—")),
+    kvRow(L("ASN 持有者","ASN holder"),escapeHtml(holder||main.asnName||"—")),
+    kvRow(L("运营商","ISP"),escapeHtml(main.isp||main.asnName||"—")),
+    kvRow(L("出口 IP","Exit IP"),"<span class='mono'>"+escapeHtml(ip)+"</span>")
+  ].join("");
+  /* WHOIS / 企业 */
+  let wmap={};
+  if(wh2&&wh2.records&&wh2.records[0])wh2.records[0].forEach(r=>{wmap[r.key]=r.value});
+  const company=wmap.org||wmap["org-name"]||wmap.descr||holder||main.isp||"";
+  let whoisHtml=[
+    kvRow(L("企业","Company"),escapeHtml(company||"—")),
+    kvRow(L("网络名","Netname"),escapeHtml(wmap.netname||"—")),
+    kvRow(L("注册国家","Registry country"),escapeHtml(wmap.country||"—")),
+    kvRow(L("注册网段","Inetnum"),escapeHtml(wmap.inetnum||prefix||"—"))
+  ].join("");
+  const histC=[{ttl:"WHOIS",org:(wmap.netname||"")+(wmap.descr?" · "+wmap.descr:""),cidr:wmap.inetnum||prefix,extra:L("注册机构记录（RIPEstat WHOIS 实时）","Registry record (RIPEstat WHOIS, live)")}];
+  whoisHtml+=histC.map(ipcHistItem).join("");
+  $("whoisBox").innerHTML=whoisHtml;
+  ripe("prefix-overview",prefix||ip).catch(()=>null).then(po=>{
+    const desc=(po&&po.block&&po.block.desc)||"";
+    if(desc)$("whoisBox").innerHTML+=ipcHistItem({org:(wmap.country||"—")+" · "+desc,cidr:wmap.inetnum||prefix,extra:L("IANA / 区域注册局分配块（实时）","IANA / RIR allocation block (live)")});
+  });
+  /* 路由历史 + 地理库历史 */
+  const routing=await ripe("routing-history",ip,12000).catch(()=>null);
+  let histHtml="";
+  if(routing&&routing.by_origin){
+    const items=[];
+    routing.by_origin.forEach(o=>{(o.prefixes||[]).forEach(p=>{
+      const tls=p.timelines||[];if(!tls.length)return;
+      items.push({ttl:"AS"+o.origin,org:holder,cidr:p.prefix,first:ipcFmtDT(tls[0].starttime),last:ipcFmtDT(tls[tls.length-1].endtime),mine:o.origin===String(asn).replace("AS","")});
+    })});
+    items.sort((a,b)=>(b.mine-a.mine)||(a.first<b.first?-1:1));
+    histHtml+=items.slice(0,3).map(ipcHistItem).join("");
+  }
+  const geoLocs=geo2&&geo2.located_resources&&geo2.located_resources[0]&&geo2.located_resources[0].locations;
+  if(geoLocs&&geoLocs.length){
+    histHtml+=geoLocs.slice(0,3).map(l=>ipcHistItem({org:[l.country,l.city].filter(Boolean).join(" "),cc:l.country||"",place:[l.country,l.city].filter(Boolean).join(", "),cidr:(l.resources&&l.resources[0])||prefix,extra:L("经纬度 ","Lat/Lon ")+(l.latitude!=null?Number(l.latitude).toFixed(4):"—")+", "+(l.longitude!=null?Number(l.longitude).toFixed(4):"—")+" · "+L("覆盖 ","Coverage ")+(l.covered_percentage!=null?l.covered_percentage+"%":"—")})).join("");
+  }
+  $("histBox").innerHTML=histHtml||"<div class='empty-note'>"+L("暂无历史记录","No history records")+"</div>";
+  /* BGP 邻居 */
+  if(asn){
+    const neigh=await ripe("asn-neighbours",asn,12000).catch(()=>null);
+    if(neigh&&Array.isArray(neigh.neighbours)){
+      const all=neigh.neighbours.map(n=>({asn:n.asn,power:n.power,side:n.type==="right"?"right":"left"}));
+      all.sort((a,b)=>b.power-a.power);
+      const top=all.slice(0,10);
+      const overs=await settled(top.map(n=>ripe("as-overview","AS"+n.asn,4000).catch(()=>null)));
+      top.forEach((n,i)=>{n.holder=(overs[i]&&overs[i].holder)||"";n.idc=HOST_KW.some(k=>(n.holder||"").toLowerCase().includes(k))?1:0});
+      $("bgpBox").innerHTML="<div class='bgp-scroll'>"+ipcBgpSvg({asn:asn,asnHolder:holder,prefix:prefix,ip:ip,neighbours:top})+"</div>"+
+        top.map(n=>"<div class='nb-row'>"+(n.idc?"<span class='chip warn'>IDC</span>":"<span class='chip'>"+(n.side==="left"?L("上游","Up"):L("下游","Down"))+"</span>")+"<span class='nm'>AS"+n.asn+" "+escapeHtml(n.holder||"")+"</span><span class='dm'>"+L("权重 ","Power ")+n.power+"</span></div>").join("");
+    }else $("bgpBox").innerHTML="<div class='empty-note'>"+L("邻居数据未返回","No neighbour data")+"</div>";
+  }
+  /* 补充源后到合并（与主页同口径：Cloudflare / IP2Location / DB-IP / MaxMind 加入比对） */
+  fetchJSON("https://ip.jpedu.asia/api/geo?ip="+encodeURIComponent(ip)+"&d="+new Date().toISOString().slice(0,10),15000).then(proxy=>{
+    if(!proxy||!proxy.sources)return;
+    const bySrc={};g.rows.forEach(s=>{bySrc[s.src]=s});
+    const prow=(label,o)=>{if(!o)return null;const place=[o.country||o.cc,o.region,o.city].filter(Boolean).join(", ");return place?{src:label,cc:o.cc||"",place:place}:null};
+    const merged=[
+      prow("Cloudflare",proxy.sources.cloudflare),
+      prow("IP2Location",proxy.sources.ip2location),
+      prow("DB-IP",proxy.sources.dbip),
+      prow("MaxMind",proxy.sources.maxmind),
+      bySrc["ipinfo.io"]?{src:"IPInfo.io",cc:bySrc["ipinfo.io"].cc,place:[bySrc["ipinfo.io"].country||bySrc["ipinfo.io"].cc,bySrc["ipinfo.io"].region,bySrc["ipinfo.io"].city].filter(Boolean).join(", ")}:null,
+      bySrc["ipwho.is"]?{src:"ipwho.is",cc:bySrc["ipwho.is"].cc,place:[bySrc["ipwho.is"].country,bySrc["ipwho.is"].region,bySrc["ipwho.is"].city].filter(Boolean).join(", ")}:null,
+      bySrc["ipapi.co"]?{src:"ipapi.co",cc:bySrc["ipapi.co"].cc,place:[bySrc["ipapi.co"].country,bySrc["ipapi.co"].region,bySrc["ipapi.co"].city].filter(Boolean).join(", ")}:null
+    ].filter(Boolean);
+    if(merged.length){
+      const cons2={cc:cons.cc,agree:merged.filter(r=>r.cc&&r.cc===cons.cc).length,total:merged.length};
+      $("consChip").textContent=L("共识 ","Consensus ")+cons2.agree+"/"+cons2.total;
+      $("geoBox").innerHTML=sortRows(merged,cons.cc).map(r=>"<div class='kv-row'><span class='kv-k'>"+escapeHtml(r.src)+"</span><span class='kv-v'>"+flagImg(r.cc)+escapeHtml(r.place||"—")+"</span></div>").join("")+
+        "<div class='kv-row'><span class='kv-k'>"+L("共识定位","Consensus")+"</span><span class='kv-v'>"+flagImg(cons.cc)+escapeHtml([cons.country,cons.region,cons.city].filter(Boolean).join(" · ")||"—")+"</span></div>";
+    }
+  }).catch(()=>{});
+}
+run();
+</script>
+</body>
+</html>

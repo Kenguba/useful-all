@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AI 厂商支持 - 可用性与延迟 | IPPure</title>
+<meta name="description" content="ChatGPT、Claude、Gemini、Grok 对当前出口地区的可用性判定与连通延迟实测">
+<meta name="theme-color" content="#EEF6FA">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z' fill='%23229A4E'/></svg>">
+<link rel="preload" href="../shared/ipc-common.css?v=4" as="style">
+<link rel="preload" href="../shared/ipc-common.js?v=4" as="script">
+<link rel="stylesheet" href="../shared/ipc-common.css?v=4">
+</head>
+<body>
+<div class="app-container">
+  <header class="hero-header">
+    <div id="ipcHead"></div>
+    <div class="page-head">
+      <div class="page-title">AI 厂商支持</div>
+      <div class="page-sub">四大 AI 厂商对当前出口地区的可用性判定（定位国家对官方支持地区名单）与连通延迟实测</div>
+    </div>
+  </header>
+  <main>
+    <section class="ipc-card rv" style="--d:0s"><div class="ipc-card-hd"><span class="ipc-card-title">厂商可用性</span><span class="chip" id="sumChip">检测中</span></div><div id="vendorBox"><div class="empty-note">检测中</div></div></section>
+    <section class="ipc-card rv" style="--d:.05s"><div class="ipc-card-hd"><span class="ipc-card-title">判定说明</span></div><div id="noteBox"><div class="empty-note">检测中</div></div></section>
+  </main>
+  <footer class="ipc-footer" id="ipcFoot"></footer>
+</div>
+<div class="toast-banner" id="ipcToast"></div>
+<script src="../shared/ipc-common.js?v=4"></script>
+<script>
+ipcChrome("ai");ipcReveal();
+async function run(){
+  const ip=await ipcOwnExitIp().catch(()=> "");
+  if(!ip){$("vendorBox").innerHTML="<div class='empty-note'>"+L("未测到本机出口 IP","Exit IP not measured")+"</div>";return}
+  const g=await geoMulti(ip).catch(()=>null);
+  const main=g?g.main:null;
+  const cc=main?(main.cc||"").toUpperCase():"";
+  const wh=await ripe("whois",ip,9000).catch(()=>null);
+  let wmap={};
+  if(wh&&wh.records&&wh.records[0])wh.records[0].forEach(r=>{wmap[r.key]=r.value});
+  const native=wmap.country&&cc?(wmap.country===cc):null;
+  const rows=await Promise.all(window.IPC_VENDORS.map(async v=>{
+    const ok=cc?(window.IPC_LLM_LISTS[v.name]||[]).includes(cc):null;
+    const ms=await latencyOf("https://"+v.host+"/favicon.ico",2).catch(()=>null);
+    return{v:v,ok:ok,ms:ms};
+  }));
+  const okN=rows.filter(r=>r.ok).length;
+  $("sumChip").textContent=okN+" / "+rows.length+" "+L("可用","available");
+  $("sumChip").className="chip "+(okN===rows.length?"ok":okN===0?"bad":"warn");
+  $("vendorBox").innerHTML=rows.map(r=>"<div class='kv-row'><span class='kv-k'>"+escapeHtml(r.v.name)+"<div class='news-m'>"+escapeHtml(r.v.by)+" · "+escapeHtml(r.v.host)+"</div></span><span class='kv-v'>"+(r.ok===null?"<span class='chip'>"+L("未测到","N/A")+"</span>":r.ok?"<span class='chip ok'>"+L("可用","Available")+"</span>":"<span class='chip bad'>"+L("不可用","Unavailable")+"</span>")+(r.ms!=null?" <span class='mono'>"+r.ms+"ms</span>":" <span class='chip'>"+L("延迟未测到","No latency")+"</span>")+"</span></div>").join("");
+  $("noteBox").innerHTML=[
+    kvRow(L("出口 IP","Exit IP"),"<span class='mono'>"+escapeHtml(ip)+"</span>"),
+    kvRow(L("定位国家","Located country"),flagImg(cc)+escapeHtml(main?([main.country,main.region,main.city].filter(Boolean).join(" · ")||"—"):"—")),
+    kvRow(L("原生 IP","Native IP"),native==null?"—":(native?"<span class='chip ok'>"+L("原生","Native")+"</span>":"<span class='chip warn'>"+L("非原生（广播）","Non-native (broadcast)")+"</span>"))
+  ].join("")+
+  "<div class='ipc-card-note'>"+L("方法：该 IP 实时定位国家与各厂商官方支持地区名单核对","Method: the exit country is checked against each vendor's official supported-region list")+"；"+(native===false?L("非原生 IP，部分厂商可能额外风控","Non-native IPs may face extra vendor risk checks"):native?L("原生 IP，通过率最高","Native IPs pass most often"):L("注册地未查到，原生与否未定","Registry unknown; nativeness undetermined"))+"</div>";
+}
+run();
+</script>
+</body>
+</html>
