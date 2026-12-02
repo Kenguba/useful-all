@@ -2210,6 +2210,7 @@ const TD=k=>DYN[k]?DYN[k][currentLang]:k;
 function scoreLabel(s){const L=DYN.scoreLbl[currentLang];return s<=10?L[0]:s<=25?L[1]:s<=40?L[2]:s<=60?L[3]:s<=80?L[4]:L[5]}
 
 "use strict";
+const VENDORS=window.IPC_VENDORS;
 const state={data:null,ipVisible:true,numVisible:true,busy:false,querySeq:0};
 function flagEmoji(cc){if(!cc||cc.length!==2)return"🌐";return String.fromCodePoint(...[...cc.toUpperCase()].map(c=>127397+c.charCodeAt(0)))}
 function flagImg(cc){if(!cc||!/^[A-Za-z]{2}$/.test(cc))return"";const c=cc.toLowerCase();return "<img class='flag-img' src='https://flagcdn.com/w80/"+c+".png' srcset='https://flagcdn.com/w160/"+c+".png 2x' alt='' loading='lazy' onerror='this.style.display=\"none\"'>"}
