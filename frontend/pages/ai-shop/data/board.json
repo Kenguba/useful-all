@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-03 07:31",
+ "updated_at": "2026-12-03 07:43",
  "source": "AI价网 + cardnav + PriceAI + aibijia + 16688/aicdks/catfk 直拉 按商家遍历合并",
  "groups": [
   {
@@ -623,7 +623,7 @@
        "price": 12.5,
        "shop": "曼波ai",
        "platform": "16688",
-       "stock": 30,
+       "stock": 8,
        "url": "https://www.16688.com.cn/goods/G82974144"
       }
      ],
@@ -898,7 +898,7 @@
      "title": "Plus独享账号|· 家宽手搓 |·UPI 渠道 IC邮箱 已开通codex 成品号|· 账密+2FA· 质保首登· 诚招代理|·日抛产品",
      "url": "https://www.16688.com.cn/goods/G52072927",
      "kind": "",
-     "same_source": 8,
+     "same_source": 10,
      "sources": [
       {
        "price": 9.0,
@@ -960,7 +960,7 @@
      "title": "自营- Plus 成品号 未接  张密2FA发货（upi渠道 12.2新开）",
      "url": "https://www.16688.store/goods/G41758117",
      "kind": "",
-     "same_source": 56,
+     "same_source": 58,
      "sources": [
       {
        "price": 9.0,
@@ -1426,7 +1426,7 @@
      "title": "Plus独享账号|· 家宽手搓 |·UPI 渠道 IC邮箱 codex没接成品号|· 账密+2FA· 质保首登· 诚招代理|·日抛产品",
      "url": "https://www.16688.com.cn/goods/G62494324",
      "kind": "",
-     "same_source": 4,
+     "same_source": 5,
      "sources": [
       {
        "price": 9.0,
@@ -1532,7 +1532,7 @@
        "price": 10.0,
        "shop": "蚂蚁AI",
        "platform": "链动小铺",
-       "stock": 48,
+       "stock": 47,
        "url": "https://wzyp.cn/item/ed4dat"
       },
       {
@@ -1750,7 +1750,7 @@
        "price": 9.59,
        "shop": "aicdks",
        "platform": "aicdks",
-       "stock": 48,
+       "stock": 46,
        "url": "https://aicdks.com/product/117683"
       },
       {
@@ -2056,13 +2056,43 @@
     },
     {
      "price": 10.0,
-     "shop": "源源AI",
+     "shop": "U7Y",
      "platform": "16688",
-     "stock": 42,
-     "title": "【UPI渠道】Plus独享成品账号纯手工 |未接手机码|质保首登| 发货IC邮箱· 账密+2FA",
-     "url": "https://www.16688.com.cn/goods/G27942073",
+     "stock": 2,
+     "title": "【Plus成品号】UPI未绑定手机 保1小时 张密2FA邮URL 12.2 产",
+     "url": "https://www.16688.com.cn/goods/G48149132",
      "kind": "",
-     "same_source": 1
+     "same_source": 4,
+     "sources": [
+      {
+       "price": 10.0,
+       "shop": "U7Y",
+       "platform": "16688",
+       "stock": 2,
+       "url": "https://www.16688.com.cn/goods/G48149132"
+      },
+      {
+       "price": 12.0,
+       "shop": "云边AI小卖部｜Gemini Pro·反重力·OpenAI·Claude自动发卡",
+       "platform": "16688",
+       "stock": 10,
+       "url": "https://www.16688.store/goods/G59404453"
+      },
+      {
+       "price": 12.0,
+       "shop": "云边AI小卖部｜Gemini Pro·反重力·OpenAI·Claude自动发卡",
+       "platform": "16688",
+       "stock": 2,
+       "url": "https://www.16688.com.cn/goods/G59404453"
+      },
+      {
+       "price": 12.2,
+       "shop": "ai跑起来(开发票咨询客服)",
+       "platform": "16688",
+       "stock": 2,
+       "url": "https://www.16688.com.cn/goods/G66300028"
+      }
+     ]
     }
    ]
   },
@@ -6076,7 +6106,7 @@
       {
        "price": 5.95,
        "shop": "GPT小店",
-       "platform": "数卡寄售",
+       "platform": "",
        "stock": 1701,
        "url": "https://shuka.cc/item/ydv2g3"
       },
@@ -6166,7 +6196,7 @@
       },
       {
        "price": 25.0,
-       "shop": "云边AI小卖部",
+       "shop": "云边AI小卖部｜Gemini Pro·反重力·OpenAI·Claude自动发卡",
        "platform": "16688",
        "stock": null,
        "url": "https://www.16688.com.cn/goods/G94460316"
@@ -7417,7 +7447,7 @@
       },
       {
        "price": 11.2,
-       "shop": "云边AI小卖部",
+       "shop": "云边AI小卖部｜Gemini Pro·反重力·OpenAI·Claude自动发卡",
        "platform": "16688",
        "stock": null,
        "url": "https://www.16688.com.cn/goods/G82786602"
@@ -7724,7 +7754,7 @@
     {
      "price": 15.0,
      "shop": "byy",
-     "platform": "catfk",
+     "platform": "云猫寄售",
      "stock": 3,
      "title": "1-6个月随机发，包可用反重力，不需要养号，包首登（非代理，售后店家负责）",
      "url": "https://catfk.com/item/yoik5f",
@@ -8341,7 +8371,7 @@
       },
       {
        "price": 33.75,
-       "shop": "云边AI小卖部",
+       "shop": "云边AI小卖部｜Gemini Pro·反重力·OpenAI·Claude自动发卡",
        "platform": "16688",
        "stock": 6,
        "url": "https://www.16688.com.cn/goods/G27505714"
@@ -10150,7 +10180,7 @@
     {
      "price": 0.6,
      "shop": "AI 超市",
-     "platform": "catfk",
+     "platform": "云猫寄售",
      "stock": 98,
      "title": "Codex Free-接马-Outlook-CDK",
      "url": "https://catfk.com/item/oylvgu",
@@ -10755,7 +10785,7 @@
     {
      "price": 0.7,
      "shop": "AI 超市",
-     "platform": "catfk",
+     "platform": "云猫寄售",
      "stock": 47,
      "title": "Codex Free-接马-iCloud-精品-CDK",
      "url": "https://catfk.com/item/qpjf5y",
@@ -11037,7 +11067,7 @@
       {
        "price": 0.96,
        "shop": "快到碗里来",
-       "platform": "catfk",
+       "platform": "云猫寄售",
        "stock": 3,
        "url": "https://catfk.com/item/mxsap0"
       },
@@ -12531,7 +12561,7 @@
        "price": 1.1,
        "shop": "曼波ai",
        "platform": "16688",
-       "stock": 76,
+       "stock": 272,
        "url": "https://www.16688.com.cn/goods/G55051157"
       },
       {
@@ -12666,7 +12696,7 @@
       },
       {
        "price": 1.25,
-       "shop": "云边AI小卖部",
+       "shop": "云边AI小卖部｜Gemini Pro·反重力·OpenAI·Claude自动发卡",
        "platform": "16688",
        "stock": 40,
        "url": "https://www.16688.com.cn/goods/G36727169"
@@ -14502,7 +14532,7 @@
      "title": "Muse丨10亿成品丨0封号丨独享账号丨美区住宅注册",
      "url": "https://www.16688.store/goods/G57944183",
      "kind": "10亿·成品号",
-     "same_source": 11,
+     "same_source": 12,
      "sources": [
       {
        "price": 2.75,
@@ -14517,6 +14547,13 @@
        "platform": "16688",
        "stock": 74,
        "url": "https://www.16688.store/goods/G65150105"
+      },
+      {
+       "price": 2.75,
+       "shop": "Ai之家",
+       "platform": "16688",
+       "stock": 74,
+       "url": "https://www.16688.com.cn/goods/G81424000"
       },
       {
        "price": 2.75,
@@ -15681,7 +15718,7 @@
        "price": 6.0,
        "shop": "GPT 自助下单充值系统 tehuio.com",
        "platform": "",
-       "stock": 1616,
+       "stock": null,
        "url": "https://tehuio.com/item/42"
       },
       {
@@ -15867,7 +15904,7 @@
      "price": 3.0,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 322,
+     "stock": 321,
      "title": "451311（验证试用0刀卡）不限制任何项目，项目自测，兑换后无售后（系统繁忙是在补货）",
      "url": "https://aicdks.com/product/107747",
      "kind": "0刀",
@@ -17606,8 +17643,8 @@
    10.0,
    1
   ],
-  "16688:G27942073": [
-   29937572,
+  "16688:G48149132": [
+   29937584,
    10.0,
    1
   ],
