@@ -70,6 +70,8 @@ html.ipc-lock,body.ipc-lock{overflow:hidden}
 .nav-item:active{transform:scale(.98);background:color-mix(in srgb,var(--ta) 16%,var(--cs))}
 .nav-item.sliding-hover{background:color-mix(in srgb,var(--ta) 16%,var(--cs))}
 .nav-item.cur{background:color-mix(in srgb,var(--ta) 20%,var(--theme-tag-bg))}
+.nav-subs{margin-left:21px;padding-left:9px;border-left:2px solid var(--cs);display:flex;flex-direction:column;gap:5px}
+.nav-item.sub{padding:7px 10px}
 [data-dark="true"] .nav-item.cur{background:color-mix(in srgb,var(--ta) 24%,transparent)}
 [data-dark="true"] :is(.nav-item:active,.nav-item.sliding-hover){background:color-mix(in srgb,var(--ta) 20%,transparent)}
 .nav-menu-icon{width:34px;height:34px;flex:none;border-radius:11px;background:var(--cs);color:var(--ta);display:inline-flex;align-items:center;justify-content:center}
