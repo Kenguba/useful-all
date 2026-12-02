@@ -13,6 +13,7 @@
 </head>
 <body>
 <div class="app-container">
+  <div data-view="whois">
   <header class="hero-header">
     <div id="ipcHead"></div>
     <div class="page-head">
@@ -31,18 +32,22 @@
       <div id="rawBox"><div class="empty-note">暂无</div></div>
     </section>
   </main>
+  </div>
   <footer class="ipc-footer" id="ipcFoot"></footer>
 </div>
 <div class="toast-banner" id="ipcToast"></div>
 <script src="../shared/ipc-common.js?v=18"></script>
+<script src="../shared/ipc-router.js?v=18"></script>
 <script>
 ipcChrome("whois");ipcReveal();
 async function runIp(ip){
+  const vsig=(window.IPC&&IPC.viewSignal)?IPC.viewSignal():null; /* SPA 换页后本视图已卸载：查询结果的迟到回写一律停手 */
   $("box").innerHTML=skelHtml("kv:10");$("rawBox").innerHTML=skelHtml("lines:10");
   const ni=await ripe("network-info",ip).catch(()=>null);
   const ov=await ripe("as-overview",ip).catch(()=>null);
   const wh=await ripe("whois",ip).catch(()=>null);
   const g=await geoMulti(ip).catch(()=>null);const main=g?g.main:null;
+  if(vsig&&vsig.aborted)return;
   if(!ni&&!ov&&!wh){$("box").innerHTML="<div class='empty-note'>未查到该 IP 的 Whois 数据</div>";$("rawBox").innerHTML="";return}
   $("box").innerHTML=[
     kvRow("IP","<span class='mono'>"+escapeHtml(ip)+"</span>"),
@@ -58,9 +63,11 @@ async function runIp(ip){
   $("rawBox").innerHTML=raw?"<pre style='white-space:pre-wrap;word-break:break-all;font-size:12.5px;line-height:1.7;padding:6px 0 10px'>"+raw+"</pre>":"<div class='empty-note'>该 IP 无公开 Whois 原始记录</div>";
 }
 async function runDomain(dom){
+  const vsig=(window.IPC&&IPC.viewSignal)?IPC.viewSignal():null;
   $("box").innerHTML=skelHtml("kv:10");$("rawBox").innerHTML=skelHtml("lines:10");
   let j=null;
   try{j=await fetchJSON("https://rdap.org/domain/"+encodeURIComponent(dom),9000)}catch(e){}
+  if(vsig&&vsig.aborted)return;
   if(!j||!j.ldhName){$("box").innerHTML="<div class='empty-note'>未查到该域名的 RDAP 数据（部分注册局不开放 RDAP）</div>";$("rawBox").innerHTML="";return}
   const ev={};(j.events||[]).forEach(e=>{ev[e.eventAction]=e.eventDate});
   let registrar="";
@@ -84,7 +91,7 @@ async function runDomain(dom){
 }
 function go(){
   const v=$("q").value.trim();
-  if(!v){probeV4().then(ip=>{if(ip){$("q").value=ip;runIp(ip)}else showToast("未测到本机出口 IP")});return}
+  if(!v){const vsig=(window.IPC&&IPC.viewSignal)?IPC.viewSignal():null;probeV4().then(ip=>{if(vsig&&vsig.aborted)return;if(ip){$("q").value=ip;runIp(ip)}else showToast("未测到本机出口 IP")});return}
   if(validIp(v))runIp(v);
   else if(/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(v))runDomain(v.replace(/^https?:\/\//,"").split("/")[0]);
   else showToast("输入 IP 或域名");

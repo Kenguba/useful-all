@@ -13,6 +13,7 @@
 </head>
 <body>
 <div class="app-container">
+  <div data-view="card">
   <header class="hero-header">
     <div id="ipcHead"></div>
     <div class="page-head">
@@ -32,12 +33,16 @@
       <div class="ipc-card-note">本页是页内生成版：卡片数据是你此刻的真实出口；可嵌入博客 / 论坛签名档、按访客 IP 动态渲染的服务端 SVG 版需要后端支持，本期未做</div>
     </section>
   </main>
+  </div>
   <footer class="ipc-footer" id="ipcFoot"></footer>
 </div>
 <div class="toast-banner" id="ipcToast"></div>
 <script src="../shared/ipc-common.js?v=18"></script>
+<script src="../shared/ipc-router.js?v=18"></script>
 <script>
+(function(){ /* IIFE：顶层 const STYLES、let curStyle / curData 不进全局词法环境，SPA 换页重复执行不抛重声明错（同 ip 试点） */
 ipcChrome("card");ipcReveal();
+const vsig=(window.IPC&&IPC.viewSignal)?IPC.viewSignal():null; /* SPA 换页后本视图已卸载：在途检测不回写卡片数据 */
 const STYLES=[
   {key:"light",name:"极简浅色",bg1:"#F6FAF7",bg2:"#EAF4FF",fg:"#0F172A",sub:"#5B6B7B",acc:"#229A4E"},
   {key:"dark",name:"深色终端",bg1:"#0B1120",bg2:"#12233D",fg:"#E8F5EC",sub:"#8FA3B8",acc:"#4ADE80"},
@@ -86,10 +91,12 @@ function draw(){
 async function gen(){
   draw();
   const ip=await probeV4().catch(()=> "");
+  if(vsig&&vsig.aborted)return;
   if(!ip){showToast("未测到出口 IPv4");return}
   const g=await geoMulti(ip).catch(()=>null);const main=g?g.main:null;
   const ptr=await ptrOf(ip).catch(()=> "");
   const bl=await dnsbl(ip).catch(()=>({hits:0,checked:0,names:[]}));
+  if(vsig&&vsig.aborted)return;
   const d={cc:main?main.cc:"",asnName:main?main.asnName:"",isp:main?main.isp:"",host:ptr,whoisCountry:""};
   const cls=classify(d);const sc=computeScore(d,cls,bl);const trust=trustOf(sc.score);
   curData={ip:ip,country:main?main.country:"",region:main?main.region:"",city:main?main.city:"",asn:main?main.asn:"",asnName:main?main.asnName:"",isp:main?main.isp:"",tz:main?main.tz:"",
@@ -105,6 +112,7 @@ $("dl").addEventListener("click",()=>{
   },"image/png");
 });
 gen();
+})();
 </script>
 </body>
 </html>

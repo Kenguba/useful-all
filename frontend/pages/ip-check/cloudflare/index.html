@@ -13,6 +13,7 @@
 </head>
 <body>
 <div class="app-container">
+  <div data-view="cloudflare">
   <header class="hero-header">
     <div id="ipcHead"></div>
     <div class="page-head">
@@ -49,12 +50,16 @@
       <div class="ipc-card-note">历史仅保存在浏览器本地，本站不记录</div>
     </section>
   </main>
+  </div>
   <footer class="ipc-footer" id="ipcFoot"></footer>
 </div>
 <div class="toast-banner" id="ipcToast"></div>
 <script src="../shared/ipc-common.js?v=18"></script>
+<script src="../shared/ipc-router.js?v=18"></script>
 <script>
+(function(){ /* IIFE：顶层 const COLO / const hist 不进全局词法环境，SPA 换页重复执行不抛重声明错（同 ip 试点） */
 ipcChrome("cloudflare");ipcReveal();
+const vsig=(window.IPC&&IPC.viewSignal)?IPC.viewSignal():null; /* SPA 换页后本视图已卸载：在途 trace / 测速的迟到回写一律停手 */
 const COLO={"SIN":"新加坡","HKG":"香港","TPE":"台北","NRT":"东京","KIX":"大阪","ICN":"首尔","LAX":"洛杉矶","SJC":"圣何塞","SEA":"西雅图","ORD":"芝加哥","DFW":"达拉斯","EWR":"纽瓦克","IAD":"华盛顿","ATL":"亚特兰大","MIA":"迈阿密","YYZ":"多伦多","LHR":"伦敦","FRA":"法兰克福","AMS":"阿姆斯特丹","CDG":"巴黎","MAD":"马德里","MXP":"米兰","ZRH":"苏黎世","ARN":"斯德哥尔摩","WAW":"华沙","VIE":"维也纳","IST":"伊斯坦布尔","DXB":"迪拜","BOM":"孟买","DEL":"德里","MAA":"金奈","BLR":"班加罗尔","KUL":"吉隆坡","BKK":"曼谷","MNL":"马尼拉","CGK":"雅加达","HAN":"河内","SGN":"胡志明市","SYD":"悉尼","MEL":"墨尔本","AKL":"奥克兰","GRU":"圣保罗","SCL":"圣地亚哥","JNB":"约翰内斯堡","CAI":"开罗","LOS":"拉各斯","PVG":"上海","PEK":"北京","CAN":"广州","SZX":"深圳","CTU":"成都","XIY":"西安"};
 const hist=exitHistory("cf");
 function paintHist(){
@@ -66,6 +71,7 @@ async function run(){
   $("mainBox").innerHTML=skelFor($("mainBox"));
   let t=null;
   try{t=await traceExit("www.cloudflare.com")}catch(e){}
+  if(vsig&&vsig.aborted)return;
   if(!t){$("mainBox").innerHTML="<div class='empty-note'>trace 端点不可达，未测到</div>";}
   else{
     const city=COLO[t.colo]||"";
@@ -83,6 +89,7 @@ async function run(){
     const d={cc:main?main.cc:"",asnName:main?main.asnName:"",isp:main?main.isp:"",host:ptr,whoisCountry:""};
     const cls=classify(d);const sc=computeScore(d,cls,bl);const trust=trustOf(sc.score);
     const sig=await securitySignals(t.ip);
+    if(vsig&&vsig.aborted)return;
     $("riskBox").innerHTML=
       kvRow("风险指数（= 本站风险分）","<span class='chip "+(sc.score<40?"ok":sc.score<65?"warn":"bad")+"'>"+sc.score+" / 100</span>")+
       kvRow("信任评分","<b>"+trust+"</b> · "+trustLabel(trust))+
@@ -105,10 +112,11 @@ async function run(){
   await Promise.all(nets.map(async(n,i)=>{
     try{
       const r=await traceExit(n.host);
+      if(vsig&&vsig.aborted)return;
       $("cn"+i).textContent=r.colo+(COLO[r.colo]?" "+COLO[r.colo]:"");
       $("cm"+i).textContent=r.ms+"ms";
       $("cp"+i).textContent=r.http||"—";
-    }catch(e){$("cn"+i).textContent="未测到";$("cm"+i).textContent="—";$("cp"+i).textContent="—"}
+    }catch(e){if(vsig&&vsig.aborted)return;$("cn"+i).textContent="未测到";$("cm"+i).textContent="—";$("cp"+i).textContent="—"}
   }));
 }
 $("rerun").addEventListener("click",run);
@@ -118,23 +126,28 @@ $("speedBtn").addEventListener("click",async()=>{
     const t0=performance.now();
     const r=await fetch("https://speed.cloudflare.com/__down?bytes=15000000",{cache:"no-store"});
     const reader=r.body.getReader();let got=0;
-    while(true){const x=await reader.read();if(x.done)break;got+=x.value.length;if(performance.now()-t0>12000){try{await reader.cancel()}catch(e){}break}}
+    while(true){const x=await reader.read();if(x.done)break;got+=x.value.length;if(vsig&&vsig.aborted){try{await reader.cancel()}catch(e){}return}if(performance.now()-t0>12000){try{await reader.cancel()}catch(e){}break}}
+    if(vsig&&vsig.aborted)return;
     const sec=(performance.now()-t0)/1000;
     $("spDown").innerHTML="<b>"+(got*8/sec/1e6).toFixed(1)+"</b> Mbps · "+(got/1e6).toFixed(1)+" MB";
     const body=new Uint8Array(3000000);crypto.getRandomValues(body.subarray(0,65536));
     const t1=performance.now();
     await fetch("https://speed.cloudflare.com/__up",{method:"POST",body:body,cache:"no-store"});
+    if(vsig&&vsig.aborted)return;
     const sec2=(performance.now()-t1)/1000;
     $("spUp").innerHTML="<b>"+(body.length*8/sec2/1e6).toFixed(1)+"</b> Mbps";
     const tr=await traceExit("speed.cloudflare.com");
+    if(vsig&&vsig.aborted)return;
     $("spRtt").innerHTML="<b>"+tr.ms+"</b> ms · colo "+escapeHtml(tr.colo);
   }catch(e){
+    if(vsig&&vsig.aborted)return;
     showToast("测速失败，端点不可达");
   }
   btn.disabled=false;btn.textContent="开始测速";
 });
 paintHist();
 run();
+})();
 </script>
 </body>
 </html>

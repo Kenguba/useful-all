@@ -13,6 +13,7 @@
 </head>
 <body>
 <div class="app-container">
+  <div data-view="news">
   <header class="hero-header">
     <div id="ipcHead"></div>
     <div class="page-head">
@@ -26,12 +27,16 @@
       <div id="box" data-skel="news:6"></div>
     </section>
   </main>
+  </div>
   <footer class="ipc-footer" id="ipcFoot"></footer>
 </div>
 <div class="toast-banner" id="ipcToast"></div>
 <script src="../shared/ipc-common.js?v=18"></script>
+<script src="../shared/ipc-router.js?v=18"></script>
 <script>
+(function(){ /* IIFE：顶层 const FEEDS / CATS / CAT_KW、let items / curCat 不进全局词法环境，SPA 换页重复执行不抛重声明错（同 ip 试点） */
 ipcChrome("news");ipcReveal();
+const vsig=(window.IPC&&IPC.viewSignal)?IPC.viewSignal():null; /* SPA 换页后本视图已卸载：订阅源拉取的迟到回写一律停手 */
 /* 资讯源（公开 RSS，经公共 CORS 代理拉取；单个源失败不影响其他源） */
 const FEEDS=[
   {name:"OpenAI",url:"https://openai.com/news/rss.xml",tags:["OpenAI","ChatGPT","API","Codex"]},
@@ -93,11 +98,13 @@ function parseFeed(txt,f){
     const txt=await fetchFeed(f);
     return txt?parseFeed(txt,f):[];
   }));
+  if(vsig&&vsig.aborted)return;
   items=rs.flat();
   items.forEach(it=>{it.cats=catsOf(it)});
   items.sort((a,b)=>b.ts-a.ts);
   if(!items.length)$("box").innerHTML="<div class='empty-note'>资讯源当前全部不可达，未拉到任何条目；请稍后重试</div>";
   else paint();
+})();
 })();
 </script>
 </body>

@@ -13,6 +13,7 @@
 </head>
 <body>
 <div class="app-container">
+  <div data-view="webrtc">
   <header class="hero-header">
     <div id="ipcHead"></div>
     <div class="page-head">
@@ -31,17 +32,21 @@
       <div id="candBox" data-skel="kv:4"></div>
     </section>
   </main>
+  </div>
   <footer class="ipc-footer" id="ipcFoot"></footer>
 </div>
 <div class="toast-banner" id="ipcToast"></div>
 <script src="../shared/ipc-common.js?v=18"></script>
+<script src="../shared/ipc-router.js?v=18"></script>
 <script>
 ipcChrome("webrtc");ipcReveal();
 async function run(){
+  const vsig=(window.IPC&&IPC.viewSignal)?IPC.viewSignal():null; /* SPA 换页后本视图已卸载：采集结果的迟到回写一律停手；RTCPeerConnection 由 webrtcProbe 自带超时关闭 */
   $("box").innerHTML=skelFor($("box"));
   $("candBox").innerHTML=skelFor($("candBox"));
   const exitIp=await probeV4().catch(()=> "");
   const r=await webrtcProbe(6000);
+  if(vsig&&vsig.aborted)return;
   if(!r.supported){$("box").innerHTML="<div class='empty-note'>"+L("当前浏览器不支持 WebRTC","WebRTC not supported in this browser")+"</div>";$("candBox").innerHTML="";return}
   const unexpected=r.srflx.filter(ip=>exitIp&&ip!==exitIp);
   $("box").innerHTML=

@@ -13,6 +13,7 @@
 </head>
 <body>
 <div class="app-container">
+  <div data-view="link">
   <header class="hero-header">
     <div id="ipcHead"></div>
     <div class="page-head">
@@ -27,12 +28,16 @@
       <div id="groupsBox"></div>
     </section>
   </main>
+  </div>
   <footer class="ipc-footer" id="ipcFoot"></footer>
 </div>
 <div class="toast-banner" id="ipcToast"></div>
 <script src="../shared/ipc-common.js?v=18"></script>
+<script src="../shared/ipc-router.js?v=18"></script>
 <script>
+(function(){ /* IIFE：顶层 const LINK_GROUPS / let running 不进全局词法环境，SPA 换页重复执行不抛重声明错（同 ip 试点） */
 ipcChrome("link");ipcReveal();
+const vsig=(window.IPC&&IPC.viewSignal)?IPC.viewSignal():null; /* SPA 换页后本视图已卸载：在途测速的迟到回写一律停手 */
 const LINK_GROUPS=[
   {g:"中国",sites:[["百度","www.baidu.com"],["哔哩哔哩","www.bilibili.com"],["淘宝","www.taobao.com"],["京东","www.jd.com"],["微信","weixin.qq.com"],["网易","www.163.com"],["知乎","www.zhihu.com"],["微博","weibo.com"],["抖音","www.douyin.com"],["腾讯云","cloud.tencent.com"]]},
   {g:"日本",sites:[["Yahoo 日本","www.yahoo.co.jp"],["日本亚马逊","www.amazon.co.jp"],["乐天","www.rakuten.co.jp"],["NHK","www.nhk.or.jp"],["东京大学","www.u-tokyo.ac.jp"]]},
@@ -49,8 +54,10 @@ function grade(ms){
 }
 
 function renderSummary(){const f=window.__lkFinal;if(!f)return;$("sumBox").innerHTML=L("共 ","Total ")+LINK_GROUPS.reduce((a,g)=>a+g.sites.length,0)+L(" 个站点 · 可达 "," sites · reachable ")+f.ok+L(" · 延迟中位数 "," · median latency ")+(f.med!==null?f.med+"ms":"—")+"<br>"+L("超时通常意味着该站点被当前网络屏蔽或线路不通；国内站直连快、国际站走代理的差异正好验证分流是否符合预期","Timeouts usually mean blocked or unrouted on this network")}
-window.ipcLangRerender=function(){const M=window.__lkMs||{};for(const k in M){const i=+k,ms=M[k],gr=grade(ms),v=$("v"+i),d=$("d"+i);if(v)v.innerHTML=ms===null?"<span class='chip bad'>"+gr.txt+"</span>":"<span class='chip "+gr.cls+"'>"+gr.txt+"</span> <span class='mono'>"+ms+"ms</span>";if(d)d.className="dot "+gr.dot}
+const langRerender=function(){const M=window.__lkMs||{};for(const k in M){const i=+k,ms=M[k],gr=grade(ms),v=$("v"+i),d=$("d"+i);if(v)v.innerHTML=ms===null?"<span class='chip bad'>"+gr.txt+"</span>":"<span class='chip "+gr.cls+"'>"+gr.txt+"</span> <span class='mono'>"+ms+"ms</span>";if(d)d.className="dot "+gr.dot}
   if(window.__lkFinal)renderSummary();else if(window.__lkProg)$("sumBox").textContent=L("已测 ","Done ")+window.__lkProg.done+" / "+window.__lkProg.total+L(" 个站点"," sites")};
+window.ipcLangRerender=langRerender;
+if(window.IPC&&IPC.onUnmount)IPC.onUnmount(()=>{if(window.ipcLangRerender===langRerender)window.ipcLangRerender=null});
 let running=false;
 async function runAll(){
   if(running)return;running=true;
@@ -67,6 +74,7 @@ async function runAll(){
     while(queue.length){
       const i=queue.shift();
       const ms=await latencyOf("https://"+flat[i].host+"/favicon.ico",3,5000);
+      if(vsig&&vsig.aborted)return;
       const gr=grade(ms);
       const v=$("v"+i),d=$("d"+i);
       if(v)v.innerHTML=ms===null?"<span class='chip bad'>"+gr.txt+"</span>":"<span class='chip "+gr.cls+"'>"+gr.txt+"</span> <span class='mono'>"+ms+"ms</span>";
@@ -78,6 +86,7 @@ async function runAll(){
     }
   }
   await Promise.all([worker(),worker(),worker(),worker(),worker(),worker()]);
+  if(vsig&&vsig.aborted){running=false;return}
   mss.sort((a,b)=>a-b);
   const med=mss.length?mss[Math.floor(mss.length/2)]:null;
   window.__lkFinal={ok:okCount,med:med};renderSummary();
@@ -85,6 +94,7 @@ async function runAll(){
 }
 $("rerun").addEventListener("click",runAll);
 runAll();
+})();
 </script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 "use strict";
-/* ---------- SPA 路由（已迁移：claude / gpt / ip 试点 + geo / risk / scenarios / ai / env / map 批次 A）：每页仍是完整独立的 HTML 文档，本文件只在已迁移页加载；
+/* ---------- SPA 路由（已迁移：claude / gpt / ip 试点 + geo / risk / scenarios / ai / env / map 批次 A + link / dns / webrtc / cloudflare / ping / status / whois / news / card 批次 B）：每页仍是完整独立的 HTML 文档，本文件只在已迁移页加载；
    拦截站内链接 → fetch 目标页 → 只替换 [data-view] 容器并顺序执行其内联脚本，不整页刷新，浏览器原生加载条不再出现。
    视图契约（迁移一页时照此办理）：
    ① 正文（页头 + main）包在 <div data-view="key"> 里；页脚与 toast 留在容器外；页的内联脚本照全站惯例放 body 末尾，路由换页时按文档顺序收集执行（head 内脚本不收集，共享 src 脚本与壳里已有的去重跳过）；
@@ -12,7 +12,7 @@
    未迁移页（不在 SPA_KEYS、或目标文档没有 [data-view]）一律不拦截 / 回退整页跳转，行为与从前一致。 ---------- */
 (function(){
   if(!window.IPC||!IPC.stack)return;
-  const SPA_KEYS={claude:1,gpt:1,ip:1,geo:1,risk:1,scenarios:1,ai:1,env:1,map:1};
+  const SPA_KEYS={claude:1,gpt:1,ip:1,geo:1,risk:1,scenarios:1,ai:1,env:1,map:1,link:1,dns:1,webrtc:1,cloudflare:1,ping:1,status:1,whois:1,news:1,card:1};
   const rootUrl=new URL(IPC_BASE,location.href);
   const v0=document.querySelector("[data-view]");
   if(!v0)return;

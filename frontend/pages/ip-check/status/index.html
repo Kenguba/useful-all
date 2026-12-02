@@ -13,6 +13,7 @@
 </head>
 <body>
 <div class="app-container">
+  <div data-view="status">
   <header class="hero-header">
     <div id="ipcHead"></div>
     <div class="page-head">
@@ -30,12 +31,16 @@
       <div id="allBox" data-skel="kv:30"></div>
     </section>
   </main>
+  </div>
   <footer class="ipc-footer" id="ipcFoot"></footer>
 </div>
 <div class="toast-banner" id="ipcToast"></div>
 <script src="../shared/ipc-common.js?v=18"></script>
+<script src="../shared/ipc-router.js?v=18"></script>
 <script>
+(function(){ /* IIFE：顶层 const SERVICES / IND、let results / pollTm 不进全局词法环境，SPA 换页重复执行不抛重声明错（同 ip 试点） */
 ipcChrome("status");ipcReveal();
+const vsig=(window.IPC&&IPC.viewSignal)?IPC.viewSignal():null; /* SPA 换页后本视图已卸载：轮询停、在途刷新不回写 */
 /* 服务表（数据驱动）：api 为官方 statuspage summary.json */
 const SERVICES=[
   {n:"Claude (Anthropic)",c:"AI",api:"https://status.claude.com/api/v2/summary.json",page:"https://status.claude.com"},
@@ -97,6 +102,7 @@ async function load(){
       if(!j||!j.status)throw new Error("bad");
       results[i]={ind:j.status.indicator||"none",incidents:(j.incidents||[]).filter(x=>x.status!=="resolved"&&x.status!=="postmortem").slice(0,2)};
     }catch(e){results[i]=null}
+    if(vsig&&vsig.aborted)return;
     paint();
   }));
 }
@@ -104,8 +110,11 @@ $("rerun").addEventListener("click",load);
 /* 延迟加载：60 秒轮询等首屏数据完成后再启动；页面切到后台暂停，回到前台立即补刷一次 */
 let pollTm=null;
 function startPoll(){if(pollTm)return;pollTm=setInterval(()=>{if(!document.hidden)load()},60000)}
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&pollTm)load()});
-load().then(startPoll);
+function onVis(){if(!document.hidden&&pollTm)load()}
+document.addEventListener("visibilitychange",onVis);
+if(window.IPC&&IPC.onUnmount)IPC.onUnmount(()=>{if(pollTm){clearInterval(pollTm);pollTm=null}document.removeEventListener("visibilitychange",onVis)});
+load().then(()=>{if(vsig&&vsig.aborted)return;startPoll()});
+})();
 </script>
 </body>
 </html>

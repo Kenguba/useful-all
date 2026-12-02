@@ -13,6 +13,7 @@
 </head>
 <body>
 <div class="app-container">
+  <div data-view="dns">
   <header class="hero-header">
     <div id="ipcHead"></div>
     <div class="page-head">
@@ -27,16 +28,20 @@
       <div class="ipc-card-note">权威日志法：页面触发浏览器解析随机子域名，请求回到本站权威 DNS 服务，服务直接记录来查询的解析器出口 IP 与 EDNS 子网；带 EDNS 子网视为已暴露，解析器国家与出口国家不一致视为泄露</div>
     </section>
   </main>
+  </div>
   <footer class="ipc-footer" id="ipcFoot"></footer>
 </div>
 <div class="toast-banner" id="ipcToast"></div>
 <script src="../shared/ipc-common.js?v=18"></script>
+<script src="../shared/ipc-router.js?v=18"></script>
 <script>
 ipcChrome("dns");ipcReveal();
 async function run(){
+  const vsig=(window.IPC&&IPC.viewSignal)?IPC.viewSignal():null; /* SPA 换页后本视图已卸载：探针（最长约 6.5 秒轮询）的迟到回写一律停手 */
   $("box").innerHTML=skelFor($("box"));
   const exitIp=await probeV4().catch(()=> "");
   const r=await dnsLeakProbe(exitIp);
+  if(vsig&&vsig.aborted)return;
   const meta=dnsStatusMeta(r);
   $("box").innerHTML=
     kvRow(L("状态","Status"),"<span class='chip "+meta.cls+"'>"+meta.txt+"</span>")+
