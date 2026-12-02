@@ -7,9 +7,9 @@
 <meta name="description" content="任意 IP 深度查询：评分、住宅或机房、多源比对、经纬度、滥用与黑名单">
 <meta name="theme-color" content="#EEF6FA">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z' fill='%23229A4E'/></svg>">
-<link rel="preload" href="../shared/ipc-common.css?v=20" as="style">
-<link rel="preload" href="../shared/ipc-common.js?v=20" as="script">
-<link rel="stylesheet" href="../shared/ipc-common.css?v=20">
+<link rel="preload" href="../shared/ipc-common.css?v=21" as="style">
+<link rel="preload" href="../shared/ipc-common.js?v=21" as="script">
+<link rel="stylesheet" href="../shared/ipc-common.css?v=21">
 </head>
 <body>
 <div class="app-container">
@@ -32,8 +32,9 @@
   <footer class="ipc-footer" id="ipcFoot"></footer>
 </div>
 <div class="toast-banner" id="ipcToast"></div>
-<script src="../shared/ipc-common.js?v=20"></script>
-<script src="../shared/ipc-router.js?v=20"></script>
+<script src="../shared/ipc-common.js?v=21"></script>
+<script src="../shared/ipc-data.js?v=21"></script>
+<script src="../shared/ipc-router.js?v=21"></script>
 <script>
 (function(){
 ipcChrome("ip");ipcReveal();
@@ -41,16 +42,16 @@ const vsig=(window.IPC&&IPC.viewSignal)?IPC.viewSignal():null; /* SPA 换页后�
 async function run(ip){
   $("scoreBox").innerHTML=skelFor($("scoreBox"));
   $("geoBox").innerHTML=skelFor($("geoBox"));$("attrBox").innerHTML=skelFor($("attrBox"));$("secBox").innerHTML=skelFor($("secBox"));
-  const g=await geoMulti(ip||undefined).catch(()=>null);
+  const g=await IPCData.get("geo",ip||"").then(e=>e.value).catch(()=>null);
   if(vsig&&vsig.aborted)return;
   if(!g){$("scoreBox").innerHTML="<div class='empty-note'>"+L("未查到该 IP 的定位数据","No data for this IP")+"</div>";$("geoBox").innerHTML=$("attrBox").innerHTML=$("secBox").innerHTML="";return}
   const main=g.main,target=g.ip;
   $("geoBox").innerHTML=g.rows.map(r=>"<div class='kv-row'><span class='kv-k'>"+escapeHtml(r.src)+"</span><span class='kv-v'>"+flagImg(r.cc)+escapeHtml([r.country,r.region,r.city].filter(Boolean).join(" · ")||"—")+"</span></div>").join("");
-  const ptr=await ptrOf(target).catch(()=> "");
-  const bl=await dnsbl(target).catch(()=>({hits:0,checked:0,names:[]}));
+  const ptr=await IPCData.get("ptr",target).then(e=>e.value).catch(()=> "");
+  const bl=await IPCData.get("dnsbl",target).then(e=>e.value).catch(()=>({hits:0,checked:0,names:[]}));
   let netname="",holder="";
-  try{const ni=await ripe("network-info",target).catch(()=>null);if(ni){netname=ni.prefix||""}}catch(e){}
-  try{const as=await ripe("as-overview",target).catch(()=>null);if(as&&as.holder)holder=as.holder}catch(e){}
+  try{const ni=await IPCData.get("ripe","network-info|"+target).then(e=>e.value).catch(()=>null);if(ni){netname=ni.prefix||""}}catch(e){}
+  try{const as=await IPCData.get("ripe","as-overview|"+target).then(e=>e.value).catch(()=>null);if(as&&as.holder)holder=as.holder}catch(e){}
   const d={cc:main.cc,asnName:main.asnName,isp:main.isp,host:ptr,netname:netname,asnHolder:holder,whoisCountry:""};
   if(vsig&&vsig.aborted)return;
   const cls=classify(d);const sc=computeScore(d,cls,bl);const trust=trustOf(sc.score);
@@ -71,7 +72,7 @@ async function run(ip){
     kvRow(L("时区","Time zone"),escapeHtml(main.tz||"—")),
     kvRow(L("反向解析","Reverse DNS"),escapeHtml(ptr||L("无","None")))
   ].join("");
-  const sig=await securitySignals(target);
+  const sig=await IPCData.get("security",target).then(e=>e.value);
   if(vsig&&vsig.aborted)return;
   $("secBox").innerHTML=[
     kvRow("VPN",sig?boolChip(sig.vpn,L("未检测到","Not detected"),L("检测到","Detected")):"<span class='chip'>"+L("未测到","N/A")+"</span>"),

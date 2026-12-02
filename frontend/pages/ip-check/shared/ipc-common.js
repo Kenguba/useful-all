@@ -813,21 +813,21 @@ async function initVendorPage(cfg){
   }
   async function locOf(ip){
     if(!ip)return null;
-    const g=await geoMulti(ip).catch(()=>null);
+    const g=await IPCData.get("geo",ip).then(e=>e.value).catch(()=>null);
     return g?g.main:null;
   }
-  const cnP=chinaExitV4().then(async ip=>{
+  const cnP=IPCData.get("exit-cn").then(e=>e.value).then(async ip=>{
     if(!ip){setExit(0,"",L("国内回显端点不可读，无法确认中国出口","China echo endpoints unreadable"),false);return ""}
     const m=await locOf(ip);
     setExit(0,ip,m?([m.country,m.region,m.city].filter(Boolean).join(" · ")):"",true);
     return ip;
   });
-  const cfP=traceExit("www.cloudflare.com").then(async t=>{
+  const cfP=IPCData.get("trace","www.cloudflare.com").then(e=>e.value).then(async t=>{
     const m=await locOf(t.ip);
     setExit(1,t.ip,m?([m.country,m.city].filter(Boolean).join(" · ")+" · colo "+t.colo):("colo "+t.colo),true);
     return t;
   }).catch(()=>{setExit(1,"",L("trace 端点不可达","Trace endpoint unreachable"),false);return null});
-  const vP=traceExit(cfg.exitHost).then(async t=>{
+  const vP=IPCData.get("trace",cfg.exitHost).then(e=>e.value).then(async t=>{
     const m=await locOf(t.ip);
     setExit(2,t.ip,m?([m.country,m.city].filter(Boolean).join(" · ")):("colo "+t.colo),true);
     return t;
@@ -837,12 +837,12 @@ async function initVendorPage(cfg){
   const exitIp=vTrace?vTrace.ip:"";
   /* 属性 + 信任评分 + 安全检测（以厂商出口 IP 为对象） */
   if(exitIp){
-    const g=await geoMulti(exitIp).catch(()=>null);
+    const g=await IPCData.get("geo",exitIp).then(e=>e.value).catch(()=>null);
     const main=g?g.main:null;
-    const ptr=await ptrOf(exitIp).catch(()=> "");
-    const bl=await dnsbl(exitIp).catch(()=>({hits:0,checked:0,names:[]}));
+    const ptr=await IPCData.get("ptr",exitIp).then(e=>e.value).catch(()=> "");
+    const bl=await IPCData.get("dnsbl",exitIp).then(e=>e.value).catch(()=>({hits:0,checked:0,names:[]}));
     const d={cc:main?main.cc:"",asnName:main?main.asnName:"",isp:main?main.isp:"",host:ptr,whoisCountry:""};
-    try{const ni=await ripe("network-info",exitIp).catch(()=>null);if(ni&&ni.prefix)d.netname=ni.prefix}catch(e){}
+    try{const ni=await IPCData.get("ripe","network-info|"+exitIp).then(e=>e.value).catch(()=>null);if(ni&&ni.prefix)d.netname=ni.prefix}catch(e){}
     const cls=classify(d);
     const sc=computeScore(d,cls,bl);
     const trust=trustOf(sc.score);
@@ -864,7 +864,7 @@ async function initVendorPage(cfg){
       sc.why.map(w=>"<div class='kv-row'><span class='kv-k'>"+escapeHtml(w.k)+"</span><span class='kv-v'>"+escapeHtml(w.v)+"</span></div>").join("")+
       "</div><div class='ipc-card-note'>"+L("信任评分 = 100 − 本站风险分；风险分由类型基线、DNS 黑名单、注册地一致性、反向解析与 VPN 特征按上方逐项加总，与主页纯净度同一口径","Trust score = 100 − local risk score, summed item by item above from the same signals as the homepage purity score")+"</div>";
     requestAnimationFrame(()=>requestAnimationFrame(()=>{const mk=$("trustMarker");if(mk)mk.style.left=Math.max(1,Math.min(99,trust))+"%"}));
-    const sig=await securitySignals(exitIp);
+    const sig=await IPCData.get("security",exitIp).then(e=>e.value);
     if(!alive())return;
     $("secBox").innerHTML=[
       kvRow("VPN",sig?boolChip(sig.vpn,L("未检测到","Not detected"),L("检测到","Detected")):"<span class='chip'>"+L("未测到","N/A")+"</span>"),
@@ -882,7 +882,7 @@ async function initVendorPage(cfg){
   /* 可用性 */
   const availRows=await Promise.all(cfg.avail.map(async a=>{
     if(a.trace){
-      try{const t=await traceExit(a.host);return{name:a.name,ms:t.ms,extra:t.ip+" · colo "+t.colo,ok:true}}
+      try{const t=await IPCData.get("trace",a.host).then(e=>e.value);return{name:a.name,ms:t.ms,extra:t.ip+" · colo "+t.colo,ok:true}}
       catch(e){const ms=await latencyOf("https://"+a.host+"/favicon.ico",2);return{name:a.name,ms:ms,extra:"",ok:ms!==null}}
     }
     const ms=await latencyOf("https://"+a.host+"/favicon.ico",2);
@@ -892,7 +892,7 @@ async function initVendorPage(cfg){
   $("availBox").innerHTML=availRows.map(r=>"<div class='kv-row'><span class='kv-k'>"+escapeHtml(r.name)+(r.extra?"<div class='news-m'>"+escapeHtml(r.extra)+"</div>":"")+"</span><span class='kv-v'>"+(r.ok?"<span class='chip "+(r.ms<=250?"ok":r.ms<=600?"warn":"bad")+"'>"+(r.ms<=250?L("正常","OK"):r.ms<=600?L("良好","Fair"):L("较慢","Slow"))+"</span> <span class='mono'>"+r.ms+"ms</span>":"<span class='chip bad'>"+L("不可达","Unreachable")+"</span>")+"</span></div>").join("")+
   "<div class='kv-row'><span class='kv-k'>"+cfg.supportName+" "+L("服务状态","service status")+"</span><span class='kv-v'><a href='"+IPC_BASE+"status/' style='color:var(--theme-accent);font-weight:700'>"+L("去服务状态页看官方状态","See official status page")+"</a></span></div>";
   /* DNS 泄露 */
-  dnsLeakProbe(exitIp).then(r=>{
+  IPCData.get("dns-leak",exitIp).then(e=>{const r=e.value;
     if(!alive())return;
     const meta=dnsStatusMeta(r);
     $("dnsBox").innerHTML=
@@ -902,7 +902,7 @@ async function initVendorPage(cfg){
       kvRow("EDNS "+L("子网","subnet"),r.ecs?escapeHtml(r.ecs):L("未暴露","Not exposed"));
   });
   /* WebRTC */
-  webrtcProbe().then(r=>{
+  IPCData.get("webrtc").then(e=>{const r=e.value;
     if(!alive())return;
     if(!r.supported){$("rtcBox").innerHTML="<div class='empty-note'>"+L("当前浏览器不支持 WebRTC","WebRTC not supported")+"</div>";return}
     const leak=r.srflx.length&&exitIp&&!r.srflx.includes(exitIp);
