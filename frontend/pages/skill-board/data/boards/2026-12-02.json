@@ -1,6 +1,6 @@
 {
  "date": "2026-12-02",
- "generatedAt": "2026-12-02T22:53:40.376266Z",
+ "generatedAt": "2026-12-02T23:05:39.808874Z",
  "stats": {
   "trackedSkills": "10,000+",
   "dataSources": 4,
@@ -12,7 +12,7 @@
   "7 日动能最强：ai-video-generation 周涨幅 +31.3%，安装量 413,805",
   "社交声量第一：proactive-agent，近 7 天 X 提及 90+ 次、GitHub 提及 1 次",
   "30 天新星第一：training-material-generator-userhgp 首次上榜仅 12 天，热度 0.994",
-  "星标日增最高：morluto/rea 单日 +1,176★"
+  "星标日增最高：morluto/rea 单日 +1,180★"
  ],
  "installs": [
   {
@@ -124,8 +124,8 @@
   {
    "rank": 1,
    "repo": "morluto/rea",
-   "stars": 487276,
-   "starsDelta1d": 1176,
+   "stars": 487280,
+   "starsDelta1d": 1180,
    "blurb": "用 Agent 做软件逆向与二进制分析",
    "maintainer": "社区",
    "url": "https://github.com/morluto/rea"
@@ -133,7 +133,7 @@
   {
    "rank": 2,
    "repo": "mattpocock/skills",
-   "stars": 337870,
+   "stars": 337872,
    "starsDelta1d": 748,
    "blurb": "实战技能：作者 .agents 目录原样公开",
    "maintainer": "知名开发者",
@@ -142,7 +142,7 @@
   {
    "rank": 3,
    "repo": "obra/superpowers",
-   "stars": 331387,
+   "stars": 331393,
    "starsDelta1d": -240,
    "blurb": "技能框架 + 软件开发方法论",
    "maintainer": "知名开发者",
@@ -151,7 +151,7 @@
   {
    "rank": 4,
    "repo": "affaan-m/ECC",
-   "stars": 315289,
+   "stars": 315296,
    "starsDelta1d": 873,
    "blurb": "Agent 优化：技能、记忆、安全",
    "maintainer": "社区",
@@ -169,7 +169,7 @@
   {
    "rank": 6,
    "repo": "DietrichGebert/ponytail",
-   "stars": 203629,
+   "stars": 203630,
    "starsDelta1d": 678,
    "blurb": "让 Agent 像最懒的资深工程师",
    "maintainer": "社区",
@@ -178,7 +178,7 @@
   {
    "rank": 7,
    "repo": "anthropics/skills",
-   "stars": 203625,
+   "stars": 203628,
    "starsDelta1d": 440,
    "blurb": "官方 Agent Skills 公开仓库",
    "maintainer": "官方组织",
@@ -225,8 +225,8 @@
   {
    "rank": 2,
    "repo": "alchaincyf/huashu-design",
-   "stars": 31520,
-   "starsDelta1d": 106,
+   "stars": 31521,
+   "starsDelta1d": 107,
    "blurb": "Huashu Design：在 Agent 里打一句话，拿回能交付的设计——网页 / App 原型 / 可编辑 PPTX / 动画 / 信息图",
    "maintainer": "知名开发者",
    "url": "https://github.com/alchaincyf/huashu-design"
