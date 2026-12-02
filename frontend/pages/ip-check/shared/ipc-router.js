@@ -1,24 +1,41 @@
 "use strict";
-/* ---------- SPA 路由（已迁移：claude / gpt / ip 试点 + geo / risk / scenarios / ai / env / map 批次 A + link / dns / webrtc / cloudflare / ping / status / whois / news / card 批次 B）：每页仍是完整独立的 HTML 文档，本文件只在已迁移页加载；
+/* ---------- SPA 路由（已迁移：claude / gpt / ip 试点 + geo / risk / scenarios / ai / env / map 批次 A + link / dns / webrtc / cloudflare / ping / status / whois / news / card 批次 B + 主页 home 收尾，全站 19 页）：每页仍是完整独立的 HTML 文档，本文件只在已迁移页加载；
    拦截站内链接 → fetch 目标页 → 只替换 [data-view] 容器并顺序执行其内联脚本，不整页刷新，浏览器原生加载条不再出现。
    视图契约（迁移一页时照此办理）：
    ① 正文（页头 + main）包在 <div data-view="key"> 里；页脚与 toast 留在容器外；页的内联脚本照全站惯例放 body 末尾，路由换页时按文档顺序收集执行（head 内脚本不收集，共享 src 脚本与壳里已有的去重跳过）；
    ② 视图脚本必须可重复执行：顶层不留 const / let 声明（需声明就用 IIFE 包裹整段）；
-   ③ 视图脚本第一步照旧调用 ipcChrome(key)，与整页加载走同一条路径——路由不代劳重建 chrome；
-   ④ 卸载清理用 IPC.onUnmount(fn) 注册（换页时依次执行并清空）；在途异步回写用 IPC.viewSignal() 守卫：signal.aborted 为真即停手。
+   ③ 视图脚本第一步照旧调用 ipcChrome(key)，与整页加载走同一条路径——路由不代劳重建 chrome（主页 chrome 在其视图内自带，不调 ipcChrome）；
+   ④ 卸载清理用 IPC.onUnmount(fn) 注册（换页时依次执行并清空）；在途异步回写用 IPC.viewSignal() 守卫：signal.aborted 为真即停手；
+   ⑤ 视图自有 head <style> 随视图走：进站给本页样式打当前视图标记，换页摘旧 adopt 新（只有主页有整页级 head 样式，子页恒无操作）；
+   ⑥ 纯页内锚点（同路径同查询、只差 # 片段）不拦截，放行页面自己的点击处理（主页品牌 #mainIpCard、href="#" 的 IP 文本）。
    历史分工（与弹窗栈的约定，全站只有这一套）：栈的 {ipcStack} 条目归栈管，视图的 {ipcView:key} 条目归本文件管；
    导航开始时若栈有待消费条目（history.state.ipcStack），先 stack.dismiss() 只关面板不清历史，换页成功后 replaceState 把该条目回收为新视图条目；
    于是后退顺序恒为「先关面板、再换视图」，不留空条目。popstate 时按 location 路径定视图（栈条目的 URL 恒等于其所属视图，关面板那次后退到这里必然同 key、无操作）。
    未迁移页（不在 SPA_KEYS、或目标文档没有 [data-view]）一律不拦截 / 回退整页跳转，行为与从前一致。 ---------- */
 (function(){
   if(!window.IPC||!IPC.stack)return;
-  const SPA_KEYS={claude:1,gpt:1,ip:1,geo:1,risk:1,scenarios:1,ai:1,env:1,map:1,link:1,dns:1,webrtc:1,cloudflare:1,ping:1,status:1,whois:1,news:1,card:1};
+  const SPA_KEYS={home:1,claude:1,gpt:1,ip:1,geo:1,risk:1,scenarios:1,ai:1,env:1,map:1,link:1,dns:1,webrtc:1,cloudflare:1,ping:1,status:1,whois:1,news:1,card:1};
   const rootUrl=new URL(IPC_BASE,location.href);
   const v0=document.querySelector("[data-view]");
   if(!v0)return;
   let curKey=v0.getAttribute("data-view");
   try{history.replaceState({ipcView:curKey},"")}catch(e){}
   if("scrollRestoration" in history)history.scrollRestoration="manual";
+  /* 已加载脚本清单在进站时定格、跨导航沿用（动态加载的随加随记）：pushState / popstate 一改文档基址，
+     相对 src 的 .src 解析就随之变（主页 "shared/…" 在子页路径下会变成 /whois/shared/…），
+     换页时现读现比必然误判未加载、重跑共享脚本（const IPC_BASE 撞名全盘报错）；子页 "../shared/…" 对基址不敏感，老路径从未踩中 */
+  const loadedScripts=new Set([].map.call(document.scripts,s=>s.src));
+
+  /* 视图自有 head <style> 随视图走（契约 ⑤）：进站先给本页样式打上当前视图的标记；
+     换页时摘掉旧视图的、从目标文档 adopt 新视图的（已在场则跳过） */
+  document.head.querySelectorAll("style").forEach(st=>st.setAttribute("data-ipc-vs",curKey));
+  function adoptStyles(doc,key){
+    document.head.querySelectorAll("style[data-ipc-vs]").forEach(st=>{if(st.getAttribute("data-ipc-vs")!==key)st.remove()});
+    if(document.head.querySelector("style[data-ipc-vs='"+key+"']"))return;
+    doc.head.querySelectorAll("style").forEach(st=>{
+      const c=document.createElement("style");c.textContent=st.textContent;c.setAttribute("data-ipc-vs",key);document.head.appendChild(c);
+    });
+  }
 
   /* 卸载注册表 + 每视图一个 AbortController：换页时先跑清理回调，再 abort 旧 signal 并换新 */
   let unmounts=[],ctl=new AbortController();
@@ -84,6 +101,7 @@
 
   let navSeq=0,fetchCtl=null;
   async function navigate(url,fromPop){
+    url=new URL(url,location.href).href; /* 入口归一为绝对地址：页面可传相对路径（如主页 asnHead 的 "geo/"），后续 fetch / 历史 / 脚本解析都以此为准 */
     const key=keyOf(url);
     if(!key||!SPA_KEYS[key]){location.href=url;return}
     const seq=++navSeq;
@@ -107,6 +125,7 @@
     }
     if(seq!==navSeq)return;
     runUnmount();
+    adoptStyles(doc,key);
     if(!fromPop){
       /* 先改历史再执行视图脚本：脚本读 location.search（如 ip 页 ?ip=）须已是目标 URL；栈条目在场时回收它而不是新推一条 */
       try{
@@ -123,7 +142,8 @@
     for(const sc of scripts){
       if(sc.src){
         const abs=new URL(sc.src,url).href;
-        if([].some.call(document.scripts,s=>s.src===abs))continue; /* 共享脚本已在壳里，不重复加载 */
+        if(loadedScripts.has(abs))continue; /* 共享脚本已在壳里，不重复加载（比对用进站定格的清单，见上） */
+        loadedScripts.add(abs);
         await new Promise(res=>{
           const el=document.createElement("script");
           el.src=abs;el.onload=el.onerror=()=>res();
@@ -144,6 +164,8 @@
     if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
     const a=e.target&&e.target.closest?e.target.closest("a[href]"):null;
     if(!a||a.target==="_blank"||a.hasAttribute("download"))return;
+    const au=new URL(a.href),here0=new URL(location.href);
+    if(au.pathname===here0.pathname&&au.search===here0.search&&(au.hash||(a.getAttribute("href")||"").indexOf("#")>=0))return; /* 纯页内锚点（契约 ⑥）：不是导航 */
     const key=keyOf(a.href);
     if(!key||!SPA_KEYS[key])return; /* 未迁移页不拦截，走整页跳转 */
     e.preventDefault();e.stopPropagation();

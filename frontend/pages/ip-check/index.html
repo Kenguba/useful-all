@@ -7,9 +7,9 @@
 <meta name="description" content="IP 地址信息与纯净度检测：ASN、地理位置、人机流量比、IP 来源与属性、IPPure 系数">
 <meta name="theme-color" content="#EEF6FA">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z' fill='%23229A4E'/></svg>">
-<link rel="preload" href="shared/ipc-common.css?v=18" as="style">
-<link rel="preload" href="shared/ipc-common.js?v=18" as="script">
-<link rel="stylesheet" href="shared/ipc-common.css?v=18">
+<link rel="preload" href="shared/ipc-common.css?v=19" as="style">
+<link rel="preload" href="shared/ipc-common.js?v=19" as="script">
+<link rel="stylesheet" href="shared/ipc-common.css?v=19">
 <style>
     /* ================= 1. 核心动态 CSS 变量体系（完整继承 Ai比价.html 12色弥散系统） ================= */
     :root {
@@ -1084,6 +1084,7 @@
 <body>
 
   <div class="app-container">
+    <div data-view="home">
     <!-- ================= 顶部弥散渐变 Hero Header ================= -->
     <header class="hero-header">
 
@@ -1297,7 +1298,6 @@
       <div data-i18n="foot2">纯净度按真实信号透明计算</div>
       <div data-i18n="foot3">本站无广告、无追踪脚本</div>
     </footer>
-  </div>
 
   <div class="modal-backdrop" id="reportModalBackdrop">
     <div class="modal-card">
@@ -1309,12 +1309,33 @@
 
   <!-- 轻提示 Toast -->
   <div class="toast-banner" id="toastBanner"></div>
+    </div>
+    <footer class="ipc-footer" id="ipcFoot" style="display:none"></footer>
+  </div>
+  <div class="toast-banner" id="ipcToast"></div>
+
 
   
 
-<script src="shared/ipc-common.js?v=18"></script>
-<script>"use strict";
+<script src="shared/ipc-common.js?v=19"></script>
+<script src="shared/ipc-router.js?v=19"></script>
+<script>
+(function(){
+"use strict";
 const $=id=>document.getElementById(id);
+/* SPA 视图契约（shared/ipc-router.js）：整段脚本 IIFE 包裹保证可重复执行（顶层 const/let 不再撞名，分流脚本已并入本段末尾、共用同一作用域的 fetchText/srcIpWho/escapeHtml）。卸载时：作废在途检测与报告探针、关报告弹窗并释放其 rpt-open 滚动锁、摘除本页三个 window 监听（留在别的视图上会误触发）、还原共享页脚槽位 */
+const vsig=(window.IPC&&IPC.viewSignal)?IPC.viewSignal():null;
+const strayFoot=$("ipcFoot");if(strayFoot)strayFoot.style.display="none"; /* 本页页脚在本视图内（#footerText），共享 #ipcFoot 槽位在本页隐藏，卸载时还原给子页 */
+if(window.IPC&&IPC.onUnmount)IPC.onUnmount(()=>{
+  state.querySeq++;rptRun.vendors++;rptRun.dns++;rptRun.rtc++;
+  if(rptRun.pc){try{rptRun.pc.close()}catch(e){}rptRun.pc=null}
+  rptShot.active=false;clearTimeout(rptShotTimer);
+  spaState.rpt=false;spaState.modal=false;rptVisual(false);modalVisual(false);
+  window.removeEventListener("popstate",onHomePop);
+  window.removeEventListener("scroll",onHomeScroll);
+  window.removeEventListener("resize",onHomeResize);
+  const sf=$("ipcFoot");if(sf)sf.style.display="";
+});
 /* ================= 12 色主题体系（新稿） ================= */
 const allThemes = [
       {
@@ -1589,20 +1610,22 @@ function spaApply(st){
   modalVisual(st.modal);rptVisual(st.rpt);
   window.scrollTo({top:st.y||0,behavior:"instant"});
 }
-window.addEventListener("popstate",e=>{
+function onHomePop(e){
   if(!(e.state&&e.state.spa))return;
   const base={modal:false,rpt:false,y:0};
   spaApply(Object.assign({},base,e.state.spa));
-});
+}
+window.addEventListener("popstate",onHomePop);
 (function spaInit(){
   try{history.scrollRestoration="manual"}catch(e){}
   try{history.replaceState({spa:spaState},"",location.href)}catch(e){}
 })();
 let spaScrollTm=null;
-window.addEventListener("scroll",()=>{
+function onHomeScroll(){
   if(spaScrollTm)return;
   spaScrollTm=setTimeout(()=>{spaScrollTm=null;spaSaveY()},200);
-},{passive:true});
+}
+window.addEventListener("scroll",onHomeScroll,{passive:true});
 function toggleNavMenu(){IPC.stack.toggle($("navDropdownPanel"))}
 /* ================= Toast / 快照弹窗 ================= */
 function showToast(msg){const t=$("toastBanner");if(!t)return;t.textContent=msg;t.classList.add("show");clearTimeout(t._tm);t._tm=setTimeout(()=>t.classList.remove("show"),1900)}
@@ -1934,16 +1957,16 @@ async function runQuery(ip,selfMode,fromHist){
       settled([srcIpWho(ip),srcIpInfo(ip),srcIpApi(ip),srcGeoJs(ip)]),
       ip?ripe("network-info",ip,7000).catch(()=>null):Promise.resolve(null)
     ]);
-    if(seq!==state.querySeq)return;
+    if(seq!==state.querySeq||(vsig&&vsig.aborted))return;
     if(!srcs.filter(Boolean).length){
       await new Promise(r=>setTimeout(r,1200));
       srcs=await settled([srcIpWho(ip),srcIpInfo(ip),srcIpApi(ip),srcGeoJs(ip)]);
-      if(seq!==state.querySeq)return;
+      if(seq!==state.querySeq||(vsig&&vsig.aborted))return;
     }
     let ok=srcs.filter(Boolean);
     if(!ok.length){
       const proxy=await fetchJSON("https://ip.jpedu.asia/api/geo?ip="+encodeURIComponent(ip||"")+"&d="+new Date().toISOString().slice(0,10),8000).catch(()=>null);
-      if(seq!==state.querySeq)return;
+      if(seq!==state.querySeq||(vsig&&vsig.aborted))return;
       const cf=proxy&&proxy.sources&&proxy.sources.cloudflare;
       if(cf&&(cf.cc||cf.country)&&proxy.ip){
         const syn={src:"Cloudflare",ip:proxy.ip,country:cf.country||cf.cc,cc:cf.cc||"",region:cf.region||"",city:cf.city||"",lat:undefined,lon:undefined,postal:"",tz:"",asn:"",asnName:"",domain:"",isp:"",network:""};
@@ -1952,7 +1975,7 @@ async function runQuery(ip,selfMode,fromHist){
     }
     const targetIp=ip||ok[0].ip;
     const netData=net||await ripe("network-info",targetIp,4500).catch(()=>null);
-    if(seq!==state.querySeq)return;
+    if(seq!==state.querySeq||(vsig&&vsig.aborted))return;
     const loc=consensusLoc(srcs);
     const first=ok[0];
     const asn=(netData&&netData.asns&&netData.asns[0])?("AS"+netData.asns[0]):(first.asn||"");
@@ -1981,7 +2004,7 @@ async function runQuery(ip,selfMode,fromHist){
       Promise.resolve(null),
       Promise.resolve(null)
     ]);
-    if(seq!==state.querySeq)return;
+    if(seq!==state.querySeq||(vsig&&vsig.aborted))return;
     if(overview&&overview.holder){d.asnHolder=overview.holder;d.asnName=overview.holder.replace(/^[A-Z0-9-]+ - /,"")}
     if(whoisJ&&whoisJ.records&&whoisJ.records[0]){
       const map={};whoisJ.records[0].forEach(r=>{map[r.key]=r.value});
@@ -2002,12 +2025,12 @@ async function runQuery(ip,selfMode,fromHist){
     if(!fromHist)pushHistory(d.ip,d.cc);
     if(seq===state.querySeq)setBusy(false);
     // PTR 保持实时探测（报告主机名与分类用）；ASN 历史 / BGP / 地图已拆到 geo 页按需拉取
-    if(!d.host){ptrP.then(ptrHost=>{if(seq===state.querySeq){if(ptrHost)d.host=ptrHost;d.hostDone=true}})}
+    if(!d.host){ptrP.then(ptrHost=>{if(seq===state.querySeq&&!(vsig&&vsig.aborted)){if(ptrHost)d.host=ptrHost;d.hostDone=true}})}
     /* 报告数据后台预拉改走空闲队列，打开报告时仍会重跑校验 */
-    IPC.idle(()=>{if(seq===state.querySeq&&state.data===d)reportPrefetch(d)});
+    IPC.idle(()=>{if(seq===state.querySeq&&state.data===d&&!(vsig&&vsig.aborted))reportPrefetch(d)});
     // 地理补充源后到合并：CF / DB-IP 等到了再重排列位行，不阻塞主结果
     geoP.then(proxy=>{
-      if(seq!==state.querySeq||!proxy||!proxy.sources)return;
+      if(seq!==state.querySeq||(vsig&&vsig.aborted)||!proxy||!proxy.sources)return;
     if(proxy&&proxy.sources){
       const bySrc={};srcs.filter(Boolean).forEach(s=>{bySrc[s.src]=s});
       const prow=(label,o)=>{if(!o)return null;const place=[o.country||o.cc,o.region,o.city].filter(Boolean).join(", ");return place?{src:label,cc:o.cc||"",place:place}:null};
@@ -2026,8 +2049,9 @@ async function runQuery(ip,selfMode,fromHist){
       render(d);
     });
   }catch(e){
+    if(vsig&&vsig.aborted)return;
     showErr(TD("errFail"));
-  }finally{if(seq===state.querySeq){if(state.asnPaintedSeq!==seq&&state.data)paintAsnHead(state.data);setBusy(false)}}
+  }finally{if(seq===state.querySeq&&!(vsig&&vsig.aborted)){if(state.asnPaintedSeq!==seq&&state.data)paintAsnHead(state.data);setBusy(false)}}
 }
 function applyType(d){
   const t=d.cls?d.cls.type:"business";
@@ -2085,7 +2109,8 @@ function fitProtoFont(){
   });
 }
 let __ipResizeRaf=0;
-window.addEventListener("resize",()=>{if(__ipResizeRaf)return;__ipResizeRaf=requestAnimationFrame(()=>{__ipResizeRaf=0;fitProtoFont();fitGeoFont();fitReportScale()})},{passive:true});
+function onHomeResize(){if(__ipResizeRaf)return;__ipResizeRaf=requestAnimationFrame(()=>{__ipResizeRaf=0;fitProtoFont();fitGeoFont();fitReportScale()})}
+window.addEventListener("resize",onHomeResize,{passive:true});
 function setMyIp(ip,primary){
   if(!ip)return;
   if(ip.includes(":")){myIpState.v6=ip;if(primary)myIpState.primary6=true}
@@ -2105,7 +2130,7 @@ async function fetchAltFamily(want6){
 }
 function fillAltFamily(primary){
   const is6=primary.includes(":");
-  const done=ip=>{if(ip&&ip!==primary)setMyIp(ip,false)};
+  const done=ip=>{if(vsig&&vsig.aborted)return;if(ip&&ip!==primary)setMyIp(ip,false)};
   fetchAltFamily(!is6).then(ip=>{if(ip)done(ip);else setTimeout(()=>fetchAltFamily(!is6).then(done).catch(()=>{}),2500)}).catch(()=>{});
 }
 
@@ -2252,7 +2277,7 @@ function probeVendors(){
       .then(()=>{clearTimeout(tm);return Math.max(1,Math.round(performance.now()-t0))+"ms"})
       .catch(()=>{clearTimeout(tm);return TD("rptLatFail")})
       .then(val=>{
-        if(seq!==rptRun.vendors)return;
+        if(seq!==rptRun.vendors||(vsig&&vsig.aborted))return;
         if(!rptData.vendors)rptData.vendors=[null,null,null,null];
         rptData.vendors[i]=val;
         paintRptVendors();rptRefit();
@@ -2354,7 +2379,7 @@ function probeRtcFill(){
   const found=[];let done=false;let pc=null;
   const finish=()=>{
     if(done)return;done=true;rptRun.rtcActive=false;
-    if(pc){try{pc.close()}catch(_){}pc=null}
+    if(pc){try{pc.close()}catch(_){}pc=null}rptRun.pc=null;
     if(seq!==rptRun.rtc)return;
     const srflx=found.filter(c=>c.typ==="srflx").map(c=>c.addr);
     const relay=found.filter(c=>c.typ==="relay");
@@ -2370,6 +2395,7 @@ function probeRtcFill(){
   };
   try{
     pc=new RTCPeerConnection({iceServers:[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302","stun:stun.cloudflare.com:3478","stun:stun.nextcloud.com:443"]}]});
+    rptRun.pc=pc;
     pc.createDataChannel("x");
     pc.onicecandidate=e=>{
       if(!e.candidate){finish();return}
@@ -2698,11 +2724,12 @@ $("reportRoot").addEventListener("click",async e=>{
 $("shotBtn").addEventListener("pointerdown",()=>{if(state.data&&rptData.ip!==state.data.ip)reportPrefetch(state.data)},{passive:true});
 $("shotBtn").addEventListener("click",()=>{const f=$("flash");f.classList.remove("go");void f.offsetWidth;f.classList.add("go");openReport()});
 $("reportModalBackdrop").addEventListener("click",e=>{if(e.target===$("reportModalBackdrop"))closeReportModal()});
+function goGeo(){if(window.IPC&&IPC.router)IPC.router.navigate("geo/");else location.href="geo/"}
 $("asnHead").addEventListener("click",e=>{
   if(e.target.closest("#maskIpBtn,#shotBtn,#refreshCardBtn,#copyIpBtn,#copyIp6Btn"))return;
-  location.href="geo/";
+  goGeo();
 });
-$("asnHead").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();location.href="geo/"}});
+$("asnHead").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();goGeo()}});
 $("myV6").addEventListener("click",e=>e.preventDefault());
 const LLM_LISTS={
   "ChatGPT":["US","AU","TW","JP","SG","GB","DE","FR","CA","KR","NL","MY","TH","VN","PH","ID","IN","BR","MX","ES","IT","SE","NO","DK","FI","PL","NZ","IE","CH","AT","BE","PT","CZ","IL","AE"],
@@ -2731,11 +2758,11 @@ async function bootSelf(){const ps=document.querySelector(".ip-proto-section");i
   const seq0=state.querySeq;
   setBusy(true);
   const v4=await probeV4().catch(()=>"");
-  if(state.querySeq!==seq0)return;
+  if(state.querySeq!==seq0||(vsig&&vsig.aborted))return;
   if(v4){runQuery(v4,true);return}
   if(!errSticky)showErr(TD("errNoV4"));
   else setBusy(false);
-  fetchAltFamily(true).then(ip=>{if(ip)setMyIp(ip,true)}).catch(()=>{});
+  fetchAltFamily(true).then(ip=>{if(ip&&!(vsig&&vsig.aborted))setMyIp(ip,true)}).catch(()=>{});
 }
 /* ---------- 新稿外壳初始化 ---------- */
 if(isDarkMode){
@@ -2781,12 +2808,11 @@ if(qip){
   else{showErr(TD("errLinkInvalid")+qip,true);bootSelf()}
 }else bootSelf();
 fetchText("https://www.cloudflare.com/cdn-cgi/trace",4000).then(t=>{
+  if(vsig&&vsig.aborted)return;
   const m=t.match(/^ip=(.+)$/m);
   if(m)setMyIp(m[1].trim(),false);
 }).catch(()=>{});
 
-</script>
-<script>
 (function(){
   "use strict";
   var SPLIT_SITES=[
@@ -2822,7 +2848,7 @@ fetchText("https://www.cloudflare.com/cdn-cgi/trace",4000).then(t=>{
       return "<tr><td style='width:34%'><b>"+s.n+"</b><div class='split-loc'>"+s.h+"</div></td><td id='sxIp"+i+"'>检测中</td><td class='split-lat' id='sxLat"+i+"'></td></tr>";
     }).join("");
     var done=0,okN=0,lats=[];
-    function fin(){done++;if(done===SPLIT_SITES.length){running=false;lats.sort(function(a,b){return a-b});var med=lats.length?lats[Math.floor(lats.length/2)]:null;var sm=document.getElementById("splitSummary");if(sm)sm.textContent="网络连通摘要："+SPLIT_SITES.length+" 个站点 · 可达 "+okN+" · 延迟中位数 "+(med!==null?med+"ms":"—")+" · 分流出口以 trace 回显为准";}}
+    function fin(){if(vsig&&vsig.aborted)return;done++;if(done===SPLIT_SITES.length){running=false;lats.sort(function(a,b){return a-b});var med=lats.length?lats[Math.floor(lats.length/2)]:null;var sm=document.getElementById("splitSummary");if(sm)sm.textContent="网络连通摘要："+SPLIT_SITES.length+" 个站点 · 可达 "+okN+" · 延迟中位数 "+(med!==null?med+"ms":"—")+" · 分流出口以 trace 回显为准";}}
     SPLIT_SITES.forEach(function(s,i){
       var ipCell=document.getElementById("sxIp"+i),latCell=document.getElementById("sxLat"+i);
       var latP=latOf(s.h).then(function(ms){if(ms!==null){okN++;lats.push(ms);if(latCell)latCell.textContent=ms+"ms"}else if(latCell)latCell.textContent="超时";return ms});
@@ -2850,6 +2876,7 @@ fetchText("https://www.cloudflare.com/cdn-cgi/trace",4000).then(t=>{
   var splitCardEl=document.getElementById("splitCard");
   if(window.IPC&&IPC.lazyStart&&splitCardEl)IPC.lazyStart(splitCardEl,kick);
   else if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",kick);else kick();
+})();
 })();
 </script>
 </body>
