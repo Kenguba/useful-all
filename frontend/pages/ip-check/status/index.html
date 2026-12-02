@@ -7,7 +7,9 @@
 <meta name="description" content="聚合 Claude、OpenAI、Cloudflare、GitHub 等 30 个主流服务的官方运行状态，故障自动置顶">
 <meta name="theme-color" content="#EEF6FA">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z' fill='%23229A4E'/></svg>">
-<link rel="stylesheet" href="../shared/ipc-common.css?v=2">
+<link rel="preload" href="../shared/ipc-common.css?v=3" as="style">
+<link rel="preload" href="../shared/ipc-common.js?v=3" as="script">
+<link rel="stylesheet" href="../shared/ipc-common.css?v=3">
 </head>
 <body>
 <div class="app-container">
@@ -31,7 +33,7 @@
   <footer class="ipc-footer" id="ipcFoot"></footer>
 </div>
 <div class="toast-banner" id="ipcToast"></div>
-<script src="../shared/ipc-common.js?v=2"></script>
+<script src="../shared/ipc-common.js?v=3"></script>
 <script>
 ipcChrome("status");ipcReveal();
 /* 服务表（数据驱动）：api 为官方 statuspage summary.json */
@@ -99,8 +101,11 @@ async function load(){
   }));
 }
 $("rerun").addEventListener("click",load);
-load();
-setInterval(load,60000);
+/* 延迟加载：60 秒轮询等首屏数据完成后再启动；页面切到后台暂停，回到前台立即补刷一次 */
+let pollTm=null;
+function startPoll(){if(pollTm)return;pollTm=setInterval(()=>{if(!document.hidden)load()},60000)}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&pollTm)load()});
+load().then(startPoll);
 </script>
 </body>
 </html>

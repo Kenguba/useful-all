@@ -7,6 +7,7 @@
 <meta name="description" content="IP 地址信息与纯净度检测：ASN、地理位置、人机流量比、IP 来源与属性、IPPure 系数">
 <meta name="theme-color" content="#EEF6FA">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z' fill='%23229A4E'/></svg>">
+<link rel="preload" href="shared/ipc-common.js?v=3" as="script">
 <style>
     /* ================= 1. 核心动态 CSS 变量体系（完整继承 Ai比价.html 12色弥散系统） ================= */
     :root {
@@ -2341,7 +2342,7 @@
 
   
 
-<script src="shared/ipc-common.js?v=2"></script>
+<script src="shared/ipc-common.js?v=3"></script>
 <script>"use strict";
 const $=id=>document.getElementById(id);
 /* ================= 12 色主题体系（新稿） ================= */
@@ -2605,6 +2606,13 @@ function renderNavMenu(){
     menuVisual(false);
     jumpToSection(it.target,true);
   }));
+  /* 跳页项预取：悬停/按下即拉目标页（锚点项不预取）；推测预取作渐进增强，只注一次 */
+  list.querySelectorAll("[data-nav]").forEach(a=>{
+    const it=NAV_ITEMS[Number(a.getAttribute("data-nav"))];if(!it||!it.href)return;
+    const go=()=>IPC.prefetch(it.href);
+    a.addEventListener("pointerdown",go);a.addEventListener("mouseenter",go);a.addEventListener("touchstart",go,{passive:true});
+  });
+  IPC.loadOnce("navSpec",()=>IPC.speculation(NAV_ITEMS.filter(it=>it.href).map(it=>it.href)));
 }
 /* SPA 状态路由：菜单、详情展开、快照弹窗、主题面板、模块跳转都是历史条目，返回/前进按快照恢复界面（从模块返回时菜单不消失，回到打开菜单的状态）；模块跳转同时写 #目标id 可分享直达；手动滑回顶部清掉当前条目的 hash */
 let spaState={menu:false,details:false,modal:false,rpt:false,panel:false,sec:null,y:0};
@@ -3039,7 +3047,7 @@ function renderExtra(d){
   $("histCompany").innerHTML=(d.histCompany||[]).map(histItem).join("");
   $("histReg").innerHTML=(d.histReg||[]).map(histItem).join("");
   $("histLoc").innerHTML=(d.histLoc||[]).map(histItem).join("");
-  if(detailsOpen&&d.lat!=null&&d.lon!=null){
+  if((detailsOpen||window.__ipcMapNear)&&d.lat!=null&&d.lon!=null){
     const la=Number(d.lat),lo=Number(d.lon);
     const ms="https://www.openstreetmap.org/export/embed.html?bbox="+(lo-0.09)+"%2C"+(la-0.05)+"%2C"+(lo+0.09)+"%2C"+(la+0.05)+"&layer=mapnik&marker="+la+"%2C"+lo;
     if($("mapFrame").dataset.src!==ms){$("mapFrame").dataset.src=ms;$("mapFrame").src=ms}
@@ -3194,7 +3202,9 @@ async function runQuery(ip,selfMode,fromHist){
       }
       renderExtra(d);
     };
-    if(detailsOpen)d._loadExtra();
+    if(detailsOpen||window.__ipcDetailsNear)d._loadExtra();
+    /* 报告数据后台预拉改走空闲队列，打开报告时仍会重跑校验 */
+    IPC.idle(()=>{if(seq===state.querySeq&&state.data===d)reportPrefetch(d)});
     // 地理补充源后到合并：CF / DB-IP 等到了再重排列位行，不阻塞主结果
     geoP.then(proxy=>{
       if(seq!==state.querySeq||!proxy||!proxy.sources)return;
@@ -4019,6 +4029,9 @@ renderNavMenu();
 applyLanguage();
 syncNumEye();
 syncClearBtn();
+/* 懒启：详情区与出口地图近视口才启动；数据后到时由 runQuery 的 __ipcDetailsNear 钩子补启 */
+IPC.lazyStart($("detailsCollapsible"),()=>{window.__ipcDetailsNear=true;const d=state.data;if(d&&d._loadExtra)d._loadExtra()});
+IPC.lazyStart($("mapSection"),()=>{window.__ipcMapNear=true;if(state.data)renderExtra(state.data)});
 runWebrtc();
 function markPreset(ip){document.querySelectorAll(".preset-chip").forEach(c=>c.classList.toggle("active",c.getAttribute("data-ip")===ip))}
 const HKEY="ip-history-v1";
@@ -4029,7 +4042,7 @@ function renderHistory(){
   const bar=$("historyBar");if(!bar)return;
   if(!histList.length){bar.style.display="none";bar.innerHTML="";return}
   bar.style.display="";
-  bar.innerHTML=histList.map(e=>'<button type="button" class="preset-chip" data-ip="'+e.ip+'">'+(e.cc?'<img class="chip-flag" src="https://flagcdn.com/w80/'+String(e.cc).toLowerCase()+'.png" alt="">':'')+e.ip+'</button>').join("");
+  bar.innerHTML=histList.map(e=>'<button type="button" class="preset-chip" data-ip="'+e.ip+'">'+(e.cc?'<img class="chip-flag" src="https://flagcdn.com/w80/'+String(e.cc).toLowerCase()+'.png" alt="" loading="lazy">':'')+e.ip+'</button>').join("");
   markPreset(state.data?state.data.ip:null);
 }
 function pushHistory(ip,cc){
@@ -4117,8 +4130,13 @@ fetchText("https://www.cloudflare.com/cdn-cgi/trace",4000).then(t=>{
     });
   }
   var btn=document.getElementById("btnSplitRun");
-  if(btn)btn.addEventListener("click",runSplit);
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",runSplit);else runSplit();
+  var autoKicked=false;
+  function kick(){if(autoKicked)return;autoKicked=true;runSplit()}
+  if(btn)btn.addEventListener("click",function(){autoKicked=true;runSplit()});
+  /* 懒启：分流卡滚到距视口一屏内才逐站检测，滚不到不跑；按钮手动重测不受影响 */
+  var splitCardEl=document.getElementById("splitCard");
+  if(window.IPC&&IPC.lazyStart&&splitCardEl)IPC.lazyStart(splitCardEl,kick);
+  else if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",kick);else kick();
 })();
 </script>
 </body>
