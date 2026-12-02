@@ -13,6 +13,7 @@
 </head>
 <body>
 <div class="app-container">
+  <div data-view="geo">
   <header class="hero-header">
     <div id="ipcHead"></div>
     <div class="page-head">
@@ -28,10 +29,12 @@
     <section class="ipc-card rv" style="--d:.2s"><div class="ipc-card-hd"><span class="ipc-card-title">ASN 路由历史</span></div><div id="histBox" data-skel="hist:3"></div></section>
     <section class="ipc-card rv" style="--d:.25s"><div class="ipc-card-hd"><span class="ipc-card-title">BGP 拓扑与邻居</span></div><div id="bgpBox" data-skel="bgp"></div></section>
   </main>
+  </div>
   <footer class="ipc-footer" id="ipcFoot"></footer>
 </div>
 <div class="toast-banner" id="ipcToast"></div>
 <script src="../shared/ipc-common.js?v=18"></script>
+<script src="../shared/ipc-router.js?v=18"></script>
 <script>
 ipcChrome("geo");ipcReveal();
 function fmtNow(){const d=new Date();const z=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())+" "+z(d.getHours())+":"+z(d.getMinutes())}
@@ -42,9 +45,12 @@ function paintGeo(rows,cons){
     "<div class='kv-row'><span class='kv-k'>"+L("共识定位","Consensus")+"</span><span class='kv-v'>"+flagImg(cons.cc)+escapeHtml([cons.country,cons.region,cons.city].filter(Boolean).join(" · ")||"—")+"</span></div>";
 }
 async function run(){
+  const vsig=(window.IPC&&IPC.viewSignal)?IPC.viewSignal():null; /* SPA 换页后本视图已卸载：在途查询的迟到回写一律停手 */
   const ip=await ipcOwnExitIp().catch(()=> "");
+  if(vsig&&vsig.aborted)return;
   if(!ip){$("geoBox").innerHTML="<div class='empty-note'>"+L("未测到本机出口 IP","Exit IP not measured")+"</div>";return}
   const g=await geoMulti(ip).catch(()=>null);
+  if(vsig&&vsig.aborted)return;
   if(!g){$("geoBox").innerHTML="<div class='empty-note'>"+L("定位数据源未返回","No geolocation data")+"</div>";return}
   let rows=g.rows.map(s=>({src:s.src,cc:s.cc,place:[s.country||s.cc,s.region,s.city].filter(Boolean).join(", ")}));
   let cons=ipcConsensus(g.rows);
@@ -54,6 +60,7 @@ async function run(){
     ripe("network-info",ip,7000).catch(()=>null),
     ptrOf(ip).catch(()=> "")
   ]);
+  if(vsig&&vsig.aborted)return;
   const asn=(net&&net.asns&&net.asns[0])?("AS"+net.asns[0]):(main.asn||"");
   const prefix=(net&&net.prefix)||main.network||"";
   const[ov2,wh2,geo2]=await settled([
@@ -61,6 +68,7 @@ async function run(){
     ripe("whois",ip).catch(()=>null),
     ripe("geoloc",ip).catch(()=>null)
   ]);
+  if(vsig&&vsig.aborted)return;
   const holder=(ov2&&ov2.holder)||"";
   $("hostBox").innerHTML=[
     kvRow(L("主机名","Hostname"),escapeHtml(ptr||L("无反向解析","No reverse DNS"))),
@@ -90,11 +98,13 @@ async function run(){
   whoisHtml+=histC.map(ipcHistItem).join("");
   $("whoisBox").innerHTML=whoisHtml;
   ripe("prefix-overview",prefix||ip).catch(()=>null).then(po=>{
+    if(vsig&&vsig.aborted)return;
     const desc=(po&&po.block&&po.block.desc)||"";
     if(desc)$("whoisBox").innerHTML+=ipcHistItem({org:(wmap.country||"—")+" · "+desc,cidr:wmap.inetnum||prefix,extra:L("IANA / 区域注册局分配块（实时）","IANA / RIR allocation block (live)")});
   });
   /* 路由历史 + 地理库历史 */
   const routing=await ripe("routing-history",ip,12000).catch(()=>null);
+  if(vsig&&vsig.aborted)return;
   let histHtml="";
   if(routing&&routing.by_origin){
     const items=[];
@@ -113,11 +123,13 @@ async function run(){
   /* BGP 邻居 */
   if(asn){
     const neigh=await ripe("asn-neighbours",asn,12000).catch(()=>null);
+    if(vsig&&vsig.aborted)return;
     if(neigh&&Array.isArray(neigh.neighbours)){
       const all=neigh.neighbours.map(n=>({asn:n.asn,power:n.power,side:n.type==="right"?"right":"left"}));
       all.sort((a,b)=>b.power-a.power);
       const top=all.slice(0,10);
       const overs=await settled(top.map(n=>ripe("as-overview","AS"+n.asn,4000).catch(()=>null)));
+      if(vsig&&vsig.aborted)return;
       top.forEach((n,i)=>{n.holder=(overs[i]&&overs[i].holder)||"";n.idc=HOST_KW.some(k=>(n.holder||"").toLowerCase().includes(k))?1:0});
       $("bgpBox").innerHTML="<div class='bgp-scroll'>"+ipcBgpSvg({asn:asn,asnHolder:holder,prefix:prefix,ip:ip,neighbours:top})+"</div>"+
         top.map(n=>"<div class='nb-row'>"+(n.idc?"<span class='chip warn'>IDC</span>":"<span class='chip'>"+(n.side==="left"?L("上游","Up"):L("下游","Down"))+"</span>")+"<span class='nm'>AS"+n.asn+" "+escapeHtml(n.holder||"")+"</span><span class='dm'>"+L("权重 ","Power ")+n.power+"</span></div>").join("");
@@ -125,6 +137,7 @@ async function run(){
   }
   /* 补充源后到合并（与主页同口径：Cloudflare / IP2Location / DB-IP / MaxMind 加入比对） */
   fetchJSON("https://ip.jpedu.asia/api/geo?ip="+encodeURIComponent(ip)+"&d="+new Date().toISOString().slice(0,10),15000).then(proxy=>{
+    if(vsig&&vsig.aborted)return;
     if(!proxy||!proxy.sources)return;
     const bySrc={};g.rows.forEach(s=>{bySrc[s.src]=s});
     const prow=(label,o)=>{if(!o)return null;const place=[o.country||o.cc,o.region,o.city].filter(Boolean).join(", ");return place?{src:label,cc:o.cc||"",place:place}:null};

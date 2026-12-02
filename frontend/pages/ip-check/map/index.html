@@ -13,6 +13,7 @@
 </head>
 <body>
 <div class="app-container">
+  <div data-view="map">
   <header class="hero-header">
     <div id="ipcHead"></div>
     <div class="page-head">
@@ -24,16 +25,21 @@
     <section class="ipc-card rv" style="--d:0s"><div class="ipc-card-hd"><span class="ipc-card-title">出口地图定位</span><span class="chip" id="coordChip">检测中</span></div><div id="mapBox" data-skel="map"></div><div class="ipc-card-note">地图：OpenStreetMap，标记为 IP 大致位置，精度到城市级</div></section>
     <section class="ipc-card rv" style="--d:.05s"><div class="ipc-card-hd"><span class="ipc-card-title">定位摘要</span></div><div id="sumBox" data-skel="kv:6"></div></section>
   </main>
+  </div>
   <footer class="ipc-footer" id="ipcFoot"></footer>
 </div>
 <div class="toast-banner" id="ipcToast"></div>
 <script src="../shared/ipc-common.js?v=18"></script>
+<script src="../shared/ipc-router.js?v=18"></script>
 <script>
 ipcChrome("map");ipcReveal();
 async function run(){
+  const vsig=(window.IPC&&IPC.viewSignal)?IPC.viewSignal():null; /* SPA 换页后本视图已卸载：在途查询的迟到回写一律停手 */
   const ip=await ipcOwnExitIp().catch(()=> "");
+  if(vsig&&vsig.aborted)return;
   if(!ip){$("mapBox").innerHTML="<div class='empty-note'>"+L("未测到本机出口 IP","Exit IP not measured")+"</div>";return}
   const g=await geoMulti(ip).catch(()=>null);
+  if(vsig&&vsig.aborted)return;
   if(!g){$("mapBox").innerHTML="<div class='empty-note'>"+L("定位数据源未返回","No geolocation data")+"</div>";return}
   const cons=ipcConsensus(g.rows);
   const place=[cons.country,cons.region,cons.city].filter(Boolean).join(", ");
@@ -49,9 +55,9 @@ async function run(){
     const la=Number(cons.lat),lo=Number(cons.lon);
     $("coordChip").textContent=la.toFixed(4)+", "+lo.toFixed(4);
     $("mapBox").innerHTML="<iframe id='mapFrame' class='ipc-map-frame' title='IP 位置地图' loading='lazy'></iframe><div class='kv-row' style='margin-top:8px'><span class='kv-k'>"+flagImg(cons.cc)+escapeHtml(place||"—")+"</span><span class='kv-v'></span></div>";
-    /* 懒启：地图滚到近视口才给 iframe 赋 src 加载瓦片 */
+    /* 懒启：地图滚到近视口才给 iframe 赋 src 加载瓦片；换页后旧观察回调不得给新视图的同名 iframe 赋旧坐标 src，故先查 vsig */
     const ms="https://www.openstreetmap.org/export/embed.html?bbox="+(lo-0.09)+"%2C"+(la-0.05)+"%2C"+(lo+0.09)+"%2C"+(la+0.05)+"&layer=mapnik&marker="+la+"%2C"+lo;
-    IPC.lazyStart($("mapFrame"),()=>{const f=$("mapFrame");if(f&&!f.src)f.src=ms});
+    IPC.lazyStart($("mapFrame"),()=>{if(vsig&&vsig.aborted)return;const f=$("mapFrame");if(f&&!f.src)f.src=ms});
   }else{
     $("coordChip").textContent="—";
     $("mapBox").innerHTML="<div class='empty-note'>"+L("未测到经纬度，地图无法定位","No coordinates measured")+"</div>";

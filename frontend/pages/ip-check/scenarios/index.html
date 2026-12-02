@@ -13,6 +13,7 @@
 </head>
 <body>
 <div class="app-container">
+  <div data-view="scenarios">
   <header class="hero-header">
     <div id="ipcHead"></div>
     <div class="page-head">
@@ -24,22 +25,28 @@
     <section class="ipc-card rv" style="--d:0s"><div class="ipc-card-hd"><span class="ipc-card-title">场景评定</span></div><div id="gridBox" data-skel="grid"></div></section>
     <section class="ipc-card rv" style="--d:.05s"><div class="ipc-card-hd"><span class="ipc-card-title">评定依据</span></div><div id="baseBox" data-skel="kvnote:5"></div></section>
   </main>
+  </div>
   <footer class="ipc-footer" id="ipcFoot"></footer>
 </div>
 <div class="toast-banner" id="ipcToast"></div>
 <script src="../shared/ipc-common.js?v=18"></script>
+<script src="../shared/ipc-router.js?v=18"></script>
 <script>
 ipcChrome("scenarios");ipcReveal();
 async function run(){
+  const vsig=(window.IPC&&IPC.viewSignal)?IPC.viewSignal():null; /* SPA 换页后本视图已卸载：在途查询的迟到回写一律停手 */
   const ip=await ipcOwnExitIp().catch(()=> "");
+  if(vsig&&vsig.aborted)return;
   if(!ip){$("gridBox").innerHTML="<div class='empty-note'>"+L("未测到本机出口 IP","Exit IP not measured")+"</div>";return}
   const g=await geoMulti(ip).catch(()=>null);
+  if(vsig&&vsig.aborted)return;
   const main=g?g.main:null;
   const[ov,wh,ptr]=await settled([
     ripe("as-overview",ip,7000).catch(()=>null),
     ripe("whois",ip,9000).catch(()=>null),
     ptrOf(ip).catch(()=> "")
   ]);
+  if(vsig&&vsig.aborted)return;
   let wmap={};
   if(wh&&wh.records&&wh.records[0])wh.records[0].forEach(r=>{wmap[r.key]=r.value});
   const d={cc:main?main.cc:"",asnName:main?main.asnName:"",isp:main?main.isp:"",host:ptr||"",netname:"",asnHolder:(ov&&ov.holder)||"",whoisCountry:wmap.country||""};

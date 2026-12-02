@@ -13,6 +13,7 @@
 </head>
 <body>
 <div class="app-container">
+  <div data-view="ai">
   <header class="hero-header">
     <div id="ipcHead"></div>
     <div class="page-head">
@@ -24,19 +25,25 @@
     <section class="ipc-card rv" style="--d:0s"><div class="ipc-card-hd"><span class="ipc-card-title">厂商可用性</span><span class="chip" id="sumChip">检测中</span></div><div id="vendorBox" data-skel="kv:4"></div></section>
     <section class="ipc-card rv" style="--d:.05s"><div class="ipc-card-hd"><span class="ipc-card-title">判定说明</span></div><div id="noteBox" data-skel="kvnote:3"></div></section>
   </main>
+  </div>
   <footer class="ipc-footer" id="ipcFoot"></footer>
 </div>
 <div class="toast-banner" id="ipcToast"></div>
 <script src="../shared/ipc-common.js?v=18"></script>
+<script src="../shared/ipc-router.js?v=18"></script>
 <script>
 ipcChrome("ai");ipcReveal();
 async function run(){
+  const vsig=(window.IPC&&IPC.viewSignal)?IPC.viewSignal():null; /* SPA 换页后本视图已卸载：在途查询的迟到回写一律停手 */
   const ip=await ipcOwnExitIp().catch(()=> "");
+  if(vsig&&vsig.aborted)return;
   if(!ip){$("vendorBox").innerHTML="<div class='empty-note'>"+L("未测到本机出口 IP","Exit IP not measured")+"</div>";return}
   const g=await geoMulti(ip).catch(()=>null);
+  if(vsig&&vsig.aborted)return;
   const main=g?g.main:null;
   const cc=main?(main.cc||"").toUpperCase():"";
   const wh=await ripe("whois",ip,9000).catch(()=>null);
+  if(vsig&&vsig.aborted)return;
   let wmap={};
   if(wh&&wh.records&&wh.records[0])wh.records[0].forEach(r=>{wmap[r.key]=r.value});
   const native=wmap.country&&cc?(wmap.country===cc):null;
@@ -45,6 +52,7 @@ async function run(){
     const ms=await latencyOf("https://"+v.host+"/favicon.ico",2).catch(()=>null);
     return{v:v,ok:ok,ms:ms};
   }));
+  if(vsig&&vsig.aborted)return;
   const okN=rows.filter(r=>r.ok).length;
   $("sumChip").textContent=okN+" / "+rows.length+" "+L("可用","available");
   $("sumChip").className="chip "+(okN===rows.length?"ok":okN===0?"bad":"warn");

@@ -13,6 +13,7 @@
 </head>
 <body>
 <div class="app-container">
+  <div data-view="risk">
   <header class="hero-header">
     <div id="ipcHead"></div>
     <div class="page-head">
@@ -26,16 +27,21 @@
     <section class="ipc-card rv" style="--d:.1s"><div class="ipc-card-hd"><span class="ipc-card-title">DNS 黑名单逐项</span></div><div id="blBox" data-skel="kvnote:3"></div></section>
     <section class="ipc-card rv" style="--d:.15s"><div class="ipc-card-hd"><span class="ipc-card-title">风险信号明细</span></div><div id="sigBox" data-skel="kv:9"></div></section>
   </main>
+  </div>
   <footer class="ipc-footer" id="ipcFoot"></footer>
 </div>
 <div class="toast-banner" id="ipcToast"></div>
 <script src="../shared/ipc-common.js?v=18"></script>
+<script src="../shared/ipc-router.js?v=18"></script>
 <script>
 ipcChrome("risk");ipcReveal();
 async function run(){
+  const vsig=(window.IPC&&IPC.viewSignal)?IPC.viewSignal():null; /* SPA 换页后本视图已卸载：在途查询的迟到回写一律停手 */
   const ip=await ipcOwnExitIp().catch(()=> "");
+  if(vsig&&vsig.aborted)return;
   if(!ip){$("scoreBox").innerHTML="<div class='empty-note'>"+L("未测到本机出口 IP","Exit IP not measured")+"</div>";return}
   const g=await geoMulti(ip).catch(()=>null);
+  if(vsig&&vsig.aborted)return;
   const main=g?g.main:null;
   const[net,ov,wh,ptr,bl,detail,sig]=await settled([
     ripe("network-info",ip,7000).catch(()=>null),
@@ -46,6 +52,7 @@ async function run(){
     ipcDnsblDetail(ip).catch(()=>[]),
     securitySignals(ip).catch(()=>null)
   ]);
+  if(vsig&&vsig.aborted)return;
   let wmap={};
   if(wh&&wh.records&&wh.records[0])wh.records[0].forEach(r=>{wmap[r.key]=r.value});
   const holder=(ov&&ov.holder)||"";
@@ -58,7 +65,7 @@ async function run(){
   $("scoreBox").innerHTML="<div class='trust-wrap'><div style='display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap'><span class='trust-num'>"+sc.score+"<span style='font-size:16px;color:var(--text-secondary)'>%</span></span><span class='chip "+(sc.score<=25?"ok":sc.score<=60?"warn":"bad")+"'>"+label+"</span><span class='chip'>"+typeTxt+"</span></div>"+
     "<div class='scale-track'><div class='scale-marker' id='mk' style='left:2%'></div></div><div class='scale-lbls'><span>0 "+L("极度纯净","Cleanest")+"</span><span>25</span><span>50</span><span>70</span><span>100 "+L("高危","High risk")+"</span></div></div>"+
     "<div class='ipc-card-note'>"+L("IPPure 系数越低越纯净，由下方逐项信号透明加总，与主页同一口径","Lower is cleaner; summed transparently from the items below, same formula as the homepage")+"</div>";
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{const mk=$("mk");if(mk)mk.style.left=Math.max(1,Math.min(99,sc.score))+"%"}));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(vsig&&vsig.aborted)return;const mk=$("mk");if(mk)mk.style.left=Math.max(1,Math.min(99,sc.score))+"%"}));
   $("whyBox").innerHTML=sc.why.map(w=>"<div class='kv-row'><span class='kv-k'>"+escapeHtml(w.k)+"</span><span class='kv-v'>"+escapeHtml(w.v)+"</span></div>").join("")+
     kvRow(L("风险标签","Risk tags"),escapeHtml([typeTxt,native==null?L("注册地未知","Registry unknown"):native?L("原生","Native"):L("非原生（注册地 ","Non-native (registry ")+(d.whoisCountry||"?")+" ≠ "+L("定位 ","located ")+(d.cc||"?")+")",bl&&bl.hits?L("黑名单命中 ","Blocklist hits ")+bl.hits:""].filter(Boolean).join(" · ")));
   $("blBox").innerHTML=(detail||[]).map(x=>"<div class='kv-row'><span class='kv-k'>"+escapeHtml(x.name)+"</span><span class='kv-v'>"+(x.status==="hit"?"<span class='chip bad'>"+L("命中","Listed")+"</span>":x.status==="clean"?"<span class='chip ok'>"+L("未命中","Not listed")+"</span>":"<span class='chip'>"+L("未测到","N/A")+"</span>")+"</span></div>").join("")+
