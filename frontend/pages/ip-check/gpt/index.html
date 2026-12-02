@@ -7,12 +7,13 @@
 <meta name="description" content="ChatGPT 与 Codex 出口 IP 纯净度、信任评分、属性、DNS、UDP 与指纹检测">
 <meta name="theme-color" content="#EEF6FA">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z' fill='%23229A4E'/></svg>">
-<link rel="preload" href="../shared/ipc-common.css?v=17" as="style">
-<link rel="preload" href="../shared/ipc-common.js?v=17" as="script">
-<link rel="stylesheet" href="../shared/ipc-common.css?v=17">
+<link rel="preload" href="../shared/ipc-common.css?v=18" as="style">
+<link rel="preload" href="../shared/ipc-common.js?v=18" as="script">
+<link rel="stylesheet" href="../shared/ipc-common.css?v=18">
 </head>
 <body>
 <div class="app-container">
+  <div data-view="gpt">
   <header class="hero-header">
     <div id="ipcHead"></div>
     <div class="page-head">
@@ -31,10 +32,12 @@
     <section class="ipc-card rv" style="--d:.35s"><div class="ipc-card-hd"><span class="ipc-card-title">ChatGPT 出口 IP 用户设备信息</span></div><div id="devBox"></div></section>
     <section class="ipc-card rv" style="--d:.4s"><div class="ipc-card-hd"><span class="ipc-card-title">ChatGPT 出口 IP 历史记录</span><button class="btn-pill" type="button" id="histClear">清除</button></div><div id="histBox"></div><div class="ipc-card-note">历史数据仅保存在浏览器本地，不上传</div></section>
   </main>
+  </div>
   <footer class="ipc-footer" id="ipcFoot"></footer>
 </div>
 <div class="toast-banner" id="ipcToast"></div>
-<script src="../shared/ipc-common.js?v=17"></script>
+<script src="../shared/ipc-common.js?v=18"></script>
+<script src="../shared/ipc-router.js?v=18"></script>
 <script>
 initVendorPage({
   key:"gpt",supportName:"ChatGPT",exitHost:"chatgpt.com",exitLabel:"ChatGPT 出口 IP",

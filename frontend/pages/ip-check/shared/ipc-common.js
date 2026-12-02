@@ -101,7 +101,7 @@ window.IPC=(function(){
     let v=null;try{v=typeof fn==="function"?fn():fn}catch(e){}
     onceMap[key]=v;return v;
   }
-  /* 弹窗栈（全站唯一实现）：一层共享 backdrop、同一时刻只开一个面板；开新先关旧、切换全程 backdrop 不落不闪；面板关闭走 closing 快速淡出；滚动锁只在栈由空↔非空时各动一次。关闭入口分工：backdrop 点击 / ESC 走 requestClose；enableHistory 后栈自己 pushState，返回手势经 popstate 关最上层、程序关最后一个面板时顺带消费该历史条目；全站（含主页）同款，主页的 SPA 历史只管它自己的快照/报告弹窗条目，与栈条目互不接管 */
+  /* 弹窗栈（全站唯一实现）：一层共享 backdrop、同一时刻只开一个面板；开新先关旧、切换全程 backdrop 不落不闪；面板关闭走 closing 快速淡出；滚动锁只在栈由空↔非空时各动一次。关闭入口分工：backdrop 点击 / ESC 走 requestClose；enableHistory 后栈自己 pushState，返回手势经 popstate 关最上层、程序关最后一个面板时顺带消费该历史条目；全站（含主页）同款，主页的 SPA 历史只管它自己的快照/报告弹窗条目，与栈条目互不接管；SPA 路由在场时走 dismiss：只关面板、不消费历史，栈条目由路由 replaceState 回收为视图条目（见 ipc-router.js） */
   const stack=(function(){
     let bd=null,openEl=null,locked=false,histOn=false,histPushed=false;
     function ensureBd(){
@@ -147,10 +147,15 @@ window.IPC=(function(){
       if(histPushed){try{history.back()}catch(e){hide(openEl)}}
       else hide(openEl);
     }
+    function dismiss(){
+      if(!openEl)return;
+      histPushed=false; /* 先清标记，hide() 便不会 history.back()：待消费的栈条目留给路由回收，本函数只负责把面板关掉 */
+      hide(openEl);
+    }
     document.addEventListener("keydown",e=>{if(e.key==="Escape")requestClose()});
     window.addEventListener("popstate",()=>{if(histPushed){histPushed=false;if(openEl)hide(openEl)}});
     return{
-      open:open,close:hide,requestClose:requestClose,
+      open:open,close:hide,requestClose:requestClose,dismiss:dismiss,
       toggle:el=>{if(openEl===el)requestClose();else open(el)},
       set:(el,on)=>{if(on)show(el);else hide(el)},
       isOpen:el=>openEl===el,top:()=>openEl,
@@ -776,6 +781,8 @@ function exitBlock(label,sub){
 }
 async function initVendorPage(cfg){
   ipcChrome(cfg.key);
+  const viewSig=(window.IPC&&IPC.viewSignal)?IPC.viewSignal():null;
+  const alive=()=>!viewSig||!viewSig.aborted; /* SPA 换页后本视图已卸载，迟到的异步回写一律停手（整页加载时 signal 永不 abort，行为不变）；setExit 走捕获的元素引用、写的是已脱离文档的旧节点，无需守卫 */
   const hist=exitHistory(cfg.key);
   /* 设备信息立即填充 */
   const fp=fingerprint();
@@ -826,6 +833,7 @@ async function initVendorPage(cfg){
     return t;
   }).catch(()=>{setExit(2,"",L("trace 端点不可达","Trace endpoint unreachable"),false);return null});
   const vTrace=await vP;await cfP;await cnP;
+  if(!alive())return;
   const exitIp=vTrace?vTrace.ip:"";
   /* 属性 + 信任评分 + 安全检测（以厂商出口 IP 为对象） */
   if(exitIp){
@@ -857,6 +865,7 @@ async function initVendorPage(cfg){
       "</div><div class='ipc-card-note'>"+L("信任评分 = 100 − 本站风险分；风险分由类型基线、DNS 黑名单、注册地一致性、反向解析与 VPN 特征按上方逐项加总，与主页纯净度同一口径","Trust score = 100 − local risk score, summed item by item above from the same signals as the homepage purity score")+"</div>";
     requestAnimationFrame(()=>requestAnimationFrame(()=>{const mk=$("trustMarker");if(mk)mk.style.left=Math.max(1,Math.min(99,trust))+"%"}));
     const sig=await securitySignals(exitIp);
+    if(!alive())return;
     $("secBox").innerHTML=[
       kvRow("VPN",sig?boolChip(sig.vpn,L("未检测到","Not detected"),L("检测到","Detected")):"<span class='chip'>"+L("未测到","N/A")+"</span>"),
       kvRow(L("代理 Proxy","Proxy"),sig?boolChip(sig.proxy,L("未检测到","Not detected"),L("检测到","Detected")):"<span class='chip'>"+L("未测到","N/A")+"</span>"),
@@ -879,10 +888,12 @@ async function initVendorPage(cfg){
     const ms=await latencyOf("https://"+a.host+"/favicon.ico",2);
     return{name:a.name,ms:ms,extra:a.host===cfg.exitHost&&vTrace?(vTrace.ip+" · colo "+vTrace.colo):"",ok:ms!==null};
   }));
+  if(!alive())return;
   $("availBox").innerHTML=availRows.map(r=>"<div class='kv-row'><span class='kv-k'>"+escapeHtml(r.name)+(r.extra?"<div class='news-m'>"+escapeHtml(r.extra)+"</div>":"")+"</span><span class='kv-v'>"+(r.ok?"<span class='chip "+(r.ms<=250?"ok":r.ms<=600?"warn":"bad")+"'>"+(r.ms<=250?L("正常","OK"):r.ms<=600?L("良好","Fair"):L("较慢","Slow"))+"</span> <span class='mono'>"+r.ms+"ms</span>":"<span class='chip bad'>"+L("不可达","Unreachable")+"</span>")+"</span></div>").join("")+
   "<div class='kv-row'><span class='kv-k'>"+cfg.supportName+" "+L("服务状态","service status")+"</span><span class='kv-v'><a href='"+IPC_BASE+"status/' style='color:var(--theme-accent);font-weight:700'>"+L("去服务状态页看官方状态","See official status page")+"</a></span></div>";
   /* DNS 泄露 */
   dnsLeakProbe(exitIp).then(r=>{
+    if(!alive())return;
     const meta=dnsStatusMeta(r);
     $("dnsBox").innerHTML=
       kvRow(L("状态","Status"),"<span class='chip "+meta.cls+"'>"+meta.txt+"</span>")+
@@ -892,6 +903,7 @@ async function initVendorPage(cfg){
   });
   /* WebRTC */
   webrtcProbe().then(r=>{
+    if(!alive())return;
     if(!r.supported){$("rtcBox").innerHTML="<div class='empty-note'>"+L("当前浏览器不支持 WebRTC","WebRTC not supported")+"</div>";return}
     const leak=r.srflx.length&&exitIp&&!r.srflx.includes(exitIp);
     $("rtcBox").innerHTML=
