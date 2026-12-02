@@ -395,7 +395,6 @@ function ipcChrome(activeKey){
   "<button class='lang-pill-btn' id='langBtn' type='button'><svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='10'></circle><line x1='2' y1='12' x2='22' y2='12'></line><path d='M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'></path></svg><span id='langText'>"+(currentLang==="en"?"English":"中文")+"</span></button>"+
   "<button class='theme-mode-btn' id='darkModeBtn' type='button' aria-label='theme'><svg id='sunMoonIcon' viewBox='0 0 24 24'></svg></button>"+
   "<button class='hamburger-btn' id='ipcMenuBtn' type='button' aria-label='menu'><svg width='19' height='19' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.1' stroke-linecap='round'><line x1='4' y1='7' x2='20' y2='7'></line><line x1='4' y1='12' x2='16' y2='12'></line><line x1='4' y1='17' x2='20' y2='17'></line></svg></button>"+
-  "<div class='ipc-backdrop' id='ipcBackdrop'></div>"+
   "<div class='ipc-panel' id='ipcThemePanel'><div class='panel-header'><span class='panel-title'>"+L("12 色主题","12 Themes")+"</span><span class='panel-hint'>"+L("点击选择","Tap to select")+"</span></div><div class='theme-swatch-grid'>"+sw+"</div></div>"+
   "<div class='ipc-panel' id='ipcNavPanel'><div class='panel-header'><span class='panel-title'>"+L("IPPure 检测模块","IPPure Modules")+"</span><span class='panel-hint'>"+L("点击直达对应页面","Tap to open a module")+"</span></div><div class='nav-menu-list'>"+nav+"</div></div>"+
   "</div></div>";
@@ -408,6 +407,7 @@ function ipcChrome(activeKey){
     onOpen:()=>{if(!IPC.stack.isOpen(navP))IPC.stack.open(navP)},
     onSelect:item=>item.click(),
     onClick:()=>IPC.stack.toggle(navP)});
+  navP.addEventListener("click",e=>{if(e.target.closest(".nav-menu-item")){const t=IPC.stack.top();if(t)IPC.stack.close(t)}});
   const db=$("darkModeBtn");
   IPC.attachPressDrag({el:db,threshold:420,cancelOnLeave:true,itemSelector:".theme-swatch-item",
     onOpen:()=>IPC.stack.open(thP),
