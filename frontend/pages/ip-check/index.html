@@ -7,9 +7,9 @@
 <meta name="description" content="IP 地址信息与纯净度检测：ASN、地理位置、人机流量比、IP 来源与属性、IPPure 系数">
 <meta name="theme-color" content="#EEF6FA">
 <link rel="icon" href="shared/favicon.svg">
-<link rel="preload" href="shared/ipc-common.css?v=26" as="style">
-<link rel="preload" href="shared/ipc-common.js?v=26" as="script">
-<link rel="stylesheet" href="shared/ipc-common.css?v=26">
+<link rel="preload" href="shared/ipc-common.css?v=27" as="style">
+<link rel="preload" href="shared/ipc-common.js?v=27" as="script">
+<link rel="stylesheet" href="shared/ipc-common.css?v=27">
 <style>
     /* ================= 1. 核心动态 CSS 变量体系（完整继承 Ai比价.html 12色弥散系统） ================= */
     :root {
@@ -208,12 +208,6 @@
       text-decoration: underline;
     }
 
-    .proto-unfound {
-      color: var(--tm);
-      font-size: 15px;
-      font-weight: 500;
-    }
-
     .preset-ip-bar {
       display: flex;
       align-items: center;
@@ -304,7 +298,7 @@
       min-width: 0;
     }
 
-    .field-label, .ip-tag-label, .risk-title, .modal-title {
+    .field-label, .ip-tag-label, .risk-title {
       font-size: 15px;
       font-weight: 800;
       color: var(--tp);
@@ -664,12 +658,37 @@
 
     .risk-scale-ticks {
       font-variant-numeric: tabular-nums;
-      display: flex;
-      justify-content: space-between;
+      position: relative;
+      height: 15px;
       font-size: 10.5px;
       color: var(--tm);
       font-weight: 600;
       margin-bottom: 10px;
+    }
+    .risk-scale-ticks span {
+      position: absolute;
+      transform: translateX(-50%);
+    }
+    .decimal-ip-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 4px 2px;
+      gap: 12px;
+    }
+    .decimal-label {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+    .decimal-value {
+      font-size: 16.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+      letter-spacing: 2.2px;
+      flex: 1;
+      padding-left: 12px;
     }
 
     
@@ -705,34 +724,6 @@
 
     /* 地图可视化区域 */
     
-
-    .map-grid-bg {
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(to right, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(148, 163, 184, 0.14) 1px, transparent 1px);
-      background-size: 24px 24px;
-      pointer-events: none;
-    }
-
-    .map-pin-center {
-      position: relative;
-      z-index: 2;
-      margin: auto;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .map-pulse-dot {
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background-color: var(--ta);
-      box-shadow: 0 0 0 8px var(--search-glow);
-    }
 
     
 
@@ -836,47 +827,6 @@
       box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.32);
     }
 
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .modal-close-btn {
-      border: none;
-      background: var(--cs);
-      color: var(--ts);
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      font-size: 14px;
-      cursor: pointer;
-    }
-
-    .snapshot-preview-box {
-      background: var(--page-bg);
-      border: var(--bd);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 14px;
-      font-size: 13px;
-      line-height: 1.6;
-      color: var(--tp);
-    }
-
-    .modal-action-btn {
-      width: 100%;
-      height: 40px;
-      border-radius: 999px;
-      border: none;
-      background: var(--ta);
-      color: #FFFFFF;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
 
 
     @media (max-width: 380px) {
@@ -898,10 +848,6 @@
 .badge-wait{background:linear-gradient(135deg,#94A3B8 0%,#64748B 100%);color:#fff}
 .ippure-pill.checkAnim,.attr-tag.checkAnim,#badgeRisk.tag-gray{animation:none;color:transparent;text-shadow:none}
 @keyframes badgePulse{0%,100%{opacity:1}50%{opacity:.5}}
-.ratio-wrap{margin-top:12px}
-.ratio-bar{height:8px;border-radius:99px;background:#F59E0B33;overflow:hidden;background:linear-gradient(90deg,rgba(245,158,11,.25),rgba(245,158,11,.25))}
-.ratio-human{height:100%;background:linear-gradient(90deg,#34B36A,#57B83E);border-radius:99px;transition:width .5s}
-.ratio-lbls{display:flex;justify-content:space-between;font-size:12px;color:var(--ts);margin-top:5px}
 
 
 
@@ -933,7 +879,6 @@
 .flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:290}
 .flash.go{animation:flashAnim .45s ease-out}
 @keyframes flashAnim{0%{opacity:0}12%{opacity:.85}100%{opacity:0}}
-.snap-hint{text-align:center;color:var(--ts);font-size:13px;margin:2px 0 10px}
 #snapDl{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;cursor:pointer;line-height:1.2}
 .spinning svg{animation:spinAnim .8s linear infinite}
 @keyframes spinAnim{to{transform:rotate(360deg)}}
@@ -1148,13 +1093,13 @@
             <div class="risk-pointer" id="riskPointer" style="left: 0%; visibility: hidden;"></div>
           </div>
           <div class="risk-scale-ticks">
-            <span>0</span>
-            <span>15</span>
-            <span>25</span>
-            <span>40</span>
-            <span>50</span>
-            <span>70</span>
-            <span>100</span>
+            <span style="left:0;transform:none">0</span>
+            <span style="left:15%">15</span>
+            <span style="left:25%">25</span>
+            <span style="left:40%">40</span>
+            <span style="left:50%">50</span>
+            <span style="left:70%">70</span>
+            <span style="left:100%;transform:translateX(-100%)">100</span>
           </div>
                   </div>
         </div>
@@ -1210,8 +1155,8 @@
 
   
 
-<script src="shared/ipc-common.js?v=26"></script>
-<script src="shared/ipc-router.js?v=26"></script>
+<script src="shared/ipc-common.js?v=27"></script>
+<script src="shared/ipc-router.js?v=27"></script>
 <script>
 (function(){
 "use strict";
@@ -1957,8 +1902,8 @@ function loadChunk(name){
   if(chunkLoads[name])return chunkLoads[name];
   const view=document.querySelector("[data-view='home']")||document.body;
   let link=null;
-  if(CHUNK_CSS[name]){link=document.createElement("link");link.rel="stylesheet";link.href="home/ipc-home-"+name+".css?v=26";view.appendChild(link)}
-  const sc=document.createElement("script");sc.src="home/ipc-home-"+name+".js?v=26";
+  if(CHUNK_CSS[name]){link=document.createElement("link");link.rel="stylesheet";link.href="home/ipc-home-"+name+".css?v=27";view.appendChild(link)}
+  const sc=document.createElement("script");sc.src="home/ipc-home-"+name+".js?v=27";
   const p=new Promise((resolve,reject)=>{
     let settled=false;
     const tm=setTimeout(()=>{if(!settled){settled=true;reject(new Error("chunk timeout: "+name))}},12000);

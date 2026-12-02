@@ -91,8 +91,8 @@ main{padding:2px 16px 0;display:flex;flex-direction:column;gap:16px}
 .ipc-note{font-size:12.5px;color:var(--tm);line-height:1.6;padding:6px 0 10px}
 .kv-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:var(--dv)}
 .kv-row:last-child,.ipc-table tr:last-child td,.skl-row:last-child,.news-item:last-child,.hist-item:last-child,.nb-row:last-child{border-bottom:none}
-.kv-k{font-size:14px;color:var(--ts);flex:1 1 auto;min-width:0}
-.kv-v{font-size:14.5px;font-weight:600;text-align:right;flex:none;overflow-wrap:anywhere}
+.kv-k{font-size:14px;color:var(--ts);flex:none}
+.kv-v{font-size:14.5px;font-weight:600;text-align:right;flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
 .kv-k>span{white-space:nowrap}
 .nb{white-space:nowrap}
 .kv-v.mono{font-variant-numeric:tabular-nums}

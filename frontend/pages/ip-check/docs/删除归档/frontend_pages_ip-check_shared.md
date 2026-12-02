@@ -78,3 +78,11 @@ signal.addEventListener( → ae(signal,（1 处）
 [data-dark="true"] .nav-item:active,[data-dark="true"] .nav-item.sliding-hover
 .ipc-table td,.ipc-table th
 ```
+
+### [E3] .kv-k / .kv-v flex 修正（长值溢出修复，非删除）
+- 锚点：.kv-row 规则组内，.kv-k 在 .kv-v 之前
+- 日期／版本／状态：2026-12-03／v27／已修改（原文如下，可按原文回滚）
+- 原因：.kv-v flex:none 永不收缩、.kv-k min-width:0 可被挤没，长值（UA、WebGL 串）冲出卡片并把标签挤成竖排；改 .kv-k flex:none 保标签、.kv-v flex:0 1 auto + min-width:0 可收缩配合 overflow-wrap:anywhere 换行；两处字节互抵，净 0 B
+- 原文：
+    .kv-k{font-size:14px;color:var(--ts);flex:1 1 auto;min-width:0}
+    .kv-v{font-size:14.5px;font-weight:600;text-align:right;flex:none;overflow-wrap:anywhere}

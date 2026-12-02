@@ -174,3 +174,36 @@ function showToast(msg){const t=$("toastBanner");if(!t)return;t.textContent=msg;
 #ipCard.loading .main-ip-row,#ipCard.loading .asn-row,#ipCard.loading .layer2-card
 [data-dark="true"] .sq-btn:hover, [data-dark="true"] .detect-btn:hover
 ```
+
+### [E3] .decimal-ip-bar 三规则恢复（非删除，恢复记录）
+- 锚点：index.html 样式区 .risk-scale-ticks span 规则之后
+- 日期／版本／状态：2026-12-03／v27／已恢复
+- 原因：2026-12-02 首页拆分重构（71618f9）误删 .decimal-ip-bar／.decimal-label／.decimal-value 三规则而 HTML 保留，数字地址行失去全部样式裸排在卡外；按 71618f9 父提交原文恢复（变量名 --text-primary 与原文一致，现主题仍定义该变量）
+- 恢复的原文即删除归档应记的原文，同 [D1] 体例，此处不重复抄录，原文见 71618f9 的 diff 删除段
+
+### [E3] .risk-scale-ticks 改按数值定位（非删除）
+- 锚点：index.html 样式区 .risk-scale-ticks 规则；HTML 主卡 .risk-scale-ticks 内 7 个 span
+- 日期／版本／状态：2026-12-03／v27／已修改（原文如下，可按原文回滚）
+- 原因：原 display:flex + justify-content:space-between 把 0/15/25/40/50/70/100 均匀平分，与指针按真实百分比定位对不上（25 标签落在 33% 处、70 落在 83% 处）；改容器 position:relative、span 绝对定位 translateX(-50%)，HTML span 各加 style="left:<值>%"（首尾另带 transform 修正）
+- 原文（CSS）：.risk-scale-ticks{display:flex;justify-content:space-between}（其余声明不变，见规则本体）
+- 原文（HTML）：7 个 span 无 style 属性，文本依次 0/15/25/40/50/70/100
+
+### [E4] 删除拆分后失效的 CSS 规则 13 条 + 组规则摘除 .modal-title
+- 锚点：index.html 样式区各规则原位置（地图组在 .map-pin 相关节、modal 组在弹窗节、ratio 组在人机比节、snap 组在快照节、.proto-unfound 在协议节）
+- 日期／版本／状态：2026-12-03／v27／已归档
+- 原因：2026-12-02 拆页后对应模块（地图／人机比／旧弹窗／旧快照／协议未找到态）已移出首页，全仓（HTML／JS／CSS）零引用，属拆分遗留死规则；合计 −2,042 B（另组规则摘除 −14 B）
+- 原文：
+    .map-grid-bg{position:absolute;inset:0;background-image:linear-gradient(to right, rgba(148,163,184,0.14) 1px, transparent 1px),linear-gradient(to bottom, rgba(148,163,184,0.14) 1px, transparent 1px);background-size:24px 24px;pointer-events:none}
+    .map-pin-center{position:relative;z-index:2;margin:auto;display:flex;flex-direction:column;align-items:center;gap:6px}
+    .map-pulse-dot{width:16px;height:16px;border-radius:50%;background-color:var(--ta);box-shadow:0 0 0 8px var(--search-glow)}
+    .modal-action-btn{width:100%;height:40px;border-radius:999px;border:none;background:var(--ta);color:#FFFFFF;font-size:14px;font-weight:700;cursor:pointer}
+    .modal-close-btn{border:none;background:var(--cs);color:var(--ts);width:28px;height:28px;border-radius:50%;font-size:14px;cursor:pointer}
+    .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .proto-unfound{color:var(--tm);font-size:15px;font-weight:500}
+    .ratio-bar{height:8px;border-radius:99px;background:#F59E0B33;overflow:hidden;background:linear-gradient(90deg,rgba(245,158,11,.25),rgba(245,158,11,.25))}
+    .ratio-human{height:100%;background:linear-gradient(90deg,#34B36A,#57B83E);border-radius:99px;transition:width .5s}
+    .ratio-lbls{display:flex;justify-content:space-between;font-size:12px;color:var(--ts);margin-top:5px}
+    .ratio-wrap{margin-top:12px}
+    .snap-hint{text-align:center;color:var(--ts);font-size:13px;margin:2px 0 10px}
+    .snapshot-preview-box{background:var(--page-bg);border:var(--bd);border-radius:16px;padding:14px;margin-bottom:14px;font-size:13px;line-height:1.6;color:var(--tp)}
+    组规则原文：.field-label, .ip-tag-label, .risk-title, .modal-title{...}（仅摘除 .modal-title 一名，其余不变）
