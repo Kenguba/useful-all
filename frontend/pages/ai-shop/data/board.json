@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-03 01:29",
+ "updated_at": "2026-12-03 01:36",
  "source": "AI价网 + cardnav + PriceAI + aibijia + 16688/aicdks/catfk 直拉 按商家遍历合并",
  "groups": [
   {
@@ -647,7 +647,7 @@
      "title": "G!P!T-Plus独享成品号，质保一小时内首登，支持登录网页，登录codex-需接🐴",
      "url": "https://www.16688.store/goods/G13084033",
      "kind": "",
-     "same_source": 10,
+     "same_source": 9,
      "sources": [
       {
        "price": 8.0,
@@ -968,6 +968,13 @@
       },
       {
        "price": 10.45,
+       "shop": "启元Ai",
+       "platform": "16688",
+       "stock": 17,
+       "url": "https://www.16688.store/goods/G44134729"
+      },
+      {
+       "price": 10.45,
        "shop": "速速上车ai源头专卖",
        "platform": "16688",
        "stock": 17,
@@ -979,13 +986,6 @@
        "platform": "16688",
        "stock": 17,
        "url": "https://www.16688.store/goods/G54518877"
-      },
-      {
-       "price": 10.45,
-       "shop": "启元Ai",
-       "platform": "16688",
-       "stock": 14,
-       "url": "https://www.16688.store/goods/G44134729"
       },
       {
        "price": 10.64,
@@ -1026,21 +1026,21 @@
        "price": 11.88,
        "shop": "派大星（7000人群）",
        "platform": "16688",
-       "stock": 19,
+       "stock": 17,
        "url": "https://www.16688.store/goods/G86404199"
       },
       {
        "price": 11.88,
        "shop": "华润",
        "platform": "16688",
-       "stock": 19,
+       "stock": 17,
        "url": "https://www.16688.store/goods/G84278656"
       },
       {
        "price": 11.88,
        "shop": "办办ai",
        "platform": "16688",
-       "stock": 19,
+       "stock": 17,
        "url": "https://www.16688.store/goods/G33764431"
       },
       {
@@ -1255,7 +1255,7 @@
      "title": "自营1- Plus 成品号 可codex 张密2FA (upi渠道 12.2新开)",
      "url": "https://www.16688.store/goods/G67182106",
      "kind": "",
-     "same_source": 3,
+     "same_source": 4,
      "sources": [
       {
        "price": 9.5,
@@ -1295,7 +1295,7 @@
        "price": 9.59,
        "shop": "aicdks",
        "platform": "aicdks",
-       "stock": 21,
+       "stock": 22,
        "url": "https://aicdks.com/product/117683"
       },
       {
@@ -4130,7 +4130,7 @@
        "price": 10.9,
        "shop": "aicdks",
        "platform": "aicdks",
-       "stock": 24,
+       "stock": 23,
        "url": "https://aicdks.com/product/114764"
       },
       {
@@ -4581,16 +4581,6 @@
       }
      ],
      "pc": "2026-12-02"
-    },
-    {
-     "price": 15.0,
-     "shop": "fenty",
-     "platform": "云猫寄售",
-     "stock": 1,
-     "title": "已经活了一天的周限成品号plus，未接码，只质保售出后一小时#044",
-     "url": "https://catfk.com/item/64g45w",
-     "kind": "未注明",
-     "same_source": 1
     },
     {
      "price": 16.0,
@@ -5585,6 +5575,16 @@
      "kind": "未接马",
      "same_source": 1,
      "pc": "2026-11-28"
+    },
+    {
+     "price": 63.0,
+     "shop": "旧梦 AI小铺",
+     "platform": "16688",
+     "stock": 2,
+     "title": "【Plus周限号】plus成品--（稳定双质保30天)(账密2fa发货）无5小时额度限制 12.01（活满一个月大概率有7-30天挽留期）",
+     "url": "https://www.16688.store/goods/G20954184",
+     "kind": "未注明",
+     "same_source": 1
     }
    ]
   },
@@ -5690,7 +5690,7 @@
        "price": 5.95,
        "shop": "GPT小店",
        "platform": "",
-       "stock": 1709,
+       "stock": 1702,
        "url": "https://shuka.cc/item/ydv2g3"
       },
       {
@@ -7512,7 +7512,7 @@
        "price": 18.88,
        "shop": "AI-青桔",
        "platform": "",
-       "stock": 5,
+       "stock": 4,
        "url": "https://www.kmdian.com/shop/Jotaro/p/KM97957205"
       }
      ],
@@ -7933,7 +7933,7 @@
        "price": 33.62,
        "shop": "格洛克Ai（招代理 分销码G-ROK888）",
        "platform": "16688",
-       "stock": 7,
+       "stock": 6,
        "url": "https://www.16688.store/goods/G11868679"
       },
       {
@@ -9161,7 +9161,7 @@
      "price": 150.0,
      "shop": "小久",
      "platform": "16688",
-     "stock": 279,
+     "stock": 278,
      "title": "【卡冲官方充值】Claude pro （质保订阅）",
      "url": "https://www.16688.store/goods/G83130172",
      "kind": "代充",
@@ -9171,7 +9171,7 @@
        "price": 150.0,
        "shop": "小久",
        "platform": "16688",
-       "stock": 279,
+       "stock": 278,
        "url": "https://www.16688.store/goods/G83130172"
       },
       {
@@ -9190,17 +9190,17 @@
       },
       {
        "price": 157.5,
-       "shop": "Tl 菲区源头",
-       "platform": "16688",
-       "stock": 279,
-       "url": "https://www.16688.store/goods/G75100309"
-      },
-      {
-       "price": 157.5,
        "shop": "速速上车ai源头专卖",
        "platform": "16688",
        "stock": 278,
        "url": "https://www.16688.store/goods/G75878117"
+      },
+      {
+       "price": 157.5,
+       "shop": "Tl 菲区源头",
+       "platform": "16688",
+       "stock": 278,
+       "url": "https://www.16688.store/goods/G75100309"
       },
       {
        "price": 157.5,
@@ -9220,7 +9220,7 @@
        "price": 162.0,
        "shop": "Muse海贼团",
        "platform": "16688",
-       "stock": 279,
+       "stock": 278,
        "url": "https://www.16688.store/goods/G96095295"
       },
       {
@@ -9241,7 +9241,7 @@
        "price": 165.0,
        "shop": "皮特小铺",
        "platform": "16688",
-       "stock": 282,
+       "stock": 278,
        "url": "https://www.16688.store/goods/G42772371"
       },
       {
@@ -9262,14 +9262,14 @@
        "price": 165.0,
        "shop": "启元Ai",
        "platform": "16688",
-       "stock": 282,
+       "stock": 278,
        "url": "https://www.16688.store/goods/G95087377"
       },
       {
        "price": 165.0,
        "shop": "NexusAI",
        "platform": "16688",
-       "stock": 282,
+       "stock": 278,
        "url": "https://www.16688.store/goods/G44201609"
       },
       {
@@ -9283,7 +9283,7 @@
        "price": 170.0,
        "shop": "AI-Tibo-LLDCard（源头代理对接：TIBO666）可开票",
        "platform": "16688",
-       "stock": 282,
+       "stock": 278,
        "url": "https://www.16688.store/goods/G54293412"
       },
       {
@@ -9376,7 +9376,7 @@
      "title": "Codex 接码",
      "url": "https://www.ppmmm.cc/product/293",
      "kind": "",
-     "same_source": 4,
+     "same_source": 3,
      "sources": [
       {
        "price": 0.4,
@@ -9384,13 +9384,6 @@
        "platform": "",
        "stock": 42,
        "url": "https://www.ppmmm.cc/product/293"
-      },
-      {
-       "price": 4.6,
-       "shop": "Moone",
-       "platform": "catfk",
-       "stock": 17,
-       "url": "https://catfk.com/item/mpy3nn"
       },
       {
        "price": 5.0,
@@ -12031,7 +12024,7 @@
      "price": 1.06,
      "shop": "JackBao AI 数码店",
      "platform": "16688",
-     "stock": 74,
+     "stock": 72,
      "title": "【先看库存再下单】Muse 成品号 额度10亿token 质保1h首登",
      "url": "https://www.16688.store/goods/G57332936",
      "kind": "10亿·成品号",
@@ -12041,7 +12034,7 @@
        "price": 1.06,
        "shop": "JackBao AI 数码店",
        "platform": "16688",
-       "stock": 74,
+       "stock": 72,
        "url": "https://www.16688.store/goods/G57332936"
       },
       {
@@ -12062,7 +12055,7 @@
        "price": 1.1,
        "shop": "华润",
        "platform": "16688",
-       "stock": 73,
+       "stock": 72,
        "url": "https://www.16688.store/goods/G33885517"
       },
       {
@@ -12178,14 +12171,14 @@
        "price": 4.4,
        "shop": "Muse海贼团",
        "platform": "16688",
-       "stock": 474,
+       "stock": 473,
        "url": "https://www.16688.store/goods/G91967963"
       },
       {
        "price": 4.5,
        "shop": "爱搜 AISO",
        "platform": "16688",
-       "stock": 474,
+       "stock": 473,
        "url": "https://www.16688.store/goods/G91711597"
       },
       {
@@ -12967,7 +12960,7 @@
      "price": 2.0,
      "shop": "星选AI",
      "platform": "",
-     "stock": 437,
+     "stock": 436,
      "title": "MUSE 成品账号｜10亿 Token｜质保1天",
      "url": "https://xingxuan.si/products/7-muse-20-3ar5d",
      "kind": "10亿·成品号",
@@ -12988,7 +12981,7 @@
        "price": 2.09,
        "shop": "aicdks",
        "platform": "aicdks",
-       "stock": 204,
+       "stock": 203,
        "url": "https://aicdks.com/product/111456"
       },
       {
@@ -13262,7 +13255,7 @@
        "price": 3.0,
        "shop": "aicdks",
        "platform": "aicdks",
-       "stock": 8,
+       "stock": 7,
        "url": "https://aicdks.com/product/111899"
       },
       {
@@ -13761,7 +13754,7 @@
        "price": 2.75,
        "shop": "Muse海贼团",
        "platform": "16688",
-       "stock": 85,
+       "stock": 75,
        "url": "https://www.16688.store/goods/G65150105"
       },
       {
@@ -13916,7 +13909,7 @@
        "price": 3.25,
        "shop": "JackBao AI 数码店",
        "platform": "16688",
-       "stock": 65,
+       "stock": 62,
        "url": "https://www.16688.store/goods/G38966986"
       },
       {
@@ -14191,7 +14184,7 @@
      "shop": "解郁杂货店",
      "platform": "",
      "stock": 20,
-     "title": "Muse 10亿token成品号 （icloud邮箱，一百个里面混五个 300 亿） · 默认规格",
+     "title": "Muse 10亿token成品号 （icloud邮箱，一百个里面混五个 300 亿）",
      "url": "https://shop.xujunjiong.cc/products/muse_10b",
      "kind": "10亿·成品号",
      "same_source": 1,
@@ -14958,7 +14951,7 @@
        "price": 3.22,
        "shop": "aicdks",
        "platform": "aicdks",
-       "stock": 161,
+       "stock": 160,
        "url": "https://aicdks.com/product/107844"
       },
       {
@@ -16003,6 +15996,9 @@
    1,
    142,
    9.77,
+   1,
+   20,
+   8.0,
    1
   ],
   "https://16688.store/goods/G48149132": [
@@ -16355,6 +16351,9 @@
    1,
    30,
    9.5,
+   1,
+   8,
+   9.77,
    1
   ],
   "aicdks:117683": [
@@ -20941,11 +20940,6 @@
    11.0,
    1
   ],
-  "catfk:64g45w": [
-   29937015,
-   15.0,
-   1
-  ],
   "wzyp:nesbks": [
    29896773,
    20.0,
@@ -21781,6 +21775,11 @@
    6818,
    60.0,
    3
+  ],
+  "https://16688.store/goods/G20954184": [
+   29937198,
+   63.0,
+   1
   ],
   "wzyp:w1ci3r": [
    29935520,
