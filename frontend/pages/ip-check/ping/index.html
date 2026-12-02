@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>全球 Ping 测试 | IPPure</title>
+<meta name="description" content="从全球多个节点对目标 IP 或域名进行 Ping 延迟测试">
+<meta name="theme-color" content="#EEF6FA">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z' fill='%23229A4E'/></svg>">
+<link rel="stylesheet" href="../shared/ipc-common.css">
+</head>
+<body>
+<div class="app-container">
+  <header class="hero-header">
+    <div id="ipcHead"></div>
+    <div class="page-head">
+      <div class="page-title">全球 Ping 测试</div>
+      <div class="page-sub">经 check-host.net 的全球节点对目标发起 Ping，节点在各自当地网络执行，结果异步回取</div>
+    </div>
+  </header>
+  <main>
+    <div class="search-bar rv" style="--d:0s"><input type="text" id="q" placeholder="输入目标 IP 或域名，如 1.1.1.1" autocapitalize="none" autocomplete="off" spellcheck="false"><button class="btn-pill btn-primary" type="button" id="go">Ping</button></div>
+    <section class="ipc-card rv" style="--d:.06s">
+      <div class="ipc-card-hd"><span class="ipc-card-title">节点结果</span><span class="panel-hint" id="stat"></span></div>
+      <div id="box"><div class="empty-note">输入目标后开始；默认先测你的当前出口 IP</div></div>
+    </section>
+  </main>
+  <footer class="ipc-footer" id="ipcFoot"></footer>
+</div>
+<div class="toast-banner" id="ipcToast"></div>
+<script src="../shared/ipc-common.js"></script>
+<script>
+ipcChrome("ping");ipcReveal();
+/* check-host 节点表（数据驱动；节点名以 check-host.net 公开节点为准） */
+const PING_NODES=[
+  ["us1.node.check-host.net","美国 · 洛杉矶"],["us2.node.check-host.net","美国 · 纽约"],["us3.node.check-host.net","美国 · 芝加哥"],["us4.node.check-host.net","美国 · 达拉斯"],["us5.node.check-host.net","美国 · 迈阿密"],
+  ["ca1.node.check-host.net","加拿大"],["br1.node.check-host.net","巴西"],["uk1.node.check-host.net","英国"],["de1.node.check-host.net","德国"],["de2.node.check-host.net","德国 · 纽伦堡"],["fr1.node.check-host.net","法国"],["nl1.node.check-host.net","荷兰"],["nl2.node.check-host.net","荷兰 · 阿姆斯特丹"],["se1.node.check-host.net","瑞典"],["ch1.node.check-host.net","瑞士"],["it1.node.check-host.net","意大利"],["es1.node.check-host.net","西班牙"],["pl1.node.check-host.net","波兰"],["fi1.node.check-host.net","芬兰"],["pt1.node.check-host.net","葡萄牙"],
+  ["ru1.node.check-host.net","俄罗斯"],["ru2.node.check-host.net","俄罗斯 · 莫斯科"],["tr1.node.check-host.net","土耳其"],["il1.node.check-host.net","以色列"],["ir1.node.check-host.net","伊朗"],["in1.node.check-host.net","印度"],["in2.node.check-host.net","印度 · 孟买"],["sg1.node.check-host.net","新加坡"],["jp1.node.check-host.net","日本"],["kr1.node.check-host.net","韩国"],["hk1.node.check-host.net","香港"],["tw1.node.check-host.net","台湾"],["id1.node.check-host.net","印尼"],["vn1.node.check-host.net","越南"],["my1.node.check-host.net","马来西亚"],["th1.node.check-host.net","泰国"],["au1.node.check-host.net","澳大利亚"],["au2.node.check-host.net","澳大利亚 · 悉尼"],["za1.node.check-host.net","南非"],["kz1.node.check-host.net","哈萨克斯坦"],["ua1.node.check-host.net","乌克兰"],["bg1.node.check-host.net","保加利亚"],["hu1.node.check-host.net","匈牙利"],["ro1.node.check-host.net","罗马尼亚"],["at1.node.check-host.net","奥地利"],["cy1.node.check-host.net","塞浦路斯"]
+];
+const CH="https://check-host.net";
+async function chJson(url,ms){
+  const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),ms||10000);
+  try{
+    const r=await fetch(url,{headers:{"Accept":"application/json"},signal:ctl.signal});
+    const j=await r.json();
+    if(j&&j.error)throw new Error(String(j.error));
+    return j;
+  }finally{clearTimeout(t)}
+}
+let busy=false;
+async function run(target){
+  if(busy)return;busy=true;
+  const box=$("box");
+  box.innerHTML="<table class='ipc-table'><tr><th>节点</th><th>最小</th><th>平均</th><th>最大</th></tr>"+PING_NODES.map((n,i)=>"<tr><td>"+escapeHtml(n[1])+"</td><td id='p"+i+"' colspan='3'>"+skl()+"</td></tr>").join("")+"</table>";
+  $("stat").textContent="已请求 "+PING_NODES.length+" 个节点";
+  try{
+    const qs=PING_NODES.map(n=>"node="+encodeURIComponent(n[0])).join("&");
+    const req=await chJson(CH+"/check-ping?host="+encodeURIComponent(target)+"&"+qs,12000);
+    const rid=req.request_id;
+    if(!rid)throw new Error("no request id");
+    const deadline=Date.now()+45000;let doneNodes=0;
+    while(Date.now()<deadline){
+      await new Promise(r=>setTimeout(r,2200));
+      const res=await chJson(CH+"/check-result/"+rid,10000).catch(()=>null);
+      if(!res)continue;
+      PING_NODES.forEach((n,i)=>{
+        const cell=$("p"+i);if(!cell||cell.dataset.done)return;
+        const v=res[n[0]];
+        if(v===undefined||v===null)return;
+        cell.dataset.done="1";doneNodes++;
+        try{
+          const rounds=Array.isArray(v[0])?v[0]:v;
+          const oks=rounds.filter(x=>Array.isArray(x)&&x[0]==="OK"&&typeof x[1]==="number").map(x=>x[1]*1000);
+          if(!oks.length){cell.textContent="超时 / 不可达";cell.colSpan=3;return}
+          const mn=Math.min(...oks),mx=Math.max(...oks),av=oks.reduce((a,b)=>a+b,0)/oks.length;
+          cell.removeAttribute("colspan");
+          cell.textContent=mn.toFixed(1)+"ms";
+          const tr=cell.parentElement;
+          tr.insertCell(-1).textContent=av.toFixed(1)+"ms";
+          tr.insertCell(-1).textContent=mx.toFixed(1)+"ms";
+        }catch(e){cell.textContent="结果解析失败";cell.colSpan=3}
+      });
+      $("stat").textContent="已回 "+doneNodes+" / "+PING_NODES.length+" 个节点";
+      if(doneNodes>=PING_NODES.length)break;
+    }
+    if(!doneNodes)$("stat").textContent="节点暂未返回结果，可稍后重试";
+  }catch(e){
+    box.innerHTML="<div class='empty-note'>check-host.net 接口当前不可用（"+escapeHtml(e.message||"error")+"），未测到结果</div>";
+  }
+  busy=false;
+}
+$("go").addEventListener("click",()=>{
+  const v=$("q").value.trim();
+  if(!v){showToast("先输入目标 IP 或域名");return}
+  run(v);
+});
+$("q").addEventListener("keydown",e=>{if(e.key==="Enter")$("go").click()});
+(async()=>{const ip=await probeV4().catch(()=> "");if(ip){$("q").value=ip;run(ip)}})();
+</script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>IP 评分 - 任意 IP 深度查询 | IPPure</title>
+<meta name="description" content="任意 IP 深度查询：评分、住宅或机房、多源比对、经纬度、滥用与黑名单">
+<meta name="theme-color" content="#EEF6FA">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z' fill='%23229A4E'/></svg>">
+<link rel="stylesheet" href="../shared/ipc-common.css">
+</head>
+<body>
+<div class="app-container">
+  <header class="hero-header">
+    <div id="ipcHead"></div>
+    <div class="page-head">
+      <div class="page-title">IP 评分</div>
+      <div class="page-sub">IP 深度查询：住宅还是机房、多源比对、地理经纬度、滥用与黑名单，一手掌握</div>
+    </div>
+  </header>
+  <main>
+    <div class="search-bar rv" style="--d:0s"><input type="text" id="q" placeholder="输入任意 IPv4 / IPv6，留空查本机" autocapitalize="none" autocomplete="off" spellcheck="false"><button class="btn-pill btn-primary" type="button" id="go">查询</button></div>
+    <section class="ipc-card rv" style="--d:.05s"><div class="ipc-card-hd"><span class="ipc-card-title">信任评分</span></div><div id="scoreBox"><div class="empty-note">等待查询</div></div></section>
+    <section class="ipc-card rv" style="--d:.1s"><div class="ipc-card-hd"><span class="ipc-card-title">多源定位比对</span></div><div id="geoBox"><div class="empty-note">等待查询</div></div></section>
+    <section class="ipc-card rv" style="--d:.15s"><div class="ipc-card-hd"><span class="ipc-card-title">属性与归属</span></div><div id="attrBox"><div class="empty-note">等待查询</div></div></section>
+    <section class="ipc-card rv" style="--d:.2s"><div class="ipc-card-hd"><span class="ipc-card-title">安全与滥用</span></div><div id="secBox"><div class="empty-note">等待查询</div></div></section>
+  </main>
+  <footer class="ipc-footer" id="ipcFoot"></footer>
+</div>
+<div class="toast-banner" id="ipcToast"></div>
+<script src="../shared/ipc-common.js"></script>
+<script>
+ipcChrome("ip");ipcReveal();
+async function run(ip){
+  $("scoreBox").innerHTML="<div class='empty-note'>"+L("查询中","Querying")+"</div>";
+  $("geoBox").innerHTML=$("attrBox").innerHTML=$("secBox").innerHTML="<div class='empty-note'>"+L("查询中","Querying")+"</div>";
+  const g=await geoMulti(ip||undefined).catch(()=>null);
+  if(!g){$("scoreBox").innerHTML="<div class='empty-note'>"+L("未查到该 IP 的定位数据","No data for this IP")+"</div>";$("geoBox").innerHTML=$("attrBox").innerHTML=$("secBox").innerHTML="";return}
+  const main=g.main,target=g.ip;
+  $("geoBox").innerHTML=g.rows.map(r=>"<div class='kv-row'><span class='kv-k'>"+escapeHtml(r.src)+"</span><span class='kv-v'>"+flagImg(r.cc)+escapeHtml([r.country,r.region,r.city].filter(Boolean).join(" · ")||"—")+"</span></div>").join("");
+  const ptr=await ptrOf(target).catch(()=> "");
+  const bl=await dnsbl(target).catch(()=>({hits:0,checked:0,names:[]}));
+  let netname="",holder="";
+  try{const ni=await ripe("network-info",target).catch(()=>null);if(ni){netname=ni.prefix||""}}catch(e){}
+  try{const as=await ripe("as-overview",target).catch(()=>null);if(as&&as.holder)holder=as.holder}catch(e){}
+  const d={cc:main.cc,asnName:main.asnName,isp:main.isp,host:ptr,netname:netname,asnHolder:holder,whoisCountry:""};
+  const cls=classify(d);const sc=computeScore(d,cls,bl);const trust=trustOf(sc.score);
+  const typeTxt=cls.type==="residential"?L("住宅 IP","Residential"):cls.type==="hosting"?L("机房 IP","Hosting / datacenter"):L("商宽 IP","Business");
+  $("scoreBox").innerHTML="<div class='trust-wrap'><div style='display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap'><span class='trust-num'>"+trust+"</span><span class='chip "+trustChipCls(trust)+"'>"+trustLabel(trust)+"</span><span class='chip'>"+typeTxt+"</span></div>"+
+    "<div class='scale-track'><div class='scale-marker' id='mk' style='left:2%'></div></div><div class='scale-lbls'><span>0 "+L("高危","High risk")+"</span><span>25</span><span>50</span><span>75</span><span>100 "+L("可信","Trusted")+"</span></div>"+
+    sc.why.map(w=>"<div class='kv-row'><span class='kv-k'>"+escapeHtml(w.k)+"</span><span class='kv-v'>"+escapeHtml(w.v)+"</span></div>").join("")+"</div>"+
+    "<div class='ipc-card-note'>"+L("信任评分 = 100 − 本站风险分，信号与主页纯净度同源；支持 IPv4 与 IPv6，评分逻辑一致","Trust = 100 − local risk score, same signals as the homepage")+"</div>";
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const mk=$("mk");if(mk)mk.style.left=Math.max(1,Math.min(99,trust))+"%"}));
+  $("attrBox").innerHTML=[
+    kvRow("IP","<span class='mono'>"+escapeHtml(target)+"</span>"),
+    kvRow(L("国家 / 地区","Country / region"),flagImg(main.cc)+escapeHtml([main.country,main.region].filter(Boolean).join(" · ")||"—")),
+    kvRow(L("城市","City"),escapeHtml(main.city||"—")),
+    kvRow(L("经纬度","Coordinates"),(main.lat!=null&&main.lon!=null)?(main.lat+", "+main.lon):"—"),
+    kvRow("ASN",escapeHtml((main.asn||"—")+(holder?" · "+holder:""))),
+    kvRow(L("运营商","ISP"),escapeHtml(main.asnName||main.isp||"—")),
+    kvRow(L("网段","Prefix"),escapeHtml(netname||"—")),
+    kvRow(L("时区","Time zone"),escapeHtml(main.tz||"—")),
+    kvRow(L("反向解析","Reverse DNS"),escapeHtml(ptr||L("无","None")))
+  ].join("");
+  const sig=await securitySignals(target);
+  $("secBox").innerHTML=[
+    kvRow("VPN",sig?boolChip(sig.vpn,L("未检测到","Not detected"),L("检测到","Detected")):"<span class='chip'>"+L("未测到","N/A")+"</span>"),
+    kvRow(L("代理 Proxy","Proxy"),sig?boolChip(sig.proxy,L("未检测到","Not detected"),L("检测到","Detected")):"<span class='chip'>"+L("未测到","N/A")+"</span>"),
+    kvRow("Tor",sig?boolChip(sig.tor,L("未检测到","Not detected"),L("检测到","Detected")):"<span class='chip'>"+L("未测到","N/A")+"</span>"),
+    kvRow(L("机房 / 数据中心","Datacenter"),sig?boolChip(sig.datacenter,L("未检测到","Not detected"),L("检测到","Detected")):"<span class='chip'>"+L("未测到","N/A")+"</span>"),
+    kvRow(L("DNS 黑名单","DNS blocklists"),bl.checked?(bl.hits?"<span class='chip warn'>"+L("命中 ","Hits ")+bl.hits+" · "+escapeHtml(bl.names.join(", "))+"</span>":"<span class='chip ok'>"+L("0 命中（已查 "+bl.checked+" 个名单）","0 hits ("+bl.checked+" lists checked)")+"</span>"):"<span class='chip'>"+L("未测到","N/A")+"</span>"),
+    kvRow(L("滥用信号","Abuse signal"),sig?boolChip(sig.abuser,L("未检测到","Not detected"),L("检测到","Detected")):"<span class='chip'>"+L("未测到","N/A")+"</span>")
+  ].join("");
+}
+$("go").addEventListener("click",()=>{
+  const v=$("q").value.trim();
+  if(v&&!validIp(v)){showToast(L("IP 格式不正确","Invalid IP format"));return}
+  run(v);
+});
+$("q").addEventListener("keydown",e=>{if(e.key==="Enter")$("go").click()});
+const q0=new URLSearchParams(location.search).get("ip");
+if(q0&&validIp(q0)){$("q").value=q0;run(q0)}else run("");
+</script>
+</body>
+</html>

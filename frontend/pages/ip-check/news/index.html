@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AI 资讯 | IPPure</title>
+<meta name="description" content="Claude、OpenAI、ChatGPT、Codex、Gemini 等 AI 动态汇总，全部条目带真实出处链接">
+<meta name="theme-color" content="#EEF6FA">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z' fill='%23229A4E'/></svg>">
+<link rel="stylesheet" href="../shared/ipc-common.css">
+</head>
+<body>
+<div class="app-container">
+  <header class="hero-header">
+    <div id="ipcHead"></div>
+    <div class="page-head">
+      <div class="page-title">AI 资讯</div>
+      <div class="page-sub">专注 Claude、Anthropic、OpenAI、ChatGPT、Codex 与 Gemini 的实时动态；条目来自公开 RSS 源并附原文链接</div>
+    </div>
+  </header>
+  <main>
+    <div class="tabs rv" style="--d:0s" id="tabs"></div>
+    <section class="ipc-card rv" style="--d:.06s">
+      <div id="box"><div class="empty-note">正在拉取资讯源</div></div>
+    </section>
+  </main>
+  <footer class="ipc-footer" id="ipcFoot"></footer>
+</div>
+<div class="toast-banner" id="ipcToast"></div>
+<script src="../shared/ipc-common.js"></script>
+<script>
+ipcChrome("news");ipcReveal();
+/* 资讯源（公开 RSS，经公共 CORS 代理拉取；单个源失败不影响其他源） */
+const FEEDS=[
+  {name:"OpenAI",url:"https://openai.com/news/rss.xml",tags:["OpenAI","ChatGPT","API","Codex"]},
+  {name:"Google Blog",url:"https://blog.google/rss/",tags:["Gemini","AI"]},
+  {name:"Hugging Face",url:"https://huggingface.co/blog/feed.xml",tags:["AI"]},
+  {name:"TechCrunch AI",url:"https://techcrunch.com/category/artificial-intelligence/feed/",tags:["AI"]}
+];
+const CATS=["全部","OpenAI","Claude","ChatGPT","Codex","Claude Code","Gemini","API","MCP","AI"];
+const CAT_KW={"Claude":["claude","anthropic"],"ChatGPT":["chatgpt","gpt-"],"Codex":["codex"],"Claude Code":["claude code"],"Gemini":["gemini"],"API":["api"],"MCP":["mcp","model context"],"OpenAI":["openai"],"AI":[]};
+let items=[],curCat="全部";
+$("tabs").innerHTML=CATS.map(c=>"<button type='button' class='tab-btn"+(c===curCat?" cur":"")+"' data-cat='"+c+"'>"+c+"</button>").join("");
+$("tabs").querySelectorAll("[data-cat]").forEach(b=>b.addEventListener("click",()=>{
+  curCat=b.getAttribute("data-cat");
+  $("tabs").querySelectorAll("[data-cat]").forEach(x=>x.classList.toggle("cur",x===b));
+  paint();
+}));
+function catsOf(it){
+  const t=(it.title+" "+it.desc).toLowerCase();const cs=["AI"];
+  for(const c in CAT_KW){if(CAT_KW[c].some(k=>t.includes(k)))cs.push(c)}
+  it.tags.forEach(tg=>{if(!cs.includes(tg))cs.push(tg)});
+  return cs;
+}
+function paint(){
+  const list=items.filter(it=>curCat==="全部"||it.cats.includes(curCat));
+  $("box").innerHTML=list.length?list.slice(0,60).map(it=>
+    "<a class='news-item' href='"+escapeHtml(it.link)+"' target='_blank' rel='noopener'><div class='news-t'>"+escapeHtml(it.title)+"</div>"+
+    (it.desc?"<div class='news-m'>"+escapeHtml(it.desc)+"</div>":"")+
+    "<div class='news-m'>"+escapeHtml(it.src)+" · "+escapeHtml(it.dateTxt)+" · "+it.cats.map(escapeHtml).join(" / ")+"</div></a>"
+  ).join(""):"<div class='empty-note'>该分类暂时没有拉到条目；资讯源不可达时这里会保持空态，不编造内容</div>";
+}
+async function fetchFeed(f){
+  const proxies=[
+    u=>"https://api.allorigins.win/raw?url="+encodeURIComponent(u),
+    u=>"https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(u)
+  ];
+  for(const p of proxies){
+    try{
+      const txt=await fetchText(p(f.url),12000);
+      if(txt&&txt.includes("<item"))return txt;
+    }catch(e){}
+  }
+  return "";
+}
+function parseFeed(txt,f){
+  const doc=new DOMParser().parseFromString(txt,"text/xml");
+  const out=[];
+  doc.querySelectorAll("item").forEach(it=>{
+    const title=(it.querySelector("title")||{}).textContent||"";
+    const link=(it.querySelector("link")||{}).textContent||"";
+    const date=(it.querySelector("pubDate")||{}).textContent||"";
+    let desc=(it.querySelector("description")||{}).textContent||"";
+    desc=desc.replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim().slice(0,140);
+    if(title&&link)out.push({title:title.trim(),link:link.trim(),desc:desc,ts:date?new Date(date).getTime():0,dateTxt:date?new Date(date).toLocaleDateString():"",src:f.name,tags:f.tags});
+  });
+  return out;
+}
+(async()=>{
+  const rs=await Promise.all(FEEDS.map(async f=>{
+    const txt=await fetchFeed(f);
+    return txt?parseFeed(txt,f):[];
+  }));
+  items=rs.flat();
+  items.forEach(it=>{it.cats=catsOf(it)});
+  items.sort((a,b)=>b.ts-a.ts);
+  if(!items.length)$("box").innerHTML="<div class='empty-note'>资讯源当前全部不可达，未拉到任何条目；请稍后重试</div>";
+  else paint();
+})();
+</script>
+</body>
+</html>

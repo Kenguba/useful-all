@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>IP 信息卡片生成 | IPPure</title>
+<meta name="description" content="把你当前出口 IP 的归属、ASN、网络类型与风险等级生成一张可下载的信息卡">
+<meta name="theme-color" content="#EEF6FA">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z' fill='%23229A4E'/></svg>">
+<link rel="stylesheet" href="../shared/ipc-common.css">
+</head>
+<body>
+<div class="app-container">
+  <header class="hero-header">
+    <div id="ipcHead"></div>
+    <div class="page-head">
+      <div class="page-title">IP 信息卡片</div>
+      <div class="page-sub">实时识别你当前出口的 IP、国家城市、ASN 归属、网络类型与风险等级，在本页生成一张卡片图，可保存为 PNG</div>
+    </div>
+  </header>
+  <main>
+    <section class="ipc-card rv" style="--d:0s">
+      <div class="ipc-card-hd"><span class="ipc-card-title">风格</span></div>
+      <div class="tabs" id="styles"></div>
+      <canvas id="cv" width="1440" height="680" style="width:100%;height:auto;border-radius:16px;display:block;background:var(--card-sub-bg)"></canvas>
+      <div style="display:flex;gap:9px;padding:12px 0 8px">
+        <button class="btn-pill btn-primary" type="button" id="dl" style="flex:1;padding:10px">下载 PNG</button>
+        <button class="btn-pill" type="button" id="regen" style="flex:1;padding:10px">重新检测生成</button>
+      </div>
+      <div class="ipc-card-note">本页是页内生成版：卡片数据是你此刻的真实出口；可嵌入博客 / 论坛签名档、按访客 IP 动态渲染的服务端 SVG 版需要后端支持，本期未做</div>
+    </section>
+  </main>
+  <footer class="ipc-footer" id="ipcFoot"></footer>
+</div>
+<div class="toast-banner" id="ipcToast"></div>
+<script src="../shared/ipc-common.js"></script>
+<script>
+ipcChrome("card");ipcReveal();
+const STYLES=[
+  {key:"light",name:"极简浅色",bg1:"#F6FAF7",bg2:"#EAF4FF",fg:"#0F172A",sub:"#5B6B7B",acc:"#229A4E"},
+  {key:"dark",name:"深色终端",bg1:"#0B1120",bg2:"#12233D",fg:"#E8F5EC",sub:"#8FA3B8",acc:"#4ADE80"},
+  {key:"sunset",name:"晚霞",bg1:"#FFF4E5",bg2:"#FFE3EC",fg:"#33241A",sub:"#8A6D5C",acc:"#E86A4E"}
+];
+let curStyle=STYLES[0],curData=null;
+$("styles").innerHTML=STYLES.map((s,i)=>"<button type='button' class='tab-btn"+(i===0?" cur":"")+"' data-i='"+i+"'>"+s.name+"</button>").join("");
+$("styles").querySelectorAll("[data-i]").forEach(b=>b.addEventListener("click",()=>{
+  curStyle=STYLES[Number(b.getAttribute("data-i"))];
+  $("styles").querySelectorAll("[data-i]").forEach(x=>x.classList.toggle("cur",x===b));
+  if(curData)draw();
+}));
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function draw(){
+  const cv=$("cv"),x=cv.getContext("2d");if(!x)return;const W=1440,H=680,d=curData,s=curStyle;
+  const gr=x.createLinearGradient(0,0,W,H);gr.addColorStop(0,s.bg1);gr.addColorStop(1,s.bg2);
+  x.fillStyle=gr;x.fillRect(0,0,W,H);
+  x.fillStyle=s.acc;x.globalAlpha=.16;x.beginPath();x.arc(W-180,90,240,0,7);x.fill();x.beginPath();x.arc(90,H-60,190,0,7);x.fill();x.globalAlpha=1;
+  x.fillStyle=s.fg;x.font="700 44px -apple-system,'PingFang SC','Microsoft YaHei',sans-serif";
+  x.fillText("IPPure · IP 信息卡",72,108);
+  x.font="800 92px -apple-system,'PingFang SC','Microsoft YaHei',sans-serif";
+  x.fillText(d?d.ip:"检测中",72,238);
+  x.font="500 40px -apple-system,'PingFang SC','Microsoft YaHei',sans-serif";x.fillStyle=s.sub;
+  x.fillText(d?([d.country,d.region,d.city].filter(Boolean).join(" · ")||"归属未测到"):"正在读取出口信息",72,318);
+  const rows=d?[
+    ["ASN",d.asn||"—"],
+    ["运营商",(d.asnName||d.isp||"—").slice(0,34)],
+    ["网络类型",d.typeTxt],
+    ["信任评分",d.trust+" · "+d.trustTxt],
+    ["时区",d.tz||"—"]
+  ]:[];
+  rows.forEach((r,i)=>{
+    const col=i%2,row=Math.floor(i/2);
+    const px=72+col*660,py=420+row*86;
+    x.fillStyle=s.acc;rr(x,px,py-44,600,64,18);x.globalAlpha=.14;x.fill();x.globalAlpha=1;
+    x.font="500 28px -apple-system,'PingFang SC','Microsoft YaHei',sans-serif";
+    x.fillStyle=s.sub;
+    x.fillText(r[0],px+24,py);
+    const lw=x.measureText(r[0]).width;
+    x.fillStyle=s.fg;x.font="700 30px -apple-system,'PingFang SC','Microsoft YaHei',sans-serif";
+    x.fillText(r[1],px+44+lw,py);
+  });
+  x.fillStyle=s.sub;x.font="500 26px -apple-system,'PingFang SC','Microsoft YaHei',sans-serif";
+  x.fillText("ip.jpedu.asia · 数据实时检测 · "+new Date().toLocaleString(),72,H-36);
+}
+async function gen(){
+  draw();
+  const ip=await probeV4().catch(()=> "");
+  if(!ip){showToast("未测到出口 IPv4");return}
+  const g=await geoMulti(ip).catch(()=>null);const main=g?g.main:null;
+  const ptr=await ptrOf(ip).catch(()=> "");
+  const bl=await dnsbl(ip).catch(()=>({hits:0,checked:0,names:[]}));
+  const d={cc:main?main.cc:"",asnName:main?main.asnName:"",isp:main?main.isp:"",host:ptr,whoisCountry:""};
+  const cls=classify(d);const sc=computeScore(d,cls,bl);const trust=trustOf(sc.score);
+  curData={ip:ip,country:main?main.country:"",region:main?main.region:"",city:main?main.city:"",asn:main?main.asn:"",asnName:main?main.asnName:"",isp:main?main.isp:"",tz:main?main.tz:"",
+    typeTxt:cls.type==="residential"?"住宅 IP":cls.type==="hosting"?"机房 IP":"商宽 IP",trust:trust,trustTxt:trustLabel(trust)};
+  draw();
+}
+$("regen").addEventListener("click",gen);
+$("dl").addEventListener("click",()=>{
+  $("cv").toBlob(b=>{
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(b);a.download="ip-card.png";a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  },"image/png");
+});
+gen();
+</script>
+</body>
+</html>

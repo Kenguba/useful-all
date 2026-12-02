@@ -1,6 +1,24 @@
 # ip-check — IP 纯净度检测（IPPure 风格复刻）
 
-单文件静态页 `index.html`；除 DNS 泄露检测的权威服务外无后端。
+静态页组：主页 `index.html` 为 IP 查询主页，另有 12 个独立模块页（每页独立 URL，菜单点击跳转）；除 DNS 泄露检测的权威服务外无后端。多页共用部分（主题 / Cookie A / 导航 / 三出口检测 / 信任评分 / 安全信号 / DNS 泄露 / WebRTC / 设备指纹 / 出口历史）只存一份在 `shared/ipc-common.js` + `shared/ipc-common.css`，各页只写本页特有部分。
+
+## 模块清单（与 ip.net.coffee 一一对应，检测项对齐、布局保留本站）
+
+- `index.html` IP 查询主页：本机 IPv4/IPv6、定位、属性、纯净度（见下文原有说明）；新增「分流出口汇总」——36 个常见站点逐站测连通延迟，其中经 Cloudflare 的站点用其 `/cdn-cgi/trace` 回显真实出口 IP，无 trace 的站点只测连通、出口标未测到；附网络连通摘要行（可达数 / 延迟中位数）
+- `claude/` Claude 专项：三出口（中国出口 IPv4 / Cloudflare 出口 / Claude AI 出口，均经目标域名 trace 或国内回显端点实测）、信任评分（本站纯净度公式换算：信任 = 100 − 风险分，公式逐项列在页内）、出口属性、安全检测（ipapi.is 的 VPN/代理/Tor/滥用信号 + DNSBL）、Claude 可用性（claude.ai / anthropic.com）、DNS 泄露、WebRTC、设备信息、出口 IP 历史（localStorage）
+- `gpt/` GPT 检测：与 Claude 页同构共用渲染器，出口换 chatgpt.com，可用性分开测 chatgpt.com 与 api.openai.com 两行
+- `ip/` IP 评分：任意 IP 深度查询——多源定位逐行、PTR、DNSBL、RIPEstat 网络信息与 ASN 概览、信任评分与评分构成、安全信号
+- `link/` 网络连通：浏览器本地向 37 个站点（中国 / 日本 / 美国 / 欧洲 / 亚太其他分组，数据表驱动）发 favicon 轻量请求，3 轮取中位数，分优 / 良 / 慢 / 超时四档
+- `dns/` DNS 泄露独立页：复用共享 dnsleak 逻辑（权威日志法 + DoH 兜底，见下文）
+- `webrtc/` WebRTC 独立页：复用共享 WebRTC 逻辑，列全部 ICE 候选并与当前出口对比
+- `cloudflare/` Cloudflare 页：trace 读命中节点 colo（内置机场代码→城市对照表）、WARP、协议与握手耗时；不同等级代表站（cloudflare.com / one.one.one.one / speed.cloudflare.com / claude.ai / chatgpt.com）trace 对比；边缘测速用 speed.cloudflare.com 公开端点（下载 / 上传 / RTT，页内注明流量消耗）；风险评估复用纯净度信号。Turnstile 实测需 Cloudflare 账号站点 key，本期未做，页内不留入口
+- `ping/` 全球 Ping：前端直调 check-host.net 公开 API 从约 46 个全球节点 Ping 目标 IP / 域名，异步轮询结果；接口限流或不可用时如实报错
+- `status/` 服务状态：30 个服务（AI / 云服务 / 开发 / 社区，数据表驱动）官方 statuspage summary.json 直调聚合，故障按严重度置顶，每 60 秒自动刷新；单个服务跨域失败标状态未知
+- `whois/` Whois 查询：IP 走 RIPEstat（whois / network-info / as-overview），域名走 rdap.org 官方 RDAP
+- `news/` AI 资讯：公开 RSS（OpenAI / Google Blog / Hugging Face / TechCrunch AI）经公共 CORS 代理拉取，按关键词分到 Claude / OpenAI / ChatGPT / Codex / Claude Code / Gemini / API / MCP 等分类；条目必带真实链接与日期，源全不可达时显示空态，不编造条目
+- `card/` IP 卡片：页内 canvas 生成当前访客 IP 信息卡（3 种风格，可下载 PNG）；可嵌入的服务端动态 SVG 版需后端，本期未做，页内已注明
+
+## 主页（原有说明）
 
 - **首屏排版 1:1 复刻 IPPure**：搜索圆角条 + My IP 行 + 白色大卡片（IP / ASN 折叠块 / 多源位置 / IP来源 / IP属性 / IPPure系数彩虹刻度）。
 - **展开区融合 ping0 字段**（保持 IPPure 卡片排版，不用 ping0 的表格）：主机名（反查 PTR）、探测时间、置信度、经度 / 纬度、ASN 所有者、企业、IP类型、风控值（胶囊 + 五色圆点）、原生 IP、大模型检测（点击检测 ChatGPT / Claude / Gemini / Grok 可用性）、IP 地址（数字，眼睛切换明文）、共享人数、适用场景（TikTok / 跨境电商 / 社媒运营 / AI 应用星级）。
@@ -14,7 +32,7 @@
 
 ## Cookie A 实现细则
 
-ip-check 是单槽：主题只有一个槽，读 `A` 后主题号 1–12 直接作为本站主题，语言、日夜也全部跟 `A` 走；ip-check 的 localStorage 键为 `ip-theme-idx` / `ip-dark` / `ip-lang`，与 `A` 双写
+ip-check 是单槽：主题只有一个槽，读 `A` 后主题号 1–12 直接作为本站主题，语言、日夜也全部跟 `A` 走；ip-check 的 localStorage 键为 `ip-theme-idx` / `ip-dark` / `ip-lang`，与 `A` 双写。子页面经 `shared/ipc-common.js` 走同一套读写（同键同口径），主题 / 深浅 / 语言在全部页面一致。
 
 ## DNS 泄露检测服务（dnsleak）
 

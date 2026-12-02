@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Whois 查询 | IPPure</title>
+<meta name="description" content="任意 IP 或域名的 Whois 注册信息查询：持有者、网段、注册商与时间">
+<meta name="theme-color" content="#EEF6FA">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z' fill='%23229A4E'/></svg>">
+<link rel="stylesheet" href="../shared/ipc-common.css">
+</head>
+<body>
+<div class="app-container">
+  <header class="hero-header">
+    <div id="ipcHead"></div>
+    <div class="page-head">
+      <div class="page-title">Whois 查询</div>
+      <div class="page-sub">IP 走 RIPEstat 的 Whois 与网络信息，域名走 RDAP 官方注册数据</div>
+    </div>
+  </header>
+  <main>
+    <div class="search-bar rv" style="--d:0s"><input type="text" id="q" placeholder="输入 IP 或域名，如 1.1.1.1 或 example.com" autocapitalize="none" autocomplete="off" spellcheck="false"><button class="btn-pill btn-primary" type="button" id="go">查询</button></div>
+    <section class="ipc-card rv" style="--d:.06s">
+      <div class="ipc-card-hd"><span class="ipc-card-title">注册信息</span></div>
+      <div id="box"><div class="empty-note">等待查询；留空查询时默认查你的当前出口 IP</div></div>
+    </section>
+    <section class="ipc-card rv" style="--d:.12s">
+      <div class="ipc-card-hd"><span class="ipc-card-title">原始记录</span></div>
+      <div id="rawBox"><div class="empty-note">暂无</div></div>
+    </section>
+  </main>
+  <footer class="ipc-footer" id="ipcFoot"></footer>
+</div>
+<div class="toast-banner" id="ipcToast"></div>
+<script src="../shared/ipc-common.js"></script>
+<script>
+ipcChrome("whois");ipcReveal();
+async function runIp(ip){
+  $("box").innerHTML="<div class='empty-note'>查询中</div>";$("rawBox").innerHTML="<div class='empty-note'>查询中</div>";
+  const ni=await ripe("network-info",ip).catch(()=>null);
+  const ov=await ripe("as-overview",ip).catch(()=>null);
+  const wh=await ripe("whois",ip).catch(()=>null);
+  const g=await geoMulti(ip).catch(()=>null);const main=g?g.main:null;
+  if(!ni&&!ov&&!wh){$("box").innerHTML="<div class='empty-note'>未查到该 IP 的 Whois 数据</div>";$("rawBox").innerHTML="";return}
+  $("box").innerHTML=[
+    kvRow("IP","<span class='mono'>"+escapeHtml(ip)+"</span>"),
+    kvRow("网段 / 前缀",escapeHtml(ni&&ni.prefix?ni.prefix:"—")),
+    kvRow("ASN",escapeHtml((main&&main.asn)||"—")),
+    kvRow("ASN 持有者",escapeHtml((ov&&ov.holder)||(main&&main.asnName)||"—")),
+    kvRow("归属地",main?flagImg(main.cc)+escapeHtml([main.country,main.city].filter(Boolean).join(" · ")||"—"):"—")
+  ].join("");
+  let raw="";
+  if(wh&&wh.records&&wh.records.length){
+    raw=wh.records.map(rec=>(rec.map?rec.map(r=>escapeHtml(r.key||"")+": "+escapeHtml(r.value||"")).join("\n"):"")).filter(Boolean).join("\n\n");
+  }
+  $("rawBox").innerHTML=raw?"<pre style='white-space:pre-wrap;word-break:break-all;font-size:12.5px;line-height:1.7;padding:6px 0 10px'>"+raw+"</pre>":"<div class='empty-note'>该 IP 无公开 Whois 原始记录</div>";
+}
+async function runDomain(dom){
+  $("box").innerHTML="<div class='empty-note'>查询中</div>";$("rawBox").innerHTML="<div class='empty-note'>查询中</div>";
+  let j=null;
+  try{j=await fetchJSON("https://rdap.org/domain/"+encodeURIComponent(dom),9000)}catch(e){}
+  if(!j||!j.ldhName){$("box").innerHTML="<div class='empty-note'>未查到该域名的 RDAP 数据（部分注册局不开放 RDAP）</div>";$("rawBox").innerHTML="";return}
+  const ev={};(j.events||[]).forEach(e=>{ev[e.eventAction]=e.eventDate});
+  let registrar="";
+  (j.entities||[]).forEach(en=>{
+    if((en.roles||[]).includes("registrar")){
+      const va=(en.vcardArray&&en.vcardArray[1]||[]).find(x=>x[0]==="fn");
+      if(va)registrar=va[3]||"";
+    }
+  });
+  const ns=(j.nameservers||[]).map(n=>n.ldhName).filter(Boolean);
+  $("box").innerHTML=[
+    kvRow("域名",escapeHtml(j.ldhName||dom)),
+    kvRow("注册商",escapeHtml(registrar||"—")),
+    kvRow("注册时间",escapeHtml(ev.registration||"—")),
+    kvRow("到期时间",escapeHtml(ev.expiration||"—")),
+    kvRow("最近变更",escapeHtml(ev["last changed"]||"—")),
+    kvRow("状态",escapeHtml((j.status||[]).join(", ")||"—")),
+    kvRow("DNS 服务器",escapeHtml(ns.join(", ")||"—"))
+  ].join("");
+  $("rawBox").innerHTML="<pre style='white-space:pre-wrap;word-break:break-all;font-size:12.5px;line-height:1.7;padding:6px 0 10px'>"+escapeHtml(JSON.stringify(j,null,1).slice(0,6000))+"</pre>";
+}
+function go(){
+  const v=$("q").value.trim();
+  if(!v){probeV4().then(ip=>{if(ip){$("q").value=ip;runIp(ip)}else showToast("未测到本机出口 IP")});return}
+  if(validIp(v))runIp(v);
+  else if(/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(v))runDomain(v.replace(/^https?:\/\//,"").split("/")[0]);
+  else showToast("输入 IP 或域名");
+}
+$("go").addEventListener("click",go);
+$("q").addEventListener("keydown",e=>{if(e.key==="Enter")go()});
+</script>
+</body>
+</html>

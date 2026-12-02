@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>服务状态 - 主流互联网服务可用性 | IPPure</title>
+<meta name="description" content="聚合 Claude、OpenAI、Cloudflare、GitHub 等 30 个主流服务的官方运行状态，故障自动置顶">
+<meta name="theme-color" content="#EEF6FA">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z' fill='%23229A4E'/></svg>">
+<link rel="stylesheet" href="../shared/ipc-common.css">
+</head>
+<body>
+<div class="app-container">
+  <header class="hero-header">
+    <div id="ipcHead"></div>
+    <div class="page-head">
+      <div class="page-title">服务状态</div>
+      <div class="page-sub">数据全部来自各服务方官方状态接口（statuspage），故障自动置顶；页面每 60 秒自动刷新</div>
+    </div>
+  </header>
+  <main>
+    <section class="ipc-card rv" style="--d:0s">
+      <div class="ipc-card-hd"><span class="ipc-card-title" id="sumTitle">当前故障</span><button class="btn-pill" type="button" id="rerun">刷新</button></div>
+      <div id="badBox"><div class="empty-note">加载中</div></div>
+    </section>
+    <section class="ipc-card rv" style="--d:.06s">
+      <div class="ipc-card-hd"><span class="ipc-card-title">全部服务</span><span class="panel-hint" id="upd"></span></div>
+      <div id="allBox"><div class="empty-note">加载中</div></div>
+    </section>
+  </main>
+  <footer class="ipc-footer" id="ipcFoot"></footer>
+</div>
+<div class="toast-banner" id="ipcToast"></div>
+<script src="../shared/ipc-common.js"></script>
+<script>
+ipcChrome("status");ipcReveal();
+/* 服务表（数据驱动）：api 为官方 statuspage summary.json */
+const SERVICES=[
+  {n:"Claude (Anthropic)",c:"AI",api:"https://status.claude.com/api/v2/summary.json",page:"https://status.claude.com"},
+  {n:"OpenAI / ChatGPT",c:"AI",api:"https://status.openai.com/api/v2/summary.json",page:"https://status.openai.com"},
+  {n:"Cursor",c:"AI",api:"https://status.cursor.com/api/v2/summary.json",page:"https://status.cursor.com"},
+  {n:"Perplexity",c:"AI",api:"https://status.perplexity.com/api/v2/summary.json",page:"https://status.perplexity.com"},
+  {n:"Groq",c:"AI",api:"https://status.groq.com/api/v2/summary.json",page:"https://status.groq.com"},
+  {n:"ElevenLabs",c:"AI",api:"https://status.elevenlabs.io/api/v2/summary.json",page:"https://status.elevenlabs.io"},
+  {n:"Replicate",c:"AI",api:"https://status.replicate.com/api/v2/summary.json",page:"https://status.replicate.com"},
+  {n:"Cloudflare",c:"云服务",api:"https://www.cloudflarestatus.com/api/v2/summary.json",page:"https://www.cloudflarestatus.com"},
+  {n:"Vercel",c:"云服务",api:"https://www.vercel-status.com/api/v2/summary.json",page:"https://www.vercel-status.com"},
+  {n:"Netlify",c:"云服务",api:"https://www.netlifystatus.com/api/v2/summary.json",page:"https://www.netlifystatus.com"},
+  {n:"DigitalOcean",c:"云服务",api:"https://status.digitalocean.com/api/v2/summary.json",page:"https://status.digitalocean.com"},
+  {n:"Supabase",c:"云服务",api:"https://status.supabase.com/api/v2/summary.json",page:"https://status.supabase.com"},
+  {n:"Fly.io",c:"云服务",api:"https://status.flyio.net/api/v2/summary.json",page:"https://status.flyio.net"},
+  {n:"GitHub",c:"开发",api:"https://www.githubstatus.com/api/v2/summary.json",page:"https://www.githubstatus.com"},
+  {n:"GitLab",c:"开发",api:"https://status.gitlab.com/api/v2/summary.json",page:"https://status.gitlab.com"},
+  {n:"npm",c:"开发",api:"https://status.npmjs.org/api/v2/summary.json",page:"https://status.npmjs.org"},
+  {n:"Stripe",c:"开发",api:"https://status.stripe.com/api/v2/summary.json",page:"https://status.stripe.com"},
+  {n:"Figma",c:"开发",api:"https://status.figma.com/api/v2/summary.json",page:"https://status.figma.com"},
+  {n:"Notion",c:"开发",api:"https://www.notion-status.com/api/v2/summary.json",page:"https://www.notion-status.com"},
+  {n:"Sentry",c:"开发",api:"https://status.sentry.io/api/v2/summary.json",page:"https://status.sentry.io"},
+  {n:"Postman",c:"开发",api:"https://status.postman.com/api/v2/summary.json",page:"https://status.postman.com"},
+  {n:"Atlassian / Jira",c:"开发",api:"https://status.atlassian.com/api/v2/summary.json",page:"https://status.atlassian.com"},
+  {n:"Twilio",c:"开发",api:"https://status.twilio.com/api/v2/summary.json",page:"https://status.twilio.com"},
+  {n:"SendGrid",c:"开发",api:"https://status.sendgrid.com/api/v2/summary.json",page:"https://status.sendgrid.com"},
+  {n:"Python / PyPI",c:"开发",api:"https://status.python.org/api/v2/summary.json",page:"https://status.python.org"},
+  {n:"Discord",c:"社区",api:"https://status.discord.com/api/v2/summary.json",page:"https://status.discord.com"},
+  {n:"Reddit",c:"社区",api:"https://www.redditstatus.com/api/v2/summary.json",page:"https://www.redditstatus.com"},
+  {n:"Twitch",c:"社区",api:"https://status.twitch.tv/api/v2/summary.json",page:"https://status.twitch.tv"},
+  {n:"Zoom",c:"社区",api:"https://status.zoom.us/api/v2/summary.json",page:"https://status.zoom.us"},
+  {n:"Pinterest",c:"社区",api:"https://status.pinterest.com/api/v2/summary.json",page:"https://status.pinterest.com"}
+];
+const IND={none:{cls:"ok",txt:"正常运行",sev:0},minor:{cls:"warn",txt:"轻微故障",sev:1},maintenance:{cls:"warn",txt:"维护中",sev:1},major:{cls:"bad",txt:"严重故障",sev:2},critical:{cls:"bad",txt:"重大故障",sev:3}};
+let results=SERVICES.map(()=>null);
+function rowHtml(s,r){
+  if(!r)return "<div class='kv-row'><span class='kv-k'>"+escapeHtml(s.n)+"<span style='color:var(--text-muted);font-size:12px'> · "+escapeHtml(s.c)+"</span></span><span class='kv-v'><span class='chip'>状态未知</span></span></div>";
+  const m=IND[r.ind]||IND.none;
+  const inc=r.incidents&&r.incidents.length?"<div class='news-m'>"+escapeHtml(r.incidents[0].name)+"</div>":"";
+  return "<div class='kv-row'><span class='kv-k'><a href='"+s.page+"' target='_blank' rel='noopener'>"+escapeHtml(s.n)+"</a><span style='color:var(--text-muted);font-size:12px'> · "+escapeHtml(s.c)+"</span>"+inc+"</span><span class='kv-v'><span class='chip "+m.cls+"'>"+m.txt+"</span></span></div>";
+}
+function paint(){
+  const bad=[],all=[];
+  SERVICES.forEach((s,i)=>{
+    const r=results[i];
+    all.push(rowHtml(s,r));
+    if(r&&(IND[r.ind]||IND.none).sev>0)bad.push({s:s,r:r,sev:(IND[r.ind]||IND.none).sev});
+  });
+  bad.sort((a,b)=>b.sev-a.sev);
+  $("sumTitle").textContent="当前故障 "+bad.length+" 个服务";
+  $("badBox").innerHTML=bad.length?bad.map(x=>rowHtml(x.s,x.r)).join(""):"<div class='empty-note'>全部服务正常运行</div>";
+  $("allBox").innerHTML=all.join("");
+  $("upd").textContent="更新于 "+new Date().toLocaleTimeString();
+}
+async function load(){
+  await Promise.all(SERVICES.map(async(s,i)=>{
+    try{
+      const j=await fetchJSON(s.api,9000);
+      if(!j||!j.status)throw new Error("bad");
+      results[i]={ind:j.status.indicator||"none",incidents:(j.incidents||[]).filter(x=>x.status!=="resolved"&&x.status!=="postmortem").slice(0,2)};
+    }catch(e){results[i]=null}
+    paint();
+  }));
+}
+$("rerun").addEventListener("click",load);
+load();
+setInterval(load,60000);
+</script>
+</body>
+</html>

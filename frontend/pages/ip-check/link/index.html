@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>网络连通性测试 - 全球延迟检测 | IPPure</title>
+<meta name="description" content="在浏览器本地测量你的网络到全球 40+ 知名网站的实时连通性与往返延迟">
+<meta name="theme-color" content="#EEF6FA">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z' fill='%23229A4E'/></svg>">
+<link rel="stylesheet" href="../shared/ipc-common.css">
+</head>
+<body>
+<div class="app-container">
+  <header class="hero-header">
+    <div id="ipcHead"></div>
+    <div class="page-head">
+      <div class="page-title">网络连通性测试</div>
+      <div class="page-sub">本页在你的浏览器本地直接向各站点发起轻量请求测量往返延迟，多轮取中位数；结果反映你当前这条线路的真实连通，不是服务器代测</div>
+    </div>
+  </header>
+  <main>
+    <section class="ipc-card rv" style="--d:0s">
+      <div class="ipc-card-hd"><span class="ipc-card-title" id="sumTitle">全球站点延迟</span><button class="btn-pill" type="button" id="rerun">重新测试</button></div>
+      <div id="sumBox" class="ipc-card-note" style="padding-top:0">测试进行中</div>
+      <div id="groupsBox"></div>
+    </section>
+  </main>
+  <footer class="ipc-footer" id="ipcFoot"></footer>
+</div>
+<div class="toast-banner" id="ipcToast"></div>
+<script src="../shared/ipc-common.js"></script>
+<script>
+ipcChrome("link");ipcReveal();
+const LINK_GROUPS=[
+  {g:"中国",sites:[["百度","www.baidu.com"],["哔哩哔哩","www.bilibili.com"],["淘宝","www.taobao.com"],["京东","www.jd.com"],["微信","weixin.qq.com"],["网易","www.163.com"],["知乎","www.zhihu.com"],["微博","weibo.com"],["抖音","www.douyin.com"],["腾讯云","cloud.tencent.com"]]},
+  {g:"日本",sites:[["Yahoo 日本","www.yahoo.co.jp"],["日本亚马逊","www.amazon.co.jp"],["乐天","www.rakuten.co.jp"],["NHK","www.nhk.or.jp"],["东京大学","www.u-tokyo.ac.jp"]]},
+  {g:"美国",sites:[["Google","www.google.com"],["YouTube","www.youtube.com"],["GitHub","github.com"],["OpenAI","openai.com"],["Claude","claude.ai"],["苹果","www.apple.com"],["微软","www.microsoft.com"],["亚马逊","www.amazon.com"],["X","x.com"],["Reddit","www.reddit.com"],["维基百科","www.wikipedia.org"],["Cloudflare","www.cloudflare.com"]]},
+  {g:"欧洲",sites:[["BBC","www.bbc.com"],["Spotify","open.spotify.com"],["Telegram","telegram.org"],["GitLab","gitlab.com"],["法兰克福大学","www.uni-frankfurt.de"],["牛津大学","www.ox.ac.uk"]]},
+  {g:"亚太其他",sites:[["三星","www.samsung.com"],["新加坡国立大学","www.nus.edu.sg"],["澳洲广播公司","www.abc.net.au"],["印度时报","timesofindia.indiatimes.com"]]}
+];
+function grade(ms){
+  if(ms===null)return{cls:"bad",txt:L("超时","Timeout"),dot:"bad"};
+  if(ms<150)return{cls:"ok",txt:L("优","Excellent"),dot:"ok"};
+  if(ms<350)return{cls:"ok",txt:L("良","Good"),dot:"ok"};
+  if(ms<800)return{cls:"warn",txt:L("慢","Slow"),dot:"warn"};
+  return{cls:"bad",txt:L("超时边缘","Near timeout"),dot:"bad"};
+}
+let running=false;
+async function runAll(){
+  if(running)return;running=true;
+  const box=$("groupsBox");
+  const flat=[];
+  box.innerHTML=LINK_GROUPS.map((gr,gi)=>{
+    return "<div style='margin-top:10px'><div class='panel-header' style='margin-bottom:2px'><span class='panel-title' style='font-size:14px'>"+escapeHtml(gr.g)+"</span></div>"+
+    gr.sites.map((s,si)=>{const idx=flat.length;flat.push({host:s[1]});return "<div class='kv-row'><span class='kv-k'><span class='dot mut' id='d"+idx+"'></span>"+escapeHtml(s[0])+"<span style='color:var(--text-muted);font-size:12px'> · "+escapeHtml(s[1])+"</span></span><span class='kv-v' id='v"+idx+"'>"+skl()+"</span></div>"}).join("")+"</div>";
+  }).join("");
+  let done=0,okCount=0;const mss=[];
+  const queue=flat.map((f,i)=>i);
+  async function worker(){
+    while(queue.length){
+      const i=queue.shift();
+      const ms=await latencyOf("https://"+flat[i].host+"/favicon.ico",3,5000);
+      const gr=grade(ms);
+      const v=$("v"+i),d=$("d"+i);
+      if(v)v.innerHTML=ms===null?"<span class='chip bad'>"+gr.txt+"</span>":"<span class='chip "+gr.cls+"'>"+gr.txt+"</span> <span class='mono'>"+ms+"ms</span>";
+      if(d)d.className="dot "+gr.dot;
+      done++;if(ms!==null){okCount++;mss.push(ms)}
+      $("sumBox").textContent=L("已测 ","Done ")+done+" / "+flat.length+L(" 个站点"," sites");
+    }
+  }
+  await Promise.all([worker(),worker(),worker(),worker(),worker(),worker()]);
+  mss.sort((a,b)=>a-b);
+  const med=mss.length?mss[Math.floor(mss.length/2)]:null;
+  $("sumBox").innerHTML=L("共 ","Total ")+flat.length+L(" 个站点 · 可达 "," sites · reachable ")+okCount+L(" · 延迟中位数 "," · median latency ")+(med!==null?med+"ms":"—")+"<br>"+L("超时通常意味着该站点被当前网络屏蔽或线路不通；国内站直连快、国际站走代理的差异正好验证分流是否符合预期","Timeouts usually mean blocked or unrouted on this network");
+  running=false;
+}
+$("rerun").addEventListener("click",runAll);
+runAll();
+</script>
+</body>
+</html>

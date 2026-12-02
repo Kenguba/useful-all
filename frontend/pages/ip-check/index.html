@@ -2280,6 +2280,28 @@
           
         </div>
       </section>
+
+      <!-- 分流出口汇总：经各站 Cloudflare trace 回显真实出口；无 trace 的站点只测连通 -->
+      <style>
+      .split-sum{font-size:13px;color:var(--text-secondary);line-height:1.6;padding:2px 0 8px}
+      .split-table{width:100%;border-collapse:collapse}
+      .split-table td{padding:8px 4px;font-size:13.5px;border-bottom:1px solid var(--divider-line);vertical-align:middle}
+      .split-table tr:last-child td{border-bottom:none}
+      .split-ip{font-weight:700;font-variant-numeric:tabular-nums;word-break:break-all}
+      .split-loc{color:var(--text-muted);font-size:12px}
+      .split-lat{color:var(--text-secondary);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+      </style>
+      <section class="ippure-card" id="splitCard">
+        <div class="layer2-subcard">
+          <div class="env-sec-title">
+            <span>分流出口汇总</span>
+            <button type="button" class="detect-link-btn" id="btnSplitRun">重新检测</button>
+          </div>
+          <div class="split-sum" id="splitSummary">正在逐站检测各自的出口 IP 与连通延迟</div>
+          <table class="split-table"><tbody id="splitBody"></tbody></table>
+          <div class="split-sum" style="padding-top:8px">出口 IP 经目标站的 Cloudflare trace 接口回显，是访问该站时真正使用的出口；未提供 trace 的站点只测连通延迟，出口标未测到</div>
+        </div>
+      </section>
     </main>
 
     <!-- 页脚说明 -->
@@ -2558,13 +2580,26 @@ const NAV_ITEMS=[
   {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg>',zh:"适用场景",en:"Scenarios",dzh:"四大场景星级评定",den:"Star ratings for 4 scenarios",target:"scenarioCard"},
   {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><rect x="4" y="8.5" width="16" height="10.5" rx="2.5"/><path d="M12 8.5V5"/><circle cx="12" cy="3.8" r="1.2"/><circle cx="9" cy="13.5" r="0.7" fill="currentColor" stroke="none"/><circle cx="15" cy="13.5" r="0.7" fill="currentColor" stroke="none"/><path d="M9.5 16.5h5"/></svg>',zh:"AI 厂商支持",en:"AI Vendor Support",dzh:"四大模型可用性判定",den:"Availability of 4 AI vendors",target:"aiSupportCard"},
   {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M9 4.5L3.5 6.3v13.2L9 17.7l6 1.8 5.5-1.8V4.5L15 6.3 9 4.5z"/><path d="M9 4.5v13.2"/><path d="M15 6.3v13.2"/></svg>',zh:"IP 出口地图",en:"IP Exit Map",dzh:"出口城市与经纬度",den:"Exit city & coordinates",target:"mapSection",expand:true},
-  {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M6.2 5.6A8 8 0 0 1 20 12c0 2.5-.4 4.7-1.2 6.7"/><path d="M4.5 9.5A8 8 0 0 0 4 12c0 3.2.8 6 2.3 8.4"/><path d="M8.6 8.2A5.2 5.2 0 0 1 17 12c0 3-.5 5.6-1.5 8"/><path d="M9 12a3.2 3.2 0 0 1 6.4.6c.2 3-.2 5.7-1.1 8.1"/><path d="M12.2 15.2c.1 2.3-.2 4.4-.9 6.3"/></svg>',zh:"本机环境",en:"Local Environment",dzh:"指纹与 WebRTC 泄露检测",den:"Fingerprint & WebRTC leak test",target:"localEnvCard"}
+  {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M6.2 5.6A8 8 0 0 1 20 12c0 2.5-.4 4.7-1.2 6.7"/><path d="M4.5 9.5A8 8 0 0 0 4 12c0 3.2.8 6 2.3 8.4"/><path d="M8.6 8.2A5.2 5.2 0 0 1 17 12c0 3-.5 5.6-1.5 8"/><path d="M9 12a3.2 3.2 0 0 1 6.4.6c.2 3-.2 5.7-1.1 8.1"/><path d="M12.2 15.2c.1 2.3-.2 4.4-.9 6.3"/></svg>',zh:"本机环境",en:"Local Environment",dzh:"指纹与 WebRTC 泄露检测",den:"Fingerprint & WebRTC leak test",target:"localEnvCard"},
+  {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/></svg>',zh:"Claude 检测",en:"Claude Check",dzh:"三出口、信任评分与可用性",den:"Exits, trust score & availability",href:"claude/"},
+  {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><rect x="4" y="8.5" width="16" height="10.5" rx="2.5"/><path d="M12 8.5V5"/><circle cx="12" cy="3.8" r="1.2"/></svg>',zh:"GPT 检测",en:"GPT Check",dzh:"ChatGPT / Codex 出口与可用性",den:"ChatGPT / Codex exit & availability",href:"gpt/"},
+  {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M12 3l7 2.8v5.4c0 4.4-2.9 7.4-7 9.3-4.1-1.9-7-4.9-7-9.3V5.8z"/><path d="M9.3 11.8l2 2 3.6-4.1"/></svg>',zh:"IP 深度评分",en:"IP Deep Score",dzh:"任意 IP 深度查询与风险评分",den:"Deep lookup & risk score for any IP",href:"ip/"},
+  {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="19.4" r="1.1" fill="currentColor" stroke="none"/></svg>',zh:"网络连通",en:"Connectivity",dzh:"全球 40+ 站点本地延迟实测",den:"Local latency to 40+ global sites",href:"link/"},
+  {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5a13.5 13.5 0 0 1 0 17a13.5 13.5 0 0 1 0-17z"/></svg>',zh:"DNS 泄露",en:"DNS Leak",dzh:"权威日志法 + DoH 兜底判定",den:"Authoritative log method with DoH fallback",href:"dns/"},
+  {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M6.2 5.6A8 8 0 0 1 20 12c0 2.5-.4 4.7-1.2 6.7"/><path d="M4.5 9.5A8 8 0 0 0 4 12c0 3.2.8 6 2.3 8.4"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>',zh:"WebRTC 检测",en:"WebRTC Check",dzh:"UDP 出口与 ICE 候选实测",den:"UDP exit & ICE candidates",href:"webrtc/"},
+  {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M7 18.5h9.5a4.3 4.3 0 0 0 .8-8.5A6 6 0 0 0 5.6 11 3.8 3.8 0 0 0 7 18.5z"/></svg>',zh:"Cloudflare 节点",en:"Cloudflare",dzh:"命中节点、WARP 与边缘测速",den:"Colo, WARP & edge speed test",href:"cloudflare/"},
+  {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><path d="M12 12L19 5"/><path d="M15.5 3.5a9 9 0 1 1-7 0"/></svg>',zh:"全球 Ping",en:"Global Ping",dzh:"全球多节点 Ping 目标 IP / 域名",den:"Ping a target from global nodes",href:"ping/"},
+  {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M4 12h4l2.5-6 3.5 12 2.5-6H20"/></svg>',zh:"服务状态",en:"Service Status",dzh:"30 个主流服务官方状态聚合",den:"Official status of 30 services",href:"status/"},
+  {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/><path d="M8.5 11h5M11 8.5v5"/></svg>',zh:"Whois 查询",en:"Whois",dzh:"任意 IP / 域名注册信息",den:"Registration info for IP / domain",href:"whois/"},
+  {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M5 4h14v16H5z"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4.5"/></svg>',zh:"AI 资讯",en:"AI News",dzh:"Claude / OpenAI 等动态汇总",den:"Claude / OpenAI news feed",href:"news/"},
+  {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><circle cx="8.5" cy="11" r="1.8"/><path d="M5.5 16.5c.8-1.6 4.8-1.6 5.6 0M14.5 9.5h4M14.5 13h4"/></svg>',zh:"IP 卡片",en:"IP Card",dzh:"生成当前出口 IP 信息卡图片",den:"Generate an IP info card image",href:"card/"}
 ];
 function renderNavMenu(){
   const list=$("navMenuList");if(!list)return;
   list.innerHTML=NAV_ITEMS.map((it,i)=>"<a class='nav-menu-item' data-nav='"+i+"' href='javascript:void(0)'><span class='nav-menu-icon'>"+it.icon+"</span><span><span class='nav-menu-title'>"+(currentLang==="zh"?it.zh:it.en)+"</span><div class='nav-menu-desc'>"+(currentLang==="zh"?it.dzh:it.den)+"</div></span></a>").join("");
   list.querySelectorAll("[data-nav]").forEach(a=>a.addEventListener("click",()=>{
     const it=NAV_ITEMS[Number(a.getAttribute("data-nav"))];
+    if(it.href){location.href=it.href;return}
     spaPush({menu:false,sec:it.target,details:it.expand?true:spaState.details});
     menuVisual(false);
     jumpToSection(it.target,true);
@@ -4023,6 +4058,67 @@ fetchText("https://www.cloudflare.com/cdn-cgi/trace",4000).then(t=>{
   if(m)setMyIp(m[1].trim(),false);
 }).catch(()=>{});
 
+</script>
+<script>
+(function(){
+  "use strict";
+  var SPLIT_SITES=[
+    {n:"Cloudflare",h:"www.cloudflare.com",trace:1},{n:"Claude",h:"claude.ai",trace:1},{n:"ChatGPT",h:"chatgpt.com",trace:1},
+    {n:"OpenAI API",h:"api.openai.com",trace:1},{n:"1.1.1.1",h:"one.one.one.one",trace:1},{n:"CF 测速",h:"speed.cloudflare.com",trace:1},
+    {n:"Google",h:"www.google.com"},{n:"YouTube",h:"www.youtube.com"},{n:"GitHub",h:"github.com"},{n:"X",h:"x.com"},
+    {n:"Reddit",h:"www.reddit.com"},{n:"维基百科",h:"www.wikipedia.org"},{n:"苹果",h:"www.apple.com"},{n:"微软",h:"www.microsoft.com"},
+    {n:"亚马逊",h:"www.amazon.com"},{n:"Netflix",h:"www.netflix.com"},{n:"Spotify",h:"open.spotify.com"},{n:"Telegram",h:"telegram.org"},
+    {n:"BBC",h:"www.bbc.com"},{n:"Twitch",h:"www.twitch.tv"},{n:"Discord",h:"discord.com"},{n:"Steam",h:"store.steampowered.com"},
+    {n:"Binance",h:"www.binance.com"},{n:"Coinbase",h:"www.coinbase.com"},{n:"百度",h:"www.baidu.com"},{n:"哔哩哔哩",h:"www.bilibili.com"},
+    {n:"淘宝",h:"www.taobao.com"},{n:"京东",h:"www.jd.com"},{n:"知乎",h:"www.zhihu.com"},{n:"微博",h:"weibo.com"},
+    {n:"Yahoo 日本",h:"www.yahoo.co.jp"},{n:"乐天",h:"www.rakuten.co.jp"},{n:"三星",h:"www.samsung.com"},{n:"新加坡国立大学",h:"www.nus.edu.sg"},
+    {n:"纽约时报",h:"www.nytimes.com"},{n:"GitLab",h:"gitlab.com"}
+  ];
+  var geoCache={};
+  function latOf(host){
+    var t0=performance.now();
+    var ctl=new AbortController();var tm=setTimeout(function(){ctl.abort()},6000);
+    return fetch("https://"+host+"/favicon.ico",{mode:"no-cors",cache:"no-store",signal:ctl.signal})
+      .then(function(){clearTimeout(tm);return Math.max(1,Math.round(performance.now()-t0))})
+      .catch(function(){clearTimeout(tm);return null});
+  }
+  function locText(ip){
+    if(geoCache[ip])return geoCache[ip];
+    geoCache[ip]=srcIpWho(ip).then(function(g){return [g.country,g.city].filter(Boolean).join(" ")}).catch(function(){return ""});
+    return geoCache[ip];
+  }
+  var running=false;
+  function runSplit(){
+    if(running)return;running=true;
+    var body=document.getElementById("splitBody");if(!body){running=false;return}
+    body.innerHTML=SPLIT_SITES.map(function(s,i){
+      return "<tr><td style='width:34%'><b>"+s.n+"</b><div class='split-loc'>"+s.h+"</div></td><td id='sxIp"+i+"'>检测中</td><td class='split-lat' id='sxLat"+i+"'></td></tr>";
+    }).join("");
+    var done=0,okN=0,lats=[];
+    function fin(){done++;if(done===SPLIT_SITES.length){running=false;lats.sort(function(a,b){return a-b});var med=lats.length?lats[Math.floor(lats.length/2)]:null;var sm=document.getElementById("splitSummary");if(sm)sm.textContent="网络连通摘要："+SPLIT_SITES.length+" 个站点 · 可达 "+okN+" · 延迟中位数 "+(med!==null?med+"ms":"—")+" · 分流出口以 trace 回显为准";}}
+    SPLIT_SITES.forEach(function(s,i){
+      var ipCell=document.getElementById("sxIp"+i),latCell=document.getElementById("sxLat"+i);
+      var latP=latOf(s.h).then(function(ms){if(ms!==null){okN++;lats.push(ms);if(latCell)latCell.textContent=ms+"ms"}else if(latCell)latCell.textContent="超时";return ms});
+      if(s.trace){
+        fetchText("https://"+s.h+"/cdn-cgi/trace",6000).then(function(txt){
+          var m=txt.match(/^ip=(.+)$/m);
+          if(!m)throw new Error("noip");
+          var ip=m[1].trim();var colo=(txt.match(/^colo=(.+)$/m)||[])[1]||"";
+          return locText(ip).then(function(loc){
+            if(ipCell)ipCell.innerHTML="<span class='split-ip'>"+escapeHtml(ip)+"</span>"+(loc||colo?"<div class='split-loc'>"+escapeHtml(loc)+(colo?" · colo "+escapeHtml(colo):"")+"</div>":"");
+          });
+        }).catch(function(){if(ipCell)ipCell.innerHTML="<span class='split-loc'>未测到（trace 不可读）</span>"})
+        .then(function(){return latP}).then(fin,fin);
+      }else{
+        if(ipCell)ipCell.innerHTML="<span class='split-loc'>未测到（仅测连通）</span>";
+        latP.then(fin,fin);
+      }
+    });
+  }
+  var btn=document.getElementById("btnSplitRun");
+  if(btn)btn.addEventListener("click",runSplit);
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",runSplit);else runSplit();
+})();
 </script>
 </body>
 </html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>DNS 泄露检测 | IPPure</title>
+<meta name="description" content="权威日志法主检测、DoH 兜底：看你的 DNS 解析有没有走本地运营商泄露出去">
+<meta name="theme-color" content="#EEF6FA">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z' fill='%23229A4E'/></svg>">
+<link rel="stylesheet" href="../shared/ipc-common.css">
+</head>
+<body>
+<div class="app-container">
+  <header class="hero-header">
+    <div id="ipcHead"></div>
+    <div class="page-head">
+      <div class="page-title">DNS 泄露检测</div>
+      <div class="page-sub">DNS 泄露指域名解析请求没走代理、直接经本地运营商发出；本页先用权威日志法实测，6.5 秒无记录自动回退 DoH 法</div>
+    </div>
+  </header>
+  <main>
+    <section class="ipc-card rv" style="--d:0s">
+      <div class="ipc-card-hd"><span class="ipc-card-title">检测结果</span><button class="btn-pill" type="button" id="rerun">重新检测</button></div>
+      <div id="box"><div class="empty-note">检测中</div></div>
+      <div class="ipc-card-note">权威日志法：页面触发浏览器解析随机子域名，请求回到本站权威 DNS 服务，服务直接记录来查询的解析器出口 IP 与 EDNS 子网；带 EDNS 子网视为已暴露，解析器国家与出口国家不一致视为泄露</div>
+    </section>
+  </main>
+  <footer class="ipc-footer" id="ipcFoot"></footer>
+</div>
+<div class="toast-banner" id="ipcToast"></div>
+<script src="../shared/ipc-common.js"></script>
+<script>
+ipcChrome("dns");ipcReveal();
+async function run(){
+  $("box").innerHTML="<div class='empty-note'>"+L("检测中，权威法最长约 6.5 秒","Testing, up to ~6.5s for the authoritative method")+"</div>";
+  const exitIp=await probeV4().catch(()=> "");
+  const r=await dnsLeakProbe(exitIp);
+  const meta=dnsStatusMeta(r);
+  $("box").innerHTML=
+    kvRow(L("状态","Status"),"<span class='chip "+meta.cls+"'>"+meta.txt+"</span>")+
+    kvRow(L("检测方法","Method"),r.method==="auth"?L("权威日志法","Authoritative log"):L("DoH 兜底（dns.google 查 o-o.myaddr）","DoH fallback (dns.google o-o.myaddr)"))+
+    kvRow(L("本机出口 IPv4","My exit IPv4"),exitIp?escapeHtml(exitIp):L("未测到","N/A"))+
+    (r.resolvers.length?r.resolvers.map(x=>kvRow(L("DNS 解析器出口","Resolver exit"),flagImg(x.cc)+escapeHtml(x.ip)+(x.place?" · "+escapeHtml(x.place):""))).join(""):kvRow(L("DNS 解析器出口","Resolver exit"),"—"))+
+    kvRow("EDNS "+L("子网","subnet"),r.ecs?escapeHtml(r.ecs):L("未暴露","Not exposed"));
+}
+$("rerun").addEventListener("click",run);
+run();
+</script>
+</body>
+</html>
