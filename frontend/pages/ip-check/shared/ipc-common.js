@@ -352,6 +352,7 @@ function applyTheme(index){
   root.style.setProperty("--refresh-btn-bg",t.refreshBg);root.style.setProperty("--send-circle-bg",t.sendCircleBg);
   root.style.setProperty("--theme-accent",t.accent);root.style.setProperty("--theme-tag-bg",t.tagBg);
   root.style.setProperty("--theme-tag-text",t.tagText);root.style.setProperty("--search-glow",t.glow);
+  if(t.isHolo)root.setAttribute("data-holo","true");else root.removeAttribute("data-holo");
   if(!darkMode)root.style.setProperty("--page-bg",t.pageBg);
   const mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute("content",darkMode?"#090D16":t.pageBg);
   try{localStorage.setItem("ip-theme-idx",String(index))}catch(e){}
@@ -363,7 +364,7 @@ function applyDark(){
   if(darkMode){root.setAttribute("data-dark","true");root.style.setProperty("--page-bg","#090D16");if(icon)icon.innerHTML="<path d='M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z'></path>"}
   else{root.removeAttribute("data-dark");const t=allThemes[curThemeIdx];if(t)root.style.setProperty("--page-bg",t.pageBg);if(icon)icon.innerHTML="<circle cx='12' cy='12' r='4'></circle><line x1='12' y1='2' x2='12' y2='4.5'></line><line x1='12' y1='19.5' x2='12' y2='22'></line><line x1='4.93' y1='4.93' x2='6.7' y2='6.7'></line><line x1='17.3' y1='17.3' x2='19.07' y2='19.07'></line><line x1='2' y1='12' x2='4.5' y2='12'></line><line x1='19.5' y1='12' x2='22' y2='12'></line><line x1='4.93' y1='19.07' x2='6.7' y2='17.3'></line><line x1='17.3' y1='6.7' x2='19.07' y2='4.93'></line>"}
 }
-function showToast(msg){const t=$("ipcToast");if(!t)return;t.textContent=msg;t.classList.add("show");clearTimeout(t._tm);t._tm=setTimeout(()=>t.classList.remove("show"),1900)}
+function showToast(msg,id){const t=$(id||"ipcToast");if(!t)return;t.textContent=msg;t.classList.add("show");clearTimeout(t._tm);t._tm=setTimeout(()=>t.classList.remove("show"),1900)}
 function escHtml(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function flagImg(cc){if(!cc||!/^[A-Za-z]{2}$/.test(cc))return"";const c=cc.toLowerCase();return "<img class='flag-img' src='https://flagcdn.com/w80/"+c+".png' srcset='https://flagcdn.com/w160/"+c+".png 2x' alt='' loading='lazy' onerror='this.style.display=\"none\"'>"}
 function isIPv4(ip){return /^\d{1,3}(\.\d{1,3}){3}$/.test(ip||"")}
@@ -519,14 +520,14 @@ function classify(d){
   if(hosting)type="hosting";else if(dynamic)type="residential";else if(/telecom|telco|communications|broadband|mobile|cellular/.test(txt))type="residential";
   return{type:type,vpn:vpn,dynamic:dynamic,hosting:hosting};
 }
-/* 风险分：与主页 scoreOf 完全同一口径（越低越干净），why 为逐项加分说明 */
+/* 风险分（越低越干净）：why 逐项 {k,v} 双语键值 + s 主页字符串视图（与主页原口径逐字同文） */
 function scoreOf(d,cls,bl){
   let s=cls.type==="hosting"?42:cls.type==="business"?22:6;const why=[];
-  why.push({k:L("类型基线","Type baseline"),v:cls.type==="hosting"?L("机房 42","Hosting 42"):cls.type==="business"?L("商宽 22","Business 22"):L("住宅 6","Residential 6")});
-  if(bl&&bl.checked>0){if(bl.hits>0){s+=bl.hits*28;why.push({k:L("DNS 黑名单","DNS blocklists"),v:L("命中 "+bl.hits+" 个 +"+(bl.hits*28),"+"+(bl.hits*28)+" ("+bl.hits+" hits)")})}else why.push({k:L("DNS 黑名单","DNS blocklists"),v:L("0 命中 +0","0 hits +0")})}
-  if(d.whoisCountry&&d.cc&&d.whoisCountry!==d.cc){s+=12;why.push({k:L("注册地与定位不一致","Registry / location mismatch"),v:"+12"})}
-  if(!d.host){s+=6;why.push({k:L("无反向解析","No reverse DNS"),v:"+6"})}
-  if(cls.vpn){s+=25;why.push({k:L("组织名含 VPN / 代理特征","VPN / proxy keywords in org"),v:"+25"})}
+  why.push({k:L("类型基线","Type baseline"),v:cls.type==="hosting"?L("机房 42","Hosting 42"):cls.type==="business"?L("商宽 22","Business 22"):L("住宅 6","Residential 6"),s:"类型基线 "+(cls.type==="hosting"?"机房 42":cls.type==="business"?"商宽 22":"住宅 6")});
+  if(bl&&bl.checked>0){if(bl.hits>0){s+=bl.hits*28;why.push({k:L("DNS 黑名单","DNS blocklists"),v:L("命中 "+bl.hits+" 个 +"+(bl.hits*28),"+"+(bl.hits*28)+" ("+bl.hits+" hits)"),s:"DNS 黑名单命中 "+bl.hits+" 个 +"+(bl.hits*28)})}else why.push({k:L("DNS 黑名单","DNS blocklists"),v:L("0 命中 +0","0 hits +0"),s:"DNS 黑名单 0 命中 +0"})}
+  if(d.whoisCountry&&d.cc&&d.whoisCountry!==d.cc){s+=12;why.push({k:L("注册地与定位不一致","Registry / location mismatch"),v:"+12",s:"注册地 "+d.whoisCountry+" 与定位 "+d.cc+" 不一致 +12"})}
+  if(!d.host){s+=6;why.push({k:L("无反向解析","No reverse DNS"),v:"+6",s:"无反向解析 +6"})}
+  if(cls.vpn){s+=25;why.push({k:L("组织名含 VPN / 代理特征","VPN / proxy keywords in org"),v:"+25",s:"组织名含 VPN/代理特征 +25"})}
   s=Math.max(2,Math.min(97,s));
   return{score:s,why:why};
 }

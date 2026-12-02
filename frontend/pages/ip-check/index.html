@@ -7,9 +7,9 @@
 <meta name="description" content="IP 地址信息与纯净度检测：ASN、地理位置、人机流量比、IP 来源与属性、IPPure 系数">
 <meta name="theme-color" content="#EEF6FA">
 <link rel="icon" href="shared/favicon.svg">
-<link rel="preload" href="shared/ipc-common.css?v=24" as="style">
-<link rel="preload" href="shared/ipc-common.js?v=24" as="script">
-<link rel="stylesheet" href="shared/ipc-common.css?v=24">
+<link rel="preload" href="shared/ipc-common.css?v=25" as="style">
+<link rel="preload" href="shared/ipc-common.js?v=25" as="script">
+<link rel="stylesheet" href="shared/ipc-common.css?v=25">
 <style>
     /* ================= 1. 核心动态 CSS 变量体系（完整继承 Ai比价.html 12色弥散系统） ================= */
     :root {
@@ -1210,8 +1210,8 @@
 
   
 
-<script src="shared/ipc-common.js?v=24"></script>
-<script src="shared/ipc-router.js?v=24"></script>
+<script src="shared/ipc-common.js?v=25"></script>
+<script src="shared/ipc-router.js?v=25"></script>
 <script>
 (function(){
 "use strict";
@@ -1388,36 +1388,15 @@ const allThemes = [
         glow: "rgba(143, 219, 184, 0.54)"
       }
     ];
-let curThemeIdx=11;
-let darkMode=false;
-let curLang="zh";
+/* 状态正本在共享层 window 绑定（curThemeIdx/darkMode/curLang，见 shared/ipc-common.js），本页 init 只按本页口径覆写同一绑定，不另存局部状态 */
+curThemeIdx=11;darkMode=false;curLang="zh";
 try{
   const ti=Number(localStorage.getItem("ip-theme-idx"));if(Number.isInteger(ti)&&ti>=0&&ti<12)curThemeIdx=ti;
   darkMode=localStorage.getItem("ip-dark")==="1";
   curLang=localStorage.getItem("ip-lang")==="en"?"en":"zh";
 }catch(e){}
-function writeA(){try{var h=location.hostname,s='A='+(curLang==="en"?'1':'0')+(darkMode?'0':'1')+(curThemeIdx+1)+';path=/;max-age=31536000;SameSite=Lax';if(h==='jpedu.asia'||h.slice(-11)==='.jpedu.asia')s+=';domain=jpedu.asia';if(location.protocol==='https:')s+=';Secure';document.cookie=s;}catch(e){}}
 (function(){var a=readA();if(a){curThemeIdx=a.t-1;darkMode=a.m==='0';curLang=a.l==='1'?'en':'zh';try{localStorage.setItem("ip-theme-idx",String(curThemeIdx));localStorage.setItem("ip-dark",darkMode?"1":"0");localStorage.setItem("ip-lang",curLang);}catch(e){}}})();
 
-function applyTheme(index){
-  curThemeIdx=index;
-  const t=allThemes[index];if(!t)return;
-  const root=document.documentElement;
-  root.style.setProperty("--orb-color-1",t.orb1);
-  root.style.setProperty("--orb-color-2",t.orb2);
-  root.style.setProperty("--refresh-btn-bg",t.refreshBg);
-  root.style.setProperty("--send-circle-bg",t.sendCircleBg);
-  root.style.setProperty("--theme-accent",t.accent);
-  root.style.setProperty("--theme-tag-bg",t.tagBg);
-  root.style.setProperty("--theme-tag-text",t.tagText);
-  root.style.setProperty("--search-glow",t.glow);
-  if(t.isHolo)root.setAttribute("data-holo","true");else root.removeAttribute("data-holo");
-  if(!darkMode)root.style.setProperty("--page-bg",t.pageBg);
-  const mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute("content",darkMode?"#090D16":t.pageBg);
-  try{localStorage.setItem("ip-theme-idx",String(index))}catch(e){}
-  writeA();
-  updateSwatchActiveState();
-}
 function renderThemeSwatches(){
   const grid=$("themeSwatchGrid");if(!grid)return;
   grid.innerHTML=allThemes.map((t,idx)=>{
@@ -1426,14 +1405,11 @@ function renderThemeSwatches(){
   }).join("");
   grid.querySelectorAll(".swatch-item").forEach(el=>el.addEventListener("click",()=>selectThemeFromPanel(Number(el.getAttribute("data-theme-idx")))));
 }
-function updateSwatchActiveState(){
-  document.querySelectorAll(".swatch-item").forEach(el=>el.classList.toggle("active",Number(el.getAttribute("data-theme-idx"))===curThemeIdx));
-}
 /* 顶栏双弹窗与子页同款：直接走共享弹窗栈（IPC.stack，见 shared/ipc-common.js）并启用栈自带历史——开面板压一条历史，点 backdrop / ESC / 返回手势都只关最上层；本页 SPA 历史只管快照与报告弹窗，与栈条目互不接管 */
 IPC.stack.enableHistory();
 function openThemePanel(){IPC.stack.open($("themePopover"));if(navigator.vibrate)navigator.vibrate(18)}
 function closeTheme(){IPC.stack.close($("themePopover"))}
-function selectThemeFromPanel(idx){applyTheme(idx);closeTheme();const t=allThemes[idx];showToast(curLang==="zh"?("已切换主题："+t.name):("Theme: "+t.nameEn))}
+function selectThemeFromPanel(idx){applyTheme(idx);closeTheme();const t=allThemes[idx];toast(curLang==="zh"?("已切换主题："+t.name):("Theme: "+t.nameEn))}
 function toggleDarkMode(){
   darkMode=!darkMode;
   const root=document.documentElement,btn=$("darkBtn"),icon=$("sunMoonIcon");
@@ -1443,7 +1419,7 @@ function toggleDarkMode(){
   const mt2=document.querySelector('meta[name="theme-color"]');if(mt2)mt2.setAttribute("content",darkMode?"#090D16":allThemes[curThemeIdx].pageBg);
   try{localStorage.setItem("ip-dark",darkMode?"1":"0")}catch(e){}
   writeA();
-  showToast(curLang==="zh"?(darkMode?"已开启深色模式（长按按钮可选 12 色主题）":"已切换浅色模式"):(darkMode?"Dark mode on (long-press for 12 themes)":"Light mode on"));
+  toast(curLang==="zh"?(darkMode?"已开启深色模式（长按按钮可选 12 色主题）":"已切换浅色模式"):(darkMode?"Dark mode on (long-press for 12 themes)":"Light mode on"));
 }
 /* 主题键与汉堡键手势统一走共享 IPC.pressDrag（唯一实现，见 shared/ipc-common.js） */
 IPC.pressDrag({el:$("darkBtn"),threshold:320,itemSelector:".swatch-item",
@@ -1519,8 +1495,7 @@ function onHomeScroll(){
 window.addEventListener("scroll",onHomeScroll,{passive:true});
 function toggleNavMenu(){IPC.stack.toggle($("navPanel"))}
 /* ================= Toast / 快照弹窗 ================= */
-function showToast(msg){const t=$("toastBanner");if(!t)return;t.textContent=msg;t.classList.add("show");clearTimeout(t._tm);t._tm=setTimeout(()=>t.classList.remove("show"),1900)}
-const toast=showToast;
+const toast=msg=>showToast(msg,"toastBanner");
 function modalVisual(open){const b=$("snapshotModalBackdrop");if(b)b.classList.toggle("open",open)}
 function rptShow(open){$("rptBackdrop").classList.toggle("open",open);document.documentElement.classList.toggle("rpt-open",open);document.body.classList.toggle("rpt-open",open)}
 function closeReport(){
@@ -1697,16 +1672,6 @@ function fmtTime(d){const z=n=>String(n).padStart(2,"0");return d.getFullYear()+
 const settled=ps=>Promise.allSettled(ps).then(rs=>rs.map(r=>r.status==="fulfilled"?r.value:null));
 
 /* ---------- 实时数据源 ---------- */
-function scoreOf(d,cls,bl){
-  let s=cls.type==="hosting"?42:cls.type==="business"?22:6;const why=[];
-  why.push("类型基线 "+(cls.type==="hosting"?"机房 42":cls.type==="business"?"商宽 22":"住宅 6"));
-  if(bl&&bl.checked>0){if(bl.hits>0){s+=bl.hits*28;why.push("DNS 黑名单命中 "+bl.hits+" 个 +"+(bl.hits*28))}else why.push("DNS 黑名单 0 命中 +0")}
-  if(d.whoisCountry&&d.cc&&d.whoisCountry!==d.cc){s+=12;why.push("注册地 "+d.whoisCountry+" 与定位 "+d.cc+" 不一致 +12")}
-  if(!d.host){s+=6;why.push("无反向解析 +6")}
-  if(cls.vpn){s+=25;why.push("组织名含 VPN/代理特征 +25")}
-  s=Math.max(2,Math.min(97,s));
-  return{score:s,why:why};
-}
 
 /* ---------- 渲染 ---------- */
 function paintAsnHead(d){
@@ -1835,8 +1800,8 @@ async function runQuery(ip,selfMode,fromHist){
     d.riskTags=(curLang==="zh"
       ?[d.cls.type==="hosting"?"机房 / 数据中心":d.cls.type==="residential"?"住宅宽带":"商业宽带",d.native==null?"注册地未知":d.native?"原生":"非原生（注册地 "+(d.whoisCountry||"?")+" ≠ 定位 "+(d.cc||"?")+")",bl&&bl.hits?"黑名单命中 "+bl.hits:""]
       :[d.cls.type==="hosting"?"Datacenter":d.cls.type==="residential"?"Residential Broadband":"Business Broadband",d.native==null?"Registry unknown":d.native?"Native":"Non-native (registry "+(d.whoisCountry||"?")+" ≠ located "+(d.cc||"?")+")",bl&&bl.hits?"Blacklist hits "+bl.hits:""]).filter(Boolean).join(" · ");
-    d.note="纯净度按实时信号计算："+sc.why.join("；")+"；定位 "+(d.locRows&&d.locRows.length?d.locRows.length:loc.total)+" 源共识（"+(d.locRows?d.conf:loc.agree)+" 个一致）";
-    d._why=sc.why;
+    d.note="纯净度按实时信号计算："+sc.why.map(w=>w.s).join("；")+"；定位 "+(d.locRows&&d.locRows.length?d.locRows.length:loc.total)+" 源共识（"+(d.locRows?d.conf:loc.agree)+" 个一致）";
+    d._why=sc.why.map(w=>w.s);
     d.tagsFinal=true;
     render(d,true);
     if(!fromHist)pushHistory(d.ip,d.cc);
@@ -1992,8 +1957,8 @@ function loadChunk(name){
   if(chunkLoads[name])return chunkLoads[name];
   const view=document.querySelector("[data-view='home']")||document.body;
   let link=null;
-  if(CHUNK_CSS[name]){link=document.createElement("link");link.rel="stylesheet";link.href="home/ipc-home-"+name+".css?v=24";view.appendChild(link)}
-  const sc=document.createElement("script");sc.src="home/ipc-home-"+name+".js?v=24";
+  if(CHUNK_CSS[name]){link=document.createElement("link");link.rel="stylesheet";link.href="home/ipc-home-"+name+".css?v=25";view.appendChild(link)}
+  const sc=document.createElement("script");sc.src="home/ipc-home-"+name+".js?v=25";
   const p=new Promise((resolve,reject)=>{
     let settled=false;
     const tm=setTimeout(()=>{if(!settled){settled=true;reject(new Error("chunk timeout: "+name))}},12000);
