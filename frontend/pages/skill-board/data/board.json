@@ -1,6 +1,6 @@
 {
  "date": "2026-12-02",
- "generatedAt": "2026-12-02T12:59:39.549046Z",
+ "generatedAt": "2026-12-02T13:11:38.682088Z",
  "stats": {
   "trackedSkills": "10,000+",
   "dataSources": 4,
@@ -124,8 +124,8 @@
   {
    "rank": 1,
    "repo": "morluto/rea",
-   "stars": 486806,
-   "starsDelta1d": 706,
+   "stars": 486814,
+   "starsDelta1d": 714,
    "blurb": "用 Agent 做软件逆向与二进制分析",
    "maintainer": "社区",
    "url": "https://github.com/morluto/rea"
@@ -133,7 +133,7 @@
   {
    "rank": 2,
    "repo": "mattpocock/skills",
-   "stars": 337575,
+   "stars": 337586,
    "starsDelta1d": 748,
    "blurb": "实战技能：作者 .agents 目录原样公开",
    "maintainer": "知名开发者",
@@ -142,7 +142,7 @@
   {
    "rank": 3,
    "repo": "obra/superpowers",
-   "stars": 331047,
+   "stars": 331052,
    "starsDelta1d": -240,
    "blurb": "技能框架 + 软件开发方法论",
    "maintainer": "知名开发者",
@@ -151,7 +151,7 @@
   {
    "rank": 4,
    "repo": "affaan-m/ECC",
-   "stars": 314935,
+   "stars": 314942,
    "starsDelta1d": 873,
    "blurb": "Agent 优化：技能、记忆、安全",
    "maintainer": "社区",
@@ -160,8 +160,8 @@
   {
    "rank": 5,
    "repo": "multica-ai/andrej-karpathy-skills",
-   "stars": 237969,
-   "starsDelta1d": 147,
+   "stars": 237971,
+   "starsDelta1d": 149,
    "blurb": "一个 CLAUDE.md 纠正编码坏习惯",
    "maintainer": "社区",
    "url": "https://github.com/multica-ai/andrej-karpathy-skills"
@@ -169,7 +169,7 @@
   {
    "rank": 6,
    "repo": "anthropics/skills",
-   "stars": 203489,
+   "stars": 203493,
    "starsDelta1d": 440,
    "blurb": "官方 Agent Skills 公开仓库",
    "maintainer": "官方组织",
@@ -178,7 +178,7 @@
   {
    "rank": 7,
    "repo": "DietrichGebert/ponytail",
-   "stars": 203361,
+   "stars": 203370,
    "starsDelta1d": 678,
    "blurb": "让 Agent 像最懒的资深工程师",
    "maintainer": "社区",
@@ -187,7 +187,7 @@
   {
    "rank": 8,
    "repo": "anthropics/claude-code",
-   "stars": 157859,
+   "stars": 157860,
    "starsDelta1d": 143,
    "blurb": "Claude Code 官方仓库",
    "maintainer": "官方组织",
@@ -196,7 +196,7 @@
   {
    "rank": 9,
    "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
-   "stars": 157310,
+   "stars": 157314,
    "starsDelta1d": 584,
    "blurb": "专业 UI/UX 设计智能技能",
    "maintainer": "社区",
@@ -205,7 +205,7 @@
   {
    "rank": 10,
    "repo": "shadcn-ui/ui",
-   "stars": 129758,
+   "stars": 129759,
    "starsDelta1d": 132,
    "blurb": "可组合 React 组件库",
    "maintainer": "官方组织",
@@ -216,8 +216,8 @@
   {
    "rank": 1,
    "repo": "alchaincyf/nuwa-skill",
-   "stars": 39565,
-   "starsDelta1d": 72,
+   "stars": 39567,
+   "starsDelta1d": 74,
    "blurb": "女娲：蒸馏任何人的思维方式——心智模型、决策启发式与表达 DNA",
    "maintainer": "知名开发者",
    "url": "https://github.com/alchaincyf/nuwa-skill"
