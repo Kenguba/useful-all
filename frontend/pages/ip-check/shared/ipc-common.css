@@ -68,6 +68,8 @@ html.ipc-scroll-lock,body.ipc-scroll-lock{overflow:hidden}
 .nav-menu-item:active{transform:scale(.98);background:color-mix(in srgb,var(--theme-accent) 16%,var(--card-sub-bg))}
 .nav-menu-item.sliding-hover{background:color-mix(in srgb,var(--theme-accent) 16%,var(--card-sub-bg))}
 .nav-menu-item.cur{background:color-mix(in srgb,var(--theme-accent) 20%,var(--theme-tag-bg))}
+[data-dark="true"] .nav-menu-item.cur{background:color-mix(in srgb,var(--theme-accent) 24%,transparent)}
+[data-dark="true"] .nav-menu-item:active,[data-dark="true"] .nav-menu-item.sliding-hover{background:color-mix(in srgb,var(--theme-accent) 20%,transparent)}
 .nav-menu-icon{width:34px;height:34px;flex:none;border-radius:11px;background:var(--card-sub-bg);color:var(--theme-accent);display:inline-flex;align-items:center;justify-content:center}
 .nav-menu-icon svg{width:17px;height:17px}
 .nav-menu-title{font-size:14.5px;font-weight:700;display:block}
