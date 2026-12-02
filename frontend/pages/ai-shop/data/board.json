@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-03 04:23",
+ "updated_at": "2026-12-03 04:35",
  "source": "AI价网 + cardnav + PriceAI + aibijia + 16688/aicdks/catfk 直拉 按商家遍历合并",
  "groups": [
   {
@@ -4306,7 +4306,7 @@
      "price": 10.3,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 120,
+     "stock": 119,
      "title": "【新产gopay】Plus 已接马 反代+网页",
      "url": "https://aicdks.com/product/106726",
      "kind": "",
@@ -4876,22 +4876,15 @@
      "pc": "2026-12-02"
     },
     {
-     "price": 20.0,
-     "shop": "圆梦AI",
+     "price": 22.0,
+     "shop": "速速上车ai源头专卖",
      "platform": "16688",
      "stock": 1,
      "title": "Plus | 周限额 | 成品号 |一号一住宅IP | UPI | 购买前，详细查看|未绑定手机 | 邮箱+G密码+2FA | 购买前，详细查看|Plus生效中 | 质保半小时|质保网页PLUS",
-     "url": "https://www.16688.com.cn/goods/G66447698",
+     "url": "https://www.16688.store/goods/G61437896",
      "kind": "未接马",
-     "same_source": 7,
+     "same_source": 2,
      "sources": [
-      {
-       "price": 20.0,
-       "shop": "圆梦AI",
-       "platform": "16688",
-       "stock": 1,
-       "url": "https://www.16688.com.cn/goods/G66447698"
-      },
       {
        "price": 22.0,
        "shop": "速速上车ai源头专卖",
@@ -4900,42 +4893,13 @@
        "url": "https://www.16688.store/goods/G61437896"
       },
       {
-       "price": 22.0,
-       "shop": "珠世AI",
-       "platform": "16688",
-       "stock": 1,
-       "url": "https://www.16688.com.cn/goods/G19879963"
-      },
-      {
-       "price": 22.0,
-       "shop": "爱搜 AISO",
-       "platform": "16688",
-       "stock": 1,
-       "url": "https://www.16688.com.cn/goods/G46053145"
-      },
-      {
-       "price": 22.0,
-       "shop": "👑XAI店铺（全品类✨超市）🔥",
-       "platform": "16688",
-       "stock": 1,
-       "url": "https://www.16688.com.cn/goods/G58050377"
-      },
-      {
        "price": 23.0,
        "shop": "路飞AI",
        "platform": "",
        "stock": 1,
        "url": "https://lufeiai.shop/product/shop-16688-lufei-G80439045"
-      },
-      {
-       "price": 25.0,
-       "shop": "ai跑起来(开发票咨询客服)",
-       "platform": "16688",
-       "stock": 1,
-       "url": "https://www.16688.com.cn/goods/G85292901"
       }
-     ],
-     "pc": "2026-12-02"
+     ]
     },
     {
      "price": 22.4,
@@ -7444,7 +7408,7 @@
      "price": 12.98,
      "shop": "RISA AI",
      "platform": "",
-     "stock": 6,
+     "stock": 5,
      "title": "反重力凭证（rt格式）",
      "url": "https://cdstools.shop/products/432432432",
      "kind": "成品号",
@@ -21694,33 +21658,9 @@
    19.0,
    1
   ],
-  "16688:G66447698": [
-   29898344,
-   40.0,
-   1,
-   501,
-   35.0,
-   1,
-   4209,
-   39.0,
-   1,
-   2508,
-   35.0,
-   1,
-   451,
-   39.0,
-   1,
-   129,
-   35.0,
-   1,
-   400,
-   30.0,
-   1,
-   905,
-   35.0,
-   1,
-   29240,
-   20.0,
+  "https://16688.store/goods/G61437896": [
+   29936839,
+   22.0,
    1
   ],
   "https://16688.store/goods/G34268788": [
