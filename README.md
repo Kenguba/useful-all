@@ -16,6 +16,7 @@ ken 的个人站点仓库：GitHub Pages 发布，入口为根 `index.html`。
 | **运维 · 服务器 / Tunnel / 免费机** | [`脚本/README.md`](脚本/README.md) | 仅做部署、守卫、迁移、Cloudflare Tunnel 或免费机派发时读 |
 | **新建或下线项目** | [`规范/新增项目规范.md`](规范/新增项目规范.md) | 目录命名、根 `index.html` 卡片、workflow 及下线同步删两处 |
 | **子域名 / 路由 / 首页收录** | [`规范/子域名.md`](规范/子域名.md) | 仅动域名、Cloudflare 转发或首页 7 站收录规则时读 |
+| **代码瘦身 / 减量** | [`规范/无伤安全减量.md`](规范/无伤安全减量.md) | 仅当次任务涉及瘦身、减少或减小代码、代码量时读 |
 
 ## 二、目录规范
 
@@ -28,7 +29,7 @@ ken 的个人站点仓库：GitHub Pages 发布，入口为根 `index.html`。
 | `README.md` | 本总纲与分流入口 |
 | `frontend/` | 全部前端项目与 UI 规范（`frontend/pages/<project>/` 内含 `index.html`、`data/`、`scripts/`、`icons/`） |
 | `backend/` | Cloudflare Worker 源码留档（`*.js.back`）与 `wechat-bridge/` |
-| `规范/` | 按需规范（新增项目、现有项目清单、子域名） |
+| `规范/` | 按需规范（新增项目、现有项目清单、子域名、无伤安全减量） |
 | `脚本/` | 服务器部署、守卫、Tunnel 与免费机文档 |
 
 ## 三、全仓通用硬规范（每次必守）
