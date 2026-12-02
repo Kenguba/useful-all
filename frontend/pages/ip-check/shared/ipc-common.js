@@ -1,5 +1,5 @@
 "use strict";
-window.dq=s=>dq(s);window.dqa=s=>dqa(s);window.ce=(t,...a)=>ce(t,...a);window.ae=(t,...a)=>ae(t,...a);
+window.dq=s=>document.querySelector(s);window.dqa=s=>document.querySelectorAll(s);window.ce=(t,...a)=>document.createElement(t,...a);window.ae=(t,...a)=>t.addEventListener(...a);
 /* ---------- 通用助手（全站唯一实现）：滚动锁 + PDR 按压拖选 + 加载工具（预取 / 懒启 / 空闲 / 一次性），主页与子页共用，禁止在别处重写 ---------- */
 window.IPC=(function(){
   let lockCount=0,lockY=0;
