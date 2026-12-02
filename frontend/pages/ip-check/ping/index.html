@@ -52,7 +52,7 @@ async function gpJson(url,opt,ms){
 function msFmt(v){return typeof v==="number"?v.toFixed(1)+"ms":"-"}
 function renderResults(results){
   const rows=results.map(it=>{
-    const name=escapeHtml(locName(it.probe&&it.probe.location));
+    const name=escapeHtml(locName(it.probe));
     const res=it.result||{};
     if(res.status==="failed")return "<tr><td>"+name+"</td><td colspan='4'>失败</td></tr>";
     if(res.status!=="finished")return "<tr><td>"+name+"</td><td colspan='4'>"+skl()+"</td></tr>";
