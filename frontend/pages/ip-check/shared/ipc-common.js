@@ -124,6 +124,9 @@ window.IPC=(function(){
       if(openEl)visClose(openEl);
       openEl=el;ensureBd().classList.add("open");
       el.classList.remove("closing");el.classList.add("open");
+      const sk="ipcPScroll:"+(/theme/i.test(el.id||"")?"theme":"nav");
+      if(!el._ipcSB){el._ipcSB=true;el.addEventListener("scroll",()=>{try{sessionStorage.setItem(sk,String(el.scrollTop))}catch(e){}},{passive:true})}
+      try{const v=sessionStorage.getItem(sk);if(v!==null)el.scrollTop=parseInt(v,10)||0}catch(e){}
       if(!locked){locked=true;lockScroll()}
     }
     function hide(el){
