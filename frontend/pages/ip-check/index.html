@@ -6,10 +6,10 @@
 <title>IP地址信息和纯净度检测 | IPPure</title>
 <meta name="description" content="IP 地址信息与纯净度检测：ASN、地理位置、人机流量比、IP 来源与属性、IPPure 系数">
 <meta name="theme-color" content="#EEF6FA">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z' fill='%23229A4E'/></svg>">
-<link rel="preload" href="shared/ipc-common.css?v=23" as="style">
-<link rel="preload" href="shared/ipc-common.js?v=23" as="script">
-<link rel="stylesheet" href="shared/ipc-common.css?v=23">
+<link rel="icon" href="shared/favicon.svg">
+<link rel="preload" href="shared/ipc-common.css?v=24" as="style">
+<link rel="preload" href="shared/ipc-common.js?v=24" as="script">
+<link rel="stylesheet" href="shared/ipc-common.css?v=24">
 <style>
     /* ================= 1. 核心动态 CSS 变量体系（完整继承 Ai比价.html 12色弥散系统） ================= */
     :root {
@@ -22,14 +22,14 @@
       --hero-bg-base: #0B1120;
     }
 
-    [data-dark="true"] body {
+    [data-dark="true"] body, [data-dark="true"] .hero-hd {
       background-image: none;
     }
 
     /* ================= 2. 顶部弥散渐变 Hero Header ================= */
-    .hero-header {
+    .hero-hd {
       background-color: var(--hero-bg-base);
-      background-image: radial-gradient(115% 95px at 26% calc(100% - 62px), color-mix(in srgb, var(--orb-color-1) 42%, transparent) 0%, transparent 88%), radial-gradient(115% 95px at 74% calc(100% - 62px), color-mix(in srgb, var(--orb-color-2) 42%, transparent) 0%, transparent 88%);
+      background-image: radial-gradient(115% 95px at 26% calc(100% - 62px), color-mix(in srgb, var(--orb-color-1) 42%, transparent) 0%, transparent 88%), radial-gradient(115% 95px at 74% calc(100% - 62px), color-mix(in srgb, var(--o2) 42%, transparent) 0%, transparent 88%);
       border-bottom-left-radius: 32px;
       border-bottom-right-radius: 32px;
       transition: background-color 0.55s ease, box-shadow 0.6s ease;
@@ -40,16 +40,7 @@
       margin-bottom: 18px;
     }
 
-    [data-dark="true"] .hero-header {
-      background-image: none;
-    }
-
-    [data-holo="true"] .search-submit-pill {
-      background: linear-gradient(135deg, #B2E2B4 0%, #98DBC5 45%, #9CC8F7 100%);
-      color: #0F172A;
-    }
-
-    [data-holo="true"] #snapDl {
+    [data-holo="true"] .submit-pill, [data-holo="true"] #snapDl {
       background: linear-gradient(135deg, #B2E2B4 0%, #98DBC5 45%, #9CC8F7 100%);
       color: #0F172A;
     }
@@ -57,7 +48,7 @@
     .globe-svg {
       width: 16px;
       height: 16px;
-      stroke: var(--theme-accent);
+      stroke: var(--ta);
       fill: none;
       stroke-width: 1.9;
       stroke-linecap: round;
@@ -65,19 +56,19 @@
       transition: stroke 0.45s ease, transform 0.4s ease;
     }
 
-    .lang-pill-btn:hover .globe-svg {
+    .lang-btn:hover .globe-svg {
       transform: rotate(15deg);
     }
 
     .lang-text {
       font-size: 13px;
       font-weight: 700;
-      color: var(--text-primary);
+      color: var(--tp);
       letter-spacing: 0.3px;
     }
 
     /* ================= 4. 大圆角悬浮 IP 搜索框 ================= */
-    .gemini-search-card {
+    .gemini-card {
       background-color: var(--pill-surface);
       border-radius: 999px;
       padding: 7px 8px 7px 20px;
@@ -92,11 +83,11 @@
                   background-color 0.4s ease;
     }
 
-    [data-dark="true"] .gemini-search-card {
+    [data-dark="true"] .gemini-card {
       border-color: rgba(255, 255, 255, 0.1);
     }
 
-    .gemini-search-card:focus-within {
+    .gemini-card:focus-within {
       transform: translateY(-1px);
       box-shadow: 0 14px 32px -4px rgba(15, 23, 42, 0.12);
     }
@@ -106,14 +97,14 @@
       outline: none;
       width: 100%;
       font-size: 17px;
-      color: var(--text-primary);
+      color: var(--tp);
       background: transparent;
       font-weight: 500;
       letter-spacing: 0.2px;
     }
 
     .search-input::placeholder {
-      color: var(--text-muted);
+      color: var(--tm);
       font-weight: 400;
       font-size: 14.5px;
     }
@@ -121,7 +112,7 @@
     .clear-input-btn {
       border: none;
       background: rgba(148, 163, 184, 0.2);
-      color: var(--text-secondary);
+      color: var(--ts);
       width: 24px;
       height: 24px;
       border-radius: 50%;
@@ -137,7 +128,7 @@
       display: inline-flex;
     }
 
-    .search-submit-pill {
+    .submit-pill {
       height: 40px;
       padding: 0 24px;
       border-radius: 999px;
@@ -154,17 +145,17 @@
                   filter 0.25s ease;
     }
 
-    .search-submit-pill:hover {
+    .submit-pill:hover {
       transform: scale(1.03);
       filter: brightness(1.03);
     }
 
-    .search-submit-pill:active {
+    .submit-pill:active {
       transform: scale(0.95);
     }
 
     /* ================= 5. IPv4 / IPv6 状态行 & 预设节点快捷切换胶囊 ================= */
-    .ip-proto-section {
+    .proto-sec {
       padding: 14px 20px 6px;
       display: flex;
       flex-direction: column;
@@ -187,9 +178,9 @@
       border-radius: 8px;
       font-size: 12px;
       font-weight: 700;
-      background-color: var(--card-bg);
-      color: var(--text-secondary);
-      border: 1px solid var(--card-border);
+      background-color: var(--cb);
+      color: var(--ts);
+      border: var(--bd);
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
     }
 
@@ -197,9 +188,9 @@
       opacity: 0.65;
     }
 
-    .proto-ip-link {
+    .proto-link {
       font-weight: 700;
-      color: var(--theme-accent);
+      color: var(--ta);
       cursor: pointer;
       background: none;
       border: none;
@@ -208,17 +199,17 @@
       transition: color 0.4s ease, opacity 0.2s ease;
     }
 
-    [data-dark="true"] .proto-ip-link {
-      color: var(--orb-color-2);
+    [data-dark="true"] .proto-link {
+      color: var(--o2);
     }
 
-    .proto-ip-link:hover {
+    .proto-link:hover {
       opacity: 0.82;
       text-decoration: underline;
     }
 
     .proto-unfound {
-      color: var(--text-muted);
+      color: var(--tm);
       font-size: 15px;
       font-weight: 500;
     }
@@ -237,9 +228,9 @@
     }
 
     .preset-chip {
-      border: 1px solid var(--card-border);
-      background-color: var(--card-bg);
-      color: var(--text-secondary);
+      border: var(--bd);
+      background-color: var(--cb);
+      color: var(--ts);
       padding: 5px 12px;
       border-radius: 999px;
       font-size: 11.5px;
@@ -250,13 +241,13 @@
     }
 
     .preset-chip.active {
-      background-color: var(--theme-accent);
+      background-color: var(--ta);
       color: #FFFFFF;
-      border-color: var(--theme-accent);
+      border-color: var(--ta);
       box-shadow: 0 2px 22px -2px rgba(15, 23, 42, 0.18);
     }
 
-    /* ================= 6. 核心卡片体系（严格最多二层卡片：Layer 1 .ippure-card + Layer 2 .layer2-subcard） ================= */
+    /* ================= 6. 核心卡片体系（严格最多二层卡片：Layer 1 .ippure-card + Layer 2 .layer2-card） ================= */
     .cards-wrapper {
       padding: 10px 18px 24px;
       display: flex;
@@ -266,10 +257,10 @@
 
     /* 第一层外卡（Layer 1） */
     .ippure-card {
-      background-color: var(--card-bg);
+      background-color: var(--cb);
       border-radius: 26px;
       padding: 18px 16px;
-      border: 1px solid var(--card-border);
+      border: var(--bd);
       box-shadow: 0 8px 26px -6px rgba(15, 23, 42, 0.05),
                   0 2px 6px rgba(15, 23, 42, 0.02);
       transition: background-color 0.45s ease,
@@ -281,19 +272,19 @@
 
     .ippure-card:hover {
       box-shadow: 0 12px 30px -8px rgba(15, 23, 42, 0.12), 0 4px 12px rgba(15, 23, 42, 0.04);
-      border-color: var(--orb-color-2);
+      border-color: var(--o2);
     }
 
     /* 第二层内嵌浅灰子卡（Layer 2 — 内部绝不再嵌套第三层卡片框） */
-    .layer2-subcard {
-      background-color: var(--card-sub-bg);
+    .layer2-card {
+      background-color: var(--cs);
       border-radius: 18px;
       padding: 16px 16px;
-      border: 1px solid var(--card-border);
+      border: var(--bd);
       transition: background-color 0.4s ease, border-color 0.4s ease;
     }
 
-    .layer2-subcard + .layer2-subcard {
+    .layer2-card + .layer2-card {
       margin-top: 12px;
     }
 
@@ -313,10 +304,13 @@
       min-width: 0;
     }
 
-    .field-label {
+    .field-label, .ip-tag-label, .risk-title, .modal-title {
       font-size: 15px;
       font-weight: 800;
-      color: var(--text-primary);
+      color: var(--tp);
+    }
+
+    .field-label {
       min-width: 48px;
       flex-shrink: 0;
     }
@@ -324,7 +318,7 @@
     .main-ip-value {
       font-size: 22px;
       font-weight: 700;
-      color: var(--theme-accent);
+      color: var(--ta);
       letter-spacing: -0.2px;
       cursor: pointer;
       transition: color 0.45s ease;
@@ -332,23 +326,23 @@
     }
 
     [data-dark="true"] .main-ip-value {
-      color: var(--orb-color-2);
+      color: var(--o2);
     }
 
-    .ip-Quick-actions {
+    .ip-quick {
       display: flex;
       align-items: center;
       gap: 7px;
       flex-shrink: 0;
     }
 
-    .square-icon-btn {
+    .sq-btn {
       width: 36px;
       height: 36px;
       border-radius: 11px;
-      border: 1px solid var(--card-border);
-      background-color: var(--card-sub-bg);
-      color: var(--text-secondary);
+      border: var(--bd);
+      background-color: var(--cs);
+      color: var(--ts);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -359,22 +353,22 @@
                   border-color 0.25s ease;
     }
 
-    .square-icon-btn:hover {
+    .sq-btn:hover {
       background-color: var(--theme-tag-bg);
-      color: var(--theme-accent);
-      border-color: var(--orb-color-2);
+      color: var(--ta);
+      border-color: var(--o2);
       transform: translateY(-1px);
     }
 
-    [data-dark="true"] .square-icon-btn:hover {
+    [data-dark="true"] .sq-btn:hover, [data-dark="true"] .detect-btn:hover {
       background-color: rgba(255, 255, 255, 0.10);
     }
 
-    .square-icon-btn:active {
+    .sq-btn:active {
       transform: scale(0.91);
     }
 
-    .square-icon-btn svg {
+    .sq-btn svg {
       width: 18px;
       height: 18px;
       stroke: currentColor;
@@ -385,7 +379,7 @@
       transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    .square-icon-btn.spinning svg {
+    .sq-btn.spinning svg {
       transform: rotate(360deg);
     }
 
@@ -409,43 +403,39 @@
     .asn-text-block {
       font-size: 15px;
       line-height: 1.45;
-      color: var(--text-primary);
+      color: var(--tp);
       font-weight: 500;
     }
 
-    .asn-code-highlight {
-      color: var(--theme-accent);
+    .asn-code-hl {
+      color: var(--ta);
       font-weight: 700;
       transition: color 0.45s ease;
     }
 
-    [data-dark="true"] .asn-code-highlight {
-      color: var(--orb-color-2);
+    [data-dark="true"] .asn-code-hl {
+      color: var(--o2);
     }
 
     /* ASN 行进入 IP来源 卡片后的行几何：与 ip-tag-row 同高同距、标签同宽、底部分隔线 */
-    .ip-tags-subbox .asn-row {
+    .ip-tags-box .asn-row {
       padding: 0 0 12px;
-      border-bottom: 1px solid var(--divider-line);
+      border-bottom: var(--dv);
     }
 
-    .ip-tags-subbox .asn-row .field-label {
+    .ip-tags-box .asn-row .field-label {
       width: 68px;
       flex-shrink: 0;
     }
 
     /* 系数区并入 IP来源 卡后：去自身卡面，只留顶部分隔线与行距 */
     /* 英文标签更长（如 IP Attribute）：仅英文时加宽本卡标签列，防换行且三行对齐 */
-    html[lang="en"] .ip-tag-label {
+    html[lang="en"] .ip-tag-label, html[lang="en"] .ip-tags-box .asn-row .field-label {
       width: 110px;
     }
 
     /* 只隐藏适用场景卡的标题行「适用场景」（ken 定：display none 不占行，卡片内容保留；恢复时删掉这条规则即可） */
     
-
-    html[lang="en"] .ip-tags-subbox .asn-row .field-label {
-      width: 110px;
-    }
 
     /* 视觉16标准（ken 定）：卡片四边到内容的距离恒为卡面 16，首/末行不得在边缘再叠加自身留白 */
     
@@ -458,17 +448,17 @@
 
     
 
-    .ip-tags-subbox #riskSection {
+    .ip-tags-box #riskSection {
       margin-top: 2px;
       background: transparent;
       box-shadow: none;
       border: none;
-      border-top: 1px solid var(--divider-line);
+      border-top: var(--dv);
       border-radius: 0;
       padding: 12px 0 0;
     }
 
-    #mainIpCard, #riskSection {
+    #ipCard, #riskSection {
       scroll-margin-top: 84px;
     }
 
@@ -479,7 +469,7 @@
       gap: 14px;
     }
 
-    .geo-source-item {
+    .geo-src-item {
       display: flex;
       align-items: flex-start;
       gap: 18px;
@@ -487,19 +477,19 @@
       line-height: 1.42;
     }
 
-    .geo-provider-name {
+    .geo-prov-name {
       width: 72px;
       flex-shrink: 0;
-      color: var(--text-secondary);
+      color: var(--ts);
       font-weight: 500;
       font-size: 14.5px;
     }
 
-    .geo-location-val {
+    .geo-loc-val {
       display: flex;
       align-items: flex-start;
       gap: 9px;
-      color: var(--text-primary);
+      color: var(--tp);
       font-weight: 500;
       flex: 1;
     }
@@ -511,14 +501,14 @@
     }
 
     /* 定位源加载中：骨架 + 流光（ken 定：数据没加载出来时不用空白卡） */
-    .geo-skl,.ippure-pill-badge.checking-anim,.attr-pill-tag.checking-anim,#badgeRiskScore.tag-gray {
+    .geo-skl,.ippure-pill.checkAnim,.attr-tag.checkAnim,#badgeRisk.tag-gray {
       display: block;
       position: relative;
       overflow: hidden;
       background: #E8EDF3;
       border-radius: 6px;
     }
-    .geo-skl::after,.ippure-pill-badge.checking-anim::after,.attr-pill-tag.checking-anim::after,#badgeRiskScore.tag-gray::after {
+    .geo-skl::after,.ippure-pill.checkAnim::after,.attr-tag.checkAnim::after,#badgeRisk.tag-gray::after {
       content: "";
       position: absolute;
       inset: 0;
@@ -527,8 +517,8 @@
       animation: geoSklSweep 1.5s ease-in-out infinite;
     }
     @keyframes geoSklSweep { to { transform: translateX(100%); } }
-    [data-dark="true"] .geo-skl,[data-dark="true"] .ippure-pill-badge.checking-anim,[data-dark="true"] .attr-pill-tag.checking-anim,[data-dark="true"] #badgeRiskScore.tag-gray { background: #22304A; }
-    [data-dark="true"] .geo-skl::after,[data-dark="true"] .ippure-pill-badge.checking-anim::after,[data-dark="true"] .attr-pill-tag.checking-anim::after,[data-dark="true"] #badgeRiskScore.tag-gray::after { background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,.13) 50%, transparent 80%); }
+    [data-dark="true"] .geo-skl,[data-dark="true"] .ippure-pill.checkAnim,[data-dark="true"] .attr-tag.checkAnim,[data-dark="true"] #badgeRisk.tag-gray { background: #22304A; }
+    [data-dark="true"] .geo-skl::after,[data-dark="true"] .ippure-pill.checkAnim::after,[data-dark="true"] .attr-tag.checkAnim::after,[data-dark="true"] #badgeRisk.tag-gray::after { background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,.13) 50%, transparent 80%); }
     .skl-name { width: 54px; height: 14px; margin-top: 3px; }
     .skl-flag { width: 24px; height: 21px; border-radius: 4px; flex-shrink: 0; }
     .skl-lines { display: flex; flex-direction: column; gap: 12.6px; flex: 1; height: 42.6px; }
@@ -536,10 +526,10 @@
     .skl-l2 { width: 44%; height: 15px; }
     .skl-asn { width: 190px; max-width: 60vw; height: 16px; }
     /* 国旗视觉对齐：固定框居中，框高等于一行文字高，中心与第一行文字中心重合 */
-    .geo-location-val .flag-badge { width: 24px; height: 21px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .geo-location-val .flag-badge img { width: auto; height: auto; max-width: 23px; max-height: 15px; }
+    .geo-loc-val .flag-badge { width: 24px; height: 21px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .geo-loc-val .flag-badge img { width: auto; height: auto; max-width: 23px; max-height: 15px; }
     /* 四行共用字号：任一行排到 3 行时，整体换小一号 */
-    #geoSourcesBox.geo-compact .geo-location-val { font-size: 13.5px; }
+    #geoSrcBox.geo-compact .geo-loc-val { font-size: 13.5px; }
     /* 宽屏下地点多为一行，骨架同步改一行高，加载前后卡片一样大 */
     @media (min-width: 900px) {
       .skl-lines { height: 21.3px; }
@@ -547,7 +537,7 @@
     }
 
     /* IP来源 & IP属性（Layer 2） */
-    .ip-tags-subbox {
+    .ip-tags-box {
       padding: 16px;
     }
 
@@ -559,19 +549,16 @@
     }
 
     .ip-tag-row + .ip-tag-row {
-      border-top: 1px solid var(--divider-line);
+      border-top: var(--dv);
     }
 
     .ip-tag-label {
       width: 68px;
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--text-primary);
       flex-shrink: 0;
       white-space: nowrap;
     }
 
-    .ippure-pill-badge {
+    .ippure-pill {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -582,32 +569,32 @@
       letter-spacing: 0.3px;
     }
 
-    .ippure-pill-badge.badge-native {
+    .ippure-pill.badge-native {
       background: linear-gradient(135deg, #34B36A 0%, #289E5A 100%);
       color: #FFFFFF;
       box-shadow: 0 4px 12px rgba(40, 158, 90, 0.25);
     }
 
-    .ippure-pill-badge.badge-broadcast {
+    .ippure-pill.badge-broadcast {
       background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
       color: #FFFFFF;
       box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
     }
 
-    .ippure-pill-badge.badge-isp-biz {
+    .ippure-pill.badge-isp-biz {
       background: linear-gradient(135deg, #F25774 0%, #E13D5D 100%);
       color: #FFFFFF;
       box-shadow: 0 4px 12px rgba(242, 87, 116, 0.26);
     }
 
-    .ippure-pill-badge.badge-residential {
+    .ippure-pill.badge-residential {
       background: linear-gradient(135deg, #0EA5E9 0%, #0284C7 100%);
       color: #FFFFFF;
       box-shadow: 0 4px 12px rgba(14, 165, 233, 0.24);
     }
 
     /* 轻量化彩色属性胶囊 */
-    .attr-pill-tag {
+    .attr-tag {
       flex: none;
       display: inline-flex;
       align-items: center;
@@ -620,23 +607,23 @@
       flex-shrink: 0;
     }
 
-    .attr-pill-tag.tag-green  { background: #DCFCE7; color: #15803D; }
-    .attr-pill-tag.tag-teal   { background: #CCFBF1; color: #0F766E; }
-    .attr-pill-tag.tag-amber  { background: #FEF3C7; color: #B45309; }
-    .attr-pill-tag.tag-orange { background: #FFEDD5; color: #C2410C; }
-    .attr-pill-tag.tag-red    { background: #FFE4E6; color: #E11D48; }
-    .attr-pill-tag.tag-blue   { background: #DBEAFE; color: #1D4ED8; }
-    .attr-pill-tag.tag-purple { background: #F3E8FF; color: #6D28D9; }
-    .attr-pill-tag.tag-gray   { background: #F1F5F9; color: #475569; }
+    .attr-tag.tag-green  { background: #DCFCE7; color: #15803D; }
+    .attr-tag.tag-teal   { background: #CCFBF1; color: #0F766E; }
+    .attr-tag.tag-amber  { background: #FEF3C7; color: #B45309; }
+    .attr-tag.tag-orange { background: #FFEDD5; color: #C2410C; }
+    .attr-tag.tag-red    { background: #FFE4E6; color: #E11D48; }
+    .attr-tag.tag-blue   { background: #DBEAFE; color: #1D4ED8; }
+    .attr-tag.tag-purple { background: #F3E8FF; color: #6D28D9; }
+    .attr-tag.tag-gray   { background: #F1F5F9; color: #475569; }
 
-    [data-dark="true"] .attr-pill-tag.tag-green  { background: rgba(34, 197, 94, 0.18); color: #86EFAC; }
-    [data-dark="true"] .attr-pill-tag.tag-teal   { background: rgba(20, 184, 166, 0.18); color: #5EEAD4; }
-    [data-dark="true"] .attr-pill-tag.tag-amber  { background: rgba(245, 158, 11, 0.18); color: #FCD34D; }
-    [data-dark="true"] .attr-pill-tag.tag-orange { background: rgba(249, 115, 22, 0.18); color: #FDBA74; }
-    [data-dark="true"] .attr-pill-tag.tag-red    { background: rgba(244, 63, 94, 0.2); color: #FDA4AF; }
-    [data-dark="true"] .attr-pill-tag.tag-blue   { background: rgba(59, 130, 246, 0.2); color: #93C5FD; }
-    [data-dark="true"] .attr-pill-tag.tag-purple { background: rgba(168, 85, 247, 0.2); color: #D8B4FE; }
-    [data-dark="true"] .attr-pill-tag.tag-gray   { background: rgba(148, 163, 184, 0.16); color: #CBD5E1; }
+    [data-dark="true"] .attr-tag.tag-green  { background: rgba(34, 197, 94, 0.18); color: #86EFAC; }
+    [data-dark="true"] .attr-tag.tag-teal   { background: rgba(20, 184, 166, 0.18); color: #5EEAD4; }
+    [data-dark="true"] .attr-tag.tag-amber  { background: rgba(245, 158, 11, 0.18); color: #FCD34D; }
+    [data-dark="true"] .attr-tag.tag-orange { background: rgba(249, 115, 22, 0.18); color: #FDBA74; }
+    [data-dark="true"] .attr-tag.tag-red    { background: rgba(244, 63, 94, 0.2); color: #FDA4AF; }
+    [data-dark="true"] .attr-tag.tag-blue   { background: rgba(59, 130, 246, 0.2); color: #93C5FD; }
+    [data-dark="true"] .attr-tag.tag-purple { background: rgba(168, 85, 247, 0.2); color: #D8B4FE; }
+    [data-dark="true"] .attr-tag.tag-gray   { background: rgba(148, 163, 184, 0.16); color: #CBD5E1; }
 
     /* ================= 7. IPPure 系数（Layer 2） ================= */
     .risk-header-row {
@@ -646,13 +633,7 @@
       margin-bottom: 10px;
     }
 
-    .risk-title {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--text-primary);
-    }
-
-    .risk-bar-track {
+    .risk-track {
       position: relative;
       height: 10px;
       border-radius: 999px;
@@ -665,8 +646,8 @@
       margin-bottom: 7px;
       box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.12);
     }
-    .risk-bar-track.geo-skl { background: #E8EDF3; box-shadow: none; }
-    [data-dark="true"] .risk-bar-track.geo-skl { background: #22304A; }
+    .risk-track.geo-skl { background: #E8EDF3; box-shadow: none; }
+    [data-dark="true"] .risk-track.geo-skl { background: #22304A; }
 
     .risk-pointer {
       position: absolute;
@@ -676,7 +657,7 @@
       height: 18px;
       border-radius: 50%;
       background: #FFFFFF;
-      border: 3.5px solid var(--theme-accent);
+      border: 3.5px solid var(--ta);
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.28);
       transition: left 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.4s ease;
     }
@@ -686,7 +667,7 @@
       display: flex;
       justify-content: space-between;
       font-size: 10.5px;
-      color: var(--text-muted);
+      color: var(--tm);
       font-weight: 600;
       margin-bottom: 10px;
     }
@@ -749,7 +730,7 @@
       width: 16px;
       height: 16px;
       border-radius: 50%;
-      background-color: var(--theme-accent);
+      background-color: var(--ta);
       box-shadow: 0 0 0 8px var(--search-glow);
     }
 
@@ -800,17 +781,17 @@
 .env-sec-title {
       font-size: 18px;
       font-weight: 800;
-      color: var(--text-primary);
+      color: var(--tp);
       margin-bottom: 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
-.detect-link-btn {
-      border: 1px solid var(--card-border);
-      background-color: var(--card-bg);
-      color: var(--theme-accent);
+.detect-btn {
+      border: var(--bd);
+      background-color: var(--cb);
+      color: var(--ta);
       font-size: 13px;
       font-weight: 700;
       padding: 5px 13px;
@@ -818,14 +799,10 @@
       cursor: pointer;
       transition: background-color 0.2s ease, transform 0.2s ease;
     }
-.detect-link-btn:hover {
+.detect-btn:hover {
       background-color: var(--theme-tag-bg);
       transform: scale(1.03);
     }
-[data-dark="true"] .detect-link-btn:hover {
-      background-color: rgba(255, 255, 255, 0.10);
-    }
-
     /* ================= 11. 截图预览弹窗 & 轻提示 Toast ================= */
     .modal-backdrop {
       position: fixed;
@@ -852,8 +829,8 @@
     .modal-card {
       width: 100%;
       max-width: 420px;
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
+      background: var(--cb);
+      border: var(--bd);
       border-radius: 24px;
       padding: 18px;
       box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.32);
@@ -866,16 +843,10 @@
       margin-bottom: 12px;
     }
 
-    .modal-title {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--text-primary);
-    }
-
     .modal-close-btn {
       border: none;
-      background: var(--card-sub-bg);
-      color: var(--text-secondary);
+      background: var(--cs);
+      color: var(--ts);
       width: 28px;
       height: 28px;
       border-radius: 50%;
@@ -885,13 +856,13 @@
 
     .snapshot-preview-box {
       background: var(--page-bg);
-      border: 1px solid var(--card-border);
+      border: var(--bd);
       border-radius: 16px;
       padding: 14px;
       margin-bottom: 14px;
       font-size: 13px;
       line-height: 1.6;
-      color: var(--text-primary);
+      color: var(--tp);
     }
 
     .modal-action-btn {
@@ -899,7 +870,7 @@
       height: 40px;
       border-radius: 999px;
       border: none;
-      background: var(--theme-accent);
+      background: var(--ta);
       color: #FFFFFF;
       font-size: 14px;
       font-weight: 700;
@@ -915,22 +886,22 @@
     }
   
 /* ================= 本站定版补充（与新稿体系并存的行为与组件） ================= */
-.masked{letter-spacing:.06em;color:var(--text-secondary)!important}
+.masked{letter-spacing:.06em;color:var(--ts)!important}
 .flag-badge img{width:23px;height:auto;border-radius:3px;display:block;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
-.ip-proto-section{display:flex;flex-direction:column}
+.proto-sec{display:flex;flex-direction:column}
 .proto-badge.fam{cursor:pointer}
 .proto-row:not(.on) .proto-badge{opacity:.5;filter:saturate(.35)}
-.proto-ip-link{cursor:pointer;text-decoration:none}
-.proto-ip-link.none{color:var(--text-muted)!important;pointer-events:none;font-weight:500}
-#mainIpCard.loading .main-ip-row,#mainIpCard.loading .asn-row,#mainIpCard.loading .layer2-subcard{opacity:.45;transition:opacity .25s}
+.proto-link{cursor:pointer;text-decoration:none}
+.proto-link.none{color:var(--tm)!important;pointer-events:none;font-weight:500}
+#ipCard.loading .main-ip-row,#ipCard.loading .asn-row,#ipCard.loading .layer2-card{opacity:.45;transition:opacity .25s}
 .badge-hosting{background:linear-gradient(135deg,#64748B 0%,#475569 100%);color:#fff;box-shadow:0 4px 12px rgba(71,85,105,.25)}
-.badge-pending{background:linear-gradient(135deg,#94A3B8 0%,#64748B 100%);color:#fff}
-.ippure-pill-badge.checking-anim,.attr-pill-tag.checking-anim,#badgeRiskScore.tag-gray{animation:none;color:transparent;text-shadow:none}
+.badge-wait{background:linear-gradient(135deg,#94A3B8 0%,#64748B 100%);color:#fff}
+.ippure-pill.checkAnim,.attr-tag.checkAnim,#badgeRisk.tag-gray{animation:none;color:transparent;text-shadow:none}
 @keyframes badgePulse{0%,100%{opacity:1}50%{opacity:.5}}
 .ratio-wrap{margin-top:12px}
 .ratio-bar{height:8px;border-radius:99px;background:#F59E0B33;overflow:hidden;background:linear-gradient(90deg,rgba(245,158,11,.25),rgba(245,158,11,.25))}
 .ratio-human{height:100%;background:linear-gradient(90deg,#34B36A,#57B83E);border-radius:99px;transition:width .5s}
-.ratio-lbls{display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);margin-top:5px}
+.ratio-lbls{display:flex;justify-content:space-between;font-size:12px;color:var(--ts);margin-top:5px}
 
 
 
@@ -962,28 +933,28 @@
 .flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:290}
 .flash.go{animation:flashAnim .45s ease-out}
 @keyframes flashAnim{0%{opacity:0}12%{opacity:.85}100%{opacity:0}}
-.snap-hint{text-align:center;color:var(--text-secondary);font-size:13px;margin:2px 0 10px}
+.snap-hint{text-align:center;color:var(--ts);font-size:13px;margin:2px 0 10px}
 #snapDl{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;cursor:pointer;line-height:1.2}
 .spinning svg{animation:spinAnim .8s linear infinite}
 @keyframes spinAnim{to{transform:rotate(360deg)}}
 
-#displayAsnOrg{word-break:break-word}
+#asnOrg{word-break:break-word}
 .asn-row{cursor:pointer}
 
 
 .preset-chip{display:inline-flex;align-items:center;gap:5px}
-.proto-row .ip-Quick-actions{margin-left:auto;display:flex;gap:6px;flex:none}
+.proto-row .ip-quick{margin-left:auto;display:flex;gap:6px;flex:none}
 .chip-flag{width:19px;height:auto;border-radius:3px;display:block}
 
 /* 间距统一 16px（ken 定） */
-.ip-proto-section{padding:14px 16px 6px;gap:12px}
+.proto-sec{padding:14px 16px 6px;gap:12px}
 .preset-ip-bar{padding:8px 16px 6px}
 .cards-wrapper{padding:0 16px 0;margin-top:10px;gap:16px}
-.layer2-subcard{margin-top:16px}
+.layer2-card{margin-top:16px}
 
 
 .ippure-footer{padding:16px 16px 20px}
-.proto-ip-link{white-space:nowrap}
+.proto-link{white-space:nowrap}
 
 
 
@@ -995,12 +966,12 @@
 
 
 /* 搜索卡光晕加强（按 ken 图2 观感：更宽更浓的弥散光） */
-.gemini-search-card{box-shadow:0 10px 28px -6px rgba(15,23,42,0.10),0 24px 60px -12px rgba(15,23,42,0.08),0 2px 8px rgba(15,23,42,0.04)}
-.gemini-search-card:focus-within{box-shadow:0 14px 32px -4px rgba(15,23,42,0.12),0 28px 68px -12px rgba(15,23,42,0.10)}
-.hero-header{box-shadow:0 18px 44px -10px rgba(15,23,42,0.14)}
+.gemini-card{box-shadow:0 10px 28px -6px rgba(15,23,42,0.10),0 24px 60px -12px rgba(15,23,42,0.08),0 2px 8px rgba(15,23,42,0.04)}
+.gemini-card:focus-within{box-shadow:0 14px 32px -4px rgba(15,23,42,0.12),0 28px 68px -12px rgba(15,23,42,0.10)}
+.hero-hd{box-shadow:0 18px 44px -10px rgba(15,23,42,0.14)}
 
 /* 卡片去边框线（ken 定：卡片只靠圆角和阴影区分） */
-.ippure-card, .layer2-subcard {border:none}
+.ippure-card, .layer2-card {border:none}
 
 /* 去掉最外层卡片壳（ken 定：外层不要，内层灰色子卡直接出来） */
 .ippure-card{background:transparent;box-shadow:none;padding:0;border-radius:0;overflow:visible}
@@ -1009,20 +980,20 @@
 
 
 /* 内层面板转正后改白底（ken 定：原第二层灰底改白） */
-.layer2-subcard {background-color:var(--card-bg);box-shadow:0 8px 26px -6px rgba(15,23,42,0.05),0 2px 6px rgba(15,23,42,0.02)}
+.layer2-card {background-color:var(--cb);box-shadow:0 8px 26px -6px rgba(15,23,42,0.05),0 2px 6px rgba(15,23,42,0.02)}
 </style>
 </head>
 <body>
 
-  <div class="app-container">
+  <div class="app-wrap">
     <div data-view="home">
     <!-- ================= 顶部弥散渐变 Hero Header ================= -->
-    <header class="hero-header">
+    <header class="hero-hd">
 
       <!-- 顶栏：左侧 IPPure 绿叶 Logo + 右上角（🌐 语言 + ☀️ 单击日夜/长按12色 + ☰ 7大功能菜单） -->
       <div class="top-nav-bar">
-        <a href="#mainIpCard" class="ippure-brand">
-          <span class="leaf-logo-wrap" aria-hidden="true">
+        <a href="#ipCard" class="ippure-brand">
+          <span class="leaf-wrap" aria-hidden="true">
             <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
               <path d="M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z" fill="url(#leafGrad)"/>
               <path d="M7.5 24.5C12.8 18.2 18.5 13.2 24.8 7.2" stroke="#E8F8EE" stroke-width="2.1" stroke-linecap="round"/>
@@ -1034,11 +1005,11 @@
               </defs>
             </svg>
           </span>
-          <span class="ippure-brand-text">IPPure</span>
+          <span class="brand-text">IPPure</span>
         </a>
 
-        <div class="top-right-widgets">
-          <button class="lang-pill-btn" id="langBtn" type="button" title="切换语言 / Switch Language">
+        <div class="top-widgets">
+          <button class="lang-btn" id="langBtn" type="button" title="切换语言 / Switch Language">
             <svg class="globe-svg" viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="10"></circle>
               <line x1="2" y1="12" x2="22" y2="12"></line>
@@ -1047,7 +1018,7 @@
             <span class="lang-text" id="langText">中文</span>
           </button>
 
-          <button class="theme-mode-btn" id="darkModeBtn" type="button" title="单击切换日夜 / 长按滑动选12色主题">
+          <button class="mode-btn" id="darkBtn" type="button" title="单击切换日夜 / 长按滑动选12色主题">
             <svg class="sun-moon-svg" id="sunMoonIcon" viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="4"></circle>
               <line x1="12" y1="2" x2="12" y2="4.5"></line>
@@ -1061,7 +1032,7 @@
             </svg>
           </button>
 
-          <button class="hamburger-btn" id="hamburgerBtn" type="button" title="功能导航菜单">
+          <button class="menu-btn" id="hamburgerBtn" type="button" title="功能导航菜单">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
               <line x1="4" y1="7" x2="20" y2="7"></line>
               <line x1="4" y1="12" x2="16" y2="12"></line>
@@ -1070,15 +1041,15 @@
           </button>
 
           <div class="ipc-panel" id="themePopover">
-            <div class="panel-header">
+            <div class="panel-hd">
               <span class="panel-title" id="panelTitle">12色弥散主题</span>
               <span class="panel-hint" id="panelHint">长按滑动或点击选择</span>
             </div>
-            <div class="theme-swatch-grid" id="themeSwatchGrid"></div>
+            <div class="swatch-grid" id="themeSwatchGrid"></div>
           </div>
 
-          <div class="ipc-panel" id="navDropdownPanel">
-            <div class="panel-header">
+          <div class="ipc-panel" id="navPanel">
+            <div class="panel-hd">
               <span class="panel-title" id="navPanelTitle">IPPure 检测模块</span>
               <span class="panel-hint" id="navPanelHint">点击直达对应模块</span>
             </div>
@@ -1088,39 +1059,39 @@
       </div>
 
       <!-- 大圆角悬浮胶囊搜索框 -->
-      <div class="gemini-search-card">
+      <div class="gemini-card">
         <input
           type="text"
           class="search-input" inputmode="text" autocapitalize="none" autocomplete="off" spellcheck="false"
-          id="ipSearchInput"
+          id="ipInput"
         >
         <button class="clear-input-btn visible" id="clearIpBtn" type="button" title="清空输入">✕</button>
-        <button class="search-submit-pill" id="searchBtnText" type="button">Search</button>
+        <button class="submit-pill" id="searchBtnText" type="button">Search</button>
       </div>
     </header>
 
     <nav class="preset-ip-bar" id="historyBar" aria-label="查询历史" style="display:none"></nav>
 
     <!-- ================= IPv4 / IPv6 快捷状态栏 ================= -->
-    <section class="ip-proto-section" aria-label="协议检测状态">
+    <section class="proto-sec" aria-label="协议检测状态">
       <div class="proto-row" id="rowV4">
         <span class="proto-badge fam" id="famV4">IPv4</span>
-        <a class="proto-ip-link" id="myV4" href="#">检测中…</a>
-        <div class="ip-Quick-actions">
-            <button type="button" class="square-icon-btn" id="copyIpBtn" title="复制 IP"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
-            <button type="button" class="square-icon-btn" id="maskIpBtn" title="切换 IP 脱敏显示">
+        <a class="proto-link" id="myV4" href="#">检测中…</a>
+        <div class="ip-quick">
+            <button type="button" class="sq-btn" id="copyIpBtn" title="复制 IP"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+            <button type="button" class="sq-btn" id="maskIpBtn" title="切换 IP 脱敏显示">
               <svg id="eyeSvgIcon" viewBox="0 0 24 24">
                 <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"></path>
                 <circle cx="12" cy="12" r="3"></circle>
               </svg>
             </button>
-            <button type="button" class="square-icon-btn" id="shotBtn" title="生成当前检测卡片快照">
+            <button type="button" class="sq-btn" id="shotBtn" title="生成当前检测卡片快照">
               <svg viewBox="0 0 24 24">
                 <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
                 <circle cx="12" cy="13" r="3"></circle>
               </svg>
             </button>
-            <button type="button" class="square-icon-btn" id="refreshCardBtn" title="重新检测并切换弥散渐变色">
+            <button type="button" class="sq-btn" id="refreshBtn" title="重新检测并切换弥散渐变色">
               <svg viewBox="0 0 24 24">
                 <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
                 <polyline points="21 3 21 9 15 9"></polyline>
@@ -1130,9 +1101,9 @@
       </div>
       <div class="proto-row" id="rowV6">
         <span class="proto-badge fam" id="famV6">IPv6</span>
-        <a class="proto-ip-link" id="myV6" href="#">未检测到</a>
-        <div class="ip-Quick-actions">
-            <button type="button" class="square-icon-btn" id="copyIp6Btn" title="复制 IP"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+        <a class="proto-link" id="myV6" href="#">未检测到</a>
+        <div class="ip-quick">
+            <button type="button" class="sq-btn" id="copyIp6Btn" title="复制 IP"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
         </div>
       </div>
     </section>
@@ -1142,38 +1113,38 @@
     <main class="cards-wrapper">
 
       <!-- 1. 主 IP 信息大卡片（IP/ASN -> 四源定位 -> 来源/属性 -> IPPure 系数 -> 数字地址；定位/风险/场景/厂商/地图/环境详情已拆为独立页 geo/risk/scenarios/ai/map/env，点 ASN 行跳 geo 页） -->
-      <article class="ippure-card" id="mainIpCard">
+      <article class="ippure-card" id="ipCard">
 
         <!-- Layer 2 子卡 A：四源地理定位对比框 -->
-        <div class="layer2-subcard geo-sources-box" id="geoSourcesBox"><div class="geo-source-item" aria-hidden="true"><span class="geo-provider-name"><span class="geo-skl skl-name"></span></span><div class="geo-location-val"><span class="geo-skl skl-flag"></span><span class="skl-lines"><span class="geo-skl skl-l1"></span><span class="geo-skl skl-l2"></span></span></div></div><div class="geo-source-item" aria-hidden="true"><span class="geo-provider-name"><span class="geo-skl skl-name"></span></span><div class="geo-location-val"><span class="geo-skl skl-flag"></span><span class="skl-lines"><span class="geo-skl skl-l1"></span><span class="geo-skl skl-l2"></span></span></div></div><div class="geo-source-item" aria-hidden="true"><span class="geo-provider-name"><span class="geo-skl skl-name"></span></span><div class="geo-location-val"><span class="geo-skl skl-flag"></span><span class="skl-lines"><span class="geo-skl skl-l1"></span><span class="geo-skl skl-l2"></span></span></div></div><div class="geo-source-item" aria-hidden="true"><span class="geo-provider-name"><span class="geo-skl skl-name"></span></span><div class="geo-location-val"><span class="geo-skl skl-flag"></span><span class="skl-lines"><span class="geo-skl skl-l1"></span><span class="geo-skl skl-l2"></span></span></div></div></div>
+        <div class="layer2-card geo-sources-box" id="geoSrcBox"><div class="geo-src-item" aria-hidden="true"><span class="geo-prov-name"><span class="geo-skl skl-name"></span></span><div class="geo-loc-val"><span class="geo-skl skl-flag"></span><span class="skl-lines"><span class="geo-skl skl-l1"></span><span class="geo-skl skl-l2"></span></span></div></div><div class="geo-src-item" aria-hidden="true"><span class="geo-prov-name"><span class="geo-skl skl-name"></span></span><div class="geo-loc-val"><span class="geo-skl skl-flag"></span><span class="skl-lines"><span class="geo-skl skl-l1"></span><span class="geo-skl skl-l2"></span></span></div></div><div class="geo-src-item" aria-hidden="true"><span class="geo-prov-name"><span class="geo-skl skl-name"></span></span><div class="geo-loc-val"><span class="geo-skl skl-flag"></span><span class="skl-lines"><span class="geo-skl skl-l1"></span><span class="geo-skl skl-l2"></span></span></div></div><div class="geo-src-item" aria-hidden="true"><span class="geo-prov-name"><span class="geo-skl skl-name"></span></span><div class="geo-loc-val"><span class="geo-skl skl-flag"></span><span class="skl-lines"><span class="geo-skl skl-l1"></span><span class="geo-skl skl-l2"></span></span></div></div></div>
 
         <!-- Layer 2 子卡 B：IP来源（原生IP） & IP属性（商宽IP） -->
-        <div class="layer2-subcard ip-tags-subbox">
+        <div class="layer2-card ip-tags-box">
         <!-- ASN 信息行（已移入 IP来源 卡片第一行，整行点击展开/收起详情） -->
         <div class="asn-row" id="asnHead" role="button" tabindex="0" title="查看定位与 ASN 详情">
           <div class="asn-row-left">
             <span class="field-label">ASN</span>
             <div class="asn-text-block">
-              <span class="asn-code-highlight" id="displayAsnCode"><span class="geo-skl skl-asn"></span></span>
-              <span id="displayAsnOrg"></span>
+              <span class="asn-code-hl" id="displayAsnCode"><span class="geo-skl skl-asn"></span></span>
+              <span id="asnOrg"></span>
             </div>
           </div>
         </div>
           <div class="ip-tag-row">
             <span class="ip-tag-label" id="labelIpOrigin" data-i18n="ipOrigin">IP来源</span>
-            <span class="ippure-pill-badge badge-pending checking-anim" id="badgeIpOrigin">查询中</span>
+            <span class="ippure-pill badge-wait checkAnim" id="badgeIpOrigin">查询中</span>
           </div>
           <div class="ip-tag-row">
             <span class="ip-tag-label" id="labelIpAttr" data-i18n="ipAttr">IP属性</span>
-            <span class="ippure-pill-badge badge-pending checking-anim" id="badgeIpAttr">查询中</span>
+            <span class="ippure-pill badge-wait checkAnim" id="badgeIpAttr">查询中</span>
           </div>
         <!-- IPPure 风险系数（已并入 IP来源 卡片） -->
-        <div class="layer2-subcard" id="riskSection">
+        <div class="layer2-card" id="riskSection">
           <div class="risk-header-row">
             <span class="risk-title" id="labelRiskMeter" data-i18n="riskMeter">IPPure 系数</span>
-            <span class="attr-pill-tag tag-gray" id="badgeRiskScore">检测中…</span>
+            <span class="attr-tag tag-gray" id="badgeRisk">检测中…</span>
           </div>
-          <div class="risk-bar-track geo-skl">
+          <div class="risk-track geo-skl">
             <div class="risk-pointer" id="riskPointer" style="left: 0%; visibility: hidden;"></div>
           </div>
           <div class="risk-scale-ticks">
@@ -1190,8 +1161,8 @@
 
         <div class="decimal-ip-bar">
           <span class="decimal-label" id="lblDecimalIp" data-i18n="decimalIp">数字地址</span>
-          <span class="decimal-value" id="valDecimalIp">—</span>
-          <button type="button" class="square-icon-btn" id="numEyeBtn" title="切换数字地址脱敏">
+          <span class="decimal-value" id="valDecIp">—</span>
+          <button type="button" class="sq-btn" id="numEyeBtn" title="切换数字地址脱敏">
             <svg viewBox="0 0 24 24">
               <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"></path>
               <circle cx="12" cy="12" r="3"></circle>
@@ -1202,10 +1173,10 @@
 
       <!-- 分流出口汇总：经各站 Cloudflare trace 回显真实出口；无 trace 的站点只测连通 -->
       <section class="ippure-card" id="splitCard">
-        <div class="layer2-subcard">
+        <div class="layer2-card">
           <div class="env-sec-title">
             <span>分流出口汇总</span>
-            <button type="button" class="detect-link-btn" id="btnSplitRun">重新检测</button>
+            <button type="button" class="detect-btn" id="btnSplitRun">重新检测</button>
           </div>
           <div class="split-sum" id="splitSummary">正在逐站检测各自的出口 IP 与连通延迟</div>
           <table class="split-table"><tbody id="splitBody"></tbody></table>
@@ -1221,37 +1192,37 @@
       <div data-i18n="foot3">本站无广告、无追踪脚本</div>
     </footer>
 
-  <div class="modal-backdrop" id="reportModalBackdrop">
+  <div class="modal-backdrop" id="rptBackdrop">
     <div class="modal-card">
-      <div class="rpt-scale-wrap" id="reportScaleWrap"><div class="rpt-board" id="reportRoot"></div></div>
+      <div class="rpt-scale-wrap" id="reportScaleWrap"><div class="rpt-board" id="rptRoot"></div></div>
     </div>
   </div>
   <div class="err-bar" id="errBar"><span class="err-bar-msg" id="errBarMsg"></span><button type="button" class="err-bar-close" id="errBarClose" data-i18n="close">关闭</button></div>
   <div class="flash" id="flash"></div>
 
   <!-- 轻提示 Toast -->
-  <div class="toast-banner" id="toastBanner"></div>
+  <div class="toast-bar" id="toastBanner"></div>
     </div>
-    <footer class="ipc-footer" id="ipcFoot" style="display:none"></footer>
+    <footer class="ipc-foot" id="ipcFoot" style="display:none"></footer>
   </div>
-  <div class="toast-banner" id="ipcToast"></div>
+  <div class="toast-bar" id="ipcToast"></div>
 
 
   
 
-<script src="shared/ipc-common.js?v=23"></script>
-<script src="shared/ipc-router.js?v=23"></script>
+<script src="shared/ipc-common.js?v=24"></script>
+<script src="shared/ipc-router.js?v=24"></script>
 <script>
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
-/* SPA 视图契约（shared/ipc-router.js）：整段脚本 IIFE 包裹保证可重复执行（顶层 const/let 不再撞名，分流脚本已并入本段末尾、共用同一作用域的 fetchText/srcIpWho/escapeHtml）。卸载时：作废在途检测与报告探针、关报告弹窗并释放其 rpt-open 滚动锁、摘除本页三个 window 监听（留在别的视图上会误触发）、还原共享页脚槽位 */
-const vsig=(window.IPC&&IPC.viewSignal)?IPC.viewSignal():null;
+/* SPA 视图契约（shared/ipc-router.js）：整段脚本 IIFE 包裹保证可重复执行（顶层 const/let 不再撞名，分流脚本已并入本段末尾、共用同一作用域的 fetchT/srcIpWho/escHtml）。卸载时：作废在途检测与报告探针、关报告弹窗并释放其 rpt-open 滚动锁、摘除本页三个 window 监听（留在别的视图上会误触发）、还原共享页脚槽位 */
+const vsig=ipcVsig();
 const strayFoot=$("ipcFoot");if(strayFoot)strayFoot.style.display="none"; /* 本页页脚在本视图内（#footerText），共享 #ipcFoot 槽位在本页隐藏，卸载时还原给子页 */
 if(window.IPC&&IPC.onUnmount)IPC.onUnmount(()=>{
   state.querySeq++;
   const ra=rptApi();if(ra)ra.teardown();
-  spaState.rpt=false;spaState.modal=false;rptVisual(false);modalVisual(false);
+  spaState.rpt=false;spaState.modal=false;rptShow(false);modalVisual(false);
   window.removeEventListener("popstate",onHomePop);
   window.removeEventListener("scroll",onHomeScroll);
   window.removeEventListener("resize",onHomeResize);
@@ -1417,19 +1388,19 @@ const allThemes = [
         glow: "rgba(143, 219, 184, 0.54)"
       }
     ];
-let currentGlobalThemeIndex=11;
-let isDarkMode=false;
-let currentLang="zh";
+let curThemeIdx=11;
+let darkMode=false;
+let curLang="zh";
 try{
-  const ti=Number(localStorage.getItem("ip-theme-idx"));if(Number.isInteger(ti)&&ti>=0&&ti<12)currentGlobalThemeIndex=ti;
-  isDarkMode=localStorage.getItem("ip-dark")==="1";
-  currentLang=localStorage.getItem("ip-lang")==="en"?"en":"zh";
+  const ti=Number(localStorage.getItem("ip-theme-idx"));if(Number.isInteger(ti)&&ti>=0&&ti<12)curThemeIdx=ti;
+  darkMode=localStorage.getItem("ip-dark")==="1";
+  curLang=localStorage.getItem("ip-lang")==="en"?"en":"zh";
 }catch(e){}
-function writeSharedA(){try{var h=location.hostname,s='A='+(currentLang==="en"?'1':'0')+(isDarkMode?'0':'1')+(currentGlobalThemeIndex+1)+';path=/;max-age=31536000;SameSite=Lax';if(h==='jpedu.asia'||h.slice(-11)==='.jpedu.asia')s+=';domain=jpedu.asia';if(location.protocol==='https:')s+=';Secure';document.cookie=s;}catch(e){}}
-(function(){var a=readSharedA();if(a){currentGlobalThemeIndex=a.t-1;isDarkMode=a.m==='0';currentLang=a.l==='1'?'en':'zh';try{localStorage.setItem("ip-theme-idx",String(currentGlobalThemeIndex));localStorage.setItem("ip-dark",isDarkMode?"1":"0");localStorage.setItem("ip-lang",currentLang);}catch(e){}}})();
+function writeA(){try{var h=location.hostname,s='A='+(curLang==="en"?'1':'0')+(darkMode?'0':'1')+(curThemeIdx+1)+';path=/;max-age=31536000;SameSite=Lax';if(h==='jpedu.asia'||h.slice(-11)==='.jpedu.asia')s+=';domain=jpedu.asia';if(location.protocol==='https:')s+=';Secure';document.cookie=s;}catch(e){}}
+(function(){var a=readA();if(a){curThemeIdx=a.t-1;darkMode=a.m==='0';curLang=a.l==='1'?'en':'zh';try{localStorage.setItem("ip-theme-idx",String(curThemeIdx));localStorage.setItem("ip-dark",darkMode?"1":"0");localStorage.setItem("ip-lang",curLang);}catch(e){}}})();
 
-function applyThemeByGlobalIndex(index){
-  currentGlobalThemeIndex=index;
+function applyTheme(index){
+  curThemeIdx=index;
   const t=allThemes[index];if(!t)return;
   const root=document.documentElement;
   root.style.setProperty("--orb-color-1",t.orb1);
@@ -1441,47 +1412,47 @@ function applyThemeByGlobalIndex(index){
   root.style.setProperty("--theme-tag-text",t.tagText);
   root.style.setProperty("--search-glow",t.glow);
   if(t.isHolo)root.setAttribute("data-holo","true");else root.removeAttribute("data-holo");
-  if(!isDarkMode)root.style.setProperty("--page-bg",t.pageBg);
-  const mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute("content",isDarkMode?"#090D16":t.pageBg);
+  if(!darkMode)root.style.setProperty("--page-bg",t.pageBg);
+  const mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute("content",darkMode?"#090D16":t.pageBg);
   try{localStorage.setItem("ip-theme-idx",String(index))}catch(e){}
-  writeSharedA();
+  writeA();
   updateSwatchActiveState();
 }
 function renderThemeSwatches(){
   const grid=$("themeSwatchGrid");if(!grid)return;
   grid.innerHTML=allThemes.map((t,idx)=>{
-    const label=currentLang==="zh"?t.name:t.nameEn;
-    return "<div class='theme-swatch-item"+(idx===currentGlobalThemeIndex?" active":"")+"' data-theme-idx='"+idx+"'><span class='swatch-orb-preview"+(t.isHolo?" holo-animated":"")+"' style='background: linear-gradient(135deg, "+t.orb1+" 0%, "+t.orb2+" 65%, "+t.refreshBg+" 100%);'></span><span class='swatch-label'>"+label+"</span></div>";
+    const label=curLang==="zh"?t.name:t.nameEn;
+    return "<div class='swatch-item"+(idx===curThemeIdx?" active":"")+"' data-theme-idx='"+idx+"'><span class='swatch-orb"+(t.isHolo?" holo-animated":"")+"' style='background: linear-gradient(135deg, "+t.orb1+" 0%, "+t.orb2+" 65%, "+t.refreshBg+" 100%);'></span><span class='swatch-label'>"+label+"</span></div>";
   }).join("");
-  grid.querySelectorAll(".theme-swatch-item").forEach(el=>el.addEventListener("click",()=>selectThemeFromPanel(Number(el.getAttribute("data-theme-idx")))));
+  grid.querySelectorAll(".swatch-item").forEach(el=>el.addEventListener("click",()=>selectThemeFromPanel(Number(el.getAttribute("data-theme-idx")))));
 }
 function updateSwatchActiveState(){
-  document.querySelectorAll(".theme-swatch-item").forEach(el=>el.classList.toggle("active",Number(el.getAttribute("data-theme-idx"))===currentGlobalThemeIndex));
+  document.querySelectorAll(".swatch-item").forEach(el=>el.classList.toggle("active",Number(el.getAttribute("data-theme-idx"))===curThemeIdx));
 }
 /* 顶栏双弹窗与子页同款：直接走共享弹窗栈（IPC.stack，见 shared/ipc-common.js）并启用栈自带历史——开面板压一条历史，点 backdrop / ESC / 返回手势都只关最上层；本页 SPA 历史只管快照与报告弹窗，与栈条目互不接管 */
 IPC.stack.enableHistory();
 function openThemePanel(){IPC.stack.open($("themePopover"));if(navigator.vibrate)navigator.vibrate(18)}
-function closeThemePanel(){IPC.stack.close($("themePopover"))}
-function selectThemeFromPanel(idx){applyThemeByGlobalIndex(idx);closeThemePanel();const t=allThemes[idx];showToast(currentLang==="zh"?("已切换主题："+t.name):("Theme: "+t.nameEn))}
+function closeTheme(){IPC.stack.close($("themePopover"))}
+function selectThemeFromPanel(idx){applyTheme(idx);closeTheme();const t=allThemes[idx];showToast(curLang==="zh"?("已切换主题："+t.name):("Theme: "+t.nameEn))}
 function toggleDarkMode(){
-  isDarkMode=!isDarkMode;
-  const root=document.documentElement,btn=$("darkModeBtn"),icon=$("sunMoonIcon");
+  darkMode=!darkMode;
+  const root=document.documentElement,btn=$("darkBtn"),icon=$("sunMoonIcon");
   btn.classList.add("rotating");setTimeout(()=>btn.classList.remove("rotating"),450);
-  if(isDarkMode){root.setAttribute("data-dark","true");root.style.setProperty("--page-bg","#090D16");icon.innerHTML="<path d='M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z'></path>"}
-  else{root.removeAttribute("data-dark");root.style.setProperty("--page-bg",allThemes[currentGlobalThemeIndex].pageBg);icon.innerHTML="<circle cx='12' cy='12' r='4'></circle><line x1='12' y1='2' x2='12' y2='4.5'></line><line x1='12' y1='19.5' x2='12' y2='22'></line><line x1='4.93' y1='4.93' x2='6.7' y2='6.7'></line><line x1='17.3' y1='17.3' x2='19.07' y2='19.07'></line><line x1='2' y1='12' x2='4.5' y2='12'></line><line x1='19.5' y1='12' x2='22' y2='12'></line><line x1='4.93' y1='19.07' x2='6.7' y2='17.3'></line><line x1='17.3' y1='6.7' x2='19.07' y2='4.93'></line>"}
-  const mt2=document.querySelector('meta[name="theme-color"]');if(mt2)mt2.setAttribute("content",isDarkMode?"#090D16":allThemes[currentGlobalThemeIndex].pageBg);
-  try{localStorage.setItem("ip-dark",isDarkMode?"1":"0")}catch(e){}
-  writeSharedA();
-  showToast(currentLang==="zh"?(isDarkMode?"已开启深色模式（长按按钮可选 12 色主题）":"已切换浅色模式"):(isDarkMode?"Dark mode on (long-press for 12 themes)":"Light mode on"));
+  if(darkMode){root.setAttribute("data-dark","true");root.style.setProperty("--page-bg","#090D16");icon.innerHTML="<path d='M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z'></path>"}
+  else{root.removeAttribute("data-dark");root.style.setProperty("--page-bg",allThemes[curThemeIdx].pageBg);icon.innerHTML="<circle cx='12' cy='12' r='4'></circle><line x1='12' y1='2' x2='12' y2='4.5'></line><line x1='12' y1='19.5' x2='12' y2='22'></line><line x1='4.93' y1='4.93' x2='6.7' y2='6.7'></line><line x1='17.3' y1='17.3' x2='19.07' y2='19.07'></line><line x1='2' y1='12' x2='4.5' y2='12'></line><line x1='19.5' y1='12' x2='22' y2='12'></line><line x1='4.93' y1='19.07' x2='6.7' y2='17.3'></line><line x1='17.3' y1='6.7' x2='19.07' y2='4.93'></line>"}
+  const mt2=document.querySelector('meta[name="theme-color"]');if(mt2)mt2.setAttribute("content",darkMode?"#090D16":allThemes[curThemeIdx].pageBg);
+  try{localStorage.setItem("ip-dark",darkMode?"1":"0")}catch(e){}
+  writeA();
+  showToast(curLang==="zh"?(darkMode?"已开启深色模式（长按按钮可选 12 色主题）":"已切换浅色模式"):(darkMode?"Dark mode on (long-press for 12 themes)":"Light mode on"));
 }
-/* 主题键与汉堡键手势统一走共享 IPC.attachPressDrag（唯一实现，见 shared/ipc-common.js） */
-IPC.attachPressDrag({el:$("darkModeBtn"),threshold:320,itemSelector:".theme-swatch-item",
+/* 主题键与汉堡键手势统一走共享 IPC.pressDrag（唯一实现，见 shared/ipc-common.js） */
+IPC.pressDrag({el:$("darkBtn"),threshold:320,itemSelector:".swatch-item",
   onOpen:openThemePanel,
-  onSlide:item=>{if(item){applyThemeByGlobalIndex(Number(item.getAttribute("data-theme-idx")));if(navigator.vibrate)navigator.vibrate(8)}},
-  onSelect:()=>closeThemePanel(),
-  onTap:()=>{if(IPC.stack.isOpen($("themePopover")))closeThemePanel();else toggleDarkMode()}});
-IPC.attachPressDrag({el:$("hamburgerBtn"),threshold:320,itemSelector:".nav-menu-item",
-  onOpen:()=>{if(!IPC.stack.isOpen($("navDropdownPanel")))IPC.stack.open($("navDropdownPanel"))},
+  onSlide:item=>{if(item){applyTheme(Number(item.getAttribute("data-theme-idx")));if(navigator.vibrate)navigator.vibrate(8)}},
+  onSelect:()=>closeTheme(),
+  onTap:()=>{if(IPC.stack.isOpen($("themePopover")))closeTheme();else toggleDarkMode()}});
+IPC.pressDrag({el:$("hamburgerBtn"),threshold:320,itemSelector:".nav-item",
+  onOpen:()=>{if(!IPC.stack.isOpen($("navPanel")))IPC.stack.open($("navPanel"))},
   onSelect:item=>item.click(),
   onClick:toggleNavMenu});
 /* ================= 顶部导航菜单 ================= */
@@ -1507,9 +1478,9 @@ const NAV_ITEMS=[
 ];
 function renderNavMenu(){
   const list=$("navMenuList");if(!list)return;
-  list.innerHTML=NAV_ITEMS.map((it,i)=>"<a class='nav-menu-item' data-nav='"+i+"' href='"+it.href+"'><span class='nav-menu-icon'>"+it.icon+"</span><span><span class='nav-menu-title'>"+(currentLang==="zh"?it.zh:it.en)+"</span><div class='nav-menu-desc'>"+(currentLang==="zh"?it.dzh:it.den)+"</div></span></a>").join("");
-  /* 真实 href：普通点击走浏览器原生导航（可长按预览 / 复制链接 / 新标签打开）；PDR 拖选仍走 attachPressDrag 的 item.click()；预取统一走共享 bindPrefetch，推测预取作渐进增强只注一次 */
-  IPC.bindPrefetch(list,".nav-menu-item");
+  list.innerHTML=NAV_ITEMS.map((it,i)=>"<a class='nav-item' data-nav='"+i+"' href='"+it.href+"'><span class='nav-menu-icon'>"+it.icon+"</span><span><span class='nav-menu-title'>"+(curLang==="zh"?it.zh:it.en)+"</span><div class='nav-menu-desc'>"+(curLang==="zh"?it.dzh:it.den)+"</div></span></a>").join("");
+  /* 真实 href：普通点击走浏览器原生导航（可长按预览 / 复制链接 / 新标签打开）；PDR 拖选仍走 pressDrag 的 item.click()；预取统一走共享 bindPre，推测预取作渐进增强只注一次 */
+  IPC.bindPre(list,".nav-item");
   IPC.loadOnce("navSpec",()=>IPC.speculation(NAV_ITEMS.filter(it=>it.href).map(it=>it.href)));
 }
 /* SPA 状态路由：快照弹窗、报告弹窗是历史条目，返回/前进按快照恢复界面（顶栏双面板走共享栈自带历史，见上方） */
@@ -1527,7 +1498,7 @@ function spaPush(patch){
 }
 function spaApply(st){
   spaState=st;
-  modalVisual(st.modal);rptVisual(st.rpt);
+  modalVisual(st.modal);rptShow(st.rpt);
   window.scrollTo({top:st.y||0,behavior:"instant"});
 }
 function onHomePop(e){
@@ -1546,20 +1517,15 @@ function onHomeScroll(){
   spaScrollTm=setTimeout(()=>{spaScrollTm=null;spaSaveY()},200);
 }
 window.addEventListener("scroll",onHomeScroll,{passive:true});
-function toggleNavMenu(){IPC.stack.toggle($("navDropdownPanel"))}
+function toggleNavMenu(){IPC.stack.toggle($("navPanel"))}
 /* ================= Toast / 快照弹窗 ================= */
 function showToast(msg){const t=$("toastBanner");if(!t)return;t.textContent=msg;t.classList.add("show");clearTimeout(t._tm);t._tm=setTimeout(()=>t.classList.remove("show"),1900)}
 const toast=showToast;
 function modalVisual(open){const b=$("snapshotModalBackdrop");if(b)b.classList.toggle("open",open)}
-function openSnapshotModal(){spaPush({modal:true});modalVisual(true)}
-function closeSnapshotModal(){
-  if(history.state&&history.state.spa&&history.state.spa.modal){history.back();return}
-  spaState.modal=false;modalVisual(false);
-}
-function rptVisual(open){$("reportModalBackdrop").classList.toggle("open",open);document.documentElement.classList.toggle("rpt-open",open);document.body.classList.toggle("rpt-open",open)}
-function closeReportModal(){
+function rptShow(open){$("rptBackdrop").classList.toggle("open",open);document.documentElement.classList.toggle("rpt-open",open);document.body.classList.toggle("rpt-open",open)}
+function closeReport(){
   if(history.state&&history.state.spa&&history.state.spa.rpt){history.back();return}
-  const ra=rptApi();if(ra)ra.shotOff();spaState.rpt=false;rptVisual(false);
+  const ra=rptApi();if(ra)ra.shotOff();spaState.rpt=false;rptShow(false);
 }
 /* ================= 中英双语 ================= */
 const STR={
@@ -1581,22 +1547,22 @@ const STR={
   close:{zh:"关闭",en:"Close"},panelTitle:{zh:"12色弥散主题",en:"12 Diffuse Themes"},panelHint:{zh:"长按滑动或点击选择",en:"Long-press, slide or tap to pick"},
   navTitle:{zh:"IPPure 检测模块",en:"IPPure Modules"},navHint:{zh:"点击直达对应模块",en:"Tap to jump to a module"}
 };
-const T=k=>(STR[k]?(currentLang==="zh"?STR[k].zh:STR[k].en):k);
+const T=k=>(STR[k]?(curLang==="zh"?STR[k].zh:STR[k].en):k);
 function applyLanguage(){
-  document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.getAttribute("data-i18n");if(STR[k])el.textContent=currentLang==="zh"?STR[k].zh:STR[k].en});
-  $("langText").textContent=currentLang==="zh"?"中文":"EN";
-  document.querySelectorAll(".chip-desc").forEach(el=>el.textContent=currentLang==="zh"?el.getAttribute("data-zh"):el.getAttribute("data-en"));
+  document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.getAttribute("data-i18n");if(STR[k])el.textContent=curLang==="zh"?STR[k].zh:STR[k].en});
+  $("langText").textContent=curLang==="zh"?"中文":"EN";
+  document.querySelectorAll(".chip-desc").forEach(el=>el.textContent=curLang==="zh"?el.getAttribute("data-zh"):el.getAttribute("data-en"));
   $("panelTitle").textContent=T("panelTitle");$("panelHint").textContent=T("panelHint");
   $("navPanelTitle").textContent=T("navTitle");$("navPanelHint").textContent=T("navHint");
-  document.documentElement.lang=currentLang==="zh"?"zh-CN":"en";
+  document.documentElement.lang=curLang==="zh"?"zh-CN":"en";
   renderThemeSwatches();renderNavMenu();
   if(state.data)render(state.data);
   renderMyIp();
 }
 function toggleLanguage(){
-  currentLang=currentLang==="zh"?"en":"zh";
-  try{localStorage.setItem("ip-lang",currentLang)}catch(e){}
-  writeSharedA();
+  curLang=curLang==="zh"?"en":"zh";
+  try{localStorage.setItem("ip-lang",curLang)}catch(e){}
+  writeA();
   applyLanguage();
 }
 const DYN={
@@ -1691,13 +1657,12 @@ const DYN={
   summarizing:{zh:"正在汇总实时信号…",en:"Aggregating live signals…"},
   riskTagsPending:{zh:"正在查询 WHOIS / 黑名单 / BGP…",en:"Querying WHOIS / blacklist / BGP…"}
 };
-const TD=k=>DYN[k]?DYN[k][currentLang]:k;
-function scoreLabel(s){const L=DYN.scoreLbl[currentLang];return s<=10?L[0]:s<=25?L[1]:s<=40?L[2]:s<=60?L[3]:s<=80?L[4]:L[5]}
+const TD=k=>DYN[k]?DYN[k][curLang]:k;
+function scoreLabel(s){const L=DYN.scoreLbl[curLang];return s<=10?L[0]:s<=25?L[1]:s<=40?L[2]:s<=60?L[3]:s<=80?L[4]:L[5]}
 
 "use strict";
 const VENDORS=window.IPC_VENDORS;
 const state={data:null,ipVisible:true,numVisible:true,busy:false,querySeq:0};
-function flagEmoji(cc){if(!cc||cc.length!==2)return"🌐";return String.fromCodePoint(...[...cc.toUpperCase()].map(c=>127397+c.charCodeAt(0)))}
 function locSort(rows,cc){if(!cc)return rows;const m=[],o=[];rows.forEach(r=>{(r.cc&&String(r.cc).toUpperCase()===String(cc).toUpperCase()?m:o).push(r)});return m.concat(o)}
 function validIp(ip){
   if(!ip)return false;
@@ -1711,7 +1676,6 @@ function validIp(ip){
   const n=left.length+right.length;
   return halves.length>1?n<=7:n===8;
 }
-function ipToNum(ip){if(!isIPv4(ip))return null;return ip.split(".").reduce((a,o)=>a*256+Number(o),0)}
 function ipToBig(ip){
   try{
     if(isIPv4(ip)){let n=0n;ip.split(".").forEach(o=>{n=n*256n+BigInt(o)});return n.toString()}
@@ -1733,7 +1697,7 @@ function fmtTime(d){const z=n=>String(n).padStart(2,"0");return d.getFullYear()+
 const settled=ps=>Promise.allSettled(ps).then(rs=>rs.map(r=>r.status==="fulfilled"?r.value:null));
 
 /* ---------- 实时数据源 ---------- */
-function computeScore(d,cls,bl){
+function scoreOf(d,cls,bl){
   let s=cls.type==="hosting"?42:cls.type==="business"?22:6;const why=[];
   why.push("类型基线 "+(cls.type==="hosting"?"机房 42":cls.type==="business"?"商宽 22":"住宅 6"));
   if(bl&&bl.checked>0){if(bl.hits>0){s+=bl.hits*28;why.push("DNS 黑名单命中 "+bl.hits+" 个 +"+(bl.hits*28))}else why.push("DNS 黑名单 0 命中 +0")}
@@ -1747,7 +1711,7 @@ function computeScore(d,cls,bl){
 /* ---------- 渲染 ---------- */
 function paintAsnHead(d){
   $("displayAsnCode").textContent=d.asn||"—";
-  const org=$("displayAsnOrg");
+  const org=$("asnOrg");
   org.textContent=(d.asnHolder||d.asnName)?(" - "+(d.asnHolder||d.asnName)):"";
   const txt=(d.asn||"")+(org.textContent||"");
   const wantFs=txt.length>44?14.5:txt.length>32?15.5:17;
@@ -1756,38 +1720,38 @@ function paintAsnHead(d){
   state.asnPaintedSeq=state.querySeq;
 }
 function fitGeoFont(){
-  const box=$("geoSourcesBox");if(!box)return;
+  const box=$("geoSrcBox");if(!box)return;
   box.classList.remove("geo-compact");
   let need=false;
-  box.querySelectorAll(".geo-location-val").forEach(v=>{const p=v.lastElementChild;if(p&&!p.classList.contains("skl-lines")&&p.getClientRects().length>=3)need=true});
+  box.querySelectorAll(".geo-loc-val").forEach(v=>{const p=v.lastElementChild;if(p&&!p.classList.contains("skl-lines")&&p.getClientRects().length>=3)need=true});
   box.classList.toggle("geo-compact",need);
 }
 function render(d,final){
   state.data=d;
-  $("ipSearchInput").value=d.ip;fitInputFont();syncClearBtn();
+  $("ipInput").value=d.ip;fitInputFont();syncClearBtn();
   if(final)paintAsnHead(d);
-  else{$("displayAsnCode").textContent=d.asn||"—";$("displayAsnOrg").textContent=d.asnName?(" - "+d.asnName):""}
-  $("geoSourcesBox").innerHTML=d.locRows.map(r=>"<div class='geo-source-item'><span class='geo-provider-name'>"+escapeHtml(r.src)+"</span><div class='geo-location-val'><span class='flag-badge'>"+flagImg(r.cc)+"</span><span>"+escapeHtml(r.place)+"</span></div></div>").join("");
+  else{$("displayAsnCode").textContent=d.asn||"—";$("asnOrg").textContent=d.asnName?(" - "+d.asnName):""}
+  $("geoSrcBox").innerHTML=d.locRows.map(r=>"<div class='geo-src-item'><span class='geo-prov-name'>"+escHtml(r.src)+"</span><div class='geo-loc-val'><span class='flag-badge'>"+flagImg(r.cc)+"</span><span>"+escHtml(r.place)+"</span></div></div>").join("");
   fitGeoFont();
   const srcTag=$("badgeIpOrigin");
-  if(d.native==null&&!d.tagsFinal){srcTag.textContent=TD("checking");srcTag.className="ippure-pill-badge badge-pending checking-anim"}
-  else if(d.native==null){srcTag.textContent=TD("regUnknown");srcTag.className="ippure-pill-badge badge-pending"}
-  else{srcTag.textContent=d.native?TD("nativeIp"):TD("broadcastIp");srcTag.className="ippure-pill-badge "+(d.native?"badge-native":"badge-broadcast")}
+  if(d.native==null&&!d.tagsFinal){srcTag.textContent=TD("checking");srcTag.className="ippure-pill badge-wait checkAnim"}
+  else if(d.native==null){srcTag.textContent=TD("regUnknown");srcTag.className="ippure-pill badge-wait"}
+  else{srcTag.textContent=d.native?TD("nativeIp"):TD("broadcastIp");srcTag.className="ippure-pill "+(d.native?"badge-native":"badge-broadcast")}
   const attrTag=$("badgeIpAttr");
-  if(d.tagsFinal&&d.attr){attrTag.textContent=attrName(d);attrTag.className="ippure-pill-badge "+(d.cls&&d.cls.type==="residential"?"badge-residential":d.cls&&d.cls.type==="hosting"?"badge-hosting":"badge-isp-biz")}
-  else{attrTag.textContent=TD("checking");attrTag.className="ippure-pill-badge badge-pending checking-anim"}
-  const badge=$("badgeRiskScore");
+  if(d.tagsFinal&&d.attr){attrTag.textContent=attrName(d);attrTag.className="ippure-pill "+(d.cls&&d.cls.type==="residential"?"badge-residential":d.cls&&d.cls.type==="hosting"?"badge-hosting":"badge-isp-biz")}
+  else{attrTag.textContent=TD("checking");attrTag.className="ippure-pill badge-wait checkAnim"}
+  const badge=$("badgeRisk");
   badge.textContent=d.score==null?TD("checking"):d.score+"% "+scoreLabel(d.score);
-  badge.className="attr-pill-tag "+(d.score==null?"tag-gray":d.score<=25?"tag-green":d.score<=60?"tag-amber":"tag-red");
+  badge.className="attr-tag "+(d.score==null?"tag-gray":d.score<=25?"tag-green":d.score<=60?"tag-amber":"tag-red");
   const rp=$("riskPointer");if(d.score==null){rp.style.visibility="hidden"}else{rp.style.visibility="visible";rp.style.left=Math.min(97,Math.max(3,d.score))+"%"}
-  document.querySelector(".risk-bar-track").classList.toggle("geo-skl",d.score==null);
+  document.querySelector(".risk-track").classList.toggle("geo-skl",d.score==null);
   const num=ipToBig(d.ip);
-  $("valDecimalIp").dataset.num=num!=null?String(num):"—";$("valDecimalIp").textContent=state.numVisible?$("valDecimalIp").dataset.num:"********";syncNumEye();
+  $("valDecIp").dataset.num=num!=null?String(num):"—";$("valDecIp").textContent=state.numVisible?$("valDecIp").dataset.num:"********";syncNumEye();
   markPreset(d.ip);
-  if(final)updateReportDynamic(d);
-  $("mainIpCard").classList.remove("loading");hideErr();
+  if(final)updReport(d);
+  $("ipCard").classList.remove("loading");hideErr();
 }
-function attrName(d){return currentLang==="zh"?d.attr:(d.cls&&d.cls.type==="residential"?TD("residential"):d.cls&&d.cls.type==="hosting"?TD("hosting"):TD("business"))}
+function attrName(d){return curLang==="zh"?d.attr:(d.cls&&d.cls.type==="residential"?TD("residential"):d.cls&&d.cls.type==="hosting"?TD("hosting"):TD("business"))}
 function consensusLoc(srcs){
   const ok=srcs.filter(Boolean);
   const cnt={};ok.forEach(s=>{if(s.cc)cnt[s.cc]=(cnt[s.cc]||0)+1});
@@ -1818,7 +1782,7 @@ async function runQuery(ip,selfMode,fromHist){
     }
     let ok=srcs.filter(Boolean);
     if(!ok.length){
-      const proxy=await fetchJSON("https://ip.jpedu.asia/api/geo?ip="+encodeURIComponent(ip||"")+"&d="+new Date().toISOString().slice(0,10),8000).catch(()=>null);
+      const proxy=await fetchJ("https://ip.jpedu.asia/api/geo?ip="+encodeURIComponent(ip||"")+"&d="+new Date().toISOString().slice(0,10),8000).catch(()=>null);
       if(seq!==state.querySeq||(vsig&&vsig.aborted))return;
       const cf=proxy&&proxy.sources&&proxy.sources.cloudflare;
       if(cf&&(cf.cc||cf.country)&&proxy.ip){
@@ -1845,8 +1809,8 @@ async function runQuery(ip,selfMode,fromHist){
     if(seq===state.querySeq)setBusy(false);
     if(selfMode){setMyIp(d.ip,true);fillAltFamily(d.ip)}
     // 第二阶段：WHOIS / 黑名单（路由历史与 BGP 已拆到 geo 页）
-    const geoP=fetchJSON("https://ip.jpedu.asia/api/geo?ip="+encodeURIComponent(targetIp)+"&d="+new Date().toISOString().slice(0,10),15000).catch(()=>null);
-    const ptrP=(async()=>{if(!isIPv4(targetIp))return "";try{const rev=targetIp.split(".").reverse().join(".")+".in-addr.arpa";const j=await fetchJSON("https://dns.google/resolve?name="+encodeURIComponent(rev)+"&type=PTR",4000);const ans=(j&&j.Answer||[]).find(a=>a.type===12);return ans?ans.data.replace(/\.$/,""):""}catch(e){return ""}})();
+    const geoP=fetchJ("https://ip.jpedu.asia/api/geo?ip="+encodeURIComponent(targetIp)+"&d="+new Date().toISOString().slice(0,10),15000).catch(()=>null);
+    const ptrP=(async()=>{if(!isIPv4(targetIp))return "";try{const rev=targetIp.split(".").reverse().join(".")+".in-addr.arpa";const j=await fetchJ("https://dns.google/resolve?name="+encodeURIComponent(rev)+"&type=PTR",4000);const ans=(j&&j.Answer||[]).find(a=>a.type===12);return ans?ans.data.replace(/\.$/,""):""}catch(e){return ""}})();
     const[overview,whoisJ,routing,neigh,prefixOv,bl,geo,proxy]=await settled([
       asn?ripe("as-overview",asn,7000):Promise.resolve(null),
       ripe("whois",targetIp,7000),
@@ -1866,9 +1830,9 @@ async function runQuery(ip,selfMode,fromHist){
     }
     d.native=d.whoisCountry&&d.cc?(d.whoisCountry===d.cc):null;
     d.cls=classify(d);applyType(d);
-    const sc=computeScore(d,d.cls,bl);d.score=sc.score;d.bl=bl;
+    const sc=scoreOf(d,d.cls,bl);d.score=sc.score;d.bl=bl;
     const blTxt=bl?(bl.checked?("DNSBL 实时查询 "+bl.checked+" 个名单："+(bl.hits?("命中 "+bl.names.join(", ")):"0 命中")):"DNSBL 查询被名单方拒绝（公共解析器限制）"):"";
-    d.riskTags=(currentLang==="zh"
+    d.riskTags=(curLang==="zh"
       ?[d.cls.type==="hosting"?"机房 / 数据中心":d.cls.type==="residential"?"住宅宽带":"商业宽带",d.native==null?"注册地未知":d.native?"原生":"非原生（注册地 "+(d.whoisCountry||"?")+" ≠ 定位 "+(d.cc||"?")+")",bl&&bl.hits?"黑名单命中 "+bl.hits:""]
       :[d.cls.type==="hosting"?"Datacenter":d.cls.type==="residential"?"Residential Broadband":"Business Broadband",d.native==null?"Registry unknown":d.native?"Native":"Non-native (registry "+(d.whoisCountry||"?")+" ≠ located "+(d.cc||"?")+")",bl&&bl.hits?"Blacklist hits "+bl.hits:""]).filter(Boolean).join(" · ");
     d.note="纯净度按实时信号计算："+sc.why.join("；")+"；定位 "+(d.locRows&&d.locRows.length?d.locRows.length:loc.total)+" 源共识（"+(d.locRows?d.conf:loc.agree)+" 个一致）";
@@ -1880,7 +1844,7 @@ async function runQuery(ip,selfMode,fromHist){
     // PTR 保持实时探测（报告主机名与分类用）；ASN 历史 / BGP / 地图已拆到 geo 页按需拉取
     if(!d.host){ptrP.then(ptrHost=>{if(seq===state.querySeq&&!(vsig&&vsig.aborted)){if(ptrHost)d.host=ptrHost;d.hostDone=true}})}
     /* 报告数据后台预拉改走空闲队列，打开报告时仍会重跑校验 */
-    IPC.idle(()=>{if(seq===state.querySeq&&state.data===d&&!(vsig&&vsig.aborted))reportPrefetch(d)});
+    IPC.idle(()=>{if(seq===state.querySeq&&state.data===d&&!(vsig&&vsig.aborted))rptPrefetch(d)});
     // 地理补充源后到合并：CF / DB-IP 等到了再重排列位行，不阻塞主结果
     geoP.then(proxy=>{
       if(seq!==state.querySeq||(vsig&&vsig.aborted)||!proxy||!proxy.sources)return;
@@ -1923,11 +1887,11 @@ function applyType(d){
   if(d.cls&&d.cls.vpn)d.scenes=d.scenes.map(s=>[s[0],Math.max(1,s[1]-1)]);
 }
 let errSticky=false;
-function showErr(msg,sticky){state.querySeq++;setBusy(false);errSticky=!!sticky;if(!state.data){$("geoSourcesBox").innerHTML="";document.querySelector(".risk-bar-track").classList.remove("geo-skl")}$("errBarMsg").textContent=msg;$("errBar").classList.add("show")}
+function showErr(msg,sticky){state.querySeq++;setBusy(false);errSticky=!!sticky;if(!state.data){$("geoSrcBox").innerHTML="";document.querySelector(".risk-track").classList.remove("geo-skl")}$("errBarMsg").textContent=msg;$("errBar").classList.add("show")}
 function hideErr(){if(errSticky)return;$("errBar").classList.remove("show")}
 $("errBarClose").addEventListener("click",()=>{errSticky=false;$("errBar").classList.remove("show")});
 
-function setBusy(b){state.busy=b;$("searchBtnText").disabled=b;$("searchBtnText").textContent=b?TD("detecting"):"Search";$("mainIpCard").classList.toggle("loading",b)}
+function setBusy(b){state.busy=b;$("searchBtnText").disabled=b;$("searchBtnText").textContent=b?TD("detecting"):"Search";$("ipCard").classList.toggle("loading",b)}
 const myIpState={v4:"",v6:"",primary6:false};
 function starMask(ip){return ip.includes(":")?"****:****:****:****":"***.***.***.***"}
 function renderMyIp(){
@@ -1953,7 +1917,7 @@ function fitProtoFont(){
     el.style.fontSize="";
     const row=el.closest(".proto-row");if(!row)return;
     const badge=row.querySelector(".proto-badge");
-    const act=row.querySelector(".ip-Quick-actions");const avail=row.clientWidth-(badge?badge.offsetWidth:52)-(act?act.offsetWidth+8:0)-14;
+    const act=row.querySelector(".ip-quick");const avail=row.clientWidth-(badge?badge.offsetWidth:52)-(act?act.offsetWidth+8:0)-14;
     const sw=el.scrollWidth;
     if(sw>avail&&avail>40){
       const fs=parseFloat(getComputedStyle(el).fontSize)||15.5;
@@ -1962,7 +1926,7 @@ function fitProtoFont(){
   });
 }
 let __ipResizeRaf=0;
-function onHomeResize(){if(__ipResizeRaf)return;__ipResizeRaf=requestAnimationFrame(()=>{__ipResizeRaf=0;fitProtoFont();fitGeoFont();fitReportScale()})}
+function onHomeResize(){if(__ipResizeRaf)return;__ipResizeRaf=requestAnimationFrame(()=>{__ipResizeRaf=0;fitProtoFont();fitGeoFont();fitRptScale()})}
 window.addEventListener("resize",onHomeResize,{passive:true});
 function setMyIp(ip,primary){
   if(!ip)return;
@@ -1970,11 +1934,11 @@ function setMyIp(ip,primary){
   else if(/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)){myIpState.v4=ip;if(primary)myIpState.primary6=false}
   renderMyIp();
 }
-async function fetchAltFamily(want6){
+async function fetchAlt(want6){
   const eps=want6?["https://ipv6.icanhazip.com","https://v6.ident.me","https://api6.ipify.org?format=json"]:["https://ipv4.icanhazip.com","https://v4.ident.me","https://api4.ipify.org?format=json"];
   for(const u of eps){
     try{
-      const r=await fetchText(u,2500);let ip=(r||"").trim();
+      const r=await fetchT(u,2500);let ip=(r||"").trim();
       if(ip.startsWith("{")){try{ip=JSON.parse(ip).ip||""}catch(e){ip=""}}
       if(ip&&(want6?ip.includes(":"):(/^\d{1,3}(\.\d{1,3}){3}$/.test(ip))))return ip;
     }catch(e){/* 换下一个端点 */}
@@ -1984,18 +1948,18 @@ async function fetchAltFamily(want6){
 function fillAltFamily(primary){
   const is6=primary.includes(":");
   const done=ip=>{if(vsig&&vsig.aborted)return;if(ip&&ip!==primary)setMyIp(ip,false)};
-  fetchAltFamily(!is6).then(ip=>{if(ip)done(ip);else setTimeout(()=>fetchAltFamily(!is6).then(done).catch(()=>{}),2500)}).catch(()=>{});
+  fetchAlt(!is6).then(ip=>{if(ip)done(ip);else setTimeout(()=>fetchAlt(!is6).then(done).catch(()=>{}),2500)}).catch(()=>{});
 }
 
 /* ---------- 交互 ---------- */
-function submitSearch(){const v=($("ipSearchInput").value||"").trim();if(v)runQuery(v,false);else bootSelf()}
+function submitSearch(){const v=($("ipInput").value||"").trim();if(v)runQuery(v,false);else bootSelf()}
 $("searchBtnText").addEventListener("click",submitSearch);
-$("ipSearchInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();submitSearch()}});
-function syncClearBtn(){$("clearIpBtn").classList.toggle("visible",!!($("ipSearchInput").value||"").length)}
-$("ipSearchInput").addEventListener("input",()=>{fitInputFont();syncClearBtn()});
-$("clearIpBtn").addEventListener("click",()=>{$("ipSearchInput").value="";fitInputFont();syncClearBtn();$("ipSearchInput").focus()});
+$("ipInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();submitSearch()}});
+function syncClearBtn(){$("clearIpBtn").classList.toggle("visible",!!($("ipInput").value||"").length)}
+$("ipInput").addEventListener("input",()=>{fitInputFont();syncClearBtn()});
+$("clearIpBtn").addEventListener("click",()=>{$("ipInput").value="";fitInputFont();syncClearBtn();$("ipInput").focus()});
 document.querySelector(".ippure-brand").addEventListener("click",e=>{e.preventDefault();window.scrollTo({top:0,behavior:"smooth"});bootSelf()});
-function fitInputFont(){const v=$("ipSearchInput").value||"";const n=v.length;$("ipSearchInput").style.fontSize=n<=15?"":n<=24?"16.5px":n<=32?"14.5px":"13px"}
+function fitInputFont(){const v=$("ipInput").value||"";const n=v.length;$("ipInput").style.fontSize=n<=15?"":n<=24?"16.5px":n<=32?"14.5px":"13px"}
 $("maskIpBtn").addEventListener("click",()=>{
   state.ipVisible=!state.ipVisible;
   myIpState.vis4=state.ipVisible;myIpState.vis6=state.ipVisible;renderMyIp();
@@ -2004,32 +1968,32 @@ $("maskIpBtn").addEventListener("click",()=>{
 const NUM_EYE_ON='<svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;stroke:#9aa1a9;fill:none"><path d="M1 12s4-7.5 11-7.5S23 12 23 12s-4 7.5-11 7.5S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const NUM_EYE_OFF='<svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;stroke:#9aa1a9;fill:none"><path d="M17.94 17.94A10.6 10.6 0 0 1 12 19.5c-7 0-11-7.5-11-7.5a17.6 17.6 0 0 1 4.06-4.44M9.9 4.24A9.5 9.5 0 0 1 12 4.5c7 0 11 7.5 11 7.5a17.7 17.7 0 0 1-2.16 3.19M14.12 14.12A3 3 0 1 1 9.88 9.88"/><path d="M1 1l22 22"/></svg>';
 function syncNumEye(){$("numEyeBtn").innerHTML=state.numVisible?NUM_EYE_ON:NUM_EYE_OFF}
-$("numEyeBtn").addEventListener("click",()=>{state.numVisible=!state.numVisible;$("valDecimalIp").textContent=state.numVisible?$("valDecimalIp").dataset.num:"********";syncNumEye()});
-$("refreshCardBtn").addEventListener("click",()=>{$("refreshCardBtn").classList.remove("spinning");void $("refreshCardBtn").offsetWidth;$("refreshCardBtn").classList.add("spinning");bootSelf()});
+$("numEyeBtn").addEventListener("click",()=>{state.numVisible=!state.numVisible;$("valDecIp").textContent=state.numVisible?$("valDecIp").dataset.num:"********";syncNumEye()});
+$("refreshBtn").addEventListener("click",()=>{$("refreshBtn").classList.remove("spinning");void $("refreshBtn").offsetWidth;$("refreshBtn").classList.add("spinning");bootSelf()});
 /* ---------- 截图报告（弹窗预览 → 确认出图） ---------- */
 /* ================= 懒加载块桥（Batch C：报告 / 历史写入 / 分流汇总拆至 home/ 目录） =================
    加载器 + 上下文 + 入口桩：块脚本以当前视图 signal 登记到 IPC.home_<name>，view 对不上即未就绪；
-   报告块预取触发点：主检测完成（runQuery 的 idle 回调 → reportPrefetch）、指针悬停 / 按下快照钮，点开即开；
-   块加载失败即清缓存与注入节点，下次触发可重试，报告与分流各有原地降级提示（showReportFallback / splitFallback）。 */
+   报告块预取触发点：主检测完成（runQuery 的 idle 回调 → rptPrefetch）、指针悬停 / 按下快照钮，点开即开；
+   块加载失败即清缓存与注入节点，下次触发可重试，报告与分流各有原地降级提示（rptFallback / splitFallback）。 */
 const histPending=[];
 const homeCtx={vsig:vsig,
   get $(){return $},get TD(){return TD},get DYN(){return DYN},
   get state(){return state},get myIpState(){return myIpState},get LLM_LISTS(){return LLM_LISTS},
-  get lang(){return currentLang},get spaState(){return spaState},get HKEY(){return HKEY},
-  spaPush:spaPush,spaSaveY:spaSaveY,rptVisual:rptVisual,closeReportModal:closeReportModal,
+  get lang(){return curLang},get spaState(){return spaState},get HKEY(){return HKEY},
+  spaPush:spaPush,spaSaveY:spaSaveY,rptShow:rptShow,closeReport:closeReport,
   toast:toast,scoreLabel:scoreLabel,attrName:attrName,fmtTime:fmtTime,starMask:starMask,
   histPending:histPending,histGet:()=>histList,histSet:v=>{histList=v;renderHistory()}};
 window.IPC.homeCtx=homeCtx;
 const CHUNK_CSS={report:1,split:1};
 const chunkLoads={};
 function chunkApi(name){const h=window.IPC["home_"+name];return h&&h.view===vsig?h.api:null}
-function loadHomeChunk(name){
+function loadChunk(name){
   const ready=chunkApi(name);if(ready)return Promise.resolve(ready);
   if(chunkLoads[name])return chunkLoads[name];
   const view=document.querySelector("[data-view='home']")||document.body;
   let link=null;
-  if(CHUNK_CSS[name]){link=document.createElement("link");link.rel="stylesheet";link.href="home/ipc-home-"+name+".css?v=23";view.appendChild(link)}
-  const sc=document.createElement("script");sc.src="home/ipc-home-"+name+".js?v=23";
+  if(CHUNK_CSS[name]){link=document.createElement("link");link.rel="stylesheet";link.href="home/ipc-home-"+name+".css?v=24";view.appendChild(link)}
+  const sc=document.createElement("script");sc.src="home/ipc-home-"+name+".js?v=24";
   const p=new Promise((resolve,reject)=>{
     let settled=false;
     const tm=setTimeout(()=>{if(!settled){settled=true;reject(new Error("chunk timeout: "+name))}},12000);
@@ -2042,27 +2006,27 @@ function loadHomeChunk(name){
   return p;
 }
 function rptApi(){return chunkApi("report")}
-function updateReportDynamic(d){const a=rptApi();if(a)a.updateDynamic(d)}
-function fitReportScale(){const a=rptApi();if(a)a.fitScale()}
-function reportPrefetch(d){loadHomeChunk("report").then(a=>{if(!(vsig&&vsig.aborted))a.prefetch(d)}).catch(()=>{})}
+function updReport(d){const a=rptApi();if(a)a.updateDynamic(d)}
+function fitRptScale(){const a=rptApi();if(a)a.fitScale()}
+function rptPrefetch(d){loadChunk("report").then(a=>{if(!(vsig&&vsig.aborted))a.prefetch(d)}).catch(()=>{})}
 function openReport(){
   if(!state.data){toast(TD("rptWait"));return}
-  loadHomeChunk("report").then(a=>a.open()).catch(()=>showReportFallback());
+  loadChunk("report").then(a=>a.open()).catch(()=>rptFallback());
 }
-function showReportFallback(){
-  spaPush({rpt:true});rptVisual(true);
-  const root=$("reportRoot");if(!root)return;
-  const zh=currentLang==="zh";
-  root.innerHTML="<div style='padding:36px 22px;text-align:center;color:var(--text-secondary)'><div style='font-size:15px;margin-bottom:8px'>"+(zh?"报告模块加载失败":"Report module failed to load")+"</div><div style='font-size:13px;margin-bottom:18px'>"+(zh?"请检查网络后重试":"Check your connection and retry")+"</div><button type='button' id='rptChunkRetry' style='padding:8px 24px;border-radius:999px;border:1px solid var(--divider-line);background:var(--card-bg);color:var(--text-primary);cursor:pointer;font-size:14px'>"+(zh?"重试":"Retry")+"</button></div>";
-  const b=$("rptChunkRetry");if(b)b.addEventListener("click",()=>{loadHomeChunk("report").then(a=>a.open()).catch(()=>showReportFallback())});
+function rptFallback(){
+  spaPush({rpt:true});rptShow(true);
+  const root=$("rptRoot");if(!root)return;
+  const zh=curLang==="zh";
+  root.innerHTML="<div style='padding:36px 22px;text-align:center;color:var(--ts)'><div style='font-size:15px;margin-bottom:8px'>"+(zh?"报告模块加载失败":"Report module failed to load")+"</div><div style='font-size:13px;margin-bottom:18px'>"+(zh?"请检查网络后重试":"Check your connection and retry")+"</div><button type='button' id='rptChunkRetry' style='padding:8px 24px;border-radius:999px;border:var(--dv);background:var(--cb);color:var(--tp);cursor:pointer;font-size:14px'>"+(zh?"重试":"Retry")+"</button></div>";
+  const b=$("rptChunkRetry");if(b)b.addEventListener("click",()=>{loadChunk("report").then(a=>a.open()).catch(()=>rptFallback())});
 }
-$("shotBtn").addEventListener("pointerenter",()=>{loadHomeChunk("report").catch(()=>{})},{passive:true});
-$("shotBtn").addEventListener("pointerdown",()=>{if(state.data)reportPrefetch(state.data)},{passive:true});
+$("shotBtn").addEventListener("pointerenter",()=>{loadChunk("report").catch(()=>{})},{passive:true});
+$("shotBtn").addEventListener("pointerdown",()=>{if(state.data)rptPrefetch(state.data)},{passive:true});
 $("shotBtn").addEventListener("click",()=>{const f=$("flash");f.classList.remove("go");void f.offsetWidth;f.classList.add("go");openReport()});
-$("reportModalBackdrop").addEventListener("click",e=>{if(e.target===$("reportModalBackdrop"))closeReportModal()});
+$("rptBackdrop").addEventListener("click",e=>{if(e.target===$("rptBackdrop"))closeReport()});
 function goGeo(){if(window.IPC&&IPC.router)IPC.router.navigate("geo/");else location.href="geo/"}
 $("asnHead").addEventListener("click",e=>{
-  if(e.target.closest("#maskIpBtn,#shotBtn,#refreshCardBtn,#copyIpBtn,#copyIp6Btn"))return;
+  if(e.target.closest("#maskIpBtn,#shotBtn,#refreshBtn,#copyIpBtn,#copyIp6Btn"))return;
   goGeo();
 });
 $("asnHead").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();goGeo()}});
@@ -2080,7 +2044,7 @@ async function probeV4(){
   for(let round=0;round<3;round++){
     for(const u of eps){
       try{
-        const r=await fetchText(u,2500);let ip=(r||"").trim();
+        const r=await fetchT(u,2500);let ip=(r||"").trim();
         if(ip.startsWith("{")){try{ip=JSON.parse(ip).ip||""}catch(e){ip=""}}
         if(/^\d{1,3}(\.\d{1,3}){3}$/.test(ip))return ip;
       }catch(e){/* 换下一个端点 */}
@@ -2090,7 +2054,7 @@ async function probeV4(){
   return "";
 }
 /* 自检卡片只认 IPv4：探不到 IPv4 就停在这里，绝不拿 IPv6 顶替进卡片 */
-async function bootSelf(){const ps=document.querySelector(".ip-proto-section");if(ps)ps.style.display="";
+async function bootSelf(){const ps=document.querySelector(".proto-sec");if(ps)ps.style.display="";
   const seq0=state.querySeq;
   setBusy(true);
   const v4=await probeV4().catch(()=>"");
@@ -2098,15 +2062,15 @@ async function bootSelf(){const ps=document.querySelector(".ip-proto-section");i
   if(v4){runQuery(v4,true);return}
   if(!errSticky)showErr(TD("errNoV4"));
   else setBusy(false);
-  fetchAltFamily(true).then(ip=>{if(ip&&!(vsig&&vsig.aborted))setMyIp(ip,true)}).catch(()=>{});
+  fetchAlt(true).then(ip=>{if(ip&&!(vsig&&vsig.aborted))setMyIp(ip,true)}).catch(()=>{});
 }
 /* ---------- 新稿外壳初始化 ---------- */
-if(isDarkMode){
+if(darkMode){
   document.documentElement.setAttribute("data-dark","true");
   document.documentElement.style.setProperty("--page-bg","#090D16");
   $("sunMoonIcon").innerHTML="<path d='M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z'></path>";
 }
-applyThemeByGlobalIndex(currentGlobalThemeIndex);
+applyTheme(curThemeIdx);
 renderThemeSwatches();
 renderNavMenu();
 applyLanguage();
@@ -2127,7 +2091,7 @@ function renderHistory(){
 function pushHistory(ip,cc){
   if(!ip)return;
   histPending.push({ip:ip,cc:cc});
-  loadHomeChunk("history").then(a=>a.drain()).catch(()=>{});
+  loadChunk("history").then(a=>a.drain()).catch(()=>{});
 }
 $("historyBar").addEventListener("click",e=>{const c=e.target.closest(".preset-chip");if(!c)return;const ip=c.getAttribute("data-ip");markPreset(ip);runQuery(ip,false,true)});
 renderHistory();
@@ -2136,10 +2100,10 @@ $("langBtn").addEventListener("click",toggleLanguage);
 const q=new URLSearchParams(location.search);
 const qip=(q.get("ip")||"").trim();
 if(qip){
-  if(validIp(qip)){const ps=document.querySelector(".ip-proto-section");if(ps)ps.style.display="none";runQuery(qip,false)}
+  if(validIp(qip)){const ps=document.querySelector(".proto-sec");if(ps)ps.style.display="none";runQuery(qip,false)}
   else{showErr(TD("errLinkInvalid")+qip,true);bootSelf()}
 }else bootSelf();
-fetchText("https://www.cloudflare.com/cdn-cgi/trace",4000).then(t=>{
+fetchT("https://www.cloudflare.com/cdn-cgi/trace",4000).then(t=>{
   if(vsig&&vsig.aborted)return;
   const m=t.match(/^ip=(.+)$/m);
   if(m)setMyIp(m[1].trim(),false);
@@ -2148,17 +2112,17 @@ fetchText("https://www.cloudflare.com/cdn-cgi/trace",4000).then(t=>{
 /* ---------- 分流出口汇总（懒加载块 home/ipc-home-split.js）：滚近触发 / 空闲预取 / 按钮重测 ---------- */
 function splitFallback(){
   const sm=$("splitSummary");if(!sm||sm.querySelector(".split-retry"))return;
-  const zh=currentLang==="zh";
-  sm.innerHTML=(zh?"分流汇总模块加载失败。":"Split module failed to load. ")+"<button type='button' class='split-retry' style='padding:2px 14px;border-radius:999px;border:1px solid var(--divider-line);background:var(--card-bg);color:var(--text-primary);cursor:pointer;font-size:12.5px'>"+(zh?"重试":"Retry")+"</button>";
-  sm.querySelector(".split-retry").addEventListener("click",()=>{loadHomeChunk("split").then(a=>a.run()).catch(()=>{})});
+  const zh=curLang==="zh";
+  sm.innerHTML=(zh?"分流汇总模块加载失败。":"Split module failed to load. ")+"<button type='button' class='split-retry' style='padding:2px 14px;border-radius:999px;border:var(--dv);background:var(--cb);color:var(--tp);cursor:pointer;font-size:12.5px'>"+(zh?"重试":"Retry")+"</button>";
+  sm.querySelector(".split-retry").addEventListener("click",()=>{loadChunk("split").then(a=>a.run()).catch(()=>{})});
 }
 (function(){
   var card=$("splitCard");
-  if(card&&window.IPC&&IPC.lazyStart)IPC.lazyStart(card,function(){loadHomeChunk("split").then(function(a){a.kick()}).catch(function(){splitFallback()})});
-  else loadHomeChunk("split").then(function(a){a.kick()}).catch(function(){});
-  if(window.IPC&&IPC.idle)IPC.idle(function(){loadHomeChunk("split").catch(function(){})});
+  if(card&&window.IPC&&IPC.lazyStart)IPC.lazyStart(card,function(){loadChunk("split").then(function(a){a.kick()}).catch(function(){splitFallback()})});
+  else loadChunk("split").then(function(a){a.kick()}).catch(function(){});
+  if(window.IPC&&IPC.idle)IPC.idle(function(){loadChunk("split").catch(function(){})});
   var btn=$("btnSplitRun");
-  if(btn)btn.addEventListener("click",function(){loadHomeChunk("split").then(function(a){a.run()}).catch(function(){splitFallback()})});
+  if(btn)btn.addEventListener("click",function(){loadChunk("split").then(function(a){a.run()}).catch(function(){splitFallback()})});
 })();
 })();
 </script>

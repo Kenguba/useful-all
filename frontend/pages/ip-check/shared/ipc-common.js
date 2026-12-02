@@ -5,18 +5,18 @@ window.IPC=(function(){
   function lockScroll(){
     if(lockCount++>0)return;
     lockY=window.scrollY||0;
-    document.documentElement.classList.add("ipc-scroll-lock");
-    if(document.body)document.body.classList.add("ipc-scroll-lock");
+    document.documentElement.classList.add("ipc-lock");
+    if(document.body)document.body.classList.add("ipc-lock");
   }
   function unlockScroll(){
     if(lockCount===0)return;
     if(--lockCount>0)return;
-    document.documentElement.classList.remove("ipc-scroll-lock");
-    if(document.body)document.body.classList.remove("ipc-scroll-lock");
+    document.documentElement.classList.remove("ipc-lock");
+    if(document.body)document.body.classList.remove("ipc-lock");
     if(window.scrollY!==lockY)window.scrollTo(0,lockY);
   }
   /* PDR：短按走 onTap（指针抬起）/ onClick（真实 click，内部吞掉长按那次）；长按到时 onOpen；滑动命中经 itemSelector+closest（或 hitItem）解析并切换 highlightClass，高亮变化时回调 onSlide；松手命中走 onSelect、未命中走 onMiss；cancelOnLeave 时未达长按前滑出按钮即取消本次按压 */
-  function attachPressDrag(o){
+  function pressDrag(o){
     const btn=o.el;if(!btn)return;
     const threshold=o.threshold||320,hlClass=o.highlightClass||"sliding-hover";
     let timer=null,down=false,long=false,cancelled=false,cur=null,suppress=false;
@@ -67,7 +67,7 @@ window.IPC=(function(){
     pfSet.add(key);
     try{const l=document.createElement("link");l.rel="prefetch";l.href=key;document.head.appendChild(l)}catch(e){}
   }
-  function bindPrefetch(scope,sel){
+  function bindPre(scope,sel){
     if(!scope)return;
     scope.querySelectorAll(sel||"a[href]").forEach(a=>{
       const go=()=>prefetch(a.href);
@@ -170,17 +170,17 @@ window.IPC=(function(){
     const sel=map[seg||"home"];
     (sel===0||sel===undefined?D.slice(0,5):sel.map(i=>D[i])).forEach(h=>{try{const l=document.createElement("link");l.rel="preconnect";l.href=h;l.crossOrigin="anonymous";document.head.appendChild(l)}catch(e){}});
   })();
-  return{lockScroll:lockScroll,unlockScroll:unlockScroll,attachPressDrag:attachPressDrag,stack:stack,prefetch:prefetch,bindPrefetch:bindPrefetch,speculation:speculation,lazyStart:lazyStart,idle:idle,loadOnce:loadOnce};
+  return{lockScroll:lockScroll,unlockScroll:unlockScroll,pressDrag:pressDrag,stack:stack,prefetch:prefetch,bindPre:bindPre,speculation:speculation,lazyStart:lazyStart,idle:idle,loadOnce:loadOnce};
 })();
 /* ip-check 子页面共享逻辑：主题/Cookie A、导航、数据源、出口探测、DNS/WebRTC、指纹
    与主页 index.html 同源实现，各子页只写本页特有部分，禁止复制本文件内容到页面里 */
 window.$=id=>document.getElementById(id);
 const IPC_BASE="../";
-window.currentLang="zh";window.isDarkMode=false;window.currentGlobalThemeIndex=11;
+window.curLang="zh";window.darkMode=false;window.curThemeIdx=11;
 try{
-  if(localStorage.getItem("ip-dark")==="1")isDarkMode=true;
-  if(localStorage.getItem("ip-lang")==="en")currentLang="en";
-  const ti=parseInt(localStorage.getItem("ip-theme-idx"),10);if(ti>=0&&ti<=11)currentGlobalThemeIndex=ti;
+  if(localStorage.getItem("ip-dark")==="1")darkMode=true;
+  if(localStorage.getItem("ip-lang")==="en")curLang="en";
+  const ti=parseInt(localStorage.getItem("ip-theme-idx"),10);if(ti>=0&&ti<=11)curThemeIdx=ti;
 }catch(e){}
 window.allThemes = [
       {
@@ -341,30 +341,30 @@ window.allThemes = [
         glow: "rgba(143, 219, 184, 0.54)"
       }
     ];
-function readSharedA(){try{var m=document.cookie.match(/(?:^|;\s*)A=(\d{3,4})(?:;|$)/);if(!m)return null;var v=m[1],t=parseInt(v.slice(2),10);if(v.charAt(1)!=="0"&&v.charAt(1)!=="1")return null;if(!(t>=1&&t<=12))return null;return{l:v.charAt(0),m:v.charAt(1),t:t};}catch(e){return null}}
-function writeSharedA(){try{var h=location.hostname,s="A="+(currentLang==="en"?"1":"0")+(isDarkMode?"0":"1")+(currentGlobalThemeIndex+1)+";path=/;max-age=31536000;SameSite=Lax";if(h==="jpedu.asia"||h.slice(-11)===".jpedu.asia")s+=";domain=jpedu.asia";if(location.protocol==="https:")s+=";Secure";document.cookie=s;}catch(e){}}
-(function(){var a=readSharedA();if(a){currentGlobalThemeIndex=a.t-1;isDarkMode=a.m==="0";currentLang=a.l==="1"?"en":"zh";try{localStorage.setItem("ip-theme-idx",String(currentGlobalThemeIndex));localStorage.setItem("ip-dark",isDarkMode?"1":"0");localStorage.setItem("ip-lang",currentLang);}catch(e){}}})();
-function L(zh,en){return currentLang==="en"?en:zh}
-function applyThemeByGlobalIndex(index){
-  currentGlobalThemeIndex=index;const t=allThemes[index];if(!t)return;
+function readA(){try{var m=document.cookie.match(/(?:^|;\s*)A=(\d{3,4})(?:;|$)/);if(!m)return null;var v=m[1],t=parseInt(v.slice(2),10);if(v.charAt(1)!=="0"&&v.charAt(1)!=="1")return null;if(!(t>=1&&t<=12))return null;return{l:v.charAt(0),m:v.charAt(1),t:t};}catch(e){return null}}
+function writeA(){try{var h=location.hostname,s="A="+(curLang==="en"?"1":"0")+(darkMode?"0":"1")+(curThemeIdx+1)+";path=/;max-age=31536000;SameSite=Lax";if(h==="jpedu.asia"||h.slice(-11)===".jpedu.asia")s+=";domain=jpedu.asia";if(location.protocol==="https:")s+=";Secure";document.cookie=s;}catch(e){}}
+(function(){var a=readA();if(a){curThemeIdx=a.t-1;darkMode=a.m==="0";curLang=a.l==="1"?"en":"zh";try{localStorage.setItem("ip-theme-idx",String(curThemeIdx));localStorage.setItem("ip-dark",darkMode?"1":"0");localStorage.setItem("ip-lang",curLang);}catch(e){}}})();
+function L(zh,en){return curLang==="en"?en:zh}
+function applyTheme(index){
+  curThemeIdx=index;const t=allThemes[index];if(!t)return;
   const root=document.documentElement;
   root.style.setProperty("--orb-color-1",t.orb1);root.style.setProperty("--orb-color-2",t.orb2);
   root.style.setProperty("--refresh-btn-bg",t.refreshBg);root.style.setProperty("--send-circle-bg",t.sendCircleBg);
   root.style.setProperty("--theme-accent",t.accent);root.style.setProperty("--theme-tag-bg",t.tagBg);
   root.style.setProperty("--theme-tag-text",t.tagText);root.style.setProperty("--search-glow",t.glow);
-  if(!isDarkMode)root.style.setProperty("--page-bg",t.pageBg);
-  const mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute("content",isDarkMode?"#090D16":t.pageBg);
+  if(!darkMode)root.style.setProperty("--page-bg",t.pageBg);
+  const mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute("content",darkMode?"#090D16":t.pageBg);
   try{localStorage.setItem("ip-theme-idx",String(index))}catch(e){}
-  writeSharedA();
-  document.querySelectorAll(".theme-swatch-item").forEach(el=>el.classList.toggle("active",Number(el.getAttribute("data-theme-idx"))===index));
+  writeA();
+  document.querySelectorAll(".swatch-item").forEach(el=>el.classList.toggle("active",Number(el.getAttribute("data-theme-idx"))===index));
 }
 function applyDark(){
   const root=document.documentElement,icon=$("sunMoonIcon");
-  if(isDarkMode){root.setAttribute("data-dark","true");root.style.setProperty("--page-bg","#090D16");if(icon)icon.innerHTML="<path d='M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z'></path>"}
-  else{root.removeAttribute("data-dark");const t=allThemes[currentGlobalThemeIndex];if(t)root.style.setProperty("--page-bg",t.pageBg);if(icon)icon.innerHTML="<circle cx='12' cy='12' r='4'></circle><line x1='12' y1='2' x2='12' y2='4.5'></line><line x1='12' y1='19.5' x2='12' y2='22'></line><line x1='4.93' y1='4.93' x2='6.7' y2='6.7'></line><line x1='17.3' y1='17.3' x2='19.07' y2='19.07'></line><line x1='2' y1='12' x2='4.5' y2='12'></line><line x1='19.5' y1='12' x2='22' y2='12'></line><line x1='4.93' y1='19.07' x2='6.7' y2='17.3'></line><line x1='17.3' y1='6.7' x2='19.07' y2='4.93'></line>"}
+  if(darkMode){root.setAttribute("data-dark","true");root.style.setProperty("--page-bg","#090D16");if(icon)icon.innerHTML="<path d='M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z'></path>"}
+  else{root.removeAttribute("data-dark");const t=allThemes[curThemeIdx];if(t)root.style.setProperty("--page-bg",t.pageBg);if(icon)icon.innerHTML="<circle cx='12' cy='12' r='4'></circle><line x1='12' y1='2' x2='12' y2='4.5'></line><line x1='12' y1='19.5' x2='12' y2='22'></line><line x1='4.93' y1='4.93' x2='6.7' y2='6.7'></line><line x1='17.3' y1='17.3' x2='19.07' y2='19.07'></line><line x1='2' y1='12' x2='4.5' y2='12'></line><line x1='19.5' y1='12' x2='22' y2='12'></line><line x1='4.93' y1='19.07' x2='6.7' y2='17.3'></line><line x1='17.3' y1='6.7' x2='19.07' y2='4.93'></line>"}
 }
 function showToast(msg){const t=$("ipcToast");if(!t)return;t.textContent=msg;t.classList.add("show");clearTimeout(t._tm);t._tm=setTimeout(()=>t.classList.remove("show"),1900)}
-function escapeHtml(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function escHtml(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function flagImg(cc){if(!cc||!/^[A-Za-z]{2}$/.test(cc))return"";const c=cc.toLowerCase();return "<img class='flag-img' src='https://flagcdn.com/w80/"+c+".png' srcset='https://flagcdn.com/w160/"+c+".png 2x' alt='' loading='lazy' onerror='this.style.display=\"none\"'>"}
 function isIPv4(ip){return /^\d{1,3}(\.\d{1,3}){3}$/.test(ip||"")}
 function validIp(ip){if(!ip)return false;if(isIPv4(ip))return ip.split(".").every(o=>Number(o)<=255);return /^[0-9a-fA-F:]+$/.test(ip)&&ip.includes(":")}
@@ -395,50 +395,50 @@ const NAV_MODULES=[
 ];
 function ipcChrome(activeKey){
   const head=$("ipcHead");if(!head)return;
-  const sw=allThemes.map((t,i)=>"<div class='theme-swatch-item"+(i===currentGlobalThemeIndex?" active":"")+"' data-theme-idx='"+i+"'><span class='swatch-orb-preview' style='background:linear-gradient(135deg,"+t.orb1+" 0%,"+t.orb2+" 65%,"+t.refreshBg+" 100%)'></span><span class='swatch-label'>"+escapeHtml(currentLang==="en"?t.nameEn:t.name)+"</span></div>").join("");
-  const nav=NAV_MODULES.map(m=>"<a class='nav-menu-item"+(m.key===activeKey?" cur":"")+"' href='"+IPC_BASE+m.path+"'><span class='nav-menu-icon'>"+m.icon+"</span><span><span class='nav-menu-title'>"+(currentLang==="en"?m.en:m.zh)+"</span><div class='nav-menu-desc'>"+(currentLang==="en"?m.den:m.dzh)+"</div></span></a>").join("");
+  const sw=allThemes.map((t,i)=>"<div class='swatch-item"+(i===curThemeIdx?" active":"")+"' data-theme-idx='"+i+"'><span class='swatch-orb' style='background:linear-gradient(135deg,"+t.orb1+" 0%,"+t.orb2+" 65%,"+t.refreshBg+" 100%)'></span><span class='swatch-label'>"+escHtml(curLang==="en"?t.nameEn:t.name)+"</span></div>").join("");
+  const nav=NAV_MODULES.map(m=>"<a class='nav-item"+(m.key===activeKey?" cur":"")+"' href='"+IPC_BASE+m.path+"'><span class='nav-menu-icon'>"+m.icon+"</span><span><span class='nav-menu-title'>"+(curLang==="en"?m.en:m.zh)+"</span><div class='nav-menu-desc'>"+(curLang==="en"?m.den:m.dzh)+"</div></span></a>").join("");
   head.innerHTML=
-  "<div class='top-nav-bar'><a href='"+IPC_BASE+"' class='ippure-brand'><span class='leaf-logo-wrap' aria-hidden='true'><svg width='28' height='28' viewBox='0 0 32 32' fill='none'><path d='M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z' fill='url(#leafGradI)'/><path d='M7.5 24.5C12.8 18.2 18.5 13.2 24.8 7.2' stroke='#E8F8EE' stroke-width='2.1' stroke-linecap='round'/><defs><linearGradient id='leafGradI' x1='6' y1='26' x2='27' y2='5' gradientUnits='userSpaceOnUse'><stop stop-color='#229A4E'/><stop offset='1' stop-color='#5FD068'/></linearGradient></defs></svg></span><span class='ippure-brand-text'>IPPure</span></a>"+
-  "<div class='top-right-widgets'>"+
-  "<button class='lang-pill-btn' id='langBtn' type='button'><svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='10'></circle><line x1='2' y1='12' x2='22' y2='12'></line><path d='M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'></path></svg><span id='langText'>"+(currentLang==="en"?"English":"中文")+"</span></button>"+
-  "<button class='theme-mode-btn' id='darkModeBtn' type='button' aria-label='theme'><svg id='sunMoonIcon' viewBox='0 0 24 24'></svg></button>"+
-  "<button class='hamburger-btn' id='ipcMenuBtn' type='button' aria-label='menu'><svg width='19' height='19' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.1' stroke-linecap='round'><line x1='4' y1='7' x2='20' y2='7'></line><line x1='4' y1='12' x2='16' y2='12'></line><line x1='4' y1='17' x2='20' y2='17'></line></svg></button>"+
-  "<div class='ipc-panel' id='ipcThemePanel'><div class='panel-header'><span class='panel-title'>"+L("12 色主题","12 Themes")+"</span><span class='panel-hint'>"+L("点击选择","Tap to select")+"</span></div><div class='theme-swatch-grid'>"+sw+"</div></div>"+
-  "<div class='ipc-panel' id='ipcNavPanel'><div class='panel-header'><span class='panel-title'>"+L("IPPure 检测模块","IPPure Modules")+"</span><span class='panel-hint'>"+L("点击直达对应页面","Tap to open a module")+"</span></div><div class='nav-menu-list'>"+nav+"</div></div>"+
+  "<div class='top-nav-bar'><a href='"+IPC_BASE+"' class='ippure-brand'><span class='leaf-wrap' aria-hidden='true'><svg width='28' height='28' viewBox='0 0 32 32' fill='none'><path d='M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z' fill='url(#leafGradI)'/><path d='M7.5 24.5C12.8 18.2 18.5 13.2 24.8 7.2' stroke='#E8F8EE' stroke-width='2.1' stroke-linecap='round'/><defs><linearGradient id='leafGradI' x1='6' y1='26' x2='27' y2='5' gradientUnits='userSpaceOnUse'><stop stop-color='#229A4E'/><stop offset='1' stop-color='#5FD068'/></linearGradient></defs></svg></span><span class='brand-text'>IPPure</span></a>"+
+  "<div class='top-widgets'>"+
+  "<button class='lang-btn' id='langBtn' type='button'><svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='10'></circle><line x1='2' y1='12' x2='22' y2='12'></line><path d='M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'></path></svg><span id='langText'>"+(curLang==="en"?"English":"中文")+"</span></button>"+
+  "<button class='mode-btn' id='darkBtn' type='button' aria-label='theme'><svg id='sunMoonIcon' viewBox='0 0 24 24'></svg></button>"+
+  "<button class='menu-btn' id='ipcMenuBtn' type='button' aria-label='menu'><svg width='19' height='19' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.1' stroke-linecap='round'><line x1='4' y1='7' x2='20' y2='7'></line><line x1='4' y1='12' x2='16' y2='12'></line><line x1='4' y1='17' x2='20' y2='17'></line></svg></button>"+
+  "<div class='ipc-panel' id='ipcThemePanel'><div class='panel-hd'><span class='panel-title'>"+L("12 色主题","12 Themes")+"</span><span class='panel-hint'>"+L("点击选择","Tap to select")+"</span></div><div class='swatch-grid'>"+sw+"</div></div>"+
+  "<div class='ipc-panel' id='ipcNavPanel'><div class='panel-hd'><span class='panel-title'>"+L("IPPure 检测模块","IPPure Modules")+"</span><span class='panel-hint'>"+L("点击直达对应页面","Tap to open a module")+"</span></div><div class='nav-menu-list'>"+nav+"</div></div>"+
   "</div></div>";
   const foot=$("ipcFoot");
   if(foot)foot.innerHTML="<div>"+L("定位多源共识 · RIPEstat 路由与 WHOIS · DNSBL 黑名单","Multi-source geolocation · RIPEstat · DNSBL")+"</div><div>"+L("全部检测均在本机浏览器实时执行","All checks run live in your browser")+"</div><div>"+L("本站无广告、无追踪脚本","No ads, no trackers")+"</div>";
   /* 面板统一走共享弹窗栈：backdrop、滚动锁、ESC、返回手势都在栈里，页面不再自管开关 */
   IPC.stack.enableHistory();
   const navP=$("ipcNavPanel"),thP=$("ipcThemePanel");
-  IPC.attachPressDrag({el:$("ipcMenuBtn"),threshold:420,itemSelector:".nav-menu-item",
+  IPC.pressDrag({el:$("ipcMenuBtn"),threshold:420,itemSelector:".nav-item",
     onOpen:()=>{if(!IPC.stack.isOpen(navP))IPC.stack.open(navP)},
     onSelect:item=>item.click(),
     onClick:()=>IPC.stack.toggle(navP)});
-  navP.addEventListener("click",e=>{if(e.target.closest(".nav-menu-item")){const t=IPC.stack.top();if(t)IPC.stack.close(t)}});
-  const db=$("darkModeBtn");
-  IPC.attachPressDrag({el:db,threshold:420,cancelOnLeave:true,itemSelector:".theme-swatch-item",
+  navP.addEventListener("click",e=>{if(e.target.closest(".nav-item")){const t=IPC.stack.top();if(t)IPC.stack.close(t)}});
+  const db=$("darkBtn");
+  IPC.pressDrag({el:db,threshold:420,cancelOnLeave:true,itemSelector:".swatch-item",
     onOpen:()=>IPC.stack.open(thP),
-    onSlide:item=>{if(item){applyThemeByGlobalIndex(Number(item.getAttribute("data-theme-idx")));if(navigator.vibrate)navigator.vibrate(8)}},
+    onSlide:item=>{if(item){applyTheme(Number(item.getAttribute("data-theme-idx")));if(navigator.vibrate)navigator.vibrate(8)}},
     onSelect:()=>{IPC.stack.close(thP);showToast(L("主题已切换","Theme changed"))},
-    onTap:()=>{if(IPC.stack.isOpen(thP)){IPC.stack.requestClose();return}isDarkMode=!isDarkMode;db.classList.add("rotating");setTimeout(()=>db.classList.remove("rotating"),450);applyDark();applyThemeByGlobalIndex(currentGlobalThemeIndex);try{localStorage.setItem("ip-dark",isDarkMode?"1":"0")}catch(e){}writeSharedA();showToast(isDarkMode?L("已开启深色模式（长按可选 12 色主题）","Dark mode on (long-press for themes)"):L("已切换浅色模式","Light mode on"))}});
-  document.querySelectorAll(".theme-swatch-item").forEach(el=>el.addEventListener("click",()=>{applyThemeByGlobalIndex(Number(el.getAttribute("data-theme-idx")));IPC.stack.close(thP);showToast(L("主题已切换","Theme changed"))}));
+    onTap:()=>{if(IPC.stack.isOpen(thP)){IPC.stack.requestClose();return}darkMode=!darkMode;db.classList.add("rotating");setTimeout(()=>db.classList.remove("rotating"),450);applyDark();applyTheme(curThemeIdx);try{localStorage.setItem("ip-dark",darkMode?"1":"0")}catch(e){}writeA();showToast(darkMode?L("已开启深色模式（长按可选 12 色主题）","Dark mode on (long-press for themes)"):L("已切换浅色模式","Light mode on"))}});
+  document.querySelectorAll(".swatch-item").forEach(el=>el.addEventListener("click",()=>{applyTheme(Number(el.getAttribute("data-theme-idx")));IPC.stack.close(thP);showToast(L("主题已切换","Theme changed"))}));
   ipcSkeletons();
   $("langBtn").addEventListener("click",()=>{
     const topEl=IPC.stack.top();
     const kind=topEl?(/theme/i.test(topEl.id||"")?"theme":"nav"):null;
-    currentLang=currentLang==="en"?"zh":"en";
-    try{localStorage.setItem("ip-lang",currentLang)}catch(e){}
-    writeSharedA();
+    curLang=curLang==="en"?"zh":"en";
+    try{localStorage.setItem("ip-lang",curLang)}catch(e){}
+    writeA();
     ipcChrome(activeKey);
     if(kind){const p=$(kind==="theme"?"ipcThemePanel":"ipcNavPanel");if(p)IPC.stack.open(p)}
     if(typeof window.ipcLangRerender==="function"){try{window.ipcLangRerender()}catch(e){}}
   });
-  IPC.bindPrefetch(head,".nav-menu-item");
+  IPC.bindPre(head,".nav-item");
   IPC.loadOnce("navSpec",()=>IPC.speculation(NAV_MODULES.map(m=>IPC_BASE+m.path)));
-  applyDark();applyThemeByGlobalIndex(currentGlobalThemeIndex);
+  applyDark();applyTheme(curThemeIdx);
 }
-function ipcReveal(){
+function reveal(){
   const els=document.querySelectorAll(".rv");
   if(!("IntersectionObserver" in window)||matchMedia("(prefers-reduced-motion: reduce)").matches){els.forEach(e=>e.classList.add("in"));return}
   const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add("in");io.unobserve(en.target)}}),{threshold:.06});
@@ -446,37 +446,37 @@ function ipcReveal(){
 }
 
 /* ---------- 数据层（与主页同源：三源定位、RIPEstat、DNSBL、透明评分） ---------- */
-async function fetchJSON(url,ms){
+async function fetchJ(url,ms){
   const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),ms||7000);
   try{const r=await fetch(url,{signal:ctl.signal});if(!r.ok)throw new Error("http "+r.status);return await r.json()}
   finally{clearTimeout(t)}
 }
-async function fetchText(url,ms){
+async function fetchT(url,ms){
   const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),ms||5000);
   try{const r=await fetch(url,{signal:ctl.signal});if(!r.ok)throw new Error("http "+r.status);return await r.text()}
   finally{clearTimeout(t)}
 }
 window.settled=ps=>Promise.allSettled(ps).then(rs=>rs.map(r=>r.status==="fulfilled"?r.value:null));
 async function srcIpWho(ip){
-  const j=await fetchJSON("https://ipwho.is/"+(ip||""));
+  const j=await fetchJ("https://ipwho.is/"+(ip||""));
   if(!j||j.success===false)throw new Error("ipwho");
   const c=j.connection||{};
   return{src:"ipwho.is",ip:j.ip,country:j.country||"",cc:j.country_code||"",region:j.region||"",city:j.city||"",lat:j.latitude,lon:j.longitude,postal:j.postal||"",tz:(j.timezone&&j.timezone.id)||"",asn:c.asn?("AS"+c.asn):"",asnName:c.org||c.isp||"",domain:c.domain||"",isp:c.isp||c.org||""};
 }
 async function srcIpInfo(ip){
-  const j=await fetchJSON("https://ipinfo.io/"+(ip?ip+"/":"")+"json");
+  const j=await fetchJ("https://ipinfo.io/"+(ip?ip+"/":"")+"json");
   if(!j||!j.ip)throw new Error("ipinfo");
   const m=(j.org||"").match(/^(AS\d+)\s*(.*)$/);const loc=(j.loc||"").split(",");
   return{src:"ipinfo.io",ip:j.ip,country:"",cc:j.country||"",region:j.region||"",city:j.city||"",lat:loc[0]?Number(loc[0]):undefined,lon:loc[1]?Number(loc[1]):undefined,postal:j.postal||"",tz:j.timezone||"",asn:m?m[1]:"",asnName:m?m[2]:"",domain:"",isp:j.org||"",host:j.hostname||""};
 }
 async function srcIpApi(ip){
-  const j=await fetchJSON("https://ipapi.co/"+(ip?ip+"/":"")+"json/");
+  const j=await fetchJ("https://ipapi.co/"+(ip?ip+"/":"")+"json/");
   if(!j||j.error||!j.ip)throw new Error("ipapi");
   const m=(j.org||"").match(/^(AS\d+)\s*(.*)$/);
   return{src:"ipapi.co",ip:j.ip,country:j.country_name||"",cc:j.country_code||"",region:j.region||"",city:j.city||"",lat:j.latitude,lon:j.longitude,postal:j.postal||"",tz:j.timezone||"",asn:m?m[1]:"",asnName:m?m[2]:(j.org||""),domain:"",isp:j.org||"",network:j.network||""};
 }
 async function srcGeoJs(ip){
-  const j=await fetchJSON(ip?("https://get.geojs.io/v1/ip/geo/"+encodeURIComponent(ip)+".json"):"https://get.geojs.io/v1/ip/geo.json");
+  const j=await fetchJ(ip?("https://get.geojs.io/v1/ip/geo/"+encodeURIComponent(ip)+".json"):"https://get.geojs.io/v1/ip/geo.json");
   if(!j||!j.ip)throw new Error("geojs");
   return{src:"GeoJS",ip:j.ip,country:j.country||"",cc:j.country_code||"",region:j.region||"",city:j.city||"",lat:j.latitude!=null?Number(j.latitude):undefined,lon:j.longitude!=null?Number(j.longitude):undefined,postal:"",tz:j.timezone||"",asn:j.asn?("AS"+j.asn):"",asnName:j.organization_name||"",domain:"",isp:j.organization||j.organization_name||""};
 }
@@ -490,14 +490,14 @@ async function geoMulti(ip){
   return{ip:rows[0].ip,rows:rows,main:main};
 }
 async function ripe(path,ip,ms){
-  const j=await fetchJSON("https://stat.ripe.net/data/"+path+"/data.json?resource="+encodeURIComponent(ip),ms||8000);
+  const j=await fetchJ("https://stat.ripe.net/data/"+path+"/data.json?resource="+encodeURIComponent(ip),ms||8000);
   return j&&j.data?j.data:null;
 }
 async function dnsbl(ip){
   if(!isIPv4(ip))return{hits:0,checked:0,names:[]};
   const rev=ip.split(".").reverse().join(".");
   const lists=["zen.spamhaus.org","b.barracudacentral.org","bl.spamcop.net"];
-  const rs=await settled(lists.map(l=>fetchJSON("https://dns.google/resolve?name="+encodeURIComponent(rev+"."+l)+"&type=A",5000)));
+  const rs=await settled(lists.map(l=>fetchJ("https://dns.google/resolve?name="+encodeURIComponent(rev+"."+l)+"&type=A",5000)));
   let hits=0,checked=0;const names=[];
   rs.forEach((j,i)=>{
     if(!j)return;
@@ -519,8 +519,8 @@ function classify(d){
   if(hosting)type="hosting";else if(dynamic)type="residential";else if(/telecom|telco|communications|broadband|mobile|cellular/.test(txt))type="residential";
   return{type:type,vpn:vpn,dynamic:dynamic,hosting:hosting};
 }
-/* 风险分：与主页 computeScore 完全同一口径（越低越干净），why 为逐项加分说明 */
-function computeScore(d,cls,bl){
+/* 风险分：与主页 scoreOf 完全同一口径（越低越干净），why 为逐项加分说明 */
+function scoreOf(d,cls,bl){
   let s=cls.type==="hosting"?42:cls.type==="business"?22:6;const why=[];
   why.push({k:L("类型基线","Type baseline"),v:cls.type==="hosting"?L("机房 42","Hosting 42"):cls.type==="business"?L("商宽 22","Business 22"):L("住宅 6","Residential 6")});
   if(bl&&bl.checked>0){if(bl.hits>0){s+=bl.hits*28;why.push({k:L("DNS 黑名单","DNS blocklists"),v:L("命中 "+bl.hits+" 个 +"+(bl.hits*28),"+"+(bl.hits*28)+" ("+bl.hits+" hits)")})}else why.push({k:L("DNS 黑名单","DNS blocklists"),v:L("0 命中 +0","0 hits +0")})}
@@ -539,7 +539,7 @@ function trustChipCls(t){return t>=75?"ok":t>=50?"warn":"bad"}
 /* ipapi.is 免费情报：VPN / 代理 / Tor / 机房 / 滥用信号，失败返回 null */
 async function securitySignals(ip){
   try{
-    const j=await fetchJSON("https://api.ipapi.is/?ip="+encodeURIComponent(ip),8000);
+    const j=await fetchJ("https://api.ipapi.is/?ip="+encodeURIComponent(ip),8000);
     if(!j||!j.ip)return null;
     return{
       vpn:!!j.is_vpn,proxy:!!j.is_proxy,tor:!!j.is_tor,datacenter:!!j.is_datacenter,
@@ -551,7 +551,7 @@ async function securitySignals(ip){
 /* PTR 反查 */
 async function ptrOf(ip){
   try{
-    const j=await fetchJSON("https://dns.google/resolve?name="+encodeURIComponent(ip.split(".").reverse().join(".")+".in-addr.arpa")+"&type=PTR",5000);
+    const j=await fetchJ("https://dns.google/resolve?name="+encodeURIComponent(ip.split(".").reverse().join(".")+".in-addr.arpa")+"&type=PTR",5000);
     const a=(j.Answer||[]).find(x=>x.type===12);
     return a?String(a.data).replace(/\.$/,""):"";
   }catch(e){return""}
@@ -563,7 +563,7 @@ async function probeV4(){
   for(let round=0;round<2;round++){
     for(const u of eps){
       try{
-        const r=await fetchText(u,2500);let ip=(r||"").trim();
+        const r=await fetchT(u,2500);let ip=(r||"").trim();
         if(ip.startsWith("{")){try{ip=JSON.parse(ip).ip||""}catch(e){ip=""}}
         if(isIPv4(ip))return ip;
       }catch(e){}
@@ -576,7 +576,7 @@ async function probeV6(){
   const eps=["https://ipv6.icanhazip.com","https://v6.ident.me","https://api6.ipify.org?format=json"];
   for(const u of eps){
     try{
-      const r=await fetchText(u,2500);let ip=(r||"").trim();
+      const r=await fetchT(u,2500);let ip=(r||"").trim();
       if(ip.startsWith("{")){try{ip=JSON.parse(ip).ip||""}catch(e){ip=""}}
       if(ip.includes(":")&&validIp(ip))return ip;
     }catch(e){}
@@ -586,7 +586,7 @@ async function probeV6(){
 /* Cloudflare trace：任一 CF 站点的 /cdn-cgi/trace 回显该站点路径上的出口 */
 async function traceExit(host,ms){
   const t0=performance.now();
-  const txt=await fetchText("https://"+host+"/cdn-cgi/trace",ms||6000);
+  const txt=await fetchT("https://"+host+"/cdn-cgi/trace",ms||6000);
   const msVal=Math.max(1,Math.round(performance.now()-t0));
   const o={};
   txt.split("\n").forEach(line=>{const i=line.indexOf("=");if(i>0)o[line.slice(0,i)]=line.slice(i+1)});
@@ -596,10 +596,10 @@ async function traceExit(host,ms){
 /* 中国出口 IPv4：依次尝试国内平台回显端点，读不到返回空（页面标未测到） */
 async function chinaExitV4(){
   const tries=[
-    async()=>{const j=await fetchJSON("https://api.bilibili.com/x/web-interface/zone",5000);const ip=j&&j.data&&j.data.ip;if(isIPv4(ip))return ip;throw new Error("bili")},
-    async()=>{const t=await fetchText("https://myip.ipip.net",5000);const m=t.match(/(\d{1,3}(?:\.\d{1,3}){3})/);if(m)return m[1];throw new Error("ipip")},
-    async()=>{const t=await fetchText("https://ddns.oray.com/checkip",5000);const m=t.match(/(\d{1,3}(?:\.\d{1,3}){3})/);if(m)return m[1];throw new Error("oray")},
-    async()=>{const t=await fetchText("https://ip.3322.net",5000);const m=t.trim().match(/^(\d{1,3}(?:\.\d{1,3}){3})$/);if(m)return m[1];throw new Error("3322")}
+    async()=>{const j=await fetchJ("https://api.bilibili.com/x/web-interface/zone",5000);const ip=j&&j.data&&j.data.ip;if(isIPv4(ip))return ip;throw new Error("bili")},
+    async()=>{const t=await fetchT("https://myip.ipip.net",5000);const m=t.match(/(\d{1,3}(?:\.\d{1,3}){3})/);if(m)return m[1];throw new Error("ipip")},
+    async()=>{const t=await fetchT("https://ddns.oray.com/checkip",5000);const m=t.match(/(\d{1,3}(?:\.\d{1,3}){3})/);if(m)return m[1];throw new Error("oray")},
+    async()=>{const t=await fetchT("https://ip.3322.net",5000);const m=t.trim().match(/^(\d{1,3}(?:\.\d{1,3}){3})$/);if(m)return m[1];throw new Error("3322")}
   ];
   for(const f of tries){try{return await f()}catch(e){}}
   return "";
@@ -634,7 +634,7 @@ async function dnsLeakProbe(exitIp){
   while(performance.now()-t0<6500){
     await new Promise(r=>setTimeout(r,800));
     try{
-      const j=await fetchJSON(DNSLEAK_API+encodeURIComponent(tk),2500);
+      const j=await fetchJ(DNSLEAK_API+encodeURIComponent(tk),2500);
       if(j&&j.count>0){found=j;if(performance.now()-t0>2800)break}
     }catch(e){}
   }
@@ -657,7 +657,7 @@ async function dnsLeakProbe(exitIp){
     return{method:"auth",status:ecs?"exposed":(leak?"leak":"safe"),resolvers:resolvers,ecs:ecs};
   }
   try{
-    const j=await fetchJSON("https://dns.google/resolve?name=o-o.myaddr.l.google.com&type=TXT",6000);
+    const j=await fetchJ("https://dns.google/resolve?name=o-o.myaddr.l.google.com&type=TXT",6000);
     const txt=((j&&j.Answer)||[]).filter(a=>a.type===16).map(a=>String(a.data).replace(/"/g,"")).join(" ");
     if(!txt)throw new Error("empty");
     const ecs=(txt.match(/edns-client-subnet\s+([0-9a-fA-F:.\/]+)/)||[])[1]||"";
@@ -742,7 +742,7 @@ function exitHistory(key){
   function clear(){try{localStorage.removeItem(K)}catch(e){}}
   return{load:load,push:push,clear:clear};
 }
-function kvRow(k,vHtml){return "<div class='kv-row'><span class='kv-k'>"+escapeHtml(k)+"</span><span class='kv-v'>"+vHtml+"</span></div>"}
+function kvRow(k,vHtml){return "<div class='kv-row'><span class='kv-k'>"+escHtml(k)+"</span><span class='kv-v'>"+vHtml+"</span></div>"}
 function skl(){return "<span class='skl'></span>"}
 /* 结构骨架（全站唯一实现）：按各渲染器的最终 DOM 同构生成——kv 行数、信任分块、历史条目、新闻行、场景格、表格行都与真实内容一一对应，数据到达逐块替换不跳版。页面只在容器上写 data-skel="种类:行数"，ipcChrome 时统一填充；重测重置用 skelFor(容器) 取回同一规格 */
 function skelKv(n){let h="";for(let i=0;i<n;i++)h+="<div class='kv-row'><span class='skl skl-k'></span><span class='skl skl-v'></span></div>";return h}
@@ -750,7 +750,7 @@ function skelHist(n){let h="";for(let i=0;i<n;i++)h+="<div class='hist-item'><di
 function skelHtml(spec){
   const m=String(spec||"").split(":"),kind=m[0],n=parseInt(m[1],10)||0;
   if(kind==="kv")return skelKv(n);
-  if(kind==="kvnote")return skelKv(n)+"<div class='ipc-card-note'><span class='skl skl-line'></span></div>";
+  if(kind==="kvnote")return skelKv(n)+"<div class='ipc-note'><span class='skl skl-line'></span></div>";
   if(kind==="trust")return "<div class='trust-wrap'><div style='display:flex;align-items:flex-end;gap:12px'><span class='skl skl-num'></span><span class='skl skl-chip'></span></div><div class='skl skl-track'></div></div>"+skelKv(n);
   if(kind==="hist")return skelHist(n||3);
   if(kind==="whois")return skelKv(4)+skelHist(1);
@@ -768,7 +768,7 @@ function ipcSkeletons(root){
 }
 function boolChip(v,okTxt,warnTxt){
   if(v===null||v===undefined)return "<span class='chip'>"+L("未测到","N/A")+"</span>";
-  return v?"<span class='chip warn'>"+escapeHtml(warnTxt)+"</span>":"<span class='chip ok'>"+escapeHtml(okTxt)+"</span>";
+  return v?"<span class='chip warn'>"+escHtml(warnTxt)+"</span>":"<span class='chip ok'>"+escHtml(okTxt)+"</span>";
 }
 
 /* ---------- AI 厂商专项页（Claude / GPT 共用渲染器） ---------- */
@@ -777,27 +777,31 @@ const IPC_SUPPORT={
   ChatGPT:["US","AU","TW","JP","SG","GB","DE","FR","CA","KR","NL","MY","TH","VN","PH","ID","IN","BR","MX","ES","IT","SE","NO","DK","FI","PL","NZ","IE","CH","AT","BE","PT","CZ","IL","AE"]
 };
 function exitBlock(label,sub){
-  return "<div class='kv-row' style='display:block'><div style='display:flex;justify-content:space-between;align-items:center;gap:10px'><span class='kv-k'>"+escapeHtml(label)+"</span><span class='chip' data-role='st'>"+L("检测中","Testing")+"</span></div><div class='big-ip' style='margin-top:7px' data-role='ip'>"+skl()+"</div><div class='news-m' data-role='loc'>"+escapeHtml(sub||"")+"</div></div>";
+  return "<div class='kv-row' style='display:block'><div style='display:flex;justify-content:space-between;align-items:center;gap:10px'><span class='kv-k'>"+escHtml(label)+"</span><span class='chip' data-role='st'>"+L("检测中","Testing")+"</span></div><div class='big-ip' style='margin-top:7px' data-role='ip'>"+skl()+"</div><div class='news-m' data-role='loc'>"+escHtml(sub||"")+"</div></div>";
 }
+/* 当前视图卸载信号（SPA 换页后在途回写停手用）：各页统一经此取，不再各写长表达式 */
+function ipcVsig(){return (window.IPC&&IPC.viewSignal)?IPC.viewSignal():null}
+/* IP 类型双语文案：住宅 / 机房 / 商宽，全站唯一实现 */
+function typeTxtOf(cls){return cls.type==="residential"?L("住宅 IP","Residential"):cls.type==="hosting"?L("机房 IP","Hosting / datacenter"):L("商宽 IP","Business")}
 async function initVendorPage(cfg){
   ipcChrome(cfg.key);
-  const viewSig=(window.IPC&&IPC.viewSignal)?IPC.viewSignal():null;
+  const viewSig=ipcVsig();
   const alive=()=>!viewSig||!viewSig.aborted; /* SPA 换页后本视图已卸载，迟到的异步回写一律停手（整页加载时 signal 永不 abort，行为不变）；setExit 走捕获的元素引用、写的是已脱离文档的旧节点，无需守卫 */
   const hist=exitHistory(cfg.key);
   /* 设备信息立即填充 */
   const fp=fingerprint();
   $("devBox").innerHTML=[
-    kvRow(L("时区","Time zone"),escapeHtml(fp.tz||"—")),
-    kvRow(L("语言","Language"),escapeHtml(fp.lang||"—")),
-    kvRow(L("操作系统 / 浏览器","OS / Browser"),"<span style='font-weight:500;font-size:12.5px'>"+escapeHtml(fp.ua||"—")+"</span>"),
-    kvRow(L("屏幕","Screen"),escapeHtml(fp.screen)),
-    kvRow(L("触屏","Touch"),escapeHtml(fp.touch)),
-    kvRow(L("网络类型","Network"),escapeHtml(fp.conn||"—")),
-    kvRow("Do Not Track",escapeHtml(fp.dnt)),
-    kvRow("WebGL",escapeHtml(fp.webgl||"—")),
-    kvRow("Canvas "+L("指纹","fingerprint"),escapeHtml(fp.canvas||"—"))
+    kvRow(L("时区","Time zone"),escHtml(fp.tz||"—")),
+    kvRow(L("语言","Language"),escHtml(fp.lang||"—")),
+    kvRow(L("操作系统 / 浏览器","OS / Browser"),"<span style='font-weight:500;font-size:12.5px'>"+escHtml(fp.ua||"—")+"</span>"),
+    kvRow(L("屏幕","Screen"),escHtml(fp.screen)),
+    kvRow(L("触屏","Touch"),escHtml(fp.touch)),
+    kvRow(L("网络类型","Network"),escHtml(fp.conn||"—")),
+    kvRow("Do Not Track",escHtml(fp.dnt)),
+    kvRow("WebGL",escHtml(fp.webgl||"—")),
+    kvRow("Canvas "+L("指纹","fingerprint"),escHtml(fp.canvas||"—"))
   ].join("");
-  ipcReveal();
+  reveal();
   $("exitsBox").innerHTML=
     exitBlock(L("中国出口 IPv4","China exit IPv4"),L("经国内平台端点回显","Via a China-hosted echo endpoint"))+
     exitBlock("Cloudflare "+L("出口 IP","exit IP"),L("经 cloudflare.com 的 trace 回显","Via cloudflare.com trace"))+
@@ -805,7 +809,7 @@ async function initVendorPage(cfg){
   const blocks=$("exitsBox").querySelectorAll(".kv-row");
   function setExit(i,ip,locTxt,ok){
     if(!blocks[i])return;
-    blocks[i].querySelector("[data-role='ip']").innerHTML=ip?escapeHtml(ip):L("未测到","Not measured");
+    blocks[i].querySelector("[data-role='ip']").innerHTML=ip?escHtml(ip):L("未测到","Not measured");
     blocks[i].querySelector("[data-role='loc']").textContent=locTxt||"";
     const st=blocks[i].querySelector("[data-role='st']");
     st.textContent=ok?(locTxt?"":"")||L("已测到","Measured"):L("未测到","N/A");
@@ -844,16 +848,16 @@ async function initVendorPage(cfg){
     const d={cc:main?main.cc:"",asnName:main?main.asnName:"",isp:main?main.isp:"",host:ptr,whoisCountry:""};
     try{const ni=await IPCData.get("ripe","network-info|"+exitIp).then(e=>e.value).catch(()=>null);if(ni&&ni.prefix)d.netname=ni.prefix}catch(e){}
     const cls=classify(d);
-    const sc=computeScore(d,cls,bl);
+    const sc=scoreOf(d,cls,bl);
     const trust=trustOf(sc.score);
-    const typeTxt=cls.type==="residential"?L("住宅 IP","Residential"):cls.type==="hosting"?L("机房 IP","Hosting / datacenter"):L("商宽 IP","Business");
+    const typeTxt=typeTxtOf(cls);
     $("attrBox").innerHTML=[
-      kvRow(L("地区","Region"),main?escapeHtml([main.country,main.region].filter(Boolean).join(" · ")||"—"):"—"),
-      kvRow(L("城市","City"),main?escapeHtml(main.city||"—"):"—"),
+      kvRow(L("地区","Region"),main?escHtml([main.country,main.region].filter(Boolean).join(" · ")||"—"):"—"),
+      kvRow(L("城市","City"),main?escHtml(main.city||"—"):"—"),
       kvRow(L("IP 属性","IP type"),"<span class='chip "+(cls.type==="residential"?"ok":cls.type==="hosting"?"warn":"")+"'>"+typeTxt+"</span>"),
-      kvRow("ASN",main?escapeHtml(main.asn||"—"):"—"),
-      kvRow(L("运营商","ISP"),main?escapeHtml(main.asnName||main.isp||"—"):"—"),
-      kvRow(L("反向解析","Reverse DNS"),escapeHtml(ptr||L("无","None")))
+      kvRow("ASN",main?escHtml(main.asn||"—"):"—"),
+      kvRow(L("运营商","ISP"),main?escHtml(main.asnName||main.isp||"—"):"—"),
+      kvRow(L("反向解析","Reverse DNS"),escHtml(ptr||L("无","None")))
     ].join("");
     const supList=IPC_SUPPORT[cfg.supportName]||[];
     const supOk=main&&main.cc?supList.includes(main.cc.toUpperCase()):null;
@@ -861,8 +865,8 @@ async function initVendorPage(cfg){
       "<div class='trust-wrap'><div style='display:flex;align-items:flex-end;gap:12px'><span class='trust-num'>"+trust+"</span><span class='chip "+trustChipCls(trust)+"'>"+trustLabel(trust)+"</span></div>"+
       "<div class='scale-track'><div class='scale-marker' id='trustMarker' style='left:2%'></div></div><div class='scale-lbls'><span>0 "+L("高危","High risk")+"</span><span>25</span><span>50</span><span>75</span><span>100 "+L("可信","Trusted")+"</span></div>"+
       "<div class='kv-row'><span class='kv-k'>"+cfg.supportName+" "+L("支持地区","supported region")+"</span><span class='kv-v'>"+(supOk===null?"—":supOk?"<span class='chip ok'>"+L("正常","Supported")+"</span>":"<span class='chip bad'>"+L("不在支持地区","Unsupported region")+"</span>")+"</span></div>"+
-      sc.why.map(w=>"<div class='kv-row'><span class='kv-k'>"+escapeHtml(w.k)+"</span><span class='kv-v'>"+escapeHtml(w.v)+"</span></div>").join("")+
-      "</div><div class='ipc-card-note'>"+L("信任评分 = 100 − 本站风险分；风险分由类型基线、DNS 黑名单、注册地一致性、反向解析与 VPN 特征按上方逐项加总，与主页纯净度同一口径","Trust score = 100 − local risk score, summed item by item above from the same signals as the homepage purity score")+"</div>";
+      sc.why.map(w=>"<div class='kv-row'><span class='kv-k'>"+escHtml(w.k)+"</span><span class='kv-v'>"+escHtml(w.v)+"</span></div>").join("")+
+      "</div><div class='ipc-note'>"+L("信任评分 = 100 − 本站风险分；风险分由类型基线、DNS 黑名单、注册地一致性、反向解析与 VPN 特征按上方逐项加总，与主页纯净度同一口径","Trust score = 100 − local risk score, summed item by item above from the same signals as the homepage purity score")+"</div>";
     requestAnimationFrame(()=>requestAnimationFrame(()=>{const mk=$("trustMarker");if(mk)mk.style.left=Math.max(1,Math.min(99,trust))+"%"}));
     const sig=await IPCData.get("security",exitIp).then(e=>e.value);
     if(!alive())return;
@@ -871,13 +875,13 @@ async function initVendorPage(cfg){
       kvRow(L("代理 Proxy","Proxy"),sig?boolChip(sig.proxy,L("未检测到","Not detected"),L("检测到","Detected")):"<span class='chip'>"+L("未测到","N/A")+"</span>"),
       kvRow("Tor",sig?boolChip(sig.tor,L("未检测到","Not detected"),L("检测到","Detected")):"<span class='chip'>"+L("未测到","N/A")+"</span>"),
       kvRow(L("机房 / 数据中心","Datacenter"),sig?boolChip(sig.datacenter,L("未检测到","Not detected"),L("检测到","Detected")):(cls.hosting?"<span class='chip warn'>"+L("检测到","Detected")+"</span>":"<span class='chip'>"+L("未测到","N/A")+"</span>")),
-      kvRow(L("滥用记录","Abuse record"),(bl&&bl.checked)?(bl.hits?"<span class='chip warn'>"+L("黑名单命中 ","Blocklist hits ")+bl.hits+" · "+escapeHtml(bl.names.join(", "))+"</span>":"<span class='chip ok'>"+L("未检测到","Not detected")+"</span>"):(sig?boolChip(sig.abuser,L("未检测到","Not detected"),L("检测到","Detected")):"<span class='chip'>"+L("未测到","N/A")+"</span>"))
+      kvRow(L("滥用记录","Abuse record"),(bl&&bl.checked)?(bl.hits?"<span class='chip warn'>"+L("黑名单命中 ","Blocklist hits ")+bl.hits+" · "+escHtml(bl.names.join(", "))+"</span>":"<span class='chip ok'>"+L("未检测到","Not detected")+"</span>"):(sig?boolChip(sig.abuser,L("未检测到","Not detected"),L("检测到","Detected")):"<span class='chip'>"+L("未测到","N/A")+"</span>"))
     ].join("");
     hist.push(exitIp,main?main.cc:"",main?[main.country,main.city].filter(Boolean).join(" "):"");
   }else{
-    $("attrBox").innerHTML="<div class='empty-note'>"+L("厂商出口 IP 未测到，属性与评分无法生成","Vendor exit IP not measured")+"</div>";
-    $("trustBox").innerHTML="<div class='empty-note'>"+L("厂商出口 IP 未测到","Vendor exit IP not measured")+"</div>";
-    $("secBox").innerHTML="<div class='empty-note'>"+L("厂商出口 IP 未测到","Vendor exit IP not measured")+"</div>";
+    $("attrBox").innerHTML="<div class='emp-note'>"+L("厂商出口 IP 未测到，属性与评分无法生成","Vendor exit IP not measured")+"</div>";
+    $("trustBox").innerHTML="<div class='emp-note'>"+L("厂商出口 IP 未测到","Vendor exit IP not measured")+"</div>";
+    $("secBox").innerHTML="<div class='emp-note'>"+L("厂商出口 IP 未测到","Vendor exit IP not measured")+"</div>";
   }
   /* 可用性 */
   const availRows=await Promise.all(cfg.avail.map(async a=>{
@@ -889,8 +893,8 @@ async function initVendorPage(cfg){
     return{name:a.name,ms:ms,extra:a.host===cfg.exitHost&&vTrace?(vTrace.ip+" · colo "+vTrace.colo):"",ok:ms!==null};
   }));
   if(!alive())return;
-  $("availBox").innerHTML=availRows.map(r=>"<div class='kv-row'><span class='kv-k'>"+escapeHtml(r.name)+(r.extra?"<div class='news-m'>"+escapeHtml(r.extra)+"</div>":"")+"</span><span class='kv-v'>"+(r.ok?"<span class='chip "+(r.ms<=250?"ok":r.ms<=600?"warn":"bad")+"'>"+(r.ms<=250?L("正常","OK"):r.ms<=600?L("良好","Fair"):L("较慢","Slow"))+"</span> <span class='mono'>"+r.ms+"ms</span>":"<span class='chip bad'>"+L("不可达","Unreachable")+"</span>")+"</span></div>").join("")+
-  "<div class='kv-row'><span class='kv-k'>"+cfg.supportName+" "+L("服务状态","service status")+"</span><span class='kv-v'><a href='"+IPC_BASE+"status/' style='color:var(--theme-accent);font-weight:700'>"+L("去服务状态页看官方状态","See official status page")+"</a></span></div>";
+  $("availBox").innerHTML=availRows.map(r=>"<div class='kv-row'><span class='kv-k'>"+escHtml(r.name)+(r.extra?"<div class='news-m'>"+escHtml(r.extra)+"</div>":"")+"</span><span class='kv-v'>"+(r.ok?"<span class='chip "+(r.ms<=250?"ok":r.ms<=600?"warn":"bad")+"'>"+(r.ms<=250?L("正常","OK"):r.ms<=600?L("良好","Fair"):L("较慢","Slow"))+"</span> <span class='mono'>"+r.ms+"ms</span>":"<span class='chip bad'>"+L("不可达","Unreachable")+"</span>")+"</span></div>").join("")+
+  "<div class='kv-row'><span class='kv-k'>"+cfg.supportName+" "+L("服务状态","service status")+"</span><span class='kv-v'><a href='"+IPC_BASE+"status/' style='color:var(--ta);font-weight:700'>"+L("去服务状态页看官方状态","See official status page")+"</a></span></div>";
   /* DNS 泄露 */
   IPCData.get("dns-leak",exitIp).then(e=>{const r=e.value;
     if(!alive())return;
@@ -898,24 +902,24 @@ async function initVendorPage(cfg){
     $("dnsBox").innerHTML=
       kvRow(L("状态","Status"),"<span class='chip "+meta.cls+"'>"+meta.txt+"</span>")+
       kvRow(L("检测方法","Method"),r.method==="auth"?L("权威日志法","Authoritative log"):L("DoH 兜底","DoH fallback"))+
-      (r.resolvers.length?r.resolvers.map(x=>kvRow(L("DNS 出口","DNS exit"),flagImg(x.cc)+escapeHtml(x.ip)+(x.place?" · "+escapeHtml(x.place):""))).join(""):kvRow(L("DNS 出口","DNS exit"),"—"))+
-      kvRow("EDNS "+L("子网","subnet"),r.ecs?escapeHtml(r.ecs):L("未暴露","Not exposed"));
+      (r.resolvers.length?r.resolvers.map(x=>kvRow(L("DNS 出口","DNS exit"),flagImg(x.cc)+escHtml(x.ip)+(x.place?" · "+escHtml(x.place):""))).join(""):kvRow(L("DNS 出口","DNS exit"),"—"))+
+      kvRow("EDNS "+L("子网","subnet"),r.ecs?escHtml(r.ecs):L("未暴露","Not exposed"));
   });
   /* WebRTC */
   IPCData.get("webrtc").then(e=>{const r=e.value;
     if(!alive())return;
-    if(!r.supported){$("rtcBox").innerHTML="<div class='empty-note'>"+L("当前浏览器不支持 WebRTC","WebRTC not supported")+"</div>";return}
+    if(!r.supported){$("rtcBox").innerHTML="<div class='emp-note'>"+L("当前浏览器不支持 WebRTC","WebRTC not supported")+"</div>";return}
     const leak=r.srflx.length&&exitIp&&!r.srflx.includes(exitIp);
     $("rtcBox").innerHTML=
       kvRow(L("状态","Status"),r.srflx.length?(leak?"<span class='chip warn'>"+L("UDP 出口与厂商出口不一致","UDP exit differs from vendor exit")+"</span>":"<span class='chip ok'>"+L("未检测到异常出口","No unexpected exit")+"</span>"):"<span class='chip ok'>"+L("未采集到公网候选","No public candidate")+"</span>")+
-      kvRow(L("UDP 出口 IP","UDP exit IP"),r.srflx.length?escapeHtml(r.srflx.join(", ")):"—")+
+      kvRow(L("UDP 出口 IP","UDP exit IP"),r.srflx.length?escHtml(r.srflx.join(", ")):"—")+
       kvRow("mDNS "+L("掩码","masking"),r.mdns?L("开启","On"):L("未开启","Off"))+
-      kvRow("TURN "+L("中继","relay"),r.relay.length?escapeHtml(r.relay.join(", ")):L("未检测到","Not detected"));
+      kvRow("TURN "+L("中继","relay"),r.relay.length?escHtml(r.relay.join(", ")):L("未检测到","Not detected"));
   });
   /* 历史 */
   function paintHist(){
     const a=hist.load();
-    $("histBox").innerHTML=a.length?a.map(x=>"<div class='kv-row'><span class='kv-k'>"+flagImg(x.cc)+escapeHtml(x.ip)+"</span><span class='kv-v' style='font-weight:500;color:var(--text-secondary)'>"+escapeHtml(x.loc||"")+" · "+new Date(x.ts).toLocaleString()+"</span></div>").join(""):"<div class='empty-note'>"+L("暂无记录；历史仅保存在本机浏览器","No records yet; history stays in this browser")+"</div>";
+    $("histBox").innerHTML=a.length?a.map(x=>"<div class='kv-row'><span class='kv-k'>"+flagImg(x.cc)+escHtml(x.ip)+"</span><span class='kv-v' style='font-weight:500;color:var(--ts)'>"+escHtml(x.loc||"")+" · "+new Date(x.ts).toLocaleString()+"</span></div>").join(""):"<div class='emp-note'>"+L("暂无记录；历史仅保存在本机浏览器","No records yet; history stays in this browser")+"</div>";
   }
   paintHist();
   const cb=$("histClear");if(cb)cb.addEventListener("click",()=>{hist.clear();paintHist()});
@@ -935,7 +939,7 @@ window.IPC_VENDORS=[
   {name:"Grok",by:"xAI",host:"grok.com"}
 ];
 /* 本机出口 IPv4（探不到时退回多源定位的 IP） */
-async function ipcOwnExitIp(){
+async function ownExitIp(){
   try{const v4=await probeV4();if(v4)return v4}catch(e){}
   const g=await geoMulti().catch(()=>null);
   return g?g.ip:"";
@@ -972,7 +976,7 @@ async function ipcDnsblDetail(ip){
   const lists=["zen.spamhaus.org","b.barracudacentral.org","bl.spamcop.net"];
   if(!isIPv4(ip))return lists.map(n=>({name:n,status:"na"}));
   const rev=ip.split(".").reverse().join(".");
-  const rs=await settled(lists.map(l=>fetchJSON("https://dns.google/resolve?name="+encodeURIComponent(rev+"."+l)+"&type=A",5000)));
+  const rs=await settled(lists.map(l=>fetchJ("https://dns.google/resolve?name="+encodeURIComponent(rev+"."+l)+"&type=A",5000)));
   return lists.map((n,i)=>{
     const j=rs[i];
     if(!j)return{name:n,status:"na"};
@@ -1000,17 +1004,17 @@ function ipcScenes(cls,cc){
 function ipcStarsHtml(n){let h="";for(let i=1;i<=5;i++)h+="<span class='"+(i<=n?"sc-star-on":"sc-star-off")+"'>★</span>";return h}
 function ipcSuitTxt(n){
   const zh=["非常适合","适合","一般","不太适合","不适合"],en=["Excellent","Good","Fair","Poor","Bad"];
-  return (currentLang==="en"?en:zh)[n>=5?0:n===4?1:n===3?2:n===2?3:4];
+  return (curLang==="en"?en:zh)[n>=5?0:n===4?1:n===3?2:n===2?3:4];
 }
 function ipcSuitCls(n){return n>=4?"ok":n===3?"warn":"bad"}
 /* 历史条目（路由历史 / WHOIS 历史共用，与主页 histItem 同构） */
 function ipcHistItem(h){
   const meta=[];
-  if(h.place)meta.push("<span>"+flagImg(h.cc||"")+" "+escapeHtml(h.place)+"</span>");
-  if(h.first)meta.push("<span>"+L("首次出现","First seen")+"：<b>"+escapeHtml(h.first)+"</b></span>");
-  if(h.last)meta.push("<span>"+L("最近活跃","Last seen")+"：<b>"+escapeHtml(h.last)+"</b></span>");
-  if(h.extra)meta.push("<span>"+escapeHtml(h.extra)+"</span>");
-  return "<div class='hist-item'><div class='hist-top'><span class='dot-on'></span>"+(h.ttl?"<span class='ttl'>"+escapeHtml(h.ttl)+"</span>":"")+"<span class='org'>"+escapeHtml(h.org||"")+"</span><span class='cidr'>"+escapeHtml(h.cidr||"")+"</span></div>"+(meta.length?"<div class='hist-meta'>"+meta.join("")+"</div>":"")+"</div>";
+  if(h.place)meta.push("<span>"+flagImg(h.cc||"")+" "+escHtml(h.place)+"</span>");
+  if(h.first)meta.push("<span>"+L("首次出现","First seen")+"：<b>"+escHtml(h.first)+"</b></span>");
+  if(h.last)meta.push("<span>"+L("最近活跃","Last seen")+"：<b>"+escHtml(h.last)+"</b></span>");
+  if(h.extra)meta.push("<span>"+escHtml(h.extra)+"</span>");
+  return "<div class='hist-item'><div class='hist-top'><span class='dot-on'></span>"+(h.ttl?"<span class='ttl'>"+escHtml(h.ttl)+"</span>":"")+"<span class='org'>"+escHtml(h.org||"")+"</span><span class='cidr'>"+escHtml(h.cidr||"")+"</span></div>"+(meta.length?"<div class='hist-meta'>"+meta.join("")+"</div>":"")+"</div>";
 }
 /* BGP 拓扑 SVG（与主页同构：Origins → 上游 → Peers 汇总） */
 function ipcBgpSvg(o){
@@ -1018,11 +1022,11 @@ function ipcBgpSvg(o){
   const downCount=(o.neighbours||[]).filter(n=>n.side==="right").length;
   const upBoxes=ups.map((n,i)=>{
     const y=20+i*56;
-    return "<rect x='208' y='"+y+"' width='140' height='42' rx='8' fill='#f4f9fc' stroke='#b9d2e0'/><text x='278' y='"+(y+26)+"' text-anchor='middle' font-size='11.5' fill='#23272e'>"+escapeHtml(("AS"+n.asn+" "+(n.holder||"")).slice(0,24))+"</text><path d='M136 100 L208 "+(y+21)+"' stroke='#9db6c4' marker-end='url(#ipcAr)'/><path d='M348 "+(y+21)+" L408 92' stroke='#9db6c4' marker-end='url(#ipcAr)'/>";
+    return "<rect x='208' y='"+y+"' width='140' height='42' rx='8' fill='#f4f9fc' stroke='#b9d2e0'/><text x='278' y='"+(y+26)+"' text-anchor='middle' font-size='11.5' fill='#23272e'>"+escHtml(("AS"+n.asn+" "+(n.holder||"")).slice(0,24))+"</text><path d='M136 100 L208 "+(y+21)+"' stroke='#9db6c4' marker-end='url(#ipcAr)'/><path d='M348 "+(y+21)+" L408 92' stroke='#9db6c4' marker-end='url(#ipcAr)'/>";
   }).join("");
   return "<svg viewBox='0 0 560 200' role='img' aria-label='BGP'>"+
   "<defs><marker id='ipcAr' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='6' markerHeight='6' orient='auto-start-reverse'><path d='M0 0L10 5L0 10z' fill='#9db6c4'/></marker></defs>"+
-  "<rect x='8' y='66' width='128' height='66' rx='8' fill='#e9f9e4' stroke='#57b83e'/><text x='72' y='90' text-anchor='middle' font-size='12' fill='#2c7a1f' font-weight='700'>Origins</text><text x='72' y='108' text-anchor='middle' font-size='12' fill='#23272e' font-weight='600'>"+escapeHtml((o.asn||"AS—")+" "+((o.asnHolder||"").split(" ").slice(0,2).join(" ")))+"</text><text x='72' y='124' text-anchor='middle' font-size='10.5' fill='#6d7680'>"+escapeHtml(o.prefix||o.ip||"")+"</text>"+
+  "<rect x='8' y='66' width='128' height='66' rx='8' fill='#e9f9e4' stroke='#57b83e'/><text x='72' y='90' text-anchor='middle' font-size='12' fill='#2c7a1f' font-weight='700'>Origins</text><text x='72' y='108' text-anchor='middle' font-size='12' fill='#23272e' font-weight='600'>"+escHtml((o.asn||"AS—")+" "+((o.asnHolder||"").split(" ").slice(0,2).join(" ")))+"</text><text x='72' y='124' text-anchor='middle' font-size='10.5' fill='#6d7680'>"+escHtml(o.prefix||o.ip||"")+"</text>"+
   upBoxes+
   "<rect x='408' y='52' width='140' height='84' rx='8' fill='#eef4fb' stroke='#8fb8d8'/><text x='478' y='78' text-anchor='middle' font-size='12.5' fill='#1f5f8b' font-weight='700'>"+L("对等 / 下游","Peers")+"</text><text x='478' y='100' text-anchor='middle' font-size='11.5' fill='#3a3f47'>"+L("上游 ","Up ")+(o.neighbours||[]).filter(n=>n.side==="left").length+" · "+L("下游 ","Down ")+downCount+"</text><text x='478' y='118' text-anchor='middle' font-size='11' fill='#6d7680'>RIPEstat "+L("实时","live")+"</text>"+
   "</svg>";

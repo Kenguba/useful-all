@@ -6,38 +6,38 @@
 <title>AI 厂商支持 - 可用性与延迟 | IPPure</title>
 <meta name="description" content="ChatGPT、Claude、Gemini、Grok 对当前出口地区的可用性判定与连通延迟实测">
 <meta name="theme-color" content="#EEF6FA">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z' fill='%23229A4E'/></svg>">
-<link rel="preload" href="../shared/ipc-common.css?v=23" as="style">
-<link rel="preload" href="../shared/ipc-common.js?v=23" as="script">
-<link rel="stylesheet" href="../shared/ipc-common.css?v=23">
+<link rel="icon" href="../shared/favicon.svg">
+<link rel="preload" href="../shared/ipc-common.css?v=24" as="style">
+<link rel="preload" href="../shared/ipc-common.js?v=24" as="script">
+<link rel="stylesheet" href="../shared/ipc-common.css?v=24">
 </head>
 <body>
-<div class="app-container">
+<div class="app-wrap">
   <div data-view="ai">
-  <header class="hero-header">
+  <header class="hero-hd">
     <div id="ipcHead"></div>
-    <div class="page-head">
-      <div class="page-title">AI 厂商支持</div>
+    <div class="pg-head">
+      <div class="pg-title">AI 厂商支持</div>
       <div class="page-sub">四大 AI 厂商对当前出口地区的可用性判定（定位国家对官方支持地区名单）与连通延迟实测</div>
     </div>
   </header>
   <main>
-    <section class="ipc-card rv" style="--d:0s"><div class="ipc-card-hd"><span class="ipc-card-title">厂商可用性</span><span class="chip" id="sumChip">检测中</span></div><div id="vendorBox" data-skel="kv:4"></div></section>
-    <section class="ipc-card rv" style="--d:.05s"><div class="ipc-card-hd"><span class="ipc-card-title">判定说明</span></div><div id="noteBox" data-skel="kvnote:3"></div></section>
+    <section class="ipc-card rv" style="--d:0s"><div class="ipc-hd"><span class="ipc-title">厂商可用性</span><span class="chip" id="sumChip">检测中</span></div><div id="vendorBox" data-skel="kv:4"></div></section>
+    <section class="ipc-card rv" style="--d:.05s"><div class="ipc-hd"><span class="ipc-title">判定说明</span></div><div id="noteBox" data-skel="kvnote:3"></div></section>
   </main>
   </div>
-  <footer class="ipc-footer" id="ipcFoot"></footer>
+  <footer class="ipc-foot" id="ipcFoot"></footer>
 </div>
-<div class="toast-banner" id="ipcToast"></div>
-<script src="../shared/ipc-common.js?v=23"></script>
-<script src="../shared/ipc-router.js?v=23"></script>
+<div class="toast-bar" id="ipcToast"></div>
+<script src="../shared/ipc-common.js?v=24"></script>
+<script src="../shared/ipc-router.js?v=24"></script>
 <script>
-ipcChrome("ai");ipcReveal();
+ipcChrome("ai");reveal();
 async function run(){
-  const vsig=(window.IPC&&IPC.viewSignal)?IPC.viewSignal():null; /* SPA 换页后本视图已卸载：在途查询的迟到回写一律停手 */
-  const ip=await ipcOwnExitIp().catch(()=> "");
+  const vsig=ipcVsig(); /* SPA 换页后本视图已卸载：在途查询的迟到回写一律停手 */
+  const ip=await ownExitIp().catch(()=> "");
   if(vsig&&vsig.aborted)return;
-  if(!ip){$("vendorBox").innerHTML="<div class='empty-note'>"+L("未测到本机出口 IP","Exit IP not measured")+"</div>";return}
+  if(!ip){$("vendorBox").innerHTML="<div class='emp-note'>"+L("未测到本机出口 IP","Exit IP not measured")+"</div>";return}
   const g=await geoMulti(ip).catch(()=>null);
   if(vsig&&vsig.aborted)return;
   const main=g?g.main:null;
@@ -56,13 +56,13 @@ async function run(){
   const okN=rows.filter(r=>r.ok).length;
   $("sumChip").textContent=okN+" / "+rows.length+" "+L("可用","available");
   $("sumChip").className="chip "+(okN===rows.length?"ok":okN===0?"bad":"warn");
-  $("vendorBox").innerHTML=rows.map(r=>"<div class='kv-row'><span class='kv-k'>"+escapeHtml(r.v.name)+"<div class='news-m'>"+escapeHtml(r.v.by)+" · <span class='nb'>"+escapeHtml(r.v.host)+"</span>"+"</div></span><span class='kv-v'>"+(r.ok===null?"<span class='chip'>"+L("未测到","N/A")+"</span>":r.ok?"<span class='chip ok'>"+L("可用","Available")+"</span>":"<span class='chip bad'>"+L("不可用","Unavailable")+"</span>")+(r.ms!=null?" <span class='mono'>"+r.ms+"ms</span>":" <span class='chip'>"+L("延迟未测到","No latency")+"</span>")+"</span></div>").join("");
+  $("vendorBox").innerHTML=rows.map(r=>"<div class='kv-row'><span class='kv-k'>"+escHtml(r.v.name)+"<div class='news-m'>"+escHtml(r.v.by)+" · <span class='nb'>"+escHtml(r.v.host)+"</span>"+"</div></span><span class='kv-v'>"+(r.ok===null?"<span class='chip'>"+L("未测到","N/A")+"</span>":r.ok?"<span class='chip ok'>"+L("可用","Available")+"</span>":"<span class='chip bad'>"+L("不可用","Unavailable")+"</span>")+(r.ms!=null?" <span class='mono'>"+r.ms+"ms</span>":" <span class='chip'>"+L("延迟未测到","No latency")+"</span>")+"</span></div>").join("");
   $("noteBox").innerHTML=[
-    kvRow(L("出口 IP","Exit IP"),"<span class='mono'>"+escapeHtml(ip)+"</span>"),
-    kvRow(L("定位国家","Located country"),flagImg(cc)+escapeHtml(main?([main.country,main.region,main.city].filter(Boolean).join(" · ")||"—"):"—")),
+    kvRow(L("出口 IP","Exit IP"),"<span class='mono'>"+escHtml(ip)+"</span>"),
+    kvRow(L("定位国家","Located country"),flagImg(cc)+escHtml(main?([main.country,main.region,main.city].filter(Boolean).join(" · ")||"—"):"—")),
     kvRow(L("原生 IP","Native IP"),native==null?"—":(native?"<span class='chip ok'>"+L("原生","Native")+"</span>":"<span class='chip warn'>"+L("非原生（广播）","Non-native (broadcast)")+"</span>"))
   ].join("")+
-  "<div class='ipc-card-note'>"+L("方法：该 IP 实时定位国家与各厂商官方支持地区名单核对","Method: the exit country is checked against each vendor's official supported-region list")+"；"+(native===false?L("非原生 IP，部分厂商可能额外风控","Non-native IPs may face extra vendor risk checks"):native?L("原生 IP，通过率最高","Native IPs pass most often"):L("注册地未查到，原生与否未定","Registry unknown; nativeness undetermined"))+"</div>";
+  "<div class='ipc-note'>"+L("方法：该 IP 实时定位国家与各厂商官方支持地区名单核对","Method: the exit country is checked against each vendor's official supported-region list")+"；"+(native===false?L("非原生 IP，部分厂商可能额外风控","Non-native IPs may face extra vendor risk checks"):native?L("原生 IP，通过率最高","Native IPs pass most often"):L("注册地未查到，原生与否未定","Registry unknown; nativeness undetermined"))+"</div>";
 }
 run();
 </script>

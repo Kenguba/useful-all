@@ -5,8 +5,8 @@
 "use strict";
 const C=window.IPC&&window.IPC.homeCtx;if(!C)return;
 if(window.IPC.home_report&&window.IPC.home_report.view===C.vsig)return;
-const $=C.$,TD=C.TD,DYN=C.DYN,state=C.state,myIpState=C.myIpState,LLM_LISTS=C.LLM_LISTS,vsig=C.vsig,toast=C.toast,scoreLabel=C.scoreLabel,attrName=C.attrName,fmtTime=C.fmtTime,starMask=C.starMask,rptVisual=C.rptVisual,closeReportModal=C.closeReportModal,spaPush=C.spaPush,spaSaveY=C.spaSaveY;
-let currentLang=C.lang;
+const $=C.$,TD=C.TD,DYN=C.DYN,state=C.state,myIpState=C.myIpState,LLM_LISTS=C.LLM_LISTS,vsig=C.vsig,toast=C.toast,scoreLabel=C.scoreLabel,attrName=C.attrName,fmtTime=C.fmtTime,starMask=C.starMask,rptShow=C.rptShow,closeReport=C.closeReport,spaPush=C.spaPush,spaSaveY=C.spaSaveY;
+let curLang=C.lang;
 const VENDORS=window.IPC_VENDORS;
 const RPT_EYE_ON='<svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;stroke:#9aa1a9;fill:none"><path d="M1 12s4-7.5 11-7.5S23 12 23 12s-4 7.5-11 7.5S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const RPT_EYE_OFF='<svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;stroke:#9aa1a9;fill:none"><path d="M17.94 17.94A10.6 10.6 0 0 1 12 19.5c-7 0-11-7.5-11-7.5a17.6 17.6 0 0 1 4.06-4.44M9.9 4.24A9.5 9.5 0 0 1 12 4.5c7 0 11 7.5 11 7.5a17.7 17.7 0 0 1-2.16 3.19M14.12 14.12A3 3 0 1 1 9.88 9.88"/><path d="M1 1l22 22"/></svg>';
@@ -17,7 +17,7 @@ const rptBdg=(txt,cls)=>"<span class='rpt-badge "+cls+"'>"+txt+"</span>";
 const rptSkl=w=>"<span class='geo-skl rpt-skl-line' style='width:"+w+"px'></span>";
 function rptIpCard(key,label,ip,cc,loc){
   const vis=rptVis[key];
-  return "<article class='rpt-card'><div class='rpt-ip-top'><span class='rpt-ip-label'>"+label+"</span><button type='button' class='rpt-eye rpt-nocap' data-eye='"+key+"'>"+(vis?RPT_EYE_ON:RPT_EYE_OFF)+"</button></div><div class='rpt-ip-main'>"+(cc?"<span class='flag-badge'>"+flagImg(cc)+"</span>":"")+"<span class='rpt-ip-val"+(vis?"":" masked")+"' data-ipval='"+key+"'>"+(vis?escapeHtml(ip):starMask(ip))+"</span></div>"+(loc?"<div class='rpt-ip-loc'>"+escapeHtml(loc)+"</div>":"")+"</article>";
+  return "<article class='rpt-card'><div class='rpt-ip-top'><span class='rpt-ip-label'>"+label+"</span><button type='button' class='rpt-eye rpt-nocap' data-eye='"+key+"'>"+(vis?RPT_EYE_ON:RPT_EYE_OFF)+"</button></div><div class='rpt-ip-main'>"+(cc?"<span class='flag-badge'>"+flagImg(cc)+"</span>":"")+"<span class='rpt-ip-val"+(vis?"":" masked")+"' data-ipval='"+key+"'>"+(vis?escHtml(ip):starMask(ip))+"</span></div>"+(loc?"<div class='rpt-ip-loc'>"+escHtml(loc)+"</div>":"")+"</article>";
 }
 function rptIpNone(label){
   return "<article class='rpt-card'><div class='rpt-ip-top'><span class='rpt-ip-label'>"+label+"</span></div><div class='rpt-ip-main'><span class='rpt-ip-none'>"+TD("rptNotDetected")+"</span></div></article>";
@@ -27,21 +27,21 @@ function fillTrustHtml(d){
   const s=d.score,trust=100-s,idx=s<=10?0:s<=25?1:s<=40?2:s<=60?3:s<=80?4:5;
   const col=idx<=1?"#16A34A":idx===2?"#D97706":"#DC2626";
   const glow=idx<=1?"rgba(22,163,74,.38)":idx===2?"rgba(217,119,6,.38)":"rgba(220,38,38,.38)";
-  return "<div class='rpt-trust-num'>"+trust+"</div><div class='rpt-trust-desc' style='color:"+col+"'>"+scoreLabel(s)+"</div><div class='rpt-trust-sub'>"+DYN.rptTrustSub[currentLang][idx]+"</div>"
-    +"<div class='rpt-spectrum'><div class='rpt-spectrum-track'></div><div class='rpt-spectrum-ptr' style='left:"+Math.min(97,Math.max(3,trust))+"%;border-color:"+col+";box-shadow:0 0 0 2px #fff,0 2px 8px "+glow+",0 1px 3px rgba(0,0,0,.15)'></div></div><div class='rpt-spectrum-labels'><span>0 "+(currentLang==="zh"?"高危":"High risk")+"</span><span>25</span><span>50</span><span>75</span><span>100 "+(currentLang==="zh"?"可信":"Trusted")+"</span></div>";
+  return "<div class='rpt-trust-num'>"+trust+"</div><div class='rpt-trust-desc' style='color:"+col+"'>"+scoreLabel(s)+"</div><div class='rpt-trust-sub'>"+DYN.rptTrustSub[curLang][idx]+"</div>"
+    +"<div class='rpt-spectrum'><div class='rpt-spectrum-track'></div><div class='rpt-spectrum-ptr' style='left:"+Math.min(97,Math.max(3,trust))+"%;border-color:"+col+";box-shadow:0 0 0 2px #fff,0 2px 8px "+glow+",0 1px 3px rgba(0,0,0,.15)'></div></div><div class='rpt-spectrum-labels'><span>0 "+(curLang==="zh"?"高危":"High risk")+"</span><span>25</span><span>50</span><span>75</span><span>100 "+(curLang==="zh"?"可信":"Trusted")+"</span></div>";
 }
 function attrValHtml(d){
-  return d.tagsFinal?escapeHtml(attrName(d))+(d.native==null?"":" · "+(d.native?TD("nativeIp"):TD("broadcastIp"))):rptSkl(90);
+  return d.tagsFinal?escHtml(attrName(d))+(d.native==null?"":" · "+(d.native?TD("nativeIp"):TD("broadcastIp"))):rptSkl(90);
 }
-function updateReportDynamic(d){
-  if(!$("reportModalBackdrop").classList.contains("open"))return;
+function updReport(d){
+  if(!$("rptBackdrop").classList.contains("open"))return;
   const tb=$("rptTrustBody");if(tb)tb.innerHTML=fillTrustHtml(d);
   const av=$("rptAttrVal");if(av)av.innerHTML=attrValHtml(d);
-  fitReportScale();
-  scheduleReportImage();
+  fitRptScale();
+  schedRptImg();
 }
-function fitReportScale(){
-  const wrap=$("reportScaleWrap"),board=$("reportRoot");
+function fitRptScale(){
+  const wrap=$("reportScaleWrap"),board=$("rptRoot");
   if(!wrap||!board||!board.innerHTML)return;
   const w=wrap.clientWidth||1000;
   const s=Math.min(1,w/1000);
@@ -65,48 +65,48 @@ function buildReport(){
   const bl=d.bl;
   const abuse=bl&&bl.checked>0?(bl.hits>0?rptBdg(TD("rptAbuseHit")+" "+bl.hits,"bad"):rptBdg(TD("rptAbuseNone"),"ok")):rptBdg(TD("rptNotTested"),"gray");
   let h="";
-  h+="<div class='rpt-board-head'><div><div class='rpt-title'>"+TD("rptTitle")+"</div><div class='rpt-sub'>"+TD("rptSub")+"</div></div><div class='rpt-head-btns rpt-nocap'><button type='button' class='rpt-confirm rpt-nocap' id='rptConfirmBtn'>"+TD("rptConfirm")+"</button><button type='button' class='rpt-close rpt-nocap' id='rptCloseBtn'>✕</button></div></div>";
+  h+="<div class='rpt-board-head'><div><div class='rpt-title'>"+TD("rptTitle")+"</div><div class='rpt-sub'>"+TD("rptSub")+"</div></div><div class='rpt-head-btns rpt-nocap'><button type='button' class='rpt-confirm rpt-nocap' id='rptOkBtn'>"+TD("rptConfirm")+"</button><button type='button' class='rpt-close rpt-nocap' id='rptCloseBtn'>✕</button></div></div>";
   h+="<div class='rpt-grid'>";
   h+=rptIps.v4?rptIpCard("v4",TD("rptLocal4"),rptIps.v4,selfCc(rptIps.v4),selfLoc(rptIps.v4)):rptIpNone(TD("rptLocal4"));
   h+=rptIps.v6?rptIpCard("v6",TD("rptLocal6"),rptIps.v6,selfCc(rptIps.v6),selfLoc(rptIps.v6)):rptIpNone(TD("rptLocal6"));
   h+=rptIpCard("ip",TD("rptTarget"),rptIps.ip,d.cc,place);
-  h+="<div class='rpt-card'><div class='rpt-card-title'>"+TD("rptTrust")+" <span class='rpt-muted'>TRUST SCORE</span></div><div id='rptTrustBody'>"+fillTrustHtml(d)+"</div>"
+  h+="<div class='rpt-card'><div class='rpt-c-title'>"+TD("rptTrust")+" <span class='rpt-muted'>TRUST SCORE</span></div><div id='rptTrustBody'>"+fillTrustHtml(d)+"</div>"
     +"<div class='rpt-divider'></div>"+rptKv(TD("rptRegion"),rptBdg(supTxt,supCls))+"</div>";
-  h+="<div class='rpt-card'><div class='rpt-card-title'>"+TD("rptAttrT")+"</div>"
-    +rptKv(TD("rptCountry"),(d.cc?"<span class='flag-badge'>"+flagImg(d.cc)+"</span>":"")+escapeHtml(d.country||"—"))
-    +rptKv(TD("rptCity"),escapeHtml(d.city||d.region||"—"))
+  h+="<div class='rpt-card'><div class='rpt-c-title'>"+TD("rptAttrT")+"</div>"
+    +rptKv(TD("rptCountry"),(d.cc?"<span class='flag-badge'>"+flagImg(d.cc)+"</span>":"")+escHtml(d.country||"—"))
+    +rptKv(TD("rptCity"),escHtml(d.city||d.region||"—"))
     +"<div class='rpt-kv-row'><span class='rpt-kv-label'>"+TD("rptIpAttr")+"</span><span class='rpt-kv-val' id='rptAttrVal'>"+attrValHtml(d)+"</span></div>"
-    +rptKv("ASN",escapeHtml(d.asn||"—"))
-    +rptKv(TD("rptCarrier"),escapeHtml(d.asnHolder||d.isp||"—"))+"</div>";
-  h+="<div class='rpt-card'><div class='rpt-card-title'>"+TD("rptSecT")+"</div>"
+    +rptKv("ASN",escHtml(d.asn||"—"))
+    +rptKv(TD("rptCarrier"),escHtml(d.asnHolder||d.isp||"—"))+"</div>";
+  h+="<div class='rpt-card'><div class='rpt-c-title'>"+TD("rptSecT")+"</div>"
     +rptKv("VPN",det(hitV))+rptKv(TD("rptProxy"),det(hitP))+rptKv("Tor",det(hitT))+rptKv(TD("rptCrawler"),rptBdg(TD("rptNotTested"),"gray"))+rptKv(TD("rptAbuse"),abuse)+"</div>";
-  h+="<div class='rpt-card'><div class='rpt-card-title'>"+TD("rptAvailT")+"</div>";
+  h+="<div class='rpt-card'><div class='rpt-c-title'>"+TD("rptAvailT")+"</div>";
   VENDORS.forEach((v,i)=>{
     const ok=(LLM_LISTS[v.name]||[]).includes(d.cc);
-    h+="<div class='rpt-vendor'><span class='vendor-ic vi-"+v.name.toLowerCase()+"'>"+v.icon+"</span><span class='rpt-vendor-name'>"+v.name+"<span class='rpt-vendor-by'>"+v.by+"</span></span><span class='rpt-vendor-right'><span class='rpt-lat' id='rptLat"+i+"'>"+((rptData.vendors&&rptData.vendors[i]!=null)?escapeHtml(rptData.vendors[i]):rptSkl(40))+"</span>"+rptBdg(ok?TD("rptOk"):TD("rptNo"),ok?"ok":"bad")+"</span></div>";
+    h+="<div class='rpt-vendor'><span class='vendor-ic vi-"+v.name.toLowerCase()+"'>"+v.icon+"</span><span class='rpt-vendor-name'>"+v.name+"<span class='rpt-vendor-by'>"+v.by+"</span></span><span class='rpt-vendor-right'><span class='rpt-lat' id='rptLat"+i+"'>"+((rptData.vendors&&rptData.vendors[i]!=null)?escHtml(rptData.vendors[i]):rptSkl(40))+"</span>"+rptBdg(ok?TD("rptOk"):TD("rptNo"),ok?"ok":"bad")+"</span></div>";
   });
-  h+=rptKv(TD("rptSummary"),rptBdg(supN+"/4 "+(currentLang==="zh"?"家可用":"available"),supCls))+"</div>";
-  h+="<div class='rpt-card'><div class='rpt-card-title'>"+TD("rptDnsT")+"</div>"
+  h+=rptKv(TD("rptSummary"),rptBdg(supN+"/4 "+(curLang==="zh"?"家可用":"available"),supCls))+"</div>";
+  h+="<div class='rpt-card'><div class='rpt-c-title'>"+TD("rptDnsT")+"</div>"
     +rptKv(TD("rptDnsStatus"),"<span id='rptDnsStatus'>"+(rptData.dns?rptData.dns.status:rptSkl(80))+"</span>")
     +rptKv(TD("rptDnsProto"),"<span id='rptDnsProto'>"+(rptData.dns?rptData.dns.proto:rptSkl(110))+"</span>")
     +rptKv(TD("rptDnsUp"),"<span id='rptDnsUp'>"+(rptData.dns?rptData.dns.up:rptSkl(90))+"</span>")
     +rptKv(TD("rptDnsEdns"),"<span id='rptDnsEdns'>"+(rptData.dns?rptData.dns.edns:rptSkl(70))+"</span>")+"</div>";
-  h+="<div class='rpt-card'><div class='rpt-card-title'>"+TD("rptRtcT")+"</div>"
+  h+="<div class='rpt-card'><div class='rpt-c-title'>"+TD("rptRtcT")+"</div>"
     +rptKv(TD("rptRtcStatus"),"<span id='rptRtcStatus'>"+(rptData.rtc?rptData.rtc.status:rptSkl(80))+"</span>")
     +rptKv(TD("rptRtcStun"),"<span id='rptRtcStun'>"+(rptData.rtc?rptData.rtc.stun:rptSkl(90))+"</span>")
     +rptKv(TD("rptRtcMdns"),"<span id='rptRtcMdns'>"+(rptData.rtc?rptData.rtc.mdns:rptSkl(100))+"</span>")
     +rptKv(TD("rptRtcTurn"),"<span id='rptRtcTurn'>"+(rptData.rtc?rptData.rtc.turn:rptSkl(70))+"</span>")+"</div>";
   h+="</div>";
   h+="<div class='rpt-foot'>IPPure · ip.jpedu.asia · "+fmtTime(new Date())+"</div>";
-  $("reportRoot").innerHTML=h;
-  $("rptConfirmBtn").addEventListener("click",captureReport);
-  $("rptCloseBtn").addEventListener("click",closeReportModal);
-  startReportProbes(true);
-  requestAnimationFrame(fitReportScale);
+  $("rptRoot").innerHTML=h;
+  $("rptOkBtn").addEventListener("click",captureReport);
+  $("rptCloseBtn").addEventListener("click",closeReport);
+  startProbes(true);
+  requestAnimationFrame(fitRptScale);
 }
 const rptData={ip:"",vendors:null,dns:null,rtc:null};
 const rptRun={vendors:0,dns:0,rtc:0,rtcActive:false};
-function rptRefit(){if($("reportModalBackdrop").classList.contains("open"))fitReportScale();scheduleReportImage()}
+function rptRefit(){if($("rptBackdrop").classList.contains("open"))fitRptScale();schedRptImg()}
 function paintRptVendors(){
   if(!rptData.vendors)return;
   VENDORS.forEach((v,i)=>{const el=$("rptLat"+i);if(el&&rptData.vendors[i]!=null)el.textContent=rptData.vendors[i]});
@@ -149,7 +149,7 @@ async function probeDnsAuth(ms){
   while(performance.now()-t0<ms){
     await new Promise(r=>setTimeout(r,800));
     try{
-      const j=await fetchJSON(DNSLEAK_API+encodeURIComponent(token),2500);
+      const j=await fetchJ(DNSLEAK_API+encodeURIComponent(token),2500);
       if(j&&j.count>0){found=j;if(performance.now()-t0>2800)break}
     }catch(e){}
   }
@@ -167,7 +167,7 @@ async function probeDns(){
     for(const ip of ips.slice(0,3)){
       let place="";
       try{const g=await srcIpWho(ip).catch(()=>null);if(g)place=" · "+[g.country,g.city].filter(Boolean).join(" ")}catch(e){}
-      ups.push(escapeHtml(ip+place));
+      ups.push(escHtml(ip+place));
     }
     if(seq!==rptRun.dns)return;
     let leak=false;
@@ -185,14 +185,14 @@ async function probeDns(){
     }catch(e){}
     if(seq!==rptRun.dns)return;
     const status=ecs?rptBdg(TD("rptDnsExposed"),"warn"):(leak?rptBdg(TD("rptDnsLeak"),"warn"):rptBdg(TD("rptDnsNoLeak"),"ok"));
-    rptData.dns={status:status,proto:TD("rptDnsAuthProto"),up:ups.join("、"),edns:ecs?escapeHtml(ecs):TD("rptEdnsNone")};
+    rptData.dns={status:status,proto:TD("rptDnsAuthProto"),up:ups.join("、"),edns:ecs?escHtml(ecs):TD("rptEdnsNone")};
     paintRptDns();rptRefit();return;
   }
   probeDnsLegacy(seq);
 }
 async function probeDnsLegacy(seq){
   try{
-    const j=await fetchJSON("https://dns.google/resolve?name=o-o.myaddr.l.google.com&type=TXT",6000);
+    const j=await fetchJ("https://dns.google/resolve?name=o-o.myaddr.l.google.com&type=TXT",6000);
     const txt=((j&&j.Answer)||[]).filter(a=>a.type===16).map(a=>String(a.data).replace(/"/g,"")).join(" ");
     if(!txt)throw new Error("empty");
     const ecs=(txt.match(/edns-client-subnet\s+([0-9a-fA-F:.\/]+)/)||[])[1]||"";
@@ -201,11 +201,11 @@ async function probeDnsLegacy(seq){
     if(rip){
       let place="";
       try{const g=await srcIpWho(rip).catch(()=>null);if(g)place=" · "+[g.country,g.city].filter(Boolean).join(" ")}catch(e){}
-      up=escapeHtml(rip+place);
+      up=escHtml(rip+place);
     }
     if(seq!==rptRun.dns)return;
     rptData.dns=ecs
-      ?{status:rptBdg(TD("rptDnsExposed"),"warn"),proto:"DoH (DNS over HTTPS)",up:up,edns:escapeHtml(ecs)}
+      ?{status:rptBdg(TD("rptDnsExposed"),"warn"),proto:"DoH (DNS over HTTPS)",up:up,edns:escHtml(ecs)}
       :{status:rptBdg(TD("rptDnsSafe"),"ok"),proto:"DoH (DNS over HTTPS)",up:up,edns:TD("rptEdnsNone")};
     paintRptDns();rptRefit();
   }catch(e){
@@ -230,7 +230,7 @@ function probeRtcFill(){
     const hostRaw=found.some(c=>c.typ==="host"&&!c.mdns);
     rptData.rtc={
       status:found.length?rptBdg(TD("rptRtcFound")+" · "+found.length,"warn"):rptBdg(TD("rptRtcNoneF"),"ok"),
-      stun:srflx.length?escapeHtml(srflx.join(", ")):TD("rptNone"),
+      stun:srflx.length?escHtml(srflx.join(", ")):TD("rptNone"),
       mdns:mdns?TD("rptMdnsOn"):hostRaw?TD("rptMdnsOff"):TD("rptNone"),
       turn:relay.length?rptBdg(TD("rptTurnFound"),"warn"):TD("rptNone")
     };
@@ -251,20 +251,19 @@ function probeRtcFill(){
     setTimeout(finish,4500);
   }catch(e){finish()}
 }
-function startReportProbes(verify){
+function startProbes(verify){
   if(verify||!rptData.vendors)probeVendors();
   if(verify||!rptData.dns)probeDns();
   probeRtcFill();
 }
-function reportPrefetch(d){
+function rptPrefetch(d){
   if(!d||!d.ip)return;
   if(rptData.ip!==d.ip){
     rptData.ip=d.ip;rptData.vendors=null;rptData.dns=null;rptData.rtc=null;
     rptRun.vendors++;rptRun.dns++;rptRun.rtc++;
   }
-  startReportProbes(false);
+  startProbes(false);
 }
-function closeReportSilent(){rptShot.active=false;C.spaState().rpt=false;spaSaveY();rptVisual(false)}
 /* 原生迷你渲染：浏览器负责排版（克隆体已在文档中完成布局），这里只把每个盒子的
    背景/渐变/边框/阴影/文字/图片/SVG 按最终几何位置画到 canvas 上，替代 html2canvas */
 function rrPath(ctx,x,y,w,h,radii){
@@ -495,9 +494,9 @@ async function paintBoardNative(board,scale){
 }
 const rptShot={active:false,busy:false,queued:false};
 let rptShotTimer=null;
-async function renderReportImage(quiet){
+async function renderRptImg(quiet){
   if(rptShot.busy){rptShot.queued=true;return null}
-  const root=$("reportRoot");if(!root)return null;
+  const root=$("rptRoot");if(!root)return null;
   rptShot.busy=true;
   let data=null;
   try{
@@ -520,21 +519,21 @@ async function renderReportImage(quiet){
     if(!quiet)toast(TD("snapFail"));
   }
   rptShot.busy=false;
-  if(rptShot.queued){rptShot.queued=false;if(rptShot.active)renderReportImage(true)}
+  if(rptShot.queued){rptShot.queued=false;if(rptShot.active)renderRptImg(true)}
   return data;
 }
-function scheduleReportImage(){
+function schedRptImg(){
   if(!rptShot.active)return;
   clearTimeout(rptShotTimer);
-  rptShotTimer=setTimeout(()=>renderReportImage(true),1200);
+  rptShotTimer=setTimeout(()=>renderRptImg(true),1200);
 }
 async function captureReport(){
-  const btn=$("rptConfirmBtn");
+  const btn=$("rptOkBtn");
   if(!btn||btn.dataset.busy)return;
   btn.dataset.busy="1";
   rptShot.active=true;
   toast(TD("rptGenerating"));
-  const data=await renderReportImage(false);
+  const data=await renderRptImg(false);
   if(data){
     const a=document.createElement("a");
     a.href=data;a.download="ip-report.png";
@@ -544,15 +543,15 @@ async function captureReport(){
 }
 function openReport(){
   if(!state.data){toast(TD("rptWait"));return}
-  if(rptData.ip!==state.data.ip)reportPrefetch(state.data);
-  spaPush({rpt:true});rptVisual(true);buildReport();
+  if(rptData.ip!==state.data.ip)rptPrefetch(state.data);
+  spaPush({rpt:true});rptShow(true);buildReport();
 }
 function rptTeardown(){rptRun.vendors++;rptRun.dns++;rptRun.rtc++;if(rptRun.pc){try{rptRun.pc.close()}catch(e){}rptRun.pc=null}rptShot.active=false;clearTimeout(rptShotTimer)}
 const api={
-  open:function(){currentLang=C.lang;openReport()},
-  prefetch:function(d){currentLang=C.lang;reportPrefetch(d)},
-  updateDynamic:function(d){currentLang=C.lang;updateReportDynamic(d)},
-  fitScale:function(){fitReportScale()},
+  open:function(){curLang=C.lang;openReport()},
+  prefetch:function(d){curLang=C.lang;rptPrefetch(d)},
+  updateDynamic:function(d){curLang=C.lang;updReport(d)},
+  fitScale:function(){fitRptScale()},
   teardown:rptTeardown,
   shotOff:function(){rptShot.active=false},
   onRootClick:async function(e){
@@ -560,10 +559,10 @@ const api={
   if(eye){
     const key=eye.getAttribute("data-eye");
     rptVis[key]=!rptVis[key];
-    const val=$("reportRoot").querySelector("[data-ipval='"+key+"']");
+    const val=$("rptRoot").querySelector("[data-ipval='"+key+"']");
     if(val){val.textContent=rptVis[key]?rptIps[key]:starMask(rptIps[key]);val.classList.toggle("masked",!rptVis[key])}
     eye.innerHTML=rptVis[key]?RPT_EYE_ON:RPT_EYE_OFF;
-    scheduleReportImage();
+    schedRptImg();
     return;
   }
   const valEl=e.target.closest("[data-ipval]");
@@ -573,7 +572,7 @@ const api={
   }
   }
 };
-const rootEl=$("reportRoot");
+const rootEl=$("rptRoot");
 if(rootEl&&!rootEl.__rptDelegated){rootEl.__rptDelegated=1;rootEl.addEventListener("click",function(e){const h=window.IPC.home_report;if(h&&h.api)h.api.onRootClick(e)})}
 window.IPC.home_report={view:C.vsig,api:api};
 })();

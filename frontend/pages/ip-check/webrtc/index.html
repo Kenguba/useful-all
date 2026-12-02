@@ -6,56 +6,56 @@
 <title>WebRTC 泄露检测 | IPPure</title>
 <meta name="description" content="RTCPeerConnection + 公共 STUN 实测 ICE 候选，看 UDP 出口有没有绕开代理">
 <meta name="theme-color" content="#EEF6FA">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z' fill='%23229A4E'/></svg>">
-<link rel="preload" href="../shared/ipc-common.css?v=23" as="style">
-<link rel="preload" href="../shared/ipc-common.js?v=23" as="script">
-<link rel="stylesheet" href="../shared/ipc-common.css?v=23">
+<link rel="icon" href="../shared/favicon.svg">
+<link rel="preload" href="../shared/ipc-common.css?v=24" as="style">
+<link rel="preload" href="../shared/ipc-common.js?v=24" as="script">
+<link rel="stylesheet" href="../shared/ipc-common.css?v=24">
 </head>
 <body>
-<div class="app-container">
+<div class="app-wrap">
   <div data-view="webrtc">
-  <header class="hero-header">
+  <header class="hero-hd">
     <div id="ipcHead"></div>
-    <div class="page-head">
-      <div class="page-title">WebRTC 泄露检测</div>
+    <div class="pg-head">
+      <div class="pg-title">WebRTC 泄露检测</div>
       <div class="page-sub">浏览器通过 RTCPeerConnection 向公共 STUN 服务器询问自己的 UDP 出口；出现没用过的公网 IP，说明有第二条路径绕开了代理</div>
     </div>
   </header>
   <main>
     <section class="ipc-card rv" style="--d:0s">
-      <div class="ipc-card-hd"><span class="ipc-card-title">检测结果</span><button class="btn-pill" type="button" id="rerun">重新检测</button></div>
+      <div class="ipc-hd"><span class="ipc-title">检测结果</span><button class="btn-pill" type="button" id="rerun">重新检测</button></div>
       <div id="box" data-skel="kv:5"></div>
-      <div class="ipc-card-note">内网地址（如 192.168 开头或 .local 掩码）没有定位价值，不算泄露；要看的是 srflx 公网候选与当前出口是否一致</div>
+      <div class="ipc-note">内网地址（如 192.168 开头或 .local 掩码）没有定位价值，不算泄露；要看的是 srflx 公网候选与当前出口是否一致</div>
     </section>
     <section class="ipc-card rv" style="--d:.08s">
-      <div class="ipc-card-hd"><span class="ipc-card-title">全部 ICE 候选</span></div>
+      <div class="ipc-hd"><span class="ipc-title">全部 ICE 候选</span></div>
       <div id="candBox" data-skel="kv:4"></div>
     </section>
   </main>
   </div>
-  <footer class="ipc-footer" id="ipcFoot"></footer>
+  <footer class="ipc-foot" id="ipcFoot"></footer>
 </div>
-<div class="toast-banner" id="ipcToast"></div>
-<script src="../shared/ipc-common.js?v=23"></script>
-<script src="../shared/ipc-router.js?v=23"></script>
+<div class="toast-bar" id="ipcToast"></div>
+<script src="../shared/ipc-common.js?v=24"></script>
+<script src="../shared/ipc-router.js?v=24"></script>
 <script>
-ipcChrome("webrtc");ipcReveal();
+ipcChrome("webrtc");reveal();
 async function run(){
-  const vsig=(window.IPC&&IPC.viewSignal)?IPC.viewSignal():null; /* SPA 换页后本视图已卸载：采集结果的迟到回写一律停手；RTCPeerConnection 由 webrtcProbe 自带超时关闭 */
+  const vsig=ipcVsig(); /* SPA 换页后本视图已卸载：采集结果的迟到回写一律停手；RTCPeerConnection 由 webrtcProbe 自带超时关闭 */
   $("box").innerHTML=skelFor($("box"));
   $("candBox").innerHTML=skelFor($("candBox"));
   const exitIp=await probeV4().catch(()=> "");
   const r=await webrtcProbe(6000);
   if(vsig&&vsig.aborted)return;
-  if(!r.supported){$("box").innerHTML="<div class='empty-note'>"+L("当前浏览器不支持 WebRTC","WebRTC not supported in this browser")+"</div>";$("candBox").innerHTML="";return}
+  if(!r.supported){$("box").innerHTML="<div class='emp-note'>"+L("当前浏览器不支持 WebRTC","WebRTC not supported in this browser")+"</div>";$("candBox").innerHTML="";return}
   const unexpected=r.srflx.filter(ip=>exitIp&&ip!==exitIp);
   $("box").innerHTML=
     kvRow(L("状态","Status"),!r.srflx.length?"<span class='chip ok'>"+L("未采集到公网候选","No public candidate")+"</span>":unexpected.length?"<span class='chip warn'>"+L("UDP 出口与当前出口不一致","UDP exit differs from current exit")+"</span>":"<span class='chip ok'>"+L("UDP 出口与当前出口一致","UDP exit matches current exit")+"</span>")+
-    kvRow(L("当前出口 IPv4","Current exit IPv4"),exitIp?escapeHtml(exitIp):L("未测到","N/A"))+
-    kvRow(L("UDP 出口 IP（srflx）","UDP exit IP (srflx)"),r.srflx.length?escapeHtml(r.srflx.join(", ")):"—")+
+    kvRow(L("当前出口 IPv4","Current exit IPv4"),exitIp?escHtml(exitIp):L("未测到","N/A"))+
+    kvRow(L("UDP 出口 IP（srflx）","UDP exit IP (srflx)"),r.srflx.length?escHtml(r.srflx.join(", ")):"—")+
     kvRow("mDNS "+L("掩码","masking"),r.mdns?L("开启（本机地址已掩码）","On (local addresses masked)"):L("未开启","Off"))+
-    kvRow("TURN "+L("中继候选","relay candidates"),r.relay.length?escapeHtml(r.relay.join(", ")):L("未检测到","Not detected"));
-  $("candBox").innerHTML=r.all.length?r.all.map(c=>"<div class='kv-row'><span class='kv-k'>"+escapeHtml(c.typ||"—")+(c.mdns?" · mDNS":"")+"</span><span class='kv-v mono'>"+escapeHtml(c.addr)+"</span></div>").join(""):"<div class='empty-note'>"+L("没有采集到候选","No candidates collected")+"</div>";
+    kvRow("TURN "+L("中继候选","relay candidates"),r.relay.length?escHtml(r.relay.join(", ")):L("未检测到","Not detected"));
+  $("candBox").innerHTML=r.all.length?r.all.map(c=>"<div class='kv-row'><span class='kv-k'>"+escHtml(c.typ||"—")+(c.mdns?" · mDNS":"")+"</span><span class='kv-v mono'>"+escHtml(c.addr)+"</span></div>").join(""):"<div class='emp-note'>"+L("没有采集到候选","No candidates collected")+"</div>";
 }
 $("rerun").addEventListener("click",run);
 run();

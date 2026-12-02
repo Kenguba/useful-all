@@ -6,38 +6,38 @@
 <title>全球 Ping 测试 | IPPure</title>
 <meta name="description" content="从全球多个节点对目标 IP 或域名进行 Ping 延迟测试">
 <meta name="theme-color" content="#EEF6FA">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z' fill='%23229A4E'/></svg>">
-<link rel="preload" href="../shared/ipc-common.css?v=23" as="style">
-<link rel="preload" href="../shared/ipc-common.js?v=23" as="script">
-<link rel="stylesheet" href="../shared/ipc-common.css?v=23">
+<link rel="icon" href="../shared/favicon.svg">
+<link rel="preload" href="../shared/ipc-common.css?v=24" as="style">
+<link rel="preload" href="../shared/ipc-common.js?v=24" as="script">
+<link rel="stylesheet" href="../shared/ipc-common.css?v=24">
 </head>
 <body>
-<div class="app-container">
+<div class="app-wrap">
   <div data-view="ping">
-  <header class="hero-header">
+  <header class="hero-hd">
     <div id="ipcHead"></div>
-    <div class="page-head">
-      <div class="page-title">全球 Ping 测试</div>
+    <div class="pg-head">
+      <div class="pg-title">全球 Ping 测试</div>
       <div class="page-sub">经 Globalping 的全球探针对目标发起 Ping，探针在各自当地网络执行，结果异步回取</div>
     </div>
   </header>
   <main>
     <div class="search-bar rv" style="--d:0s"><input type="text" id="q" placeholder="输入目标 IP 或域名，如 1.1.1.1" autocapitalize="none" autocomplete="off" spellcheck="false"><button class="btn-pill btn-primary" type="button" id="go">Ping</button></div>
     <section class="ipc-card rv" style="--d:.06s">
-      <div class="ipc-card-hd"><span class="ipc-card-title">节点结果</span><span class="panel-hint" id="stat"></span></div>
-      <div id="box"><div class="empty-note">输入目标后开始；默认先测你的当前出口 IP</div></div>
+      <div class="ipc-hd"><span class="ipc-title">节点结果</span><span class="panel-hint" id="stat"></span></div>
+      <div id="box"><div class="emp-note">输入目标后开始；默认先测你的当前出口 IP</div></div>
     </section>
   </main>
   </div>
-  <footer class="ipc-footer" id="ipcFoot"></footer>
+  <footer class="ipc-foot" id="ipcFoot"></footer>
 </div>
-<div class="toast-banner" id="ipcToast"></div>
-<script src="../shared/ipc-common.js?v=23"></script>
-<script src="../shared/ipc-router.js?v=23"></script>
+<div class="toast-bar" id="ipcToast"></div>
+<script src="../shared/ipc-common.js?v=24"></script>
+<script src="../shared/ipc-router.js?v=24"></script>
 <script>
 (function(){ /* IIFE：顶层 const GP / COUNTRY_ZH、let busy 不进全局词法环境，SPA 换页重复执行不抛重声明错（同 ip 试点） */
-ipcChrome("ping");ipcReveal();
-const vsig=(window.IPC&&IPC.viewSignal)?IPC.viewSignal():null; /* SPA 换页后本视图已卸载：轮询立即停手，半程结果不写进别的视图 */
+ipcChrome("ping");reveal();
+const vsig=ipcVsig(); /* SPA 换页后本视图已卸载：轮询立即停手，半程结果不写进别的视图 */
 /* Globalping 数据源：POST 创建测量拿到 id 后轮询结果，行按接口返回的探针列表渲染（数据驱动） */
 const GP="https://api.globalping.io/v1/measurements";
 const COUNTRY_ZH={US:"美国",CA:"加拿大",MX:"墨西哥",BR:"巴西",AR:"阿根廷",CL:"智利",GB:"英国",IE:"爱尔兰",DE:"德国",FR:"法国",NL:"荷兰",BE:"比利时",SE:"瑞典",NO:"挪威",DK:"丹麦",CH:"瑞士",IT:"意大利",ES:"西班牙",PT:"葡萄牙",PL:"波兰",CZ:"捷克",AT:"奥地利",FI:"芬兰",GR:"希腊",HU:"匈牙利",RO:"罗马尼亚",BG:"保加利亚",HR:"克罗地亚",RS:"塞尔维亚",UA:"乌克兰",RU:"俄罗斯",TR:"土耳其",IL:"以色列",AE:"阿联酋",SA:"沙特",IR:"伊朗",PK:"巴基斯坦",IN:"印度",BD:"孟加拉",SG:"新加坡",MY:"马来西亚",TH:"泰国",VN:"越南",ID:"印尼",PH:"菲律宾",JP:"日本",KR:"韩国",CN:"中国",HK:"香港",TW:"台湾",AU:"澳大利亚",NZ:"新西兰",ZA:"南非",EG:"埃及",NG:"尼日利亚",KE:"肯尼亚",KZ:"哈萨克斯坦",IS:"冰岛",EE:"爱沙尼亚",LV:"拉脱维亚",LT:"立陶宛"};
@@ -59,7 +59,7 @@ async function gpJson(url,opt,ms){
 function msFmt(v){return typeof v==="number"?v.toFixed(1)+"ms":"-"}
 function renderResults(results){
   const rows=results.map(it=>{
-    const name=escapeHtml(locName(it.probe));
+    const name=escHtml(locName(it.probe));
     const res=it.result||{};
     if(res.status==="failed")return "<tr><td>"+name+"</td><td colspan='4'>失败</td></tr>";
     if(res.status!=="finished")return "<tr><td>"+name+"</td><td colspan='4'>"+skl()+"</td></tr>";
@@ -105,8 +105,8 @@ async function run(target){
     }
   }catch(e){
     if(vsig&&vsig.aborted)return;
-    if(e&&e.rate)box.innerHTML="<div class='empty-note'>Globalping 接口限流（未登录额度），请稍后再试</div>";
-    else box.innerHTML="<div class='empty-note'>Globalping 接口当前不可用（"+escapeHtml(e.message||"error")+"），未测到结果</div>";
+    if(e&&e.rate)box.innerHTML="<div class='emp-note'>Globalping 接口限流（未登录额度），请稍后再试</div>";
+    else box.innerHTML="<div class='emp-note'>Globalping 接口当前不可用（"+escHtml(e.message||"error")+"），未测到结果</div>";
     $("stat").textContent="";
   }
   busy=false;

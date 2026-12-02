@@ -76,7 +76,7 @@ window.IPCData=(function(){
   define("exit-v4",{ttlMs:60000,scope:"default",fetch:()=>probeV4()});
   define("exit-v6",{ttlMs:60000,scope:"default",fetch:()=>probeV6()});
   define("exit-cn",{ttlMs:120000,scope:"default",fetch:()=>chinaExitV4()});
-  define("own-exit",{ttlMs:60000,scope:"default",fetch:()=>ipcOwnExitIp()});
+  define("own-exit",{ttlMs:60000,scope:"default",fetch:()=>ownExitIp()});
   define("trace",{ttlMs:60000,scope:function(host){return host==="claude.ai"?"claude":host==="chatgpt.com"?"gpt":(host&&host.indexOf("cloudflare")>=0)?"cloudflare":"default"},fetch:host=>traceExit(host)});
   define("geo",{ttlMs:300000,scope:"default",fetch:ip=>geoMulti(ip||undefined)});
   define("dnsbl",{ttlMs:300000,scope:"default",fetch:ip=>dnsbl(ip)});

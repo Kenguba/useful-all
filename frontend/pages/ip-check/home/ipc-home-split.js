@@ -1,6 +1,6 @@
 /* 首页分流出口汇总块（Batch C 懒加载）：36 站点出口 IP / colo / 连通延迟逐站检测与汇总行渲染。
    由主脚本桩在「卡片滚近视口 / 页面空闲预取 / 点重新检测」时加载；api.kick 首启一次（自动），api.run 手动重测。
-   探针走共享全局 fetchText / srcIpWho / escapeHtml，本块不另开探针路径；在途回写以当前视图 signal 守卫（fin 与原版同口径）。 */
+   探针走共享全局 fetchT / srcIpWho / escHtml，本块不另开探针路径；在途回写以当前视图 signal 守卫（fin 与原版同口径）。 */
 (function(){
 "use strict";
 const C=window.IPC&&window.IPC.homeCtx;if(!C)return;
@@ -44,12 +44,12 @@ const vsig=C.vsig;
       var ipCell=document.getElementById("sxIp"+i),latCell=document.getElementById("sxLat"+i);
       var latP=latOf(s.h).then(function(ms){if(ms!==null){okN++;lats.push(ms);if(latCell)latCell.textContent=ms+"ms"}else if(latCell)latCell.textContent="超时";return ms});
       if(s.trace){
-        fetchText("https://"+s.h+"/cdn-cgi/trace",6000).then(function(txt){
+        fetchT("https://"+s.h+"/cdn-cgi/trace",6000).then(function(txt){
           var m=txt.match(/^ip=(.+)$/m);
           if(!m)throw new Error("noip");
           var ip=m[1].trim();var colo=(txt.match(/^colo=(.+)$/m)||[])[1]||"";
           return locText(ip).then(function(loc){
-            if(ipCell)ipCell.innerHTML="<span class='split-ip'>"+escapeHtml(ip)+"</span>"+(loc||colo?"<div class='split-loc'>"+escapeHtml(loc)+(colo?" · colo "+escapeHtml(colo):"")+"</div>":"");
+            if(ipCell)ipCell.innerHTML="<span class='split-ip'>"+escHtml(ip)+"</span>"+(loc||colo?"<div class='split-loc'>"+escHtml(loc)+(colo?" · colo "+escHtml(colo):"")+"</div>":"");
           });
         }).catch(function(){if(ipCell)ipCell.innerHTML="<span class='split-loc'>未测到（trace 不可读）</span>"})
         .then(function(){return latP}).then(fin,fin);

@@ -6,65 +6,65 @@
 <title>Cloudflare 节点检测 | IPPure</title>
 <meta name="description" content="命中 Cloudflare 边缘节点、出口 IP、WARP 与协议，附不同网络等级对比与边缘测速">
 <meta name="theme-color" content="#EEF6FA">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z' fill='%23229A4E'/></svg>">
-<link rel="preload" href="../shared/ipc-common.css?v=23" as="style">
-<link rel="preload" href="../shared/ipc-common.js?v=23" as="script">
-<link rel="stylesheet" href="../shared/ipc-common.css?v=23">
+<link rel="icon" href="../shared/favicon.svg">
+<link rel="preload" href="../shared/ipc-common.css?v=24" as="style">
+<link rel="preload" href="../shared/ipc-common.js?v=24" as="script">
+<link rel="stylesheet" href="../shared/ipc-common.css?v=24">
 </head>
 <body>
-<div class="app-container">
+<div class="app-wrap">
   <div data-view="cloudflare">
-  <header class="hero-header">
+  <header class="hero-hd">
     <div id="ipcHead"></div>
-    <div class="page-head">
-      <div class="page-title">Cloudflare 节点检测</div>
+    <div class="pg-head">
+      <div class="pg-title">Cloudflare 节点检测</div>
       <div class="page-sub">向 Cloudflare 的 cdn-cgi/trace 接口发一次请求，读你命中的边缘节点、出口 IP、WARP 状态与协议版本</div>
     </div>
   </header>
   <main>
     <section class="ipc-card rv" style="--d:0s">
-      <div class="ipc-card-hd"><span class="ipc-card-title">Cloudflare 出口与命中节点</span><button class="btn-pill" type="button" id="rerun">刷新</button></div>
+      <div class="ipc-hd"><span class="ipc-title">Cloudflare 出口与命中节点</span><button class="btn-pill" type="button" id="rerun">刷新</button></div>
       <div id="mainBox" data-skel="kv:8"></div>
     </section>
     <section class="ipc-card rv" style="--d:.06s">
-      <div class="ipc-card-hd"><span class="ipc-card-title">不同网络等级的节点与延迟对比</span></div>
-      <div id="cmpBox"><div class="empty-note">检测中</div></div>
-      <div class="ipc-card-note">同一条线路访问不同等级的 Cloudflare 网络，命中节点不同通常是套餐调度策略不同，不是你的线路出错</div>
+      <div class="ipc-hd"><span class="ipc-title">不同网络等级的节点与延迟对比</span></div>
+      <div id="cmpBox"><div class="emp-note">检测中</div></div>
+      <div class="ipc-note">同一条线路访问不同等级的 Cloudflare 网络，命中节点不同通常是套餐调度策略不同，不是你的线路出错</div>
     </section>
     <section class="ipc-card rv" style="--d:.12s">
-      <div class="ipc-card-hd"><span class="ipc-card-title">Cloudflare 环境风险评估</span></div>
+      <div class="ipc-hd"><span class="ipc-title">Cloudflare 环境风险评估</span></div>
       <div id="riskBox" data-skel="kv:5"></div>
     </section>
     <section class="ipc-card rv" style="--d:.18s">
-      <div class="ipc-card-hd"><span class="ipc-card-title">Cloudflare 边缘测速</span><button class="btn-pill btn-primary" type="button" id="speedBtn">开始测速</button></div>
+      <div class="ipc-hd"><span class="ipc-title">Cloudflare 边缘测速</span><button class="btn-pill btn-primary" type="button" id="speedBtn">开始测速</button></div>
       <div id="speedBox">
         <div class="kv-row"><span class="kv-k">下载</span><span class="kv-v" id="spDown">—</span></div>
         <div class="kv-row"><span class="kv-k">上传</span><span class="kv-v" id="spUp">—</span></div>
         <div class="kv-row"><span class="kv-k">边缘 RTT</span><span class="kv-v" id="spRtt">—</span></div>
       </div>
-      <div class="ipc-card-note">浏览器直连 speed.cloudflare.com 实测，最多消耗约 60 MB 流量，手机流量请注意；结果是你到最近 Cloudflare 节点的链路质量，不代表回源速度</div>
+      <div class="ipc-note">浏览器直连 speed.cloudflare.com 实测，最多消耗约 60 MB 流量，手机流量请注意；结果是你到最近 Cloudflare 节点的链路质量，不代表回源速度</div>
     </section>
     <section class="ipc-card rv" style="--d:.24s">
-      <div class="ipc-card-hd"><span class="ipc-card-title">节点历史记录</span><button class="btn-pill" type="button" id="histClear">清除</button></div>
+      <div class="ipc-hd"><span class="ipc-title">节点历史记录</span><button class="btn-pill" type="button" id="histClear">清除</button></div>
       <div id="histBox"></div>
-      <div class="ipc-card-note">历史仅保存在浏览器本地，本站不记录</div>
+      <div class="ipc-note">历史仅保存在浏览器本地，本站不记录</div>
     </section>
   </main>
   </div>
-  <footer class="ipc-footer" id="ipcFoot"></footer>
+  <footer class="ipc-foot" id="ipcFoot"></footer>
 </div>
-<div class="toast-banner" id="ipcToast"></div>
-<script src="../shared/ipc-common.js?v=23"></script>
-<script src="../shared/ipc-router.js?v=23"></script>
+<div class="toast-bar" id="ipcToast"></div>
+<script src="../shared/ipc-common.js?v=24"></script>
+<script src="../shared/ipc-router.js?v=24"></script>
 <script>
 (function(){ /* IIFE：顶层 const COLO / const hist 不进全局词法环境，SPA 换页重复执行不抛重声明错（同 ip 试点） */
-ipcChrome("cloudflare");ipcReveal();
-const vsig=(window.IPC&&IPC.viewSignal)?IPC.viewSignal():null; /* SPA 换页后本视图已卸载：在途 trace / 测速的迟到回写一律停手 */
+ipcChrome("cloudflare");reveal();
+const vsig=ipcVsig(); /* SPA 换页后本视图已卸载：在途 trace / 测速的迟到回写一律停手 */
 const COLO={"SIN":"新加坡","HKG":"香港","TPE":"台北","NRT":"东京","KIX":"大阪","ICN":"首尔","LAX":"洛杉矶","SJC":"圣何塞","SEA":"西雅图","ORD":"芝加哥","DFW":"达拉斯","EWR":"纽瓦克","IAD":"华盛顿","ATL":"亚特兰大","MIA":"迈阿密","YYZ":"多伦多","LHR":"伦敦","FRA":"法兰克福","AMS":"阿姆斯特丹","CDG":"巴黎","MAD":"马德里","MXP":"米兰","ZRH":"苏黎世","ARN":"斯德哥尔摩","WAW":"华沙","VIE":"维也纳","IST":"伊斯坦布尔","DXB":"迪拜","BOM":"孟买","DEL":"德里","MAA":"金奈","BLR":"班加罗尔","KUL":"吉隆坡","BKK":"曼谷","MNL":"马尼拉","CGK":"雅加达","HAN":"河内","SGN":"胡志明市","SYD":"悉尼","MEL":"墨尔本","AKL":"奥克兰","GRU":"圣保罗","SCL":"圣地亚哥","JNB":"约翰内斯堡","CAI":"开罗","LOS":"拉各斯","PVG":"上海","PEK":"北京","CAN":"广州","SZX":"深圳","CTU":"成都","XIY":"西安"};
 const hist=exitHistory("cf");
 function paintHist(){
   const a=hist.load();
-  $("histBox").innerHTML=a.length?a.map(x=>"<div class='kv-row'><span class='kv-k'>"+flagImg(x.cc)+escapeHtml(x.ip)+"</span><span class='kv-v' style='font-weight:500;color:var(--text-secondary)'>"+escapeHtml(x.loc||"")+" · "+new Date(x.ts).toLocaleString()+"</span></div>").join(""):"<div class='empty-note'>暂无记录</div>";
+  $("histBox").innerHTML=a.length?a.map(x=>"<div class='kv-row'><span class='kv-k'>"+flagImg(x.cc)+escHtml(x.ip)+"</span><span class='kv-v' style='font-weight:500;color:var(--ts)'>"+escHtml(x.loc||"")+" · "+new Date(x.ts).toLocaleString()+"</span></div>").join(""):"<div class='emp-note'>暂无记录</div>";
 }
 $("histClear").addEventListener("click",()=>{hist.clear();paintHist()});
 async function run(){
@@ -72,14 +72,14 @@ async function run(){
   let t=null;
   try{t=await traceExit("www.cloudflare.com")}catch(e){}
   if(vsig&&vsig.aborted)return;
-  if(!t){$("mainBox").innerHTML="<div class='empty-note'>trace 端点不可达，未测到</div>";}
+  if(!t){$("mainBox").innerHTML="<div class='emp-note'>trace 端点不可达，未测到</div>";}
   else{
     const city=COLO[t.colo]||"";
     $("mainBox").innerHTML=
-      kvRow("Cloudflare 出口 IP","<span class='mono'>"+escapeHtml(t.ip)+"</span>")+
-      kvRow("命中边缘节点",escapeHtml(t.colo)+(city?" · "+escapeHtml(city):"")+(" · "+escapeHtml(t.loc||"")))+
+      kvRow("Cloudflare 出口 IP","<span class='mono'>"+escHtml(t.ip)+"</span>")+
+      kvRow("命中边缘节点",escHtml(t.colo)+(city?" · "+escHtml(city):"")+(" · "+escHtml(t.loc||"")))+
       kvRow("WARP",t.warp==="on"?"<span class='chip warn'>已开启（免费版）</span>":t.warp==="plus"?"<span class='chip warn'>已开启（WARP+）</span>":"<span class='chip ok'>未开启</span>")+
-      kvRow("协议",escapeHtml((t.http||"—")+" · "+(t.tls||"—")))+
+      kvRow("协议",escHtml((t.http||"—")+" · "+(t.tls||"—")))+
       kvRow("trace 耗时","<span class='mono'>"+t.ms+"ms</span>");
     hist.push(t.ip,t.loc,"colo "+t.colo+(city?" "+city:""));paintHist();
     /* 风险评估：以 CF 出口为对象复用本站评分与安全信号 */
@@ -87,7 +87,7 @@ async function run(){
     const ptr=await ptrOf(t.ip).catch(()=> "");
     const bl=await dnsbl(t.ip).catch(()=>({hits:0,checked:0,names:[]}));
     const d={cc:main?main.cc:"",asnName:main?main.asnName:"",isp:main?main.isp:"",host:ptr,whoisCountry:""};
-    const cls=classify(d);const sc=computeScore(d,cls,bl);const trust=trustOf(sc.score);
+    const cls=classify(d);const sc=scoreOf(d,cls,bl);const trust=trustOf(sc.score);
     const sig=await securitySignals(t.ip);
     if(vsig&&vsig.aborted)return;
     $("riskBox").innerHTML=
@@ -98,7 +98,7 @@ async function run(){
       kvRow("Tor 出口",sig?boolChip(sig.tor,"未检测到","检测到"):"<span class='chip'>未测到</span>")+
       kvRow("机房 / 云服务器 IP",sig?boolChip(sig.datacenter,"未检测到","检测到"):(cls.hosting?"<span class='chip warn'>检测到</span>":"<span class='chip'>未测到</span>"))+
       kvRow("滥用记录",(bl&&bl.checked)?(bl.hits?"<span class='chip warn'>黑名单命中 "+bl.hits+"</span>":"<span class='chip ok'>未检测到</span>"):"<span class='chip'>未测到</span>")+
-      "<div class='ipc-card-note'>数值越低越好；60 以上通常意味着访问 Cloudflare 站点时更容易遇到人机验证或拦截；仅呈现高置信度信号，未检测到不代表绝对安全</div>";
+      "<div class='ipc-note'>数值越低越好；60 以上通常意味着访问 Cloudflare 站点时更容易遇到人机验证或拦截；仅呈现高置信度信号，未检测到不代表绝对安全</div>";
   }
   /* 等级对比 */
   const nets=[
@@ -108,7 +108,7 @@ async function run(){
     {label:"Claude 站点",grade:"一般站点（经 CF）",host:"claude.ai"},
     {label:"ChatGPT 站点",grade:"一般站点（经 CF）",host:"chatgpt.com"}
   ];
-  $("cmpBox").innerHTML="<table class='ipc-table'><tr><th>站点 / 网络</th><th>等级</th><th>命中节点</th><th>延迟</th><th>协议</th></tr>"+nets.map((n,i)=>"<tr><td>"+escapeHtml(n.label)+"</td><td>"+escapeHtml(n.grade)+"</td><td id='cn"+i+"'>"+skl()+"</td><td id='cm"+i+"'>—</td><td id='cp"+i+"'>—</td></tr>").join("")+"</table>";
+  $("cmpBox").innerHTML="<table class='ipc-table'><tr><th>站点 / 网络</th><th>等级</th><th>命中节点</th><th>延迟</th><th>协议</th></tr>"+nets.map((n,i)=>"<tr><td>"+escHtml(n.label)+"</td><td>"+escHtml(n.grade)+"</td><td id='cn"+i+"'>"+skl()+"</td><td id='cm"+i+"'>—</td><td id='cp"+i+"'>—</td></tr>").join("")+"</table>";
   await Promise.all(nets.map(async(n,i)=>{
     try{
       const r=await traceExit(n.host);
@@ -138,7 +138,7 @@ $("speedBtn").addEventListener("click",async()=>{
     $("spUp").innerHTML="<b>"+(body.length*8/sec2/1e6).toFixed(1)+"</b> Mbps";
     const tr=await traceExit("speed.cloudflare.com");
     if(vsig&&vsig.aborted)return;
-    $("spRtt").innerHTML="<b>"+tr.ms+"</b> ms · colo "+escapeHtml(tr.colo);
+    $("spRtt").innerHTML="<b>"+tr.ms+"</b> ms · colo "+escHtml(tr.colo);
   }catch(e){
     if(vsig&&vsig.aborted)return;
     showToast("测速失败，端点不可达");

@@ -6,38 +6,38 @@
 <title>适用场景 - 四大场景星级评定 | IPPure</title>
 <meta name="description" content="按本机出口 IP 的类型、国家与厂商支持情况，对 TikTok、跨境电商、社媒运营、AI 应用做星级评定">
 <meta name="theme-color" content="#EEF6FA">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z' fill='%23229A4E'/></svg>">
-<link rel="preload" href="../shared/ipc-common.css?v=23" as="style">
-<link rel="preload" href="../shared/ipc-common.js?v=23" as="script">
-<link rel="stylesheet" href="../shared/ipc-common.css?v=23">
+<link rel="icon" href="../shared/favicon.svg">
+<link rel="preload" href="../shared/ipc-common.css?v=24" as="style">
+<link rel="preload" href="../shared/ipc-common.js?v=24" as="script">
+<link rel="stylesheet" href="../shared/ipc-common.css?v=24">
 </head>
 <body>
-<div class="app-container">
+<div class="app-wrap">
   <div data-view="scenarios">
-  <header class="hero-header">
+  <header class="hero-hd">
     <div id="ipcHead"></div>
-    <div class="page-head">
-      <div class="page-title">适用场景</div>
+    <div class="pg-head">
+      <div class="pg-title">适用场景</div>
       <div class="page-sub">按出口 IP 的类型、定位国家与 AI 厂商支持情况，对四大使用场景做星级评定</div>
     </div>
   </header>
   <main>
-    <section class="ipc-card rv" style="--d:0s"><div class="ipc-card-hd"><span class="ipc-card-title">场景评定</span></div><div id="gridBox" data-skel="grid"></div></section>
-    <section class="ipc-card rv" style="--d:.05s"><div class="ipc-card-hd"><span class="ipc-card-title">评定依据</span></div><div id="baseBox" data-skel="kvnote:5"></div></section>
+    <section class="ipc-card rv" style="--d:0s"><div class="ipc-hd"><span class="ipc-title">场景评定</span></div><div id="gridBox" data-skel="grid"></div></section>
+    <section class="ipc-card rv" style="--d:.05s"><div class="ipc-hd"><span class="ipc-title">评定依据</span></div><div id="baseBox" data-skel="kvnote:5"></div></section>
   </main>
   </div>
-  <footer class="ipc-footer" id="ipcFoot"></footer>
+  <footer class="ipc-foot" id="ipcFoot"></footer>
 </div>
-<div class="toast-banner" id="ipcToast"></div>
-<script src="../shared/ipc-common.js?v=23"></script>
-<script src="../shared/ipc-router.js?v=23"></script>
+<div class="toast-bar" id="ipcToast"></div>
+<script src="../shared/ipc-common.js?v=24"></script>
+<script src="../shared/ipc-router.js?v=24"></script>
 <script>
-ipcChrome("scenarios");ipcReveal();
+ipcChrome("scenarios");reveal();
 async function run(){
-  const vsig=(window.IPC&&IPC.viewSignal)?IPC.viewSignal():null; /* SPA 换页后本视图已卸载：在途查询的迟到回写一律停手 */
-  const ip=await ipcOwnExitIp().catch(()=> "");
+  const vsig=ipcVsig(); /* SPA 换页后本视图已卸载：在途查询的迟到回写一律停手 */
+  const ip=await ownExitIp().catch(()=> "");
   if(vsig&&vsig.aborted)return;
-  if(!ip){$("gridBox").innerHTML="<div class='empty-note'>"+L("未测到本机出口 IP","Exit IP not measured")+"</div>";return}
+  if(!ip){$("gridBox").innerHTML="<div class='emp-note'>"+L("未测到本机出口 IP","Exit IP not measured")+"</div>";return}
   const g=await geoMulti(ip).catch(()=>null);
   if(vsig&&vsig.aborted)return;
   const main=g?g.main:null;
@@ -52,17 +52,17 @@ async function run(){
   const d={cc:main?main.cc:"",asnName:main?main.asnName:"",isp:main?main.isp:"",host:ptr||"",netname:"",asnHolder:(ov&&ov.holder)||"",whoisCountry:wmap.country||""};
   const cls=classify(d);
   const sc=ipcScenes(cls,d.cc);
-  const typeTxt=cls.type==="residential"?L("住宅 IP","Residential"):cls.type==="hosting"?L("机房 IP","Hosting / datacenter"):L("商宽 IP","Business");
-  $("gridBox").innerHTML="<div class='sc-grid'>"+sc.map(s=>"<div class='sc-cell'><div class='sc-cell-name'>"+escapeHtml(s[0])+"</div><div class='sc-stars'>"+ipcStarsHtml(s[1])+"</div><div class='sc-verdict'><span class='chip "+ipcSuitCls(s[1])+"'>"+ipcSuitTxt(s[1])+"</span></div></div>").join("")+"</div>";
+  const typeTxt=typeTxtOf(cls);
+  $("gridBox").innerHTML="<div class='sc-grid'>"+sc.map(s=>"<div class='sc-cell'><div class='sc-cell-name'>"+escHtml(s[0])+"</div><div class='sc-stars'>"+ipcStarsHtml(s[1])+"</div><div class='sc-verdict'><span class='chip "+ipcSuitCls(s[1])+"'>"+ipcSuitTxt(s[1])+"</span></div></div>").join("")+"</div>";
   const llmOk=Object.keys(window.IPC_LLM_LISTS).filter(n=>(window.IPC_LLM_LISTS[n]||[]).includes((d.cc||"").toUpperCase())).length;
   $("baseBox").innerHTML=[
-    kvRow(L("出口 IP","Exit IP"),"<span class='mono'>"+escapeHtml(ip)+"</span>"),
+    kvRow(L("出口 IP","Exit IP"),"<span class='mono'>"+escHtml(ip)+"</span>"),
     kvRow(L("IP 类型","IP type"),"<span class='chip'>"+typeTxt+"</span>"),
-    kvRow(L("定位国家","Located country"),flagImg(d.cc)+escapeHtml(main?([main.country,main.city].filter(Boolean).join(" · ")||"—"):"—")),
+    kvRow(L("定位国家","Located country"),flagImg(d.cc)+escHtml(main?([main.country,main.city].filter(Boolean).join(" · ")||"—"):"—")),
     kvRow(L("AI 厂商支持","AI vendor support"),llmOk+" / 4"),
     kvRow(L("VPN / 代理特征","VPN / proxy traits"),cls.vpn?"<span class='chip warn'>"+L("检测到（场景评级各降一级）","Detected (each scene −1 star)")+"</span>":"<span class='chip ok'>"+L("未检测到","Not detected")+"</span>")
   ].join("")+
-  "<div class='ipc-card-note'>"+L("评定口径与主页一致：住宅 IP 基线最高、机房最低；出口在中国大陆时 TikTok 与社媒运营直接降为一星","Same rules as the homepage: residential baselines highest, hosting lowest; mainland-China exits drop TikTok and social to one star")+"</div>";
+  "<div class='ipc-note'>"+L("评定口径与主页一致：住宅 IP 基线最高、机房最低；出口在中国大陆时 TikTok 与社媒运营直接降为一星","Same rules as the homepage: residential baselines highest, hosting lowest; mainland-China exits drop TikTok and social to one star")+"</div>";
 }
 run();
 </script>

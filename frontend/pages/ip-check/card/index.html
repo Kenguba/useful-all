@@ -6,43 +6,43 @@
 <title>IP 信息卡片生成 | IPPure</title>
 <meta name="description" content="把你当前出口 IP 的归属、ASN、网络类型与风险等级生成一张可下载的信息卡">
 <meta name="theme-color" content="#EEF6FA">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z' fill='%23229A4E'/></svg>">
-<link rel="preload" href="../shared/ipc-common.css?v=23" as="style">
-<link rel="preload" href="../shared/ipc-common.js?v=23" as="script">
-<link rel="stylesheet" href="../shared/ipc-common.css?v=23">
+<link rel="icon" href="../shared/favicon.svg">
+<link rel="preload" href="../shared/ipc-common.css?v=24" as="style">
+<link rel="preload" href="../shared/ipc-common.js?v=24" as="script">
+<link rel="stylesheet" href="../shared/ipc-common.css?v=24">
 </head>
 <body>
-<div class="app-container">
+<div class="app-wrap">
   <div data-view="card">
-  <header class="hero-header">
+  <header class="hero-hd">
     <div id="ipcHead"></div>
-    <div class="page-head">
-      <div class="page-title">IP 信息卡片</div>
+    <div class="pg-head">
+      <div class="pg-title">IP 信息卡片</div>
       <div class="page-sub">实时识别你当前出口的 IP、国家城市、ASN 归属、网络类型与风险等级，在本页生成一张卡片图，可保存为 PNG</div>
     </div>
   </header>
   <main>
     <section class="ipc-card rv" style="--d:0s">
-      <div class="ipc-card-hd"><span class="ipc-card-title">风格</span></div>
+      <div class="ipc-hd"><span class="ipc-title">风格</span></div>
       <div class="tabs" id="styles"></div>
-      <canvas id="cv" width="1440" height="680" style="width:100%;height:auto;border-radius:16px;display:block;background:var(--card-sub-bg)"></canvas>
+      <canvas id="cv" width="1440" height="680" style="width:100%;height:auto;border-radius:16px;display:block;background:var(--cs)"></canvas>
       <div style="display:flex;gap:9px;padding:12px 0 8px">
         <button class="btn-pill btn-primary" type="button" id="dl" style="flex:1;padding:10px">下载 PNG</button>
         <button class="btn-pill" type="button" id="regen" style="flex:1;padding:10px">重新检测生成</button>
       </div>
-      <div class="ipc-card-note">本页是页内生成版：卡片数据是你此刻的真实出口；可嵌入博客 / 论坛签名档、按访客 IP 动态渲染的服务端 SVG 版需要后端支持，本期未做</div>
+      <div class="ipc-note">本页是页内生成版：卡片数据是你此刻的真实出口；可嵌入博客 / 论坛签名档、按访客 IP 动态渲染的服务端 SVG 版需要后端支持，本期未做</div>
     </section>
   </main>
   </div>
-  <footer class="ipc-footer" id="ipcFoot"></footer>
+  <footer class="ipc-foot" id="ipcFoot"></footer>
 </div>
-<div class="toast-banner" id="ipcToast"></div>
-<script src="../shared/ipc-common.js?v=23"></script>
-<script src="../shared/ipc-router.js?v=23"></script>
+<div class="toast-bar" id="ipcToast"></div>
+<script src="../shared/ipc-common.js?v=24"></script>
+<script src="../shared/ipc-router.js?v=24"></script>
 <script>
 (function(){ /* IIFE：顶层 const STYLES、let curStyle / curData 不进全局词法环境，SPA 换页重复执行不抛重声明错（同 ip 试点） */
-ipcChrome("card");ipcReveal();
-const vsig=(window.IPC&&IPC.viewSignal)?IPC.viewSignal():null; /* SPA 换页后本视图已卸载：在途检测不回写卡片数据 */
+ipcChrome("card");reveal();
+const vsig=ipcVsig(); /* SPA 换页后本视图已卸载：在途检测不回写卡片数据 */
 const STYLES=[
   {key:"light",name:"极简浅色",bg1:"#F6FAF7",bg2:"#EAF4FF",fg:"#0F172A",sub:"#5B6B7B",acc:"#229A4E"},
   {key:"dark",name:"深色终端",bg1:"#0B1120",bg2:"#12233D",fg:"#E8F5EC",sub:"#8FA3B8",acc:"#4ADE80"},
@@ -98,7 +98,7 @@ async function gen(){
   const bl=await dnsbl(ip).catch(()=>({hits:0,checked:0,names:[]}));
   if(vsig&&vsig.aborted)return;
   const d={cc:main?main.cc:"",asnName:main?main.asnName:"",isp:main?main.isp:"",host:ptr,whoisCountry:""};
-  const cls=classify(d);const sc=computeScore(d,cls,bl);const trust=trustOf(sc.score);
+  const cls=classify(d);const sc=scoreOf(d,cls,bl);const trust=trustOf(sc.score);
   curData={ip:ip,country:main?main.country:"",region:main?main.region:"",city:main?main.city:"",asn:main?main.asn:"",asnName:main?main.asnName:"",isp:main?main.isp:"",tz:main?main.tz:"",
     typeTxt:cls.type==="residential"?"住宅 IP":cls.type==="hosting"?"机房 IP":"商宽 IP",trust:trust,trustTxt:trustLabel(trust)};
   draw();

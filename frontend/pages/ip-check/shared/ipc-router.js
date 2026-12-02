@@ -7,7 +7,7 @@
    ③ 视图脚本第一步照旧调用 ipcChrome(key)，与整页加载走同一条路径——路由不代劳重建 chrome（主页 chrome 在其视图内自带，不调 ipcChrome）；
    ④ 卸载清理用 IPC.onUnmount(fn) 注册（换页时依次执行并清空）；在途异步回写用 IPC.viewSignal() 守卫：signal.aborted 为真即停手；
    ⑤ 视图自有 head <style> 随视图走：进站给本页样式打当前视图标记，换页摘旧 adopt 新（只有主页有整页级 head 样式，子页恒无操作）；
-   ⑥ 纯页内锚点（同路径同查询、只差 # 片段）不拦截，放行页面自己的点击处理（主页品牌 #mainIpCard、href="#" 的 IP 文本）。
+   ⑥ 纯页内锚点（同路径同查询、只差 # 片段）不拦截，放行页面自己的点击处理（主页品牌 #ipCard、href="#" 的 IP 文本）。
    历史分工（与弹窗栈的约定，全站只有这一套）：栈的 {ipcStack} 条目归栈管，视图的 {ipcView:key} 条目归本文件管；
    导航开始时若栈有待消费条目（history.state.ipcStack），先 stack.dismiss() 只关面板不清历史，换页成功后 replaceState 把该条目回收为新视图条目；
    于是后退顺序恒为「先关面板、再换视图」，不留空条目。popstate 时按 location 路径定视图（栈条目的 URL 恒等于其所属视图，关面板那次后退到这里必然同 key、无操作）。
@@ -56,7 +56,7 @@
       const st=document.createElement("style");
       st.textContent=".ipc-progress{position:fixed;top:0;left:0;right:0;height:2.5px;z-index:200;pointer-events:none;opacity:0;transition:opacity .15s var(--ease-out)}"
         +".ipc-progress.on{opacity:1}"
-        +".ipc-progress i{display:block;height:100%;width:0;background:var(--theme-accent);border-radius:0 2px 2px 0}"
+        +".ipc-progress i{display:block;height:100%;width:0;background:var(--ta);border-radius:0 2px 2px 0}"
         +".ipc-progress i.fill{transition:width 6s cubic-bezier(.22,.9,.28,1)}"
         +".ipc-progress i.done{transition:width .18s var(--ease-out)}";
       document.head.appendChild(st);
