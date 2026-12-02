@@ -419,7 +419,16 @@ function ipcChrome(activeKey){
     onTap:()=>{if(IPC.stack.isOpen(thP)){IPC.stack.requestClose();return}isDarkMode=!isDarkMode;db.classList.add("rotating");setTimeout(()=>db.classList.remove("rotating"),450);applyDark();applyThemeByGlobalIndex(currentGlobalThemeIndex);try{localStorage.setItem("ip-dark",isDarkMode?"1":"0")}catch(e){}writeSharedA();showToast(isDarkMode?L("已开启深色模式（长按可选 12 色主题）","Dark mode on (long-press for themes)"):L("已切换浅色模式","Light mode on"))}});
   document.querySelectorAll(".theme-swatch-item").forEach(el=>el.addEventListener("click",()=>{applyThemeByGlobalIndex(Number(el.getAttribute("data-theme-idx")));IPC.stack.close(thP);showToast(L("主题已切换","Theme changed"))}));
   ipcSkeletons();
-  $("langBtn").addEventListener("click",()=>{currentLang=currentLang==="en"?"zh":"en";try{localStorage.setItem("ip-lang",currentLang)}catch(e){}writeSharedA();location.reload()});
+  $("langBtn").addEventListener("click",()=>{
+    const topEl=IPC.stack.top();
+    const kind=topEl?(/theme/i.test(topEl.id||"")?"theme":"nav"):null;
+    currentLang=currentLang==="en"?"zh":"en";
+    try{localStorage.setItem("ip-lang",currentLang)}catch(e){}
+    writeSharedA();
+    ipcChrome(activeKey);
+    if(kind){const p=$(kind==="theme"?"ipcThemePanel":"ipcNavPanel");if(p)IPC.stack.open(p)}
+    if(typeof window.ipcLangRerender==="function"){try{window.ipcLangRerender()}catch(e){}}
+  });
   IPC.bindPrefetch(head,".nav-menu-item");
   IPC.loadOnce("navSpec",()=>IPC.speculation(NAV_MODULES.map(m=>IPC_BASE+m.path)));
   applyDark();applyThemeByGlobalIndex(currentGlobalThemeIndex);
