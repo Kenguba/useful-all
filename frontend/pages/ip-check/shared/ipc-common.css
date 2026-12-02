@@ -39,8 +39,9 @@ button{font-family:inherit}
 .lang-pill-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--card-border);background:var(--pill-surface);box-shadow:var(--pill-shadow);color:var(--text-primary);border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:600;cursor:pointer;transition:transform .18s var(--ease-out),box-shadow .25s ease}
 .lang-pill-btn:active{transform:scale(.96)}
 .lang-pill-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
-.theme-mode-btn,.hamburger-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--card-border);background:var(--pill-surface);box-shadow:var(--pill-shadow);color:var(--text-primary);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .18s var(--ease-out)}
+.theme-mode-btn,.hamburger-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--card-border);background:var(--pill-surface);box-shadow:var(--pill-shadow);color:var(--text-primary);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .18s var(--ease-out);touch-action:none}
 .theme-mode-btn:active,.hamburger-btn:active{transform:scale(.93)}
+.theme-mode-btn.pressing,.hamburger-btn.pressing{transform:scale(.93)}
 .theme-mode-btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
 .theme-mode-btn.rotating svg{animation:ipc-rot .45s var(--ease-out)}
 @keyframes ipc-rot{from{transform:rotate(0)}to{transform:rotate(160deg)}}
@@ -49,9 +50,10 @@ button{font-family:inherit}
 .page-sub{margin-top:6px;font-size:13.5px;color:var(--text-secondary);line-height:1.55}
 
 /* ---------- 弹层（菜单 / 主题） ---------- */
-.ipc-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.18);opacity:0;pointer-events:none;transition:opacity .28s ease;z-index:60}
+.ipc-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.82);opacity:0;pointer-events:none;transition:opacity .28s ease;z-index:60;overscroll-behavior:none}
 .ipc-backdrop.open{opacity:1;pointer-events:auto}
-.ipc-panel{position:absolute;top:52px;right:0;width:min(338px,calc(100vw - 24px));max-height:min(70vh,560px);overflow-y:auto;background:var(--card-bg);border-radius:22px;box-shadow:0 24px 60px rgba(15,23,42,.20),0 4px 16px rgba(15,23,42,.08);padding:14px;z-index:70;opacity:0;transform:translateY(-8px) scale(.985);transform-origin:top right;pointer-events:none;transition:opacity .24s ease,transform .3s var(--ease-out)}
+html.ipc-scroll-lock,body.ipc-scroll-lock{overflow:hidden}
+.ipc-panel{position:absolute;top:52px;right:0;width:min(338px,calc(100vw - 24px));max-height:min(70vh,560px);overflow-y:auto;overscroll-behavior:none;background:var(--card-bg);border-radius:22px;box-shadow:0 24px 60px rgba(15,23,42,.20),0 4px 16px rgba(15,23,42,.08);padding:14px;z-index:70;opacity:0;transform:translateY(-8px) scale(.985);transform-origin:top right;pointer-events:none;transition:opacity .24s ease,transform .3s var(--ease-out)}
 .ipc-panel.open{opacity:1;transform:none;pointer-events:auto}
 .ipc-panel.closing{transition:opacity .15s ease,transform .18s ease}
 .panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 4px}
@@ -60,6 +62,7 @@ button{font-family:inherit}
 .nav-menu-list{display:flex;flex-direction:column}
 .nav-menu-item{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:14px;width:100%;text-align:left;transition:background-color .18s ease}
 .nav-menu-item:hover{background:var(--card-sub-bg)}
+.nav-menu-item.sliding-hover{background:var(--card-sub-bg)}
 .nav-menu-item.cur{background:var(--theme-tag-bg)}
 .nav-menu-icon{width:34px;height:34px;flex:none;border-radius:11px;background:var(--card-sub-bg);color:var(--theme-accent);display:inline-flex;align-items:center;justify-content:center}
 .nav-menu-icon svg{width:17px;height:17px}

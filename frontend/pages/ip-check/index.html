@@ -240,7 +240,8 @@
                   box-shadow 0.3s ease;
     }
 
-    .theme-mode-btn {
+    .theme-mode-btn,
+    .hamburger-btn {
       touch-action: none;
     }
 
@@ -250,6 +251,7 @@
     }
 
     .theme-mode-btn.pressing,
+    .hamburger-btn.pressing,
     .hamburger-btn:active {
       transform: scale(0.9);
       box-shadow: 0 0 0 4px var(--search-glow);
@@ -277,10 +279,11 @@
       position: fixed;
       inset: 0;
       z-index: 98;
-      background: rgba(15, 23, 42, 0.08);
+      background: rgba(15, 23, 42, 0.82);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s ease;
+      overscroll-behavior: none;
     }
 
     .theme-panel-backdrop.open,
@@ -304,6 +307,7 @@
       box-shadow: 0 20px 40px -10px rgba(15, 23, 42, 0.18),
                   0 4px 16px rgba(15, 23, 42, 0.06);
       z-index: 101;
+      overscroll-behavior: none;
       opacity: 0;
       transform: translateY(-10px) scale(0.92);
       transform-origin: top right;
@@ -443,6 +447,14 @@
     }
 
     [data-dark="true"] .nav-menu-item:active {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .nav-menu-item.sliding-hover {
+      background: var(--theme-tag-bg);
+    }
+
+    [data-dark="true"] .nav-menu-item.sliding-hover {
       background: rgba(255, 255, 255, 0.08);
     }
 
@@ -1707,6 +1719,10 @@
       overflow: hidden;
     }
 
+    html.ipc-scroll-lock, body.ipc-scroll-lock {
+      overflow: hidden;
+    }
+
     .modal-card {
       width: 100%;
       max-width: 420px;
@@ -2325,6 +2341,7 @@
 
   
 
+<script src="shared/ipc-common.js"></script>
 <script>"use strict";
 const $=id=>document.getElementById(id);
 /* ================= 12 色主题体系（新稿） ================= */
@@ -2529,7 +2546,7 @@ function renderThemeSwatches(){
 function updateSwatchActiveState(){
   document.querySelectorAll(".theme-swatch-item").forEach(el=>el.classList.toggle("active",Number(el.getAttribute("data-theme-idx"))===currentGlobalThemeIndex));
 }
-function panelVisual(open){$("themePopover").classList.toggle("open",open);$("themeBackdrop").classList.toggle("open",open);if(!open)document.querySelectorAll(".theme-swatch-item").forEach(el=>el.classList.remove("sliding-hover"))}
+function panelVisual(open){const p=$("themePopover");const was=p.classList.contains("open");p.classList.toggle("open",open);$("themeBackdrop").classList.toggle("open",open);if(open&&!was)IPC.lockScroll();if(!open&&was)IPC.unlockScroll();if(!open)document.querySelectorAll(".theme-swatch-item").forEach(el=>el.classList.remove("sliding-hover"))}
 function openThemePanel(){menuVisual(false);spaPush({menu:false,panel:true});panelVisual(true);if(navigator.vibrate)navigator.vibrate(18)}
 function closeThemePanel(){
   if(history.state&&history.state.spa&&history.state.spa.panel){history.back();return}
@@ -2547,32 +2564,16 @@ function toggleDarkMode(){
   writeSharedA();
   showToast(currentLang==="zh"?(isDarkMode?"已开启深色模式（长按按钮可选 12 色主题）":"已切换浅色模式"):(isDarkMode?"Dark mode on (long-press for 12 themes)":"Light mode on"));
 }
-(function initThemeButtonGestures(){
-  const btn=$("darkModeBtn");if(!btn)return;
-  let pressTimer=null,isLong=false,isDown=false,lastIdx=null;
-  btn.addEventListener("pointerdown",e=>{
-    if(e.button&&e.button!==0)return;
-    isDown=true;isLong=false;lastIdx=null;btn.classList.add("pressing");
-    try{btn.setPointerCapture(e.pointerId)}catch(_){}
-    pressTimer=setTimeout(()=>{if(!isDown)return;isLong=true;openThemePanel()},320);
-  });
-  btn.addEventListener("pointermove",e=>{
-    if(!isDown||!isLong)return;
-    const el=document.elementFromPoint(e.clientX,e.clientY);
-    const item=el?el.closest(".theme-swatch-item"):null;
-    document.querySelectorAll(".theme-swatch-item").forEach(x=>x.classList.toggle("sliding-hover",x===item));
-    if(item){const idx=Number(item.getAttribute("data-theme-idx"));if(idx!==lastIdx){lastIdx=idx;applyThemeByGlobalIndex(idx);if(navigator.vibrate)navigator.vibrate(8)}}
-  });
-  const finish=()=>{
-    if(!isDown)return;
-    isDown=false;clearTimeout(pressTimer);btn.classList.remove("pressing");
-    if(!isLong){if($("themePopover").classList.contains("open"))closeThemePanel();else toggleDarkMode()}
-    else if(lastIdx!==null)closeThemePanel();
-  };
-  btn.addEventListener("pointerup",finish);
-  btn.addEventListener("pointercancel",finish);
-  btn.addEventListener("contextmenu",e=>e.preventDefault());
-})();
+/* 主题键与汉堡键手势统一走共享 IPC.attachPressDrag（唯一实现，见 shared/ipc-common.js） */
+IPC.attachPressDrag({el:$("darkModeBtn"),threshold:320,itemSelector:".theme-swatch-item",
+  onOpen:openThemePanel,
+  onSlide:item=>{if(item){applyThemeByGlobalIndex(Number(item.getAttribute("data-theme-idx")));if(navigator.vibrate)navigator.vibrate(8)}},
+  onSelect:()=>closeThemePanel(),
+  onTap:()=>{if($("themePopover").classList.contains("open"))closeThemePanel();else toggleDarkMode()}});
+IPC.attachPressDrag({el:$("hamburgerBtn"),threshold:320,itemSelector:".nav-menu-item",
+  onOpen:()=>{if(!$("navDropdownPanel").classList.contains("open"))toggleNavMenu()},
+  onSelect:item=>item.click(),
+  onClick:toggleNavMenu});
 /* ================= 顶部导航菜单 ================= */
 const NAV_ITEMS=[
   {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M12 21.2S5 15.9 5 10a7 7 0 1 1 14 0c0 5.9-7 11.2-7 11.2z"/><circle cx="12" cy="10" r="2.6"/></svg>',zh:"IP 定位信息",en:"IP Geolocation",dzh:"多源共识定位与 ASN",den:"Multi-source geolocation & ASN",target:"mainIpCard"},
@@ -2654,7 +2655,7 @@ function jumpToSection(id,smooth){
   }
   el.scrollIntoView({behavior:smooth?"smooth":"instant",block:"start"});
 }
-function menuVisual(open){$("navDropdownPanel").classList.toggle("open",open);$("navMenuBackdrop").classList.toggle("open",open)}
+function menuVisual(open){const p=$("navDropdownPanel");const was=p.classList.contains("open");p.classList.toggle("open",open);$("navMenuBackdrop").classList.toggle("open",open);if(open&&!was)IPC.lockScroll();if(!open&&was)IPC.unlockScroll();if(!open)document.querySelectorAll(".nav-menu-item").forEach(el=>el.classList.remove("sliding-hover"))}
 function toggleNavMenu(){
   if($("navDropdownPanel").classList.contains("open")){closeNavMenu();return}
   spaPush({menu:true});menuVisual(true);
@@ -4044,8 +4045,8 @@ $("historyBar").addEventListener("click",e=>{const c=e.target.closest(".preset-c
 renderHistory();
 $("langBtn").addEventListener("click",toggleLanguage);
 $("themeBackdrop").addEventListener("click",closeThemePanel);
-$("hamburgerBtn").addEventListener("click",toggleNavMenu);
 $("navMenuBackdrop").addEventListener("click",closeNavMenu);
+["themeBackdrop","navMenuBackdrop"].forEach(id=>{const bd=$(id);["touchmove","wheel"].forEach(ev=>bd.addEventListener(ev,e=>e.preventDefault(),{passive:false}))});
 
 const q=new URLSearchParams(location.search);
 const qip=(q.get("ip")||"").trim();

@@ -1,15 +1,76 @@
 "use strict";
+/* ---------- 通用助手（全站唯一实现）：滚动锁 + PDR 按压拖选，主页与子页共用，禁止在别处重写 ---------- */
+window.IPC=(function(){
+  let lockCount=0,lockY=0;
+  function lockScroll(){
+    if(lockCount++>0)return;
+    lockY=window.scrollY||0;
+    document.documentElement.classList.add("ipc-scroll-lock");
+    if(document.body)document.body.classList.add("ipc-scroll-lock");
+  }
+  function unlockScroll(){
+    if(lockCount===0)return;
+    if(--lockCount>0)return;
+    document.documentElement.classList.remove("ipc-scroll-lock");
+    if(document.body)document.body.classList.remove("ipc-scroll-lock");
+    if(window.scrollY!==lockY)window.scrollTo(0,lockY);
+  }
+  /* PDR：短按走 onTap（指针抬起）/ onClick（真实 click，内部吞掉长按那次）；长按到时 onOpen；滑动命中经 itemSelector+closest（或 hitItem）解析并切换 highlightClass，高亮变化时回调 onSlide；松手命中走 onSelect、未命中走 onMiss；cancelOnLeave 时未达长按前滑出按钮即取消本次按压 */
+  function attachPressDrag(o){
+    const btn=o.el;if(!btn)return;
+    const threshold=o.threshold||320,hlClass=o.highlightClass||"sliding-hover";
+    let timer=null,down=false,long=false,cancelled=false,cur=null,suppress=false;
+    function setHover(item){
+      if(o.itemSelector)document.querySelectorAll(o.itemSelector).forEach(x=>x.classList.toggle(hlClass,x===item));
+      if(item!==cur){cur=item;if(o.onSlide)o.onSlide(item)}
+    }
+    function hit(e){
+      if(o.hitItem)return o.hitItem(e);
+      const el=document.elementFromPoint(e.clientX,e.clientY);
+      return el&&o.itemSelector?el.closest(o.itemSelector):null;
+    }
+    btn.addEventListener("pointerdown",e=>{
+      if(e.button&&e.button!==0)return;
+      down=true;long=false;cancelled=false;cur=null;btn.classList.add("pressing");
+      try{btn.setPointerCapture(e.pointerId)}catch(_){}
+      clearTimeout(timer);
+      timer=setTimeout(()=>{if(!down||cancelled)return;long=true;if(o.onOpen)o.onOpen()},threshold);
+    });
+    btn.addEventListener("pointermove",e=>{
+      if(!down)return;
+      if(!long){
+        if(o.cancelOnLeave){const el=document.elementFromPoint(e.clientX,e.clientY);if(el!==btn&&!btn.contains(el)){cancelled=true;clearTimeout(timer)}}
+        return;
+      }
+      setHover(hit(e));
+    });
+    function finish(e){
+      if(!down)return;
+      down=false;clearTimeout(timer);btn.classList.remove("pressing");
+      if(cancelled){setHover(null);return}
+      if(!long){if(o.onTap)o.onTap(e);return}
+      if(e.type==="pointerup")suppress=true;
+      const item=cur;setHover(null);
+      if(item){if(o.onSelect)o.onSelect(item)}else if(o.onMiss)o.onMiss();
+    }
+    btn.addEventListener("pointerup",finish);
+    btn.addEventListener("pointercancel",finish);
+    if(o.onClick)btn.addEventListener("click",e=>{if(suppress){suppress=false;return}o.onClick(e)});
+    btn.addEventListener("contextmenu",e=>e.preventDefault());
+  }
+  return{lockScroll:lockScroll,unlockScroll:unlockScroll,attachPressDrag:attachPressDrag};
+})();
 /* ip-check 子页面共享逻辑：主题/Cookie A、导航、数据源、出口探测、DNS/WebRTC、指纹
    与主页 index.html 同源实现，各子页只写本页特有部分，禁止复制本文件内容到页面里 */
-const $=id=>document.getElementById(id);
+window.$=id=>document.getElementById(id);
 const IPC_BASE="../";
-let currentLang="zh",isDarkMode=false,currentGlobalThemeIndex=11;
+window.currentLang="zh";window.isDarkMode=false;window.currentGlobalThemeIndex=11;
 try{
   if(localStorage.getItem("ip-dark")==="1")isDarkMode=true;
   if(localStorage.getItem("ip-lang")==="en")currentLang="en";
   const ti=parseInt(localStorage.getItem("ip-theme-idx"),10);if(ti>=0&&ti<=11)currentGlobalThemeIndex=ti;
 }catch(e){}
-const allThemes = [
+window.allThemes = [
       {
         name: "01 · 冰川晴空",
         nameEn: "01 · Glacier Sky",
@@ -231,19 +292,18 @@ function ipcChrome(activeKey){
   const foot=$("ipcFoot");
   if(foot)foot.innerHTML="<div>"+L("定位多源共识 · RIPEstat 路由与 WHOIS · DNSBL 黑名单","Multi-source geolocation · RIPEstat · DNSBL")+"</div><div>"+L("全部检测均在本机浏览器实时执行","All checks run live in your browser")+"</div><div>"+L("本站无广告、无追踪脚本","No ads, no trackers")+"</div>";
   const bd=$("ipcBackdrop");
-  function closePanels(){document.querySelectorAll(".ipc-panel.open").forEach(p=>{p.classList.add("closing");p.classList.remove("open");setTimeout(()=>p.classList.remove("closing"),180)});bd.classList.remove("open")}
-  function openPanel(id){const p=$(id);const was=p.classList.contains("open");closePanels();if(!was){requestAnimationFrame(()=>{p.classList.add("open");bd.classList.add("open")})}}
-  $("ipcMenuBtn").addEventListener("click",()=>openPanel("ipcNavPanel"));
+  function closePanels(){const anyOpen=document.querySelector(".ipc-panel.open");document.querySelectorAll(".ipc-panel.open").forEach(p=>{p.classList.add("closing");p.classList.remove("open");setTimeout(()=>p.classList.remove("closing"),180)});bd.classList.remove("open");if(anyOpen)IPC.unlockScroll()}
+  function openPanel(id){const p=$(id);const was=p.classList.contains("open");closePanels();if(!was){requestAnimationFrame(()=>{p.classList.add("open");bd.classList.add("open");IPC.lockScroll()})}}
+  ["touchmove","wheel"].forEach(ev=>bd.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
   bd.addEventListener("click",closePanels);
-  let pressTimer=null,isLong=false;
+  IPC.attachPressDrag({el:$("ipcMenuBtn"),threshold:420,itemSelector:".nav-menu-item",
+    onOpen:()=>{if(!$("ipcNavPanel").classList.contains("open"))openPanel("ipcNavPanel")},
+    onSelect:item=>item.click(),
+    onClick:()=>openPanel("ipcNavPanel")});
   const db=$("darkModeBtn");
-  db.addEventListener("pointerdown",()=>{isLong=false;pressTimer=setTimeout(()=>{isLong=true;openPanel("ipcThemePanel")},420)});
-  ["pointerup","pointercancel","pointerleave"].forEach(ev=>db.addEventListener(ev,()=>{
-    clearTimeout(pressTimer);
-    if(ev==="pointerup"&&!isLong){isDarkMode=!isDarkMode;db.classList.add("rotating");setTimeout(()=>db.classList.remove("rotating"),450);applyDark();applyThemeByGlobalIndex(currentGlobalThemeIndex);try{localStorage.setItem("ip-dark",isDarkMode?"1":"0")}catch(e){}writeSharedA();showToast(isDarkMode?L("已开启深色模式（长按可选 12 色主题）","Dark mode on (long-press for themes)"):L("已切换浅色模式","Light mode on"))}
-    isLong=false;
-  }));
-  db.addEventListener("contextmenu",e=>e.preventDefault());
+  IPC.attachPressDrag({el:db,threshold:420,cancelOnLeave:true,
+    onOpen:()=>openPanel("ipcThemePanel"),
+    onTap:()=>{isDarkMode=!isDarkMode;db.classList.add("rotating");setTimeout(()=>db.classList.remove("rotating"),450);applyDark();applyThemeByGlobalIndex(currentGlobalThemeIndex);try{localStorage.setItem("ip-dark",isDarkMode?"1":"0")}catch(e){}writeSharedA();showToast(isDarkMode?L("已开启深色模式（长按可选 12 色主题）","Dark mode on (long-press for themes)"):L("已切换浅色模式","Light mode on"))}});
   document.querySelectorAll(".theme-swatch-item").forEach(el=>el.addEventListener("click",()=>{applyThemeByGlobalIndex(Number(el.getAttribute("data-theme-idx")));closePanels();showToast(L("主题已切换","Theme changed"))}));
   $("langBtn").addEventListener("click",()=>{currentLang=currentLang==="en"?"zh":"en";try{localStorage.setItem("ip-lang",currentLang)}catch(e){}writeSharedA();location.reload()});
   applyDark();applyThemeByGlobalIndex(currentGlobalThemeIndex);
@@ -266,7 +326,7 @@ async function fetchText(url,ms){
   try{const r=await fetch(url,{signal:ctl.signal});if(!r.ok)throw new Error("http "+r.status);return await r.text()}
   finally{clearTimeout(t)}
 }
-const settled=ps=>Promise.allSettled(ps).then(rs=>rs.map(r=>r.status==="fulfilled"?r.value:null));
+window.settled=ps=>Promise.allSettled(ps).then(rs=>rs.map(r=>r.status==="fulfilled"?r.value:null));
 async function srcIpWho(ip){
   const j=await fetchJSON("https://ipwho.is/"+(ip||""));
   if(!j||j.success===false)throw new Error("ipwho");
@@ -318,8 +378,8 @@ async function dnsbl(ip){
   });
   return{hits:hits,checked:checked,names:names};
 }
-const HOST_KW=["linode","akamai","amazon","aws","google","microsoft","azure","digitalocean","vultr","oracle","ovh","hetzner","aliyun","alibaba","tencent","cloudflare","datacenter","data center","data-center","hosting","server","cloud","choopa","contabo","zenlayer","leaseweb","colocation","vps","dedicated"];
-const VPN_KW=["vpn","proxy","tor","anonymous","nord","expressvpn","surfshark","mullvad"];
+window.HOST_KW=["linode","akamai","amazon","aws","google","microsoft","azure","digitalocean","vultr","oracle","ovh","hetzner","aliyun","alibaba","tencent","cloudflare","datacenter","data center","data-center","hosting","server","cloud","choopa","contabo","zenlayer","leaseweb","colocation","vps","dedicated"];
+window.VPN_KW=["vpn","proxy","tor","anonymous","nord","expressvpn","surfshark","mullvad"];
 function classify(d){
   const txt=((d.asnHolder||"")+" "+(d.asnName||"")+" "+(d.isp||"")+" "+(d.netname||"")+" "+(d.host||"")).toLowerCase();
   const hosting=HOST_KW.some(k=>txt.includes(k));
@@ -428,8 +488,8 @@ async function latencyOf(url,rounds,timeout){
   return vals[Math.floor(vals.length/2)];
 }
 /* ---------- DNS 泄露（权威日志法主检测 + DoH 兜底，与主页同口径） ---------- */
-const DNSLEAK_API="https://word.jpedu.asia/dnsleak/result?token=";
-const DNSLEAK_ZONE="leak.jpedu.asia";
+window.DNSLEAK_API="https://word.jpedu.asia/dnsleak/result?token=";
+window.DNSLEAK_ZONE="leak.jpedu.asia";
 function dnsleakToken(){const a=new Uint8Array(12);crypto.getRandomValues(a);return Array.from(a,b=>b.toString(16).padStart(2,"0")).join("")}
 function dnsleakTrigger(token){
   for(let i=0;i<6;i++){
