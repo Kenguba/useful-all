@@ -7,7 +7,7 @@
 <meta name="description" content="IP 地址信息与纯净度检测：ASN、地理位置、人机流量比、IP 来源与属性、IPPure 系数">
 <meta name="theme-color" content="#EEF6FA">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z' fill='%23229A4E'/></svg>">
-<link rel="preload" href="shared/ipc-common.js?v=5" as="script">
+<link rel="preload" href="shared/ipc-common.js?v=7" as="script">
 <style>
     /* ================= 1. 核心动态 CSS 变量体系（完整继承 Ai比价.html 12色弥散系统） ================= */
     :root {
@@ -1401,6 +1401,10 @@
 
 /* ================= 截图报告弹窗（ken 模板 3×3 九宫格，1000px 画板等比缩放） ================= */
     #reportModalBackdrop .modal-card { max-width: 432px; max-height: 92vh; overflow-y: auto; overscroll-behavior: contain; padding: 10px; }
+    .ipc-panel { scrollbar-width: none; }
+    .ipc-panel::-webkit-scrollbar { display: none; }
+    #reportModalBackdrop .modal-card { scrollbar-width: none; }
+    #reportModalBackdrop .modal-card::-webkit-scrollbar { display: none; }
     .rpt-scale-wrap { position: relative; overflow: hidden; width: 100%; }
     .rpt-scale-wrap.capturing { position: fixed; left: -99999px; top: 0; height: auto !important; overflow: visible; }
     .rpt-scale-wrap.capturing .rpt-board { transform: none !important; }
@@ -1718,7 +1722,7 @@
 
   
 
-<script src="shared/ipc-common.js?v=5"></script>
+<script src="shared/ipc-common.js?v=7"></script>
 <script>"use strict";
 const $=id=>document.getElementById(id);
 /* ================= 12 色主题体系（新稿） ================= */
