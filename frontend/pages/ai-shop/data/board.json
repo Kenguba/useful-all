@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-03 02:05",
+ "updated_at": "2026-12-03 02:17",
  "source": "AI价网 + cardnav + PriceAI + aibijia + 16688/aicdks/catfk 直拉 按商家遍历合并",
  "groups": [
   {
@@ -14,7 +14,7 @@
      "title": "自营 Microsoft Office 365 Plus 独享账号",
      "url": "https://www.16688.store/goods/G16373593",
      "kind": "",
-     "same_source": 6,
+     "same_source": 13,
      "sources": [
       {
        "price": 2.2,
@@ -29,6 +29,27 @@
        "platform": "16688",
        "stock": 37,
        "url": "https://www.16688.store/goods/G93463987"
+      },
+      {
+       "price": 2.2,
+       "shop": "baka资源站",
+       "platform": "16688",
+       "stock": 37,
+       "url": "https://www.16688.com.cn/goods/G52744261"
+      },
+      {
+       "price": 2.2,
+       "shop": "梦泽Ai",
+       "platform": "16688",
+       "stock": 37,
+       "url": "https://www.16688.com.cn/goods/G16373593"
+      },
+      {
+       "price": 2.2,
+       "shop": "👑XAI店铺（全品类✨超市）🔥",
+       "platform": "16688",
+       "stock": 37,
+       "url": "https://www.16688.com.cn/goods/G93463987"
       },
       {
        "price": 2.5,
@@ -57,6 +78,34 @@
        "platform": "16688",
        "stock": 37,
        "url": "https://www.16688.store/goods/G70485324"
+      },
+      {
+       "price": 2.5,
+       "shop": "勇闯AI",
+       "platform": "16688",
+       "stock": 37,
+       "url": "https://www.16688.com.cn/goods/G34925027"
+      },
+      {
+       "price": 2.5,
+       "shop": "有求必应的打工人",
+       "platform": "16688",
+       "stock": 37,
+       "url": "https://www.16688.com.cn/goods/G88489711"
+      },
+      {
+       "price": 2.5,
+       "shop": "派大星（4000人群）",
+       "platform": "16688",
+       "stock": 37,
+       "url": "https://www.16688.com.cn/goods/G55350817"
+      },
+      {
+       "price": 3.65,
+       "shop": "llcuio",
+       "platform": "16688",
+       "stock": 37,
+       "url": "https://www.16688.com.cn/goods/G67901194"
       }
      ],
      "pc": "2026-11-28"
@@ -182,7 +231,7 @@
      "title": "🚀源头直出🚀Plus 精品号【纯手搓】个人适用IC邮箱 未接🐴 当日新产 账密2FA格式。质保一小时",
      "url": "https://wzyp.cn/item/pb7z4r",
      "kind": "",
-     "same_source": 63,
+     "same_source": 58,
      "sources": [
       {
        "price": 7.77,
@@ -192,11 +241,25 @@
        "url": "https://wzyp.cn/item/pb7z4r"
       },
       {
+       "price": 7.8,
+       "shop": "梦泽AI",
+       "platform": "链动小铺",
+       "stock": 41,
+       "url": "https://wzyp.cn/item/tmjsyt"
+      },
+      {
        "price": 8.3,
        "shop": "AI源头",
        "platform": "链动小铺",
        "stock": 43,
        "url": "https://wzyp.cn/item/iwz5fi"
+      },
+      {
+       "price": 8.64,
+       "shop": "GGBoy",
+       "platform": "链动小铺",
+       "stock": 8,
+       "url": "https://wzyp.cn/item/tliyqc"
       },
       {
        "price": 9.0,
@@ -220,32 +283,11 @@
        "url": "https://wzyp.cn/item/gkvb3d"
       },
       {
-       "price": 9.8,
-       "shop": "梦泽AI",
-       "platform": "链动小铺",
-       "stock": 19,
-       "url": "https://wzyp.cn/item/tmjsyt"
-      },
-      {
        "price": 10.0,
        "shop": "怪兽源头小铺【对接:guai】",
        "platform": "链动小铺",
        "stock": 26,
        "url": "https://wzyp.cn/item/u860ic"
-      },
-      {
-       "price": 10.04,
-       "shop": "GGBoy",
-       "platform": "链动小铺",
-       "stock": 73,
-       "url": "https://wzyp.cn/item/evgfnf"
-      },
-      {
-       "price": 10.04,
-       "shop": "GGBoy",
-       "platform": "链动小铺",
-       "stock": 19,
-       "url": "https://wzyp.cn/item/tliyqc"
       },
       {
        "price": 10.35,
@@ -347,13 +389,6 @@
       },
       {
        "price": 12.0,
-       "shop": "海海星星AI",
-       "platform": "链动小铺",
-       "stock": 73,
-       "url": "https://wzyp.cn/item/ypxl19"
-      },
-      {
-       "price": 12.0,
        "shop": "AI源头-oak",
        "platform": "链动小铺",
        "stock": 2,
@@ -365,6 +400,13 @@
        "platform": "链动小铺",
        "stock": 10,
        "url": "https://wzyp.cn/item/1krkkp"
+      },
+      {
+       "price": 12.3,
+       "shop": "梦泽AI",
+       "platform": "链动小铺",
+       "stock": 43,
+       "url": "https://wzyp.cn/item/7sw4wt"
       },
       {
        "price": 12.3,
@@ -479,13 +521,6 @@
        "url": "https://wzyp.cn/item/gseltz"
       },
       {
-       "price": 13.3,
-       "shop": "LeoLab",
-       "platform": "链动小铺",
-       "stock": 73,
-       "url": "https://wzyp.cn/item/rayasw"
-      },
-      {
        "price": 13.5,
        "shop": "小二",
        "platform": "链动小铺",
@@ -536,13 +571,6 @@
       },
       {
        "price": 14.3,
-       "shop": "梦泽AI",
-       "platform": "链动小铺",
-       "stock": 73,
-       "url": "https://wzyp.cn/item/7sw4wt"
-      },
-      {
-       "price": 14.3,
        "shop": "AI大白杂货铺",
        "platform": "链动小铺",
        "stock": 5,
@@ -552,7 +580,7 @@
        "price": 14.31,
        "shop": "602",
        "platform": "链动小铺",
-       "stock": 19,
+       "stock": 8,
        "url": "https://wzyp.cn/item/5l6tex"
       },
       {
@@ -570,25 +598,11 @@
        "url": "https://wzyp.cn/item/h8czov"
       },
       {
-       "price": 15.26,
-       "shop": "懒羊羊AI",
-       "platform": "链动小铺",
-       "stock": 73,
-       "url": "https://wzyp.cn/item/ktg6no"
-      },
-      {
        "price": 15.3,
        "shop": "464",
        "platform": "链动小铺",
        "stock": 68,
        "url": "https://wzyp.cn/item/tjzq0a"
-      },
-      {
-       "price": 16.3,
-       "shop": "GP源头店",
-       "platform": "链动小铺",
-       "stock": 73,
-       "url": "https://wzyp.cn/item/34e260"
       },
       {
        "price": 16.5,
@@ -647,7 +661,7 @@
      "title": "G!P!T-Plus独享成品号，质保一小时内首登，支持登录网页，登录codex-需接🐴",
      "url": "https://www.16688.store/goods/G13084033",
      "kind": "",
-     "same_source": 10,
+     "same_source": 16,
      "sources": [
       {
        "price": 8.0,
@@ -706,6 +720,48 @@
        "url": "https://www.16688.store/goods/G60897975"
       },
       {
+       "price": 11.0,
+       "shop": "QX店铺 - 源头ai - 对接：QINXI",
+       "platform": "16688",
+       "stock": 18,
+       "url": "https://www.16688.com.cn/goods/G39667020"
+      },
+      {
+       "price": 11.0,
+       "shop": "源头ai",
+       "platform": "16688",
+       "stock": 18,
+       "url": "https://www.16688.com.cn/goods/G41401964"
+      },
+      {
+       "price": 11.0,
+       "shop": "梦泽Ai",
+       "platform": "16688",
+       "stock": 18,
+       "url": "https://www.16688.com.cn/goods/G81219365"
+      },
+      {
+       "price": 11.0,
+       "shop": "爱搜 AISO",
+       "platform": "16688",
+       "stock": 18,
+       "url": "https://www.16688.com.cn/goods/G47867491"
+      },
+      {
+       "price": 12.0,
+       "shop": "ai跑起来(开发票咨询客服)",
+       "platform": "16688",
+       "stock": 18,
+       "url": "https://www.16688.com.cn/goods/G30926216"
+      },
+      {
+       "price": 12.0,
+       "shop": "YUJI",
+       "platform": "16688",
+       "stock": 18,
+       "url": "https://www.16688.com.cn/goods/G43297811"
+      },
+      {
        "price": 12.5,
        "shop": "曼波ai",
        "platform": "16688",
@@ -734,7 +790,7 @@
      "title": "自营- Plus 成品号 未接马  （upi渠道）",
      "url": "https://wzyp.cn/item/jj1gk2",
      "kind": "",
-     "same_source": 23,
+     "same_source": 21,
      "sources": [
       {
        "price": 9.0,
@@ -770,13 +826,6 @@
        "platform": "链动小铺",
        "stock": 4,
        "url": "https://wzyp.cn/item/qr3hqb"
-      },
-      {
-       "price": 9.9,
-       "shop": "👑XAI店铺（全品类✨超市）🔥",
-       "platform": "链动小铺",
-       "stock": 3,
-       "url": "https://wzyp.cn/item/pwuem4"
       },
       {
        "price": 9.9,
@@ -877,13 +926,6 @@
        "url": "https://wzyp.cn/item/v022p2"
       },
       {
-       "price": 19.0,
-       "shop": "懂你的AI小铺",
-       "platform": "链动小铺",
-       "stock": 3,
-       "url": "https://wzyp.cn/item/e62xay"
-      },
-      {
        "price": 24.0,
        "shop": "玩偶小铺",
        "platform": "链动小铺",
@@ -903,13 +945,20 @@
     {
      "price": 9.0,
      "shop": "阿秋AI",
-     "platform": "自建站",
+     "platform": "16688",
      "stock": 21,
      "title": "Plus独享账号|· 家宽手搓 |·UPI 渠道 IC邮箱 已开通codex 成品号|· 账密+2FA· 质保首登· 诚招代理|·日抛产品",
-     "url": "https://www.16688.store/goods/G52072927",
+     "url": "https://www.16688.com.cn/goods/G52072927",
      "kind": "",
-     "same_source": 5,
+     "same_source": 7,
      "sources": [
+      {
+       "price": 9.0,
+       "shop": "阿秋AI",
+       "platform": "16688",
+       "stock": 21,
+       "url": "https://www.16688.com.cn/goods/G52072927"
+      },
       {
        "price": 9.0,
        "shop": "阿秋AI",
@@ -932,6 +981,13 @@
        "url": "https://www.16688.store/goods/G61252069"
       },
       {
+       "price": 10.0,
+       "shop": "MAXAI666",
+       "platform": "16688",
+       "stock": 21,
+       "url": "https://www.16688.com.cn/goods/G51140442"
+      },
+      {
        "price": 12.85,
        "shop": "AIMart",
        "platform": "16688",
@@ -949,7 +1005,7 @@
      "title": "自营- Plus 成品号 未接  张密2FA发货（upi渠道 12.2新开）",
      "url": "https://www.16688.store/goods/G41758117",
      "kind": "",
-     "same_source": 23,
+     "same_source": 54,
      "sources": [
       {
        "price": 9.0,
@@ -959,11 +1015,39 @@
        "url": "https://www.16688.store/goods/G41758117"
       },
       {
+       "price": 9.0,
+       "shop": "一梦AI货源 招代理 对接马yimeng",
+       "platform": "16688",
+       "stock": 15,
+       "url": "https://www.16688.com.cn/goods/G41758117"
+      },
+      {
+       "price": 9.79,
+       "shop": "AI充值小铺",
+       "platform": "16688",
+       "stock": 15,
+       "url": "https://www.16688.com.cn/goods/G64306347"
+      },
+      {
        "price": 9.98,
        "shop": "北橘号铺-对接:DC260818VOY2Y7AD",
        "platform": "16688",
        "stock": 17,
        "url": "https://www.16688.store/goods/G75003106"
+      },
+      {
+       "price": 9.98,
+       "shop": "1225069983",
+       "platform": "16688",
+       "stock": 15,
+       "url": "https://www.16688.com.cn/goods/G55351551"
+      },
+      {
+       "price": 9.98,
+       "shop": "北橘号铺-对接:DC260818VOY2Y7AD",
+       "platform": "16688",
+       "stock": 15,
+       "url": "https://www.16688.com.cn/goods/G75003106"
       },
       {
        "price": 10.07,
@@ -1029,6 +1113,83 @@
        "url": "https://www.16688.store/goods/G54518877"
       },
       {
+       "price": 10.45,
+       "shop": "奶小崽专卖小铺",
+       "platform": "16688",
+       "stock": 17,
+       "url": "https://www.16688.store/goods/G60740767"
+      },
+      {
+       "price": 10.45,
+       "shop": "2705609672",
+       "platform": "16688",
+       "stock": 15,
+       "url": "https://www.16688.com.cn/goods/G62367912"
+      },
+      {
+       "price": 10.45,
+       "shop": "AI批发",
+       "platform": "16688",
+       "stock": 15,
+       "url": "https://www.16688.com.cn/goods/G19444458"
+      },
+      {
+       "price": 10.45,
+       "shop": "ton",
+       "platform": "16688",
+       "stock": 15,
+       "url": "https://www.16688.com.cn/goods/G86146939"
+      },
+      {
+       "price": 10.45,
+       "shop": "冷热lab",
+       "platform": "16688",
+       "stock": 15,
+       "url": "https://www.16688.com.cn/goods/G53851597"
+      },
+      {
+       "price": 10.45,
+       "shop": "启元Ai",
+       "platform": "16688",
+       "stock": 15,
+       "url": "https://www.16688.com.cn/goods/G44134729"
+      },
+      {
+       "price": 10.45,
+       "shop": "奥特曼直销",
+       "platform": "16688",
+       "stock": 15,
+       "url": "https://www.16688.com.cn/goods/G59316673"
+      },
+      {
+       "price": 10.45,
+       "shop": "珠世AI",
+       "platform": "16688",
+       "stock": 15,
+       "url": "https://www.16688.com.cn/goods/G34072489"
+      },
+      {
+       "price": 10.45,
+       "shop": "爱搜 AISO",
+       "platform": "16688",
+       "stock": 15,
+       "url": "https://www.16688.com.cn/goods/G54518877"
+      },
+      {
+       "price": 10.45,
+       "shop": "👑XAI店铺（全品类✨超市）🔥",
+       "platform": "16688",
+       "stock": 15,
+       "url": "https://www.16688.com.cn/goods/G77390606"
+      },
+      {
+       "price": 10.45,
+       "shop": "MAXAI666",
+       "platform": "16688",
+       "stock": 15,
+       "url": "https://www.16688.com.cn/goods/G16811189"
+      },
+      {
        "price": 10.64,
        "shop": "yzerder",
        "platform": "16688",
@@ -1050,11 +1211,11 @@
        "url": "https://www.16688.store/goods/G59316673"
       },
       {
-       "price": 11.0,
-       "shop": "奶小崽专卖小铺",
+       "price": 11.02,
+       "shop": "齊AI",
        "platform": "16688",
-       "stock": 11,
-       "url": "https://www.16688.store/goods/G60740767"
+       "stock": 15,
+       "url": "https://www.16688.com.cn/goods/G21752183"
       },
       {
        "price": 11.21,
@@ -1062,6 +1223,83 @@
        "platform": "16688",
        "stock": 22,
        "url": "https://www.16688.store/goods/G26129360"
+      },
+      {
+       "price": 11.4,
+       "shop": "AI OPC",
+       "platform": "16688",
+       "stock": 17,
+       "url": "https://www.16688.store/goods/G70140725"
+      },
+      {
+       "price": 11.4,
+       "shop": "AI OPC",
+       "platform": "16688",
+       "stock": 15,
+       "url": "https://www.16688.com.cn/goods/G70140725"
+      },
+      {
+       "price": 11.4,
+       "shop": "ai聚合--分销码 ADEFAI",
+       "platform": "16688",
+       "stock": 15,
+       "url": "https://www.16688.com.cn/goods/G62554825"
+      },
+      {
+       "price": 11.4,
+       "shop": "Drunk້醉梦🛌（对接：DC261010R5RJO9U0）",
+       "platform": "16688",
+       "stock": 15,
+       "url": "https://www.16688.com.cn/goods/G81776299"
+      },
+      {
+       "price": 11.4,
+       "shop": "若依的小铺",
+       "platform": "16688",
+       "stock": 15,
+       "url": "https://www.16688.com.cn/goods/G54546431"
+      },
+      {
+       "price": 11.4,
+       "shop": "阿秋AI",
+       "platform": "16688",
+       "stock": 15,
+       "url": "https://www.16688.com.cn/goods/G77749459"
+      },
+      {
+       "price": 11.5,
+       "shop": "ai跑起来(开发票咨询客服)",
+       "platform": "16688",
+       "stock": 15,
+       "url": "https://www.16688.com.cn/goods/G81469476"
+      },
+      {
+       "price": 11.5,
+       "shop": "小小杂货铺",
+       "platform": "16688",
+       "stock": 15,
+       "url": "https://www.16688.com.cn/goods/G58613418"
+      },
+      {
+       "price": 11.59,
+       "shop": "AI低价源头站",
+       "platform": "16688",
+       "stock": 17,
+       "url": "https://www.16688.store/goods/G57790157"
+      },
+      {
+       "price": 11.87,
+       "shop": "AI批量部",
+       "platform": "16688",
+       "stock": 17,
+       "url": "https://www.16688.store/goods/G43115398"
+      },
+      {
+       "price": 11.87,
+       "shop": "AI批量部",
+       "platform": "16688",
+       "stock": 15,
+       "url": "https://www.16688.com.cn/goods/G43115398"
       },
       {
        "price": 11.88,
@@ -1085,25 +1323,60 @@
        "url": "https://www.16688.store/goods/G33764431"
       },
       {
-       "price": 12.0,
-       "shop": "AI OPC",
+       "price": 11.88,
+       "shop": "AI原厂服务商",
        "platform": "16688",
-       "stock": 11,
-       "url": "https://www.16688.store/goods/G70140725"
+       "stock": 15,
+       "url": "https://www.16688.com.cn/goods/G31682502"
       },
       {
-       "price": 12.2,
-       "shop": "AI低价源头站",
+       "price": 11.88,
+       "shop": "办办ai",
        "platform": "16688",
-       "stock": 11,
-       "url": "https://www.16688.store/goods/G57790157"
+       "stock": 15,
+       "url": "https://www.16688.com.cn/goods/G33764431"
       },
       {
-       "price": 12.5,
-       "shop": "AI批量部",
+       "price": 11.88,
+       "shop": "华润",
        "platform": "16688",
-       "stock": 11,
-       "url": "https://www.16688.store/goods/G43115398"
+       "stock": 15,
+       "url": "https://www.16688.com.cn/goods/G84278656"
+      },
+      {
+       "price": 11.88,
+       "shop": "壹号铺",
+       "platform": "16688",
+       "stock": 15,
+       "url": "https://www.16688.com.cn/goods/G65458739"
+      },
+      {
+       "price": 11.88,
+       "shop": "惟源ai批发",
+       "platform": "16688",
+       "stock": 15,
+       "url": "https://www.16688.com.cn/goods/G90337997"
+      },
+      {
+       "price": 11.88,
+       "shop": "柯炀网络",
+       "platform": "16688",
+       "stock": 15,
+       "url": "https://www.16688.com.cn/goods/G12193101"
+      },
+      {
+       "price": 11.88,
+       "shop": "派大星（4000人群）",
+       "platform": "16688",
+       "stock": 15,
+       "url": "https://www.16688.com.cn/goods/G86404199"
+      },
+      {
+       "price": 11.88,
+       "shop": "靠谱集团",
+       "platform": "16688",
+       "stock": 15,
+       "url": "https://www.16688.com.cn/goods/G15040204"
       }
      ],
      "pc": "2026-12-02"
@@ -1116,7 +1389,7 @@
      "title": "PLUS仅反代无账密 部分带重置|401可刷新|格式可选 质保1h",
      "url": "https://www.16688.store/goods/G48155955",
      "kind": "",
-     "same_source": 3,
+     "same_source": 4,
      "sources": [
       {
        "price": 9.0,
@@ -1138,6 +1411,13 @@
        "platform": "16688",
        "stock": 33,
        "url": "https://www.16688.store/goods/G59152653"
+      },
+      {
+       "price": 10.84,
+       "shop": "👑XAI店铺（全品类✨超市）🔥",
+       "platform": "16688",
+       "stock": 33,
+       "url": "https://www.16688.com.cn/goods/G59152653"
       }
      ],
      "pc": "2026-12-02"
@@ -1156,13 +1436,20 @@
     {
      "price": 9.0,
      "shop": "阿秋AI",
-     "platform": "自建站",
+     "platform": "16688",
      "stock": 26,
      "title": "Plus独享账号|· 家宽手搓 |·UPI 渠道 IC邮箱 codex没接成品号|· 账密+2FA· 质保首登· 诚招代理|·日抛产品",
-     "url": "https://www.16688.store/goods/G62494324",
+     "url": "https://www.16688.com.cn/goods/G62494324",
      "kind": "",
-     "same_source": 3,
+     "same_source": 4,
      "sources": [
+      {
+       "price": 9.0,
+       "shop": "阿秋AI",
+       "platform": "16688",
+       "stock": 26,
+       "url": "https://www.16688.com.cn/goods/G62494324"
+      },
       {
        "price": 9.0,
        "shop": "阿秋AI",
@@ -1188,14 +1475,155 @@
      "pc": "2026-12-03"
     },
     {
-     "price": 9.25,
+     "price": 9.0,
      "shop": "圆梦AI",
-     "platform": "自建站",
+     "platform": "16688",
      "stock": 4,
-     "title": "Plus | 日抛成品号 iCloud|12.3|一号一住宅IP| UPI | 未绑定手机 | 邮箱+G密码+2FA |购买前，详细查看| 质保半小时",
-     "url": "https://www.16688.store/goods/G66995355",
+     "title": "Plus | 日抛成品号  iCloud|12.3|一号一住宅IP| UPI | 未绑定手机 | 邮箱+G密码+2FA |购买前，详细查看| 质保半小时",
+     "url": "https://www.16688.com.cn/goods/G66995355",
      "kind": "",
-     "same_source": 1,
+     "same_source": 2,
+     "sources": [
+      {
+       "price": 9.0,
+       "shop": "圆梦AI",
+       "platform": "16688",
+       "stock": 4,
+       "url": "https://www.16688.com.cn/goods/G66995355"
+      },
+      {
+       "price": 9.25,
+       "shop": "圆梦AI",
+       "platform": "自建站",
+       "stock": 4,
+       "url": "https://www.16688.store/goods/G66995355"
+      }
+     ],
+     "pc": "2026-12-03"
+    },
+    {
+     "price": 9.24,
+     "shop": "👑XAI店铺（全品类✨超市）🔥",
+     "platform": "链动小铺",
+     "stock": 50,
+     "title": "【Upi渠道】Plus独享成品账号纯手工 |未绑定手机|iCloud邮箱|质保首登| 发货  · 账密+2FA",
+     "url": "https://wzyp.cn/item/9vnnq1",
+     "kind": "",
+     "same_source": 17,
+     "sources": [
+      {
+       "price": 9.24,
+       "shop": "👑XAI店铺（全品类✨超市）🔥",
+       "platform": "链动小铺",
+       "stock": 50,
+       "url": "https://wzyp.cn/item/9vnnq1"
+      },
+      {
+       "price": 9.78,
+       "shop": "GGBoy",
+       "platform": "链动小铺",
+       "stock": 50,
+       "url": "https://wzyp.cn/item/adfhcb"
+      },
+      {
+       "price": 9.8,
+       "shop": "aic007",
+       "platform": "链动小铺",
+       "stock": 52,
+       "url": "https://wzyp.cn/item/9bwfnz"
+      },
+      {
+       "price": 9.85,
+       "shop": "牟利ai",
+       "platform": "链动小铺",
+       "stock": 143,
+       "url": "https://wzyp.cn/item/mx62ct"
+      },
+      {
+       "price": 10.0,
+       "shop": "蚂蚁AI",
+       "platform": "链动小铺",
+       "stock": 50,
+       "url": "https://wzyp.cn/item/ed4dat"
+      },
+      {
+       "price": 10.37,
+       "shop": "FT7",
+       "platform": "链动小铺",
+       "stock": 50,
+       "url": "https://wzyp.cn/item/xltpuq"
+      },
+      {
+       "price": 10.48,
+       "shop": "爪爪AI专卖",
+       "platform": "链动小铺",
+       "stock": 143,
+       "url": "https://wzyp.cn/item/y1zqra"
+      },
+      {
+       "price": 10.8,
+       "shop": "梦泽AI",
+       "platform": "链动小铺",
+       "stock": 50,
+       "url": "https://wzyp.cn/item/oow3if"
+      },
+      {
+       "price": 10.8,
+       "shop": "token",
+       "platform": "链动小铺",
+       "stock": 50,
+       "url": "https://wzyp.cn/item/608r6q"
+      },
+      {
+       "price": 11.0,
+       "shop": "攻行",
+       "platform": "链动小铺",
+       "stock": 50,
+       "url": "https://wzyp.cn/item/wkbwf1"
+      },
+      {
+       "price": 11.5,
+       "shop": "映核资源站",
+       "platform": "链动小铺",
+       "stock": 121,
+       "url": "https://wzyp.cn/item/g9bprs"
+      },
+      {
+       "price": 11.8,
+       "shop": "花生酱AI批发小铺",
+       "platform": "链动小铺",
+       "stock": 50,
+       "url": "https://wzyp.cn/item/cuv1zs"
+      },
+      {
+       "price": 12.5,
+       "shop": "Alexander",
+       "platform": "链动小铺",
+       "stock": 121,
+       "url": "https://wzyp.cn/item/s84wae"
+      },
+      {
+       "price": 13.3,
+       "shop": "啥子AI? 锤子AI",
+       "platform": "链动小铺",
+       "stock": 90,
+       "url": "https://wzyp.cn/item/zbatys"
+      },
+      {
+       "price": 14.08,
+       "shop": "东北23333【可开票】",
+       "platform": "链动小铺",
+       "stock": 52,
+       "url": "https://wzyp.cn/item/1yav1t"
+      },
+      {
+       "price": 15.5,
+       "shop": "AI新时代",
+       "platform": "链动小铺",
+       "stock": 145,
+       "url": "https://wzyp.cn/item/kkq87r"
+      }
+     ],
      "pc": "2026-12-03"
     },
     {
@@ -1206,7 +1634,7 @@
      "title": "Plus成品号｜质保首登｜未接马｜账号----密码----2FA",
      "url": "https://wzyp.cn/item/279mmn",
      "kind": "",
-     "same_source": 11,
+     "same_source": 10,
      "sources": [
       {
        "price": 9.27,
@@ -1214,13 +1642,6 @@
        "platform": "链动小铺",
        "stock": 3,
        "url": "https://wzyp.cn/item/279mmn"
-      },
-      {
-       "price": 9.48,
-       "shop": "GGBoy",
-       "platform": "链动小铺",
-       "stock": 13,
-       "url": "https://wzyp.cn/item/kp8ug8"
       },
       {
        "price": 9.68,
@@ -1300,6 +1721,47 @@
      "pc": "2026-12-02"
     },
     {
+     "price": 9.4,
+     "shop": "Moming AI",
+     "platform": "16688",
+     "stock": 4,
+     "title": "UPI PLUS新号| 节m了| 账密2fa| 质保10分钟订阅",
+     "url": "https://www.16688.com.cn/goods/G68833039",
+     "kind": "",
+     "same_source": 5,
+     "sources": [
+      {
+       "price": 9.4,
+       "shop": "Moming AI",
+       "platform": "16688",
+       "stock": 4,
+       "url": "https://www.16688.com.cn/goods/G68833039"
+      },
+      {
+       "price": 9.66,
+       "shop": "Moming AI",
+       "platform": "自建站",
+       "stock": 4,
+       "url": "https://www.16688.store/goods/G68833039"
+      },
+      {
+       "price": 10.34,
+       "shop": "👑XAI店铺（全品类✨超市）🔥",
+       "platform": "16688",
+       "stock": 4,
+       "url": "https://www.16688.store/goods/G99529317"
+      },
+      {
+       "price": 10.34,
+       "shop": "👑XAI店铺（全品类✨超市）🔥",
+       "platform": "16688",
+       "stock": 4,
+       "url": "https://www.16688.com.cn/goods/G99529317"
+      }
+     ],
+     "pc": "2026-12-03"
+    },
+    {
      "price": 9.5,
      "shop": "一梦AI货源 招代理 对接吗yimeng",
      "platform": "16688",
@@ -1307,7 +1769,7 @@
      "title": "自营1- Plus 成品号 可codex 张密2FA (upi渠道 12.2新开)",
      "url": "https://www.16688.store/goods/G67182106",
      "kind": "",
-     "same_source": 4,
+     "same_source": 7,
      "sources": [
       {
        "price": 9.5,
@@ -1317,6 +1779,13 @@
        "url": "https://www.16688.store/goods/G67182106"
       },
       {
+       "price": 9.5,
+       "shop": "一梦AI货源 招代理 对接马yimeng",
+       "platform": "16688",
+       "stock": 12,
+       "url": "https://www.16688.com.cn/goods/G67182106"
+      },
+      {
        "price": 11.0,
        "shop": "👑XAI店铺（全品类✨超市）🔥",
        "platform": "16688",
@@ -1324,11 +1793,25 @@
        "url": "https://www.16688.store/goods/G51815627"
       },
       {
+       "price": 11.0,
+       "shop": "👑XAI店铺（全品类✨超市）🔥",
+       "platform": "16688",
+       "stock": 12,
+       "url": "https://www.16688.com.cn/goods/G51815627"
+      },
+      {
        "price": 11.2,
        "shop": "yzerder",
        "platform": "16688",
        "stock": 11,
        "url": "https://www.16688.store/goods/G50526371"
+      },
+      {
+       "price": 12.0,
+       "shop": "小小杂货铺",
+       "platform": "16688",
+       "stock": 12,
+       "url": "https://www.16688.com.cn/goods/G39016200"
       }
      ],
      "pc": "2026-12-03"
@@ -1337,7 +1820,7 @@
      "price": 9.59,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 51,
+     "stock": 50,
      "title": "【Upi渠道】Plus独享成品账号纯手工 未接马 iCloud邮箱 质保首登 发货 · 账密+2FA",
      "url": "https://aicdks.com/product/117683",
      "kind": "",
@@ -1361,33 +1844,6 @@
      "pc": "2026-12-02"
     },
     {
-     "price": 9.66,
-     "shop": "Moming AI",
-     "platform": "自建站",
-     "stock": 4,
-     "title": "UPI PLUS新号| 节m了| 账密2fa| 质保10分钟订阅",
-     "url": "https://www.16688.store/goods/G68833039",
-     "kind": "",
-     "same_source": 3,
-     "sources": [
-      {
-       "price": 9.66,
-       "shop": "Moming AI",
-       "platform": "自建站",
-       "stock": 4,
-       "url": "https://www.16688.store/goods/G68833039"
-      },
-      {
-       "price": 10.34,
-       "shop": "👑XAI店铺（全品类✨超市）🔥",
-       "platform": "16688",
-       "stock": 4,
-       "url": "https://www.16688.store/goods/G99529317"
-      }
-     ],
-     "pc": "2026-12-02"
-    },
-    {
      "price": 9.77,
      "shop": "牛马AI",
      "platform": "自建站",
@@ -1395,7 +1851,7 @@
      "title": "【手搓gp】Plus成品号未接/🐎-ic邮箱-gopay渠道【质保1小时｜指纹注册｜印尼佬手搓】",
      "url": "https://www.16688.store/goods/G88334585",
      "kind": "",
-     "same_source": 4,
+     "same_source": 6,
      "sources": [
       {
        "price": 9.77,
@@ -1424,140 +1880,29 @@
        "platform": "16688",
        "stock": 1,
        "url": "https://www.16688.store/goods/G39398562"
+      },
+      {
+       "price": 10.45,
+       "shop": "爱搜 AISO",
+       "platform": "16688",
+       "stock": 1,
+       "url": "https://www.16688.com.cn/goods/G39398562"
+      },
+      {
+       "price": 10.45,
+       "shop": "👑XAI店铺（全品类✨超市）🔥",
+       "platform": "16688",
+       "stock": 1,
+       "url": "https://www.16688.com.cn/goods/G96222198"
       }
      ],
      "pc": "2026-12-02"
     },
     {
-     "price": 9.8,
-     "shop": "aic007",
-     "platform": "链动小铺",
-     "stock": 52,
-     "title": "【Upi渠道】Plus独享成品账号纯手工 |未绑定手机|iCloud邮箱|质保首登| 发货  · 账密+2FA",
-     "url": "https://wzyp.cn/item/9bwfnz",
-     "kind": "",
-     "same_source": 17,
-     "sources": [
-      {
-       "price": 9.8,
-       "shop": "aic007",
-       "platform": "链动小铺",
-       "stock": 52,
-       "url": "https://wzyp.cn/item/9bwfnz"
-      },
-      {
-       "price": 9.85,
-       "shop": "牟利ai",
-       "platform": "链动小铺",
-       "stock": 143,
-       "url": "https://wzyp.cn/item/mx62ct"
-      },
-      {
-       "price": 10.0,
-       "shop": "蚂蚁AI",
-       "platform": "链动小铺",
-       "stock": 50,
-       "url": "https://wzyp.cn/item/ed4dat"
-      },
-      {
-       "price": 10.48,
-       "shop": "爪爪AI专卖",
-       "platform": "链动小铺",
-       "stock": 143,
-       "url": "https://wzyp.cn/item/y1zqra"
-      },
-      {
-       "price": 10.48,
-       "shop": "👑XAI店铺（全品类✨超市）🔥",
-       "platform": "链动小铺",
-       "stock": 165,
-       "url": "https://wzyp.cn/item/9vnnq1"
-      },
-      {
-       "price": 10.96,
-       "shop": "GGBoy",
-       "platform": "链动小铺",
-       "stock": 165,
-       "url": "https://wzyp.cn/item/adfhcb"
-      },
-      {
-       "price": 11.5,
-       "shop": "映核资源站",
-       "platform": "链动小铺",
-       "stock": 121,
-       "url": "https://wzyp.cn/item/g9bprs"
-      },
-      {
-       "price": 11.77,
-       "shop": "FT7",
-       "platform": "链动小铺",
-       "stock": 165,
-       "url": "https://wzyp.cn/item/xltpuq"
-      },
-      {
-       "price": 11.98,
-       "shop": "梦泽AI",
-       "platform": "链动小铺",
-       "stock": 165,
-       "url": "https://wzyp.cn/item/oow3if"
-      },
-      {
-       "price": 11.98,
-       "shop": "token",
-       "platform": "链动小铺",
-       "stock": 165,
-       "url": "https://wzyp.cn/item/608r6q"
-      },
-      {
-       "price": 12.48,
-       "shop": "攻行",
-       "platform": "链动小铺",
-       "stock": 165,
-       "url": "https://wzyp.cn/item/wkbwf1"
-      },
-      {
-       "price": 12.5,
-       "shop": "Alexander",
-       "platform": "链动小铺",
-       "stock": 121,
-       "url": "https://wzyp.cn/item/s84wae"
-      },
-      {
-       "price": 12.98,
-       "shop": "花生酱AI批发小铺",
-       "platform": "链动小铺",
-       "stock": 165,
-       "url": "https://wzyp.cn/item/cuv1zs"
-      },
-      {
-       "price": 13.3,
-       "shop": "啥子AI? 锤子AI",
-       "platform": "链动小铺",
-       "stock": 90,
-       "url": "https://wzyp.cn/item/zbatys"
-      },
-      {
-       "price": 14.08,
-       "shop": "东北23333【可开票】",
-       "platform": "链动小铺",
-       "stock": 52,
-       "url": "https://wzyp.cn/item/1yav1t"
-      },
-      {
-       "price": 15.5,
-       "shop": "AI新时代",
-       "platform": "链动小铺",
-       "stock": 145,
-       "url": "https://wzyp.cn/item/kkq87r"
-      }
-     ],
-     "pc": "2026-12-03"
-    },
-    {
      "price": 9.9,
      "shop": "羽",
      "platform": "16688",
-     "stock": 6,
+     "stock": 4,
      "title": "Plus独享账号|· 家宽手搓 |· 未接🐴|· 账密+2FA· 质保首登 渠道（GoPay+UPI）代理对接：DC261123PYSN3CBY",
      "url": "https://www.16688.store/goods/G86175690",
      "kind": "",
@@ -1640,7 +1985,7 @@
      "title": "Plus 成品号 未接🐴 11.30号新产 IC邮箱 账密2FA格式（gopay渠道）质保一小时",
      "url": "https://www.16688.store/goods/G94273607",
      "kind": "",
-     "same_source": 7,
+     "same_source": 12,
      "sources": [
       {
        "price": 10.0,
@@ -1648,6 +1993,13 @@
        "platform": "16688",
        "stock": 4,
        "url": "https://www.16688.store/goods/G94273607"
+      },
+      {
+       "price": 10.0,
+       "shop": "犀利ai",
+       "platform": "16688",
+       "stock": 7,
+       "url": "https://www.16688.com.cn/goods/G94273607"
       },
       {
        "price": 11.0,
@@ -1667,8 +2019,22 @@
        "price": 11.0,
        "shop": "奶小崽专卖小铺",
        "platform": "16688",
-       "stock": 8,
+       "stock": 7,
        "url": "https://www.16688.store/goods/G98860336"
+      },
+      {
+       "price": 11.0,
+       "shop": "梦泽Ai",
+       "platform": "16688",
+       "stock": 7,
+       "url": "https://www.16688.com.cn/goods/G18333488"
+      },
+      {
+       "price": 11.0,
+       "shop": "👑XAI店铺（全品类✨超市）🔥",
+       "platform": "16688",
+       "stock": 7,
+       "url": "https://www.16688.com.cn/goods/G53022959"
       },
       {
        "price": 11.2,
@@ -1690,6 +2056,20 @@
        "platform": "16688",
        "stock": 7,
        "url": "https://www.16688.store/goods/G64737537"
+      },
+      {
+       "price": 12.5,
+       "shop": "open-store",
+       "platform": "16688",
+       "stock": 7,
+       "url": "https://www.16688.com.cn/goods/G59560936"
+      },
+      {
+       "price": 12.5,
+       "shop": "xueluon",
+       "platform": "16688",
+       "stock": 7,
+       "url": "https://www.16688.com.cn/goods/G64737537"
       }
      ],
      "pc": "2026-12-02"
@@ -1735,7 +2115,7 @@
      "title": "PLUS账号 未接🐴（未绑定手机号，提供账号----密码----2fa）UPI渠道｜诚招代理",
      "url": "https://www.16688.store/goods/G76406860",
      "kind": "",
-     "same_source": 3,
+     "same_source": 2,
      "sources": [
       {
        "price": 10.37,
@@ -1750,13 +2130,6 @@
        "platform": "16688",
        "stock": 8,
        "url": "https://www.16688.store/goods/G83999693"
-      },
-      {
-       "price": 12.0,
-       "shop": "路飞AI",
-       "platform": "",
-       "stock": 10,
-       "url": "https://lufeiai.shop/product/shop-16688-lufei-G83999693"
       }
      ],
      "pc": "2026-12-02"
@@ -1809,22 +2182,15 @@
      "pc": "2026-12-02"
     },
     {
-     "price": 8.4,
-     "shop": "FT7",
+     "price": 8.47,
+     "shop": "LXY的Ai百货",
      "platform": "链动小铺",
-     "stock": 6,
+     "stock": 3,
      "title": "【特特价老号，2次重置】plus 已接马 反代+网页",
-     "url": "https://wzyp.cn/item/zsvele",
+     "url": "https://wzyp.cn/item/st8cqv",
      "kind": "",
-     "same_source": 9,
+     "same_source": 5,
      "sources": [
-      {
-       "price": 8.4,
-       "shop": "FT7",
-       "platform": "链动小铺",
-       "stock": 6,
-       "url": "https://wzyp.cn/item/zsvele"
-      },
       {
        "price": 8.47,
        "shop": "LXY的Ai百货",
@@ -1838,13 +2204,6 @@
        "platform": "链动小铺",
        "stock": 3,
        "url": "https://wzyp.cn/item/4mlcpm"
-      },
-      {
-       "price": 9.5,
-       "shop": "GGBoy",
-       "platform": "链动小铺",
-       "stock": 6,
-       "url": "https://wzyp.cn/item/nm2ptx"
       },
       {
        "price": 9.75,
@@ -1866,20 +2225,6 @@
        "platform": "链动小铺",
        "stock": 3,
        "url": "https://wzyp.cn/item/767euv"
-      },
-      {
-       "price": 12.5,
-       "shop": "梦泽AI",
-       "platform": "链动小铺",
-       "stock": 6,
-       "url": "https://wzyp.cn/item/yulzft"
-      },
-      {
-       "price": 14.7,
-       "shop": "GP源头店",
-       "platform": "链动小铺",
-       "stock": 6,
-       "url": "https://wzyp.cn/item/lrbxtr"
       }
      ],
      "pc": "2026-12-02"
@@ -1975,7 +2320,7 @@
        "price": 11.87,
        "shop": "梦泽AI",
        "platform": "链动小铺",
-       "stock": 38,
+       "stock": 37,
        "url": "https://wzyp.cn/item/ku9slr"
       },
       {
@@ -2175,6 +2520,13 @@
        "url": "https://wzyp.cn/item/pfdloq"
       },
       {
+       "price": 15.79,
+       "shop": "路飞AI",
+       "platform": "",
+       "stock": null,
+       "url": "https://lufeiai.shop/product/shop-liandong-lufei-zv6zwg"
+      },
+      {
        "price": 16.19,
        "shop": "AI杂货",
        "platform": "链动小铺",
@@ -2201,13 +2553,6 @@
        "platform": "链动小铺",
        "stock": 38,
        "url": "https://wzyp.cn/item/zv6zwg"
-      },
-      {
-       "price": 16.29,
-       "shop": "路飞AI",
-       "platform": "",
-       "stock": null,
-       "url": "https://lufeiai.shop/product/shop-liandong-lufei-zv6zwg"
       },
       {
        "price": 16.7,
@@ -2304,509 +2649,28 @@
      "pc": "2026-12-01"
     },
     {
-     "price": 9.03,
-     "shop": "一梦货源",
-     "platform": "链动小铺",
-     "stock": 8,
-     "title": "【耐活老号，带2次重置】plus 已接马 网页+反代",
-     "url": "https://wzyp.cn/item/a0e9yz",
-     "kind": "",
-     "same_source": 19,
-     "sources": [
-      {
-       "price": 9.03,
-       "shop": "一梦货源",
-       "platform": "链动小铺",
-       "stock": 8,
-       "url": "https://wzyp.cn/item/a0e9yz"
-      },
-      {
-       "price": 9.78,
-       "shop": "AI账号乐园",
-       "platform": "链动小铺",
-       "stock": 8,
-       "url": "https://wzyp.cn/item/hbkj4e"
-      },
-      {
-       "price": 9.78,
-       "shop": "启航AI",
-       "platform": "链动小铺",
-       "stock": 8,
-       "url": "https://wzyp.cn/item/kiiry8"
-      },
-      {
-       "price": 10.27,
-       "shop": "GGbond ai",
-       "platform": "链动小铺",
-       "stock": 8,
-       "url": "https://wzyp.cn/item/dth2rk"
-      },
-      {
-       "price": 10.63,
-       "shop": "鹰鹰小铺",
-       "platform": "链动小铺",
-       "stock": 8,
-       "url": "https://wzyp.cn/item/2nz0en"
-      },
-      {
-       "price": 11.31,
-       "shop": "G_plus_批发",
-       "platform": "链动小铺",
-       "stock": 5,
-       "url": "https://wzyp.cn/item/j6zav0"
-      },
-      {
-       "price": 11.76,
-       "shop": "自行车 Ai 店铺",
-       "platform": "链动小铺",
-       "stock": 9,
-       "url": "https://wzyp.cn/item/7a6el2"
-      },
-      {
-       "price": 11.77,
-       "shop": "LXY的Ai百货",
-       "platform": "链动小铺",
-       "stock": 11,
-       "url": "https://wzyp.cn/item/1b4rdp"
-      },
-      {
-       "price": 12.2,
-       "shop": "真的不赚钱，就为了交个朋友",
-       "platform": "链动小铺",
-       "stock": 7,
-       "url": "https://wzyp.cn/item/dnw4w8"
-      },
-      {
-       "price": 12.5,
-       "shop": "Super AI 苏帕AI的小铺 全网底价 对接马：yahello",
-       "platform": "链动小铺",
-       "stock": 11,
-       "url": "https://wzyp.cn/item/wmlpr0"
-      },
-      {
-       "price": 12.81,
-       "shop": "煎饼果子Oliver",
-       "platform": "链动小铺",
-       "stock": 11,
-       "url": "https://wzyp.cn/item/4hto0r"
-      },
-      {
-       "price": 13.65,
-       "shop": "爪爪AI专卖",
-       "platform": "链动小铺",
-       "stock": 7,
-       "url": "https://wzyp.cn/item/r31eb0"
-      },
-      {
-       "price": 13.7,
-       "shop": "码愿AI",
-       "platform": "链动小铺",
-       "stock": 11,
-       "url": "https://wzyp.cn/item/6pakj8"
-      },
-      {
-       "price": 13.7,
-       "shop": "aic007",
-       "platform": "链动小铺",
-       "stock": 8,
-       "url": "https://wzyp.cn/item/vcqbva"
-      },
-      {
-       "price": 14.98,
-       "shop": "啥子AI? 锤子AI",
-       "platform": "链动小铺",
-       "stock": 11,
-       "url": "https://wzyp.cn/item/4b0z4p"
-      },
-      {
-       "price": 20.0,
-       "shop": "牟利ai",
-       "platform": "链动小铺",
-       "stock": 7,
-       "url": "https://wzyp.cn/item/mvwn6b"
-      }
-     ],
-     "pc": "2026-12-03"
-    },
-    {
-     "price": 9.55,
-     "shop": "牟利ai",
-     "platform": "链动小铺",
-     "stock": 24,
-     "title": "【1202新gp】Plus 已接马 反代+网页",
-     "url": "https://wzyp.cn/item/sde9lg",
-     "kind": "",
-     "same_source": 41,
-     "sources": [
-      {
-       "price": 9.55,
-       "shop": "牟利ai",
-       "platform": "链动小铺",
-       "stock": 24,
-       "url": "https://wzyp.cn/item/sde9lg"
-      },
-      {
-       "price": 10.0,
-       "shop": "凌小创",
-       "platform": "链动小铺",
-       "stock": 22,
-       "url": "https://wzyp.cn/item/2bvmn9"
-      },
-      {
-       "price": 10.4,
-       "shop": "LXY的Ai百货",
-       "platform": "链动小铺",
-       "stock": 20,
-       "url": "https://wzyp.cn/item/dcg0ke"
-      },
-      {
-       "price": 10.4,
-       "shop": "AIGCGO",
-       "platform": "链动小铺",
-       "stock": 24,
-       "url": "https://wzyp.cn/item/4aa1ub"
-      },
-      {
-       "price": 10.4,
-       "shop": "雪米AI",
-       "platform": "链动小铺",
-       "stock": 24,
-       "url": "https://wzyp.cn/item/2d7s0k"
-      },
-      {
-       "price": 10.4,
-       "shop": "小明小卖部",
-       "platform": "链动小铺",
-       "stock": 24,
-       "url": "https://wzyp.cn/item/3yy270"
-      },
-      {
-       "price": 10.4,
-       "shop": "纵享丝滑",
-       "platform": "链动小铺",
-       "stock": 24,
-       "url": "https://wzyp.cn/item/ew4r4z"
-      },
-      {
-       "price": 10.45,
-       "shop": "AI批发的杂货店",
-       "platform": "链动小铺",
-       "stock": 20,
-       "url": "https://wzyp.cn/item/o70i6k"
-      },
-      {
-       "price": 10.47,
-       "shop": "自行车 Ai 店铺",
-       "platform": "链动小铺",
-       "stock": 20,
-       "url": "https://wzyp.cn/item/vyuvvg"
-      },
-      {
-       "price": 10.62,
-       "shop": "🐓PT-Plus",
-       "platform": "链动小铺",
-       "stock": 23,
-       "url": "https://wzyp.cn/item/9cw2xp"
-      },
-      {
-       "price": 10.75,
-       "shop": "爪爪AI专卖",
-       "platform": "链动小铺",
-       "stock": 24,
-       "url": "https://wzyp.cn/item/9iirrc"
-      },
-      {
-       "price": 10.95,
-       "shop": "真的不赚钱，就为了交个朋友",
-       "platform": "链动小铺",
-       "stock": 20,
-       "url": "https://wzyp.cn/item/5wzpwy"
-      },
-      {
-       "price": 11.15,
-       "shop": "GGbond ai",
-       "platform": "链动小铺",
-       "stock": 6,
-       "url": "https://wzyp.cn/item/8eo37t"
-      },
-      {
-       "price": 11.22,
-       "shop": "鹰鹰小铺",
-       "platform": "链动小铺",
-       "stock": 6,
-       "url": "https://wzyp.cn/item/ytfp84"
-      },
-      {
-       "price": 11.22,
-       "shop": "AI账号乐园",
-       "platform": "链动小铺",
-       "stock": 6,
-       "url": "https://wzyp.cn/item/9rzu94"
-      },
-      {
-       "price": 11.24,
-       "shop": "一梦货源",
-       "platform": "链动小铺",
-       "stock": 6,
-       "url": "https://wzyp.cn/item/dqf7jg"
-      },
-      {
-       "price": 11.34,
-       "shop": "007的小铺",
-       "platform": "链动小铺",
-       "stock": 24,
-       "url": "https://wzyp.cn/item/41u8jb"
-      },
-      {
-       "price": 11.35,
-       "shop": "梦泽AI",
-       "platform": "链动小铺",
-       "stock": 28,
-       "url": "https://wzyp.cn/item/llyxaw"
-      },
-      {
-       "price": 11.35,
-       "shop": "ai成品",
-       "platform": "链动小铺",
-       "stock": 6,
-       "url": "https://wzyp.cn/item/qi5p2d"
-      },
-      {
-       "price": 11.35,
-       "shop": "Super AI 苏帕AI的小铺 全网底价 对接马：yahello",
-       "platform": "链动小铺",
-       "stock": 17,
-       "url": "https://wzyp.cn/item/stp7cy"
-      },
-      {
-       "price": 11.35,
-       "shop": "GGBoy",
-       "platform": "链动小铺",
-       "stock": 28,
-       "url": "https://wzyp.cn/item/522pqg"
-      },
-      {
-       "price": 11.45,
-       "shop": "Alexander",
-       "platform": "链动小铺",
-       "stock": 23,
-       "url": "https://wzyp.cn/item/isfbhb"
-      },
-      {
-       "price": 11.64,
-       "shop": "aic007",
-       "platform": "链动小铺",
-       "stock": 6,
-       "url": "https://wzyp.cn/item/z3e0zh"
-      },
-      {
-       "price": 11.69,
-       "shop": "煎饼果子Oliver",
-       "platform": "链动小铺",
-       "stock": 17,
-       "url": "https://wzyp.cn/item/rqnluw"
-      },
-      {
-       "price": 11.81,
-       "shop": "如鱼得水(玩转ai)",
-       "platform": "链动小铺",
-       "stock": 5,
-       "url": "https://wzyp.cn/item/peewic"
-      },
-      {
-       "price": 11.83,
-       "shop": "AIGC",
-       "platform": "链动小铺",
-       "stock": 6,
-       "url": "https://wzyp.cn/item/92it1b"
-      },
-      {
-       "price": 12.16,
-       "shop": "启航AI",
-       "platform": "链动小铺",
-       "stock": 6,
-       "url": "https://wzyp.cn/item/7d40gb"
-      },
-      {
-       "price": 12.35,
-       "shop": "账号制造者",
-       "platform": "链动小铺",
-       "stock": 20,
-       "url": "https://wzyp.cn/item/y3mnpu"
-      },
-      {
-       "price": 12.35,
-       "shop": "牛牛ai专卖店",
-       "platform": "链动小铺",
-       "stock": 6,
-       "url": "https://wzyp.cn/item/jz9hav"
-      },
-      {
-       "price": 12.35,
-       "shop": "龙腾专卖店",
-       "platform": "链动小铺",
-       "stock": 17,
-       "url": "https://wzyp.cn/item/7v02ak"
-      },
-      {
-       "price": 12.35,
-       "shop": "AI生产队",
-       "platform": "链动小铺",
-       "stock": 20,
-       "url": "https://wzyp.cn/item/1w0gy9"
-      },
-      {
-       "price": 12.39,
-       "shop": "梦幻店铺",
-       "platform": "链动小铺",
-       "stock": 5,
-       "url": "https://wzyp.cn/item/diwx7p"
-      },
-      {
-       "price": 12.45,
-       "shop": "码愿AI",
-       "platform": "链动小铺",
-       "stock": 17,
-       "url": "https://wzyp.cn/item/qve0ep"
-      },
-      {
-       "price": 12.74,
-       "shop": "懒羊羊AI",
-       "platform": "链动小铺",
-       "stock": 28,
-       "url": "https://wzyp.cn/item/pteljf"
-      },
-      {
-       "price": 13.23,
-       "shop": "啥子AI? 锤子AI",
-       "platform": "链动小铺",
-       "stock": 17,
-       "url": "https://wzyp.cn/item/3bbd7c"
-      },
-      {
-       "price": 13.45,
-       "shop": "GP源头店",
-       "platform": "链动小铺",
-       "stock": 28,
-       "url": "https://wzyp.cn/item/psn5mv"
-      },
-      {
-       "price": 14.18,
-       "shop": "ai教父",
-       "platform": "链动小铺",
-       "stock": 28,
-       "url": "https://wzyp.cn/item/f2rmg3"
-      },
-      {
-       "price": 14.45,
-       "shop": "AI源头-oak",
-       "platform": "链动小铺",
-       "stock": 5,
-       "url": "https://wzyp.cn/item/hw62qw"
-      },
-      {
-       "price": 16.1,
-       "shop": "one-ai",
-       "platform": "链动小铺",
-       "stock": 17,
-       "url": "https://wzyp.cn/item/sv383y"
-      },
-      {
-       "price": 17.01,
-       "shop": "唐伯猫小铺",
-       "platform": "链动小铺",
-       "stock": 6,
-       "url": "https://wzyp.cn/item/oapjl4"
-      },
-      {
-       "price": 19.35,
-       "shop": "小猫AI低价源头分销码:umtwimzw 频道https://t.me/xiaomao22222",
-       "platform": "链动小铺",
-       "stock": 6,
-       "url": "https://wzyp.cn/item/gf9fqu"
-      }
-     ],
-     "pc": "2026-12-02"
-    },
-    {
-     "price": 9.59,
-     "shop": "aicdks",
-     "platform": "aicdks",
-     "stock": 13,
-     "title": "已接马 UPI渠道Plus成品带RT 可登网页 codex/cpa/sub 保首登",
-     "url": "https://aicdks.com/product/101063",
-     "kind": "",
-     "same_source": 1,
-     "pc": "2026-12-02"
-    },
-    {
-     "price": 9.75,
-     "shop": "幽羊 AI",
-     "platform": "链动小铺",
-     "stock": 19,
-     "title": "【1201新gp】Plus 已接马 反代+网页",
-     "url": "https://wzyp.cn/item/ag1npz",
-     "kind": "",
-     "same_source": 4,
-     "sources": [
-      {
-       "price": 9.75,
-       "shop": "幽羊 AI",
-       "platform": "链动小铺",
-       "stock": 19,
-       "url": "https://wzyp.cn/item/ag1npz"
-      },
-      {
-       "price": 9.99,
-       "shop": "9号小铺",
-       "platform": "链动小铺",
-       "stock": 37,
-       "url": "https://wzyp.cn/item/cfr0fn"
-      },
-      {
-       "price": 11.51,
-       "shop": "codexai.club",
-       "platform": "链动小铺",
-       "stock": 19,
-       "url": "https://wzyp.cn/item/93v19s"
-      },
-      {
-       "price": 13.85,
-       "shop": "移步新卡网8.7折：https://wzyp.cn/shop/AI1xiaomao",
-       "platform": "链动小铺",
-       "stock": 19,
-       "url": "https://wzyp.cn/item/5rbb0z"
-      }
-     ],
-     "pc": "2026-12-01"
-    },
-    {
-     "price": 9.77,
-     "shop": "aicdks",
-     "platform": "aicdks",
-     "stock": 15,
-     "title": "iCloud邮箱Plus独享成品号 已接马 质保1小时内首登 精品宽限期耐活老号，随机带0-3张重置卡",
-     "url": "https://aicdks.com/product/116750",
-     "kind": "",
-     "same_source": 1,
-     "pc": "2026-12-01"
-    },
-    {
-     "price": 9.79,
-     "shop": "牟利ai",
+     "price": 9.0,
+     "shop": "梦泽AI",
      "platform": "链动小铺",
      "stock": 100,
      "title": "【自营】Plus 已接马 仅反代 自助复活 质保一小时",
-     "url": "https://wzyp.cn/item/29b2l0",
+     "url": "https://wzyp.cn/item/sb47cr",
      "kind": "",
      "same_source": 57,
      "sources": [
       {
-       "price": 9.79,
-       "shop": "牟利ai",
+       "price": 9.0,
+       "shop": "梦泽AI",
        "platform": "链动小铺",
        "stock": 100,
-       "url": "https://wzyp.cn/item/29b2l0"
+       "url": "https://wzyp.cn/item/sb47cr"
+      },
+      {
+       "price": 9.79,
+       "shop": "还没想好",
+       "platform": "链动小铺",
+       "stock": 100,
+       "url": "https://wzyp.cn/item/2dghix"
       },
       {
        "price": 9.9,
@@ -2845,13 +2709,6 @@
       },
       {
        "price": 10.0,
-       "shop": "梦泽AI",
-       "platform": "链动小铺",
-       "stock": 100,
-       "url": "https://wzyp.cn/item/sb47cr"
-      },
-      {
-       "price": 10.0,
        "shop": "AIGC",
        "platform": "链动小铺",
        "stock": 100,
@@ -2866,10 +2723,10 @@
       },
       {
        "price": 10.5,
-       "shop": "还没想好",
+       "shop": "牟利ai",
        "platform": "链动小铺",
        "stock": 100,
-       "url": "https://wzyp.cn/item/2dghix"
+       "url": "https://wzyp.cn/item/29b2l0"
       },
       {
        "price": 10.5,
@@ -3019,6 +2876,13 @@
        "url": "https://wzyp.cn/item/64njde"
       },
       {
+       "price": 12.86,
+       "shop": "602",
+       "platform": "链动小铺",
+       "stock": 100,
+       "url": "https://wzyp.cn/item/jv4puu"
+      },
+      {
        "price": 13.0,
        "shop": "账号制造者",
        "platform": "链动小铺",
@@ -3110,13 +2974,6 @@
        "url": "https://wzyp.cn/item/r7r981"
       },
       {
-       "price": 14.29,
-       "shop": "602",
-       "platform": "链动小铺",
-       "stock": 99,
-       "url": "https://wzyp.cn/item/jv4puu"
-      },
-      {
        "price": 14.99,
        "shop": "lulu-Ai",
        "platform": "链动小铺",
@@ -3166,10 +3023,10 @@
        "url": "https://wzyp.cn/item/phwg7g"
       },
       {
-       "price": 18.68,
+       "price": 17.68,
        "shop": "GGBoy",
        "platform": "链动小铺",
-       "stock": 99,
+       "stock": 100,
        "url": "https://wzyp.cn/item/nkqqrq"
       },
       {
@@ -3197,10 +3054,526 @@
      "pc": "2026-12-03"
     },
     {
+     "price": 9.03,
+     "shop": "一梦货源",
+     "platform": "链动小铺",
+     "stock": 8,
+     "title": "【耐活老号，带2次重置】plus 已接马 网页+反代",
+     "url": "https://wzyp.cn/item/a0e9yz",
+     "kind": "",
+     "same_source": 23,
+     "sources": [
+      {
+       "price": 9.03,
+       "shop": "一梦货源",
+       "platform": "链动小铺",
+       "stock": 8,
+       "url": "https://wzyp.cn/item/a0e9yz"
+      },
+      {
+       "price": 9.75,
+       "shop": "FT7",
+       "platform": "链动小铺",
+       "stock": 3,
+       "url": "https://wzyp.cn/item/23iq2q"
+      },
+      {
+       "price": 9.78,
+       "shop": "AI账号乐园",
+       "platform": "链动小铺",
+       "stock": 8,
+       "url": "https://wzyp.cn/item/hbkj4e"
+      },
+      {
+       "price": 9.78,
+       "shop": "启航AI",
+       "platform": "链动小铺",
+       "stock": 8,
+       "url": "https://wzyp.cn/item/kiiry8"
+      },
+      {
+       "price": 10.27,
+       "shop": "GGbond ai",
+       "platform": "链动小铺",
+       "stock": 8,
+       "url": "https://wzyp.cn/item/dth2rk"
+      },
+      {
+       "price": 10.5,
+       "shop": "梦泽AI",
+       "platform": "链动小铺",
+       "stock": 3,
+       "url": "https://wzyp.cn/item/xe040t"
+      },
+      {
+       "price": 10.63,
+       "shop": "鹰鹰小铺",
+       "platform": "链动小铺",
+       "stock": 8,
+       "url": "https://wzyp.cn/item/2nz0en"
+      },
+      {
+       "price": 11.31,
+       "shop": "G_plus_批发",
+       "platform": "链动小铺",
+       "stock": 5,
+       "url": "https://wzyp.cn/item/j6zav0"
+      },
+      {
+       "price": 11.76,
+       "shop": "自行车 Ai 店铺",
+       "platform": "链动小铺",
+       "stock": 9,
+       "url": "https://wzyp.cn/item/7a6el2"
+      },
+      {
+       "price": 11.77,
+       "shop": "LXY的Ai百货",
+       "platform": "链动小铺",
+       "stock": 11,
+       "url": "https://wzyp.cn/item/1b4rdp"
+      },
+      {
+       "price": 12.2,
+       "shop": "真的不赚钱，就为了交个朋友",
+       "platform": "链动小铺",
+       "stock": 7,
+       "url": "https://wzyp.cn/item/dnw4w8"
+      },
+      {
+       "price": 12.5,
+       "shop": "GGBoy",
+       "platform": "链动小铺",
+       "stock": 3,
+       "url": "https://wzyp.cn/item/7782q8"
+      },
+      {
+       "price": 12.5,
+       "shop": "Super AI 苏帕AI的小铺 全网底价 对接马：yahello",
+       "platform": "链动小铺",
+       "stock": 11,
+       "url": "https://wzyp.cn/item/wmlpr0"
+      },
+      {
+       "price": 12.81,
+       "shop": "煎饼果子Oliver",
+       "platform": "链动小铺",
+       "stock": 11,
+       "url": "https://wzyp.cn/item/4hto0r"
+      },
+      {
+       "price": 13.65,
+       "shop": "爪爪AI专卖",
+       "platform": "链动小铺",
+       "stock": 7,
+       "url": "https://wzyp.cn/item/r31eb0"
+      },
+      {
+       "price": 13.7,
+       "shop": "码愿AI",
+       "platform": "链动小铺",
+       "stock": 11,
+       "url": "https://wzyp.cn/item/6pakj8"
+      },
+      {
+       "price": 13.7,
+       "shop": "aic007",
+       "platform": "链动小铺",
+       "stock": 8,
+       "url": "https://wzyp.cn/item/vcqbva"
+      },
+      {
+       "price": 14.98,
+       "shop": "啥子AI? 锤子AI",
+       "platform": "链动小铺",
+       "stock": 11,
+       "url": "https://wzyp.cn/item/4b0z4p"
+      },
+      {
+       "price": 15.7,
+       "shop": "GP源头店",
+       "platform": "链动小铺",
+       "stock": 3,
+       "url": "https://wzyp.cn/item/mv0rd3"
+      },
+      {
+       "price": 20.0,
+       "shop": "牟利ai",
+       "platform": "链动小铺",
+       "stock": 7,
+       "url": "https://wzyp.cn/item/mvwn6b"
+      }
+     ],
+     "pc": "2026-12-03"
+    },
+    {
+     "price": 9.55,
+     "shop": "牟利ai",
+     "platform": "链动小铺",
+     "stock": 24,
+     "title": "【1202新gp】Plus 已接马 反代+网页",
+     "url": "https://wzyp.cn/item/sde9lg",
+     "kind": "",
+     "same_source": 41,
+     "sources": [
+      {
+       "price": 9.55,
+       "shop": "牟利ai",
+       "platform": "链动小铺",
+       "stock": 24,
+       "url": "https://wzyp.cn/item/sde9lg"
+      },
+      {
+       "price": 10.0,
+       "shop": "凌小创",
+       "platform": "链动小铺",
+       "stock": 22,
+       "url": "https://wzyp.cn/item/2bvmn9"
+      },
+      {
+       "price": 10.4,
+       "shop": "LXY的Ai百货",
+       "platform": "链动小铺",
+       "stock": 20,
+       "url": "https://wzyp.cn/item/dcg0ke"
+      },
+      {
+       "price": 10.4,
+       "shop": "AIGCGO",
+       "platform": "链动小铺",
+       "stock": 24,
+       "url": "https://wzyp.cn/item/4aa1ub"
+      },
+      {
+       "price": 10.4,
+       "shop": "雪米AI",
+       "platform": "链动小铺",
+       "stock": 24,
+       "url": "https://wzyp.cn/item/2d7s0k"
+      },
+      {
+       "price": 10.4,
+       "shop": "小明小卖部",
+       "platform": "链动小铺",
+       "stock": 24,
+       "url": "https://wzyp.cn/item/3yy270"
+      },
+      {
+       "price": 10.4,
+       "shop": "纵享丝滑",
+       "platform": "链动小铺",
+       "stock": 24,
+       "url": "https://wzyp.cn/item/ew4r4z"
+      },
+      {
+       "price": 10.45,
+       "shop": "AI批发的杂货店",
+       "platform": "链动小铺",
+       "stock": 20,
+       "url": "https://wzyp.cn/item/o70i6k"
+      },
+      {
+       "price": 10.47,
+       "shop": "自行车 Ai 店铺",
+       "platform": "链动小铺",
+       "stock": 20,
+       "url": "https://wzyp.cn/item/vyuvvg"
+      },
+      {
+       "price": 10.62,
+       "shop": "🐓PT-Plus",
+       "platform": "链动小铺",
+       "stock": 23,
+       "url": "https://wzyp.cn/item/9cw2xp"
+      },
+      {
+       "price": 10.75,
+       "shop": "爪爪AI专卖",
+       "platform": "链动小铺",
+       "stock": 24,
+       "url": "https://wzyp.cn/item/9iirrc"
+      },
+      {
+       "price": 10.95,
+       "shop": "真的不赚钱，就为了交个朋友",
+       "platform": "链动小铺",
+       "stock": 20,
+       "url": "https://wzyp.cn/item/5wzpwy"
+      },
+      {
+       "price": 11.15,
+       "shop": "GGbond ai",
+       "platform": "链动小铺",
+       "stock": 6,
+       "url": "https://wzyp.cn/item/8eo37t"
+      },
+      {
+       "price": 11.22,
+       "shop": "鹰鹰小铺",
+       "platform": "链动小铺",
+       "stock": 6,
+       "url": "https://wzyp.cn/item/ytfp84"
+      },
+      {
+       "price": 11.22,
+       "shop": "AI账号乐园",
+       "platform": "链动小铺",
+       "stock": 6,
+       "url": "https://wzyp.cn/item/9rzu94"
+      },
+      {
+       "price": 11.24,
+       "shop": "一梦货源",
+       "platform": "链动小铺",
+       "stock": 6,
+       "url": "https://wzyp.cn/item/dqf7jg"
+      },
+      {
+       "price": 11.34,
+       "shop": "007的小铺",
+       "platform": "链动小铺",
+       "stock": 24,
+       "url": "https://wzyp.cn/item/41u8jb"
+      },
+      {
+       "price": 11.35,
+       "shop": "梦泽AI",
+       "platform": "链动小铺",
+       "stock": 1,
+       "url": "https://wzyp.cn/item/llyxaw"
+      },
+      {
+       "price": 11.35,
+       "shop": "ai成品",
+       "platform": "链动小铺",
+       "stock": 6,
+       "url": "https://wzyp.cn/item/qi5p2d"
+      },
+      {
+       "price": 11.35,
+       "shop": "Super AI 苏帕AI的小铺 全网底价 对接马：yahello",
+       "platform": "链动小铺",
+       "stock": 17,
+       "url": "https://wzyp.cn/item/stp7cy"
+      },
+      {
+       "price": 11.35,
+       "shop": "GGBoy",
+       "platform": "链动小铺",
+       "stock": 1,
+       "url": "https://wzyp.cn/item/522pqg"
+      },
+      {
+       "price": 11.45,
+       "shop": "Alexander",
+       "platform": "链动小铺",
+       "stock": 23,
+       "url": "https://wzyp.cn/item/isfbhb"
+      },
+      {
+       "price": 11.64,
+       "shop": "aic007",
+       "platform": "链动小铺",
+       "stock": 6,
+       "url": "https://wzyp.cn/item/z3e0zh"
+      },
+      {
+       "price": 11.69,
+       "shop": "煎饼果子Oliver",
+       "platform": "链动小铺",
+       "stock": 17,
+       "url": "https://wzyp.cn/item/rqnluw"
+      },
+      {
+       "price": 11.81,
+       "shop": "如鱼得水(玩转ai)",
+       "platform": "链动小铺",
+       "stock": 5,
+       "url": "https://wzyp.cn/item/peewic"
+      },
+      {
+       "price": 11.83,
+       "shop": "AIGC",
+       "platform": "链动小铺",
+       "stock": 6,
+       "url": "https://wzyp.cn/item/92it1b"
+      },
+      {
+       "price": 12.16,
+       "shop": "启航AI",
+       "platform": "链动小铺",
+       "stock": 6,
+       "url": "https://wzyp.cn/item/7d40gb"
+      },
+      {
+       "price": 12.35,
+       "shop": "账号制造者",
+       "platform": "链动小铺",
+       "stock": 20,
+       "url": "https://wzyp.cn/item/y3mnpu"
+      },
+      {
+       "price": 12.35,
+       "shop": "牛牛ai专卖店",
+       "platform": "链动小铺",
+       "stock": 6,
+       "url": "https://wzyp.cn/item/jz9hav"
+      },
+      {
+       "price": 12.35,
+       "shop": "龙腾专卖店",
+       "platform": "链动小铺",
+       "stock": 17,
+       "url": "https://wzyp.cn/item/7v02ak"
+      },
+      {
+       "price": 12.35,
+       "shop": "AI生产队",
+       "platform": "链动小铺",
+       "stock": 20,
+       "url": "https://wzyp.cn/item/1w0gy9"
+      },
+      {
+       "price": 12.39,
+       "shop": "梦幻店铺",
+       "platform": "链动小铺",
+       "stock": 5,
+       "url": "https://wzyp.cn/item/diwx7p"
+      },
+      {
+       "price": 12.45,
+       "shop": "码愿AI",
+       "platform": "链动小铺",
+       "stock": 17,
+       "url": "https://wzyp.cn/item/qve0ep"
+      },
+      {
+       "price": 12.74,
+       "shop": "懒羊羊AI",
+       "platform": "链动小铺",
+       "stock": 1,
+       "url": "https://wzyp.cn/item/pteljf"
+      },
+      {
+       "price": 13.23,
+       "shop": "啥子AI? 锤子AI",
+       "platform": "链动小铺",
+       "stock": 17,
+       "url": "https://wzyp.cn/item/3bbd7c"
+      },
+      {
+       "price": 13.45,
+       "shop": "GP源头店",
+       "platform": "链动小铺",
+       "stock": 1,
+       "url": "https://wzyp.cn/item/psn5mv"
+      },
+      {
+       "price": 14.18,
+       "shop": "ai教父",
+       "platform": "链动小铺",
+       "stock": 1,
+       "url": "https://wzyp.cn/item/f2rmg3"
+      },
+      {
+       "price": 14.45,
+       "shop": "AI源头-oak",
+       "platform": "链动小铺",
+       "stock": 5,
+       "url": "https://wzyp.cn/item/hw62qw"
+      },
+      {
+       "price": 16.1,
+       "shop": "one-ai",
+       "platform": "链动小铺",
+       "stock": 17,
+       "url": "https://wzyp.cn/item/sv383y"
+      },
+      {
+       "price": 17.01,
+       "shop": "唐伯猫小铺",
+       "platform": "链动小铺",
+       "stock": 6,
+       "url": "https://wzyp.cn/item/oapjl4"
+      },
+      {
+       "price": 19.35,
+       "shop": "小猫AI低价源头分销码:umtwimzw 频道https://t.me/xiaomao22222",
+       "platform": "链动小铺",
+       "stock": 6,
+       "url": "https://wzyp.cn/item/gf9fqu"
+      }
+     ],
+     "pc": "2026-12-02"
+    },
+    {
+     "price": 9.59,
+     "shop": "aicdks",
+     "platform": "aicdks",
+     "stock": 13,
+     "title": "已接马 UPI渠道Plus成品带RT 可登网页 codex/cpa/sub 保首登",
+     "url": "https://aicdks.com/product/101063",
+     "kind": "",
+     "same_source": 1,
+     "pc": "2026-12-02"
+    },
+    {
+     "price": 9.75,
+     "shop": "幽羊 AI",
+     "platform": "链动小铺",
+     "stock": 19,
+     "title": "【1201新gp】Plus 已接马 反代+网页",
+     "url": "https://wzyp.cn/item/ag1npz",
+     "kind": "",
+     "same_source": 4,
+     "sources": [
+      {
+       "price": 9.75,
+       "shop": "幽羊 AI",
+       "platform": "链动小铺",
+       "stock": 19,
+       "url": "https://wzyp.cn/item/ag1npz"
+      },
+      {
+       "price": 9.99,
+       "shop": "9号小铺",
+       "platform": "链动小铺",
+       "stock": 37,
+       "url": "https://wzyp.cn/item/cfr0fn"
+      },
+      {
+       "price": 11.51,
+       "shop": "codexai.club",
+       "platform": "链动小铺",
+       "stock": 19,
+       "url": "https://wzyp.cn/item/93v19s"
+      },
+      {
+       "price": 13.85,
+       "shop": "移步新卡网8.7折：https://wzyp.cn/shop/AI1xiaomao",
+       "platform": "链动小铺",
+       "stock": 19,
+       "url": "https://wzyp.cn/item/5rbb0z"
+      }
+     ],
+     "pc": "2026-12-01"
+    },
+    {
+     "price": 9.77,
+     "shop": "aicdks",
+     "platform": "aicdks",
+     "stock": 15,
+     "title": "iCloud邮箱Plus独享成品号 已接马 质保1小时内首登 精品宽限期耐活老号，随机带0-3张重置卡",
+     "url": "https://aicdks.com/product/116750",
+     "kind": "",
+     "same_source": 1,
+     "pc": "2026-12-01"
+    },
+    {
      "price": 9.79,
      "shop": "翻车咩萝",
      "platform": "链动小铺",
-     "stock": 8,
+     "stock": 12,
      "title": "Plus（upi渠道）CPA格式 已接马！ 没有质保！！！",
      "url": "https://wzyp.cn/item/xhip9j",
      "kind": "",
@@ -3263,21 +3636,21 @@
        "price": 10.53,
        "shop": "梦泽AI",
        "platform": "链动小铺",
-       "stock": 11,
+       "stock": 38,
        "url": "https://wzyp.cn/item/j2l0gs"
       },
       {
        "price": 10.54,
        "shop": "👑NEON AI｜霓虹玩家AI👑(专注精品✨)🔥",
        "platform": "链动小铺",
-       "stock": 11,
+       "stock": 38,
        "url": "https://wzyp.cn/item/eiffcy"
       },
       {
        "price": 10.83,
        "shop": "GGBoy",
        "platform": "链动小铺",
-       "stock": 11,
+       "stock": 38,
        "url": "https://wzyp.cn/item/e43rjz"
       },
       {
@@ -3319,14 +3692,14 @@
        "price": 12.81,
        "shop": "AI低价",
        "platform": "链动小铺",
-       "stock": 11,
+       "stock": 38,
        "url": "https://wzyp.cn/item/q5aj2n"
       },
       {
        "price": 13.85,
        "shop": "👑XAI店铺（全品类✨超市）🔥",
        "platform": "链动小铺",
-       "stock": 11,
+       "stock": 38,
        "url": "https://wzyp.cn/item/pht3kf"
       },
       {
@@ -3510,7 +3883,7 @@
      "price": 9.9,
      "shop": "梦泽AI",
      "platform": "链动小铺",
-     "stock": 72,
+     "stock": 15,
      "title": "iCloud邮箱|已接马|Plus独享成品号|质保1小时内首登| 宽限期老号，随机带1-4张重置卡",
      "url": "https://wzyp.cn/item/kpblnv",
      "kind": "",
@@ -3520,7 +3893,7 @@
        "price": 9.9,
        "shop": "梦泽AI",
        "platform": "链动小铺",
-       "stock": 72,
+       "stock": 15,
        "url": "https://wzyp.cn/item/kpblnv"
       },
       {
@@ -3555,7 +3928,7 @@
        "price": 10.8,
        "shop": "极速Ai",
        "platform": "链动小铺",
-       "stock": 73,
+       "stock": 15,
        "url": "https://wzyp.cn/item/bnu7tr"
       },
       {
@@ -3632,7 +4005,7 @@
        "price": 12.0,
        "shop": "懒羊羊AI",
        "platform": "链动小铺",
-       "stock": 73,
+       "stock": 15,
        "url": "https://wzyp.cn/item/asdo9x"
       },
       {
@@ -3772,7 +4145,7 @@
        "price": 20.0,
        "shop": "Muse老大的小点【分销码:rich2333】",
        "platform": "链动小铺",
-       "stock": 73,
+       "stock": 15,
        "url": "https://wzyp.cn/item/73bnsa"
       },
       {
@@ -3820,7 +4193,7 @@
        "price": 11.0,
        "shop": "云趣AI",
        "platform": "链动小铺",
-       "stock": 41,
+       "stock": 28,
        "url": "https://wzyp.cn/item/xwtlkx"
       },
       {
@@ -3834,7 +4207,7 @@
        "price": 11.8,
        "shop": "FT7",
        "platform": "链动小铺",
-       "stock": 41,
+       "stock": 28,
        "url": "https://wzyp.cn/item/jeqr5p"
       },
       {
@@ -3862,7 +4235,7 @@
        "price": 11.98,
        "shop": "GGBoy",
        "platform": "链动小铺",
-       "stock": 41,
+       "stock": 28,
        "url": "https://wzyp.cn/item/vum8i5"
       },
       {
@@ -3897,7 +4270,7 @@
        "price": 15.0,
        "shop": "云边Ai小卖部",
        "platform": "链动小铺",
-       "stock": 41,
+       "stock": 28,
        "url": "https://wzyp.cn/item/ehn6ip"
       }
      ],
@@ -3952,7 +4325,7 @@
        "price": 11.0,
        "shop": "👑XAI店铺（全品类✨超市）🔥",
        "platform": "链动小铺",
-       "stock": 3,
+       "stock": 4,
        "url": "https://wzyp.cn/item/cnzp14"
       },
       {
@@ -4175,7 +4548,7 @@
      "price": 10.9,
      "shop": "👑NEON AI｜霓虹玩家AI👑(专注精品✨)🔥",
      "platform": "链动小铺",
-     "stock": 99,
+     "stock": 100,
      "title": "【自营】Plus 已接马 仅反代 自助复活 质保一小时,看清楚!仅反代!!",
      "url": "https://wzyp.cn/item/x6wd72",
      "kind": "",
@@ -4248,7 +4621,7 @@
      "title": "【已活2天以上-IC邮箱-质保1天】 【精品PLUS】已接马--家宽注册",
      "url": "https://wzyp.cn/item/qrule2",
      "kind": "",
-     "same_source": 22,
+     "same_source": 28,
      "sources": [
       {
        "price": 11.34,
@@ -4258,11 +4631,32 @@
        "url": "https://wzyp.cn/item/qrule2"
       },
       {
+       "price": 11.8,
+       "shop": "stayAI",
+       "platform": "链动小铺",
+       "stock": 20,
+       "url": "https://wzyp.cn/item/fx7s7k"
+      },
+      {
        "price": 28.3,
        "shop": "真的不赚钱，就为了交个朋友",
        "platform": "链动小铺",
        "stock": 8,
        "url": "https://wzyp.cn/item/g3plrv"
+      },
+      {
+       "price": 28.8,
+       "shop": "梦泽AI",
+       "platform": "链动小铺",
+       "stock": 20,
+       "url": "https://wzyp.cn/item/tonk4i"
+      },
+      {
+       "price": 28.8,
+       "shop": "GGBoy",
+       "platform": "链动小铺",
+       "stock": 20,
+       "url": "https://wzyp.cn/item/lchs1v"
       },
       {
        "price": 28.8,
@@ -4298,6 +4692,13 @@
        "platform": "链动小铺",
        "stock": 20,
        "url": "https://wzyp.cn/item/2m2czd"
+      },
+      {
+       "price": 30.15,
+       "shop": "FT7",
+       "platform": "链动小铺",
+       "stock": 20,
+       "url": "https://wzyp.cn/item/p9p8jb"
       },
       {
        "price": 30.55,
@@ -4370,6 +4771,13 @@
        "url": "https://wzyp.cn/item/dtq3a3"
       },
       {
+       "price": 36.8,
+       "shop": "懂你的AI小铺",
+       "platform": "链动小铺",
+       "stock": 20,
+       "url": "https://wzyp.cn/item/dyehki"
+      },
+      {
        "price": 46.8,
        "shop": "464",
        "platform": "链动小铺",
@@ -4403,6 +4811,13 @@
        "platform": "链动小铺",
        "stock": 20,
        "url": "https://wzyp.cn/item/lukdgw"
+      },
+      {
+       "price": 55.31,
+       "shop": "602",
+       "platform": "链动小铺",
+       "stock": 20,
+       "url": "https://wzyp.cn/item/wvb8q5"
       }
      ],
      "pc": "2026-12-02"
@@ -4416,61 +4831,6 @@
      "url": "https://wzyp.cn/item/qmi4ey",
      "kind": "",
      "same_source": 1,
-     "pc": "2026-12-01"
-    },
-    {
-     "price": 11.8,
-     "shop": "stayAI",
-     "platform": "链动小铺",
-     "stock": 11,
-     "title": "【1201-IC邮箱-未杀号】 【精品PLUS】已接马--家宽注册",
-     "url": "https://wzyp.cn/item/fx7s7k",
-     "kind": "",
-     "same_source": 6,
-     "sources": [
-      {
-       "price": 11.8,
-       "shop": "stayAI",
-       "platform": "链动小铺",
-       "stock": 11,
-       "url": "https://wzyp.cn/item/fx7s7k"
-      },
-      {
-       "price": 24.8,
-       "shop": "梦泽AI",
-       "platform": "链动小铺",
-       "stock": 8,
-       "url": "https://wzyp.cn/item/tonk4i"
-      },
-      {
-       "price": 24.8,
-       "shop": "GGBoy",
-       "platform": "链动小铺",
-       "stock": 11,
-       "url": "https://wzyp.cn/item/lchs1v"
-      },
-      {
-       "price": 25.65,
-       "shop": "FT7",
-       "platform": "链动小铺",
-       "stock": 11,
-       "url": "https://wzyp.cn/item/p9p8jb"
-      },
-      {
-       "price": 32.8,
-       "shop": "懂你的AI小铺",
-       "platform": "链动小铺",
-       "stock": 11,
-       "url": "https://wzyp.cn/item/dyehki"
-      },
-      {
-       "price": 47.06,
-       "shop": "602",
-       "platform": "链动小铺",
-       "stock": 11,
-       "url": "https://wzyp.cn/item/wvb8q5"
-      }
-     ],
      "pc": "2026-12-01"
     },
     {
@@ -4510,7 +4870,7 @@
      "price": 12.2,
      "shop": "FT7",
      "platform": "链动小铺",
-     "stock": 28,
+     "stock": 1,
      "title": "Plus已接马【发货sub2】仅反代一号一绑",
      "url": "https://wzyp.cn/item/v0ftwb",
      "kind": "",
@@ -4527,6 +4887,61 @@
      "kind": "",
      "same_source": 1,
      "pc": "2026-11-30"
+    },
+    {
+     "price": 12.65,
+     "shop": "AI金牌供应商 | 对接：t2j4ybta",
+     "platform": "链动小铺",
+     "stock": 20,
+     "title": "【特价】【1201新开-IC邮箱】 【精品PLUS】已接马--家宽注册",
+     "url": "https://wzyp.cn/item/gcnl4i",
+     "kind": "",
+     "same_source": 6,
+     "sources": [
+      {
+       "price": 12.65,
+       "shop": "AI金牌供应商 | 对接：t2j4ybta",
+       "platform": "链动小铺",
+       "stock": 20,
+       "url": "https://wzyp.cn/item/gcnl4i"
+      },
+      {
+       "price": 12.65,
+       "shop": "码农",
+       "platform": "链动小铺",
+       "stock": 20,
+       "url": "https://wzyp.cn/item/g6geze"
+      },
+      {
+       "price": 12.8,
+       "shop": "图图ai",
+       "platform": "链动小铺",
+       "stock": 26,
+       "url": "https://wzyp.cn/item/q0anc4"
+      },
+      {
+       "price": 14.49,
+       "shop": "FranklyBuilds的AI小店",
+       "platform": "链动小铺",
+       "stock": 44,
+       "url": "https://wzyp.cn/item/3cxb9s"
+      },
+      {
+       "price": 15.6,
+       "shop": "lulu-Ai",
+       "platform": "链动小铺",
+       "stock": 44,
+       "url": "https://wzyp.cn/item/2we5fo"
+      },
+      {
+       "price": 19.55,
+       "shop": "小柴AI",
+       "platform": "链动小铺",
+       "stock": 44,
+       "url": "https://wzyp.cn/item/wicb17"
+      }
+     ],
+     "pc": "2026-12-02"
     }
    ]
   },
@@ -4542,7 +4957,7 @@
      "title": "[周限and日抛混发]Plus 日抛成品号 （未接m账密2fa）UPI渠道",
      "url": "https://www.16688.store/goods/G23784974",
      "kind": "未注明",
-     "same_source": 5,
+     "same_source": 8,
      "sources": [
       {
        "price": 11.0,
@@ -4550,6 +4965,13 @@
        "platform": "16688",
        "stock": 1,
        "url": "https://www.16688.store/goods/G23784974"
+      },
+      {
+       "price": 11.0,
+       "shop": "Esfine AI",
+       "platform": "16688",
+       "stock": 1,
+       "url": "https://www.16688.com.cn/goods/G23784974"
       },
       {
        "price": 15.75,
@@ -4566,6 +4988,13 @@
        "url": "https://www.16688.store/goods/G43492653"
       },
       {
+       "price": 16.5,
+       "shop": "👑XAI店铺（全品类✨超市）🔥",
+       "platform": "16688",
+       "stock": 1,
+       "url": "https://www.16688.com.cn/goods/G43492653"
+      },
+      {
        "price": 17.1,
        "shop": "👑NEON AI｜霓虹玩家AI👑(专注精品✨)🔥",
        "platform": "16688",
@@ -4578,6 +5007,13 @@
        "platform": "16688",
        "stock": 1,
        "url": "https://www.16688.store/goods/G21951241"
+      },
+      {
+       "price": 18.75,
+       "shop": "派大星（4000人群）",
+       "platform": "16688",
+       "stock": 1,
+       "url": "https://www.16688.com.cn/goods/G21951241"
       }
      ],
      "pc": "2026-12-02"
@@ -4616,35 +5052,63 @@
      "pc": "2026-12-02"
     },
     {
-     "price": 22.23,
-     "shop": "FT7",
-     "platform": "链动小铺",
-     "stock": 2,
-     "title": "【周限，无5小时限制】plus 已接马 网页+反代",
-     "url": "https://wzyp.cn/item/23iq2q",
-     "kind": "已接马",
-     "same_source": 3,
+     "price": 20.0,
+     "shop": "圆梦AI",
+     "platform": "16688",
+     "stock": 1,
+     "title": "Plus | 周限额 | 成品号 |一号一住宅IP | UPI | 购买前，详细查看|未绑定手机 | 邮箱+G密码+2FA | 购买前，详细查看|Plus生效中 | 质保半小时|质保网页PLUS",
+     "url": "https://www.16688.com.cn/goods/G66447698",
+     "kind": "未接马",
+     "same_source": 7,
      "sources": [
       {
-       "price": 22.23,
-       "shop": "FT7",
-       "platform": "链动小铺",
-       "stock": 2,
-       "url": "https://wzyp.cn/item/23iq2q"
+       "price": 20.0,
+       "shop": "圆梦AI",
+       "platform": "16688",
+       "stock": 1,
+       "url": "https://www.16688.com.cn/goods/G66447698"
       },
       {
-       "price": 23.5,
-       "shop": "GGBoy",
-       "platform": "链动小铺",
-       "stock": 2,
-       "url": "https://wzyp.cn/item/7782q8"
+       "price": 22.0,
+       "shop": "速速上车ai源头专卖",
+       "platform": "16688",
+       "stock": 1,
+       "url": "https://www.16688.store/goods/G61437896"
       },
       {
-       "price": 26.7,
-       "shop": "GP源头店",
-       "platform": "链动小铺",
-       "stock": 2,
-       "url": "https://wzyp.cn/item/mv0rd3"
+       "price": 22.0,
+       "shop": "珠世AI",
+       "platform": "16688",
+       "stock": 1,
+       "url": "https://www.16688.com.cn/goods/G19879963"
+      },
+      {
+       "price": 22.0,
+       "shop": "爱搜 AISO",
+       "platform": "16688",
+       "stock": 1,
+       "url": "https://www.16688.com.cn/goods/G46053145"
+      },
+      {
+       "price": 22.0,
+       "shop": "👑XAI店铺（全品类✨超市）🔥",
+       "platform": "16688",
+       "stock": 1,
+       "url": "https://www.16688.com.cn/goods/G58050377"
+      },
+      {
+       "price": 23.0,
+       "shop": "路飞AI",
+       "platform": "",
+       "stock": 1,
+       "url": "https://lufeiai.shop/product/shop-16688-lufei-G80439045"
+      },
+      {
+       "price": 25.0,
+       "shop": "ai跑起来(开发票咨询客服)",
+       "platform": "16688",
+       "stock": 1,
+       "url": "https://www.16688.com.cn/goods/G85292901"
       }
      ],
      "pc": "2026-12-02"
@@ -4667,7 +5131,7 @@
      "title": "【周限·源头直供·纯手搓】Plus独享成品号 周限7d 个人自用优选 首登质保 未接马",
      "url": "https://aicdks.com/product/111894",
      "kind": "未接马",
-     "same_source": 14,
+     "same_source": 16,
      "sources": [
       {
        "price": 22.79,
@@ -4675,6 +5139,13 @@
        "platform": "aicdks",
        "stock": 1,
        "url": "https://aicdks.com/product/111894"
+      },
+      {
+       "price": 23.0,
+       "shop": "GGBoy",
+       "platform": "链动小铺",
+       "stock": 1,
+       "url": "https://wzyp.cn/item/uvz50f"
       },
       {
        "price": 23.1,
@@ -4696,6 +5167,13 @@
        "platform": "链动小铺",
        "stock": 1,
        "url": "https://wzyp.cn/item/hzlm2a"
+      },
+      {
+       "price": 23.39,
+       "shop": "FT7",
+       "platform": "链动小铺",
+       "stock": 1,
+       "url": "https://wzyp.cn/item/lmofmn"
       },
       {
        "price": 23.4,
@@ -4774,7 +5252,7 @@
      "price": 23.1,
      "shop": "梦泽AI",
      "platform": "链动小铺",
-     "stock": 16,
+     "stock": 2,
      "title": "【没有5小时限制 · GP/Upi】Plus独享成品账号纯手工|质保首登|Codex已接|账密+2fa",
      "url": "https://wzyp.cn/item/b6bc2k",
      "kind": "未注明",
@@ -4784,28 +5262,28 @@
        "price": 23.1,
        "shop": "梦泽AI",
        "platform": "链动小铺",
-       "stock": 16,
+       "stock": 2,
        "url": "https://wzyp.cn/item/b6bc2k"
       },
       {
        "price": 23.1,
        "shop": "👑XAI店铺（全品类✨超市）🔥",
        "platform": "链动小铺",
-       "stock": 16,
+       "stock": 2,
        "url": "https://wzyp.cn/item/du6gpl"
       },
       {
        "price": 24.15,
        "shop": "FT7",
        "platform": "链动小铺",
-       "stock": 16,
+       "stock": 2,
        "url": "https://wzyp.cn/item/rsfy9v"
       },
       {
        "price": 26.25,
        "shop": "攻行",
        "platform": "链动小铺",
-       "stock": 16,
+       "stock": 2,
        "url": "https://wzyp.cn/item/28gyvr"
       },
       {
@@ -4840,7 +5318,7 @@
      "title": "PLUS周限账号（质保30分钟，直接上桌面端，提供账号密码2fa）",
      "url": "https://www.16688.store/goods/G68528064",
      "kind": "未注明",
-     "same_source": 3,
+     "same_source": 5,
      "sources": [
       {
        "price": 28.0,
@@ -4848,6 +5326,13 @@
        "platform": "16688",
        "stock": 10,
        "url": "https://www.16688.store/goods/G68528064"
+      },
+      {
+       "price": 28.0,
+       "shop": "喵喵ai",
+       "platform": "16688",
+       "stock": 3,
+       "url": "https://www.16688.com.cn/goods/G68528064"
       },
       {
        "price": 29.4,
@@ -4862,6 +5347,13 @@
        "platform": "16688",
        "stock": 3,
        "url": "https://www.16688.store/goods/G93896414"
+      },
+      {
+       "price": 31.0,
+       "shop": "路飞AI",
+       "platform": "",
+       "stock": 3,
+       "url": "https://lufeiai.shop/product/shop-16688-lufei-G93896414"
       }
      ]
     },
@@ -4900,7 +5392,7 @@
      "title": "【Plus-周限】【IC邮箱-已接马】精品--家宽注册",
      "url": "https://wzyp.cn/item/vhkcfw",
      "kind": "已接马",
-     "same_source": 2,
+     "same_source": 3,
      "sources": [
       {
        "price": 28.38,
@@ -4908,6 +5400,13 @@
        "platform": "链动小铺",
        "stock": 1,
        "url": "https://wzyp.cn/item/vhkcfw"
+      },
+      {
+       "price": 30.8,
+       "shop": "梦泽AI",
+       "platform": "链动小铺",
+       "stock": 1,
+       "url": "https://wzyp.cn/item/egobwt"
       },
       {
        "price": 31.68,
@@ -4927,7 +5426,7 @@
      "title": "（源头）plus成品（质保1天）没有五小时限制周限极品耐活号（2号开通），满额度，明天还要重置，非日抛-可网页可直接codex（账密2fa发货）推荐指数：⭐⭐⭐⭐⭐",
      "url": "https://www.16688.store/goods/G27941194",
      "kind": "未注明",
-     "same_source": 3,
+     "same_source": 5,
      "sources": [
       {
        "price": 30.0,
@@ -4935,6 +5434,13 @@
        "platform": "16688",
        "stock": 2,
        "url": "https://www.16688.store/goods/G27941194"
+      },
+      {
+       "price": 30.0,
+       "shop": "好又来",
+       "platform": "16688",
+       "stock": 1,
+       "url": "https://www.16688.com.cn/goods/G27941194"
       },
       {
        "price": 31.5,
@@ -4949,6 +5455,13 @@
        "platform": "16688",
        "stock": 1,
        "url": "https://www.16688.store/goods/G16841992"
+      },
+      {
+       "price": 33.0,
+       "shop": "👑XAI店铺（全品类✨超市）🔥",
+       "platform": "16688",
+       "stock": 1,
+       "url": "https://www.16688.com.cn/goods/G16841992"
       }
      ],
      "pc": "2026-12-02"
@@ -4957,7 +5470,7 @@
      "price": 30.45,
      "shop": "旧梦 AI小铺",
      "platform": "链动小铺",
-     "stock": 8,
+     "stock": 7,
      "title": "【美卡-周限】Plus独享成品号｜纯手工产出｜未接马 | 没有5小时限制｜账密+2FA｜质保首登｜诚招代理",
      "url": "https://wzyp.cn/item/blc031",
      "kind": "未接马",
@@ -4967,14 +5480,14 @@
        "price": 30.45,
        "shop": "旧梦 AI小铺",
        "platform": "链动小铺",
-       "stock": 8,
+       "stock": 7,
        "url": "https://wzyp.cn/item/blc031"
       },
       {
        "price": 31.9,
        "shop": "👑XAI店铺（全品类✨超市）🔥",
        "platform": "链动小铺",
-       "stock": 8,
+       "stock": 7,
        "url": "https://wzyp.cn/item/lakdil"
       }
      ]
@@ -5024,6 +5537,16 @@
      "pc": "2026-11-29"
     },
     {
+     "price": 33.64,
+     "shop": "👑XAI店铺（全品类✨超市）🔥",
+     "platform": "链动小铺",
+     "stock": 3,
+     "title": "Plus--周限制--质保12小时🚀周限额最新开通🚀  带账号密",
+     "url": "https://wzyp.cn/item/rz0ifi",
+     "kind": "未注明",
+     "same_source": 1
+    },
+    {
      "price": 35.0,
      "shop": "一梦AI货源 招代理 对接吗yimeng",
      "platform": "16688",
@@ -5031,7 +5554,7 @@
      "title": "自营2- Plus 成品 精品 稳定 双质保15天 可codex 张密2FA(福利盲盒回归 40%概率周限)",
      "url": "https://www.16688.store/goods/G24661381",
      "kind": "未注明",
-     "same_source": 4,
+     "same_source": 7,
      "sources": [
       {
        "price": 35.0,
@@ -5039,6 +5562,13 @@
        "platform": "16688",
        "stock": 42,
        "url": "https://www.16688.store/goods/G24661381"
+      },
+      {
+       "price": 35.0,
+       "shop": "一梦AI货源 招代理 对接马yimeng",
+       "platform": "16688",
+       "stock": 42,
+       "url": "https://www.16688.com.cn/goods/G24661381"
       },
       {
        "price": 38.5,
@@ -5055,11 +5585,25 @@
        "url": "https://www.16688.store/goods/G98682884"
       },
       {
+       "price": 38.5,
+       "shop": "👑XAI店铺（全品类✨超市）🔥",
+       "platform": "16688",
+       "stock": 42,
+       "url": "https://www.16688.com.cn/goods/G40533032"
+      },
+      {
        "price": 39.2,
        "shop": "yzerder",
        "platform": "16688",
        "stock": 45,
        "url": "https://www.16688.store/goods/G29840362"
+      },
+      {
+       "price": 43.0,
+       "shop": "小小杂货铺",
+       "platform": "16688",
+       "stock": 42,
+       "url": "https://www.16688.com.cn/goods/G60319997"
       }
      ]
     },
@@ -5078,7 +5622,7 @@
      "price": 37.08,
      "shop": "👑NEON AI｜霓虹玩家AI👑(专注精品✨)🔥",
      "platform": "链动小铺",
-     "stock": 4,
+     "stock": 2,
      "title": "Plus成品号-周限额，质保12小时内首登，支持登录网页，支持登录codex需接马",
      "url": "https://wzyp.cn/item/lkqhyk",
      "kind": "未注明",
@@ -5088,7 +5632,7 @@
        "price": 37.08,
        "shop": "👑NEON AI｜霓虹玩家AI👑(专注精品✨)🔥",
        "platform": "链动小铺",
-       "stock": 4,
+       "stock": 2,
        "url": "https://wzyp.cn/item/lkqhyk"
       },
       {
@@ -5130,7 +5674,7 @@
        "price": 38.5,
        "shop": "👑XAI店铺（全品类✨超市）🔥",
        "platform": "链动小铺",
-       "stock": 4,
+       "stock": 2,
        "url": "https://wzyp.cn/item/5yly6h"
       },
       {
@@ -5214,14 +5758,14 @@
        "price": 41.86,
        "shop": "FT7",
        "platform": "链动小铺",
-       "stock": 4,
+       "stock": 2,
        "url": "https://wzyp.cn/item/95ohgo"
       },
       {
        "price": 41.98,
        "shop": "GGBoy",
        "platform": "链动小铺",
-       "stock": 4,
+       "stock": 2,
        "url": "https://wzyp.cn/item/dj7jww"
       },
       {
@@ -5277,7 +5821,7 @@
        "price": 72.0,
        "shop": "Muse老大的小点【分销码:rich2333】",
        "platform": "链动小铺",
-       "stock": 4,
+       "stock": 2,
        "url": "https://wzyp.cn/item/lgz910"
       }
      ],
@@ -5287,17 +5831,17 @@
      "price": 38.0,
      "shop": "token",
      "platform": "链动小铺",
-     "stock": 5,
+     "stock": 3,
      "title": "【没有5小时限制 · 美卡】Plus独享成品账号纯手工|质保首登|Codex已接|账密+2fa",
      "url": "https://wzyp.cn/item/73cugc",
      "kind": "未注明",
-     "same_source": 13,
+     "same_source": 14,
      "sources": [
       {
        "price": 38.0,
        "shop": "token",
        "platform": "链动小铺",
-       "stock": 5,
+       "stock": 3,
        "url": "https://wzyp.cn/item/73cugc"
       },
       {
@@ -5318,35 +5862,42 @@
        "price": 41.0,
        "shop": "👑NEON AI｜霓虹玩家AI👑(专注精品✨)🔥",
        "platform": "链动小铺",
-       "stock": 5,
+       "stock": 3,
        "url": "https://wzyp.cn/item/d50ss7"
       },
       {
        "price": 42.0,
        "shop": "GP源头店",
        "platform": "链动小铺",
-       "stock": 5,
+       "stock": 3,
        "url": "https://wzyp.cn/item/8vs9zy"
       },
       {
        "price": 43.0,
        "shop": "👑XAI店铺（全品类✨超市）🔥",
        "platform": "链动小铺",
-       "stock": 5,
+       "stock": 3,
        "url": "https://wzyp.cn/item/fzyi6c"
+      },
+      {
+       "price": 43.0,
+       "shop": "梦泽AI",
+       "platform": "链动小铺",
+       "stock": 3,
+       "url": "https://wzyp.cn/item/f7p85d"
       },
       {
        "price": 43.14,
        "shop": "FT7",
        "platform": "链动小铺",
-       "stock": 5,
+       "stock": 3,
        "url": "https://wzyp.cn/item/wr2ccm"
       },
       {
        "price": 47.5,
        "shop": "攻行",
        "platform": "链动小铺",
-       "stock": 5,
+       "stock": 3,
        "url": "https://wzyp.cn/item/rk4uq1"
       },
       {
@@ -5469,7 +6020,7 @@
        "price": 45.0,
        "shop": "GGBoy",
        "platform": "链动小铺",
-       "stock": 2,
+       "stock": 1,
        "url": "https://wzyp.cn/item/egtkqu"
       },
       {
@@ -5504,7 +6055,7 @@
      "price": 44.0,
      "shop": "旧梦 AI小铺",
      "platform": "链动小铺",
-     "stock": 2,
+     "stock": 1,
      "title": "代理-[周限制] Plus成品号 越南实卡 一卡一绑 谷歌邮箱 未接马 质保首登",
      "url": "https://wzyp.cn/item/tk4rpf",
      "kind": "未接马",
@@ -5529,7 +6080,23 @@
      "title": "超稳越南实卡|无5h限制是周限额度|稳定好货|PLUS成品号已接|质保下单后1小时",
      "url": "https://www.16688.store/goods/G56285381",
      "kind": "未注明",
-     "same_source": 1
+     "same_source": 2,
+     "sources": [
+      {
+       "price": 50.0,
+       "shop": "珠世AI",
+       "platform": "16688",
+       "stock": null,
+       "url": "https://www.16688.store/goods/G56285381"
+      },
+      {
+       "price": 50.0,
+       "shop": "珠世AI",
+       "platform": "16688",
+       "stock": null,
+       "url": "https://www.16688.com.cn/goods/G56285381"
+      }
+     ]
     },
     {
      "price": 55.0,
@@ -5539,7 +6106,7 @@
      "title": "（源头）plus成品--不用接吗（质保15天），爽蹬极品周限耐活号（29号开通）最稳定的越南实卡（活满1个月后大概率还能有15天左右plus使用权）（账密2fa发货）推荐指数：⭐⭐⭐⭐⭐",
      "url": "https://www.16688.store/goods/G68343273",
      "kind": "未注明",
-     "same_source": 3,
+     "same_source": 5,
      "sources": [
       {
        "price": 55.0,
@@ -5547,6 +6114,13 @@
        "platform": "16688",
        "stock": 11,
        "url": "https://www.16688.store/goods/G68343273"
+      },
+      {
+       "price": 55.0,
+       "shop": "好又来",
+       "platform": "16688",
+       "stock": 11,
+       "url": "https://www.16688.com.cn/goods/G68343273"
       },
       {
        "price": 57.75,
@@ -5561,6 +6135,13 @@
        "platform": "16688",
        "stock": 11,
        "url": "https://www.16688.store/goods/G76794727"
+      },
+      {
+       "price": 60.5,
+       "shop": "👑XAI店铺（全品类✨超市）🔥",
+       "platform": "16688",
+       "stock": 11,
+       "url": "https://www.16688.com.cn/goods/G76794727"
       }
      ],
      "pc": "2026-12-02"
@@ -5575,16 +6156,6 @@
      "kind": "未接马",
      "same_source": 1,
      "pc": "2026-11-28"
-    },
-    {
-     "price": 63.0,
-     "shop": "旧梦 AI小铺",
-     "platform": "16688",
-     "stock": 2,
-     "title": "【Plus周限号】plus成品--（稳定双质保30天)(账密2fa发货）无5小时额度限制 12.01（活满一个月大概率有7-30天挽留期）",
-     "url": "https://www.16688.store/goods/G20954184",
-     "kind": "未注明",
-     "same_source": 1
     }
    ]
   },
@@ -5600,7 +6171,7 @@
      "title": "反重力antigravity过验证 24小时自助代过 CDK激活 只能激活谷歌邮箱",
      "url": "https://wzyp.cn/item/w1ci3r",
      "kind": "激活链接·免绑卡",
-     "same_source": 25,
+     "same_source": 27,
      "sources": [
       {
        "price": 3.99,
@@ -5645,6 +6216,13 @@
        "url": "https://wzyp.cn/item/11n44x"
       },
       {
+       "price": 5.0,
+       "shop": "梦泽AI",
+       "platform": "链动小铺",
+       "stock": 209,
+       "url": "https://wzyp.cn/item/fikh9h"
+      },
+      {
        "price": 5.04,
        "shop": "Aiopc",
        "platform": "链动小铺",
@@ -5662,7 +6240,7 @@
        "price": 5.5,
        "shop": "GGBoy",
        "platform": "链动小铺",
-       "stock": 322,
+       "stock": 209,
        "url": "https://wzyp.cn/item/esmo2t"
       },
       {
@@ -5708,10 +6286,10 @@
        "url": "https://wzyp.cn/item/sxloxu"
       },
       {
-       "price": 6.98,
+       "price": 6.8,
        "shop": "FT7",
        "platform": "链动小铺",
-       "stock": 322,
+       "stock": 209,
        "url": "https://wzyp.cn/item/rybwy7"
       },
       {
@@ -5739,7 +6317,7 @@
        "price": 8.5,
        "shop": "602",
        "platform": "链动小铺",
-       "stock": 322,
+       "stock": 209,
        "url": "https://wzyp.cn/item/30a06b"
       },
       {
@@ -5760,7 +6338,7 @@
        "price": 10.5,
        "shop": "懂你的AI小铺",
        "platform": "链动小铺",
-       "stock": 322,
+       "stock": 209,
        "url": "https://wzyp.cn/item/qfwfr6"
       },
       {
@@ -5776,6 +6354,13 @@
        "platform": "16688",
        "stock": null,
        "url": "https://www.16688.store/goods/G94460316"
+      },
+      {
+       "price": 25.0,
+       "shop": "派大星（4000人群）",
+       "platform": "16688",
+       "stock": null,
+       "url": "https://www.16688.com.cn/goods/G17226630"
       }
      ],
      "pc": "2026-12-02"
@@ -5788,7 +6373,7 @@
      "title": "反重力antigravity 24小时自助代过  不能过谷歌登陆二维码，在拍错直接不退款（只过反重力扫码）",
      "url": "https://wzyp.cn/item/fu67kd",
      "kind": "成品号",
-     "same_source": 123,
+     "same_source": 124,
      "sources": [
       {
        "price": 5.0,
@@ -5822,7 +6407,7 @@
        "price": 5.45,
        "shop": "云边Ai小卖部",
        "platform": "链动小铺",
-       "stock": 114,
+       "stock": 36,
        "url": "https://wzyp.cn/item/ny1x9h"
       },
       {
@@ -5836,7 +6421,7 @@
        "price": 5.5,
        "shop": "梦泽AI",
        "platform": "链动小铺",
-       "stock": 113,
+       "stock": 35,
        "url": "https://wzyp.cn/item/oul9il"
       },
       {
@@ -5871,7 +6456,7 @@
        "price": 5.5,
        "shop": "YCYAPI",
        "platform": "链动小铺",
-       "stock": 117,
+       "stock": 36,
        "url": "https://wzyp.cn/item/mbxzxm"
       },
       {
@@ -6109,7 +6694,7 @@
        "price": 7.0,
        "shop": "FT7",
        "platform": "链动小铺",
-       "stock": 122,
+       "stock": 36,
        "url": "https://wzyp.cn/item/kq2up1"
       },
       {
@@ -6172,14 +6757,14 @@
        "price": 7.5,
        "shop": "懒羊羊AI",
        "platform": "链动小铺",
-       "stock": 122,
+       "stock": 36,
        "url": "https://wzyp.cn/item/7y3g8l"
       },
       {
        "price": 7.5,
        "shop": "海海星星AI",
        "platform": "链动小铺",
-       "stock": 122,
+       "stock": 36,
        "url": "https://wzyp.cn/item/w3882m"
       },
       {
@@ -6249,21 +6834,21 @@
        "price": 8.0,
        "shop": "超级码少",
        "platform": "链动小铺",
-       "stock": 117,
+       "stock": 36,
        "url": "https://wzyp.cn/item/dhip2p"
       },
       {
        "price": 8.0,
        "shop": "主流Ai铺",
        "platform": "链动小铺",
-       "stock": 122,
+       "stock": 36,
        "url": "https://wzyp.cn/item/mttxl2"
       },
       {
        "price": 8.0,
        "shop": "602",
        "platform": "链动小铺",
-       "stock": 117,
+       "stock": 36,
        "url": "https://wzyp.cn/item/oojppi"
       },
       {
@@ -6441,7 +7026,7 @@
        "price": 6.05,
        "shop": "👑XAI店铺（全品类✨超市）🔥",
        "platform": "链动小铺",
-       "stock": 18,
+       "stock": 93,
        "url": "https://wzyp.cn/item/kvao1o"
       },
       {
@@ -6469,7 +7054,7 @@
        "price": 6.33,
        "shop": "梦泽AI",
        "platform": "链动小铺",
-       "stock": 17,
+       "stock": 93,
        "url": "https://wzyp.cn/item/9c4r4t"
       },
       {
@@ -6483,7 +7068,7 @@
        "price": 6.5,
        "shop": "GGBoy",
        "platform": "链动小铺",
-       "stock": 18,
+       "stock": 93,
        "url": "https://wzyp.cn/item/gyn2s2"
       },
       {
@@ -6677,7 +7262,7 @@
      "price": 5.5,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 38,
+     "stock": 36,
      "title": "反重力antigravity 24小时自助代过 CDK激活（失败投诉直接退，不墨迹成功就不退）",
      "url": "https://aicdks.com/product/101274",
      "kind": "激活链接·免绑卡",
@@ -6712,7 +7297,7 @@
      "title": "Gemini Pro 3个月丨自动订阅丨包绑卡丨反重力支持4丨",
      "url": "https://www.16688.store/goods/G71315704",
      "kind": "成品号",
-     "same_source": 2,
+     "same_source": 3,
      "sources": [
       {
        "price": 6.3,
@@ -6727,6 +7312,13 @@
        "platform": "自建站",
        "stock": 50,
        "url": "https://www.16688.store/goods/G51699725"
+      },
+      {
+       "price": 7.5,
+       "shop": "ai跑起来(开发票咨询客服)",
+       "platform": "16688",
+       "stock": 50,
+       "url": "https://www.16688.com.cn/goods/G28246829"
       }
      ]
     },
@@ -6930,16 +7522,6 @@
      "same_source": 1
     },
     {
-     "price": 10.0,
-     "shop": "byy",
-     "platform": "catfk",
-     "stock": 14,
-     "title": "1-6个月随机发，包可用反重力，不需要养号，包首登（非代理，售后店家负责）",
-     "url": "https://catfk.com/item/yoik5f",
-     "kind": "成品号",
-     "same_source": 1
-    },
-    {
      "price": 10.45,
      "shop": "陆柒科技",
      "platform": "链动小铺",
@@ -6958,7 +7540,7 @@
      "title": "Gemini 反重力代过",
      "url": "https://www.16688.store/goods/G33382122",
      "kind": "成品号",
-     "same_source": 2,
+     "same_source": 3,
      "sources": [
       {
        "price": 11.0,
@@ -6966,6 +7548,13 @@
        "platform": "16688",
        "stock": null,
        "url": "https://www.16688.store/goods/G33382122"
+      },
+      {
+       "price": 11.0,
+       "shop": "👑XAI店铺（全品类✨超市）🔥",
+       "platform": "16688",
+       "stock": null,
+       "url": "https://www.16688.com.cn/goods/G33382122"
       },
       {
        "price": 11.2,
@@ -7006,7 +7595,7 @@
      "title": "Gemini Plus 会员 6个月（兑换链接) 无需绑卡|可使用反重力|直接激活| 质保12 小时内激活",
      "url": "https://www.16688.store/goods/G91602177",
      "kind": "激活链接·免绑卡",
-     "same_source": 66,
+     "same_source": 60,
      "sources": [
       {
        "price": 14.88,
@@ -7042,13 +7631,6 @@
        "platform": "链动小铺",
        "stock": 14,
        "url": "https://wzyp.cn/item/4r1o9v"
-      },
-      {
-       "price": 15.0,
-       "shop": "👑XAI店铺（全品类✨超市）🔥",
-       "platform": "链动小铺",
-       "stock": 8,
-       "url": "https://wzyp.cn/item/1sqyyr"
       },
       {
        "price": 15.0,
@@ -7112,13 +7694,6 @@
        "platform": "链动小铺",
        "stock": 6,
        "url": "https://wzyp.cn/item/gzpsgv"
-      },
-      {
-       "price": 16.0,
-       "shop": "Ai源头供应商",
-       "platform": "链动小铺",
-       "stock": 8,
-       "url": "https://wzyp.cn/item/bzmlu5"
       },
       {
        "price": 16.0,
@@ -7303,13 +7878,6 @@
        "url": "https://wzyp.cn/item/42ey0o"
       },
       {
-       "price": 19.0,
-       "shop": "路飞AI",
-       "platform": "",
-       "stock": null,
-       "url": "https://lufeiai.shop/product/shop-liandong-lufei-42ey0o"
-      },
-      {
        "price": 19.2,
        "shop": "牟利ai",
        "platform": "链动小铺",
@@ -7339,13 +7907,6 @@
       },
       {
        "price": 20.0,
-       "shop": "602",
-       "platform": "链动小铺",
-       "stock": 8,
-       "url": "https://wzyp.cn/item/neghbg"
-      },
-      {
-       "price": 20.0,
        "shop": "灰灰AI小店",
        "platform": "链动小铺",
        "stock": 11,
@@ -7366,25 +7927,11 @@
        "url": "https://wzyp.cn/item/t98hvn"
       },
       {
-       "price": 23.0,
-       "shop": "👑NEON AI｜霓虹玩家AI👑(专注精品✨)🔥",
-       "platform": "链动小铺",
-       "stock": 8,
-       "url": "https://wzyp.cn/item/fm08gl"
-      },
-      {
        "price": 24.0,
        "shop": "爪爪AI专卖",
        "platform": "链动小铺",
        "stock": 8,
        "url": "https://wzyp.cn/item/sz7fym"
-      },
-      {
-       "price": 26.0,
-       "shop": "Muse老大的小点【分销码:rich2333】",
-       "platform": "链动小铺",
-       "stock": 8,
-       "url": "https://wzyp.cn/item/bbrfpg"
       },
       {
        "price": 28.0,
@@ -7442,6 +7989,16 @@
      "same_source": 1
     },
     {
+     "price": 15.8,
+     "shop": "KFC-AI产品源头直供货",
+     "platform": "链动小铺",
+     "stock": 5,
+     "title": "反重力资格号-不是pro需要自己充 | 新老混合 | 人机率小于5% | 已过反重力验证 | 可直接激活Pro 带RT",
+     "url": "https://wzyp.cn/item/x0dgsb",
+     "kind": "人机号",
+     "same_source": 1
+    },
+    {
      "price": 16.0,
      "shop": "陆柒科技",
      "platform": "链动小铺",
@@ -7460,7 +8017,23 @@
      "title": "谷歌邮箱成品号 包反重力",
      "url": "https://www.16688.store/goods/G80767597",
      "kind": "成品号",
-     "same_source": 1
+     "same_source": 2,
+     "sources": [
+      {
+       "price": 16.0,
+       "shop": "探索算力",
+       "platform": "16688",
+       "stock": 8,
+       "url": "https://www.16688.store/goods/G80767597"
+      },
+      {
+       "price": 16.0,
+       "shop": "探索算力",
+       "platform": "16688",
+       "stock": 8,
+       "url": "https://www.16688.com.cn/goods/G80767597"
+      }
+     ]
     },
     {
      "price": 16.9,
@@ -7528,7 +8101,7 @@
        "price": 20.5,
        "shop": "梦泽AI",
        "platform": "链动小铺",
-       "stock": 5,
+       "stock": 1,
        "url": "https://wzyp.cn/item/azmsil"
       },
       {
@@ -7577,7 +8150,7 @@
        "price": 23.0,
        "shop": "GP源头店",
        "platform": "链动小铺",
-       "stock": 5,
+       "stock": 1,
        "url": "https://wzyp.cn/item/za0ejc"
       },
       {
@@ -7612,7 +8185,7 @@
        "price": 25.0,
        "shop": "FT7",
        "platform": "链动小铺",
-       "stock": 5,
+       "stock": 1,
        "url": "https://wzyp.cn/item/irqjbv"
       },
       {
@@ -7713,6 +8286,16 @@
    "name": "Antigravity 反重力 — 已过验证成品号",
    "items": [
     {
+     "price": 15.8,
+     "shop": "KFC-AI产品源头直供货",
+     "platform": "链动小铺",
+     "stock": 5,
+     "title": "反重力资格号-不是pro需要自己充 | 新老混合 | 人机率小于5% | 已过反重力验证 | 可直接激活Pro 带RT",
+     "url": "https://wzyp.cn/item/x0dgsb",
+     "kind": "人机号",
+     "same_source": 1
+    },
+    {
      "price": 16.0,
      "shop": "探索算力",
      "platform": "16688",
@@ -7720,7 +8303,23 @@
      "title": "谷歌邮箱成品号 包反重力",
      "url": "https://www.16688.store/goods/G80767597",
      "kind": "成品号",
-     "same_source": 1
+     "same_source": 2,
+     "sources": [
+      {
+       "price": 16.0,
+       "shop": "探索算力",
+       "platform": "16688",
+       "stock": 8,
+       "url": "https://www.16688.store/goods/G80767597"
+      },
+      {
+       "price": 16.0,
+       "shop": "探索算力",
+       "platform": "16688",
+       "stock": 8,
+       "url": "https://www.16688.com.cn/goods/G80767597"
+      }
+     ]
     },
     {
      "price": 22.5,
@@ -7751,7 +8350,7 @@
      "title": "Antigravity反重力资格普号 【不保能薅Pro订阅羊毛】反重力白号不带pro带手机号【保1H首登】（已经过验证不带RT）不带pro",
      "url": "https://www.16688.store/goods/G73497319",
      "kind": "成品号",
-     "same_source": 11,
+     "same_source": 17,
      "sources": [
       {
        "price": 25.0,
@@ -7759,6 +8358,13 @@
        "platform": "16688",
        "stock": 8,
        "url": "https://www.16688.store/goods/G73497319"
+      },
+      {
+       "price": 25.0,
+       "shop": "源头Ai供应/招代理",
+       "platform": "16688",
+       "stock": 8,
+       "url": "https://www.16688.com.cn/goods/G73497319"
       },
       {
        "price": 27.3,
@@ -7773,6 +8379,13 @@
        "platform": "16688",
        "stock": 4,
        "url": "https://www.16688.store/goods/G44193899"
+      },
+      {
+       "price": 28.0,
+       "shop": "ai跑起来(开发票咨询客服)",
+       "platform": "16688",
+       "stock": 8,
+       "url": "https://www.16688.com.cn/goods/G52784430"
       },
       {
        "price": 28.6,
@@ -7794,6 +8407,20 @@
        "platform": "16688",
        "stock": 8,
        "url": "https://www.16688.store/goods/G23012653"
+      },
+      {
+       "price": 28.6,
+       "shop": "一梦AI货源 招代理 对接马yimeng",
+       "platform": "16688",
+       "stock": 8,
+       "url": "https://www.16688.com.cn/goods/G65120730"
+      },
+      {
+       "price": 28.6,
+       "shop": "👑XAI店铺（全品类✨超市）🔥",
+       "platform": "16688",
+       "stock": 8,
+       "url": "https://www.16688.com.cn/goods/G64960072"
       },
       {
        "price": 31.2,
@@ -7822,6 +8449,20 @@
        "platform": "16688",
        "stock": 8,
        "url": "https://www.16688.store/goods/G18059231"
+      },
+      {
+       "price": 32.5,
+       "shop": "格洛克Ai（招代理 对接马G-ROK888）",
+       "platform": "16688",
+       "stock": 8,
+       "url": "https://www.16688.com.cn/goods/G40340883"
+      },
+      {
+       "price": 32.5,
+       "shop": "派大星（4000人群）",
+       "platform": "16688",
+       "stock": 8,
+       "url": "https://www.16688.com.cn/goods/G52112380"
       }
      ],
      "pc": "2026-12-02"
@@ -7834,7 +8475,7 @@
      "title": "Antigravity反重力资格普号【保1H首登】 反重力白号不带pro带手机号【不保能薅Pro订阅羊毛】（已经过验证不带RT）不带pro",
      "url": "https://www.16688.store/goods/G57969862",
      "kind": "成品号",
-     "same_source": 3,
+     "same_source": 6,
      "sources": [
       {
        "price": 25.18,
@@ -7851,11 +8492,32 @@
        "url": "https://www.16688.store/goods/G78719750"
       },
       {
+       "price": 28.6,
+       "shop": "👑XAI店铺（全品类✨超市）🔥",
+       "platform": "16688",
+       "stock": 3,
+       "url": "https://www.16688.com.cn/goods/G78719750"
+      },
+      {
+       "price": 29.0,
+       "shop": "ai跑起来(开发票咨询客服)",
+       "platform": "16688",
+       "stock": 3,
+       "url": "https://www.16688.com.cn/goods/G73843351"
+      },
+      {
        "price": 32.5,
        "shop": "派大星（7000人群）",
        "platform": "16688",
        "stock": 3,
        "url": "https://www.16688.store/goods/G18717114"
+      },
+      {
+       "price": 32.5,
+       "shop": "派大星（4000人群）",
+       "platform": "16688",
+       "stock": 3,
+       "url": "https://www.16688.com.cn/goods/G18717114"
       }
      ],
      "pc": "2026-12-02"
@@ -7868,7 +8530,7 @@
      "title": "【保1H首登】Antigravity反重力资格普号 【不保能薅Pro订阅羊毛】反重力白号不带pro带手机号丨（已经过验证不带RT）不带pro",
      "url": "https://www.16688.store/goods/G54507306",
      "kind": "成品号",
-     "same_source": 7,
+     "same_source": 12,
      "sources": [
       {
        "price": 25.7,
@@ -7899,11 +8561,32 @@
        "url": "https://www.16688.store/goods/G61131298"
       },
       {
+       "price": 29.7,
+       "shop": "一梦AI货源 招代理 对接马yimeng",
+       "platform": "16688",
+       "stock": 6,
+       "url": "https://www.16688.com.cn/goods/G61131298"
+      },
+      {
+       "price": 29.7,
+       "shop": "👑XAI店铺（全品类✨超市）🔥",
+       "platform": "16688",
+       "stock": 6,
+       "url": "https://www.16688.com.cn/goods/G84348538"
+      },
+      {
        "price": 31.05,
        "shop": "办办ai",
        "platform": "16688",
        "stock": 6,
        "url": "https://www.16688.store/goods/G20650337"
+      },
+      {
+       "price": 31.05,
+       "shop": "办办ai",
+       "platform": "16688",
+       "stock": 6,
+       "url": "https://www.16688.com.cn/goods/G20650337"
       },
       {
        "price": 33.62,
@@ -7913,11 +8596,25 @@
        "url": "https://www.16688.store/goods/G11868679"
       },
       {
+       "price": 33.62,
+       "shop": "格洛克Ai（招代理 对接马G-ROK888）",
+       "platform": "16688",
+       "stock": 6,
+       "url": "https://www.16688.com.cn/goods/G11868679"
+      },
+      {
        "price": 33.75,
        "shop": "云边AI小卖部",
        "platform": "16688",
        "stock": 6,
        "url": "https://www.16688.store/goods/G27505714"
+      },
+      {
+       "price": 35.0,
+       "shop": "源头ai",
+       "platform": "16688",
+       "stock": null,
+       "url": "https://www.16688.com.cn/goods/G71763766"
       }
      ],
      "pc": "2026-12-02"
@@ -7973,18 +8670,18 @@
        "url": "https://wzyp.cn/item/ezgasv"
       },
       {
-       "price": 30.8,
-       "shop": "梦泽AI",
-       "platform": "链动小铺",
-       "stock": 135,
-       "url": "https://wzyp.cn/item/16trl5"
-      },
-      {
        "price": 31.56,
        "shop": "ai低价货收集",
        "platform": "链动小铺",
        "stock": 131,
        "url": "https://wzyp.cn/item/u9946w"
+      },
+      {
+       "price": 33.0,
+       "shop": "梦泽AI",
+       "platform": "链动小铺",
+       "stock": 131,
+       "url": "https://wzyp.cn/item/16trl5"
       }
      ],
      "pc": "2026-12-02"
@@ -7997,7 +8694,7 @@
      "title": "【不保能薅Pro订阅羊毛】Antigravity反重力资格普号【保1H首登】反重力白号不带pro带手机号丨（已经过验证不带RT）不带pro",
      "url": "https://www.16688.store/goods/G48545566",
      "kind": "成品号",
-     "same_source": 4,
+     "same_source": 8,
      "sources": [
       {
        "price": 29.48,
@@ -8014,6 +8711,20 @@
        "url": "https://www.16688.store/goods/G60332766"
       },
       {
+       "price": 29.48,
+       "shop": "梦泽Ai",
+       "platform": "16688",
+       "stock": 6,
+       "url": "https://www.16688.com.cn/goods/G60332766"
+      },
+      {
+       "price": 29.48,
+       "shop": "👑XAI店铺（全品类✨超市）🔥",
+       "platform": "16688",
+       "stock": 6,
+       "url": "https://www.16688.com.cn/goods/G48545566"
+      },
+      {
        "price": 33.25,
        "shop": "格洛克Ai（招代理 分销码G-ROK888）",
        "platform": "16688",
@@ -8021,11 +8732,25 @@
        "url": "https://www.16688.store/goods/G36230237"
       },
       {
+       "price": 33.25,
+       "shop": "格洛克Ai（招代理 对接马G-ROK888）",
+       "platform": "16688",
+       "stock": 6,
+       "url": "https://www.16688.com.cn/goods/G36230237"
+      },
+      {
        "price": 33.5,
        "shop": "派大星（7000人群）",
        "platform": "16688",
        "stock": 6,
        "url": "https://www.16688.store/goods/G35061246"
+      },
+      {
+       "price": 33.5,
+       "shop": "派大星（4000人群）",
+       "platform": "16688",
+       "stock": 6,
+       "url": "https://www.16688.com.cn/goods/G35061246"
       }
      ],
      "pc": "2026-12-02"
@@ -8048,7 +8773,23 @@
      "title": "Antigravity反重力资格普号 【保1H首登不保能薅Pro订阅羊毛】反重力白号不带pro带手机号丨（已经过验证不带RT）不带pro",
      "url": "https://www.16688.store/goods/G74097490",
      "kind": "成品号",
-     "same_source": 1
+     "same_source": 2,
+     "sources": [
+      {
+       "price": 30.8,
+       "shop": "👑XAI店铺（全品类✨超市）🔥",
+       "platform": "16688",
+       "stock": 5,
+       "url": "https://www.16688.store/goods/G74097490"
+      },
+      {
+       "price": 30.8,
+       "shop": "👑XAI店铺（全品类✨超市）🔥",
+       "platform": "16688",
+       "stock": 5,
+       "url": "https://www.16688.com.cn/goods/G74097490"
+      }
+     ]
     },
     {
      "price": 31.0,
@@ -8068,10 +8809,10 @@
        "url": "https://wzyp.cn/item/717dqq"
       },
       {
-       "price": 31.9,
+       "price": 37.95,
        "shop": "梦泽AI",
        "platform": "链动小铺",
-       "stock": 12,
+       "stock": 67,
        "url": "https://wzyp.cn/item/gtsxbd"
       },
       {
@@ -8164,14 +8905,14 @@
        "price": 38.0,
        "shop": "青桔AI小铺",
        "platform": "链动小铺",
-       "stock": 16,
+       "stock": 2,
        "url": "https://wzyp.cn/item/o402y2"
       },
       {
        "price": 39.0,
        "shop": "GP源头店",
        "platform": "链动小铺",
-       "stock": 16,
+       "stock": 2,
        "url": "https://wzyp.cn/item/v6ug98"
       },
       {
@@ -8299,7 +9040,7 @@
      "price": 35.0,
      "shop": "云边Ai小卖部",
      "platform": "链动小铺",
-     "stock": 16,
+     "stock": 2,
      "title": "Gemini 白号 支持反重力Antigravity APP登录成品号 已过验证可直接登录",
      "url": "https://wzyp.cn/item/ho0sge",
      "kind": "成品号",
@@ -8324,7 +9065,7 @@
      "title": "【gemini谷歌成品pro】不质保订阅三个月会员|质保首登 （活动会员有可能掉订阅介意勿拍）antigravity已被封禁 支持gemini网页版",
      "url": "https://www.16688.store/goods/G89866627",
      "kind": "成品号",
-     "same_source": 2,
+     "same_source": 3,
      "sources": [
       {
        "price": 35.2,
@@ -8332,6 +9073,13 @@
        "platform": "16688",
        "stock": 1,
        "url": "https://www.16688.store/goods/G89866627"
+      },
+      {
+       "price": 35.2,
+       "shop": "MAXAI666",
+       "platform": "16688",
+       "stock": 1,
+       "url": "https://www.16688.com.cn/goods/G89866627"
       },
       {
        "price": 35.84,
@@ -8377,7 +9125,7 @@
      "title": "高质量 Antigravity成品号 3个月或者6个月随机发货  质保首登  可用网页端  不保证可用反重力",
      "url": "https://www.16688.store/goods/G78370844",
      "kind": "成品号",
-     "same_source": 4,
+     "same_source": 5,
      "sources": [
       {
        "price": 40.0,
@@ -8385,6 +9133,13 @@
        "platform": "16688",
        "stock": 1,
        "url": "https://www.16688.store/goods/G78370844"
+      },
+      {
+       "price": 40.0,
+       "shop": "希思罗AI",
+       "platform": "16688",
+       "stock": 1,
+       "url": "https://www.16688.com.cn/goods/G78370844"
       },
       {
        "price": 42.0,
@@ -8471,14 +9226,14 @@
        "price": 47.0,
        "shop": "破圈工作室",
        "platform": "",
-       "stock": 72,
+       "stock": 79,
        "url": "https://154784687.xyz/item/24"
       },
       {
        "price": 51.7,
        "shop": "RentokenAI源头",
        "platform": "",
-       "stock": 7,
+       "stock": 79,
        "url": "https://rentokenai.com/item/62"
       }
      ],
@@ -8502,7 +9257,7 @@
      "title": "高质量反重力Pro-可用4A-Antigravity成品号(3个月(已过验证，可直接登录，带RT的Json格式",
      "url": "https://wzyp.cn/item/w9hva0",
      "kind": "成品号",
-     "same_source": 4,
+     "same_source": 6,
      "sources": [
       {
        "price": 50.0,
@@ -8512,11 +9267,25 @@
        "url": "https://wzyp.cn/item/w9hva0"
       },
       {
+       "price": 54.5,
+       "shop": "云边Ai小卖部",
+       "platform": "链动小铺",
+       "stock": 63,
+       "url": "https://wzyp.cn/item/rmmy7h"
+      },
+      {
        "price": 55.0,
        "shop": "奥特曼严选",
        "platform": "链动小铺",
        "stock": 13,
        "url": "https://wzyp.cn/item/107m2w"
+      },
+      {
+       "price": 58.0,
+       "shop": "Super Doubao-AI",
+       "platform": "链动小铺",
+       "stock": 63,
+       "url": "https://wzyp.cn/item/vcyjlg"
       },
       {
        "price": 60.0,
@@ -8545,17 +9314,6 @@
      "kind": "成品号",
      "same_source": 1,
      "pc": "2026-11-28"
-    },
-    {
-     "price": 50.8,
-     "shop": "恐龙ai",
-     "platform": "链动小铺",
-     "stock": 26,
-     "title": "Gemini Pro反重力Antigravity成品号，三个月，带rt（质保一小时内首登）",
-     "url": "https://wzyp.cn/item/s4z19o",
-     "kind": "成品号",
-     "same_source": 1,
-     "pc": "2026-12-03"
     }
    ]
   },
@@ -8600,11 +9358,64 @@
       {
        "price": 400.0,
        "shop": "个性个性AI源头批发",
-       "platform": "云猫寄售",
+       "platform": "catfk",
        "stock": 24,
        "url": "https://catfk.com/item/auypbd"
       }
      ]
+    },
+    {
+     "price": 530.0,
+     "shop": "探索算力",
+     "platform": "16688",
+     "stock": null,
+     "title": "Super gr0k ultra(原heavy)一个月成品(质保2天订阅)",
+     "url": "https://www.16688.com.cn/goods/G53950888",
+     "kind": "成品号",
+     "same_source": 1
+    },
+    {
+     "price": 700.0,
+     "shop": "👑XAI店铺（全品类✨超市）🔥",
+     "platform": "16688",
+     "stock": null,
+     "title": "G·rok·X·Cursor 三合一订阅 Ultra 半价优惠月卡",
+     "url": "https://www.16688.com.cn/goods/G14550396",
+     "kind": "成品号",
+     "same_source": 3,
+     "sources": [
+      {
+       "price": 700.0,
+       "shop": "👑XAI店铺（全品类✨超市）🔥",
+       "platform": "16688",
+       "stock": null,
+       "url": "https://www.16688.com.cn/goods/G14550396"
+      },
+      {
+       "price": 730.0,
+       "shop": "爱搜 AISO",
+       "platform": "16688",
+       "stock": null,
+       "url": "https://www.16688.com.cn/goods/G60284186"
+      },
+      {
+       "price": 734.4,
+       "shop": "梦泽Ai",
+       "platform": "16688",
+       "stock": null,
+       "url": "https://www.16688.com.cn/goods/G11504609"
+      }
+     ]
+    },
+    {
+     "price": 787.0,
+     "shop": "爱搜 AISO",
+     "platform": "16688",
+     "stock": null,
+     "title": "G.rok Ultra月卡｜新版多合一 官网正规充值【质保30天】",
+     "url": "https://www.16688.com.cn/goods/G54785011",
+     "kind": "成品号",
+     "same_source": 1
     },
     {
      "price": 975.0,
@@ -8629,6 +9440,47 @@
      "pc": "2026-11-27"
     },
     {
+     "price": 1320.0,
+     "shop": "爱搜 AISO",
+     "platform": "16688",
+     "stock": 20,
+     "title": "【官方充值】G。rok Ultra 卡充CDK 一个月（质保订阅）",
+     "url": "https://www.16688.com.cn/goods/G19665357",
+     "kind": "成品号",
+     "same_source": 5,
+     "sources": [
+      {
+       "price": 1320.0,
+       "shop": "爱搜 AISO",
+       "platform": "16688",
+       "stock": 20,
+       "url": "https://www.16688.com.cn/goods/G19665357"
+      },
+      {
+       "price": 1370.0,
+       "shop": "壹号铺",
+       "platform": "16688",
+       "stock": 20,
+       "url": "https://www.16688.com.cn/goods/G88685942"
+      },
+      {
+       "price": 1397.0,
+       "shop": "👑XAI店铺（全品类✨超市）🔥",
+       "platform": "16688",
+       "stock": 20,
+       "url": "https://www.16688.com.cn/goods/G90327974"
+      },
+      {
+       "price": 1408.36,
+       "shop": "壹号铺",
+       "platform": "自建站",
+       "stock": 20,
+       "url": "https://www.16688.store/goods/G88685942"
+      }
+     ],
+     "pc": "2026-12-02"
+    },
+    {
      "price": 1396.0,
      "shop": "ai成品",
      "platform": "链动小铺",
@@ -8640,14 +9492,121 @@
      "pc": "2026-11-27"
     },
     {
-     "price": 1408.36,
-     "shop": "壹号铺",
-     "platform": "自建站",
-     "stock": 20,
-     "title": "【官方充值】G。rok Ultra 卡充CDK 一个月（质保订阅）",
-     "url": "https://www.16688.store/goods/G88685942",
+     "price": 1438.0,
+     "shop": "爱搜 AISO",
+     "platform": "16688",
+     "stock": null,
+     "title": "【GGbond】gro/k   Ultra (200$)  代充 【质保一个月订阅】",
+     "url": "https://www.16688.com.cn/goods/G51887203",
+     "kind": "代充",
+     "same_source": 3,
+     "sources": [
+      {
+       "price": 1438.0,
+       "shop": "爱搜 AISO",
+       "platform": "16688",
+       "stock": null,
+       "url": "https://www.16688.com.cn/goods/G51887203"
+      },
+      {
+       "price": 1450.0,
+       "shop": "GGbond ai",
+       "platform": "16688",
+       "stock": null,
+       "url": "https://www.16688.com.cn/goods/G10786810"
+      },
+      {
+       "price": 1599.0,
+       "shop": "小小杂货铺",
+       "platform": "16688",
+       "stock": null,
+       "url": "https://www.16688.com.cn/goods/G13546526"
+      }
+     ],
+     "pc": "2026-11-25"
+    },
+    {
+     "price": 1450.0,
+     "shop": "皮特小铺",
+     "platform": "16688",
+     "stock": 5,
+     "title": "【新版官充】Gr0k Ultra 月卡充值【质保订阅30天】",
+     "url": "https://www.16688.com.cn/goods/G78683466",
      "kind": "成品号",
-     "same_source": 2
+     "same_source": 10,
+     "sources": [
+      {
+       "price": 1450.0,
+       "shop": "皮特小铺",
+       "platform": "16688",
+       "stock": 5,
+       "url": "https://www.16688.com.cn/goods/G78683466"
+      },
+      {
+       "price": 1459.0,
+       "shop": "小火车AI对接：XIAOHUOCHE",
+       "platform": "16688",
+       "stock": 5,
+       "url": "https://www.16688.com.cn/goods/G47972333"
+      },
+      {
+       "price": 1493.5,
+       "shop": "AI小铺",
+       "platform": "16688",
+       "stock": 5,
+       "url": "https://www.16688.com.cn/goods/G14550219"
+      },
+      {
+       "price": 1493.5,
+       "shop": "👑XAI店铺（全品类✨超市）🔥",
+       "platform": "16688",
+       "stock": 5,
+       "url": "https://www.16688.com.cn/goods/G84481691"
+      },
+      {
+       "price": 1500.0,
+       "shop": "爱搜 AISO",
+       "platform": "16688",
+       "stock": 5,
+       "url": "https://www.16688.com.cn/goods/G30617747"
+      },
+      {
+       "price": 1522.5,
+       "shop": "x会员ai订阅（可用u）",
+       "platform": "16688",
+       "stock": 5,
+       "url": "https://www.16688.com.cn/goods/G55566278"
+      },
+      {
+       "price": 1595.0,
+       "shop": "2632036440",
+       "platform": "16688",
+       "stock": 5,
+       "url": "https://www.16688.com.cn/goods/G59935639"
+      },
+      {
+       "price": 1595.0,
+       "shop": "CodexTool-对接：CODEXTOOL",
+       "platform": "16688",
+       "stock": 5,
+       "url": "https://www.16688.com.cn/goods/G18326857"
+      },
+      {
+       "price": 1595.0,
+       "shop": "可可鸭AI小铺",
+       "platform": "16688",
+       "stock": 5,
+       "url": "https://www.16688.com.cn/goods/G62822399"
+      },
+      {
+       "price": 1740.0,
+       "shop": "AI OPC",
+       "platform": "16688",
+       "stock": 5,
+       "url": "https://www.16688.com.cn/goods/G40301376"
+      }
+     ],
+     "pc": "2026-11-28"
     },
     {
      "price": 1455.44,
@@ -8668,6 +9627,17 @@
      "url": "https://catfk.com/item/isf4bp",
      "kind": "成品号",
      "same_source": 1
+    },
+    {
+     "price": 1500.0,
+     "shop": "GGbond ai",
+     "platform": "16688",
+     "stock": null,
+     "title": "【GGbond】gro/k  ultra  (200$) 成品号 【质保一个月订阅】",
+     "url": "https://www.16688.com.cn/goods/G22684528",
+     "kind": "成品号",
+     "same_source": 1,
+     "pc": "2026-11-26"
     },
     {
      "price": 1880.0,
@@ -8699,7 +9669,7 @@
      "price": 1.03,
      "shop": "青桔AI小铺",
      "platform": "链动小铺",
-     "stock": 302,
+     "stock": 301,
      "title": "Claude 一次性手机验证｜自助兑换码",
      "url": "https://wzyp.cn/item/mds3ro",
      "kind": "成品号",
@@ -8734,6 +9704,32 @@
      "stock": null,
      "title": "Claude ·成品号 未开通会员",
      "url": "https://www.16688.store/goods/G63555773",
+     "kind": "成品号",
+     "same_source": 2,
+     "sources": [
+      {
+       "price": 20.0,
+       "shop": "星澜Ai",
+       "platform": "16688",
+       "stock": null,
+       "url": "https://www.16688.store/goods/G63555773"
+      },
+      {
+       "price": 20.0,
+       "shop": "小黑Ai【招代理】",
+       "platform": "16688",
+       "stock": null,
+       "url": "https://www.16688.com.cn/goods/G63555773"
+      }
+     ]
+    },
+    {
+     "price": 28.0,
+     "shop": "ai跑起来(开发票咨询客服)",
+     "platform": "16688",
+     "stock": null,
+     "title": "(ai订阅 claude可用)独享苹果商店 美国十年老号 | 个人独享用 | 带安全问题可改密码改密保-可登录app store下载",
+     "url": "https://www.16688.com.cn/goods/G38172534",
      "kind": "成品号",
      "same_source": 1
     },
@@ -9099,7 +10095,23 @@
      "title": "克劳德 PRO 正规充值",
      "url": "https://www.16688.store/goods/G25885844",
      "kind": "Pro·代充",
-     "same_source": 1
+     "same_source": 2,
+     "sources": [
+      {
+       "price": 148.0,
+       "shop": "哦豁",
+       "platform": "16688",
+       "stock": null,
+       "url": "https://www.16688.store/goods/G25885844"
+      },
+      {
+       "price": 148.0,
+       "shop": "哦豁",
+       "platform": "16688",
+       "stock": null,
+       "url": "https://www.16688.com.cn/goods/G25885844"
+      }
+     ]
     },
     {
      "price": 148.0,
@@ -9146,180 +10158,6 @@
      "url": "https://wzyp.cn/item/j7z5fn",
      "kind": "Max·成品号",
      "same_source": 1
-    },
-    {
-     "price": 150.0,
-     "shop": "小久",
-     "platform": "16688",
-     "stock": 278,
-     "title": "【卡冲官方充值】Claude pro （质保订阅）",
-     "url": "https://www.16688.store/goods/G83130172",
-     "kind": "代充",
-     "same_source": 39,
-     "sources": [
-      {
-       "price": 150.0,
-       "shop": "小久",
-       "platform": "16688",
-       "stock": 278,
-       "url": "https://www.16688.store/goods/G83130172"
-      },
-      {
-       "price": 157.0,
-       "shop": "有求必应的打工人",
-       "platform": "16688",
-       "stock": 150,
-       "url": "https://www.16688.store/goods/G27909904"
-      },
-      {
-       "price": 157.5,
-       "shop": "探索算力",
-       "platform": "16688",
-       "stock": 150,
-       "url": "https://www.16688.store/goods/G29936490"
-      },
-      {
-       "price": 157.5,
-       "shop": "速速上车ai源头专卖",
-       "platform": "16688",
-       "stock": 278,
-       "url": "https://www.16688.store/goods/G75878117"
-      },
-      {
-       "price": 157.5,
-       "shop": "Tl 菲区源头",
-       "platform": "16688",
-       "stock": 278,
-       "url": "https://www.16688.store/goods/G75100309"
-      },
-      {
-       "price": 157.5,
-       "shop": "旧梦 AI小铺",
-       "platform": "16688",
-       "stock": 278,
-       "url": "https://www.16688.store/goods/G90396928"
-      },
-      {
-       "price": 160.5,
-       "shop": "麦当蟹AI",
-       "platform": "16688",
-       "stock": 284,
-       "url": "https://www.16688.store/goods/G70216095"
-      },
-      {
-       "price": 162.0,
-       "shop": "Muse海贼团",
-       "platform": "16688",
-       "stock": 278,
-       "url": "https://www.16688.store/goods/G96095295"
-      },
-      {
-       "price": 165.0,
-       "shop": "👑XAI店铺（全品类✨超市）🔥",
-       "platform": "16688",
-       "stock": 278,
-       "url": "https://www.16688.store/goods/G66147165"
-      },
-      {
-       "price": 165.0,
-       "shop": "Tcc谷歌邮箱批发-【招代理】",
-       "platform": "16688",
-       "stock": 278,
-       "url": "https://www.16688.store/goods/G35563899"
-      },
-      {
-       "price": 165.0,
-       "shop": "皮特小铺",
-       "platform": "16688",
-       "stock": 278,
-       "url": "https://www.16688.store/goods/G42772371"
-      },
-      {
-       "price": 165.0,
-       "shop": "AI源头",
-       "platform": "16688",
-       "stock": 150,
-       "url": "https://www.16688.store/goods/G80959620"
-      },
-      {
-       "price": 165.0,
-       "shop": "智能的mee",
-       "platform": "16688",
-       "stock": 150,
-       "url": "https://www.16688.store/goods/G58286580"
-      },
-      {
-       "price": 165.0,
-       "shop": "启元Ai",
-       "platform": "16688",
-       "stock": 278,
-       "url": "https://www.16688.store/goods/G95087377"
-      },
-      {
-       "price": 165.0,
-       "shop": "NexusAI",
-       "platform": "16688",
-       "stock": 278,
-       "url": "https://www.16688.store/goods/G44201609"
-      },
-      {
-       "price": 165.0,
-       "shop": "失眠症AI",
-       "platform": "16688",
-       "stock": 150,
-       "url": "https://www.16688.store/goods/G96898027"
-      },
-      {
-       "price": 170.0,
-       "shop": "AI-Tibo-LLDCard（源头代理对接：TIBO666）可开票",
-       "platform": "16688",
-       "stock": 278,
-       "url": "https://www.16688.store/goods/G54293412"
-      },
-      {
-       "price": 170.0,
-       "shop": "壹号铺",
-       "platform": "16688",
-       "stock": 150,
-       "url": "https://www.16688.store/goods/G22445127"
-      },
-      {
-       "price": 175.0,
-       "shop": "小北AI",
-       "platform": "16688",
-       "stock": 278,
-       "url": "https://www.16688.store/goods/G35624336"
-      },
-      {
-       "price": 180.0,
-       "shop": "兔子AI百宝箱-对接TZTZ945",
-       "platform": "16688",
-       "stock": 278,
-       "url": "https://www.16688.store/goods/G35518144"
-      },
-      {
-       "price": 180.0,
-       "shop": "mazhouyi0",
-       "platform": "16688",
-       "stock": 150,
-       "url": "https://www.16688.store/goods/G86360678"
-      },
-      {
-       "price": 186.99,
-       "shop": "nanayoyo",
-       "platform": "16688",
-       "stock": 150,
-       "url": "https://www.16688.store/goods/G28308519"
-      },
-      {
-       "price": 187.5,
-       "shop": "AI OPC",
-       "platform": "16688",
-       "stock": 102,
-       "url": "https://www.16688.store/goods/G40044770"
-      }
-     ],
-     "pc": "2026-12-01"
     }
    ]
   },
@@ -9362,7 +10200,7 @@
      "price": 0.4,
      "shop": "即刻卡铺 - 数字商品与账号服务平台",
      "platform": "",
-     "stock": 42,
+     "stock": 39,
      "title": "Codex 接码",
      "url": "https://www.ppmmm.cc/product/293",
      "kind": "",
@@ -9372,7 +10210,7 @@
        "price": 0.4,
        "shop": "即刻卡铺 - 数字商品与账号服务平台",
        "platform": "",
-       "stock": 42,
+       "stock": 39,
        "url": "https://www.ppmmm.cc/product/293"
       },
       {
@@ -9399,7 +10237,7 @@
      "title": "🔥 CDK 美+1源头招代理codex长效1元起 单次接马 支持api 在有效期内可以二次验证",
      "url": "https://wzyp.cn/item/57n1jc",
      "kind": "",
-     "same_source": 24,
+     "same_source": 23,
      "sources": [
       {
        "price": 0.45,
@@ -9419,7 +10257,7 @@
        "price": 0.46,
        "shop": "梦泽AI",
        "platform": "链动小铺",
-       "stock": 51,
+       "stock": 497,
        "url": "https://wzyp.cn/item/k055f9"
       },
       {
@@ -9437,13 +10275,6 @@
        "url": "https://wzyp.cn/item/p37p7v"
       },
       {
-       "price": 0.47,
-       "shop": "👑NEON AI｜霓虹玩家AI👑(专注精品✨)🔥",
-       "platform": "链动小铺",
-       "stock": 54,
-       "url": "https://wzyp.cn/item/7r79qt"
-      },
-      {
        "price": 0.48,
        "shop": "爪爪AI专卖",
        "platform": "链动小铺",
@@ -9454,7 +10285,7 @@
        "price": 0.48,
        "shop": "👑XAI店铺（全品类✨超市）🔥",
        "platform": "链动小铺",
-       "stock": 53,
+       "stock": 501,
        "url": "https://wzyp.cn/item/e1npco"
       },
       {
@@ -9552,7 +10383,7 @@
        "price": 2.44,
        "shop": "GP源头店",
        "platform": "链动小铺",
-       "stock": 54,
+       "stock": 499,
        "url": "https://wzyp.cn/item/2e3x41"
       },
       {
@@ -9623,7 +10454,7 @@
      "price": 0.6,
      "shop": "梦泽AI",
      "platform": "链动小铺",
-     "stock": 81,
+     "stock": 75,
      "title": "Codex一键接马【美】【单次】",
      "url": "https://wzyp.cn/item/v7bn6l",
      "kind": "",
@@ -9690,20 +10521,6 @@
        "url": "https://wzyp.cn/item/iwamdo"
       },
       {
-       "price": 0.71,
-       "shop": "梦泽AI",
-       "platform": "链动小铺",
-       "stock": 852,
-       "url": "https://wzyp.cn/item/g0yi8z"
-      },
-      {
-       "price": 0.71,
-       "shop": "👑NEON AI｜霓虹玩家AI👑(专注精品✨)🔥",
-       "platform": "链动小铺",
-       "stock": 498,
-       "url": "https://wzyp.cn/item/797i8e"
-      },
-      {
        "price": 0.72,
        "shop": "天才程序员，代理：j36cecfg",
        "platform": "链动小铺",
@@ -9751,13 +10568,6 @@
        "platform": "链动小铺",
        "stock": 494,
        "url": "https://wzyp.cn/item/uqz7eb"
-      },
-      {
-       "price": 0.76,
-       "shop": "👑XAI店铺（全品类✨超市）🔥",
-       "platform": "链动小铺",
-       "stock": 498,
-       "url": "https://wzyp.cn/item/21kllk"
       },
       {
        "price": 0.76,
@@ -9994,8 +10804,8 @@
        "price": 0.97,
        "shop": "梦泽AI",
        "platform": "链动小铺",
-       "stock": 497,
-       "url": "https://wzyp.cn/item/k1gjh0"
+       "stock": 837,
+       "url": "https://wzyp.cn/item/g0yi8z"
       },
       {
        "price": 0.97,
@@ -10012,6 +10822,13 @@
        "url": "https://wzyp.cn/item/3n4p09"
       },
       {
+       "price": 0.97,
+       "shop": "👑NEON AI｜霓虹玩家AI👑(专注精品✨)🔥",
+       "platform": "链动小铺",
+       "stock": 500,
+       "url": "https://wzyp.cn/item/797i8e"
+      },
+      {
        "price": 0.99,
        "shop": "AI金牌供应商 | 对接：t2j4ybta",
        "platform": "链动小铺",
@@ -10024,20 +10841,6 @@
        "platform": "链动小铺",
        "stock": 497,
        "url": "https://wzyp.cn/item/brh95b"
-      },
-      {
-       "price": 0.99,
-       "shop": "GGBoy",
-       "platform": "链动小铺",
-       "stock": 852,
-       "url": "https://wzyp.cn/item/uukw7s"
-      },
-      {
-       "price": 0.99,
-       "shop": "GGBoy",
-       "platform": "链动小铺",
-       "stock": 498,
-       "url": "https://wzyp.cn/item/2fiz2v"
       },
       {
        "price": 0.99,
@@ -10059,6 +10862,13 @@
        "platform": "链动小铺",
        "stock": 838,
        "url": "https://wzyp.cn/item/7qqvl7"
+      },
+      {
+       "price": 1.03,
+       "shop": "👑XAI店铺（全品类✨超市）🔥",
+       "platform": "链动小铺",
+       "stock": 500,
+       "url": "https://wzyp.cn/item/21kllk"
       },
       {
        "price": 1.03,
@@ -10220,6 +11030,27 @@
        "platform": "链动小铺",
        "stock": 494,
        "url": "https://wzyp.cn/item/gujrj4"
+      },
+      {
+       "price": 1.2,
+       "shop": "mio的小铺",
+       "platform": "链动小铺",
+       "stock": 496,
+       "url": "https://wzyp.cn/item/yd55pl"
+      },
+      {
+       "price": 1.22,
+       "shop": "梦泽AI",
+       "platform": "链动小铺",
+       "stock": 500,
+       "url": "https://wzyp.cn/item/k1gjh0"
+      },
+      {
+       "price": 1.22,
+       "shop": "AI-小伙计",
+       "platform": "链动小铺",
+       "stock": 838,
+       "url": "https://wzyp.cn/item/4c5fas"
       }
      ],
      "pc": "2026-11-28"
@@ -10260,7 +11091,7 @@
      "price": 0.77,
      "shop": "梦泽AI",
      "platform": "链动小铺",
-     "stock": 108,
+     "stock": 106,
      "title": "【自营】【单次】G普提-Codex 自动接马--尊享急速最快20秒--支持授权文件下载",
      "url": "https://wzyp.cn/item/4gtbui",
      "kind": "",
@@ -10270,7 +11101,7 @@
        "price": 0.77,
        "shop": "梦泽AI",
        "platform": "链动小铺",
-       "stock": 108,
+       "stock": 106,
        "url": "https://wzyp.cn/item/4gtbui"
       },
       {
@@ -10601,7 +11432,7 @@
        "price": 0.99,
        "shop": "GGBoy",
        "platform": "链动小铺",
-       "stock": 54,
+       "stock": 4,
        "url": "https://wzyp.cn/item/gg2enn"
       },
       {
@@ -10636,7 +11467,7 @@
        "price": 1.25,
        "shop": "梦泽AI",
        "platform": "链动小铺",
-       "stock": 54,
+       "stock": 7,
        "url": "https://wzyp.cn/item/ku22u2"
       },
       {
@@ -10657,7 +11488,7 @@
        "price": 1.35,
        "shop": "云边Ai小卖部",
        "platform": "链动小铺",
-       "stock": 54,
+       "stock": 22,
        "url": "https://wzyp.cn/item/hz6afe"
       },
       {
@@ -10671,7 +11502,7 @@
        "price": 1.5,
        "shop": "超级码少",
        "platform": "链动小铺",
-       "stock": 54,
+       "stock": 18,
        "url": "https://wzyp.cn/item/g7ztdq"
       },
       {
@@ -10774,7 +11605,7 @@
        "price": 0.97,
        "shop": "梦泽AI",
        "platform": "链动小铺",
-       "stock": 1057,
+       "stock": 1034,
        "url": "https://wzyp.cn/item/d5e4yf"
       },
       {
@@ -10851,7 +11682,7 @@
        "price": 1.76,
        "shop": "abo_oversea",
        "platform": "链动小铺",
-       "stock": 1057,
+       "stock": 1034,
        "url": "https://wzyp.cn/item/beazaj"
       },
       {
@@ -10996,7 +11827,7 @@
        "price": 1.8,
        "shop": "602",
        "platform": "链动小铺",
-       "stock": 334,
+       "stock": 332,
        "url": "https://wzyp.cn/item/gqmp3j"
       },
       {
@@ -11075,6 +11906,16 @@
      "pc": "2026-11-28"
     },
     {
+     "price": 0.95,
+     "shop": "青桔AI小铺",
+     "platform": "链动小铺",
+     "stock": 131,
+     "title": "OAI Codex 一次性手机验证｜美国实卡自助换号",
+     "url": "https://wzyp.cn/item/23zfrv",
+     "kind": "",
+     "same_source": 1
+    },
+    {
      "price": 0.97,
      "shop": "低价AI合集",
      "platform": "链动小铺",
@@ -11109,7 +11950,7 @@
      "title": "【主推】codex一次性接马|美国实卡|自助换号",
      "url": "https://wzyp.cn/item/9ce2ku",
      "kind": "",
-     "same_source": 37,
+     "same_source": 34,
      "sources": [
       {
        "price": 0.98,
@@ -11122,7 +11963,7 @@
        "price": 0.99,
        "shop": "梦泽AI",
        "platform": "链动小铺",
-       "stock": 66,
+       "stock": 130,
        "url": "https://wzyp.cn/item/s70fkr"
       },
       {
@@ -11175,13 +12016,6 @@
        "url": "https://wzyp.cn/item/keofns"
       },
       {
-       "price": 0.99,
-       "shop": "旧梦 AI小铺",
-       "platform": "链动小铺",
-       "stock": 66,
-       "url": "https://wzyp.cn/item/l6hh3t"
-      },
-      {
        "price": 1.04,
        "shop": "AI账号乐园",
        "platform": "链动小铺",
@@ -11206,7 +12040,7 @@
        "price": 1.1,
        "shop": "花生酱AI批发小铺",
        "platform": "链动小铺",
-       "stock": 21,
+       "stock": 23,
        "url": "https://wzyp.cn/item/3mdr9t"
       },
       {
@@ -11227,7 +12061,7 @@
        "price": 1.3,
        "shop": "token",
        "platform": "链动小铺",
-       "stock": 66,
+       "stock": 136,
        "url": "https://wzyp.cn/item/w5vc9e"
       },
       {
@@ -11297,7 +12131,7 @@
        "price": 1.9,
        "shop": "懂你的AI小铺",
        "platform": "链动小铺",
-       "stock": 66,
+       "stock": 136,
        "url": "https://wzyp.cn/item/mwgb7m"
       },
       {
@@ -11350,20 +12184,6 @@
        "url": "https://wzyp.cn/item/f5njkc"
       },
       {
-       "price": 5.9,
-       "shop": "路飞AI",
-       "platform": "",
-       "stock": null,
-       "url": "https://lufeiai.shop/product/shop-liandong-lufei-dnc346"
-      },
-      {
-       "price": 5.9,
-       "shop": "路飞AI",
-       "platform": "",
-       "stock": null,
-       "url": "https://lufeiai.shop/product/shop-liandong-lufei-f5njkc"
-      },
-      {
        "price": 10.9,
        "shop": "公路之王",
        "platform": "链动小铺",
@@ -11394,7 +12214,7 @@
        "price": 1.15,
        "shop": "FT7",
        "platform": "链动小铺",
-       "stock": 66,
+       "stock": 130,
        "url": "https://wzyp.cn/item/kdokdz"
       },
       {
@@ -11583,61 +12403,6 @@
        "url": "https://wzyp.cn/item/a697r5"
       }
      ]
-    },
-    {
-     "price": 1.0,
-     "shop": "玄奇仙市",
-     "platform": "链动小铺",
-     "stock": 594,
-     "title": "【 codex自助接马 】一次性兑换码  100%包成功接马",
-     "url": "https://wzyp.cn/item/94ir9i",
-     "kind": "",
-     "same_source": 6,
-     "sources": [
-      {
-       "price": 1.0,
-       "shop": "玄奇仙市",
-       "platform": "链动小铺",
-       "stock": 594,
-       "url": "https://wzyp.cn/item/94ir9i"
-      },
-      {
-       "price": 1.03,
-       "shop": "狗儿",
-       "platform": "链动小铺",
-       "stock": 592,
-       "url": "https://wzyp.cn/item/4b4kgi"
-      },
-      {
-       "price": 1.1,
-       "shop": "👑XAI店铺（全品类✨超市）🔥",
-       "platform": "链动小铺",
-       "stock": 597,
-       "url": "https://wzyp.cn/item/w2phge"
-      },
-      {
-       "price": 2.0,
-       "shop": "Muse老大的小点【分销码:rich2333】",
-       "platform": "链动小铺",
-       "stock": 597,
-       "url": "https://wzyp.cn/item/4bjirb"
-      },
-      {
-       "price": 3.0,
-       "shop": "指定发财ai源头",
-       "platform": "链动小铺",
-       "stock": 596,
-       "url": "https://wzyp.cn/item/tkxn4o"
-      },
-      {
-       "price": 4.0,
-       "shop": "码愿AI",
-       "platform": "链动小铺",
-       "stock": 595,
-       "url": "https://wzyp.cn/item/ljb0px"
-      }
-     ],
-     "pc": "2026-11-12"
     }
    ]
   },
@@ -11653,7 +12418,7 @@
      "title": "Muse成品号（icloud邮箱）",
      "url": "https://wzyp.cn/item/9ehsro",
      "kind": "成品号",
-     "same_source": 32,
+     "same_source": 31,
      "sources": [
       {
        "price": 0.85,
@@ -11701,7 +12466,7 @@
        "price": 1.5,
        "shop": "602",
        "platform": "链动小铺",
-       "stock": 480,
+       "stock": 1059,
        "url": "https://wzyp.cn/item/biwelm"
       },
       {
@@ -11743,7 +12508,7 @@
        "price": 1.7,
        "shop": "GGBoy",
        "platform": "链动小铺",
-       "stock": 480,
+       "stock": 1059,
        "url": "https://wzyp.cn/item/5nogus"
       },
       {
@@ -11841,15 +12606,8 @@
        "price": 5.7,
        "shop": "懂你的AI小铺",
        "platform": "链动小铺",
-       "stock": 480,
+       "stock": 1059,
        "url": "https://wzyp.cn/item/ebygd7"
-      },
-      {
-       "price": 5.7,
-       "shop": "路飞AI",
-       "platform": "",
-       "stock": null,
-       "url": "https://lufeiai.shop/product/shop-liandong-lufei-zwam4v"
       },
       {
        "price": 5.8,
@@ -11862,7 +12620,7 @@
        "price": 6.7,
        "shop": "权骑源头批发",
        "platform": "链动小铺",
-       "stock": 480,
+       "stock": 1059,
        "url": "https://wzyp.cn/item/5613eq"
       },
       {
@@ -11876,7 +12634,7 @@
        "price": 10.7,
        "shop": "Muse老大的小点【分销码:rich2333】",
        "platform": "链动小铺",
-       "stock": 480,
+       "stock": 1059,
        "url": "https://wzyp.cn/item/sm1546"
       }
      ],
@@ -11891,6 +12649,17 @@
      "url": "https://wzyp.cn/item/hg10yd",
      "kind": "10亿·成品号",
      "same_source": 1
+    },
+    {
+     "price": 1.0,
+     "shop": "KCF卡网🍟新手友好带教程 可开发票 源头AI稳定供应",
+     "platform": "16688",
+     "stock": null,
+     "title": "Muse额度帮刷 【需要自备成品号！！！！！！！】 标价10亿额度的价格 ----------拍下后秒刷秒到，联系人工 需要多少额度拍多少数量",
+     "url": "https://www.16688.com.cn/goods/G12344967",
+     "kind": "10亿·成品号",
+     "same_source": 1,
+     "pc": "2026-11-26"
     },
     {
      "price": 1.01,
@@ -12018,7 +12787,7 @@
      "title": "【先看库存再下单】Muse 成品号 额度10亿token 质保1h首登",
      "url": "https://www.16688.store/goods/G57332936",
      "kind": "10亿·成品号",
-     "same_source": 7,
+     "same_source": 13,
      "sources": [
       {
        "price": 1.06,
@@ -12033,6 +12802,20 @@
        "platform": "16688",
        "stock": 72,
        "url": "https://www.16688.store/goods/G82215162"
+      },
+      {
+       "price": 1.06,
+       "shop": "jackbao&amp;amp;amp;amp;AI",
+       "platform": "16688",
+       "stock": 272,
+       "url": "https://www.16688.com.cn/goods/G57332936"
+      },
+      {
+       "price": 1.06,
+       "shop": "长虹AI",
+       "platform": "16688",
+       "stock": 272,
+       "url": "https://www.16688.com.cn/goods/G82215162"
       },
       {
        "price": 1.1,
@@ -12068,6 +12851,34 @@
        "platform": "16688",
        "stock": 76,
        "url": "https://www.16688.store/goods/G55051157"
+      },
+      {
+       "price": 1.1,
+       "shop": "AI极速充值站(91AIVIP)",
+       "platform": "16688",
+       "stock": 272,
+       "url": "https://www.16688.com.cn/goods/G63881953"
+      },
+      {
+       "price": 1.1,
+       "shop": "museAI",
+       "platform": "16688",
+       "stock": 272,
+       "url": "https://www.16688.com.cn/goods/G73039333"
+      },
+      {
+       "price": 1.1,
+       "shop": "sleepgx",
+       "platform": "16688",
+       "stock": 272,
+       "url": "https://www.16688.com.cn/goods/G30776590"
+      },
+      {
+       "price": 1.1,
+       "shop": "华润",
+       "platform": "16688",
+       "stock": 272,
+       "url": "https://www.16688.com.cn/goods/G33885517"
       }
      ]
     },
@@ -12127,7 +12938,7 @@
      "title": "全网最低 Muse10亿成品账号 icloud邮箱 可换绑（每百号含5个310亿隐藏款）",
      "url": "https://www.16688.store/goods/G11563507",
      "kind": "310亿·成品号",
-     "same_source": 14,
+     "same_source": 24,
      "sources": [
       {
        "price": 1.15,
@@ -12135,6 +12946,13 @@
        "platform": "16688",
        "stock": 39,
        "url": "https://www.16688.store/goods/G11563507"
+      },
+      {
+       "price": 1.15,
+       "shop": "MAXAI666",
+       "platform": "16688",
+       "stock": 39,
+       "url": "https://www.16688.com.cn/goods/G11563507"
       },
       {
        "price": 1.19,
@@ -12158,11 +12976,25 @@
        "url": "https://www.16688.store/goods/G67664644"
       },
       {
+       "price": 1.25,
+       "shop": "爱搜 AISO",
+       "platform": "16688",
+       "stock": 39,
+       "url": "https://www.16688.com.cn/goods/G67664644"
+      },
+      {
        "price": 4.4,
        "shop": "Muse海贼团",
        "platform": "16688",
        "stock": 473,
        "url": "https://www.16688.store/goods/G91967963"
+      },
+      {
+       "price": 4.4,
+       "shop": "梦泽Ai",
+       "platform": "16688",
+       "stock": 473,
+       "url": "https://www.16688.com.cn/goods/G91967963"
       },
       {
        "price": 4.5,
@@ -12172,11 +13004,25 @@
        "url": "https://www.16688.store/goods/G91711597"
       },
       {
+       "price": 4.5,
+       "shop": "爱搜 AISO",
+       "platform": "16688",
+       "stock": 473,
+       "url": "https://www.16688.com.cn/goods/G91711597"
+      },
+      {
        "price": 4.6,
        "shop": "小北AI",
        "platform": "16688",
        "stock": 473,
        "url": "https://www.16688.store/goods/G17424283"
+      },
+      {
+       "price": 4.6,
+       "shop": "MAXAI666",
+       "platform": "16688",
+       "stock": 473,
+       "url": "https://www.16688.com.cn/goods/G17424283"
       },
       {
        "price": 5.0,
@@ -12210,7 +13056,7 @@
        "price": 5.0,
        "shop": "AI批量部",
        "platform": "16688",
-       "stock": 476,
+       "stock": 473,
        "url": "https://www.16688.store/goods/G64598277"
       },
       {
@@ -12221,11 +13067,46 @@
        "url": "https://www.16688.store/goods/G56595271"
       },
       {
+       "price": 5.0,
+       "shop": "AI批量部",
+       "platform": "16688",
+       "stock": 473,
+       "url": "https://www.16688.com.cn/goods/G64598277"
+      },
+      {
+       "price": 5.0,
+       "shop": "sleepgx",
+       "platform": "16688",
+       "stock": 473,
+       "url": "https://www.16688.com.cn/goods/G17881626"
+      },
+      {
+       "price": 5.0,
+       "shop": "ton",
+       "platform": "16688",
+       "stock": 473,
+       "url": "https://www.16688.com.cn/goods/G53276794"
+      },
+      {
+       "price": 5.0,
+       "shop": "探索算力",
+       "platform": "16688",
+       "stock": 473,
+       "url": "https://www.16688.com.cn/goods/G44143875"
+      },
+      {
        "price": 6.88,
        "shop": "小白ai一手货源 对接:AA01",
        "platform": "16688",
        "stock": 474,
        "url": "https://www.16688.store/goods/G43844575"
+      },
+      {
+       "price": 6.88,
+       "shop": "小白ai一手货源 对接:AA01",
+       "platform": "16688",
+       "stock": 473,
+       "url": "https://www.16688.com.cn/goods/G43844575"
       }
      ]
     },
@@ -12285,7 +13166,7 @@
        "price": 1.7,
        "shop": "梦泽AI",
        "platform": "链动小铺",
-       "stock": 101,
+       "stock": 95,
        "url": "https://wzyp.cn/item/usq17f"
       },
       {
@@ -12299,7 +13180,7 @@
        "price": 2.0,
        "shop": "FT7",
        "platform": "链动小铺",
-       "stock": 101,
+       "stock": 95,
        "url": "https://wzyp.cn/item/ibyfqc"
       },
       {
@@ -12382,7 +13263,23 @@
      "title": "Muse成品号语音通话纯美区住宅ip稳定苹果邮箱",
      "url": "https://www.16688.store/goods/G67005712",
      "kind": "成品号",
-     "same_source": 1
+     "same_source": 2,
+     "sources": [
+      {
+       "price": 1.24,
+       "shop": "爱搜 AISO",
+       "platform": "16688",
+       "stock": 27,
+       "url": "https://www.16688.store/goods/G67005712"
+      },
+      {
+       "price": 1.24,
+       "shop": "爱搜 AISO",
+       "platform": "16688",
+       "stock": 27,
+       "url": "https://www.16688.com.cn/goods/G67005712"
+      }
+     ]
     },
     {
      "price": 1.49,
@@ -12412,7 +13309,7 @@
      "title": "【20亿成品】Muse10亿成品账号 送10亿共20亿  日抛 长期用的别拍 拍前看详情",
      "url": "https://www.16688.store/goods/G44271580",
      "kind": "10亿·成品号",
-     "same_source": 5,
+     "same_source": 8,
      "sources": [
       {
        "price": 1.84,
@@ -12443,11 +13340,32 @@
        "url": "https://www.16688.store/goods/G23972928"
       },
       {
+       "price": 2.02,
+       "shop": "梦泽Ai",
+       "platform": "16688",
+       "stock": 7,
+       "url": "https://www.16688.com.cn/goods/G23972928"
+      },
+      {
+       "price": 2.02,
+       "shop": "MAXAI666",
+       "platform": "16688",
+       "stock": 7,
+       "url": "https://www.16688.com.cn/goods/G99675238"
+      },
+      {
        "price": 2.3,
        "shop": "办办ai",
        "platform": "16688",
        "stock": 8,
        "url": "https://www.16688.store/goods/G87563888"
+      },
+      {
+       "price": 2.3,
+       "shop": "办办ai",
+       "platform": "16688",
+       "stock": 7,
+       "url": "https://www.16688.com.cn/goods/G87563888"
       }
      ]
     },
@@ -12598,14 +13516,14 @@
        "price": 2.88,
        "shop": "梦泽AI",
        "platform": "链动小铺",
-       "stock": 209,
+       "stock": 203,
        "url": "https://wzyp.cn/item/nrrc3z"
       },
       {
        "price": 2.88,
        "shop": "GGBoy",
        "platform": "链动小铺",
-       "stock": 209,
+       "stock": 203,
        "url": "https://wzyp.cn/item/3trtbj"
       },
       {
@@ -12675,7 +13593,7 @@
        "price": 4.38,
        "shop": "云边Ai小卖部",
        "platform": "链动小铺",
-       "stock": 209,
+       "stock": 203,
        "url": "https://wzyp.cn/item/ratcsz"
       },
       {
@@ -12696,7 +13614,7 @@
        "price": 6.88,
        "shop": "花生酱AI批发小铺",
        "platform": "链动小铺",
-       "stock": 209,
+       "stock": 203,
        "url": "https://wzyp.cn/item/crqzon"
       },
       {
@@ -12738,7 +13656,7 @@
      "title": "【先看库存再下单】Muse 成品号 额度20亿token  质保30分钟平台说的",
      "url": "https://www.16688.store/goods/G79556935",
      "kind": "成品号",
-     "same_source": 20,
+     "same_source": 36,
      "sources": [
       {
        "price": 1.88,
@@ -12746,6 +13664,13 @@
        "platform": "16688",
        "stock": 74,
        "url": "https://www.16688.store/goods/G79556935"
+      },
+      {
+       "price": 1.88,
+       "shop": "AI贝贝【对接：aibeibei】",
+       "platform": "16688",
+       "stock": 74,
+       "url": "https://www.16688.com.cn/goods/G79556935"
       },
       {
        "price": 2.07,
@@ -12797,6 +13722,41 @@
        "url": "https://www.16688.store/goods/G73492917"
       },
       {
+       "price": 2.07,
+       "shop": "梦泽Ai",
+       "platform": "16688",
+       "stock": 74,
+       "url": "https://www.16688.com.cn/goods/G62204762"
+      },
+      {
+       "price": 2.07,
+       "shop": "珠世AI",
+       "platform": "16688",
+       "stock": 74,
+       "url": "https://www.16688.com.cn/goods/G50886686"
+      },
+      {
+       "price": 2.07,
+       "shop": "爱搜 AISO",
+       "platform": "16688",
+       "stock": 74,
+       "url": "https://www.16688.com.cn/goods/G24662911"
+      },
+      {
+       "price": 2.07,
+       "shop": "MAXAI666",
+       "platform": "16688",
+       "stock": 74,
+       "url": "https://www.16688.com.cn/goods/G71198214"
+      },
+      {
+       "price": 2.07,
+       "shop": "👑XAI店铺（全品类✨超市）🔥",
+       "platform": "16688",
+       "stock": 74,
+       "url": "https://www.16688.com.cn/goods/G46998442"
+      },
+      {
        "price": 2.11,
        "shop": "yzerder",
        "platform": "16688",
@@ -12811,11 +13771,25 @@
        "url": "https://www.16688.store/goods/G40776324"
       },
       {
+       "price": 2.16,
+       "shop": "CYC的小店",
+       "platform": "16688",
+       "stock": 74,
+       "url": "https://www.16688.com.cn/goods/G40776324"
+      },
+      {
        "price": 2.26,
        "shop": "长虹AI",
        "platform": "16688",
        "stock": 74,
        "url": "https://www.16688.store/goods/G36192479"
+      },
+      {
+       "price": 2.26,
+       "shop": "长虹AI",
+       "platform": "16688",
+       "stock": 74,
+       "url": "https://www.16688.com.cn/goods/G36192479"
       },
       {
        "price": 2.35,
@@ -12849,7 +13823,7 @@
        "price": 2.35,
        "shop": "AI批量部",
        "platform": "16688",
-       "stock": 76,
+       "stock": 74,
        "url": "https://www.16688.store/goods/G73469369"
       },
       {
@@ -12879,6 +13853,62 @@
        "platform": "16688",
        "stock": 74,
        "url": "https://www.16688.store/goods/G19768859"
+      },
+      {
+       "price": 2.35,
+       "shop": "AI批量部",
+       "platform": "16688",
+       "stock": 74,
+       "url": "https://www.16688.com.cn/goods/G73469369"
+      },
+      {
+       "price": 2.35,
+       "shop": "jackbao&amp;amp;amp;amp;AI",
+       "platform": "16688",
+       "stock": 74,
+       "url": "https://www.16688.com.cn/goods/G38033971"
+      },
+      {
+       "price": 2.35,
+       "shop": "museAI",
+       "platform": "16688",
+       "stock": 74,
+       "url": "https://www.16688.com.cn/goods/G82579428"
+      },
+      {
+       "price": 2.35,
+       "shop": "sleepgx",
+       "platform": "16688",
+       "stock": 74,
+       "url": "https://www.16688.com.cn/goods/G42101729"
+      },
+      {
+       "price": 2.35,
+       "shop": "办办ai",
+       "platform": "16688",
+       "stock": 74,
+       "url": "https://www.16688.com.cn/goods/G19768859"
+      },
+      {
+       "price": 2.35,
+       "shop": "华润",
+       "platform": "16688",
+       "stock": 74,
+       "url": "https://www.16688.com.cn/goods/G43438996"
+      },
+      {
+       "price": 2.35,
+       "shop": "卡券批发",
+       "platform": "16688",
+       "stock": 74,
+       "url": "https://www.16688.com.cn/goods/G67236097"
+      },
+      {
+       "price": 2.35,
+       "shop": "有求必应的打工人",
+       "platform": "16688",
+       "stock": 74,
+       "url": "https://www.16688.com.cn/goods/G74386514"
       }
      ]
     },
@@ -12944,7 +13974,23 @@
      "title": "【质保48小时】Muse Ai成品号10亿",
      "url": "https://www.16688.store/goods/G93619058",
      "kind": "10亿·成品号",
-     "same_source": 1
+     "same_source": 2,
+     "sources": [
+      {
+       "price": 2.0,
+       "shop": "AI批发的杂货店",
+       "platform": "16688",
+       "stock": 17,
+       "url": "https://www.16688.store/goods/G93619058"
+      },
+      {
+       "price": 2.0,
+       "shop": "AI批发的杂货店",
+       "platform": "16688",
+       "stock": 17,
+       "url": "https://www.16688.com.cn/goods/G93619058"
+      }
+     ]
     },
     {
      "price": 2.0,
@@ -12986,21 +14032,14 @@
     },
     {
      "price": 2.2,
-     "shop": "👑XAI店铺（全品类✨超市）🔥",
+     "shop": "花生商店",
      "platform": "链动小铺",
-     "stock": 2,
+     "stock": 1,
      "title": "Muse AI     20亿token     成品号",
-     "url": "https://wzyp.cn/item/ro5xtr",
+     "url": "https://wzyp.cn/item/qv2nyv",
      "kind": "成品号",
-     "same_source": 18,
+     "same_source": 16,
      "sources": [
-      {
-       "price": 2.2,
-       "shop": "👑XAI店铺（全品类✨超市）🔥",
-       "platform": "链动小铺",
-       "stock": 2,
-       "url": "https://wzyp.cn/item/ro5xtr"
-      },
       {
        "price": 2.2,
        "shop": "花生商店",
@@ -13107,13 +14146,6 @@
        "url": "https://wzyp.cn/item/4tqhkp"
       },
       {
-       "price": 13.2,
-       "shop": "Muse老大的小点【分销码:rich2333】",
-       "platform": "链动小铺",
-       "stock": 2,
-       "url": "https://wzyp.cn/item/lkid3b"
-      },
-      {
        "price": 18.8,
        "shop": "菜头Ai",
        "platform": "链动小铺",
@@ -13121,7 +14153,7 @@
        "url": "https://wzyp.cn/item/d6oa2o"
       }
      ],
-     "pc": "2026-11-27"
+     "pc": "2026-12-02"
     },
     {
      "price": 2.2,
@@ -13131,7 +14163,23 @@
      "title": "🚀 Muse AI 10亿 Token 成品号｜限时低价 首登录保障30分钟 【介意勿拍】",
      "url": "https://www.16688.store/goods/G89797684",
      "kind": "10亿·成品号",
-     "same_source": 1
+     "same_source": 2,
+     "sources": [
+      {
+       "price": 2.2,
+       "shop": "Muse海贼团",
+       "platform": "16688",
+       "stock": null,
+       "url": "https://www.16688.store/goods/G89797684"
+      },
+      {
+       "price": 2.2,
+       "shop": "梦泽Ai",
+       "platform": "16688",
+       "stock": null,
+       "url": "https://www.16688.com.cn/goods/G89797684"
+      }
+     ]
     },
     {
      "price": 2.5,
@@ -13182,7 +14230,7 @@
        "price": 3.0,
        "shop": "👑XAI店铺（全品类✨超市）🔥",
        "platform": "链动小铺",
-       "stock": 13,
+       "stock": 7,
        "url": "https://wzyp.cn/item/koptfg"
       },
       {
@@ -13280,7 +14328,7 @@
        "price": 3.6,
        "shop": "GGBoy",
        "platform": "链动小铺",
-       "stock": 13,
+       "stock": 7,
        "url": "https://wzyp.cn/item/r6nuc5"
       },
       {
@@ -13357,7 +14405,7 @@
        "price": 4.0,
        "shop": "👑NEON AI｜霓虹玩家AI👑(专注精品✨)🔥",
        "platform": "链动小铺",
-       "stock": 13,
+       "stock": 7,
        "url": "https://wzyp.cn/item/n1g9ym"
       },
       {
@@ -13497,7 +14545,7 @@
        "price": 12.0,
        "shop": "Muse老大的小点【分销码:rich2333】",
        "platform": "链动小铺",
-       "stock": 13,
+       "stock": 7,
        "url": "https://wzyp.cn/item/4cqquq"
       },
       {
@@ -13551,10 +14599,20 @@
      ]
     },
     {
+     "price": 2.5,
+     "shop": "路飞AI",
+     "platform": "",
+     "stock": 30,
+     "title": "Muse成品号10亿额度｜美区ip注册｜视频生成测试+24小时质保｜稳定存活",
+     "url": "https://lufeiai.shop/product/shop-16688-lufei-G35475655",
+     "kind": "10亿·成品号",
+     "same_source": 1
+    },
+    {
      "price": 2.75,
      "shop": "梦泽AI",
      "platform": "链动小铺",
-     "stock": 8,
+     "stock": 2,
      "title": "Muse AI     10亿token  稳定成品号  账号密码2fa发货 质保2天",
      "url": "https://wzyp.cn/item/s4md9m",
      "kind": "10亿·成品号",
@@ -13564,7 +14622,7 @@
        "price": 2.75,
        "shop": "梦泽AI",
        "platform": "链动小铺",
-       "stock": 8,
+       "stock": 2,
        "url": "https://wzyp.cn/item/s4md9m"
       },
       {
@@ -13578,7 +14636,7 @@
        "price": 2.75,
        "shop": "👑XAI店铺（全品类✨超市）🔥",
        "platform": "链动小铺",
-       "stock": 8,
+       "stock": 2,
        "url": "https://wzyp.cn/item/wosm82"
       },
       {
@@ -13711,7 +14769,7 @@
        "price": 18.0,
        "shop": "Muse老大的小点【分销码:rich2333】",
        "platform": "链动小铺",
-       "stock": 8,
+       "stock": 2,
        "url": "https://wzyp.cn/item/949w5o"
       },
       {
@@ -13731,7 +14789,7 @@
      "title": "Muse丨10亿成品丨0封号丨独享账号丨美区住宅注册",
      "url": "https://www.16688.store/goods/G57944183",
      "kind": "10亿·成品号",
-     "same_source": 6,
+     "same_source": 10,
      "sources": [
       {
        "price": 2.75,
@@ -13746,6 +14804,20 @@
        "platform": "16688",
        "stock": 75,
        "url": "https://www.16688.store/goods/G65150105"
+      },
+      {
+       "price": 2.75,
+       "shop": "梦泽Ai",
+       "platform": "16688",
+       "stock": 74,
+       "url": "https://www.16688.com.cn/goods/G65150105"
+      },
+      {
+       "price": 2.75,
+       "shop": "MAXAI666",
+       "platform": "16688",
+       "stock": 74,
+       "url": "https://www.16688.com.cn/goods/G57944183"
       },
       {
        "price": 2.8,
@@ -13767,6 +14839,20 @@
        "platform": "16688",
        "stock": 75,
        "url": "https://www.16688.store/goods/G75885530"
+      },
+      {
+       "price": 3.0,
+       "shop": "勇闯AI",
+       "platform": "16688",
+       "stock": 74,
+       "url": "https://www.16688.com.cn/goods/G81305812"
+      },
+      {
+       "price": 3.0,
+       "shop": "爱搜 AISO",
+       "platform": "16688",
+       "stock": 74,
+       "url": "https://www.16688.com.cn/goods/G75885530"
       },
       {
        "price": 3.13,
@@ -13795,7 +14881,7 @@
      "title": "【质保24H】【先看库存再下单】Muse成品号 额度 10亿 token【谷歌邮箱注册稳定性高】",
      "url": "https://wzyp.cn/item/jdjkx5",
      "kind": "10亿·成品号",
-     "same_source": 39,
+     "same_source": 48,
      "sources": [
       {
        "price": 2.8,
@@ -13810,6 +14896,13 @@
        "platform": "16688",
        "stock": 66,
        "url": "https://www.16688.store/goods/G66668406"
+      },
+      {
+       "price": 2.8,
+       "shop": "AI贝贝【对接：aibeibei】",
+       "platform": "16688",
+       "stock": 62,
+       "url": "https://www.16688.com.cn/goods/G66668406"
       },
       {
        "price": 2.94,
@@ -13889,6 +14982,34 @@
        "url": "https://www.16688.store/goods/G47914649"
       },
       {
+       "price": 3.08,
+       "shop": "梦泽Ai",
+       "platform": "16688",
+       "stock": 62,
+       "url": "https://www.16688.com.cn/goods/G32812947"
+      },
+      {
+       "price": 3.08,
+       "shop": "珠世AI",
+       "platform": "16688",
+       "stock": 62,
+       "url": "https://www.16688.com.cn/goods/G27696000"
+      },
+      {
+       "price": 3.08,
+       "shop": "MAXAI666",
+       "platform": "16688",
+       "stock": 62,
+       "url": "https://www.16688.com.cn/goods/G72969810"
+      },
+      {
+       "price": 3.08,
+       "shop": "👑XAI店铺（全品类✨超市）🔥",
+       "platform": "16688",
+       "stock": 62,
+       "url": "https://www.16688.com.cn/goods/G98472390"
+      },
+      {
        "price": 3.14,
        "shop": "yzerder",
        "platform": "16688",
@@ -13924,6 +15045,27 @@
        "url": "https://www.16688.store/goods/G12264593"
       },
       {
+       "price": 3.25,
+       "shop": "jackbao&amp;amp;amp;amp;AI",
+       "platform": "16688",
+       "stock": 62,
+       "url": "https://www.16688.com.cn/goods/G38966986"
+      },
+      {
+       "price": 3.25,
+       "shop": "museAI",
+       "platform": "16688",
+       "stock": 62,
+       "url": "https://www.16688.com.cn/goods/G13153552"
+      },
+      {
+       "price": 3.25,
+       "shop": "爱搜 AISO",
+       "platform": "16688",
+       "stock": 62,
+       "url": "https://www.16688.com.cn/goods/G12264593"
+      },
+      {
        "price": 3.3,
        "shop": "各类低价对接汇总",
        "platform": "链动小铺",
@@ -13957,6 +15099,13 @@
        "platform": "16688",
        "stock": 62,
        "url": "https://www.16688.store/goods/G19712236"
+      },
+      {
+       "price": 3.5,
+       "shop": "办办ai",
+       "platform": "16688",
+       "stock": 62,
+       "url": "https://www.16688.com.cn/goods/G19712236"
       },
       {
        "price": 3.64,
@@ -14102,7 +15251,7 @@
      "title": "Muse Ai 10亿成品号  稳定有质保独家超稳渠道至今0封 可换绑【请关闭魔法不然下单会报错】",
      "url": "https://www.16688.store/goods/G75519937",
      "kind": "10亿·成品号",
-     "same_source": 9,
+     "same_source": 14,
      "sources": [
       {
        "price": 3.0,
@@ -14110,6 +15259,13 @@
        "platform": "16688",
        "stock": 26,
        "url": "https://www.16688.store/goods/G75519937"
+      },
+      {
+       "price": 3.0,
+       "shop": "海外批发",
+       "platform": "16688",
+       "stock": 26,
+       "url": "https://www.16688.com.cn/goods/G75519937"
       },
       {
        "price": 3.3,
@@ -14147,6 +15303,34 @@
        "url": "https://www.16688.store/goods/G16876038"
       },
       {
+       "price": 3.3,
+       "shop": "ton",
+       "platform": "16688",
+       "stock": 26,
+       "url": "https://www.16688.com.cn/goods/G27615840"
+      },
+      {
+       "price": 3.3,
+       "shop": "一梦AI货源 招代理 对接马yimeng",
+       "platform": "16688",
+       "stock": 26,
+       "url": "https://www.16688.com.cn/goods/G95453714"
+      },
+      {
+       "price": 3.3,
+       "shop": "梦泽Ai",
+       "platform": "16688",
+       "stock": 26,
+       "url": "https://www.16688.com.cn/goods/G16876038"
+      },
+      {
+       "price": 3.3,
+       "shop": "爱搜 AISO",
+       "platform": "16688",
+       "stock": 26,
+       "url": "https://www.16688.com.cn/goods/G51452008"
+      },
+      {
        "price": 3.6,
        "shop": "基咪ai小铺",
        "platform": "16688",
@@ -14157,7 +15341,7 @@
        "price": 3.75,
        "shop": "路飞AI",
        "platform": "",
-       "stock": 29,
+       "stock": 26,
        "url": "https://lufeiai.shop/product/shop-16688-lufei-G90284749"
       },
       {
@@ -14166,50 +15350,6 @@
        "platform": "16688",
        "stock": 29,
        "url": "https://www.16688.store/goods/G90284749"
-      }
-     ]
-    },
-    {
-     "price": 3.0,
-     "shop": "解郁杂货店",
-     "platform": "",
-     "stock": 20,
-     "title": "Muse 10亿token成品号 （icloud邮箱，一百个里面混五个 300 亿）",
-     "url": "https://shop.xujunjiong.cc/products/muse_10b",
-     "kind": "10亿·成品号",
-     "same_source": 1,
-     "pc": "2026-11-30"
-    },
-    {
-     "price": 3.08,
-     "shop": "Muse海贼团",
-     "platform": "16688",
-     "stock": 3,
-     "title": "MUSE 成品账号｜20亿 纯手工稳定成品直接用·特价",
-     "url": "https://www.16688.store/goods/G78651178",
-     "kind": "成品号",
-     "same_source": 3,
-     "sources": [
-      {
-       "price": 3.08,
-       "shop": "Muse海贼团",
-       "platform": "16688",
-       "stock": 3,
-       "url": "https://www.16688.store/goods/G78651178"
-      },
-      {
-       "price": 3.36,
-       "shop": "勇闯AI",
-       "platform": "16688",
-       "stock": 5,
-       "url": "https://www.16688.store/goods/G15922099"
-      },
-      {
-       "price": 3.5,
-       "shop": "速速上车ai源头专卖",
-       "platform": "16688",
-       "stock": 3,
-       "url": "https://www.16688.store/goods/G20333679"
       }
      ]
     }
@@ -14258,7 +15398,7 @@
        "price": 1.32,
        "shop": "👑XAI店铺（全品类✨超市）🔥",
        "platform": "链动小铺",
-       "stock": 2937,
+       "stock": 2914,
        "url": "https://wzyp.cn/item/fq5mfg"
       },
       {
@@ -14328,7 +15468,7 @@
        "price": 1.8,
        "shop": "FT7",
        "platform": "链动小铺",
-       "stock": 2937,
+       "stock": 2914,
        "url": "https://wzyp.cn/item/2cuamq"
       },
       {
@@ -14655,17 +15795,17 @@
      "price": 2.75,
      "shop": "👑XAI店铺（全品类✨超市）🔥",
      "platform": "链动小铺",
-     "stock": 259,
+     "stock": 224,
      "title": "451311 验证试用0美元卡(下单必看介绍) 严禁某PT/奥特曼 耗材自测兑后不退",
      "url": "https://wzyp.cn/item/ro5dx2",
      "kind": "0刀",
-     "same_source": 22,
+     "same_source": 23,
      "sources": [
       {
        "price": 2.75,
        "shop": "👑XAI店铺（全品类✨超市）🔥",
        "platform": "链动小铺",
-       "stock": 259,
+       "stock": 224,
        "url": "https://wzyp.cn/item/ro5dx2"
       },
       {
@@ -14686,7 +15826,7 @@
        "price": 2.8,
        "shop": "FT7",
        "platform": "链动小铺",
-       "stock": 259,
+       "stock": 225,
        "url": "https://wzyp.cn/item/egaas2"
       },
       {
@@ -14721,7 +15861,7 @@
        "price": 3.0,
        "shop": "梦泽AI",
        "platform": "链动小铺",
-       "stock": 258,
+       "stock": 224,
        "url": "https://wzyp.cn/item/gusw8w"
       },
       {
@@ -14803,6 +15943,13 @@
       },
       {
        "price": 7.5,
+       "shop": "路飞AI",
+       "platform": "",
+       "stock": null,
+       "url": "https://lufeiai.shop/product/shop-liandong-lufei-7u8lpd"
+      },
+      {
+       "price": 7.5,
        "shop": "路飞AI-低价商品汇总",
        "platform": "链动小铺",
        "stock": 237,
@@ -14845,7 +15992,7 @@
        "price": 3.0,
        "shop": "NikoCard",
        "platform": "",
-       "stock": null,
+       "stock": 1617,
        "url": "https://nikoers.com/item/2"
       },
       {
@@ -14976,7 +16123,7 @@
        "price": 5.0,
        "shop": "梦泽AI",
        "platform": "链动小铺",
-       "stock": 163,
+       "stock": 160,
        "url": "https://wzyp.cn/item/trn0pe"
       },
       {
@@ -15119,16 +16266,9 @@
       },
       {
        "price": 4.4,
-       "shop": "梦泽AI",
-       "platform": "链动小铺",
-       "stock": 1,
-       "url": "https://wzyp.cn/item/2oejni"
-      },
-      {
-       "price": 4.4,
        "shop": "👑XAI店铺（全品类✨超市）🔥",
        "platform": "链动小铺",
-       "stock": 1,
+       "stock": 10,
        "url": "https://wzyp.cn/item/n394jp"
       },
       {
@@ -15140,9 +16280,16 @@
       },
       {
        "price": 7.0,
+       "shop": "路飞AI",
+       "platform": "",
+       "stock": null,
+       "url": "https://lufeiai.shop/product/shop-liandong-lufei-67k1zx"
+      },
+      {
+       "price": 7.0,
        "shop": "青桔AI小铺",
        "platform": "链动小铺",
-       "stock": 1,
+       "stock": 10,
        "url": "https://wzyp.cn/item/q27tun"
       }
      ],
@@ -15246,7 +16393,7 @@
        "price": 8.0,
        "shop": "梦泽AI",
        "platform": "链动小铺",
-       "stock": 35,
+       "stock": 25,
        "url": "https://wzyp.cn/item/okfzmf"
       },
       {
@@ -15281,7 +16428,7 @@
        "price": 14.94,
        "shop": "abo_oversea",
        "platform": "链动小铺",
-       "stock": 35,
+       "stock": 25,
        "url": "https://wzyp.cn/item/v82qw6"
       }
      ]
@@ -15407,7 +16554,7 @@
      "price": 6.0,
      "shop": "FT7",
      "platform": "链动小铺",
-     "stock": 35,
+     "stock": 25,
      "title": "0刀卡|适用Gemini其他自测【购买前先查看卡片库存】",
      "url": "https://wzyp.cn/item/vsrvpz",
      "kind": "0刀",
@@ -15417,7 +16564,7 @@
        "price": 6.0,
        "shop": "FT7",
        "platform": "链动小铺",
-       "stock": 35,
+       "stock": 25,
        "url": "https://wzyp.cn/item/vsrvpz"
       },
       {
@@ -15623,7 +16770,7 @@
        "price": 26.0,
        "shop": "梦泽AI",
        "platform": "链动小铺",
-       "stock": 25,
+       "stock": 24,
        "url": "https://wzyp.cn/item/sfqe1e"
       },
       {
@@ -15686,7 +16833,7 @@
        "price": 44.0,
        "shop": "Muse老大的小点【分销码:rich2333】",
        "platform": "链动小铺",
-       "stock": 25,
+       "stock": 24,
        "url": "https://wzyp.cn/item/e0o2d1"
       }
      ]
@@ -16034,26 +17181,11 @@
    9.0,
    3
   ],
-  "https://16688.store/goods/G52072927": [
-   29935587,
-   11.99,
+  "16688:G52072927": [
+   29936687,
+   11.9,
    1,
-   283,
-   9.99,
-   1,
-   354,
-   10.27,
-   1,
-   99,
-   9.99,
-   1,
-   899,
-   9.9,
-   1,
-   12,
-   9.99,
-   1,
-   12,
+   571,
    9.0,
    1
   ],
@@ -16243,57 +17375,52 @@
    35.0,
    2
   ],
-  "https://16688.store/goods/G66995355": [
-   29936224,
-   10.28,
-   1,
-   87,
+  "16688:G62494324": [
+   29936687,
    10.0,
    1,
-   139,
-   10.28,
-   1,
-   11,
+   571,
+   9.0,
+   1
+  ],
+  "16688:G66995355": [
+   29936687,
    10.0,
    1,
-   48,
-   10.28,
+   571,
+   9.0,
+   1
+  ],
+  "wzyp:9vnnq1": [
+   29933386,
+   8.4,
    1,
-   300,
-   10.0,
+   102,
+   8.93,
    1,
-   12,
-   10.28,
+   103,
+   10.5,
    1,
-   18,
-   10.0,
+   243,
+   10.48,
    1,
-   18,
-   10.28,
+   363,
+   7.88,
    1,
-   24,
-   10.0,
+   656,
+   10.5,
    1,
-   30,
-   9.77,
+   58,
+   10.48,
    1,
-   115,
-   10.0,
+   348,
+   9.45,
    1,
-   19,
-   9.77,
+   1005,
+   10.48,
    1,
-   11,
-   9.25,
-   1,
-   124,
-   8.74,
-   1,
-   18,
-   10.0,
-   1,
-   48,
-   9.25,
+   994,
+   9.24,
    1
   ],
   "wzyp:279mmn": [
@@ -16334,6 +17461,14 @@
    1,
    372,
    9.27,
+   1
+  ],
+  "16688:G68833039": [
+   29936687,
+   10.5,
+   1,
+   571,
+   9.4,
    1
   ],
   "https://16688.store/goods/G67182106": [
@@ -16505,26 +17640,6 @@
    9.59,
    1
   ],
-  "https://16688.store/goods/G68833039": [
-   29935246,
-   8.74,
-   1,
-   377,
-   8.5,
-   1,
-   24,
-   8.74,
-   1,
-   628,
-   8.5,
-   1,
-   379,
-   10.5,
-   1,
-   448,
-   9.66,
-   1
-  ],
   "https://16688.store/goods/G88334585": [
    29931568,
    9.77,
@@ -16552,35 +17667,6 @@
    1,
    1138,
    9.77,
-   1
-  ],
-  "wzyp:9bwfnz": [
-   29933711,
-   11.0,
-   1,
-   107,
-   10.98,
-   1,
-   444,
-   8.5,
-   1,
-   510,
-   11.0,
-   1,
-   199,
-   10.98,
-   1,
-   191,
-   10.0,
-   1,
-   1079,
-   10.98,
-   1,
-   839,
-   10.5,
-   1,
-   58,
-   9.8,
    1
   ],
   "https://16688.store/goods/G86175690": [
@@ -16673,6 +17759,59 @@
    1,
    38,
    10.0,
+   1
+  ],
+  "https://16688.store/goods/G66995355": [
+   29936224,
+   10.28,
+   1,
+   87,
+   10.0,
+   1,
+   139,
+   10.28,
+   1,
+   11,
+   10.0,
+   1,
+   48,
+   10.28,
+   1,
+   300,
+   10.0,
+   1,
+   12,
+   10.28,
+   1,
+   18,
+   10.0,
+   1,
+   18,
+   10.28,
+   1,
+   24,
+   10.0,
+   1,
+   30,
+   9.77,
+   1,
+   115,
+   10.0,
+   1,
+   19,
+   9.77,
+   1,
+   11,
+   9.25,
+   1,
+   124,
+   8.74,
+   1,
+   18,
+   10.0,
+   1,
+   48,
+   9.25,
    1
   ],
   "https://16688.store/goods/G27942073": [
@@ -16869,108 +18008,39 @@
    7.37,
    1
   ],
-  "wzyp:zsvele": [
-   29896773,
-   22.87,
+  "wzyp:st8cqv": [
+   29919371,
+   24.97,
    1,
-   177,
-   25.08,
+   494,
+   28.27,
    1,
-   9419,
-   23.98,
+   2153,
+   22.77,
    1,
-   1313,
-   26.18,
+   1211,
+   23.87,
    1,
-   542,
-   27.29,
+   620,
+   22.77,
    1,
-   740,
-   23.98,
-   1,
-   458,
-   19.56,
-   1,
-   323,
-   23.98,
-   1,
-   1246,
-   24.0,
-   1,
-   951,
-   22.89,
-   1,
-   271,
-   20.68,
-   1,
-   166,
-   18.47,
-   1,
-   215,
-   20.68,
-   1,
-   802,
-   24.0,
-   1,
-   116,
-   22.89,
-   1,
-   1435,
-   21.79,
-   1,
-   1184,
-   24.0,
-   1,
-   956,
-   23.89,
-   1,
-   932,
-   27.21,
-   1,
-   756,
-   25.0,
-   1,
-   771,
-   29.42,
-   1,
-   200,
-   28.31,
-   1,
-   2343,
-   22.78,
-   1,
-   976,
-   23.89,
-   1,
-   421,
-   22.78,
-   1,
-   472,
-   20.57,
-   1,
-   11,
-   22.78,
-   1,
-   26,
-   20.57,
-   1,
-   432,
+   470,
    19.47,
-   3,
-   4895,
-   21.68,
    1,
-   2134,
-   26.1,
+   3839,
+   21.67,
    1,
-   3455,
-   15.04,
+   3214,
+   26.07,
    1,
-   323,
-   13.94,
+   3599,
+   15.07,
    1,
-   1605,
-   8.4,
+   73,
+   13.97,
+   1,
+   1910,
+   8.47,
    1
   ],
   "wzyp:25tihz": [
@@ -17716,6 +18786,137 @@
    8.69,
    3
   ],
+  "wzyp:sb47cr": [
+   29896150,
+   18.0,
+   1,
+   2778,
+   17.0,
+   1,
+   204,
+   21.0,
+   3,
+   6161,
+   16,
+   2,
+   7,
+   21.0,
+   3,
+   131,
+   16,
+   2,
+   7,
+   21.0,
+   3,
+   2325,
+   14.0,
+   1,
+   421,
+   18.0,
+   1,
+   780,
+   16.0,
+   1,
+   435,
+   15.0,
+   1,
+   1741,
+   17.0,
+   3,
+   6817,
+   20.0,
+   1,
+   80,
+   18.0,
+   1,
+   213,
+   21.0,
+   1,
+   11,
+   20.0,
+   1,
+   69,
+   21.0,
+   1,
+   352,
+   19.0,
+   1,
+   312,
+   21.0,
+   1,
+   566,
+   19.0,
+   1,
+   109,
+   18.0,
+   1,
+   2868,
+   16.0,
+   1,
+   12,
+   18.0,
+   1,
+   12,
+   16.0,
+   1,
+   1546,
+   19.0,
+   1,
+   12,
+   16.0,
+   1,
+   12,
+   19.0,
+   1,
+   711,
+   18.0,
+   1,
+   922,
+   17.0,
+   1,
+   504,
+   18.0,
+   1,
+   933,
+   14,
+   3,
+   5041,
+   10.0,
+   1,
+   1157,
+   11.0,
+   1,
+   12,
+   10.0,
+   1,
+   192,
+   12.0,
+   1,
+   108,
+   11.0,
+   1,
+   446,
+   7.0,
+   1,
+   213,
+   9.0,
+   1,
+   601,
+   10.0,
+   1,
+   275,
+   9.0,
+   1,
+   624,
+   11.0,
+   1,
+   969,
+   10.0,
+   1,
+   419,
+   9.0,
+   1
+  ],
   "wzyp:a0e9yz": [
    29896832,
    25.94,
@@ -18258,2063 +19459,6 @@
    1,
    510,
    9.77,
-   1
-  ],
-  "wzyp:29b2l0": [
-   29896265,
-   18.5,
-   1,
-   508,
-   19.06,
-   1,
-   117,
-   21.5,
-   1,
-   23,
-   19.06,
-   1,
-   11,
-   21.5,
-   1,
-   14,
-   19.06,
-   1,
-   56,
-   18.5,
-   1,
-   30,
-   19.06,
-   1,
-   8,
-   18.5,
-   1,
-   12,
-   19.06,
-   1,
-   24,
-   18.5,
-   1,
-   33,
-   19.06,
-   1,
-   8,
-   18.5,
-   1,
-   59,
-   19.06,
-   1,
-   20,
-   18.5,
-   1,
-   10,
-   19.06,
-   1,
-   162,
-   18.5,
-   1,
-   50,
-   19.06,
-   1,
-   30,
-   18.5,
-   1,
-   20,
-   19.06,
-   1,
-   74,
-   18.5,
-   1,
-   47,
-   19.06,
-   1,
-   19,
-   18.5,
-   1,
-   6,
-   19.06,
-   1,
-   63,
-   18.5,
-   1,
-   61,
-   19.06,
-   1,
-   53,
-   18.5,
-   1,
-   6,
-   19.06,
-   1,
-   29,
-   18.5,
-   1,
-   10,
-   19.06,
-   1,
-   10,
-   18.5,
-   1,
-   39,
-   19.06,
-   1,
-   5,
-   18.5,
-   1,
-   37,
-   19.06,
-   1,
-   4,
-   18.5,
-   1,
-   88,
-   19.06,
-   1,
-   10,
-   18.5,
-   1,
-   12,
-   19.06,
-   1,
-   8,
-   18.5,
-   1,
-   19,
-   19.06,
-   1,
-   11,
-   18.5,
-   1,
-   5,
-   19.06,
-   1,
-   6,
-   18.5,
-   1,
-   15,
-   19.06,
-   1,
-   20,
-   18.5,
-   1,
-   34,
-   19.06,
-   1,
-   96,
-   18.5,
-   1,
-   123,
-   19.06,
-   1,
-   17,
-   18.5,
-   1,
-   37,
-   19.06,
-   1,
-   14,
-   18.5,
-   1,
-   13,
-   19.06,
-   1,
-   74,
-   18.5,
-   1,
-   11,
-   19.06,
-   1,
-   136,
-   18.5,
-   1,
-   16,
-   19.06,
-   1,
-   25,
-   18.5,
-   1,
-   155,
-   17.5,
-   1,
-   48,
-   18.03,
-   1,
-   48,
-   17.0,
-   1,
-   12,
-   17.5,
-   1,
-   12,
-   17.0,
-   1,
-   36,
-   17.5,
-   1,
-   31,
-   17.0,
-   1,
-   37,
-   17.5,
-   1,
-   19,
-   17.0,
-   1,
-   21,
-   16.5,
-   1,
-   23,
-   17.0,
-   1,
-   12,
-   16.5,
-   1,
-   24,
-   17.0,
-   1,
-   29,
-   16.5,
-   1,
-   121,
-   17.0,
-   1,
-   9,
-   16.5,
-   1,
-   36,
-   17.0,
-   1,
-   15,
-   16.5,
-   1,
-   45,
-   17.0,
-   1,
-   35,
-   16.5,
-   1,
-   40,
-   17.0,
-   1,
-   23,
-   16.5,
-   1,
-   37,
-   17.0,
-   1,
-   8,
-   16.5,
-   1,
-   12,
-   17.0,
-   1,
-   16,
-   16.5,
-   1,
-   7,
-   17.0,
-   1,
-   33,
-   16.5,
-   1,
-   12,
-   17.0,
-   1,
-   10,
-   16.5,
-   1,
-   39,
-   17.0,
-   1,
-   21,
-   16.5,
-   1,
-   145,
-   17.0,
-   1,
-   6,
-   16.5,
-   1,
-   36,
-   17.0,
-   1,
-   12,
-   16.5,
-   1,
-   160,
-   17.0,
-   1,
-   13,
-   16.5,
-   1,
-   67,
-   17.0,
-   1,
-   11,
-   16.5,
-   1,
-   50,
-   17.0,
-   1,
-   48,
-   16.5,
-   1,
-   24,
-   17.0,
-   1,
-   36,
-   16.5,
-   1,
-   12,
-   17.0,
-   1,
-   13,
-   16.5,
-   1,
-   84,
-   17.0,
-   1,
-   25,
-   16.5,
-   1,
-   36,
-   17.0,
-   1,
-   18,
-   16.5,
-   1,
-   11,
-   17.0,
-   1,
-   11,
-   16.5,
-   1,
-   102,
-   17.0,
-   1,
-   12,
-   16.5,
-   1,
-   24,
-   17.0,
-   1,
-   41,
-   16.5,
-   1,
-   44,
-   17.0,
-   1,
-   9,
-   16.5,
-   1,
-   48,
-   17.0,
-   1,
-   25,
-   16.5,
-   1,
-   36,
-   17.0,
-   1,
-   26,
-   16.5,
-   1,
-   37,
-   17.0,
-   1,
-   13,
-   16.5,
-   1,
-   43,
-   17.0,
-   1,
-   16,
-   16.5,
-   1,
-   25,
-   17.0,
-   1,
-   73,
-   16.5,
-   1,
-   13,
-   17.0,
-   1,
-   106,
-   16.5,
-   1,
-   13,
-   17.0,
-   1,
-   117,
-   16.5,
-   1,
-   35,
-   17.0,
-   1,
-   233,
-   16.5,
-   1,
-   25,
-   17.0,
-   1,
-   11,
-   16.5,
-   1,
-   32,
-   17.0,
-   1,
-   24,
-   16.5,
-   1,
-   36,
-   17.0,
-   1,
-   36,
-   16.5,
-   1,
-   6,
-   17.0,
-   1,
-   13,
-   16.5,
-   1,
-   35,
-   17.0,
-   1,
-   13,
-   16.5,
-   1,
-   24,
-   17.0,
-   1,
-   11,
-   16.5,
-   1,
-   53,
-   17.0,
-   1,
-   34,
-   16.5,
-   1,
-   25,
-   17.0,
-   1,
-   26,
-   16.5,
-   1,
-   24,
-   17.0,
-   1,
-   19,
-   16.5,
-   1,
-   47,
-   17.0,
-   1,
-   32,
-   16.5,
-   1,
-   45,
-   17.0,
-   1,
-   16,
-   16.5,
-   1,
-   12,
-   17.0,
-   1,
-   15,
-   16.5,
-   1,
-   25,
-   17.0,
-   1,
-   56,
-   16.5,
-   1,
-   79,
-   17.0,
-   1,
-   12,
-   16.5,
-   1,
-   57,
-   17.0,
-   1,
-   25,
-   20.09,
-   1,
-   46,
-   16.5,
-   1,
-   24,
-   22.5,
-   1,
-   84,
-   20.09,
-   1,
-   44,
-   22.5,
-   1,
-   33,
-   20.09,
-   1,
-   12,
-   22.5,
-   1,
-   50,
-   20.09,
-   1,
-   12,
-   22.5,
-   1,
-   8,
-   20.09,
-   1,
-   80,
-   22.5,
-   1,
-   40,
-   20.09,
-   1,
-   6,
-   22.5,
-   1,
-   12,
-   20.09,
-   1,
-   12,
-   22.5,
-   1,
-   36,
-   20.09,
-   1,
-   12,
-   22.5,
-   1,
-   27,
-   19.5,
-   1,
-   36,
-   20.09,
-   1,
-   36,
-   19.5,
-   1,
-   24,
-   20.09,
-   1,
-   12,
-   19.5,
-   1,
-   48,
-   20.09,
-   1,
-   36,
-   19.5,
-   1,
-   12,
-   20.09,
-   1,
-   12,
-   19.5,
-   1,
-   38,
-   20.09,
-   1,
-   24,
-   19.5,
-   1,
-   37,
-   22.15,
-   1,
-   12,
-   19.5,
-   1,
-   12,
-   22.15,
-   1,
-   11,
-   19.5,
-   1,
-   24,
-   22.15,
-   1,
-   12,
-   19.5,
-   1,
-   39,
-   22.15,
-   1,
-   12,
-   19.5,
-   1,
-   48,
-   22.15,
-   1,
-   12,
-   22.5,
-   1,
-   101,
-   22.15,
-   1,
-   12,
-   22.5,
-   1,
-   21,
-   22.15,
-   1,
-   12,
-   22.5,
-   1,
-   36,
-   22.15,
-   1,
-   12,
-   22.5,
-   1,
-   12,
-   22.15,
-   1,
-   42,
-   22.5,
-   1,
-   12,
-   22.15,
-   1,
-   13,
-   22.5,
-   1,
-   36,
-   22.15,
-   1,
-   11,
-   22.5,
-   1,
-   12,
-   22.15,
-   1,
-   36,
-   22.5,
-   1,
-   41,
-   22.15,
-   1,
-   12,
-   22.5,
-   1,
-   52,
-   21.5,
-   1,
-   11,
-   22.15,
-   1,
-   25,
-   21.5,
-   1,
-   24,
-   22.15,
-   1,
-   29,
-   19.06,
-   1,
-   14,
-   21.5,
-   1,
-   19,
-   19.06,
-   1,
-   12,
-   21.5,
-   1,
-   12,
-   19.06,
-   1,
-   54,
-   21.5,
-   1,
-   109,
-   19.06,
-   1,
-   25,
-   21.5,
-   1,
-   12,
-   19.06,
-   1,
-   48,
-   21.5,
-   1,
-   12,
-   19.06,
-   1,
-   40,
-   21.5,
-   1,
-   12,
-   19.06,
-   1,
-   6,
-   18.5,
-   1,
-   12,
-   19.06,
-   1,
-   48,
-   18.5,
-   1,
-   36,
-   19.06,
-   1,
-   24,
-   18.5,
-   1,
-   16,
-   19.06,
-   1,
-   18,
-   18.5,
-   1,
-   12,
-   19.06,
-   1,
-   43,
-   18.5,
-   1,
-   109,
-   21.5,
-   1,
-   151,
-   21.12,
-   1,
-   12,
-   20.09,
-   1,
-   34,
-   19.06,
-   1,
-   24,
-   19.5,
-   1,
-   54,
-   17.0,
-   1,
-   21,
-   19.5,
-   1,
-   19,
-   17.0,
-   1,
-   12,
-   19.5,
-   1,
-   8,
-   17.0,
-   1,
-   5,
-   16.5,
-   1,
-   573,
-   14.5,
-   1,
-   487,
-   11.85,
-   1,
-   40,
-   14.5,
-   1,
-   12,
-   11.5,
-   1,
-   159,
-   10.5,
-   1,
-   94,
-   12.5,
-   1,
-   31,
-   13.91,
-   1,
-   17,
-   12.5,
-   1,
-   53,
-   13.91,
-   1,
-   54,
-   12.5,
-   1,
-   61,
-   13.91,
-   1,
-   13,
-   12.5,
-   1,
-   13,
-   13.91,
-   1,
-   25,
-   13.5,
-   1,
-   12,
-   13.91,
-   1,
-   13,
-   13.5,
-   1,
-   14,
-   13.91,
-   1,
-   12,
-   13.5,
-   1,
-   85,
-   13.91,
-   1,
-   25,
-   13.5,
-   1,
-   138,
-   13.91,
-   1,
-   12,
-   13.5,
-   1,
-   148,
-   13.91,
-   1,
-   12,
-   13.5,
-   1,
-   89,
-   13.91,
-   1,
-   24,
-   13.5,
-   1,
-   12,
-   14.94,
-   1,
-   36,
-   14.5,
-   1,
-   37,
-   14.94,
-   1,
-   11,
-   14.5,
-   1,
-   12,
-   14.94,
-   1,
-   60,
-   14.5,
-   1,
-   49,
-   14.94,
-   1,
-   114,
-   14.5,
-   1,
-   25,
-   14.94,
-   1,
-   32,
-   14.5,
-   1,
-   117,
-   17.0,
-   1,
-   12,
-   14.5,
-   1,
-   124,
-   19.06,
-   1,
-   24,
-   14.5,
-   1,
-   13,
-   19.06,
-   1,
-   13,
-   14.5,
-   1,
-   143,
-   18.5,
-   1,
-   781,
-   16.5,
-   1,
-   60,
-   17.0,
-   1,
-   12,
-   16.5,
-   1,
-   12,
-   17.0,
-   1,
-   37,
-   16.5,
-   1,
-   11,
-   17.0,
-   1,
-   12,
-   16.5,
-   1,
-   15,
-   17.0,
-   1,
-   26,
-   16.5,
-   1,
-   153,
-   17.0,
-   1,
-   26,
-   16.5,
-   1,
-   39,
-   15.97,
-   1,
-   19,
-   15.5,
-   1,
-   11,
-   15.97,
-   1,
-   48,
-   15.5,
-   1,
-   13,
-   15.97,
-   1,
-   25,
-   15.5,
-   1,
-   13,
-   15.97,
-   1,
-   12,
-   15.5,
-   1,
-   12,
-   15.97,
-   1,
-   84,
-   15.5,
-   1,
-   28,
-   15.97,
-   1,
-   43,
-   15.5,
-   1,
-   137,
-   15.97,
-   1,
-   76,
-   15.5,
-   1,
-   142,
-   15.97,
-   1,
-   72,
-   15.5,
-   1,
-   216,
-   15.97,
-   1,
-   84,
-   15.5,
-   1,
-   24,
-   15.97,
-   1,
-   76,
-   15.5,
-   1,
-   75,
-   15.97,
-   1,
-   68,
-   15.5,
-   1,
-   162,
-   15.97,
-   1,
-   36,
-   15.5,
-   1,
-   12,
-   15.97,
-   1,
-   24,
-   15.5,
-   1,
-   12,
-   15.97,
-   1,
-   25,
-   15.5,
-   1,
-   49,
-   15.97,
-   1,
-   50,
-   14.94,
-   1,
-   53,
-   15.5,
-   1,
-   33,
-   14.94,
-   1,
-   26,
-   15.5,
-   1,
-   23,
-   14.94,
-   1,
-   149,
-   14.5,
-   1,
-   49,
-   14.94,
-   1,
-   37,
-   14.5,
-   1,
-   13,
-   14.94,
-   1,
-   36,
-   14.5,
-   1,
-   12,
-   14.94,
-   1,
-   12,
-   14.5,
-   1,
-   12,
-   14.94,
-   1,
-   96,
-   14.5,
-   1,
-   12,
-   14.94,
-   1,
-   36,
-   14.5,
-   1,
-   24,
-   14.94,
-   1,
-   145,
-   14.5,
-   1,
-   12,
-   14.94,
-   1,
-   13,
-   14.5,
-   1,
-   11,
-   14.94,
-   1,
-   34,
-   14.5,
-   1,
-   35,
-   14.94,
-   1,
-   24,
-   14.5,
-   1,
-   28,
-   14.94,
-   1,
-   24,
-   14.5,
-   1,
-   12,
-   14.94,
-   1,
-   12,
-   14.5,
-   1,
-   54,
-   14.94,
-   1,
-   12,
-   14.5,
-   1,
-   130,
-   12.5,
-   1,
-   830,
-   20.09,
-   1,
-   12,
-   12.5,
-   1,
-   12,
-   19.5,
-   1,
-   21,
-   20.09,
-   1,
-   12,
-   19.5,
-   1,
-   65,
-   20.09,
-   1,
-   12,
-   19.5,
-   1,
-   36,
-   20.09,
-   1,
-   24,
-   19.5,
-   1,
-   72,
-   20.09,
-   1,
-   12,
-   21.12,
-   1,
-   12,
-   19.5,
-   1,
-   66,
-   20.09,
-   1,
-   24,
-   19.5,
-   1,
-   12,
-   20.09,
-   1,
-   39,
-   19.5,
-   1,
-   106,
-   20.09,
-   1,
-   7,
-   19.5,
-   1,
-   12,
-   20.09,
-   1,
-   12,
-   19.5,
-   1,
-   63,
-   21.12,
-   1,
-   61,
-   19.5,
-   1,
-   57,
-   25.5,
-   1,
-   24,
-   23.5,
-   1,
-   78,
-   24.5,
-   1,
-   68,
-   23.18,
-   1,
-   15,
-   24.5,
-   1,
-   40,
-   19.06,
-   1,
-   14,
-   20.5,
-   1,
-   15,
-   21.12,
-   1,
-   25,
-   20.5,
-   1,
-   63,
-   21.12,
-   1,
-   26,
-   20.5,
-   1,
-   123,
-   21.12,
-   1,
-   26,
-   20.5,
-   1,
-   12,
-   21.12,
-   1,
-   12,
-   20.5,
-   1,
-   34,
-   21.12,
-   1,
-   26,
-   20.5,
-   1,
-   29,
-   21.12,
-   1,
-   67,
-   20.5,
-   1,
-   48,
-   21.12,
-   1,
-   12,
-   20.5,
-   1,
-   55,
-   21.12,
-   1,
-   12,
-   20.5,
-   1,
-   347,
-   18.03,
-   1,
-   159,
-   17.5,
-   1,
-   28,
-   18.03,
-   1,
-   19,
-   17.5,
-   1,
-   26,
-   18.03,
-   1,
-   9,
-   17.5,
-   1,
-   27,
-   18.03,
-   1,
-   23,
-   17.5,
-   1,
-   39,
-   18.03,
-   1,
-   21,
-   17.5,
-   1,
-   83,
-   18.5,
-   1,
-   14,
-   19.06,
-   1,
-   13,
-   26.5,
-   1,
-   49,
-   22.15,
-   1,
-   27,
-   26.5,
-   1,
-   13,
-   22.15,
-   1,
-   13,
-   21.12,
-   1,
-   23,
-   26.5,
-   1,
-   25,
-   21.12,
-   1,
-   13,
-   26.5,
-   1,
-   38,
-   21.12,
-   1,
-   11,
-   26.5,
-   1,
-   12,
-   21.12,
-   1,
-   33,
-   26.5,
-   1,
-   12,
-   20.09,
-   1,
-   24,
-   26.5,
-   1,
-   213,
-   20.09,
-   1,
-   12,
-   25.5,
-   1,
-   48,
-   20.09,
-   1,
-   61,
-   25.5,
-   1,
-   24,
-   20.09,
-   1,
-   12,
-   25.5,
-   1,
-   24,
-   20.09,
-   1,
-   12,
-   25.5,
-   1,
-   36,
-   19.5,
-   1,
-   12,
-   20.09,
-   1,
-   26,
-   19.5,
-   1,
-   58,
-   20.09,
-   1,
-   25,
-   19.5,
-   1,
-   198,
-   25.5,
-   1,
-   97,
-   21.5,
-   1,
-   39,
-   23.18,
-   1,
-   13,
-   22.15,
-   1,
-   52,
-   21.5,
-   1,
-   25,
-   22.15,
-   1,
-   13,
-   21.5,
-   1,
-   19,
-   25.24,
-   1,
-   14,
-   24.5,
-   1,
-   14,
-   25.24,
-   1,
-   13,
-   24.5,
-   1,
-   14,
-   25.24,
-   1,
-   43,
-   24.5,
-   1,
-   29,
-   25.24,
-   1,
-   16,
-   24.5,
-   1,
-   28,
-   22.15,
-   1,
-   50,
-   24.5,
-   1,
-   39,
-   24.21,
-   1,
-   23,
-   23.5,
-   1,
-   60,
-   24.21,
-   1,
-   24,
-   23.5,
-   1,
-   16,
-   24.21,
-   1,
-   39,
-   23.5,
-   1,
-   24,
-   24.21,
-   1,
-   37,
-   23.5,
-   1,
-   36,
-   24.21,
-   1,
-   12,
-   23.5,
-   1,
-   35,
-   22.5,
-   1,
-   12,
-   23.18,
-   1,
-   13,
-   22.5,
-   1,
-   41,
-   21.12,
-   1,
-   71,
-   20.5,
-   1,
-   151,
-   21.12,
-   1,
-   12,
-   20.5,
-   1,
-   12,
-   21.12,
-   1,
-   12,
-   20.5,
-   1,
-   36,
-   21.12,
-   1,
-   11,
-   20.5,
-   1,
-   55,
-   21.12,
-   1,
-   26,
-   20.5,
-   1,
-   39,
-   21.12,
-   1,
-   32,
-   20.5,
-   1,
-   24,
-   21.12,
-   1,
-   24,
-   20.5,
-   1,
-   162,
-   19.06,
-   1,
-   18,
-   18.5,
-   1,
-   37,
-   19.06,
-   1,
-   23,
-   18.5,
-   1,
-   94,
-   19.06,
-   1,
-   12,
-   22.15,
-   1,
-   32,
-   18.5,
-   1,
-   15,
-   21.5,
-   1,
-   23,
-   20.09,
-   1,
-   26,
-   20.5,
-   1,
-   31,
-   19.5,
-   1,
-   60,
-   22.15,
-   1,
-   12,
-   19.5,
-   1,
-   48,
-   22.15,
-   1,
-   12,
-   19.5,
-   1,
-   47,
-   20.09,
-   1,
-   64,
-   19.5,
-   1,
-   7,
-   20.09,
-   1,
-   6,
-   19.5,
-   1,
-   11,
-   20.09,
-   1,
-   11,
-   19.5,
-   1,
-   21,
-   20.09,
-   1,
-   5,
-   19.5,
-   1,
-   13,
-   20.09,
-   1,
-   17,
-   19.5,
-   1,
-   6,
-   20.09,
-   1,
-   35,
-   19.5,
-   1,
-   41,
-   20.09,
-   1,
-   12,
-   19.5,
-   1,
-   162,
-   20.09,
-   1,
-   11,
-   19.5,
-   1,
-   28,
-   20.09,
-   1,
-   7,
-   19.5,
-   1,
-   28,
-   21.5,
-   1,
-   401,
-   22.15,
-   1,
-   12,
-   21.5,
-   1,
-   11,
-   22.15,
-   1,
-   6,
-   21.5,
-   1,
-   136,
-   20.09,
-   1,
-   12,
-   19.5,
-   1,
-   12,
-   20.09,
-   1,
-   12,
-   19.5,
-   1,
-   12,
-   19.06,
-   1,
-   12,
-   19.5,
-   1,
-   49,
-   18.5,
-   1,
-   28,
-   19.06,
-   1,
-   12,
-   18.5,
-   1,
-   37,
-   19.06,
-   1,
-   23,
-   18.5,
-   1,
-   60,
-   19.06,
-   1,
-   12,
-   18.5,
-   1,
-   62,
-   19.06,
-   1,
-   95,
-   18.5,
-   1,
-   17,
-   19.06,
-   1,
-   60,
-   18.5,
-   1,
-   47,
-   19.06,
-   1,
-   64,
-   18.5,
-   1,
-   6,
-   19.06,
-   1,
-   17,
-   18.5,
-   1,
-   12,
-   19.06,
-   1,
-   17,
-   18.5,
-   1,
-   12,
-   19.06,
-   1,
-   48,
-   18.5,
-   1,
-   59,
-   19.06,
-   1,
-   11,
-   18.5,
-   1,
-   12,
-   19.06,
-   1,
-   163,
-   18.03,
-   1,
-   59,
-   18.5,
-   1,
-   56,
-   18.03,
-   1,
-   12,
-   18.5,
-   1,
-   51,
-   15.97,
-   1,
-   12,
-   18.5,
-   1,
-   47,
-   15.97,
-   1,
-   18,
-   18.5,
-   1,
-   30,
-   15.97,
-   1,
-   24,
-   18.5,
-   1,
-   108,
-   15.97,
-   1,
-   12,
-   18.5,
-   1,
-   105,
-   21.12,
-   1,
-   32,
-   18.5,
-   1,
-   97,
-   17.0,
-   1,
-   12,
-   18.5,
-   1,
-   218,
-   20.09,
-   1,
-   11,
-   18.5,
-   1,
-   12,
-   20.09,
-   1,
-   90,
-   18.5,
-   1,
-   24,
-   20.09,
-   1,
-   94,
-   18.5,
-   1,
-   12,
-   20.09,
-   1,
-   58,
-   18.5,
-   1,
-   12,
-   20.09,
-   1,
-   11,
-   18.5,
-   1,
-   247,
-   19.06,
-   1,
-   11,
-   19.5,
-   1,
-   83,
-   19.06,
-   1,
-   37,
-   19.5,
-   1,
-   45,
-   18.03,
-   1,
-   24,
-   17.0,
-   1,
-   18,
-   18.03,
-   1,
-   20,
-   19.5,
-   1,
-   94,
-   17.0,
-   1,
-   66,
-   16.5,
-   1,
-   48,
-   17.0,
-   1,
-   84,
-   16.5,
-   1,
-   12,
-   17.0,
-   1,
-   61,
-   16.5,
-   1,
-   34,
-   17.0,
-   1,
-   5,
-   16.5,
-   1,
-   12,
-   17.0,
-   1,
-   52,
-   16.5,
-   1,
-   24,
-   17.0,
-   1,
-   9,
-   16.5,
-   1,
-   36,
-   17.0,
-   1,
-   36,
-   16.5,
-   1,
-   59,
-   17.0,
-   1,
-   177,
-   16.5,
-   1,
-   83,
-   17.0,
-   1,
-   12,
-   16.5,
-   1,
-   23,
-   17.0,
-   1,
-   25,
-   16.5,
-   1,
-   160,
-   17.0,
-   1,
-   12,
-   16.5,
-   1,
-   13,
-   17.0,
-   1,
-   11,
-   16.5,
-   1,
-   23,
-   17.0,
-   1,
-   11,
-   16.5,
-   1,
-   73,
-   17.0,
-   1,
-   12,
-   16.5,
-   1,
-   266,
-   17.0,
-   1,
-   11,
-   16.5,
-   1,
-   530,
-   18.5,
-   1,
-   487,
-   19.5,
-   1,
-   12,
-   18.5,
-   1,
-   12,
-   19.5,
-   1,
-   215,
-   19.06,
-   1,
-   22,
-   19.5,
-   1,
-   208,
-   18.5,
-   1,
-   14,
-   19.5,
-   1,
-   4,
-   18.5,
-   1,
-   172,
-   18.03,
-   1,
-   11,
-   18.5,
-   1,
-   12,
-   18.03,
-   1,
-   36,
-   18.5,
-   1,
-   18,
-   19.06,
-   1,
-   26,
-   18.5,
-   1,
-   22,
-   15.97,
-   1,
-   12,
-   18.5,
-   1,
-   61,
-   18.03,
-   1,
-   53,
-   18.5,
-   1,
-   23,
-   18.03,
-   1,
-   12,
-   18.5,
-   1,
-   13,
-   17.5,
-   1,
-   47,
-   18.03,
-   1,
-   11,
-   17.5,
-   1,
-   15,
-   18.03,
-   1,
-   13,
-   17.5,
-   1,
-   15,
-   18.03,
-   1,
-   11,
-   17.5,
-   1,
-   11,
-   18.03,
-   1,
-   11,
-   17.5,
-   1,
-   207,
-   17.0,
-   1,
-   11,
-   17.5,
-   1,
-   12,
-   17.0,
-   1,
-   22,
-   17.5,
-   1,
-   52,
-   17.0,
-   1,
-   30,
-   16.5,
-   1,
-   468,
-   18.5,
-   1,
-   4081,
-   10.5,
-   1,
-   250,
-   13.5,
-   1,
-   152,
-   11.5,
-   1,
-   178,
-   13.5,
-   1,
-   11,
-   11.5,
-   1,
-   582,
-   10.5,
-   1,
-   1457,
-   11.5,
-   1,
-   54,
-   14.5,
-   1,
-   38,
-   10.5,
-   1,
-   29,
-   12.5,
-   1,
-   179,
-   11.5,
-   1,
-   539,
-   7.5,
-   1,
-   369,
-   9.5,
-   1,
-   352,
-   10.5,
-   1,
-   311,
-   9.5,
-   1,
-   479,
-   9.79,
-   1,
-   24,
-   9.5,
-   1,
-   22,
-   9.79,
-   1,
-   19,
-   9.5,
-   1,
-   32,
-   9.79,
-   1,
-   12,
-   9.5,
-   1,
-   829,
-   9.79,
-   1,
-   28,
-   9.5,
-   1,
-   184,
-   10.5,
-   1,
-   311,
-   9.79,
    1
   ],
   "wzyp:xhip9j": [
@@ -22027,107 +21171,6 @@
    11.77,
    3
   ],
-  "wzyp:fx7s7k": [
-   29897534,
-   27.8,
-   1,
-   487,
-   29.8,
-   1,
-   967,
-   31.8,
-   1,
-   480,
-   35.8,
-   1,
-   1912,
-   33.8,
-   1,
-   2389,
-   39.8,
-   1,
-   1445,
-   33.8,
-   1,
-   481,
-   23.8,
-   1,
-   847,
-   13.8,
-   1,
-   466,
-   19.8,
-   1,
-   486,
-   21.8,
-   1,
-   484,
-   23.8,
-   1,
-   950,
-   26.8,
-   1,
-   3025,
-   27.8,
-   1,
-   969,
-   31.8,
-   1,
-   1429,
-   39.8,
-   1,
-   1106,
-   46.8,
-   1,
-   457,
-   36.8,
-   1,
-   493,
-   33.8,
-   1,
-   484,
-   26.8,
-   1,
-   461,
-   36.8,
-   1,
-   2406,
-   33.8,
-   1,
-   2331,
-   27.8,
-   1,
-   448,
-   29.8,
-   1,
-   12,
-   27.8,
-   1,
-   12,
-   29.8,
-   1,
-   2732,
-   36.8,
-   1,
-   471,
-   26.8,
-   1,
-   947,
-   23.8,
-   1,
-   490,
-   21.8,
-   3,
-   5041,
-   14.8,
-   1,
-   1592,
-   16.8,
-   1,
-   1801,
-   11.8,
-   3
-  ],
   "wzyp:xtof6z": [
    29896832,
    14.5,
@@ -22762,6 +21805,92 @@
    12.5,
    3
   ],
+  "wzyp:gcnl4i": [
+   29896773,
+   20.68,
+   1,
+   2179,
+   31.68,
+   1,
+   199,
+   33.88,
+   1,
+   273,
+   38.28,
+   1,
+   1956,
+   36.08,
+   1,
+   2001,
+   40.48,
+   1,
+   1517,
+   42.68,
+   1,
+   331,
+   36.08,
+   1,
+   514,
+   25.08,
+   1,
+   578,
+   17.38,
+   1,
+   221,
+   14.08,
+   1,
+   324,
+   20.68,
+   1,
+   743,
+   22.88,
+   1,
+   628,
+   25.08,
+   1,
+   740,
+   28.38,
+   1,
+   3012,
+   29.48,
+   1,
+   701,
+   33.88,
+   1,
+   2608,
+   50.38,
+   1,
+   1177,
+   36.08,
+   1,
+   600,
+   39.38,
+   1,
+   2609,
+   42.68,
+   1,
+   403,
+   36.08,
+   1,
+   10769,
+   22.88,
+   1,
+   1109,
+   20.68,
+   1,
+   318,
+   15.18,
+   1,
+   1524,
+   17.38,
+   1,
+   1577,
+   14.08,
+   1,
+   423,
+   12.65,
+   1
+  ],
   "https://16688.store/goods/G23784974": [
    29931043,
    14.4,
@@ -22932,198 +22061,33 @@
    19.0,
    1
   ],
-  "wzyp:23iq2q": [
-   29896832,
-   28.28,
+  "16688:G66447698": [
+   29898344,
+   40.0,
    1,
-   1081,
-   20.26,
+   501,
+   35.0,
    1,
-   1075,
-   35.14,
+   4209,
+   39.0,
    1,
-   542,
-   23.7,
+   2508,
+   35.0,
    1,
-   963,
-   28.28,
+   451,
+   39.0,
    1,
-   507,
-   23.7,
+   129,
+   35.0,
    1,
-   1586,
-   37.43,
+   400,
+   30.0,
    1,
-   1438,
-   29.42,
+   905,
+   35.0,
    1,
-   752,
-   28.28,
-   1,
-   683,
-   27.13,
-   1,
-   1442,
-   25.99,
-   1,
-   1323,
-   24.84,
-   1,
-   202,
-   25.99,
-   1,
-   659,
-   36.29,
-   1,
-   660,
-   35.14,
-   1,
-   200,
-   32.86,
-   1,
-   458,
-   31.71,
-   1,
-   737,
-   34.0,
-   1,
-   1454,
-   31.71,
-   1,
-   1194,
-   28.28,
-   1,
-   1510,
-   30.57,
-   1,
-   125,
-   32.86,
-   1,
-   15,
-   30.57,
-   1,
-   19,
-   32.86,
-   1,
-   674,
-   34.0,
-   1,
-   760,
-   32.86,
-   1,
-   196,
-   31.6,
-   1,
-   499,
-   35.03,
-   1,
-   212,
-   33.89,
-   1,
-   221,
-   31.6,
-   1,
-   311,
-   33.89,
-   1,
-   445,
-   27.02,
-   1,
-   3738,
-   23.58,
-   1,
-   973,
-   27.02,
-   1,
-   472,
-   22.44,
-   1,
-   11,
-   27.02,
-   1,
-   26,
-   22.44,
-   1,
-   432,
-   21.29,
-   1,
-   379,
-   23.58,
-   1,
-   12,
-   21.29,
-   1,
-   12,
-   23.58,
-   1,
-   445,
-   29.31,
-   1,
-   14,
-   23.58,
-   1,
-   4,
-   29.31,
-   1,
-   471,
-   28.16,
-   1,
-   2382,
-   27.02,
-   1,
-   490,
-   20.15,
-   1,
-   468,
-   17.86,
-   1,
-   498,
-   28.16,
-   1,
-   951,
-   31.6,
-   1,
-   525,
-   29.31,
-   1,
-   378,
-   27.02,
-   1,
-   23,
-   25.87,
-   1,
-   441,
-   24.73,
-   1,
-   350,
-   24.5,
-   1,
-   305,
-   12.02,
-   1,
-   48,
-   19.96,
-   1,
-   1195,
-   21.1,
-   1,
-   121,
-   22.23,
-   1,
-   972,
-   21.1,
-   1,
-   60,
-   22.23,
-   1,
-   390,
-   12.02,
-   1,
-   226,
-   8.62,
-   1,
-   1252,
-   22.23,
+   29240,
+   20.0,
    1
   ],
   "https://16688.store/goods/G34268788": [
@@ -23416,6 +22380,11 @@
    33.26,
    1
   ],
+  "wzyp:rz0ifi": [
+   29933386,
+   33.64,
+   1
+  ],
   "https://16688.store/goods/G24661381": [
    29935338,
    35.0,
@@ -23624,11 +22593,6 @@
    60.0,
    3
   ],
-  "https://16688.store/goods/G20954184": [
-   29937198,
-   63.0,
-   1
-  ],
   "wzyp:w1ci3r": [
    29935520,
    4.11,
@@ -23715,11 +22679,6 @@
    29918682,
    10.0,
    3
-  ],
-  "catfk:yoik5f": [
-   29936954,
-   10.0,
-   1
   ],
   "wzyp:1tjyo4": [
    29932599,
@@ -23908,6 +22867,11 @@
   "wzyp:sxmo1e": [
    29908552,
    15.0,
+   3
+  ],
+  "wzyp:x0dgsb": [
+   29923042,
+   15.8,
    3
   ],
   "wzyp:2firwq": [
@@ -24336,23 +23300,6 @@
    50.0,
    3
   ],
-  "wzyp:s4z19o": [
-   29933784,
-   50.0,
-   1,
-   1430,
-   51.8,
-   1,
-   373,
-   47.8,
-   1,
-   1190,
-   48.8,
-   1,
-   421,
-   50.8,
-   1
-  ],
   "wzyp:ydieu9": [
    29896150,
    300.0,
@@ -24361,6 +23308,21 @@
   "catfk:7qw9wf": [
    29914385,
    396.0,
+   1
+  ],
+  "16688:G53950888": [
+   29898344,
+   530.0,
+   1
+  ],
+  "16688:G14550396": [
+   29899167,
+   700.0,
+   1
+  ],
+  "16688:G54785011": [
+   29909136,
+   787.0,
    1
   ],
   "wzyp:vdtd2z": [
@@ -24406,6 +23368,14 @@
    1270.0,
    3
   ],
+  "16688:G19665357": [
+   29909121,
+   1430.0,
+   1,
+   27566,
+   1320.0,
+   1
+  ],
   "wzyp:qfqv2d": [
    29896832,
    715.0,
@@ -24414,9 +23384,41 @@
    1396.0,
    3
   ],
-  "https://16688.store/goods/G88685942": [
-   29934438,
-   1408.36,
+  "16688:G51887203": [
+   29909121,
+   770.0,
+   1,
+   17375,
+   1438.0,
+   1
+  ],
+  "16688:G78683466": [
+   29896832,
+   1450.0,
+   1,
+   26813,
+   1490.6,
+   1,
+   44,
+   1450.0,
+   1,
+   12,
+   1490.6,
+   1,
+   5561,
+   1450.0,
+   1,
+   11,
+   1490.6,
+   1,
+   24,
+   1450.0,
+   1,
+   1570,
+   1490.6,
+   1,
+   23,
+   1450.0,
    1
   ],
   "wzyp:71im3b": [
@@ -24427,6 +23429,26 @@
   "catfk:isf4bp": [
    29896773,
    1470.0,
+   1
+  ],
+  "16688:G22684528": [
+   29904642,
+   800.0,
+   1,
+   17776,
+   822.4,
+   1,
+   951,
+   800.0,
+   1,
+   69,
+   822.4,
+   1,
+   3301,
+   1542.0,
+   1,
+   1677,
+   1500.0,
    1
   ],
   "wzyp:1w1xml": [
@@ -24463,6 +23485,11 @@
   "https://16688.store/goods/G63555773": [
    29935566,
    20.0,
+   1
+  ],
+  "16688:G38172534": [
+   29916802,
+   28.0,
    1
   ],
   "aicdks:100238": [
@@ -24658,20 +23685,6 @@
    29932816,
    150.0,
    3
-  ],
-  "https://16688.store/goods/G83130172": [
-   29930909,
-   143.92,
-   1,
-   42,
-   164.48,
-   1,
-   197,
-   152.14,
-   1,
-   3380,
-   154.2,
-   1
   ],
   "wzyp:kb2lco": [
    29896150,
@@ -24982,6 +23995,11 @@
    0.94,
    3
   ],
+  "wzyp:23zfrv": [
+   29930812,
+   0.95,
+   3
+  ],
   "wzyp:v8svne": [
    29896773,
    0.88,
@@ -25041,14 +24059,6 @@
   "wzyp:mubzkc": [
    29896773,
    0.99,
-   1
-  ],
-  "wzyp:94ir9i": [
-   29896773,
-   0.5,
-   1,
-   11411,
-   1.0,
    1
   ],
   "wzyp:9ehsro": [
@@ -25120,6 +24130,23 @@
    29904776,
    1.0,
    3
+  ],
+  "16688:G12344967": [
+   29896832,
+   2.8,
+   1,
+   2000,
+   2.59,
+   1,
+   7808,
+   1.83,
+   1,
+   18338,
+   1.2,
+   1,
+   3093,
+   1.0,
+   1
   ],
   "wzyp:ttj3kc": [
    29912633,
@@ -25262,16 +24289,13 @@
    2.09,
    1
   ],
-  "wzyp:ro5xtr": [
-   29918330,
-   1.76,
+  "wzyp:qv2nyv": [
+   29919437,
+   3.2,
    1,
-   460,
-   2.42,
-   1,
-   9846,
+   16838,
    2.2,
-   3
+   1
   ],
   "https://16688.store/goods/G89797684": [
    29931043,
@@ -25293,6 +24317,11 @@
    29935162,
    2.5,
    3
+  ],
+  "https://lufeiai.shop/product/shop-16688-lufei-G35475655": [
+   29937258,
+   2.5,
+   1
   ],
   "wzyp:s4md9m": [
    29933034,
@@ -25333,31 +24362,6 @@
   "https://16688.store/goods/G75519937": [
    29931043,
    3.0,
-   1
-  ],
-  "https://shop.xujunjiong.cc/products/muse_10b": [
-   29906901,
-   3.5,
-   1,
-   21677,
-   2.9,
-   1,
-   2203,
-   1.8,
-   1,
-   309,
-   3.0,
-   1,
-   1781,
-   2.9,
-   1,
-   632,
-   3.0,
-   1
-  ],
-  "https://16688.store/goods/G78651178": [
-   29931043,
-   3.08,
    1
   ],
   "wzyp:b0lfvi": [
