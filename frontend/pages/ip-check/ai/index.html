@@ -7,9 +7,9 @@
 <meta name="description" content="ChatGPT、Claude、Gemini、Grok 对当前出口地区的可用性判定与连通延迟实测">
 <meta name="theme-color" content="#EEF6FA">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z' fill='%23229A4E'/></svg>">
-<link rel="preload" href="../shared/ipc-common.css?v=15" as="style">
-<link rel="preload" href="../shared/ipc-common.js?v=15" as="script">
-<link rel="stylesheet" href="../shared/ipc-common.css?v=15">
+<link rel="preload" href="../shared/ipc-common.css?v=16" as="style">
+<link rel="preload" href="../shared/ipc-common.js?v=16" as="script">
+<link rel="stylesheet" href="../shared/ipc-common.css?v=16">
 </head>
 <body>
 <div class="app-container">
@@ -27,7 +27,7 @@
   <footer class="ipc-footer" id="ipcFoot"></footer>
 </div>
 <div class="toast-banner" id="ipcToast"></div>
-<script src="../shared/ipc-common.js?v=15"></script>
+<script src="../shared/ipc-common.js?v=16"></script>
 <script>
 ipcChrome("ai");ipcReveal();
 async function run(){
@@ -48,7 +48,7 @@ async function run(){
   const okN=rows.filter(r=>r.ok).length;
   $("sumChip").textContent=okN+" / "+rows.length+" "+L("可用","available");
   $("sumChip").className="chip "+(okN===rows.length?"ok":okN===0?"bad":"warn");
-  $("vendorBox").innerHTML=rows.map(r=>"<div class='kv-row'><span class='kv-k'>"+escapeHtml(r.v.name)+"<div class='news-m'>"+escapeHtml(r.v.by)+" · "+escapeHtml(r.v.host)+"</div></span><span class='kv-v'>"+(r.ok===null?"<span class='chip'>"+L("未测到","N/A")+"</span>":r.ok?"<span class='chip ok'>"+L("可用","Available")+"</span>":"<span class='chip bad'>"+L("不可用","Unavailable")+"</span>")+(r.ms!=null?" <span class='mono'>"+r.ms+"ms</span>":" <span class='chip'>"+L("延迟未测到","No latency")+"</span>")+"</span></div>").join("");
+  $("vendorBox").innerHTML=rows.map(r=>"<div class='kv-row'><span class='kv-k'>"+escapeHtml(r.v.name)+"<div class='news-m'>"+escapeHtml(r.v.by)+" · <span class='nb'>"+escapeHtml(r.v.host)+"</span>"+"</div></span><span class='kv-v'>"+(r.ok===null?"<span class='chip'>"+L("未测到","N/A")+"</span>":r.ok?"<span class='chip ok'>"+L("可用","Available")+"</span>":"<span class='chip bad'>"+L("不可用","Unavailable")+"</span>")+(r.ms!=null?" <span class='mono'>"+r.ms+"ms</span>":" <span class='chip'>"+L("延迟未测到","No latency")+"</span>")+"</span></div>").join("");
   $("noteBox").innerHTML=[
     kvRow(L("出口 IP","Exit IP"),"<span class='mono'>"+escapeHtml(ip)+"</span>"),
     kvRow(L("定位国家","Located country"),flagImg(cc)+escapeHtml(main?([main.country,main.region,main.city].filter(Boolean).join(" · ")||"—"):"—")),
