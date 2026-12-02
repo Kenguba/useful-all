@@ -16,7 +16,7 @@
   if(!window.IPC||!IPC.stack)return;
   const SPA_KEYS={home:1,claude:1,gpt:1,ip:1,geo:1,risk:1,scenarios:1,ai:1,env:1,map:1,link:1,dns:1,webrtc:1,cloudflare:1,ping:1,status:1,whois:1,news:1,card:1};
   const rootUrl=new URL(IPC_BASE,location.href);
-  const v0=document.querySelector("[data-view]");
+  const v0=dq("[data-view]");
   if(!v0)return;
   let curKey=v0.getAttribute("data-view");
   try{history.replaceState({ipcView:curKey},"")}catch(e){}
@@ -33,7 +33,7 @@
     document.head.querySelectorAll("style[data-ipc-vs]").forEach(st=>{if(st.getAttribute("data-ipc-vs")!==key)st.remove()});
     if(document.head.querySelector("style[data-ipc-vs='"+key+"']"))return;
     doc.head.querySelectorAll("style").forEach(st=>{
-      const c=document.createElement("style");c.textContent=st.textContent;c.setAttribute("data-ipc-vs",key);document.head.appendChild(c);
+      const c=ce("style");c.textContent=st.textContent;c.setAttribute("data-ipc-vs",key);document.head.appendChild(c);
     });
   }
 
@@ -53,15 +53,15 @@
     let el=null,fill=null,showTm=null,shown=false,gen=0;
     function ensure(){
       if(el)return;
-      const st=document.createElement("style");
+      const st=ce("style");
       st.textContent=".ipc-progress{position:fixed;top:0;left:0;right:0;height:2.5px;z-index:200;pointer-events:none;opacity:0;transition:opacity .15s var(--ease-out)}"
         +".ipc-progress.on{opacity:1}"
         +".ipc-progress i{display:block;height:100%;width:0;background:var(--ta);border-radius:0 2px 2px 0}"
         +".ipc-progress i.fill{transition:width 6s cubic-bezier(.22,.9,.28,1)}"
         +".ipc-progress i.done{transition:width .18s var(--ease-out)}";
       document.head.appendChild(st);
-      el=document.createElement("div");el.className="ipc-progress";el.setAttribute("aria-hidden","true");
-      fill=document.createElement("i");el.appendChild(fill);document.body.appendChild(el);
+      el=ce("div");el.className="ipc-progress";el.setAttribute("aria-hidden","true");
+      fill=ce("i");el.appendChild(fill);document.body.appendChild(el);
     }
     function start(){
       ensure();gen++;clearTimeout(showTm);
@@ -136,7 +136,7 @@
     const scripts=[];
     doc.body.querySelectorAll("script").forEach(s=>{scripts.push({src:s.getAttribute("src"),text:s.textContent});s.remove()});
     const imported=document.importNode(newView,true);
-    document.querySelector("[data-view]").replaceWith(imported);
+    dq("[data-view]").replaceWith(imported);
     if(doc.title)document.title=doc.title;
     curKey=key;
     for(const sc of scripts){
@@ -145,12 +145,12 @@
         if(loadedScripts.has(abs))continue; /* 共享脚本已在壳里，不重复加载（比对用进站定格的清单，见上） */
         loadedScripts.add(abs);
         await new Promise(res=>{
-          const el=document.createElement("script");
+          const el=ce("script");
           el.src=abs;el.onload=el.onerror=()=>res();
           document.body.appendChild(el);
         });
       }else{
-        const el=document.createElement("script");
+        const el=ce("script");
         el.textContent=sc.text;
         imported.appendChild(el); /* 插入即同步执行，与整页加载同序 */
       }
@@ -160,7 +160,7 @@
   }
 
   /* 捕获阶段拦截：抢在面板自身的冒泡点击处理（stack.close）之前，栈条目才不会被它先行 history.back() 消费掉 */
-  document.addEventListener("click",e=>{
+  ae(document,"click",e=>{
     if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
     const a=e.target&&e.target.closest?e.target.closest("a[href]"):null;
     if(!a||a.target==="_blank"||a.hasAttribute("download"))return;
@@ -177,7 +177,7 @@
     navigate(a.href,false);
   },true);
 
-  window.addEventListener("popstate",()=>{
+  ae(window,"popstate",()=>{
     const key=keyOf(location.href);
     if(!key||key===curKey)return; /* 关面板的那次后退：栈已先处理，路径仍属当前视图，无操作 */
     if(!SPA_KEYS[key]){location.assign(location.href);return} /* 退到未迁移页的历史条目：整页加载过去 */

@@ -34,14 +34,14 @@ const vsig=C.vsig;
   var running=false;
   function runSplit(){
     if(running)return;running=true;
-    var body=document.getElementById("splitBody");if(!body){running=false;return}
+    var body=$("splitBody");if(!body){running=false;return}
     body.innerHTML=SPLIT_SITES.map(function(s,i){
       return "<tr><td style='width:34%'><b>"+s.n+"</b><div class='split-loc'>"+s.h+"</div></td><td id='sxIp"+i+"'>检测中</td><td class='split-lat' id='sxLat"+i+"'></td></tr>";
     }).join("");
     var done=0,okN=0,lats=[];
-    function fin(){if(vsig&&vsig.aborted)return;done++;if(done===SPLIT_SITES.length){running=false;lats.sort(function(a,b){return a-b});var med=lats.length?lats[Math.floor(lats.length/2)]:null;var sm=document.getElementById("splitSummary");if(sm)sm.textContent="网络连通摘要："+SPLIT_SITES.length+" 个站点 · 可达 "+okN+" · 延迟中位数 "+(med!==null?med+"ms":"—")+" · 分流出口以 trace 回显为准";}}
+    function fin(){if(vsig&&vsig.aborted)return;done++;if(done===SPLIT_SITES.length){running=false;lats.sort(function(a,b){return a-b});var med=lats.length?lats[Math.floor(lats.length/2)]:null;var sm=$("splitSummary");if(sm)sm.textContent="网络连通摘要："+SPLIT_SITES.length+" 个站点 · 可达 "+okN+" · 延迟中位数 "+(med!==null?med+"ms":"—")+" · 分流出口以 trace 回显为准";}}
     SPLIT_SITES.forEach(function(s,i){
-      var ipCell=document.getElementById("sxIp"+i),latCell=document.getElementById("sxLat"+i);
+      var ipCell=$("sxIp"+i),latCell=$("sxLat"+i);
       var latP=latOf(s.h).then(function(ms){if(ms!==null){okN++;lats.push(ms);if(latCell)latCell.textContent=ms+"ms"}else if(latCell)latCell.textContent="超时";return ms});
       if(s.trace){
         fetchT("https://"+s.h+"/cdn-cgi/trace",6000).then(function(txt){

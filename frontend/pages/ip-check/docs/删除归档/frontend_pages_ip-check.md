@@ -159,3 +159,18 @@ function scoreOf(d,cls,bl){
 ```js
 function showToast(msg){const t=$("toastBanner");if(!t)return;t.textContent=msg;t.classList.add("show");clearTimeout(t._tm);t._tm=setTimeout(()=>t.classList.remove("show"),1900)}
 ```
+
+## index.html（内联样式）
+
+### [E2] 选择器组改 :is() 分组
+
+- 原位置锚点：#ipCard.loading 规则组与深色 .sq-btn／.detect-btn 规则组（7f6f4b49 基线）
+- 删除原因：按无伤安全减量 CSS 分组条，公共前缀只写一次；两组括号内权重相等，权重不变
+- 日期／版本／状态：2026-12-03／v26／已归档
+- 净减字节：42 B（含 JS 改写外的样式部分 41 B 与零头）
+- 原文：
+
+```css
+#ipCard.loading .main-ip-row,#ipCard.loading .asn-row,#ipCard.loading .layer2-card
+[data-dark="true"] .sq-btn:hover, [data-dark="true"] .detect-btn:hover
+```

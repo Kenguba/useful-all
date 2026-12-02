@@ -50,3 +50,32 @@
 ```js
 function closeReportSilent(){rptShot.active=false;C.spaState().rpt=false;spaSaveY();rptVisual(false)}
 ```
+
+## ipc-home-report.js
+
+### [E1] 长调用改短函数
+
+- 原位置锚点：全文件调用点（7f6f4b49 基线）；短函数定义在 shared/ipc-common.js，本文件经路由在其后加载
+- 删除原因：按无伤安全减量 JS 命名条，长调用出现 2 次以上起短名
+- 日期／版本／状态：2026-12-03／v26／已归档
+- 净减字节：102 B
+- 原文（替换对照）：
+
+```text
+document.createElement( → ce(（3 处）
+目标.addEventListener( → ae(目标,（3 处，含 $(...) 目标 2 处）
+```
+
+## ipc-home-split.js
+
+### [E1] getElementById 改 $
+
+- 原位置锚点：全文件 4 处 document.getElementById(（7f6f4b49 基线）
+- 删除原因：共享层已有 window.$=id=>document.getElementById(id)，改用现成短名，不另设新名
+- 日期／版本／状态：2026-12-03／v26／已归档
+- 净减字节：88 B
+- 原文（替换对照）：
+
+```text
+document.getElementById( → $(（4 处）
+```

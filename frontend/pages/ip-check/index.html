@@ -7,9 +7,9 @@
 <meta name="description" content="IP 地址信息与纯净度检测：ASN、地理位置、人机流量比、IP 来源与属性、IPPure 系数">
 <meta name="theme-color" content="#EEF6FA">
 <link rel="icon" href="shared/favicon.svg">
-<link rel="preload" href="shared/ipc-common.css?v=25" as="style">
-<link rel="preload" href="shared/ipc-common.js?v=25" as="script">
-<link rel="stylesheet" href="shared/ipc-common.css?v=25">
+<link rel="preload" href="shared/ipc-common.css?v=26" as="style">
+<link rel="preload" href="shared/ipc-common.js?v=26" as="script">
+<link rel="stylesheet" href="shared/ipc-common.css?v=26">
 <style>
     /* ================= 1. 核心动态 CSS 变量体系（完整继承 Ai比价.html 12色弥散系统） ================= */
     :root {
@@ -360,7 +360,7 @@
       transform: translateY(-1px);
     }
 
-    [data-dark="true"] .sq-btn:hover, [data-dark="true"] .detect-btn:hover {
+    [data-dark="true"] :is(.sq-btn:hover,.detect-btn:hover) {
       background-color: rgba(255, 255, 255, 0.10);
     }
 
@@ -893,7 +893,7 @@
 .proto-row:not(.on) .proto-badge{opacity:.5;filter:saturate(.35)}
 .proto-link{cursor:pointer;text-decoration:none}
 .proto-link.none{color:var(--tm)!important;pointer-events:none;font-weight:500}
-#ipCard.loading .main-ip-row,#ipCard.loading .asn-row,#ipCard.loading .layer2-card{opacity:.45;transition:opacity .25s}
+#ipCard.loading :is(.main-ip-row,.asn-row,.layer2-card){opacity:.45;transition:opacity .25s}
 .badge-hosting{background:linear-gradient(135deg,#64748B 0%,#475569 100%);color:#fff;box-shadow:0 4px 12px rgba(71,85,105,.25)}
 .badge-wait{background:linear-gradient(135deg,#94A3B8 0%,#64748B 100%);color:#fff}
 .ippure-pill.checkAnim,.attr-tag.checkAnim,#badgeRisk.tag-gray{animation:none;color:transparent;text-shadow:none}
@@ -1210,8 +1210,8 @@
 
   
 
-<script src="shared/ipc-common.js?v=25"></script>
-<script src="shared/ipc-router.js?v=25"></script>
+<script src="shared/ipc-common.js?v=26"></script>
+<script src="shared/ipc-router.js?v=26"></script>
 <script>
 (function(){
 "use strict";
@@ -1957,8 +1957,8 @@ function loadChunk(name){
   if(chunkLoads[name])return chunkLoads[name];
   const view=document.querySelector("[data-view='home']")||document.body;
   let link=null;
-  if(CHUNK_CSS[name]){link=document.createElement("link");link.rel="stylesheet";link.href="home/ipc-home-"+name+".css?v=25";view.appendChild(link)}
-  const sc=document.createElement("script");sc.src="home/ipc-home-"+name+".js?v=25";
+  if(CHUNK_CSS[name]){link=document.createElement("link");link.rel="stylesheet";link.href="home/ipc-home-"+name+".css?v=26";view.appendChild(link)}
+  const sc=document.createElement("script");sc.src="home/ipc-home-"+name+".js?v=26";
   const p=new Promise((resolve,reject)=>{
     let settled=false;
     const tm=setTimeout(()=>{if(!settled){settled=true;reject(new Error("chunk timeout: "+name))}},12000);

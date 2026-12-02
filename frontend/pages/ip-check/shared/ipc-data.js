@@ -62,7 +62,7 @@ window.IPCData=(function(){
     if(signal&&signal.aborted)return function(){};
     ent.subs.add(cb);
     const off=function(){ent.subs.delete(cb)};
-    if(signal)signal.addEventListener("abort",off,{once:true});
+    if(signal)ae(signal,"abort",off,{once:true});
     return off;
   }
   function invalidate(id,param){
