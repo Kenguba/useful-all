@@ -7,9 +7,9 @@
 <meta name="description" content="IP 地址信息与纯净度检测：ASN、地理位置、人机流量比、IP 来源与属性、IPPure 系数">
 <meta name="theme-color" content="#EEF6FA">
 <link rel="icon" href="shared/favicon.svg">
-<link rel="preload" href="shared/ipc-common.css?v=40" as="style">
-<link rel="preload" href="shared/ipc-common.js?v=40" as="script">
-<link rel="stylesheet" href="shared/ipc-common.css?v=40">
+<link rel="preload" href="shared/ipc-common.css?v=41" as="style">
+<link rel="preload" href="shared/ipc-common.js?v=41" as="script">
+<link rel="stylesheet" href="shared/ipc-common.css?v=41">
 <style>
     /* ================= 1. 核心动态 CSS 变量体系（完整继承 Ai比价.html 12色弥散系统） ================= */
     :root {
@@ -673,7 +673,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 4px 2px;
+      padding: 18px 4px 2px;
       gap: 12px;
     }
     .decimal-label {
@@ -1144,9 +1144,9 @@
 
   
 
-<script src="shared/ipc-common.js?v=40"></script>
-<script src="shared/ipc-data.js?v=40"></script>
-<script src="shared/ipc-router.js?v=40"></script>
+<script src="shared/ipc-common.js?v=41"></script>
+<script src="shared/ipc-data.js?v=41"></script>
+<script src="shared/ipc-router.js?v=41"></script>
 <script>
 (function(){
 "use strict";
@@ -1890,8 +1890,8 @@ function loadChunk(name){
   if(chunkLoads[name])return chunkLoads[name];
   const view=document.querySelector("[data-view='home']")||document.body;
   let link=null;
-  if(CHUNK_CSS[name]){link=document.createElement("link");link.rel="stylesheet";link.href="home/ipc-home-"+name+".css?v=40";view.appendChild(link)}
-  const sc=document.createElement("script");sc.src="home/ipc-home-"+name+".js?v=40";
+  if(CHUNK_CSS[name]){link=document.createElement("link");link.rel="stylesheet";link.href="home/ipc-home-"+name+".css?v=41";view.appendChild(link)}
+  const sc=document.createElement("script");sc.src="home/ipc-home-"+name+".js?v=41";
   const p=new Promise((resolve,reject)=>{
     let settled=false;
     const tm=setTimeout(()=>{if(!settled){settled=true;reject(new Error("chunk timeout: "+name))}},12000);
