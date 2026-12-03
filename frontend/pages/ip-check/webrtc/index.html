@@ -7,9 +7,9 @@
 <meta name="description" content="RTCPeerConnection + 公共 STUN 实测 ICE 候选，看 UDP 出口有没有绕开代理">
 <meta name="theme-color" content="#EEF6FA">
 <link rel="icon" href="../shared/favicon.svg">
-<link rel="preload" href="../shared/ipc-common.css?v=47" as="style">
-<link rel="preload" href="../shared/ipc-common.js?v=47" as="script">
-<link rel="stylesheet" href="../shared/ipc-common.css?v=47">
+<link rel="preload" href="../shared/ipc-common.css?v=48" as="style">
+<link rel="preload" href="../shared/ipc-common.js?v=48" as="script">
+<link rel="stylesheet" href="../shared/ipc-common.css?v=48">
 </head>
 <body>
 <div class="app-wrap">
@@ -35,8 +35,8 @@
   </div>
 </div>
 <div class="toast-bar" id="ipcToast"></div>
-<script src="../shared/ipc-common.js?v=47"></script>
-<script src="../shared/ipc-router.js?v=47"></script>
+<script src="../shared/ipc-common.js?v=48"></script>
+<script src="../shared/ipc-router.js?v=48"></script>
 <script>
 ipcChrome("webrtc");reveal();
 async function run(){
@@ -57,6 +57,7 @@ async function run(){
   $("candBox").innerHTML=r.all.length?r.all.map(c=>"<div class='kv-row'><span class='kv-k'>"+escHtml(c.typ||"—")+(c.mdns?" · mDNS":"")+"</span><span class='kv-v mono'>"+escHtml(c.addr)+"</span></div>").join(""):"<div class='emp-note'>"+L("没有采集到候选","No candidates collected")+"</div>";
 }
 $("rerun").addEventListener("click",run);
+if(window.IPC&&IPC.onRevisit)IPC.onRevisit(()=>run());
 run();
 </script>
 </body>

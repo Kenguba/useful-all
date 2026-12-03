@@ -11,7 +11,10 @@
    历史分工（与弹窗栈的约定，全站只有这一套）：栈的 {ipcStack} 条目归栈管，视图的 {ipcView:key} 条目归本文件管；
    导航开始时若栈有待消费条目（history.state.ipcStack），先 stack.dismiss() 只关面板不清历史，换页成功后 replaceState 把该条目回收为新视图条目；
    于是后退顺序恒为「先关面板、再换视图」，不留空条目。popstate 时按 location 路径定视图（栈条目的 URL 恒等于其所属视图，关面板那次后退到这里必然同 key、无操作）。
-   未迁移页（不在 SPA_KEYS、或目标文档没有 [data-view]）一律不拦截 / 回退整页跳转，行为与从前一致。 ---------- */
+   未迁移页（不在 SPA_KEYS、或目标文档没有 [data-view]）一律不拦截 / 回退整页跳转，行为与从前一致。
+   ⑦ 视图缓存（A 方案）：离开的视图连 DOM 与结果留存（上限 6 个，淘汰最旧）；切回时整块恢复、上次结果秒显，
+   恢复不重跑脚本；页面可用 IPC.onRevisit(fn) 登记重测钩子，恢复后约 180ms 由路由调用（错峰，不抢首帧）；
+   视图的 AbortController 随条目同寿命，被淘汰时才 abort，故页面捕获的 viewSignal 在缓存期内一直有效。 ---------- */
 (function(){
   if(!window.IPC||!IPC.stack)return;
   const SPA_KEYS={home:1,claude:1,gpt:1,ip:1,geo:1,risk:1,scenarios:1,ai:1,env:1,map:1,link:1,dns:1,webrtc:1,cloudflare:1,ping:1,status:1,whois:1,news:1,card:1};
@@ -45,6 +48,37 @@
     const fns=unmounts;unmounts=[];
     fns.forEach(f=>{try{f()}catch(e){}});
     ctl.abort();ctl=new AbortController();
+  }
+
+  /* 视图缓存：留存离开的视图（DOM、滚动、标题、样式、语言重渲染函数、控制器），切回整块恢复 */
+  const cache=new Map(),revisitHooks={};
+  IPC.onRevisit=fn=>{if(typeof fn==="function")(revisitHooks[curKey]=revisitHooks[curKey]||[]).push(fn)};
+  let pillEl=null,pillTm=null;
+  function pillShow(txt){
+    if(!pillEl){
+      const st=ce("style");
+      st.textContent=".ipc-pill{position:fixed;top:12px;left:50%;transform:translateX(-50%) translateY(-6px);z-index:190;background:var(--cb);color:var(--tp);border:var(--bd);box-shadow:0 8px 24px rgba(15,23,42,.13);border-radius:999px;padding:7px 15px;font-size:12.5px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s var(--ease-out),transform .25s var(--ease-out);white-space:nowrap}"
+        +".ipc-pill.on{opacity:1;transform:translateX(-50%) translateY(0)}";
+      document.head.appendChild(st);
+      pillEl=ce("div");pillEl.className="ipc-pill";document.body.appendChild(pillEl);
+    }
+    pillEl.textContent=txt;pillEl.classList.add("on");
+    clearTimeout(pillTm);pillTm=setTimeout(()=>pillEl.classList.remove("on"),2600);
+  }
+  function fmtT(ts){const d=new Date(ts);return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
+  function stashCurrent(){
+    const node=dq("[data-view]");if(!node)return;
+    const entry={node:node,scroll:window.scrollY,title:document.title,at:Date.now(),ctl:ctl,langFn:window.ipcLangRerender||null,styles:[]};
+    document.head.querySelectorAll("style[data-ipc-vs='"+curKey+"']").forEach(st=>{st.remove();entry.styles.push(st)});
+    const fns=unmounts;unmounts=[];
+    fns.forEach(f=>{try{f()}catch(e){}});
+    cache.set(curKey,entry);
+    while(cache.size>6){
+      const k0=cache.keys().next().value;
+      if(k0===curKey)break;
+      const e0=cache.get(k0);cache.delete(k0);
+      if(e0&&e0.ctl)e0.ctl.abort();
+    }
   }
 
   /* 模拟进度条（全站一份，样式随路由注入）：导航开始先等 120ms，未完成才显示（预取命中时不闪）；
@@ -100,6 +134,27 @@
   }
 
   let navSeq=0,fetchCtl=null;
+  function restoreHit(key,url,fromPop,stackEntry){
+    const hit=cache.get(key);
+    stashCurrent();
+    ctl=hit.ctl;
+    hit.styles.forEach(st=>document.head.appendChild(st));
+    if(!fromPop){
+      try{
+        if(stackEntry)history.replaceState({ipcView:key},"",url);
+        else history.pushState({ipcView:key},"",url);
+      }catch(e){}
+    }
+    dq("[data-view]").replaceWith(hit.node);
+    if(hit.title)document.title=hit.title;
+    window.ipcLangRerender=hit.langFn;
+    curKey=key;
+    window.scrollTo(0,hit.scroll||0);
+    prog.finish();
+    const hk=revisitHooks[key];
+    pillShow((typeof L==="function"?L("上次结果 · ","Cached · "):"") + fmtT(hit.at) + (hk&&hk.length?(typeof L==="function"?L(" · 重新检测中"," · re-testing"):""):""));
+    if(hk&&hk.length)setTimeout(()=>{hk.forEach(f=>{try{f()}catch(e){}})},180);
+  }
   async function navigate(url,fromPop){
     url=new URL(url,location.href).href; /* 入口归一为绝对地址：页面可传相对路径（如主页 asnHead 的 "geo/"），后续 fetch / 历史 / 脚本解析都以此为准 */
     const key=keyOf(url);
@@ -109,6 +164,7 @@
     const stackEntry=!!(history.state&&history.state.ipcStack); /* 须在 dismiss 前读：dismiss 不动 history.state，但换页后即回收 */
     if(IPC.stack.top())IPC.stack.dismiss();
     prog.start();
+    if(key!==curKey&&cache.has(key)){restoreHit(key,url,fromPop,stackEntry);return}
     let doc,newView;
     try{
       fetchCtl=new AbortController();
@@ -124,7 +180,8 @@
       return;
     }
     if(seq!==navSeq)return;
-    runUnmount();
+    stashCurrent();
+    ctl=new AbortController();
     adoptStyles(doc,key);
     if(!fromPop){
       /* 先改历史再执行视图脚本：脚本读 location.search（如 ip 页 ?ip=）须已是目标 URL；栈条目在场时回收它而不是新推一条 */

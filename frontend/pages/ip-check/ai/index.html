@@ -7,9 +7,9 @@
 <meta name="description" content="ChatGPT、Claude、Gemini、Grok 对当前出口地区的可用性判定与连通延迟实测">
 <meta name="theme-color" content="#EEF6FA">
 <link rel="icon" href="../shared/favicon.svg">
-<link rel="preload" href="../shared/ipc-common.css?v=47" as="style">
-<link rel="preload" href="../shared/ipc-common.js?v=47" as="script">
-<link rel="stylesheet" href="../shared/ipc-common.css?v=47">
+<link rel="preload" href="../shared/ipc-common.css?v=48" as="style">
+<link rel="preload" href="../shared/ipc-common.js?v=48" as="script">
+<link rel="stylesheet" href="../shared/ipc-common.css?v=48">
 </head>
 <body>
 <div class="app-wrap">
@@ -28,8 +28,8 @@
   </div>
 </div>
 <div class="toast-bar" id="ipcToast"></div>
-<script src="../shared/ipc-common.js?v=47"></script>
-<script src="../shared/ipc-router.js?v=47"></script>
+<script src="../shared/ipc-common.js?v=48"></script>
+<script src="../shared/ipc-router.js?v=48"></script>
 <script>
 ipcChrome("ai");reveal();
 async function run(){
@@ -63,6 +63,7 @@ async function run(){
   ].join("")+
   "<div class='ipc-note'>"+L("方法：该 IP 实时定位国家与各厂商官方支持地区名单核对","Method: the exit country is checked against each vendor's official supported-region list")+"；"+(native===false?L("非原生 IP，部分厂商可能额外风控","Non-native IPs may face extra vendor risk checks"):native?L("原生 IP，通过率最高","Native IPs pass most often"):L("注册地未查到，原生与否未定","Registry unknown; nativeness undetermined"))+"</div>";
 }
+if(window.IPC&&IPC.onRevisit)IPC.onRevisit(()=>run());
 run();
 </script>
 </body>

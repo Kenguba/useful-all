@@ -7,9 +7,9 @@
 <meta name="description" content="任意 IP 或域名的 Whois 注册信息查询：持有者、网段、注册商与时间">
 <meta name="theme-color" content="#EEF6FA">
 <link rel="icon" href="../shared/favicon.svg">
-<link rel="preload" href="../shared/ipc-common.css?v=47" as="style">
-<link rel="preload" href="../shared/ipc-common.js?v=47" as="script">
-<link rel="stylesheet" href="../shared/ipc-common.css?v=47">
+<link rel="preload" href="../shared/ipc-common.css?v=48" as="style">
+<link rel="preload" href="../shared/ipc-common.js?v=48" as="script">
+<link rel="stylesheet" href="../shared/ipc-common.css?v=48">
 </head>
 <body>
 <div class="app-wrap">
@@ -35,8 +35,8 @@
   </div>
 </div>
 <div class="toast-bar" id="ipcToast"></div>
-<script src="../shared/ipc-common.js?v=47"></script>
-<script src="../shared/ipc-router.js?v=47"></script>
+<script src="../shared/ipc-common.js?v=48"></script>
+<script src="../shared/ipc-router.js?v=48"></script>
 <script>
 ipcChrome("whois");reveal();
 async function runIp(ip){
@@ -97,6 +97,7 @@ function go(){
 }
 $("go").addEventListener("click",go);
 $("q").addEventListener("keydown",e=>{if(e.key==="Enter")go()});
+if(window.IPC&&IPC.onRevisit)IPC.onRevisit(()=>{if($("q").value.trim())go()});
 </script>
 </body>
 </html>

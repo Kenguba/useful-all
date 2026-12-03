@@ -7,9 +7,9 @@
 <meta name="description" content="本机出口 IP 的纯净度构成、DNS 黑名单逐项结果与风险信号明细">
 <meta name="theme-color" content="#EEF6FA">
 <link rel="icon" href="../shared/favicon.svg">
-<link rel="preload" href="../shared/ipc-common.css?v=47" as="style">
-<link rel="preload" href="../shared/ipc-common.js?v=47" as="script">
-<link rel="stylesheet" href="../shared/ipc-common.css?v=47">
+<link rel="preload" href="../shared/ipc-common.css?v=48" as="style">
+<link rel="preload" href="../shared/ipc-common.js?v=48" as="script">
+<link rel="stylesheet" href="../shared/ipc-common.css?v=48">
 </head>
 <body>
 <div class="app-wrap">
@@ -30,9 +30,9 @@
   </div>
 </div>
 <div class="toast-bar" id="ipcToast"></div>
-<script src="../shared/ipc-common.js?v=47"></script>
-<script src="../shared/ipc-data.js?v=47"></script>
-<script src="../shared/ipc-router.js?v=47"></script>
+<script src="../shared/ipc-common.js?v=48"></script>
+<script src="../shared/ipc-data.js?v=48"></script>
+<script src="../shared/ipc-router.js?v=48"></script>
 <script>
 ipcChrome("risk");reveal();
 async function run(){
@@ -82,6 +82,7 @@ async function run(){
     kvRow(L("网段","Prefix"),escHtml((net&&net.prefix)||"—"))
   ].join("");
 }
+if(window.IPC&&IPC.onRevisit)IPC.onRevisit(()=>run());
 run();
 </script>
 </body>

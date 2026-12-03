@@ -7,9 +7,9 @@
 <meta name="description" content="Claude、OpenAI、ChatGPT、Codex、Gemini 等 AI 动态汇总，全部条目带真实出处链接">
 <meta name="theme-color" content="#EEF6FA">
 <link rel="icon" href="../shared/favicon.svg">
-<link rel="preload" href="../shared/ipc-common.css?v=47" as="style">
-<link rel="preload" href="../shared/ipc-common.js?v=47" as="script">
-<link rel="stylesheet" href="../shared/ipc-common.css?v=47">
+<link rel="preload" href="../shared/ipc-common.css?v=48" as="style">
+<link rel="preload" href="../shared/ipc-common.js?v=48" as="script">
+<link rel="stylesheet" href="../shared/ipc-common.css?v=48">
 </head>
 <body>
 <div class="app-wrap">
@@ -30,8 +30,8 @@
   </div>
 </div>
 <div class="toast-bar" id="ipcToast"></div>
-<script src="../shared/ipc-common.js?v=47"></script>
-<script src="../shared/ipc-router.js?v=47"></script>
+<script src="../shared/ipc-common.js?v=48"></script>
+<script src="../shared/ipc-router.js?v=48"></script>
 <script>
 (function(){ /* IIFE：顶层 const FEEDS / CATS / CAT_KW、let items / curCat 不进全局词法环境，SPA 换页重复执行不抛重声明错（同 ip 试点） */
 ipcChrome("news");reveal();
@@ -92,7 +92,7 @@ function parseFeed(txt,f){
   });
   return out;
 }
-(async()=>{
+async function bootNews(){
   const rs=await Promise.all(FEEDS.map(async f=>{
     const txt=await fetchFeed(f);
     return txt?parseFeed(txt,f):[];
@@ -103,7 +103,9 @@ function parseFeed(txt,f){
   items.sort((a,b)=>b.ts-a.ts);
   if(!items.length)$("box").innerHTML="<div class='emp-note'>资讯源当前全部不可达，未拉到任何条目；请稍后重试</div>";
   else paint();
-})();
+}
+if(window.IPC&&IPC.onRevisit)IPC.onRevisit(bootNews);
+bootNews();
 })();
 </script>
 </body>
