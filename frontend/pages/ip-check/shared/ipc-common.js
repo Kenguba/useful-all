@@ -362,6 +362,7 @@ function applyDark(){
 function showToast(msg,id){const t=$(id||"ipcToast");if(!t)return;t.textContent=msg;t.classList.add("show");clearTimeout(t._tm);t._tm=setTimeout(()=>t.classList.remove("show"),1900)}
 function escHtml(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function flagImg(cc){if(!cc||!/^[A-Za-z]{2}$/.test(cc))return"";const c=cc.toLowerCase();return "<img class='flag-img' src='https://flagcdn.com/w80/"+c+".png' srcset='https://flagcdn.com/w160/"+c+".png 2x' alt='' loading='lazy' onerror='this.style.display=\"none\"'>"}
+function rsvVal(x){return "<span class='rsv'><span class='rsv-l1'>"+flagImg(x.cc)+escHtml(x.ip)+"</span>"+(x.place?"<span class='rsv-l2'>"+escHtml(x.place)+"</span>":"")+"</span>"}
 function isIPv4(ip){return /^\d{1,3}(\.\d{1,3}){3}$/.test(ip||"")}
 function validIp(ip){if(!ip)return false;if(isIPv4(ip))return ip.split(".").every(o=>Number(o)<=255);return /^[0-9a-fA-F:]+$/.test(ip)&&ip.includes(":")}
 
@@ -899,7 +900,7 @@ async function initVendorPage(cfg){
     $("dnsBox").innerHTML=
       kvRow(L("状态","Status"),"<span class='chip "+meta.cls+"'>"+meta.txt+"</span>")+
       kvRow(L("检测方法","Method"),r.method==="auth"?L("权威日志法","Authoritative log"):L("DoH 兜底","DoH fallback"))+
-      (r.resolvers.length?r.resolvers.map(x=>kvRow(L("DNS 出口","DNS exit"),flagImg(x.cc)+escHtml(x.ip)+(x.place?" · "+escHtml(x.place):""))).join(""):kvRow(L("DNS 出口","DNS exit"),"—"))+
+      (r.resolvers.length?r.resolvers.map(x=>kvRow(L("DNS 出口","DNS exit"),rsvVal(x))).join(""):kvRow(L("DNS 出口","DNS exit"),"—"))+
       kvRow("EDNS "+L("子网","subnet"),r.ecs?escHtml(r.ecs):L("未暴露","Not exposed"));
   });
   /* WebRTC */

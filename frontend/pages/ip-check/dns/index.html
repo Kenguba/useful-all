@@ -7,9 +7,9 @@
 <meta name="description" content="权威日志法主检测、DoH 兜底：看你的 DNS 解析有没有走本地运营商泄露出去">
 <meta name="theme-color" content="#EEF6FA">
 <link rel="icon" href="../shared/favicon.svg">
-<link rel="preload" href="../shared/ipc-common.css?v=52" as="style">
-<link rel="preload" href="../shared/ipc-common.js?v=52" as="script">
-<link rel="stylesheet" href="../shared/ipc-common.css?v=52">
+<link rel="preload" href="../shared/ipc-common.css?v=53" as="style">
+<link rel="preload" href="../shared/ipc-common.js?v=53" as="script">
+<link rel="stylesheet" href="../shared/ipc-common.css?v=53">
 </head>
 <body>
 <div class="app-wrap">
@@ -31,7 +31,7 @@
   </div>
 </div>
 <div class="toast-bar" id="ipcToast"></div>
-<script src="../shared/ipc-common.js?v=52"></script>
+<script src="../shared/ipc-common.js?v=53"></script>
 <script src="../shared/ipc-router.js?v=52"></script>
 <script>
 ipcChrome("dns");reveal();
@@ -46,7 +46,7 @@ async function run(){
     kvRow(L("状态","Status"),"<span class='chip "+meta.cls+"'>"+meta.txt+"</span>")+
     kvRow(L("检测方法","Method"),r.method==="auth"?L("权威日志法","Authoritative log"):L("DoH 兜底（dns.google 查 o-o.myaddr）","DoH fallback (dns.google o-o.myaddr)"))+
     kvRow(L("本机出口 IPv4","My exit IPv4"),exitIp?escHtml(exitIp):L("未测到","N/A"))+
-    (r.resolvers.length?r.resolvers.map(x=>kvRow(L("DNS 解析器出口","Resolver exit"),flagImg(x.cc)+escHtml(x.ip)+(x.place?" · "+escHtml(x.place):""))).join(""):kvRow(L("DNS 解析器出口","Resolver exit"),"—"))+
+    (r.resolvers.length?r.resolvers.map(x=>kvRow(L("DNS 解析器出口","Resolver exit"),rsvVal(x))).join(""):kvRow(L("DNS 解析器出口","Resolver exit"),"—"))+
     kvRow("EDNS "+L("子网","subnet"),r.ecs?escHtml(r.ecs):L("未暴露","Not exposed"));
 }
 $("rerun").addEventListener("click",run);
