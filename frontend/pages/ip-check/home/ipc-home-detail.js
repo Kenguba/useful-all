@@ -167,9 +167,9 @@ function paintMap(ip,g){
   if(cons.lat!=null&&cons.lon!=null){
     const la=Number(cons.lat),lo=Number(cons.lon);
     $("coordChip").textContent=la.toFixed(4)+", "+lo.toFixed(4);
-    $("mapBox").innerHTML="<iframe id='mapFrame' class='ipc-map-frame' title='IP 位置地图' loading='lazy'></iframe><div class='kv-row' style='margin-top:8px'><span class='kv-k'>"+flagImg(cons.cc)+escHtml(place||"—")+"</span><span class='kv-v'></span></div>";
+    $("mapBox").innerHTML="<iframe id='mapFrame' class='ipc-map-frame' title='IP 位置地图'></iframe><div class='kv-row' style='margin-top:8px'><span class='kv-k'>"+flagImg(cons.cc)+escHtml(place||"—")+"</span><span class='kv-v'></span></div>";
     const ms="https://www.openstreetmap.org/export/embed.html?bbox="+(lo-0.09)+"%2C"+(la-0.05)+"%2C"+(lo+0.09)+"%2C"+(la+0.05)+"&layer=mapnik&marker="+la+","+lo;
-    IPC.lazyStart($("mapFrame"),()=>{if(vsig&&vsig.aborted)return;const f=$("mapFrame");if(f&&!f.src)f.src=ms});
+    const mf=$("mapFrame");if(mf)mf.src=ms;
   }else{
     $("coordChip").textContent="—";
     $("mapBox").innerHTML="<div class='emp-note'>"+L("未测到经纬度，地图无法定位","No coordinates measured")+"</div>";
