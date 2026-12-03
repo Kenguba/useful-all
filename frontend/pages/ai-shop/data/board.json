@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-04 00:15",
+ "updated_at": "2026-12-04 00:27",
  "source": "AI价网 + cardnav + PriceAI + aibijia + 16688/aicdks/catfk 直拉 按商家遍历合并",
  "groups": [
   {
@@ -1619,14 +1619,14 @@
        "price": 11.9,
        "shop": "阿秋AI",
        "platform": "16688",
-       "stock": 14,
+       "stock": 26,
        "url": "https://www.16688.com.cn/goods/G52072927"
       },
       {
        "price": 12.59,
        "shop": "ZH API",
        "platform": "16688",
-       "stock": 14,
+       "stock": 26,
        "url": "https://www.16688.com.cn/goods/G79109471"
       },
       {
@@ -1647,21 +1647,21 @@
        "price": 13.19,
        "shop": "MAXAI666",
        "platform": "16688",
-       "stock": 14,
+       "stock": 26,
        "url": "https://www.16688.com.cn/goods/G51140442"
       },
       {
        "price": 13.99,
        "shop": "AI批发的杂货店",
        "platform": "16688",
-       "stock": 14,
+       "stock": 26,
        "url": "https://www.16688.com.cn/goods/G44334084"
       },
       {
        "price": 14.98,
        "shop": "AI批量部",
        "platform": "16688",
-       "stock": 14,
+       "stock": 26,
        "url": "https://www.16688.com.cn/goods/G11217959"
       }
      ],
@@ -1785,7 +1785,7 @@
      "price": 10.0,
      "shop": "阿秋AI",
      "platform": "16688",
-     "stock": 23,
+     "stock": 38,
      "title": "Plus独享账号|· 家宽手搓 |·UPI 渠道 IC邮箱 codex没接成品号|· 账密+2FA· 质保首登· 诚招代理|·日抛产品",
      "url": "https://www.16688.com.cn/goods/G62494324",
      "kind": "",
@@ -1795,7 +1795,7 @@
        "price": 10.0,
        "shop": "阿秋AI",
        "platform": "16688",
-       "stock": 23,
+       "stock": 38,
        "url": "https://www.16688.com.cn/goods/G62494324"
       },
       {
@@ -1809,7 +1809,7 @@
        "price": 10.71,
        "shop": "ZH API",
        "platform": "16688",
-       "stock": 23,
+       "stock": 38,
        "url": "https://www.16688.com.cn/goods/G49003186"
       },
       {
@@ -2717,7 +2717,7 @@
      "price": 9.49,
      "shop": "翻车咩萝",
      "platform": "链动小铺",
-     "stock": 12,
+     "stock": 10,
      "title": "Plus（upi渠道）CPA格式 已接马！ 没有质保！！！",
      "url": "https://wzyp.cn/item/xhip9j",
      "kind": "",
@@ -3119,7 +3119,7 @@
      "price": 9.77,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 46,
+     "stock": 36,
      "title": "iCloud邮箱Plus独享成品号 已接马 质保1小时内首登 精品宽限期耐活老号，随机带0-3张重置卡",
      "url": "https://aicdks.com/product/116750",
      "kind": "",
@@ -3423,7 +3423,7 @@
      "title": "G Plus 已接马 反代专用 质保首登",
      "url": "https://wzyp.cn/item/poqtnx",
      "kind": "",
-     "same_source": 1,
+     "same_source": 2,
      "pc": "2026-12-02"
     },
     {
@@ -4172,7 +4172,7 @@
      "price": 10.74,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 12,
+     "stock": 102,
      "title": "【新产gopay】Plus 已接马 反代+网页",
      "url": "https://aicdks.com/product/106726",
      "kind": "",
@@ -4395,7 +4395,7 @@
        "price": 12.54,
        "shop": "aicdks",
        "platform": "aicdks",
-       "stock": 38,
+       "stock": 37,
        "url": "https://aicdks.com/product/114764"
       },
       {
@@ -5050,6 +5050,32 @@
      "pc": "2026-12-02"
     },
     {
+     "price": 20.0,
+     "shop": "一梦AI货源 招代理 对接马yimeng",
+     "platform": "16688",
+     "stock": 2,
+     "title": "自营- Plus 成品号 未接  张密2FA发货（upi渠道 周限号 无5小时限制）",
+     "url": "https://www.16688.com.cn/goods/G25908757",
+     "kind": "未注明",
+     "same_source": 2,
+     "sources": [
+      {
+       "price": 20.0,
+       "shop": "一梦AI货源 招代理 对接马yimeng",
+       "platform": "16688",
+       "stock": 2,
+       "url": "https://www.16688.com.cn/goods/G25908757"
+      },
+      {
+       "price": 22.0,
+       "shop": "👑XAI店铺（全品类✨超市）🔥",
+       "platform": "16688",
+       "stock": 2,
+       "url": "https://www.16688.com.cn/goods/G86290340"
+      }
+     ]
+    },
+    {
      "price": 22.0,
      "shop": "AI-小伙计",
      "platform": "链动小铺",
@@ -5385,7 +5411,7 @@
        "price": 35.0,
        "shop": "一梦AI货源 招代理 对接马yimeng",
        "platform": "16688",
-       "stock": 23,
+       "stock": 22,
        "url": "https://www.16688.com.cn/goods/G24661381"
       },
       {
@@ -5406,7 +5432,7 @@
        "price": 38.5,
        "shop": "👑XAI店铺（全品类✨超市）🔥",
        "platform": "16688",
-       "stock": 23,
+       "stock": 22,
        "url": "https://www.16688.com.cn/goods/G40533032"
       },
       {
@@ -5427,7 +5453,7 @@
        "price": 43.0,
        "shop": "小小杂货铺",
        "platform": "16688",
-       "stock": 23,
+       "stock": 22,
        "url": "https://www.16688.com.cn/goods/G60319997"
       }
      ]
@@ -5933,17 +5959,6 @@
      "kind": "未接马",
      "same_source": 1,
      "pc": "2026-12-02"
-    },
-    {
-     "price": 47.25,
-     "shop": "爪爪AI专卖",
-     "platform": "链动小铺",
-     "stock": 4,
-     "title": "无五小时限制G!P!T-Plus成品号-周限额，质保一小时内首登，支持登录网页，支持登录codex需接马",
-     "url": "https://wzyp.cn/item/ipvf1c",
-     "kind": "未注明",
-     "same_source": 1,
-     "pc": "2026-11-28"
     }
    ]
   },
@@ -6772,7 +6787,7 @@
      "price": 5.5,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 2918,
+     "stock": 2889,
      "title": "反重力antigravity 24小时自助代过 CDK激活（失败投诉直接退，不墨迹成功就不退）",
      "url": "https://aicdks.com/product/101274",
      "kind": "激活链接·免绑卡",
@@ -7700,7 +7715,7 @@
      "price": 25.0,
      "shop": "源头Ai供应/招代理",
      "platform": "16688",
-     "stock": 8,
+     "stock": 7,
      "title": "Antigravity反重力资格普号 【不保能薅Pro订阅羊毛】反重力白号不带pro带手机号【保1H首登】（已经过验证不带RT）不带pro",
      "url": "https://www.16688.com.cn/goods/G73497319",
      "kind": "成品号",
@@ -7710,7 +7725,7 @@
        "price": 25.0,
        "shop": "源头Ai供应/招代理",
        "platform": "16688",
-       "stock": 8,
+       "stock": 7,
        "url": "https://www.16688.com.cn/goods/G73497319"
       },
       {
@@ -7724,7 +7739,7 @@
        "price": 28.0,
        "shop": "ai跑起来(开发票咨询客服)",
        "platform": "16688",
-       "stock": 8,
+       "stock": 7,
        "url": "https://www.16688.com.cn/goods/G52784430"
       },
       {
@@ -7752,14 +7767,14 @@
        "price": 28.6,
        "shop": "一梦AI货源 招代理 对接马yimeng",
        "platform": "16688",
-       "stock": 8,
+       "stock": 7,
        "url": "https://www.16688.com.cn/goods/G65120730"
       },
       {
        "price": 28.6,
        "shop": "👑XAI店铺（全品类✨超市）🔥",
        "platform": "16688",
-       "stock": 8,
+       "stock": 7,
        "url": "https://www.16688.com.cn/goods/G64960072"
       },
       {
@@ -7801,14 +7816,14 @@
        "price": 32.5,
        "shop": "格洛克Ai（招代理 对接马G-ROK888）",
        "platform": "16688",
-       "stock": 8,
+       "stock": 7,
        "url": "https://www.16688.com.cn/goods/G40340883"
       },
       {
        "price": 32.5,
        "shop": "派大星（4000人群）",
        "platform": "16688",
-       "stock": 8,
+       "stock": 7,
        "url": "https://www.16688.com.cn/goods/G52112380"
       }
      ],
@@ -10939,7 +10954,7 @@
        "price": 0.95,
        "shop": "幻境MirageAI",
        "platform": "链动小铺",
-       "stock": 982,
+       "stock": 977,
        "url": "https://wzyp.cn/item/w1ztki"
       },
       {
@@ -11250,7 +11265,7 @@
        "price": 1.06,
        "shop": "幻境MirageAI",
        "platform": "链动小铺",
-       "stock": 27,
+       "stock": 22,
        "url": "https://wzyp.cn/item/u04lhu"
       },
       {
@@ -11844,7 +11859,7 @@
        "price": 1.03,
        "shop": "狗儿",
        "platform": "链动小铺",
-       "stock": 523,
+       "stock": 521,
        "url": "https://wzyp.cn/item/4b4kgi"
       },
       {
@@ -12537,7 +12552,7 @@
        "price": 1.15,
        "shop": "MAXAI666",
        "platform": "16688",
-       "stock": 120,
+       "stock": 119,
        "url": "https://www.16688.com.cn/goods/G11563507"
       },
       {
@@ -12572,7 +12587,7 @@
        "price": 1.25,
        "shop": "爱搜 AISO",
        "platform": "16688",
-       "stock": 120,
+       "stock": 119,
        "url": "https://www.16688.com.cn/goods/G67664644"
       },
       {
@@ -13625,7 +13640,7 @@
      "price": 2.09,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 181,
+     "stock": 177,
      "title": "Muse 成品号 额度20亿token",
      "url": "https://aicdks.com/product/111456",
      "kind": "成品号",
@@ -13848,7 +13863,7 @@
        "price": 3.0,
        "shop": "aicdks",
        "platform": "aicdks",
-       "stock": 8,
+       "stock": 7,
        "url": "https://aicdks.com/product/111899"
       },
       {
@@ -15732,7 +15747,7 @@
      "price": 3.0,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 322,
+     "stock": 319,
      "title": "451311（验证试用0刀卡）不限制任何项目，项目自测，兑换后无售后（系统繁忙是在补货）",
      "url": "https://aicdks.com/product/107747",
      "kind": "0刀",
@@ -15895,7 +15910,7 @@
        "price": 5.5,
        "shop": "aicdks",
        "platform": "aicdks",
-       "stock": 11,
+       "stock": 10,
        "url": "https://aicdks.com/product/114403"
       },
       {
@@ -21923,6 +21938,11 @@
    20.0,
    1
   ],
+  "16688:G25908757": [
+   29936687,
+   20.0,
+   1
+  ],
   "wzyp:7ju0ze": [
    29896773,
    38.5,
@@ -22255,17 +22275,6 @@
    12963,
    41.23,
    1
-  ],
-  "wzyp:ipvf1c": [
-   29917621,
-   47.25,
-   1,
-   200,
-   54.0,
-   3,
-   13023,
-   47.25,
-   3
   ],
   "wzyp:4wiet3": [
    29934960,
