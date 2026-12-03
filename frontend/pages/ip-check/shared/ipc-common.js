@@ -361,7 +361,7 @@ function applyDark(){
 }
 function showToast(msg,id){const t=$(id||"ipcToast");if(!t)return;t.textContent=msg;t.classList.add("show");clearTimeout(t._tm);t._tm=setTimeout(()=>t.classList.remove("show"),1900)}
 function escHtml(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
-function flagImg(cc){if(!cc||!/^[A-Za-z]{2}$/.test(cc))return"";const c=cc.toLowerCase();return "<img class='flag-img' src='https://flagcdn.com/w80/"+c+".png' srcset='https://flagcdn.com/w160/"+c+".png 2x' alt='' onerror='this.style.display=\"none\"'>"}
+function flagImg(cc){if(!cc||!/^[A-Za-z]{2}$/.test(cc))return"";const c=cc.toLowerCase();return "<img class='flag-img' src='https://flagcdn.com/w80/"+c+".png' srcset='https://flagcdn.com/w160/"+c+".png 2x' alt='' loading='lazy' onerror='this.style.display=\"none\"'>"}
 function isIPv4(ip){return /^\d{1,3}(\.\d{1,3}){3}$/.test(ip||"")}
 function validIp(ip){if(!ip)return false;if(isIPv4(ip))return ip.split(".").every(o=>Number(o)<=255);return /^[0-9a-fA-F:]+$/.test(ip)&&ip.includes(":")}
 

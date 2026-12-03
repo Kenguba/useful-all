@@ -7,9 +7,9 @@
 <meta name="description" content="IP 地址信息与纯净度检测：ASN、地理位置、人机流量比、IP 来源与属性、IPPure 系数">
 <meta name="theme-color" content="#EEF6FA">
 <link rel="icon" href="shared/favicon.svg">
-<link rel="preload" href="shared/ipc-common.css?v=46" as="style">
-<link rel="preload" href="shared/ipc-common.js?v=46" as="script">
-<link rel="stylesheet" href="shared/ipc-common.css?v=46">
+<link rel="preload" href="shared/ipc-common.css?v=47" as="style">
+<link rel="preload" href="shared/ipc-common.js?v=47" as="script">
+<link rel="stylesheet" href="shared/ipc-common.css?v=47">
 <style>
     /* ================= 1. 核心动态 CSS 变量体系（完整继承 Ai比价.html 12色弥散系统） ================= */
     :root {
@@ -1144,9 +1144,9 @@
 
   
 
-<script src="shared/ipc-common.js?v=46"></script>
-<script src="shared/ipc-data.js?v=46"></script>
-<script src="shared/ipc-router.js?v=46"></script>
+<script src="shared/ipc-common.js?v=47"></script>
+<script src="shared/ipc-data.js?v=47"></script>
+<script src="shared/ipc-router.js?v=47"></script>
 <script>
 (function(){
 "use strict";
@@ -1890,8 +1890,8 @@ function loadChunk(name){
   if(chunkLoads[name])return chunkLoads[name];
   const view=document.querySelector("[data-view='home']")||document.body;
   let link=null;
-  if(CHUNK_CSS[name]){link=document.createElement("link");link.rel="stylesheet";link.href="home/ipc-home-"+name+".css?v=46";view.appendChild(link)}
-  const sc=document.createElement("script");sc.src="home/ipc-home-"+name+".js?v=46";
+  if(CHUNK_CSS[name]){link=document.createElement("link");link.rel="stylesheet";link.href="home/ipc-home-"+name+".css?v=47";view.appendChild(link)}
+  const sc=document.createElement("script");sc.src="home/ipc-home-"+name+".js?v=47";
   const p=new Promise((resolve,reject)=>{
     let settled=false;
     const tm=setTimeout(()=>{if(!settled){settled=true;reject(new Error("chunk timeout: "+name))}},12000);
@@ -1983,7 +1983,7 @@ function renderHistory(){
   const bar=$("historyBar");if(!bar)return;
   if(!histList.length){bar.style.display="none";bar.innerHTML="";return}
   bar.style.display="";
-  bar.innerHTML=histList.map(e=>'<button type="button" class="preset-chip" data-ip="'+e.ip+'">'+(e.cc?'<img class="chip-flag" src="https://flagcdn.com/w80/'+String(e.cc).toLowerCase()+'.png" alt="">':'')+e.ip+'</button>').join("");
+  bar.innerHTML=histList.map(e=>'<button type="button" class="preset-chip" data-ip="'+e.ip+'">'+(e.cc?'<img class="chip-flag" src="https://flagcdn.com/w80/'+String(e.cc).toLowerCase()+'.png" alt="" loading="lazy">':'')+e.ip+'</button>').join("");
   markPreset(state.data?state.data.ip:null);
 }
 function pushHistory(ip,cc){
