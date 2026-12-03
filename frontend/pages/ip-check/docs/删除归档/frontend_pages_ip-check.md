@@ -277,3 +277,9 @@ CSS: .split-table{width:100%;border-collapse:collapse}
 CSS: .split-table td{padding:8px 4px;font-size:13.5px;border-bottom:var(--dv);vertical-align:middle}
 CSS: .split-table tr:last-child td{border-bottom:none}
 CSS: .split-lat{color:var(--ts);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+
+### [E8] 连通页汇总说明句（2026-12-03，v42）
+- 位置锚点：link/index.html renderSummary 末尾（exitLine 之后）
+- 原因：ken 定汇总只留两行（计数行＋分流出口行），说明句删除
+- 状态：已删除（可恢复）
+- 原文：L("超时通常意味着该站点被当前网络屏蔽或线路不通；国内站直连快、国际站走代理的差异正好验证分流是否符合预期","Timeouts usually mean blocked or unrouted on this network")

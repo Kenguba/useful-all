@@ -186,11 +186,21 @@ main{padding:2px 16px 0;display:flex;flex-direction:column;gap:16px}
 .bgp-scroll svg{min-width:520px;width:100%;height:auto;display:block}
 .nb-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:var(--dv);font-size:13px}
 .nb-row .dm{margin-left:auto;color:var(--ts);font-variant-numeric:tabular-nums;white-space:nowrap}
-/* 分流出口行（网络连通页 trace 站点）：出口 IP 与位置 */
-
-      
-      
-      
-      .split-ip{font-weight:700;font-variant-numeric:tabular-nums;word-break:break-all}
-      .split-loc{color:var(--tm);font-size:12px}
+/* 连通页站点行：左图标／中三行／右两行，全行对齐；中段长行可横滑、无滚动条 */
+.lk-row{display:flex;align-items:center;gap:11px;padding:10px 2px;border-bottom:var(--dv)}
+.lk-row:last-child{border-bottom:none}
+.lk-ic{flex:none;position:relative;width:36px;height:36px;border-radius:10px;background:var(--cs);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.lk-ic i{font-style:normal;font-size:15px;font-weight:700;color:var(--tm)}
+.lk-ic img{position:absolute;inset:0;width:100%;height:100%;padding:7px;box-sizing:border-box;background:var(--cs)}
+.lk-mid{flex:1;min-width:0}
+.lk-l1,.lk-l2,.lk-l3{display:block;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+.lk-l1::-webkit-scrollbar,.lk-l2::-webkit-scrollbar,.lk-l3::-webkit-scrollbar{display:none}
+.lk-l1{line-height:1.35}
+.lk-nm{font-size:15.5px;font-weight:600}
+.lk-l2{font-size:12.5px;color:var(--tm);line-height:1.45}
+.lk-l3{font-size:12.5px;color:var(--tm);line-height:1.45}
+.lk-l3 b{color:var(--tp);font-weight:600;font-variant-numeric:tabular-nums}
+.lk-rt{flex:none;width:64px;text-align:right}
+.lk-c{display:block;line-height:1.5;min-height:24px}
+.lk-ms{display:block;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.5}
       
