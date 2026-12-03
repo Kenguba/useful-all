@@ -6,6 +6,7 @@
 // 2026-11-18 留档更新：ROUTES 新增 pc 子域名（云电脑，仅子域名、不进总汇，HUB_SHORT 未动）；同日已部署到 Cloudflare（site-router 版本 564c9f21），pc.jpedu.asia 实测 200、与 Pages 最新版逐字节一致
 // 2026-11-21 留档更新：补 tech 子域名一行（2026-11-19 已随子域名修复部署到 Cloudflare、四子域名实测 200，但当时漏同步回本留档，本次按「以线上为准」补齐）；同日新增 ps 子域名（PS 溶图笔记，仅子域名、不进总汇，HUB_SHORT 未动），ps 行待 Cloudflare 部署生效
 // 2026-11-21 改名留档更新：blog 改指 blog-notes、tech 改指 tech-notes、删 motion 行（运镜库并入媒体笔记）、ps 行改为 media 改指 media-notes（媒体笔记，仅子域名、不进总汇，HUB_SHORT 未动）；2026-11-22 已部署到 Cloudflare（site-router 版本 44607b31），blog/tech/media 实测 200、motion 404；同日 ROUTES 全部键名统一加双引号
+// 2026-12-04 留档更新：ROUTES 新增 mail 子域名（网页邮箱前端，仅子域名、不进总汇，HUB_SHORT 未动）；同日已部署到 Cloudflare（site-router 版本 6ef9a353），mail.jpedu.asia 实测 200
 // 与主域名路由 xxxxx.asia/* 上，按子域名前缀把七个项目分发到
 // GitHub Pages 对应目录；主域名（无前缀）分发到仓库根导航页（总体预览页）。
 // 把副本放在仓库里，是为了迁移时直接拿这一份部署，不用去控制台翻。
@@ -35,6 +36,7 @@ const ROUTES = {
 "pc": "frontend/pages/cloud-computer",
 "tech": "frontend/pages/tech-notes",
 "media": "frontend/pages/media-notes",
+"mail": "frontend/pages/mail-inbox",
 };
 
 const HUB_SHORT = { ai: 1, phone: 1, skill: 1, ip: 1, pan: 1, '2fa': 1, ui: 1 };
