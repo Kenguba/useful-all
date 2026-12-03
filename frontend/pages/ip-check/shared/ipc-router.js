@@ -14,7 +14,7 @@
    未迁移页（不在 SPA_KEYS、或目标文档没有 [data-view]）一律不拦截 / 回退整页跳转，行为与从前一致。 ---------- */
 (function(){
   if(!window.IPC||!IPC.stack)return;
-  const SPA_KEYS={home:1,split:1,claude:1,gpt:1,ip:1,geo:1,risk:1,scenarios:1,ai:1,env:1,map:1,link:1,dns:1,webrtc:1,cloudflare:1,ping:1,status:1,whois:1,news:1,card:1};
+  const SPA_KEYS={home:1,claude:1,gpt:1,ip:1,geo:1,risk:1,scenarios:1,ai:1,env:1,map:1,link:1,dns:1,webrtc:1,cloudflare:1,ping:1,status:1,whois:1,news:1,card:1};
   const rootUrl=new URL(IPC_BASE,location.href);
   const v0=dq("[data-view]");
   if(!v0)return;

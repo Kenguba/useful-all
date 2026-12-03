@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>网络连通性测试 - 全球延迟检测 | IPPure</title>
-<meta name="description" content="在浏览器本地测量你的网络到全球 40+ 知名网站的实时连通性与往返延迟">
+<meta name="description" content="在浏览器本地测量你的网络到全球 48 个知名网站的实时连通性与往返延迟，并回显重点站点的真实出口 IP 核对分流">
 <meta name="theme-color" content="#EEF6FA">
 <link rel="icon" href="../shared/favicon.svg">
-<link rel="preload" href="../shared/ipc-common.css?v=37" as="style">
-<link rel="preload" href="../shared/ipc-common.js?v=37" as="script">
-<link rel="stylesheet" href="../shared/ipc-common.css?v=37">
+<link rel="preload" href="../shared/ipc-common.css?v=38" as="style">
+<link rel="preload" href="../shared/ipc-common.js?v=38" as="script">
+<link rel="stylesheet" href="../shared/ipc-common.css?v=38">
 </head>
 <body>
 <div class="app-wrap">
@@ -18,12 +18,12 @@
     <div id="ipcHead"></div>
     <div class="pg-head">
       <div class="pg-title">网络连通性测试</div>
-      <div class="page-sub">本页在你的浏览器本地直接向各站点发起轻量请求测量往返延迟，多轮取中位数；结果反映你当前这条线路的真实连通，不是服务器代测</div>
+      <div class="page-sub">本页在你的浏览器本地直接向各站点发起轻量请求测量往返延迟，多轮取中位数；结果反映你当前这条线路的真实连通，不是服务器代测；带 trace 的站点还会回显你访问它时真正使用的出口 IP，可直接核对分流是否按预期生效</div>
     </div>
   </header>
   <main>
     <section class="ipc-card rv" style="--d:0s">
-      <div class="ipc-hd"><span class="ipc-title" id="sumTitle">全球站点延迟</span><button class="btn-pill" type="button" id="rerun">重新测试</button></div>
+      <div class="ipc-hd"><span class="ipc-title" id="sumTitle">全球站点延迟 · 分流出口</span><button class="btn-pill" type="button" id="rerun">重新测试</button></div>
       <div id="sumBox" class="ipc-note" style="padding-top:0">测试进行中</div>
       <div id="groupsBox"></div>
     </section>
@@ -31,18 +31,17 @@
   </div>
 </div>
 <div class="toast-bar" id="ipcToast"></div>
-<script src="../shared/ipc-common.js?v=37"></script>
-<script src="../shared/ipc-router.js?v=37"></script>
+<script src="../shared/ipc-common.js?v=38"></script>
+<script src="../shared/ipc-router.js?v=38"></script>
 <script>
-(function(){ /* IIFE：顶层 const LINK_GROUPS / let running 不进全局词法环境，SPA 换页重复执行不抛重声明错（同 ip 试点） */
+(function(){ /* IIFE：顶层 const LINK_SITES / let running 不进全局词法环境，SPA 换页重复执行不抛重声明错（同 ip 试点） */
 ipcChrome("link");reveal();
 const vsig=ipcVsig(); /* SPA 换页后本视图已卸载：在途测速的迟到回写一律停手 */
-const LINK_GROUPS=[
-  {g:"中国",sites:[["百度","www.baidu.com"],["哔哩哔哩","www.bilibili.com"],["淘宝","www.taobao.com"],["京东","www.jd.com"],["微信","weixin.qq.com"],["网易","www.163.com"],["知乎","www.zhihu.com"],["微博","weibo.com"],["抖音","www.douyin.com"],["腾讯云","cloud.tencent.com"]]},
-  {g:"日本",sites:[["Yahoo 日本","www.yahoo.co.jp"],["日本亚马逊","www.amazon.co.jp"],["乐天","www.rakuten.co.jp"],["NHK","www.nhk.or.jp"],["东京大学","www.u-tokyo.ac.jp"]]},
-  {g:"美国",sites:[["Google","www.google.com"],["YouTube","www.youtube.com"],["GitHub","github.com"],["OpenAI","openai.com"],["Claude","claude.ai"],["苹果","www.apple.com"],["微软","www.microsoft.com"],["亚马逊","www.amazon.com"],["X","x.com"],["Reddit","www.reddit.com"],["维基百科","www.wikipedia.org"],["Cloudflare","www.cloudflare.com"]]},
-  {g:"欧洲",sites:[["BBC","www.bbc.com"],["Spotify","open.spotify.com"],["Telegram","telegram.org"],["GitLab","gitlab.com"],["法兰克福大学","www.uni-frankfurt.de"],["牛津大学","www.ox.ac.uk"]]},
-  {g:"亚太其他",sites:[["三星","www.samsung.com"],["新加坡国立大学","www.nus.edu.sg"],["澳洲广播公司","www.abc.net.au"],["印度时报","timesofindia.indiatimes.com"]]}
+const LINK_SITES=[
+  ["Cloudflare","www.cloudflare.com","国际",1],["Claude","claude.ai","国际",1],["ChatGPT","chatgpt.com","国际",1],["OpenAI API","api.openai.com","Dev",1],["1.1.1.1","one.one.one.one","Dev",1],["CF 测速","speed.cloudflare.com","Dev",1],
+  ["Google","www.google.com","国际"],["YouTube","www.youtube.com","国际"],["X","x.com","国际"],["Reddit","www.reddit.com","国际"],["维基百科","www.wikipedia.org","国际"],["苹果","www.apple.com","国际"],["微软","www.microsoft.com","国际"],["亚马逊","www.amazon.com","国际"],["Netflix","www.netflix.com","国际"],["Spotify","open.spotify.com","国际"],["Telegram","telegram.org","国际"],["BBC","www.bbc.com","国际"],["Twitch","www.twitch.tv","国际"],["Discord","discord.com","国际"],["Steam","store.steampowered.com","国际"],["Binance","www.binance.com","国际"],["Coinbase","www.coinbase.com","国际"],["纽约时报","www.nytimes.com","国际"],["Yahoo 日本","www.yahoo.co.jp","国际"],["日本亚马逊","www.amazon.co.jp","国际"],["乐天","www.rakuten.co.jp","国际"],["NHK","www.nhk.or.jp","国际"],["东京大学","www.u-tokyo.ac.jp","国际"],["三星","www.samsung.com","国际"],["新加坡国立大学","www.nus.edu.sg","国际"],["澳洲广播公司","www.abc.net.au","国际"],["印度时报","timesofindia.indiatimes.com","国际"],["法兰克福大学","www.uni-frankfurt.de","国际"],["牛津大学","www.ox.ac.uk","国际"],
+  ["GitHub","github.com","Dev"],["GitLab","gitlab.com","Dev"],
+  ["百度","www.baidu.com","国内"],["哔哩哔哩","www.bilibili.com","国内"],["淘宝","www.taobao.com","国内"],["京东","www.jd.com","国内"],["微信","weixin.qq.com","国内"],["网易","www.163.com","国内"],["知乎","www.zhihu.com","国内"],["微博","weibo.com","国内"],["抖音","www.douyin.com","国内"],["腾讯云","cloud.tencent.com","国内"]
 ];
 function grade(ms){
   if(ms===null)return{cls:"bad",txt:L("超时","Timeout"),dot:"bad"};
@@ -52,7 +51,7 @@ function grade(ms){
   return{cls:"bad",txt:L("超时边缘","Near timeout"),dot:"bad"};
 }
 
-function renderSummary(){const f=window.__lkFinal;if(!f)return;$("sumBox").innerHTML=L("共 ","Total ")+LINK_GROUPS.reduce((a,g)=>a+g.sites.length,0)+L(" 个站点 · 可达 "," sites · reachable ")+f.ok+L(" · 延迟中位数 "," · median latency ")+(f.med!==null?f.med+"ms":"—")+"<br>"+L("超时通常意味着该站点被当前网络屏蔽或线路不通；国内站直连快、国际站走代理的差异正好验证分流是否符合预期","Timeouts usually mean blocked or unrouted on this network")}
+function exitLine(f){const ex=f.exits||{};const ips=Object.keys(ex);if(!ips.length)return L("分流出口：未测到（trace 不可读）","Split exits: none measured (trace unreadable)");return L("分流出口（trace 回显）：检出 ","Split exits (via trace): ")+ips.length+L(" 个不同出口"," distinct")+" — "+ips.map(ip=>escHtml(ip)+"（"+ex[ip].map(escHtml).join("、")+"）").join(" · ")}function renderSummary(){const f=window.__lkFinal;if(!f)return;$("sumBox").innerHTML=L("共 ","Total ")+LINK_SITES.length+L(" 个站点 · 可达 "," sites · reachable ")+f.ok+L(" · 延迟中位数 "," · median latency ")+(f.med!==null?f.med+"ms":"—")+"<br>"+exitLine(f)+"<br>"+L("超时通常意味着该站点被当前网络屏蔽或线路不通；国内站直连快、国际站走代理的差异正好验证分流是否符合预期","Timeouts usually mean blocked or unrouted on this network")}
 const langRerender=function(){const M=window.__lkMs||{};for(const k in M){const i=+k,ms=M[k],gr=grade(ms),v=$("v"+i),d=$("d"+i);if(v)v.innerHTML=ms===null?"<span class='chip bad'>"+gr.txt+"</span>":"<span class='chip "+gr.cls+"'>"+gr.txt+"</span> <span class='mono'>"+ms+"ms</span>";if(d)d.className="dot "+gr.dot}
   if(window.__lkFinal)renderSummary();else if(window.__lkProg)$("sumBox").textContent=L("已测 ","Done ")+window.__lkProg.done+" / "+window.__lkProg.total+L(" 个站点"," sites")};
 window.ipcLangRerender=langRerender;
@@ -62,12 +61,12 @@ async function runAll(){
   if(running)return;running=true;
   window.__lkMs={};window.__lkFinal=null;window.__lkProg=null;
   const box=$("groupsBox");
-  const flat=[];
-  box.innerHTML=LINK_GROUPS.map((gr,gi)=>{
-    return "<div style='margin-top:10px'><div class='panel-hd' style='margin-bottom:2px'><span class='panel-title' style='font-size:14px'>"+escHtml(gr.g)+"</span></div>"+
-    gr.sites.map((s,si)=>{const idx=flat.length;flat.push({host:s[1]});return "<div class='kv-row'><span class='kv-k'><span class='dot mut' id='d"+idx+"'></span>"+escHtml(s[0])+"<span style='color:var(--tm);font-size:12px'> · "+escHtml(s[1])+"</span></span><span class='kv-v' id='v"+idx+"'>"+skl()+"</span></div>"}).join("")+"</div>";
+  const flat=LINK_SITES.map(s=>({host:s[1],trace:!!s[3],name:s[0]}));
+  box.innerHTML=LINK_SITES.map((s,idx)=>{
+    return "<div class='kv-row'><span class='kv-k'><img src='https://"+s[1]+"/favicon.ico' alt='' loading='lazy' style='width:18px;height:18px;border-radius:4px;vertical-align:-4px;margin-right:2px' onerror=\"this.onerror=null;this.src='https://www.google.com/s2/favicons?domain="+s[1]+"&sz=32';this.onerror=function(){this.style.display='none'}\">"+escHtml(s[0])+" <span class='chip' style='font-size:11px;padding:1px 7px'>"+escHtml(s[2])+"</span><span style='color:var(--tm);font-size:12px'> · "+escHtml(s[1])+"</span>"+(s[3]?"<span class='split-loc' id='x"+idx+"' style='display:block;margin-left:26px'>"+L("出口检测中","Exit probing")+"</span>":"")+"</span><span class='kv-v' id='v"+idx+"'>"+skl()+"</span></div>";
   }).join("");
-  let done=0,okCount=0;const mss=[];
+  let done=0,okCount=0;const mss=[];const exits={};const geoCache={};
+  function locText(ip){if(geoCache[ip])return geoCache[ip];geoCache[ip]=srcIpWho(ip).then(g=>[g.country,g.city].filter(Boolean).join(" ")).catch(()=>"");return geoCache[ip]}
   const queue=flat.map((f,i)=>i);
   async function worker(){
     while(queue.length){
@@ -79,6 +78,7 @@ async function runAll(){
       if(v)v.innerHTML=ms===null?"<span class='chip bad'>"+gr.txt+"</span>":"<span class='chip "+gr.cls+"'>"+gr.txt+"</span> <span class='mono'>"+ms+"ms</span>";
       if(d)d.className="dot "+gr.dot;
       (window.__lkMs=window.__lkMs||{})[i]=ms;
+      if(flat[i].trace){const xc=$("x"+i);try{const txt=await fetchT("https://"+flat[i].host+"/cdn-cgi/trace",6000);const m=txt.match(/^ip=(.+)$/m);if(!m)throw new Error("noip");const ip=m[1].trim();const colo=(txt.match(/^colo=(.+)$/m)||[])[1]||"";const loc=await locText(ip);(exits[ip]=exits[ip]||[]).push(flat[i].name);if(xc)xc.innerHTML="<span class='split-ip'>"+escHtml(ip)+"</span>"+(loc||colo?" · "+escHtml(loc)+(colo?" · colo "+escHtml(colo):""):"")}catch(e){if(xc)xc.textContent=L("出口未测到（trace 不可读）","Exit not measured (trace unreadable)")}}
       done++;if(ms!==null){okCount++;mss.push(ms)}
       window.__lkProg={done:done,total:flat.length,ok:okCount};
       $("sumBox").textContent=L("已测 ","Done ")+done+" / "+flat.length+L(" 个站点"," sites");
@@ -88,7 +88,7 @@ async function runAll(){
   if(vsig&&vsig.aborted){running=false;return}
   mss.sort((a,b)=>a-b);
   const med=mss.length?mss[Math.floor(mss.length/2)]:null;
-  window.__lkFinal={ok:okCount,med:med};renderSummary();
+  window.__lkFinal={ok:okCount,med:med,exits:exits};renderSummary();
   running=false;
 }
 $("rerun").addEventListener("click",runAll);
