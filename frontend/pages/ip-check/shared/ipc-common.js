@@ -376,15 +376,18 @@ const IPC_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 function ipcIcon(p){return IPC_ICON.replace("<P/>",p)}
 const NAV_MODULES=[
   {key:"home",path:"",zh:"IP 查询",en:"IP Lookup",dzh:"本机出口、分流与连通摘要",den:"Exit IP, split routes & reachability",icon:ipcIcon('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>')},
-  {key:"geo",sub:1,path:"geo/",zh:"IP 定位信息",en:"IP Geolocation",dzh:"多源共识定位与 ASN",den:"Multi-source geolocation & ASN",icon:ipcIcon('<path d="M12 21.2S5 15.9 5 10a7 7 0 1 1 14 0c0 5.9-7 11.2-7 11.2z"/><circle cx="12" cy="10" r="2.6"/>')},
-  {key:"risk",sub:1,path:"risk/",zh:"IP 风险检测",en:"IP Risk Score",dzh:"纯净度、黑名单与风险信号",den:"Purity, DNSBL & risk signals",icon:ipcIcon('<path d="M12 3l7 2.8v5.4c0 4.4-2.9 7.4-7 9.3-4.1-1.9-7-4.9-7-9.3V5.8z"/><path d="M9.3 11.8l2 2 3.6-4.1"/>')},
-  {key:"scenarios",sub:1,path:"scenarios/",zh:"适用场景",en:"Scenarios",dzh:"四大场景星级评定",den:"Star ratings for 4 scenarios",icon:ipcIcon('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>')},
-  {key:"ai",sub:1,path:"ai/",zh:"AI 厂商支持",en:"AI Vendor Support",dzh:"四大模型可用性判定",den:"Availability of 4 AI vendors",icon:ipcIcon('<rect x="4" y="8.5" width="16" height="10.5" rx="2.5"/><path d="M12 8.5V5"/><circle cx="12" cy="3.8" r="1.2"/><circle cx="9" cy="13.5" r="0.7" fill="currentColor" stroke="none"/><circle cx="15" cy="13.5" r="0.7" fill="currentColor" stroke="none"/><path d="M9.5 16.5h5"/>')},
-  {key:"map",sub:1,path:"map/",zh:"IP 出口地图",en:"IP Exit Map",dzh:"出口城市与经纬度",den:"Exit city & coordinates",icon:ipcIcon('<path d="M9 4.5L3.5 6.3v13.2L9 17.7l6 1.8 5.5-1.8V4.5L15 6.3 9 4.5z"/><path d="M9 4.5v13.2"/><path d="M15 6.3v13.2"/>')},
-  {key:"env",sub:1,path:"env/",zh:"本机环境",en:"Local Environment",dzh:"指纹与 WebRTC 泄露检测",den:"Fingerprint & WebRTC leak test",icon:ipcIcon('<path d="M6.2 5.6A8 8 0 0 1 20 12c0 2.5-.4 4.7-1.2 6.7"/><path d="M4.5 9.5A8 8 0 0 0 4 12c0 3.2.8 6 2.3 8.4"/><path d="M8.6 8.2A5.2 5.2 0 0 1 17 12c0 3-.5 5.6-1.5 8"/><path d="M9 12a3.2 3.2 0 0 1 6.4.6c.2 3-.2 5.7-1.1 8.1"/><path d="M12.2 15.2c.1 2.3-.2 4.4-.9 6.3"/>')},
-  {key:"ip",sub:1,path:"ip/",zh:"IP 评分",en:"IP Score",dzh:"任意 IP 深度查询与风险评分",den:"Deep lookup & risk score for any IP",icon:ipcIcon('<path d="M12 3l7 2.8v5.4c0 4.4-2.9 7.4-7 9.3-4.1-1.9-7-4.9-7-9.3V5.8z"/><path d="M9.3 11.8l2 2 3.6-4.1"/>')},
-  {key:"claude",sub:1,path:"claude/",zh:"Claude 检测",en:"Claude Check",dzh:"Claude 出口、信任评分与可用性",den:"Claude exit, trust score & availability",icon:ipcIcon('<path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/>')},
-  {key:"gpt",sub:1,path:"gpt/",zh:"GPT 检测",en:"GPT Check",dzh:"ChatGPT / Codex 出口与可用性",den:"ChatGPT / Codex exit & availability",icon:ipcIcon('<rect x="4" y="8.5" width="16" height="10.5" rx="2.5"/><path d="M12 8.5V5"/><circle cx="12" cy="3.8" r="1.2"/>')},
+  {key:"tip",hash:"ipCard",zh:"IP 信息",en:"IP Info",dzh:"本机出口与属性总览",den:"Exit IP overview",icon:ipcIcon('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>')},
+  {key:"tloc",hash:"blkLoc",zh:"位置详情",en:"Location Details",dzh:"主机、ASN 与运营商",den:"Host, ASN & ISP",icon:ipcIcon('<path d="M12 21.2S5 15.9 5 10a7 7 0 1 1 14 0c0 5.9-7 11.2-7 11.2z"/><circle cx="12" cy="10" r="2.6"/>')},
+  {key:"trisk",hash:"blkRisk",zh:"风险详情",en:"Risk Details",dzh:"风险信号逐项明细",den:"Risk signals in detail",icon:ipcIcon('<path d="M12 3l7 2.8v5.4c0 4.4-2.9 7.4-7 9.3-4.1-1.9-7-4.9-7-9.3V5.8z"/><path d="M9.3 11.8l2 2 3.6-4.1"/>')},
+  {key:"twhois",hash:"blkWhois",zh:"WHOIS",en:"WHOIS",dzh:"企业与注册信息",den:"Company & registry",icon:ipcIcon('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/><path d="M8.5 11h5M11 8.5v5"/>')},
+  {key:"thist",hash:"blkHist",zh:"路由历史",en:"Route History",dzh:"ASN 路由与地理库历史",den:"ASN routing & geo history",icon:ipcIcon('<path d="M4 12h4l2.5-6 3.5 12 2.5-6H20"/>')},
+  {key:"tmap",hash:"blkMap",zh:"出口地图",en:"Exit Map",dzh:"出口城市与经纬度",den:"Exit city & coordinates",icon:ipcIcon('<path d="M9 4.5L3.5 6.3v13.2L9 17.7l6 1.8 5.5-1.8V4.5L15 6.3 9 4.5z"/><path d="M9 4.5v13.2"/><path d="M15 6.3v13.2"/>')},
+  {key:"tbgp",hash:"blkBgp",zh:"BGP 拓扑",en:"BGP Topology",dzh:"邻居与拓扑图",den:"Neighbours & topology",icon:ipcIcon('<path d="M7 18.5h9.5a4.3 4.3 0 0 0 .8-8.5A6 6 0 0 0 5.6 11 3.8 3.8 0 0 0 7 18.5z"/>')},
+  {key:"tscenes",hash:"blkScenes",zh:"适用场景",en:"Scenarios",dzh:"四大场景星级评定",den:"Star ratings for 4 scenarios",icon:ipcIcon('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>')},
+  {key:"tenv",hash:"blkEnv",zh:"本机环境",en:"Local Env",dzh:"指纹与 WebRTC 泄露",den:"Fingerprint & WebRTC leak",icon:ipcIcon('<path d="M6.2 5.6A8 8 0 0 1 20 12c0 2.5-.4 4.7-1.2 6.7"/><path d="M4.5 9.5A8 8 0 0 0 4 12c0 3.2.8 6 2.3 8.4"/><path d="M8.6 8.2A5.2 5.2 0 0 1 17 12c0 3-.5 5.6-1.5 8"/><path d="M9 12a3.2 3.2 0 0 1 6.4.6c.2 3-.2 5.7-1.1 8.1"/><path d="M12.2 15.2c.1 2.3-.2 4.4-.9 6.3"/>')},
+  {key:"ip",path:"ip/",zh:"IP 评分",en:"IP Score",dzh:"任意 IP 深度查询与风险评分",den:"Deep lookup & risk score for any IP",icon:ipcIcon('<path d="M12 3l7 2.8v5.4c0 4.4-2.9 7.4-7 9.3-4.1-1.9-7-4.9-7-9.3V5.8z"/><path d="M9.3 11.8l2 2 3.6-4.1"/>')},
+  {key:"claude",path:"claude/",zh:"Claude 检测",en:"Claude Check",dzh:"Claude 出口、信任评分与可用性",den:"Claude exit, trust score & availability",icon:ipcIcon('<path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/>')},
+  {key:"gpt",path:"gpt/",zh:"GPT 检测",en:"GPT Check",dzh:"ChatGPT / Codex 出口与可用性",den:"ChatGPT / Codex exit & availability",icon:ipcIcon('<rect x="4" y="8.5" width="16" height="10.5" rx="2.5"/><path d="M12 8.5V5"/><circle cx="12" cy="3.8" r="1.2"/>')},
   {key:"link",path:"link/",zh:"网络连通",en:"Connectivity",dzh:"全球 40+ 站点本地延迟实测",den:"Local latency to 40+ global sites",icon:ipcIcon('<path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="19.4" r="1.1" fill="currentColor" stroke="none"/>')},
   {key:"dns",path:"dns/",zh:"DNS 泄露",en:"DNS Leak",dzh:"权威日志法 + DoH 兜底判定",den:"Authoritative log method with DoH fallback",icon:ipcIcon('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5a13.5 13.5 0 0 1 0 17a13.5 13.5 0 0 1 0-17z"/>')},
   {key:"webrtc",path:"webrtc/",zh:"WebRTC",en:"WebRTC",dzh:"UDP 出口与 ICE 候选实测",den:"UDP exit & ICE candidates",icon:ipcIcon('<path d="M6.2 5.6A8 8 0 0 1 20 12c0 2.5-.4 4.7-1.2 6.7"/><path d="M4.5 9.5A8 8 0 0 0 4 12c0 3.2.8 6 2.3 8.4"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>')},
@@ -398,7 +401,7 @@ const NAV_MODULES=[
 function ipcChrome(activeKey){
   const head=$("ipcHead");if(!head)return;
   const sw=allThemes.map((t,i)=>"<div class='swatch-item"+(i===curThemeIdx?" active":"")+"' data-theme-idx='"+i+"'><span class='swatch-orb' style='background:linear-gradient(135deg,"+t.orb1+" 0%,"+t.orb2+" 65%,"+t.refreshBg+" 100%)'></span><span class='swatch-label'>"+escHtml(curLang==="en"?t.nameEn:t.name)+"</span></div>").join("");
-  const nav=NAV_MODULES.map((m,i)=>((m.sub&&!NAV_MODULES[i-1].sub)?"<div class='nav-subs'>":"")+(m.key==="home"?"":"<a class='nav-item"+(m.sub?" sub":"")+(m.key===activeKey?" cur":"")+"' href='"+IPC_BASE+m.path+"'><span class='nav-menu-icon'>"+m.icon+"</span><span><span class='nav-menu-title'>"+(curLang==="en"?m.en:m.zh)+"</span><div class='nav-menu-desc'>"+(curLang==="en"?m.den:m.dzh)+"</div></span></a>")+((m.sub&&!(NAV_MODULES[i+1]&&NAV_MODULES[i+1].sub))?"</div>":"")).join("");
+  const nav=NAV_MODULES.map((m,i)=>((m.hash&&!(NAV_MODULES[i-1]&&NAV_MODULES[i-1].hash))?"<div class='nav-subs'>":"")+(m.key==="home"?"":"<a class='nav-item"+(m.hash?" sub":"")+(m.key===activeKey?" cur":"")+"' href='"+(m.hash?(IPC_BASE+"#"+m.hash):(IPC_BASE+m.path))+"'><span class='nav-menu-icon'>"+m.icon+"</span><span><span class='nav-menu-title'>"+(curLang==="en"?m.en:m.zh)+"</span><div class='nav-menu-desc'>"+(curLang==="en"?m.den:m.dzh)+"</div></span></a>")+((m.hash&&!(NAV_MODULES[i+1]&&NAV_MODULES[i+1].hash))?"</div>":"")).join("");
   head.innerHTML=
   "<div class='top-nav-bar'><a href='"+IPC_BASE+"' class='ippure-brand'><span class='leaf-wrap' aria-hidden='true'><svg width='28' height='28' viewBox='0 0 32 32' fill='none'><path d='M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z' fill='url(#leafGradI)'/><path d='M7.5 24.5C12.8 18.2 18.5 13.2 24.8 7.2' stroke='#E8F8EE' stroke-width='2.1' stroke-linecap='round'/><defs><linearGradient id='leafGradI' x1='6' y1='26' x2='27' y2='5' gradientUnits='userSpaceOnUse'><stop stop-color='#229A4E'/><stop offset='1' stop-color='#5FD068'/></linearGradient></defs></svg></span><span class='brand-text'>IPPure</span></a>"+
   "<div class='top-widgets'>"+
@@ -437,7 +440,7 @@ function ipcChrome(activeKey){
     if(typeof window.ipcLangRerender==="function"){try{window.ipcLangRerender()}catch(e){}}
   });
   IPC.bindPre(head,".nav-item");
-  IPC.loadOnce("navSpec",()=>IPC.speculation(NAV_MODULES.map(m=>IPC_BASE+m.path)));
+  IPC.loadOnce("navSpec",()=>IPC.speculation(NAV_MODULES.filter(m=>m.path).map(m=>IPC_BASE+m.path)));
   applyDark();applyTheme(curThemeIdx);
 }
 function reveal(){

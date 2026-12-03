@@ -86,3 +86,15 @@ signal.addEventListener( → ae(signal,（1 处）
 - 原文：
     .kv-k{font-size:14px;color:var(--ts);flex:1 1 auto;min-width:0}
     .kv-v{font-size:14.5px;font-weight:600;text-align:right;flex:none;overflow-wrap:anywhere}
+
+## [E5] NAV_MODULES 六个子页条目删除、ip/claude/gpt 去 sub 标记（2026-12-03／v33／已归档）
+- 位置锚点：shared/ipc-common.js 的 NAV_MODULES 数组内、home 条目之后（原 geo…env 六条目连排、其后 ip/claude/gpt 带 sub:1）
+- 删除原因：首页恢复两天前的九个板块后，菜单方块改为定位首页板块（hash 条目），六个子页不再作菜单项；ip/claude/gpt 回归普通列表项（仅去 sub:1 标记，条目本体保留在原位）
+- 恢复方法：把下方原文六条目按原序放回 home 条目之后，并给 ip/claude/gpt 三条目加回 ,sub:1，同时把方块条目（hash）与构建器 hash 分支回退为 sub 分支
+- 原文：
+  {key:"geo",sub:1,path:"geo/",zh:"IP 定位信息",en:"IP Geolocation",dzh:"多源共识定位与 ASN",den:"Multi-source geolocation & ASN",icon:ipcIcon('<path d="M12 21.2S5 15.9 5 10a7 7 0 1 1 14 0c0 5.9-7 11.2-7 11.2z"/><circle cx="12" cy="10" r="2.6"/>')},
+  {key:"risk",sub:1,path:"risk/",zh:"IP 风险检测",en:"IP Risk Score",dzh:"纯净度、黑名单与风险信号",den:"Purity, DNSBL & risk signals",icon:ipcIcon('<path d="M12 3l7 2.8v5.4c0 4.4-2.9 7.4-7 9.3-4.1-1.9-7-4.9-7-9.3V5.8z"/><path d="M9.3 11.8l2 2 3.6-4.1"/>')},
+  {key:"scenarios",sub:1,path:"scenarios/",zh:"适用场景",en:"Scenarios",dzh:"四大场景星级评定",den:"Star ratings for 4 scenarios",icon:ipcIcon('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>')},
+  {key:"ai",sub:1,path:"ai/",zh:"AI 厂商支持",en:"AI Vendor Support",dzh:"四大模型可用性判定",den:"Availability of 4 AI vendors",icon:ipcIcon('<rect x="4" y="8.5" width="16" height="10.5" rx="2.5"/><path d="M12 8.5V5"/><circle cx="12" cy="3.8" r="1.2"/><circle cx="9" cy="13.5" r="0.7" fill="currentColor" stroke="none"/><circle cx="15" cy="13.5" r="0.7" fill="currentColor" stroke="none"/><path d="M9.5 16.5h5"/>')},
+  {key:"map",sub:1,path:"map/",zh:"IP 出口地图",en:"IP Exit Map",dzh:"出口城市与经纬度",den:"Exit city & coordinates",icon:ipcIcon('<path d="M9 4.5L3.5 6.3v13.2L9 17.7l6 1.8 5.5-1.8V4.5L15 6.3 9 4.5z"/><path d="M9 4.5v13.2"/><path d="M15 6.3v13.2"/>')},
+  {key:"env",sub:1,path:"env/",zh:"本机环境",en:"Local Environment",dzh:"指纹与 WebRTC 泄露检测",den:"Fingerprint & WebRTC leak test",icon:ipcIcon('<path d="M6.2 5.6A8 8 0 0 1 20 12c0 2.5-.4 4.7-1.2 6.7"/><path d="M4.5 9.5A8 8 0 0 0 4 12c0 3.2.8 6 2.3 8.4"/><path d="M8.6 8.2A5.2 5.2 0 0 1 17 12c0 3-.5 5.6-1.5 8"/><path d="M9 12a3.2 3.2 0 0 1 6.4.6c.2 3-.2 5.7-1.1 8.1"/><path d="M12.2 15.2c.1 2.3-.2 4.4-.9 6.3"/>')},

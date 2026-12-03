@@ -7,9 +7,9 @@
 <meta name="description" content="IP 地址信息与纯净度检测：ASN、地理位置、人机流量比、IP 来源与属性、IPPure 系数">
 <meta name="theme-color" content="#EEF6FA">
 <link rel="icon" href="shared/favicon.svg">
-<link rel="preload" href="shared/ipc-common.css?v=32" as="style">
-<link rel="preload" href="shared/ipc-common.js?v=32" as="script">
-<link rel="stylesheet" href="shared/ipc-common.css?v=32">
+<link rel="preload" href="shared/ipc-common.css?v=33" as="style">
+<link rel="preload" href="shared/ipc-common.js?v=33" as="script">
+<link rel="stylesheet" href="shared/ipc-common.css?v=33">
 <style>
     /* ================= 1. 核心动态 CSS 变量体系（完整继承 Ai比价.html 12色弥散系统） ================= */
     :root {
@@ -1117,6 +1117,14 @@
       </article>
 
       <!-- 分流出口汇总：经各站 Cloudflare trace 回显真实出口；无 trace 的站点只测连通 -->
+      <section class="ipc-card rv" id="blkLoc" style="--d:.05s"><div class="ipc-hd"><span class="ipc-title">位置与主机详情</span></div><div id="hostBox" data-skel="kv:6"></div><div id="asnBox" data-skel="kv:4"></div></section>
+      <section class="ipc-card rv" id="blkRisk" style="--d:.1s"><div class="ipc-hd"><span class="ipc-title">风险与属性详情</span></div><div id="sigBox" data-skel="kv:9"></div></section>
+      <section class="ipc-card rv" id="blkWhois" style="--d:.15s"><div class="ipc-hd"><span class="ipc-title">WHOIS / 企业</span></div><div id="whoisBox" data-skel="whois"></div></section>
+      <section class="ipc-card rv" id="blkHist" style="--d:.2s"><div class="ipc-hd"><span class="ipc-title">ASN 路由历史</span></div><div id="histBox" data-skel="hist:3"></div></section>
+      <section class="ipc-card rv" id="blkMap" style="--d:.25s"><div class="ipc-hd"><span class="ipc-title">出口地图定位</span><span class="chip" id="coordChip">检测中</span></div><div id="mapBox" data-skel="map"></div><div id="sumBox" data-skel="kv:6"></div><div class="ipc-note">地图：OpenStreetMap，标记为 IP 大致位置，精度到城市级</div></section>
+      <section class="ipc-card rv" id="blkBgp" style="--d:.3s"><div class="ipc-hd"><span class="ipc-title">BGP 拓扑与邻居</span></div><div id="bgpBox" data-skel="bgp"></div></section>
+      <section class="ipc-card rv" id="blkScenes" style="--d:.35s"><div class="ipc-hd"><span class="ipc-title">适用场景</span></div><div id="gridBox" data-skel="grid"></div><div id="baseBox" data-skel="kvnote:5"></div></section>
+      <section class="ipc-card rv" id="blkEnv" style="--d:.4s"><div class="ipc-hd"><span class="ipc-title">本机环境与泄露检测</span><button class="btn-pill" type="button" id="rerun">重新检测</button></div><div id="fpBox"></div><div id="rtcBox" data-skel="kv:5"></div><div class="ipc-note">深度检测见 <a href="dns/" style="color:var(--ta);font-weight:700">DNS 泄露页</a> 与 <a href="webrtc/" style="color:var(--ta);font-weight:700">WebRTC 页</a></div></section>
       <section class="ippure-card" id="splitCard">
         <div class="layer2-card">
           <div class="env-sec-title">
@@ -1155,8 +1163,9 @@
 
   
 
-<script src="shared/ipc-common.js?v=32"></script>
-<script src="shared/ipc-router.js?v=32"></script>
+<script src="shared/ipc-common.js?v=33"></script>
+<script src="shared/ipc-data.js?v=33"></script>
+<script src="shared/ipc-router.js?v=33"></script>
 <script>
 (function(){
 "use strict";
@@ -1378,15 +1387,18 @@ IPC.pressDrag({el:$("hamburgerBtn"),threshold:320,itemSelector:".nav-item",
   onClick:toggleNavMenu});
 /* ================= 顶部导航菜单 ================= */
 const NAV_ITEMS=[
-  {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M12 21.2S5 15.9 5 10a7 7 0 1 1 14 0c0 5.9-7 11.2-7 11.2z"/><circle cx="12" cy="10" r="2.6"/></svg>',zh:"IP 定位信息",en:"IP Geolocation",dzh:"多源共识定位与 ASN",den:"Multi-source geolocation & ASN",href:"geo/",sub:1},
-  {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M12 3l7 2.8v5.4c0 4.4-2.9 7.4-7 9.3-4.1-1.9-7-4.9-7-9.3V5.8z"/><path d="M9.3 11.8l2 2 3.6-4.1"/></svg>',zh:"IP 风险检测",en:"IP Risk Score",dzh:"纯净度、黑名单与风险信号",den:"Purity, DNSBL & risk signals",href:"risk/",sub:1},
-  {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg>',zh:"适用场景",en:"Scenarios",dzh:"四大场景星级评定",den:"Star ratings for 4 scenarios",href:"scenarios/",sub:1},
-  {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><rect x="4" y="8.5" width="16" height="10.5" rx="2.5"/><path d="M12 8.5V5"/><circle cx="12" cy="3.8" r="1.2"/><circle cx="9" cy="13.5" r="0.7" fill="currentColor" stroke="none"/><circle cx="15" cy="13.5" r="0.7" fill="currentColor" stroke="none"/><path d="M9.5 16.5h5"/></svg>',zh:"AI 厂商支持",en:"AI Vendor Support",dzh:"四大模型可用性判定",den:"Availability of 4 AI vendors",href:"ai/",sub:1},
-  {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M9 4.5L3.5 6.3v13.2L9 17.7l6 1.8 5.5-1.8V4.5L15 6.3 9 4.5z"/><path d="M9 4.5v13.2"/><path d="M15 6.3v13.2"/></svg>',zh:"IP 出口地图",en:"IP Exit Map",dzh:"出口城市与经纬度",den:"Exit city & coordinates",href:"map/",sub:1},
-  {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M6.2 5.6A8 8 0 0 1 20 12c0 2.5-.4 4.7-1.2 6.7"/><path d="M4.5 9.5A8 8 0 0 0 4 12c0 3.2.8 6 2.3 8.4"/><path d="M8.6 8.2A5.2 5.2 0 0 1 17 12c0 3-.5 5.6-1.5 8"/><path d="M9 12a3.2 3.2 0 0 1 6.4.6c.2 3-.2 5.7-1.1 8.1"/><path d="M12.2 15.2c.1 2.3-.2 4.4-.9 6.3"/></svg>',zh:"本机环境",en:"Local Environment",dzh:"指纹与 WebRTC 泄露检测",den:"Fingerprint & WebRTC leak test",href:"env/",sub:1},
-  {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M12 3l7 2.8v5.4c0 4.4-2.9 7.4-7 9.3-4.1-1.9-7-4.9-7-9.3V5.8z"/><path d="M9.3 11.8l2 2 3.6-4.1"/></svg>',zh:"IP 深度评分",en:"IP Deep Score",dzh:"任意 IP 深度查询与风险评分",den:"Deep lookup & risk score for any IP",href:"ip/",sub:1},
-  {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/></svg>',zh:"Claude 检测",en:"Claude Check",dzh:"三出口、信任评分与可用性",den:"Exits, trust score & availability",href:"claude/",sub:1},
-  {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><rect x="4" y="8.5" width="16" height="10.5" rx="2.5"/><path d="M12 8.5V5"/><circle cx="12" cy="3.8" r="1.2"/></svg>',zh:"GPT 检测",en:"GPT Check",dzh:"ChatGPT / Codex 出口与可用性",den:"ChatGPT / Codex exit & availability",href:"gpt/",sub:1},
+  {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M12 3l7 2.8v5.4c0 4.4-2.9 7.4-7 9.3-4.1-1.9-7-4.9-7-9.3V5.8z"/><path d="M9.3 11.8l2 2 3.6-4.1"/></svg>',zh:"IP 信息",en:"IP Info",dzh:"本机出口与属性总览",den:"Exit IP overview",href:"#ipCard",sub:1},
+  {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M12 21.2S5 15.9 5 10a7 7 0 1 1 14 0c0 5.9-7 11.2-7 11.2z"/><circle cx="12" cy="10" r="2.6"/></svg>',zh:"位置详情",en:"Location Details",dzh:"主机、ASN 与运营商",den:"Host, ASN & ISP",href:"#blkLoc",sub:1},
+  {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M12 3l7 2.8v5.4c0 4.4-2.9 7.4-7 9.3-4.1-1.9-7-4.9-7-9.3V5.8z"/><path d="M9.3 11.8l2 2 3.6-4.1"/></svg>',zh:"风险详情",en:"Risk Details",dzh:"风险信号逐项明细",den:"Risk signals in detail",href:"#blkRisk",sub:1},
+  {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/><path d="M8.5 11h5M11 8.5v5"/></svg>',zh:"WHOIS",en:"WHOIS",dzh:"企业与注册信息",den:"Company & registry",href:"#blkWhois",sub:1},
+  {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M4 12h4l2.5-6 3.5 12 2.5-6H20"/></svg>',zh:"路由历史",en:"Route History",dzh:"ASN 路由与地理库历史",den:"ASN routing & geo history",href:"#blkHist",sub:1},
+  {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M9 4.5L3.5 6.3v13.2L9 17.7l6 1.8 5.5-1.8V4.5L15 6.3 9 4.5z"/><path d="M9 4.5v13.2"/><path d="M15 6.3v13.2"/></svg>',zh:"出口地图",en:"Exit Map",dzh:"出口城市与经纬度",den:"Exit city & coordinates",href:"#blkMap",sub:1},
+  {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M7 18.5h9.5a4.3 4.3 0 0 0 .8-8.5A6 6 0 0 0 5.6 11 3.8 3.8 0 0 0 7 18.5z"/></svg>',zh:"BGP 拓扑",en:"BGP Topology",dzh:"邻居与拓扑图",den:"Neighbours & topology",href:"#blkBgp",sub:1},
+  {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg>',zh:"适用场景",en:"Scenarios",dzh:"四大场景星级评定",den:"Star ratings for 4 scenarios",href:"#blkScenes",sub:1},
+  {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M6.2 5.6A8 8 0 0 1 20 12c0 2.5-.4 4.7-1.2 6.7"/><path d="M4.5 9.5A8 8 0 0 0 4 12c0 3.2.8 6 2.3 8.4"/><path d="M8.6 8.2A5.2 5.2 0 0 1 17 12c0 3-.5 5.6-1.5 8"/><path d="M9 12a3.2 3.2 0 0 1 6.4.6c.2 3-.2 5.7-1.1 8.1"/><path d="M12.2 15.2c.1 2.3-.2 4.4-.9 6.3"/></svg>',zh:"本机环境",en:"Local Env",dzh:"指纹与 WebRTC 泄露",den:"Fingerprint & WebRTC leak",href:"#blkEnv",sub:1},
+  {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M12 3l7 2.8v5.4c0 4.4-2.9 7.4-7 9.3-4.1-1.9-7-4.9-7-9.3V5.8z"/><path d="M9.3 11.8l2 2 3.6-4.1"/></svg>',zh:"IP 深度评分",en:"IP Deep Score",dzh:"任意 IP 深度查询与风险评分",den:"Deep lookup & risk score for any IP",href:"ip/"},
+  {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/></svg>',zh:"Claude 检测",en:"Claude Check",dzh:"三出口、信任评分与可用性",den:"Exits, trust score & availability",href:"claude/"},
+  {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><rect x="4" y="8.5" width="16" height="10.5" rx="2.5"/><path d="M12 8.5V5"/><circle cx="12" cy="3.8" r="1.2"/></svg>',zh:"GPT 检测",en:"GPT Check",dzh:"ChatGPT / Codex 出口与可用性",den:"ChatGPT / Codex exit & availability",href:"gpt/"},
   {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="19.4" r="1.1" fill="currentColor" stroke="none"/></svg>',zh:"网络连通",en:"Connectivity",dzh:"全球 40+ 站点本地延迟实测",den:"Local latency to 40+ global sites",href:"link/"},
   {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5a13.5 13.5 0 0 1 0 17a13.5 13.5 0 0 1 0-17z"/></svg>',zh:"DNS 泄露",en:"DNS Leak",dzh:"权威日志法 + DoH 兜底判定",den:"Authoritative log method with DoH fallback",href:"dns/"},
   {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M6.2 5.6A8 8 0 0 1 20 12c0 2.5-.4 4.7-1.2 6.7"/><path d="M4.5 9.5A8 8 0 0 0 4 12c0 3.2.8 6 2.3 8.4"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>',zh:"WebRTC 检测",en:"WebRTC Check",dzh:"UDP 出口与 ICE 候选实测",den:"UDP exit & ICE candidates",href:"webrtc/"},
@@ -1402,7 +1414,7 @@ function renderNavMenu(){
   list.innerHTML=NAV_ITEMS.map((it,i)=>((it.sub&&!(NAV_ITEMS[i-1]&&NAV_ITEMS[i-1].sub))?"<div class='nav-subs'>":"")+"<a class='nav-item"+(it.sub?" sub":"")+"' data-nav='"+i+"' href='"+it.href+"'><span class='nav-menu-icon'>"+it.icon+"</span><span><span class='nav-menu-title'>"+(curLang==="zh"?it.zh:it.en)+"</span><div class='nav-menu-desc'>"+(curLang==="zh"?it.dzh:it.den)+"</div></span></a>"+((it.sub&&!(NAV_ITEMS[i+1]&&NAV_ITEMS[i+1].sub))?"</div>":"")).join("");
   /* 真实 href：普通点击走浏览器原生导航（可长按预览 / 复制链接 / 新标签打开）；PDR 拖选仍走 pressDrag 的 item.click()；预取统一走共享 bindPre，推测预取作渐进增强只注一次 */
   IPC.bindPre(list,".nav-item");
-  IPC.loadOnce("navSpec",()=>IPC.speculation(NAV_ITEMS.filter(it=>it.href).map(it=>it.href)));
+  IPC.loadOnce("navSpec",()=>IPC.speculation(NAV_ITEMS.filter(it=>it.href&&it.href.charAt(0)!=="#").map(it=>it.href)));
 }
 /* SPA 状态路由：快照弹窗、报告弹窗是历史条目，返回/前进按快照恢复界面（顶栏双面板走共享栈自带历史，见上方） */
 let spaState={modal:false,rpt:false,y:0};
@@ -1902,8 +1914,8 @@ function loadChunk(name){
   if(chunkLoads[name])return chunkLoads[name];
   const view=document.querySelector("[data-view='home']")||document.body;
   let link=null;
-  if(CHUNK_CSS[name]){link=document.createElement("link");link.rel="stylesheet";link.href="home/ipc-home-"+name+".css?v=32";view.appendChild(link)}
-  const sc=document.createElement("script");sc.src="home/ipc-home-"+name+".js?v=32";
+  if(CHUNK_CSS[name]){link=document.createElement("link");link.rel="stylesheet";link.href="home/ipc-home-"+name+".css?v=33";view.appendChild(link)}
+  const sc=document.createElement("script");sc.src="home/ipc-home-"+name+".js?v=33";
   const p=new Promise((resolve,reject)=>{
     let settled=false;
     const tm=setTimeout(()=>{if(!settled){settled=true;reject(new Error("chunk timeout: "+name))}},12000);
@@ -2018,6 +2030,31 @@ fetchT("https://www.cloudflare.com/cdn-cgi/trace",4000).then(t=>{
   const m=t.match(/^ip=(.+)$/m);
   if(m)setMyIp(m[1].trim(),false);
 }).catch(()=>{});
+
+/* ---------- 首页详情板块（懒加载块 home/ipc-home-detail.js）：首页九个板块的详情渲染，滚近触发 / 空闲预取 / 带 # 定位直达 ---------- */
+(function(){
+  try{ipcSkeletons()}catch(e){}
+  try{reveal()}catch(e){}
+  var blk=$("blkLoc");
+  function go(){loadChunk("detail").then(function(a){a.kick()}).catch(function(){})}
+  if(blk&&window.IPC&&IPC.lazyStart)IPC.lazyStart(blk,go);else go();
+  if(window.IPC&&IPC.idle)IPC.idle(function(){loadChunk("detail").catch(function(){})});
+  var h=location.hash||"";
+  if(/^#(blk\w+|ipCard)$/.test(h)){
+    go();
+    var el=document.querySelector(h);
+    if(el){var done=false;["wheel","touchstart","keydown"].forEach(function(ev){addEventListener(ev,function(){done=true},{once:true,passive:true})});
+      [450,1600].forEach(function(ms){setTimeout(function(){if(!done)el.scrollIntoView({block:"start"})},ms)})}
+  }
+  var list=$("navMenuList");
+  if(list)list.addEventListener("click",function(e){
+    var a=e.target&&e.target.closest?e.target.closest("a[href^='#']"):null;if(!a)return;
+    e.preventDefault();
+    var t=document.querySelector(a.getAttribute("href"));if(!t)return;
+    if(window.IPC&&IPC.stack&&IPC.stack.top())IPC.stack.dismiss();
+    setTimeout(function(){t.scrollIntoView({behavior:"smooth",block:"start"})},60);
+  });
+})();
 
 /* ---------- 分流出口汇总（懒加载块 home/ipc-home-split.js）：滚近触发 / 空闲预取 / 按钮重测 ---------- */
 function splitFallback(){
