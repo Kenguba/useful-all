@@ -411,8 +411,6 @@ function ipcChrome(activeKey){
   "<div class='ipc-panel' id='ipcThemePanel'><div class='panel-hd'><span class='panel-title'>"+L("12 色主题","12 Themes")+"</span><span class='panel-hint'>"+L("点击选择","Tap to select")+"</span></div><div class='swatch-grid'>"+sw+"</div></div>"+
   "<div class='ipc-panel' id='ipcNavPanel'><div class='panel-hd'><span class='panel-title'>"+L("IPPure 检测模块","IPPure Modules")+"</span><span class='panel-hint'>"+L("点击直达对应页面","Tap to open a module")+"</span></div><div class='nav-menu-list'>"+nav+"</div></div>"+
   "</div></div>";
-  const foot=$("ipcFoot");
-  if(foot)foot.innerHTML="<div>"+L("定位多源共识 · RIPEstat 路由与 WHOIS · DNSBL 黑名单","Multi-source geolocation · RIPEstat · DNSBL")+"</div><div>"+L("全部检测均在本机浏览器实时执行","All checks run live in your browser")+"</div><div>"+L("本站无广告、无追踪脚本","No ads, no trackers")+"</div>";
   /* 面板统一走共享弹窗栈：backdrop、滚动锁、ESC、返回手势都在栈里，页面不再自管开关 */
   IPC.stack.enableHistory();
   const navP=$("ipcNavPanel"),thP=$("ipcThemePanel");

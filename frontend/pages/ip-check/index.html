@@ -7,9 +7,9 @@
 <meta name="description" content="IP 地址信息与纯净度检测：ASN、地理位置、人机流量比、IP 来源与属性、IPPure 系数">
 <meta name="theme-color" content="#EEF6FA">
 <link rel="icon" href="shared/favicon.svg">
-<link rel="preload" href="shared/ipc-common.css?v=33" as="style">
-<link rel="preload" href="shared/ipc-common.js?v=33" as="script">
-<link rel="stylesheet" href="shared/ipc-common.css?v=33">
+<link rel="preload" href="shared/ipc-common.css?v=34" as="style">
+<link rel="preload" href="shared/ipc-common.js?v=34" as="script">
+<link rel="stylesheet" href="shared/ipc-common.css?v=34">
 <style>
     /* ================= 1. 核心动态 CSS 变量体系（完整继承 Ai比价.html 12色弥散系统） ================= */
     :root {
@@ -898,7 +898,6 @@
 .layer2-card{margin-top:16px}
 
 
-.ippure-footer{padding:16px 16px 20px}
 .proto-link{white-space:nowrap}
 
 
@@ -1138,12 +1137,6 @@
       </section>
     </main>
 
-    <!-- 页脚说明 -->
-    <footer class="ippure-footer" id="footerText">
-      <div data-i18n="foot1">定位多源共识 · RIPEstat 路由与 WHOIS · DNSBL 黑名单</div>
-      <div data-i18n="foot2">纯净度按真实信号透明计算</div>
-      <div data-i18n="foot3">本站无广告、无追踪脚本</div>
-    </footer>
 
   <div class="modal-backdrop" id="rptBackdrop">
     <div class="modal-card">
@@ -1156,23 +1149,21 @@
   <!-- 轻提示 Toast -->
   <div class="toast-bar" id="toastBanner"></div>
     </div>
-    <footer class="ipc-foot" id="ipcFoot" style="display:none"></footer>
   </div>
   <div class="toast-bar" id="ipcToast"></div>
 
 
   
 
-<script src="shared/ipc-common.js?v=33"></script>
-<script src="shared/ipc-data.js?v=33"></script>
-<script src="shared/ipc-router.js?v=33"></script>
+<script src="shared/ipc-common.js?v=34"></script>
+<script src="shared/ipc-data.js?v=34"></script>
+<script src="shared/ipc-router.js?v=34"></script>
 <script>
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
-/* SPA 视图契约（shared/ipc-router.js）：整段脚本 IIFE 包裹保证可重复执行（顶层 const/let 不再撞名，分流脚本已并入本段末尾、共用同一作用域的 fetchT/srcIpWho/escHtml）。卸载时：作废在途检测与报告探针、关报告弹窗并释放其 rpt-open 滚动锁、摘除本页三个 window 监听（留在别的视图上会误触发）、还原共享页脚槽位 */
+/* SPA 视图契约（shared/ipc-router.js）：整段脚本 IIFE 包裹保证可重复执行（顶层 const/let 不再撞名，分流脚本已并入本段末尾、共用同一作用域的 fetchT/srcIpWho/escHtml）。卸载时：作废在途检测与报告探针、关报告弹窗并释放其 rpt-open 滚动锁、摘除本页三个 window 监听（留在别的视图上会误触发） */
 const vsig=ipcVsig();
-const strayFoot=$("ipcFoot");if(strayFoot)strayFoot.style.display="none"; /* 本页页脚在本视图内（#footerText），共享 #ipcFoot 槽位在本页隐藏，卸载时还原给子页 */
 if(window.IPC&&IPC.onUnmount)IPC.onUnmount(()=>{
   state.querySeq++;
   const ra=rptApi();if(ra)ra.teardown();
@@ -1180,7 +1171,6 @@ if(window.IPC&&IPC.onUnmount)IPC.onUnmount(()=>{
   window.removeEventListener("popstate",onHomePop);
   window.removeEventListener("scroll",onHomeScroll);
   window.removeEventListener("resize",onHomeResize);
-  const sf=$("ipcFoot");if(sf)sf.style.display="";
 });
 /* ================= 12 色主题体系（新稿） ================= */
 const allThemes = [
@@ -1472,9 +1462,6 @@ const STR={
   
   ipOrigin:{zh:"IP来源",en:"IP Origin"},ipAttr:{zh:"IP属性",en:"IP Attribute"},riskMeter:{zh:"IPPure 系数",en:"IPPure Score"},
   decimalIp:{zh:"数字地址",en:"Decimal IP"},
-  foot1:{zh:"定位多源共识 · RIPEstat 路由与 WHOIS · DNSBL 黑名单",en:"Multi-source geolocation · RIPEstat routing & WHOIS · DNSBL blacklist"},
-  foot2:{zh:"纯净度按真实信号透明计算",en:"Purity score computed transparently from real signals"},
-  foot3:{zh:"本站无广告、无追踪脚本",en:"No ads, no tracking scripts"},
   
   close:{zh:"关闭",en:"Close"},panelTitle:{zh:"12色弥散主题",en:"12 Diffuse Themes"},panelHint:{zh:"长按滑动或点击选择",en:"Long-press, slide or tap to pick"},
   navTitle:{zh:"IPPure 检测模块",en:"IPPure Modules"},navHint:{zh:"点击直达对应模块",en:"Tap to jump to a module"}
@@ -1914,8 +1901,8 @@ function loadChunk(name){
   if(chunkLoads[name])return chunkLoads[name];
   const view=document.querySelector("[data-view='home']")||document.body;
   let link=null;
-  if(CHUNK_CSS[name]){link=document.createElement("link");link.rel="stylesheet";link.href="home/ipc-home-"+name+".css?v=33";view.appendChild(link)}
-  const sc=document.createElement("script");sc.src="home/ipc-home-"+name+".js?v=33";
+  if(CHUNK_CSS[name]){link=document.createElement("link");link.rel="stylesheet";link.href="home/ipc-home-"+name+".css?v=34";view.appendChild(link)}
+  const sc=document.createElement("script");sc.src="home/ipc-home-"+name+".js?v=34";
   const p=new Promise((resolve,reject)=>{
     let settled=false;
     const tm=setTimeout(()=>{if(!settled){settled=true;reject(new Error("chunk timeout: "+name))}},12000);

@@ -151,7 +151,6 @@ main{padding:2px 16px 0;display:flex;flex-direction:column;gap:16px}
 .sc-cell .skl-chip{display:block;margin:7px auto 2px}
 .rv{opacity:0;transform:translateY(12px)}
 .rv.in{opacity:1;transform:none;transition:opacity .55s ease var(--d,0s),transform .65s var(--ease-out) var(--d,0s)}
-footer.ipc-foot{padding:22px 16px 6px;text-align:center;font-size:12.5px;color:var(--tm);line-height:1.9}
 .ipc-panel{scrollbar-width:none}
 .ipc-panel::-webkit-scrollbar{display:none}
 .toast-bar{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:rgba(15,23,42,.92);color:#fff;padding:9px 18px;border-radius:999px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .3s var(--ease-out);z-index:300;max-width:88vw;text-align:center;box-shadow:0 10px 24px rgba(15,23,42,.25)}
