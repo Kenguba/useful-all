@@ -7,9 +7,9 @@
 <meta name="description" content="在浏览器本地测量你的网络到全球 48 个知名网站的实时连通性与往返延迟，并回显重点站点的真实出口 IP 核对分流">
 <meta name="theme-color" content="#EEF6FA">
 <link rel="icon" href="../shared/favicon.svg">
-<link rel="preload" href="../shared/ipc-common.css?v=43" as="style">
-<link rel="preload" href="../shared/ipc-common.js?v=43" as="script">
-<link rel="stylesheet" href="../shared/ipc-common.css?v=43">
+<link rel="preload" href="../shared/ipc-common.css?v=44" as="style">
+<link rel="preload" href="../shared/ipc-common.js?v=44" as="script">
+<link rel="stylesheet" href="../shared/ipc-common.css?v=44">
 </head>
 <body>
 <div class="app-wrap">
@@ -24,15 +24,15 @@
   <main>
     <section class="ipc-card rv" style="--d:0s">
       <div class="ipc-hd"><span class="ipc-title" id="sumTitle">全球站点延迟 · 分流出口</span><button class="btn-pill" type="button" id="rerun">重新测试</button></div>
-      <div id="sumBox" class="ipc-note" style="padding-top:0">测试进行中</div>
+      <div id="sumBox"></div>
       <div id="groupsBox"></div>
     </section>
   </main>
   </div>
 </div>
 <div class="toast-bar" id="ipcToast"></div>
-<script src="../shared/ipc-common.js?v=43"></script>
-<script src="../shared/ipc-router.js?v=43"></script>
+<script src="../shared/ipc-common.js?v=44"></script>
+<script src="../shared/ipc-router.js?v=44"></script>
 <script>
 (function(){ /* IIFE：顶层 const LINK_SITES / let running 不进全局词法环境，SPA 换页重复执行不抛重声明错（同 ip 试点） */
 ipcChrome("link");reveal();
@@ -51,22 +51,50 @@ function grade(ms){
   return{cls:"bad",txt:L("超时边缘","Near timeout")};
 }
 
-function exitLine(f){const ex=f.exits||{};const ips=Object.keys(ex);if(!ips.length)return L("分流出口：未测到（trace 不可读）","Split exits: none measured (trace unreadable)");return L("分流出口（trace 回显）：检出 ","Split exits (via trace): ")+ips.length+L(" 个不同出口"," distinct")+" — "+ips.map(ip=>escHtml(ip)+"（"+ex[ip].map(escHtml).join("、")+"）").join(" · ")}function renderSummary(){const f=window.__lkFinal;if(!f)return;$("sumBox").innerHTML=L("共 ","Total ")+LINK_SITES.length+L(" 个站点 · 可达 "," sites · reachable ")+f.ok+L(" · 延迟中位数 "," · median latency ")+(f.med!==null?f.med+"ms":"—")+"<br>"+exitLine(f)}
+function g4(ms){return ms===null?"c4":ms<150?"c1":ms<350?"c2":ms<800?"c3":"c4"}
+let S=null;const cnt={c1:0,c2:0,c3:0,c4:0};
+function buildSum(){
+  $("sumBox").innerHTML="<div class='sm-bento'>"
+  +"<div class='sm-tile'><div class='sm-n' id='smReach'>0<small> / "+LINK_SITES.length+"</small></div><div class='sm-t'>"+L("可达站点","Reachable")+"</div></div>"
+  +"<div class='sm-tile'><div class='sm-n' id='smMed'>—</div><div class='sm-t'>"+L("延迟中位数","Median latency")+"</div></div>"
+  +"<div class='sm-tile sm-wide'><div class='sm-t' id='smExT'>"+L("分流出口 · 检测中","Split exits · probing")+"</div><div id='smEx'></div></div></div>"
+  +"<div class='sm-cells'>"+LINK_SITES.map((_,i)=>"<span class='sm-cell' id='cell"+i+"'></span>").join("")+"</div>"
+  +"<div class='sm-legend'><span><span class='sm-dot c1'></span>"+L("优","Excellent")+" <b id='lg1'>0</b></span><span><span class='sm-dot c2'></span>"+L("良","Good")+" <b id='lg2'>0</b></span><span><span class='sm-dot c3'></span>"+L("慢","Slow")+" <b id='lg3'>0</b></span><span><span class='sm-dot c4'></span>"+L("超时","Timeout")+" <b id='lg4'>0</b></span><span style='margin-left:auto'>"+L("每格 = 1 个站","1 cell = 1 site")+"</span></div>";
+  S={reach:$("smReach"),med:$("smMed"),exT:$("smExT"),ex:$("smEx")};
+}
+function paintExits(exits){
+  if(!S)return;
+  S.exT.textContent=L("分流出口","Split exits")+" · "+exits.length+L(" 个"," found");
+  S.ex.innerHTML=exits.map(e=>"<div class='sm-ex-row'><span class='sm-eip'>"+escHtml(e.ip)+"</span>"+(e.loc||e.colo?"<span class='sm-eloc'>"+escHtml(e.loc)+(e.colo?" · colo "+escHtml(e.colo):"")+"</span>":"")+"<span class='sm-favs'>"+e.sites.map(h=>"<img class='sm-fav' src='../shared/fav/"+h+".png' alt='' title='"+escHtml(h)+"' onerror='this.remove()'>").join("")+"</span></div>").join("");
+}
+function cellDone(i,ms,ok,med){
+  const c=$("cell"+i),k=g4(ms);if(c)c.classList.add(k);cnt[k]++;
+  const lg=$("lg"+k.slice(1));if(lg)lg.textContent=cnt[k];
+  if(S){S.reach.innerHTML=ok+"<small> / "+LINK_SITES.length+"</small>";if(med!==null)S.med.innerHTML=med+"<small> ms</small>"}
+}
+function countUp(el,to,suf){if(matchMedia("(prefers-reduced-motion: reduce)").matches||to===null){if(el&&to!==null)el.innerHTML=to+"<small>"+suf+"</small>";return}const t0=performance.now(),D=550;function fr(t){const p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3);el.innerHTML=Math.round(to*e)+"<small>"+suf+"</small>";if(p<1)requestAnimationFrame(fr)}requestAnimationFrame(fr)}
+function finishSum(){
+  const f=window.__lkFinal;if(!f||!S)return;
+  countUp(S.reach,f.ok," / "+LINK_SITES.length);countUp(S.med,f.med," ms");
+  if(f.exits.length)paintExits(f.exits);else{S.exT.textContent=L("分流出口","Split exits");S.ex.innerHTML="<div class='sm-eloc'>"+L("未测到（trace 不可读）","Not measured (trace unreadable)")+"</div>"}
+}
 function paintVal(i,ms){const gr=grade(ms),c=$("c"+i),v=$("v"+i);if(c)c.innerHTML="<span class='chip "+gr.cls+"'>"+gr.txt+"</span>";if(v)v.textContent=ms===null?"—":ms+"ms"}
 const langRerender=function(){const M=window.__lkMs||{};for(const k in M)paintVal(+k,M[k]);document.querySelectorAll(".lk-l3[data-lat]").forEach(e=>{e.textContent=L("仅测连通延迟","Latency only")});
-  if(window.__lkFinal)renderSummary();else if(window.__lkProg)$("sumBox").textContent=L("已测 ","Done ")+window.__lkProg.done+" / "+window.__lkProg.total+L(" 个站点"," sites")};
+  if(window.__lkFinal){buildSum();for(const k in M){const cc=$("cell"+k);if(cc)cc.classList.add(g4(M[k]))}const f=window.__lkFinal;for(const key of["c1","c2","c3","c4"]){const lg=$("lg"+key.slice(1));if(lg)lg.textContent=f.cnt[key]}S.reach.innerHTML=f.ok+"<small> / "+LINK_SITES.length+"</small>";if(f.med!==null)S.med.innerHTML=f.med+"<small> ms</small>";if(f.exits.length)paintExits(f.exits);else{S.exT.textContent=L("分流出口","Split exits");S.ex.innerHTML="<div class='sm-eloc'>"+L("未测到（trace 不可读）","Not measured (trace unreadable)")+"</div>"}}};
 window.ipcLangRerender=langRerender;
 if(window.IPC&&IPC.onUnmount)IPC.onUnmount(()=>{if(window.ipcLangRerender===langRerender)window.ipcLangRerender=null});
 let running=false;
 async function runAll(){
   if(running)return;running=true;
-  window.__lkMs={};window.__lkFinal=null;window.__lkProg=null;
+  window.__lkMs={};window.__lkFinal=null;
+  for(const k of["c1","c2","c3","c4"])cnt[k]=0;
+  buildSum();
   const box=$("groupsBox");
-  const flat=LINK_SITES.map(s=>({host:s[1],trace:!!s[3],name:s[0]}));
+  const flat=LINK_SITES.map(s=>({host:s[1],trace:!!s[3]}));
   box.innerHTML=LINK_SITES.map((s,idx)=>{
     return "<div class='lk-row'><span class='lk-ic'><i>"+escHtml(s[0].charAt(0))+"</i><img src='../shared/fav/"+s[1]+".png' alt='' onerror='this.remove()'></span><span class='lk-mid'><span class='lk-l1'><span class='lk-nm'>"+escHtml(s[0])+"</span> <span class='chip' style='font-size:11px;padding:1px 7px'>"+escHtml(s[2])+"</span></span><span class='lk-l2'>"+escHtml(s[1])+"</span>"+(s[3]?"<span class='lk-l3' id='x"+idx+"'>"+L("出口检测中","Exit probing")+"</span>":"<span class='lk-l3' data-lat='1'>"+L("仅测连通延迟","Latency only")+"</span>")+"</span><span class='lk-rt'><span class='lk-c' id='c"+idx+"'></span><span class='lk-ms' id='v"+idx+"'>"+skl()+"</span></span></div>";
   }).join("");
-  let done=0,okCount=0;const mss=[];const exits={};const geoCache={};
+  let done=0,okCount=0;const mss=[];const exits=[];const exitByIp={};const geoCache={};
   function locText(ip){if(geoCache[ip])return geoCache[ip];geoCache[ip]=srcIpWho(ip).then(g=>[g.country,g.city].filter(Boolean).join(" ")).catch(()=>"");return geoCache[ip]}
   const queue=flat.map((f,i)=>i);
   async function worker(){
@@ -76,17 +104,16 @@ async function runAll(){
       if(vsig&&vsig.aborted)return;
       paintVal(i,ms);
       (window.__lkMs=window.__lkMs||{})[i]=ms;
-      if(flat[i].trace){const xc=$("x"+i);try{const txt=await fetchT("https://"+flat[i].host+"/cdn-cgi/trace",6000);const m=txt.match(/^ip=(.+)$/m);if(!m)throw new Error("noip");const ip=m[1].trim();const colo=(txt.match(/^colo=(.+)$/m)||[])[1]||"";const loc=await locText(ip);(exits[ip]=exits[ip]||[]).push(flat[i].name);if(xc)xc.innerHTML="<b>"+escHtml(ip)+"</b>"+(loc||colo?" · "+escHtml(loc)+(colo?" · colo "+escHtml(colo):""):"")}catch(e){if(xc)xc.textContent=L("出口未测到（trace 不可读）","Exit not measured (trace unreadable)")}}
+      if(flat[i].trace){const xc=$("x"+i);try{const txt=await fetchT("https://"+flat[i].host+"/cdn-cgi/trace",6000);const m=txt.match(/^ip=(.+)$/m);if(!m)throw new Error("noip");const ip=m[1].trim();const colo=(txt.match(/^colo=(.+)$/m)||[])[1]||"";const loc=await locText(ip);let ex=exitByIp[ip];if(!ex){ex=exitByIp[ip]={ip:ip,loc:loc,colo:colo,sites:[]};exits.push(ex)}ex.sites.push(flat[i].host);paintExits(exits);if(xc)xc.innerHTML="<b>"+escHtml(ip)+"</b>"+(loc||colo?" · "+escHtml(loc)+(colo?" · colo "+escHtml(colo):""):"")}catch(e){if(xc)xc.textContent=L("出口未测到（trace 不可读）","Exit not measured (trace unreadable)")}}
       done++;if(ms!==null){okCount++;mss.push(ms)}
-      window.__lkProg={done:done,total:flat.length,ok:okCount};
-      $("sumBox").textContent=L("已测 ","Done ")+done+" / "+flat.length+L(" 个站点"," sites");
+      mss.sort((a,b)=>a-b);cellDone(i,ms,okCount,mss.length?mss[Math.floor(mss.length/2)]:null);
     }
   }
   await Promise.all(flat.map(()=>worker())); /* 48 站同时开测，不排队分批 */
   if(vsig&&vsig.aborted){running=false;return}
   mss.sort((a,b)=>a-b);
   const med=mss.length?mss[Math.floor(mss.length/2)]:null;
-  window.__lkFinal={ok:okCount,med:med,exits:exits};renderSummary();
+  window.__lkFinal={ok:okCount,med:med,exits:exits,cnt:{c1:cnt.c1,c2:cnt.c2,c3:cnt.c3,c4:cnt.c4}};finishSum();
   running=false;
 }
 $("rerun").addEventListener("click",runAll);

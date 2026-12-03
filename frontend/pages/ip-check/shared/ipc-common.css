@@ -203,4 +203,27 @@ main{padding:2px 16px 0;display:flex;flex-direction:column;gap:16px}
 .lk-rt{flex:none;width:64px;text-align:right}
 .lk-c{display:block;line-height:1.5;min-height:24px}
 .lk-ms{display:block;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.5}
+/* 连通页汇总可视化：便当格 + 出口组 + 48 格点阵（格色随测速逐格点亮） */
+.sm-bento{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.sm-tile{background:var(--cs);border-radius:14px;padding:11px 12px;animation:smRise .5s cubic-bezier(.2,.8,.25,1) both}
+.sm-tile:nth-child(2){animation-delay:.08s}
+.sm-wide{grid-column:1/-1;animation-delay:.16s}
+@keyframes smRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.sm-n{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.25}
+.sm-n small{font-size:13px;color:var(--tm);font-weight:600}
+.sm-t{font-size:11.5px;color:var(--tm)}
+.sm-ex-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:3px 0}
+.sm-eip{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.sm-eloc{font-size:12.5px;color:var(--tm)}
+.sm-favs{margin-left:auto;display:flex;gap:4px}
+.sm-fav{width:22px;height:22px;border-radius:6px}
+.sm-cells{display:flex;gap:2px;height:30px;margin-top:11px}
+.sm-cell{flex:1;border-radius:3px;background:var(--cs);transition:background-color .45s ease}
+.sm-cell.c1,.sm-dot.c1{background:#22a06b}
+.sm-cell.c2,.sm-dot.c2{background:#7bc47f}
+.sm-cell.c3,.sm-dot.c3{background:#f59a23}
+.sm-cell.c4,.sm-dot.c4{background:#e05252}
+.sm-legend{display:flex;gap:13px;flex-wrap:wrap;font-size:12px;color:var(--tm);margin-top:8px}
+.sm-legend b{color:var(--tp);font-variant-numeric:tabular-nums}
+.sm-dot{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:4px}
       

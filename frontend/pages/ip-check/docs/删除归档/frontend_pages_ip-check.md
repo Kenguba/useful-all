@@ -283,3 +283,10 @@ CSS: .split-lat{color:var(--ts);font-variant-numeric:tabular-nums;white-space:no
 - 原因：ken 定汇总只留两行（计数行＋分流出口行），说明句删除
 - 状态：已删除（可恢复）
 - 原文：L("超时通常意味着该站点被当前网络屏蔽或线路不通；国内站直连快、国际站走代理的差异正好验证分流是否符合预期","Timeouts usually mean blocked or unrouted on this network")
+
+### [E9] 连通页汇总文字版渲染（2026-12-03，v44）
+- 位置锚点：link/index.html grade() 之后（原 exitLine 与 renderSummary 两函数）
+- 原因：汇总改为可视化组件（便当格＋出口组＋点阵），文字版渲染整体被组件取代
+- 状态：已删除（可恢复）
+- 原文：
+function exitLine(f){const ex=f.exits||{};const ips=Object.keys(ex);if(!ips.length)return L("分流出口：未测到（trace 不可读）","Split exits: none measured (trace unreadable)");return L("分流出口（trace 回显）：检出 ","Split exits (via trace): ")+ips.length+L(" 个不同出口"," distinct")+" — "+ips.map(ip=>escHtml(ip)+"（"+ex[ip].map(escHtml).join("、")+"）").join(" · ")}function renderSummary(){const f=window.__lkFinal;if(!f)return;$("sumBox").innerHTML=L("共 ","Total ")+LINK_SITES.length+L(" 个站点 · 可达 "," sites · reachable ")+f.ok+L(" · 延迟中位数 "," · median latency ")+(f.med!==null?f.med+"ms":"—")+"<br>"+exitLine(f)}
