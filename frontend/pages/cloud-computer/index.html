@@ -1704,7 +1704,20 @@
           <div class="spec"><span>GPU</span><b>无独立 GPU</b></div>
         </div>
         <p class="note">空闲 <b class="num">30 分钟</b>自动暂停 · 单次最长运行 <b class="num">2 小时</b></p>
-        <div class="host-box connect-box">
+                <div class="host-box">
+          <div class="host-limit-title">任务</div>
+          <ul class="host-limits">
+            <li>总控派发的常驻腿，活来了走命令行直连 agent-browser-01</li>
+            <li>jpcard 打包构建，四台里最快（冷跑约 4 分 35 秒）</li>
+            <li>网页托管与文件下载分发、产物回收</li>
+          </ul>
+          <div class="host-limit-title">已部署</div>
+          <ul class="host-limits">
+            <li>静态镜像（Ports 公网网址，不自动跟仓库更新）</li>
+            <li>例子站（与静态镜像同址、按路径区分）</li>
+          </ul>
+        </div>
+<div class="host-box connect-box">
           <button class="host-toggle" type="button" aria-expanded="false" aria-controls="instaConnect">
             <svg class="cli-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l6-5-6-5"/><path d="M12 19h8"/></svg>
             <span class="cli-title"><b>命令行</b> · <span class="cli-state st-yes">可以</span> · CLI 直连</span>
@@ -1760,7 +1773,7 @@
           </div>
         </div>
         <div class="card-foot">
-          <span class="updated">更新时间 <span class="num">2026-11-13</span></span>
+          <span class="updated">更新时间 <span class="num">2026-12-03</span></span>
           <a class="open-btn" href="https://instabox.sh" target="_blank" rel="noopener noreferrer">打开控制台
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
@@ -1787,7 +1800,20 @@
           <div class="spec"><span>GPU</span><b class="num">2× Tesla T4 · 16 GB</b></div>
         </div>
         <p class="note">每周 <b class="num">30 小时</b>额度 · 按周重置</p>
-        <div class="host-box connect-box">
+                <div class="host-box">
+          <div class="host-limit-title">任务</div>
+          <ul class="host-limits">
+            <li>GPU 跑批：AI 视频分段生成、生图</li>
+            <li>jpcard 打包构建的一腿（CPU 会话约 17 分 52 秒）</li>
+            <li>数据抓取与批处理跑批</li>
+          </ul>
+          <div class="host-limit-title">已部署</div>
+          <ul class="host-limits">
+            <li>无常驻部署，会话结束工作区销毁</li>
+            <li>要留的产物存私有数据集，靠 API 回传</li>
+          </ul>
+        </div>
+<div class="host-box connect-box">
           <button class="host-toggle" type="button" aria-expanded="false" aria-controls="kaggleConnect">
             <svg class="cli-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l6-5-6-5"/><path d="M12 19h8"/></svg>
             <span class="cli-title"><b>命令行</b> · <span class="cli-state st-yes">已接通</span> · 官方 kaggle CLI ＋ 令牌已落地</span>
@@ -1824,7 +1850,7 @@
           </div>
         </div>
         <div class="card-foot">
-          <span class="updated">更新时间 <span class="num">2026-11-14</span></span>
+          <span class="updated">更新时间 <span class="num">2026-12-03</span></span>
           <a class="open-btn" href="https://www.kaggle.com" target="_blank" rel="noopener noreferrer">打开 Notebook
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
@@ -1851,7 +1877,19 @@
           <div class="spec"><span>GPU</span><b class="num">1× Tesla T4 · 15 GB</b></div>
         </div>
         <p class="note">单次会话最长 <b class="num">12 小时</b> · 结束清空</p>
-        <div class="host-box no connect-box">
+                <div class="host-box">
+          <div class="host-limit-title">任务</div>
+          <ul class="host-limits">
+            <li>临时 GPU 试验，浏览器里跑 Notebook</li>
+            <li>jpcard 打包后备腿（约 22 分钟）</li>
+          </ul>
+          <div class="host-limit-title">已部署</div>
+          <ul class="host-limits">
+            <li>无常驻部署，会话结束临时盘全清</li>
+            <li>笔记本本体存谷歌云端硬盘</li>
+          </ul>
+        </div>
+<div class="host-box no connect-box">
           <button class="host-toggle" type="button" aria-expanded="false" aria-controls="colabConnect">
             <svg class="cli-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l6-5-6-5"/><path d="M12 19h8"/></svg>
             <span class="cli-title"><b>命令行</b> · <span class="cli-state st-no">不可以</span> · 只能走浏览器</span>
@@ -1886,7 +1924,7 @@
           </div>
         </div>
         <div class="card-foot">
-          <span class="updated">更新时间 <span class="num">2026-11-13</span></span>
+          <span class="updated">更新时间 <span class="num">2026-12-03</span></span>
           <a class="open-btn" href="https://colab.research.google.com" target="_blank" rel="noopener noreferrer">打开控制台
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
@@ -1913,7 +1951,19 @@
           <div class="spec"><span>GPU</span><b>无独立 GPU</b></div>
         </div>
         <p class="note">免费档 · 含 <b class="num">1 个</b> Box · 空闲自动休眠</p>
-        <div class="host-box pending connect-box">
+                <div class="host-box">
+          <div class="host-limit-title">任务</div>
+          <ul class="host-limits">
+            <li>检测实测专用：jpcard 线上复测、页面验证都走它</li>
+            <li>备用打包机（能跑通但最慢，只作后备）</li>
+          </ul>
+          <div class="host-limit-title">已部署</div>
+          <ul class="host-limits">
+            <li>无常驻部署，无对外发布端口</li>
+            <li>一次性 5,000 credits，开机 100 credits/小时，活干完就关</li>
+          </ul>
+        </div>
+<div class="host-box pending connect-box">
           <button class="host-toggle" type="button" aria-expanded="false" aria-controls="simularConnect">
             <svg class="cli-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l6-5-6-5"/><path d="M12 19h8"/></svg>
             <span class="cli-title"><b>命令行</b> · <span class="cli-state st-pending">待接通</span> · 客户端现成、缺盒钥</span>
@@ -1950,7 +2000,7 @@
           </div>
         </div>
         <div class="card-foot">
-          <span class="updated">更新时间 <span class="num">2026-11-14</span></span>
+          <span class="updated">更新时间 <span class="num">2026-12-03</span></span>
           <a class="open-btn" href="https://www.simular.ai" target="_blank" rel="noopener noreferrer">打开控制台
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
@@ -1993,7 +2043,22 @@
           <div class="spec"><span>GPU</span><b>无</b></div>
         </div>
         <p class="note">年付 <b class="num">¥115.92</b> · <b class="num">2027-11-08</b> 到期</p>
-        <div class="host-box connect-box">
+                <div class="host-box">
+          <div class="host-limit-title">任务</div>
+          <ul class="host-limits">
+            <li>全站唯一的生产机：正式部署与生产服务</li>
+            <li>每天 09:42 自动巡检，异常才报</li>
+            <li>给国内手机与电脑当海外出口</li>
+          </ul>
+          <div class="host-limit-title">已部署</div>
+          <ul class="host-limits">
+            <li>word 背词站（jpcard 正式服务）</li>
+            <li>eg 例子站</li>
+            <li>Hysteria2 ＋ WireGuard 自建出口（带崩溃守护）</li>
+            <li>fail2ban 守 SSH</li>
+          </ul>
+        </div>
+<div class="host-box connect-box">
           <button class="host-toggle" type="button" aria-expanded="false" aria-controls="sgConnect">
             <svg class="cli-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l6-5-6-5"/><path d="M12 19h8"/></svg>
             <span class="cli-title"><b>命令行</b> · <span class="cli-state st-yes">可以</span> · SSH 直连</span>
@@ -2030,7 +2095,7 @@
           </div>
         </div>
         <div class="card-foot">
-          <span class="updated">更新时间 <span class="num">2026-11-12</span></span>
+          <span class="updated">更新时间 <span class="num">2026-12-03</span></span>
           <a class="open-btn" href="https://www.ucloud.cn" target="_blank" rel="noopener noreferrer">打开控制台
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
@@ -2072,7 +2137,17 @@
         </div>
         <p class="note">注册需本人<b>实体信用卡</b>验证 · 虚拟卡官方不接受</p>
         <div class="cli-bar pending"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l6-5-6-5"/><path d="M12 19h8"/></svg><span><b>命令行</b> · <span class="cli-state">未到手</span> · 到手后可 SSH</span></div>
-        <div class="host-box pending">
+                <div class="host-box">
+          <div class="host-limit-title">任务</div>
+          <ul class="host-limits">
+            <li>暂无，还没到手</li>
+          </ul>
+          <div class="host-limit-title">已部署</div>
+          <ul class="host-limits">
+            <li>无；办下来后进服务器区，当正牌 VPS 用</li>
+          </ul>
+        </div>
+<div class="host-box pending">
           <button class="host-toggle" type="button" aria-expanded="false" aria-controls="oracleBody">
             <span class="host-title">能当服务器 · 还没到手</span>
             <span class="host-toggle-label">展开详情</span>
@@ -2087,7 +2162,7 @@
           </div>
         </div>
         <div class="card-foot">
-          <span class="updated">更新时间 <span class="num">2026-11-12</span></span>
+          <span class="updated">更新时间 <span class="num">2026-12-03</span></span>
           <a class="open-btn" href="https://www.oracle.com/cloud/free/" target="_blank" rel="noopener noreferrer">打开官网
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
