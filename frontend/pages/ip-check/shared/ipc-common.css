@@ -243,5 +243,5 @@ main{padding:2px 16px 0;display:flex;flex-direction:column;gap:16px}
 .bgp-scroll{scrollbar-width:none}
 .bgp-scroll::-webkit-scrollbar{display:none}
 .tabs::-webkit-scrollbar{display:none}
-.tabs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 14px),transparent)}
+.tabs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
 .lk-l1,.lk-l2,.lk-l3,.st-l1,.st-l2,.st-l3{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 12px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 12px),transparent)}
