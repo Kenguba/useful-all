@@ -7,9 +7,9 @@
 <meta name="description" content="聚合 Claude、OpenAI、Cloudflare、GitHub 等 30 个主流服务的官方运行状态，故障自动置顶">
 <meta name="theme-color" content="#EEF6FA">
 <link rel="icon" href="../shared/favicon.svg">
-<link rel="preload" href="../shared/ipc-common.css?v=49" as="style">
-<link rel="preload" href="../shared/ipc-common.js?v=49" as="script">
-<link rel="stylesheet" href="../shared/ipc-common.css?v=49">
+<link rel="preload" href="../shared/ipc-common.css?v=50" as="style">
+<link rel="preload" href="../shared/ipc-common.js?v=50" as="script">
+<link rel="stylesheet" href="../shared/ipc-common.css?v=50">
 </head>
 <body>
 <div class="app-wrap">
@@ -34,8 +34,8 @@
   </div>
 </div>
 <div class="toast-bar" id="ipcToast"></div>
-<script src="../shared/ipc-common.js?v=49"></script>
-<script src="../shared/ipc-router.js?v=49"></script>
+<script src="../shared/ipc-common.js?v=50"></script>
+<script src="../shared/ipc-router.js?v=50"></script>
 <script>
 (function(){ /* IIFE：顶层 const SERVICES / IND、let results / pollTm 不进全局词法环境，SPA 换页重复执行不抛重声明错（同 ip 试点） */
 ipcChrome("status");reveal();
@@ -75,11 +75,18 @@ const SERVICES=[
 ];
 const IND={none:{cls:"ok",txt:"正常运行",sev:0},minor:{cls:"warn",txt:"轻微故障",sev:1},maintenance:{cls:"warn",txt:"维护中",sev:1},major:{cls:"bad",txt:"严重故障",sev:2},critical:{cls:"bad",txt:"重大故障",sev:3}};
 let results=SERVICES.map(()=>null);
+function hostOf(u){return u.split("/")[2]}
 function rowHtml(s,r){
-  if(!r)return "<div class='kv-row'><span class='kv-k'>"+escHtml(s.n)+"<span style='color:var(--tm);font-size:12px'> · "+escHtml(s.c)+"</span></span><span class='kv-v'><span class='chip'>状态未知</span></span></div>";
+  const host=hostOf(s.page);
+  const ic="<span class='st-ic'><i>"+escHtml(s.n.charAt(0))+"</i><img src='../shared/favst/"+host+".png' alt='' onerror='this.remove()'></span>";
+  const l1="<span class='st-l1'><a class='st-nm' href='"+s.page+"' target='_blank' rel='noopener'>"+escHtml(s.n)+"</a> <span class='chip' style='font-size:11px;padding:1px 7px'>"+escHtml(s.c)+"</span></span>";
+  const l2="<span class='st-l2'>"+escHtml(host)+"</span>";
+  if(!r)return "<div class='st-row'>"+ic+"<span class='st-mid'>"+l1+l2+"<span class='st-l3'>"+L("暂未取得官方状态","Status not available yet")+"</span></span><span class='st-rt'><span class='chip'>"+L("状态未知","Unknown")+"</span><span class='st-tm'>"+L("更新","Updated")+" —</span></span></div>";
   const m=IND[r.ind]||IND.none;
-  const inc=r.incidents&&r.incidents.length?"<div class='news-m'>"+escHtml(r.incidents[0].name)+"</div>":"";
-  return "<div class='kv-row'><span class='kv-k'><a href='"+s.page+"' target='_blank' rel='noopener'>"+escHtml(s.n)+"</a><span style='color:var(--tm);font-size:12px'> · "+escHtml(s.c)+"</span>"+inc+"</span><span class='kv-v'><span class='chip "+m.cls+"'>"+m.txt+"</span></span></div>";
+  const inc=r.incidents&&r.incidents.length;
+  const l3=inc?"<span class='st-l3 inc'>"+escHtml(r.incidents[0].name)+"</span>":"<span class='st-l3'>"+escHtml(r.desc||m.txt)+"</span>";
+  const tm=r.upd?L("更新","Updated")+" "+escHtml(r.upd.slice(11,16)):L("更新","Updated")+" —";
+  return "<div class='st-row'>"+ic+"<span class='st-mid'>"+l1+l2+l3+"</span><span class='st-rt'><span class='chip "+m.cls+"'>"+m.txt+"</span><span class='st-tm'>"+tm+"</span></span></div>";
 }
 function paint(){
   const bad=[],all=[];
@@ -99,7 +106,7 @@ async function load(){
     try{
       const j=await fetchJ(s.api,9000);
       if(!j||!j.status)throw new Error("bad");
-      results[i]={ind:j.status.indicator||"none",incidents:(j.incidents||[]).filter(x=>x.status!=="resolved"&&x.status!=="postmortem").slice(0,2)};
+      results[i]={ind:j.status.indicator||"none",desc:j.status.description||"",upd:(j.page&&j.page.updated_at)||"",incidents:(j.incidents||[]).filter(x=>x.status!=="resolved"&&x.status!=="postmortem").slice(0,2)};
     }catch(e){results[i]=null}
     if(vsig&&vsig.aborted)return;
     paint();
