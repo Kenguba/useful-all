@@ -1,10 +1,10 @@
-# AI商铺 · 库存轻量核对：每 5 分钟只核对已上榜商品的详情页库存，不做全量抓取
+# AI商铺 · 库存轻量核对：每 6 分钟只核对已上榜商品的详情页库存（另有 Cloudflare 每 12 分钟外部触发同一任务），不做全量抓取
 # 与 refresh-and-deploy 共用 concurrency group pages 串行，避免提交冲突；
 # 提交带 [skip ci]，防止触发 refresh-and-deploy 的 push 全量刷新；本 workflow 自带 Pages 部署。
 name: stock-check
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "*/6 * * * *"
   workflow_dispatch:
 permissions:
   contents: write
