@@ -219,3 +219,47 @@ function showToast(msg){const t=$("toastBanner");if(!t)return;t.textContent=msg;
   {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><rect x="4" y="8.5" width="16" height="10.5" rx="2.5"/><path d="M12 8.5V5"/><circle cx="12" cy="3.8" r="1.2"/><circle cx="9" cy="13.5" r="0.7" fill="currentColor" stroke="none"/><circle cx="15" cy="13.5" r="0.7" fill="currentColor" stroke="none"/><path d="M9.5 16.5h5"/></svg>',zh:"AI 厂商支持",en:"AI Vendor Support",dzh:"四大模型可用性判定",den:"Availability of 4 AI vendors",href:"ai/",sub:1},
   {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M9 4.5L3.5 6.3v13.2L9 17.7l6 1.8 5.5-1.8V4.5L15 6.3 9 4.5z"/><path d="M9 4.5v13.2"/><path d="M15 6.3v13.2"/></svg>',zh:"IP 出口地图",en:"IP Exit Map",dzh:"出口城市与经纬度",den:"Exit city & coordinates",href:"map/",sub:1},
   {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M6.2 5.6A8 8 0 0 1 20 12c0 2.5-.4 4.7-1.2 6.7"/><path d="M4.5 9.5A8 8 0 0 0 4 12c0 3.2.8 6 2.3 8.4"/><path d="M8.6 8.2A5.2 5.2 0 0 1 17 12c0 3-.5 5.6-1.5 8"/><path d="M9 12a3.2 3.2 0 0 1 6.4.6c.2 3-.2 5.7-1.1 8.1"/><path d="M12.2 15.2c.1 2.3-.2 4.4-.9 6.3"/></svg>',zh:"本机环境",en:"Local Environment",dzh:"指纹与 WebRTC 泄露检测",den:"Fingerprint & WebRTC leak test",href:"env/",sub:1},
+
+## [E6] 首页分流出口汇总板块迁出（2026-12-03／v36／已归档）
+- 位置锚点：index.html 的 </article>（主卡）之后、</main> 之前（splitCard 板块）；splitFallback 函数与分流桩 IIFE 在分流注释段（详情桩之后）
+- 删除原因：ken 定——首页只保留之前的九个板块，批量逐站探测的多余板块挪到独立页 split/（分流测试）；渲染逻辑随板块迁到 split/index.html 内联脚本，样式迁入 shared/ipc-common.css
+- 恢复方法：把下方板块原文放回主卡之后，splitFallback 与分流桩放回原位，CHUNK_CSS 改回 {report:1,split:1}，并恢复 home/ipc-home-split.js 与 .css（原文在 home 归档 [E6]）
+- 原文：
+【splitCard 板块】
+      <section class="ippure-card" id="splitCard">
+        <div class="layer2-card">
+          <div class="env-sec-title">
+            <span>分流出口汇总</span>
+            <button type="button" class="detect-btn" id="btnSplitRun">重新检测</button>
+          </div>
+          <div class="split-sum" id="splitSummary">正在逐站检测各自的出口 IP 与连通延迟</div>
+          <table class="split-table"><tbody id="splitBody"></tbody></table>
+          <div class="split-sum" style="padding-top:8px">出口 IP 经目标站的 Cloudflare trace 接口回显，是访问该站时真正使用的出口；未提供 trace 的站点只测连通延迟，出口标未测到</div>
+        </div>
+      </section>
+
+【splitFallback 函数】
+function splitFallback(){
+  const sm=$("splitSummary");if(!sm||sm.querySelector(".split-retry"))return;
+  const zh=curLang==="zh";
+  sm.innerHTML=(zh?"分流汇总模块加载失败。":"Split module failed to load. ")+"<button type='button' class='split-retry' style='padding:2px 14px;border-radius:999px;border:var(--dv);background:var(--cb);color:var(--tp);cursor:pointer;font-size:12.5px'>"+(zh?"重试":"Retry")+"</button>";
+  sm.querySelector(".split-retry").addEventListener("click",()=>{loadChunk("split").then(a=>a.run()).catch(()=>{})});
+}
+
+【分流桩 IIFE】
+/* ---------- 分流出口汇总（懒加载块 home/ipc-home-split.js）：滚近触发 / 空闲预取 / 按钮重测 ---------- */
+function splitFallback(){
+  const sm=$("splitSummary");if(!sm||sm.querySelector(".split-retry"))return;
+  const zh=curLang==="zh";
+  sm.innerHTML=(zh?"分流汇总模块加载失败。":"Split module failed to load. ")+"<button type='button' class='split-retry' style='padding:2px 14px;border-radius:999px;border:var(--dv);background:var(--cb);color:var(--tp);cursor:pointer;font-size:12.5px'>"+(zh?"重试":"Retry")+"</button>";
+  sm.querySelector(".split-retry").addEventListener("click",()=>{loadChunk("split").then(a=>a.run()).catch(()=>{})});
+}
+(function(){
+  var card=$("splitCard");
+  if(card&&window.IPC&&IPC.lazyStart)IPC.lazyStart(card,function(){loadChunk("split").then(function(a){a.kick()}).catch(function(){splitFallback()})});
+  else loadChunk("split").then(function(a){a.kick()}).catch(function(){});
+  if(window.IPC&&IPC.idle)IPC.idle(function(){loadChunk("split").catch(function(){})});
+  var btn=$("btnSplitRun");
+  if(btn)btn.addEventListener("click",function(){loadChunk("split").then(function(a){a.run()}).catch(function(){splitFallback()})});
+})();
+

@@ -186,3 +186,11 @@ main{padding:2px 16px 0;display:flex;flex-direction:column;gap:16px}
 .bgp-scroll svg{min-width:520px;width:100%;height:auto;display:block}
 .nb-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:var(--dv);font-size:13px}
 .nb-row .dm{margin-left:auto;color:var(--ts);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* 分流测试页（原首页分流块迁出）：逐站出口表格 */
+.split-sum{font-size:13px;color:var(--ts);line-height:1.6;padding:2px 0 8px}
+      .split-table{width:100%;border-collapse:collapse}
+      .split-table td{padding:8px 4px;font-size:13.5px;border-bottom:var(--dv);vertical-align:middle}
+      .split-table tr:last-child td{border-bottom:none}
+      .split-ip{font-weight:700;font-variant-numeric:tabular-nums;word-break:break-all}
+      .split-loc{color:var(--tm);font-size:12px}
+      .split-lat{color:var(--ts);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}

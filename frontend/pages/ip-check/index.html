@@ -7,9 +7,9 @@
 <meta name="description" content="IP 地址信息与纯净度检测：ASN、地理位置、人机流量比、IP 来源与属性、IPPure 系数">
 <meta name="theme-color" content="#EEF6FA">
 <link rel="icon" href="shared/favicon.svg">
-<link rel="preload" href="shared/ipc-common.css?v=35" as="style">
-<link rel="preload" href="shared/ipc-common.js?v=35" as="script">
-<link rel="stylesheet" href="shared/ipc-common.css?v=35">
+<link rel="preload" href="shared/ipc-common.css?v=36" as="style">
+<link rel="preload" href="shared/ipc-common.js?v=36" as="script">
+<link rel="stylesheet" href="shared/ipc-common.css?v=36">
 <style>
     /* ================= 1. 核心动态 CSS 变量体系（完整继承 Ai比价.html 12色弥散系统） ================= */
     :root {
@@ -1124,17 +1124,6 @@
       <section class="ipc-card rv" id="blkBgp" style="--d:.3s"><div class="ipc-hd"><span class="ipc-title">BGP 拓扑与邻居</span></div><div id="bgpBox" data-skel="bgp"></div></section>
       <section class="ipc-card rv" id="blkScenes" style="--d:.35s"><div class="ipc-hd"><span class="ipc-title">适用场景</span></div><div id="gridBox" data-skel="grid"></div><div id="baseBox" data-skel="kvnote:5"></div></section>
       <section class="ipc-card rv" id="blkEnv" style="--d:.4s"><div class="ipc-hd"><span class="ipc-title">本机环境与泄露检测</span><button class="btn-pill" type="button" id="rerun">重新检测</button></div><div id="fpBox"></div><div id="rtcBox" data-skel="kv:5"></div><div class="ipc-note">深度检测见 <a href="dns/" style="color:var(--ta);font-weight:700">DNS 泄露页</a> 与 <a href="webrtc/" style="color:var(--ta);font-weight:700">WebRTC 页</a></div></section>
-      <section class="ippure-card" id="splitCard">
-        <div class="layer2-card">
-          <div class="env-sec-title">
-            <span>分流出口汇总</span>
-            <button type="button" class="detect-btn" id="btnSplitRun">重新检测</button>
-          </div>
-          <div class="split-sum" id="splitSummary">正在逐站检测各自的出口 IP 与连通延迟</div>
-          <table class="split-table"><tbody id="splitBody"></tbody></table>
-          <div class="split-sum" style="padding-top:8px">出口 IP 经目标站的 Cloudflare trace 接口回显，是访问该站时真正使用的出口；未提供 trace 的站点只测连通延迟，出口标未测到</div>
-        </div>
-      </section>
     </main>
 
 
@@ -1155,9 +1144,9 @@
 
   
 
-<script src="shared/ipc-common.js?v=35"></script>
-<script src="shared/ipc-data.js?v=35"></script>
-<script src="shared/ipc-router.js?v=35"></script>
+<script src="shared/ipc-common.js?v=36"></script>
+<script src="shared/ipc-data.js?v=36"></script>
+<script src="shared/ipc-router.js?v=36"></script>
 <script>
 (function(){
 "use strict";
@@ -1390,6 +1379,7 @@ const NAV_ITEMS=[
   {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/></svg>',zh:"Claude 检测",en:"Claude Check",dzh:"三出口、信任评分与可用性",den:"Exits, trust score & availability",href:"claude/"},
   {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><rect x="4" y="8.5" width="16" height="10.5" rx="2.5"/><path d="M12 8.5V5"/><circle cx="12" cy="3.8" r="1.2"/></svg>',zh:"GPT 检测",en:"GPT Check",dzh:"ChatGPT / Codex 出口与可用性",den:"ChatGPT / Codex exit & availability",href:"gpt/"},
   {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="19.4" r="1.1" fill="currentColor" stroke="none"/></svg>',zh:"网络连通",en:"Connectivity",dzh:"全球 40+ 站点本地延迟实测",den:"Local latency to 40+ global sites",href:"link/"},
+  {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="19.4" r="1.1" fill="currentColor" stroke="none"/></svg>',zh:"分流测试",en:"Split Test",dzh:"逐站出口 IP 与分流判定",den:"Per-site exit IP & routing",href:"split/"},
   {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5a13.5 13.5 0 0 1 0 17a13.5 13.5 0 0 1 0-17z"/></svg>',zh:"DNS 泄露",en:"DNS Leak",dzh:"权威日志法 + DoH 兜底判定",den:"Authoritative log method with DoH fallback",href:"dns/"},
   {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M6.2 5.6A8 8 0 0 1 20 12c0 2.5-.4 4.7-1.2 6.7"/><path d="M4.5 9.5A8 8 0 0 0 4 12c0 3.2.8 6 2.3 8.4"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>',zh:"WebRTC 检测",en:"WebRTC Check",dzh:"UDP 出口与 ICE 候选实测",den:"UDP exit & ICE candidates",href:"webrtc/"},
   {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M7 18.5h9.5a4.3 4.3 0 0 0 .8-8.5A6 6 0 0 0 5.6 11 3.8 3.8 0 0 0 7 18.5z"/></svg>',zh:"Cloudflare 节点",en:"Cloudflare",dzh:"命中节点、WARP 与边缘测速",den:"Colo, WARP & edge speed test",href:"cloudflare/"},
@@ -1883,7 +1873,7 @@ $("refreshBtn").addEventListener("click",()=>{$("refreshBtn").classList.remove("
 /* ================= 懒加载块桥（Batch C：报告 / 历史写入 / 分流汇总拆至 home/ 目录） =================
    加载器 + 上下文 + 入口桩：块脚本以当前视图 signal 登记到 IPC.home_<name>，view 对不上即未就绪；
    报告块预取触发点：主检测完成（runQuery 的 idle 回调 → rptPrefetch）、指针悬停 / 按下快照钮，点开即开；
-   块加载失败即清缓存与注入节点，下次触发可重试，报告与分流各有原地降级提示（rptFallback / splitFallback）。 */
+   块加载失败即清缓存与注入节点，下次触发可重试，报告有原地降级提示（rptFallback）。 */
 const histPending=[];
 const homeCtx={vsig:vsig,
   get $(){return $},get TD(){return TD},get DYN(){return DYN},
@@ -1893,7 +1883,7 @@ const homeCtx={vsig:vsig,
   toast:toast,scoreLabel:scoreLabel,attrName:attrName,fmtTime:fmtTime,starMask:starMask,
   histPending:histPending,histGet:()=>histList,histSet:v=>{histList=v;renderHistory()}};
 window.IPC.homeCtx=homeCtx;
-const CHUNK_CSS={report:1,split:1};
+const CHUNK_CSS={report:1};
 const chunkLoads={};
 function chunkApi(name){const h=window.IPC["home_"+name];return h&&h.view===vsig?h.api:null}
 function loadChunk(name){
@@ -1901,8 +1891,8 @@ function loadChunk(name){
   if(chunkLoads[name])return chunkLoads[name];
   const view=document.querySelector("[data-view='home']")||document.body;
   let link=null;
-  if(CHUNK_CSS[name]){link=document.createElement("link");link.rel="stylesheet";link.href="home/ipc-home-"+name+".css?v=35";view.appendChild(link)}
-  const sc=document.createElement("script");sc.src="home/ipc-home-"+name+".js?v=35";
+  if(CHUNK_CSS[name]){link=document.createElement("link");link.rel="stylesheet";link.href="home/ipc-home-"+name+".css?v=36";view.appendChild(link)}
+  const sc=document.createElement("script");sc.src="home/ipc-home-"+name+".js?v=36";
   const p=new Promise((resolve,reject)=>{
     let settled=false;
     const tm=setTimeout(()=>{if(!settled){settled=true;reject(new Error("chunk timeout: "+name))}},12000);
@@ -2044,21 +2034,6 @@ fetchT("https://www.cloudflare.com/cdn-cgi/trace",4000).then(t=>{
   });
 })();
 
-/* ---------- 分流出口汇总（懒加载块 home/ipc-home-split.js）：滚近触发 / 空闲预取 / 按钮重测 ---------- */
-function splitFallback(){
-  const sm=$("splitSummary");if(!sm||sm.querySelector(".split-retry"))return;
-  const zh=curLang==="zh";
-  sm.innerHTML=(zh?"分流汇总模块加载失败。":"Split module failed to load. ")+"<button type='button' class='split-retry' style='padding:2px 14px;border-radius:999px;border:var(--dv);background:var(--cb);color:var(--tp);cursor:pointer;font-size:12.5px'>"+(zh?"重试":"Retry")+"</button>";
-  sm.querySelector(".split-retry").addEventListener("click",()=>{loadChunk("split").then(a=>a.run()).catch(()=>{})});
-}
-(function(){
-  var card=$("splitCard");
-  if(card&&window.IPC&&IPC.lazyStart)IPC.lazyStart(card,function(){loadChunk("split").then(function(a){a.kick()}).catch(function(){splitFallback()})});
-  else loadChunk("split").then(function(a){a.kick()}).catch(function(){});
-  if(window.IPC&&IPC.idle)IPC.idle(function(){loadChunk("split").catch(function(){})});
-  var btn=$("btnSplitRun");
-  if(btn)btn.addEventListener("click",function(){loadChunk("split").then(function(a){a.run()}).catch(function(){splitFallback()})});
-})();
 })();
 </script>
 </body>
