@@ -442,6 +442,8 @@ a.tag{min-height:40px}
 .rot-big:hover{border-color:var(--faint);color:var(--text)}
 .rot-big svg{flex:none}
 .rot-big[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+/* in the split view the head's rotate button would be the return — it lives only at the bottom of the left rail there, never duplicated in the head */
+body.split-on .rot-big{display:none}
 html,body{overflow-x:hidden;overflow-x:clip}
 /* ===== embedded rotated stage: on portrait phones the diagram already sits rotated 90 degrees in its section ===== */
 .topo-viewport.emb-rot{overflow:hidden;position:relative}
@@ -492,10 +494,12 @@ html,body{overflow-x:hidden;overflow-x:clip}
 #splitView{display:none}
 body.split-on{overflow:hidden!important}
 body.split-on #splitView{display:flex;position:fixed;inset:0;height:100dvh;z-index:200;background:var(--bg);color:var(--text)}
+/* while the split view is active the page head is completely hidden — it must not eat a row of the small screen; the rail's bottom return icon is the only way out */
+body.split-on .page-head{display:none}
 /* portrait viewer that never reports landscape: the split view lives inside a rotated stage (JS sets its width/height to the swapped viewport size), so turning the phone makes 左导航+右预览 read upright */
 body.split-rot{overflow:hidden!important}
 body.split-rot #splitView{inset:auto;left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%) rotate(90deg)}
-/* left rail: narrow sliver (44px <= 48px) holding strictly three blocks — 全图 / 门牌 / 详解 — nothing else */
+/* left rail: narrow sliver (44px <= 48px) holding strictly three blocks — 全图 / 门牌 / 详解 — plus the return icon pinned to its very bottom */
 .split-nav{width:44px;min-width:44px;max-width:44px;flex:none;height:100%;overflow:hidden;background:var(--surface);border-right:1px solid var(--border);padding:6px 3px;display:flex;flex-direction:column}
 #splitNavItems{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0}
 .split-nav-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;flex:1;min-height:0;background:transparent;border:1px solid transparent;border-radius:9px;padding:6px 2px;cursor:pointer;font-family:inherit;color:var(--muted)}
@@ -504,6 +508,10 @@ body.split-rot #splitView{inset:auto;left:50%;top:50%;right:auto;bottom:auto;tra
 .split-nav-item:hover{border-color:var(--border)}
 .split-nav-item[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
 .split-nav-item[aria-current="true"] .nl{color:#fff}
+/* return/exit icon: last element of the rail, pinned to the rail's very bottom, icon-only inside the 44px rail */
+.split-rail-return{margin-top:auto;flex:none;display:flex;align-items:center;justify-content:center;width:100%;height:38px;padding:0;background:var(--surface2);color:var(--text2);border:1px solid var(--border);border-radius:10px;cursor:pointer;font-family:inherit}
+.split-rail-return:hover{border-color:var(--faint);color:var(--text)}
+.split-rail-return svg{flex:none}
 .split-preview-wrap{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;position:relative;background:var(--bg2)}
 .reset-bar-btn{display:inline-flex;align-items:center;min-height:36px;padding:5px 11px;background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;flex:none}
 .reset-bar-btn[hidden]{display:none}
@@ -613,7 +621,7 @@ body.split-rot #splitView{inset:auto;left:50%;top:50%;right:auto;bottom:auto;tra
 <svg class="icon-sun" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
 <span id="themeLabel">浅色</span>
 </button>
-<span class="build-stamp mono" title="构建版本 v26 · 2026-12-04">v26</span>
+<span class="build-stamp mono" title="构建版本 v27 · 2026-12-04">v27</span>
 </div>
 </header>
 
@@ -1022,6 +1030,9 @@ body.split-rot #splitView{inset:auto;left:50%;top:50%;right:auto;bottom:auto;tra
 <div id="splitView" aria-label="横屏分栏视图">
 <nav class="split-nav" id="splitNav" aria-label="架构导航">
 <div id="splitNavItems"></div>
+<button type="button" class="split-rail-return" id="splitReturnBtn" aria-label="转回来 · 不旋转" title="转回来 · 不旋转">
+<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+</button>
 </nav>
 <div class="split-preview-wrap">
 <div id="splitPreview"><div id="splitPreviewInner"></div></div>
@@ -1911,8 +1922,7 @@ function spApplyRotSize(){
 var sv=document.getElementById('splitView');
 if(!sv)return;
 if(!splitOn){sv.style.width='';sv.style.height='';sv.style.top='';sv.style.transform='';return;}
-var hd=document.querySelector('.page-head');
-var HH=(splitOn&&hd)?hd.offsetHeight:0;
+var HH=0;/* split view is full-screen: the page head is hidden while split is active, so no head height is reserved and no top offset is applied */
 if(splitRot){sv.style.width=(window.innerHeight-HH)+'px';sv.style.height=window.innerWidth+'px';sv.style.top='';sv.style.transform='translate(-50%,-50%) rotate(90deg) translateX('+(HH/2)+'px)';}
 else{sv.style.width='';sv.style.height='calc(100dvh - '+HH+'px)';sv.style.top=HH+'px';sv.style.transform='';}
 }
@@ -1944,6 +1954,13 @@ document.getElementById('btnH').addEventListener('click',function(){setTimeout(s
 document.getElementById('btnV').addEventListener('click',function(){setTimeout(syncSplit,200);});
 var spRot=document.getElementById('rotBigBtn');
 if(spRot)spRot.addEventListener('click',function(){setTimeout(syncSplit,220);});
+/* return lives at the bottom of the left rail in split view: same exit as the head's return — rotated split turns the rotation off; genuine-landscape split leaves 横向 — then syncSplit closes the split view */
+var splitReturnBtn=document.getElementById('splitReturnBtn');
+if(splitReturnBtn)splitReturnBtn.addEventListener('click',function(){
+if(splitRot){embUserOff=true;if(typeof disableEmbRot==='function')disableEmbRot();}
+else{var bv=document.getElementById('btnV');if(bv)bv.click();}
+setTimeout(syncSplit,220);
+});
 window.addEventListener('load',function(){setTimeout(syncSplit,120);});
 syncSplit();
 setTimeout(syncSplit,400);
