@@ -7,9 +7,9 @@
 <meta name="description" content="IP 地址信息与纯净度检测：ASN、地理位置、人机流量比、IP 来源与属性、IPPure 系数">
 <meta name="theme-color" content="#EEF6FA">
 <link rel="icon" href="shared/favicon.svg">
-<link rel="preload" href="shared/ipc-common.css?v=36" as="style">
-<link rel="preload" href="shared/ipc-common.js?v=36" as="script">
-<link rel="stylesheet" href="shared/ipc-common.css?v=36">
+<link rel="preload" href="shared/ipc-common.css?v=37" as="style">
+<link rel="preload" href="shared/ipc-common.js?v=37" as="script">
+<link rel="stylesheet" href="shared/ipc-common.css?v=37">
 <style>
     /* ================= 1. 核心动态 CSS 变量体系（完整继承 Ai比价.html 12色弥散系统） ================= */
     :root {
@@ -1123,7 +1123,7 @@
       <section class="ipc-card rv" id="blkMap" style="--d:.25s"><div class="ipc-hd"><span class="ipc-title">出口地图定位</span><span class="chip" id="coordChip">检测中</span></div><div id="mapBox" data-skel="map"></div><div id="sumBox" data-skel="kv:6"></div><div class="ipc-note">地图：OpenStreetMap，标记为 IP 大致位置，精度到城市级</div></section>
       <section class="ipc-card rv" id="blkBgp" style="--d:.3s"><div class="ipc-hd"><span class="ipc-title">BGP 拓扑与邻居</span></div><div id="bgpBox" data-skel="bgp"></div></section>
       <section class="ipc-card rv" id="blkScenes" style="--d:.35s"><div class="ipc-hd"><span class="ipc-title">适用场景</span></div><div id="gridBox" data-skel="grid"></div><div id="baseBox" data-skel="kvnote:5"></div></section>
-      <section class="ipc-card rv" id="blkEnv" style="--d:.4s"><div class="ipc-hd"><span class="ipc-title">本机环境与泄露检测</span><button class="btn-pill" type="button" id="rerun">重新检测</button></div><div id="fpBox"></div><div id="rtcBox" data-skel="kv:5"></div><div class="ipc-note">深度检测见 <a href="dns/" style="color:var(--ta);font-weight:700">DNS 泄露页</a> 与 <a href="webrtc/" style="color:var(--ta);font-weight:700">WebRTC 页</a></div></section>
+      <section class="ipc-card rv" id="blkEnv" style="--d:.4s"><div class="ipc-hd"><span class="ipc-title">本机环境与泄露检测</span><button class="btn-pill" type="button" id="rerun">重新检测</button></div><div id="fpBox" data-skel="kv:10"></div><div id="rtcBox" data-skel="kv:5"></div><div class="ipc-note">深度检测见 <a href="dns/" style="color:var(--ta);font-weight:700">DNS 泄露页</a> 与 <a href="webrtc/" style="color:var(--ta);font-weight:700">WebRTC 页</a></div></section>
     </main>
 
 
@@ -1144,9 +1144,9 @@
 
   
 
-<script src="shared/ipc-common.js?v=36"></script>
-<script src="shared/ipc-data.js?v=36"></script>
-<script src="shared/ipc-router.js?v=36"></script>
+<script src="shared/ipc-common.js?v=37"></script>
+<script src="shared/ipc-data.js?v=37"></script>
+<script src="shared/ipc-router.js?v=37"></script>
 <script>
 (function(){
 "use strict";
@@ -1891,8 +1891,8 @@ function loadChunk(name){
   if(chunkLoads[name])return chunkLoads[name];
   const view=document.querySelector("[data-view='home']")||document.body;
   let link=null;
-  if(CHUNK_CSS[name]){link=document.createElement("link");link.rel="stylesheet";link.href="home/ipc-home-"+name+".css?v=36";view.appendChild(link)}
-  const sc=document.createElement("script");sc.src="home/ipc-home-"+name+".js?v=36";
+  if(CHUNK_CSS[name]){link=document.createElement("link");link.rel="stylesheet";link.href="home/ipc-home-"+name+".css?v=37";view.appendChild(link)}
+  const sc=document.createElement("script");sc.src="home/ipc-home-"+name+".js?v=37";
   const p=new Promise((resolve,reject)=>{
     let settled=false;
     const tm=setTimeout(()=>{if(!settled){settled=true;reject(new Error("chunk timeout: "+name))}},12000);
@@ -2016,13 +2016,14 @@ fetchT("https://www.cloudflare.com/cdn-cgi/trace",4000).then(t=>{
   function go(){loadChunk("detail").then(function(a){a.kick()}).catch(function(){})}
   if(blk&&window.IPC&&IPC.lazyStart)IPC.lazyStart(blk,go);else go();
   if(window.IPC&&IPC.idle)IPC.idle(function(){loadChunk("detail").catch(function(){})});
+  /* 板块定位钉住：1:1 骨架占位为基础，虚拟列表式动态高度修正兜底——上方块高度变化把目标顶动时按差值即时修正，直到稳定；用户手势即停 */
+  var pinEl=null,pinRO=null,pinT=0,pinCapT=0,pinOffPx=84;
+  function pinOff(){if(pinRO){pinRO.disconnect();pinRO=null}clearTimeout(pinT);clearTimeout(pinCapT);pinEl=null;["wheel","touchstart","keydown"].forEach(function(ev){removeEventListener(ev,pinOff)})}
+  function pinAlign(){if(!pinEl)return;var d=pinEl.getBoundingClientRect().top-pinOffPx;if(Math.abs(d)>1)window.scrollTo({top:window.scrollY+d,behavior:"instant"})}
+  function pinArm(){clearTimeout(pinT);pinT=setTimeout(pinOff,900)}
+  function pinTo(el){if(!el)return;pinOff();pinEl=el;pinOffPx=parseFloat(getComputedStyle(el).scrollMarginTop)||84;pinAlign();if(!window.ResizeObserver)return;pinRO=new ResizeObserver(function(){pinAlign();pinArm()});document.querySelectorAll("main article,main section").forEach(function(x){pinRO.observe(x)});pinArm();pinCapT=setTimeout(pinOff,9000);["wheel","touchstart","keydown"].forEach(function(ev){addEventListener(ev,pinOff,{passive:true})})}
   var h=location.hash||"";
-  if(/^#(blk\w+|ipCard)$/.test(h)){
-    go();
-    var el=document.querySelector(h);
-    if(el){var done=false;["wheel","touchstart","keydown"].forEach(function(ev){addEventListener(ev,function(){done=true},{once:true,passive:true})});
-      [450,1600].forEach(function(ms){setTimeout(function(){if(!done)el.scrollIntoView({block:"start"})},ms)})}
-  }
+  if(/^#(blk\w+|ipCard)$/.test(h)){go();pinTo(document.querySelector(h))}
   var list=$("navMenuList");
   if(list)list.addEventListener("click",function(e){
     var a=e.target&&e.target.closest?e.target.closest("a[href^='#']"):null;if(!a)return;
@@ -2030,7 +2031,7 @@ fetchT("https://www.cloudflare.com/cdn-cgi/trace",4000).then(t=>{
     if(a.getAttribute("href")==="#"){if(window.IPC&&IPC.stack&&IPC.stack.top())IPC.stack.dismiss();window.scrollTo({top:0,behavior:"smooth"});return}
     var t=document.querySelector(a.getAttribute("href"));if(!t)return;
     if(window.IPC&&IPC.stack&&IPC.stack.top())IPC.stack.dismiss();
-    setTimeout(function(){t.scrollIntoView({behavior:"smooth",block:"start"})},60);
+    pinTo(t);
   });
 })();
 
