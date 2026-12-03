@@ -7,9 +7,9 @@
 <meta name="description" content="IP 地址信息与纯净度检测：ASN、地理位置、人机流量比、IP 来源与属性、IPPure 系数">
 <meta name="theme-color" content="#EEF6FA">
 <link rel="icon" href="shared/favicon.svg">
-<link rel="preload" href="shared/ipc-common.css?v=34" as="style">
-<link rel="preload" href="shared/ipc-common.js?v=34" as="script">
-<link rel="stylesheet" href="shared/ipc-common.css?v=34">
+<link rel="preload" href="shared/ipc-common.css?v=35" as="style">
+<link rel="preload" href="shared/ipc-common.js?v=35" as="script">
+<link rel="stylesheet" href="shared/ipc-common.css?v=35">
 <style>
     /* ================= 1. 核心动态 CSS 变量体系（完整继承 Ai比价.html 12色弥散系统） ================= */
     :root {
@@ -1155,9 +1155,9 @@
 
   
 
-<script src="shared/ipc-common.js?v=34"></script>
-<script src="shared/ipc-data.js?v=34"></script>
-<script src="shared/ipc-router.js?v=34"></script>
+<script src="shared/ipc-common.js?v=35"></script>
+<script src="shared/ipc-data.js?v=35"></script>
+<script src="shared/ipc-router.js?v=35"></script>
 <script>
 (function(){
 "use strict";
@@ -1377,7 +1377,7 @@ IPC.pressDrag({el:$("hamburgerBtn"),threshold:320,itemSelector:".nav-item",
   onClick:toggleNavMenu});
 /* ================= 顶部导航菜单 ================= */
 const NAV_ITEMS=[
-  {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M12 3l7 2.8v5.4c0 4.4-2.9 7.4-7 9.3-4.1-1.9-7-4.9-7-9.3V5.8z"/><path d="M9.3 11.8l2 2 3.6-4.1"/></svg>',zh:"IP 信息",en:"IP Info",dzh:"本机出口与属性总览",den:"Exit IP overview",href:"#ipCard",sub:1},
+  {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M12 3l7 2.8v5.4c0 4.4-2.9 7.4-7 9.3-4.1-1.9-7-4.9-7-9.3V5.8z"/><path d="M9.3 11.8l2 2 3.6-4.1"/></svg>',zh:"IP 信息",en:"IP Info",dzh:"本机出口与属性总览",den:"Exit IP overview",href:"#",sub:1},
   {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M12 21.2S5 15.9 5 10a7 7 0 1 1 14 0c0 5.9-7 11.2-7 11.2z"/><circle cx="12" cy="10" r="2.6"/></svg>',zh:"位置详情",en:"Location Details",dzh:"主机、ASN 与运营商",den:"Host, ASN & ISP",href:"#blkLoc",sub:1},
   {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M12 3l7 2.8v5.4c0 4.4-2.9 7.4-7 9.3-4.1-1.9-7-4.9-7-9.3V5.8z"/><path d="M9.3 11.8l2 2 3.6-4.1"/></svg>',zh:"风险详情",en:"Risk Details",dzh:"风险信号逐项明细",den:"Risk signals in detail",href:"#blkRisk",sub:1},
   {icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/><path d="M8.5 11h5M11 8.5v5"/></svg>',zh:"WHOIS",en:"WHOIS",dzh:"企业与注册信息",den:"Company & registry",href:"#blkWhois",sub:1},
@@ -1901,8 +1901,8 @@ function loadChunk(name){
   if(chunkLoads[name])return chunkLoads[name];
   const view=document.querySelector("[data-view='home']")||document.body;
   let link=null;
-  if(CHUNK_CSS[name]){link=document.createElement("link");link.rel="stylesheet";link.href="home/ipc-home-"+name+".css?v=34";view.appendChild(link)}
-  const sc=document.createElement("script");sc.src="home/ipc-home-"+name+".js?v=34";
+  if(CHUNK_CSS[name]){link=document.createElement("link");link.rel="stylesheet";link.href="home/ipc-home-"+name+".css?v=35";view.appendChild(link)}
+  const sc=document.createElement("script");sc.src="home/ipc-home-"+name+".js?v=35";
   const p=new Promise((resolve,reject)=>{
     let settled=false;
     const tm=setTimeout(()=>{if(!settled){settled=true;reject(new Error("chunk timeout: "+name))}},12000);
@@ -2037,6 +2037,7 @@ fetchT("https://www.cloudflare.com/cdn-cgi/trace",4000).then(t=>{
   if(list)list.addEventListener("click",function(e){
     var a=e.target&&e.target.closest?e.target.closest("a[href^='#']"):null;if(!a)return;
     e.preventDefault();
+    if(a.getAttribute("href")==="#"){if(window.IPC&&IPC.stack&&IPC.stack.top())IPC.stack.dismiss();window.scrollTo({top:0,behavior:"smooth"});return}
     var t=document.querySelector(a.getAttribute("href"));if(!t)return;
     if(window.IPC&&IPC.stack&&IPC.stack.top())IPC.stack.dismiss();
     setTimeout(function(){t.scrollIntoView({behavior:"smooth",block:"start"})},60);
