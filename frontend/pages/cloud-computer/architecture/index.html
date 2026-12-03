@@ -1037,21 +1037,22 @@ body.split-rot #splitView{inset:auto;left:50%;top:50%;right:auto;bottom:auto;tra
 </div>
 
 <script>
+var ge=document.getElementById.bind(document);var dq=document.querySelector.bind(document);var dqa=document.querySelectorAll.bind(document);
 var root=document.documentElement;
-var label=document.getElementById('themeLabel');
-var tcMeta=document.getElementById('tcMeta');
+var label=ge('themeLabel');
+var tcMeta=ge('tcMeta');
 function syncThemeColor(){if(tcMeta)tcMeta.setAttribute('content',root.getAttribute('data-theme')==='light'?'#ffffff':'#000000');}
 function syncLabel(){label.textContent=root.getAttribute('data-theme')==='dark'?'浅色':'深色'}
 syncLabel();
 syncThemeColor();
-document.getElementById('themeBtn').addEventListener('click',function(){
+ge('themeBtn').addEventListener('click',function(){
 root.setAttribute('data-theme',root.getAttribute('data-theme')==='dark'?'light':'dark');
 syncLabel();
 syncThemeColor();
 });
 /* ===== topology orientation toggle (default: horizontal) ===== */
-var topoMain=document.getElementById('topoMain');
-var topoVp=document.getElementById('topoViewport');
+var topoMain=ge('topoMain');
+var topoVp=ge('topoViewport');
 /* ===== gesture zoom state: gz transform is a screen-space prefix (translate+scale) composed BEFORE the base fit/rotation transform, so pinch zooms toward the fingers in both the rotated portrait stage and the landscape stage ===== */
 var gzScale=1,gzTx=0,gzTy=0,gzBase='';
 function gzPrefix(){return (gzScale===1&&gzTx===0&&gzTy===0)?'':'translate('+gzTx+'px,'+gzTy+'px) scale('+gzScale+') ';}
@@ -1061,7 +1062,7 @@ var zoomed=gzScale>1.02||Math.abs(gzTx)>2||Math.abs(gzTy)>2;
 if(window.__syncResetBar)window.__syncResetBar();
 topoVp.classList.toggle('gz-on',gzScale>1.02);
 topoVp.style.touchAction=(gzScale>1.02||(typeof gzPinch!=='undefined'&&gzPinch))?'none':'pan-x pan-y';
-var zb=document.getElementById('zoomBtn');if(zb&&typeof landActive!=='undefined'&&landActive){zb.setAttribute('aria-label',gzScale>1.02?'看全图':'放大看');zb.title=gzScale>1.02?'看全图':'放大看';}
+var zb=ge('zoomBtn');if(zb&&typeof landActive!=='undefined'&&landActive){zb.setAttribute('aria-label',gzScale>1.02?'看全图':'放大看');zb.title=gzScale>1.02?'看全图':'放大看';}
 }
 function resetGz(){gzScale=1;gzTx=0;gzTy=0;applyTopoTransform();topoVp.scrollLeft=0;topoVp.scrollTop=0;}
 function gzZoomAt(fx,fy,newScale){
@@ -1071,8 +1072,8 @@ var r=gzScale;gzTx=fx-(newScale/r)*(fx-gzTx);gzTy=fy-(newScale/r)*(fy-gzTy);gzSc
 if(gzScale<=1.02){gzScale=1;gzTx=0;gzTy=0;}
 applyTopoTransform();
 }
-var btnH=document.getElementById('btnH');
-var btnV=document.getElementById('btnV');
+var btnH=ge('btnH');
+var btnV=ge('btnV');
 function applyOrient(o,save){
 if(save){gzScale=1;gzTx=0;gzTy=0;}
 if(o==='v'&&embRot&&typeof disableEmbRot==='function'){disableEmbRot();}
@@ -1091,7 +1092,7 @@ btnH.addEventListener('click',function(){applyOrient('h',true);setTimeout(applyL
 btnV.addEventListener('click',function(){applyOrient('v',true);setTimeout(applyLand,80);});
 /* ===== landscape fit-to-screen: whole phone sideways, like watching a video ===== */
 var landMQ=window.matchMedia('(orientation: landscape) and (max-height: 560px) and (max-width: 1100px)');
-var zoomBtn=document.getElementById('zoomBtn');
+var zoomBtn=ge('zoomBtn');
 var landActive=false,landZoom=false,forcedH=false,prevOrient='v';
 function clearFitBox(){
 gzBase='';topoMain.style.transform=gzPrefix();topoMain.style.marginRight='';topoMain.style.marginBottom='';
@@ -1148,11 +1149,11 @@ var landRz=null;
 window.addEventListener('resize',function(){if(landActive){clearTimeout(landRz);landRz=setTimeout(measureFit,120);}});
 applyLand();
 /* ===== embedded rotation: on portrait phones the diagram itself sits rotated 90 degrees in its section, by default ===== */
-var rotBigBtn=document.getElementById('rotBigBtn');
+var rotBigBtn=ge('rotBigBtn');
 var portraitMQ=window.matchMedia('(max-width: 900px) and (orientation: portrait)');
 var embRot=false,embUserOff=false,embForcedH=false,embPrevOrient='v';
 function syncTopoUI(){
-var rb2=document.getElementById('rotBigBtn');
+var rb2=ge('rotBigBtn');
 if(rb2){rb2.setAttribute('aria-pressed',embRot?'true':'false');rb2.setAttribute('aria-label',embRot?'转回来 · 不旋转':'旋转看图');rb2.title=embRot?'转回来 · 不旋转':'旋转看图';}
 if(typeof syncSplit==='function')syncSplit();
 }
@@ -1208,7 +1209,7 @@ else if(embRot){disableEmbRot();}
 }
 if(rotBigBtn){rotBigBtn.addEventListener('click',function(){
 if(embRot){embUserOff=true;disableEmbRot();}
-else{embUserOff=false;enableEmbRot();var sh2=document.getElementById('topoShell');if(sh2&&sh2.scrollIntoView)sh2.scrollIntoView({block:'nearest'});}
+else{embUserOff=false;enableEmbRot();var sh2=ge('topoShell');if(sh2&&sh2.scrollIntoView)sh2.scrollIntoView({block:'nearest'});}
 });}
 var embRz=null;
 window.addEventListener('resize',function(){clearTimeout(embRz);embRz=setTimeout(function(){if(embRot)embLayout();syncEmbDefault();syncTopoUI();},130);});
@@ -1560,7 +1561,7 @@ var SUBS=[
 {name:'mail',desc:'网页收件箱：自建的网页邮箱前端，部署包已经备好，还没正式上线，点过去可能打不开',chip:['warn','未上线'],origin:'待部署',tree:'路线 C · Workers 树'},
 {name:'mail-api',desc:'收件箱接口：给 mail 收件箱供数据的后端接口，跑在 Worker 上，随收件箱一起等上线',chip:['warn','未上线'],origin:'Worker · 待启用',tree:'路线 C · Workers 树'}
 ];
-var grid=document.getElementById('subGrid');
+var grid=ge('subGrid');
 var extSvg='<svg class="ext" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
 SUBS.forEach(function(s){
 var card=document.createElement('article');card.className='sub';
@@ -1575,7 +1576,7 @@ card.appendChild(a);card.appendChild(from);card.appendChild(p);card.appendChild(
 grid.appendChild(card);
 });
 /* ===== drawn cross-cutting edges ===== */
-var topoEl=document.querySelector('.topo');
+var topoEl=dq('.topo');
 var edgeLabelEls={};
 [['xe1','统一实测'],['xe2','只巡检与部署 · 不干活'],['xe3','临时镜像'],['xe4','双向镜像同步']].forEach(function(pair){
 var d=document.createElement('div');d.className='edge-label';d.textContent=pair[1];d.style.left='-500px';topoEl.appendChild(d);edgeLabelEls[pair[0]]=d;
@@ -1583,14 +1584,14 @@ var d=document.createElement('div');d.className='edge-label';d.textContent=pair[
 function rectOf(el){var r=el.getBoundingClientRect(),t=topoEl.getBoundingClientRect();return{left:r.left-t.left,top:r.top-t.top,right:r.right-t.left,bottom:r.bottom-t.top,w:r.width,h:r.height,cx:(r.left+r.right)/2-t.left,cy:(r.top+r.bottom)/2-t.top}}
 function cubicPt(p0,p1,p2,p3,t){var u=1-t;return{x:u*u*u*p0.x+3*u*u*t*p1.x+3*u*t*t*p2.x+t*t*t*p3.x,y:u*u*u*p0.y+3*u*u*t*p1.y+3*u*t*t*p2.y+t*t*t*p3.y}}
 function setEdge(id,p0,p1,p2,p3,labelT){
-document.getElementById(id).setAttribute('d','M'+p0.x+' '+p0.y+' C'+p1.x+' '+p1.y+', '+p2.x+' '+p2.y+', '+p3.x+' '+p3.y);
+ge(id).setAttribute('d','M'+p0.x+' '+p0.y+' C'+p1.x+' '+p1.y+', '+p2.x+' '+p2.y+', '+p3.x+' '+p3.y);
 var m=cubicPt(p0,p1,p2,p3,labelT),lab=edgeLabelEls[id],tw=topoEl.clientWidth,lw=lab.offsetWidth||90;
 var x=Math.max(lw/2+2,Math.min(tw-lw/2-2,m.x));
 lab.style.left=x+'px';lab.style.top=m.y+'px';
 }
 function drawEdges(){
-if(topoEl.clientWidth<=900){['xe1','xe2','xe3','xe4'].forEach(function(id){var p=document.getElementById(id);if(p)p.setAttribute('d','')});return;}
-var sim=document.getElementById('node-simular'),db=document.getElementById('node-doubao'),insta=document.getElementById('node-insta'),sg=document.getElementById('node-sg'),eg=document.getElementById('leaf-eg'),gh=document.getElementById('group-github'),drv=document.getElementById('node-drive'),routes=document.getElementById('routesWrap');
+if(topoEl.clientWidth<=900){['xe1','xe2','xe3','xe4'].forEach(function(id){var p=ge(id);if(p)p.setAttribute('d','')});return;}
+var sim=ge('node-simular'),db=ge('node-doubao'),insta=ge('node-insta'),sg=ge('node-sg'),eg=ge('leaf-eg'),gh=ge('group-github'),drv=ge('node-drive'),routes=ge('routesWrap');
 if(!sim||!db||!insta||!sg||!eg||!gh||!drv||!routes)return;
 var S=rectOf(sim),D=rectOf(db),I=rectOf(insta),G=rectOf(sg),E=rectOf(eg),H=rectOf(gh),V=rectOf(drv),R=rectOf(routes);
 var wide=topoEl.clientWidth>700,bR=wide?110:16,bG=wide?120:16,bE=wide?150:26,bD=wide?40:4;
@@ -1604,12 +1605,12 @@ setEdge('xe3',{x:I.cx,y:I.bottom},{x:I.cx-50,y:I.bottom+190},{x:E.cx+bE,y:E.top-
 var lab4=edgeLabelEls.xe4,tw=topoEl.clientWidth;
 if(V.left>H.right+8){
 var yb=Math.max(H.bottom,V.bottom)+16,sx=H.left+H.w*0.3,ex=V.cx;
-document.getElementById('xe4').setAttribute('d','M'+sx+' '+H.bottom+' L'+sx+' '+yb+' L'+ex+' '+yb+' L'+ex+' '+V.bottom);
+ge('xe4').setAttribute('d','M'+sx+' '+H.bottom+' L'+sx+' '+yb+' L'+ex+' '+yb+' L'+ex+' '+V.bottom);
 var mx=Math.max((lab4.offsetWidth||110)/2+2,Math.min(tw-(lab4.offsetWidth||110)/2-2,(sx+ex)/2));
 lab4.style.left=mx+'px';lab4.style.top=yb+'px';
 }else{
 var mx2=H.cx;
-document.getElementById('xe4').setAttribute('d','M'+mx2+' '+H.bottom+' L'+mx2+' '+V.top);
+ge('xe4').setAttribute('d','M'+mx2+' '+H.bottom+' L'+mx2+' '+V.top);
 var lx=Math.max((lab4.offsetWidth||110)/2+2,Math.min(tw-(lab4.offsetWidth||110)/2-2,mx2+(lab4.offsetWidth||110)/2+16));
 lab4.style.left=lx+'px';lab4.style.top=((H.bottom+V.top)/2)+'px';
 }
@@ -1622,8 +1623,8 @@ setTimeout(drawEdges,350);
 </script>
 <script>
 /* ===== case study follows the main topology orientation system: same horizontal layout, same portrait rotation-by-default, same gesture zoom ===== */
-var caseVp=document.getElementById('caseViewport');
-var caseD=document.getElementById('caseDiagram');
+var caseVp=ge('caseViewport');
+var caseD=ge('caseDiagram');
 var csS=1,csTx=0,csTy=0,csBase='',csRot=false;
 function csPrefix(){return (csS===1&&csTx===0&&csTy===0)?'':'translate('+csTx+'px,'+csTy+'px) scale('+csS+') ';}
 function csApply(){if(csPrefix()&&caseD.style.transformOrigin!=='0 0')caseD.style.transformOrigin='0 0';caseD.style.transform=csPrefix()+csBase;csUI();}
@@ -1683,16 +1684,16 @@ else{caseVp.classList.remove('h-on');if(csRot&&!skipRot)csDisableRot();}
 if(csRot)setTimeout(csLayout,60);
 }
 function csSync(){
-var mainO=document.getElementById('topoMain').getAttribute('data-orient');
+var mainO=ge('topoMain').getAttribute('data-orient');
 if(caseD.getAttribute('data-orient')!==mainO)setCaseOrient(mainO);
 var want=(typeof embRot!=='undefined'&&embRot);
 if(want&&!csRot)csEnableRot();
 if(!want&&csRot)csDisableRot();
 if(csRot)csLayout();
 }
-document.getElementById('btnH').addEventListener('click',function(){setTimeout(csSync,170);});
-document.getElementById('btnV').addEventListener('click',function(){setTimeout(csSync,170);});
-var csRotBtn=document.getElementById('rotBigBtn');
+ge('btnH').addEventListener('click',function(){setTimeout(csSync,170);});
+ge('btnV').addEventListener('click',function(){setTimeout(csSync,170);});
+var csRotBtn=ge('rotBigBtn');
 if(csRotBtn)csRotBtn.addEventListener('click',function(){setTimeout(csSync,170);});
 var csLandMQ=window.matchMedia('(orientation: landscape) and (max-height: 560px) and (max-width: 1100px)');
 if(csLandMQ.addEventListener)csLandMQ.addEventListener('change',function(){setTimeout(csSync,220);});
@@ -1700,7 +1701,7 @@ window.addEventListener('orientationchange',function(){setTimeout(csSync,300);})
 var csRz=null;
 window.addEventListener('resize',function(){clearTimeout(csRz);csRz=setTimeout(function(){csSync();if(csRot)csLayout();},240);});
 window.addEventListener('load',function(){csSync();if(csRot)csLayout();});
-setCaseOrient(document.getElementById('topoMain').getAttribute('data-orient')||'h',true);
+setCaseOrient(ge('topoMain').getAttribute('data-orient')||'h',true);
 csSync();
 setTimeout(function(){if(csRot)csLayout();},400);
 /* gesture engine for the case diagram: unified iOS-native pinch/pan/spring engine */
@@ -1771,7 +1772,7 @@ st.vp.scrollLeft=0;
 stUI(st);
 }
 function secSyncOne(st){
-var topo=document.getElementById('topoMain');
+var topo=ge('topoMain');
 var o=topo?topo.getAttribute('data-orient')||'h':'h';
 if(st.el.getAttribute('data-orient')!==o){st.el.setAttribute('data-orient',o);st.s=1;st.tx=0;st.ty=0;if(!st.rot)stApply(st);}
 st.engaged=(o==='h'&&secMQ.matches);
@@ -1791,7 +1792,7 @@ vp.appendChild(el);shell.appendChild(vp);
 var rb=document.createElement('span');rb.hidden=true;
 rb.innerHTML='<span class="gz-scale"></span>';
 el.classList.add('sec-diagram');
-el.setAttribute('data-orient',document.getElementById('topoMain').getAttribute('data-orient')||'h');
+el.setAttribute('data-orient',ge('topoMain').getAttribute('data-orient')||'h');
 var st={el:el,vp:vp,rb:rb,sl:rb.querySelector('.gz-scale'),s:1,tx:0,ty:0,base:'',rot:false,engaged:false,pinch:false};
 st.engine=window.__createPinchEngine({
 vp:vp,el:el,
@@ -1806,14 +1807,14 @@ secStages.push(st);
 return st;
 }
 var secTargets=[];
-var layerSecs=document.querySelectorAll('section.layer');
+var layerSecs=dqa('section.layer');
 for(var li=0;li<layerSecs.length;li++){if(!layerSecs[li].querySelector('#caseDiagram'))secTargets.push(layerSecs[li]);}
-var secDH=document.querySelector('.detail-head');if(secDH)secTargets.push(secDH);
-var secSM=document.querySelector('.summary');if(secSM)secTargets.push(secSM);
+var secDH=dq('.detail-head');if(secDH)secTargets.push(secDH);
+var secSM=dq('.summary');if(secSM)secTargets.push(secSM);
 for(var si=0;si<secTargets.length;si++)makeSecStage(secTargets[si]);
-document.getElementById('btnH').addEventListener('click',function(){setTimeout(syncGlobalOrient,170);});
-document.getElementById('btnV').addEventListener('click',function(){setTimeout(syncGlobalOrient,170);});
-var secRotBtn=document.getElementById('rotBigBtn');
+ge('btnH').addEventListener('click',function(){setTimeout(syncGlobalOrient,170);});
+ge('btnV').addEventListener('click',function(){setTimeout(syncGlobalOrient,170);});
+var secRotBtn=ge('rotBigBtn');
 if(secRotBtn)secRotBtn.addEventListener('click',function(){setTimeout(syncGlobalOrient,170);});
 if(secLandMQ.addEventListener)secLandMQ.addEventListener('change',function(){setTimeout(syncGlobalOrient,220);});
 window.addEventListener('orientationchange',function(){setTimeout(syncGlobalOrient,300);});
@@ -1827,11 +1828,11 @@ window.secStagesApi={sync:syncGlobalOrient,stages:secStages,resetAll:function(){
 <script>
 /* ===== landscape split view: left nav drives the right preview pane only ===== */
 var splitMQ=window.matchMedia('(orientation: landscape) and (max-width: 1180px)');
-var splitNavEl=document.getElementById('splitNav');
-var splitPv=document.getElementById('splitPreview');
-var splitInner=document.getElementById('splitPreviewInner');
+var splitNavEl=ge('splitNav');
+var splitPv=ge('splitPreview');
+var splitInner=ge('splitPreviewInner');
 var spMem={};
-var splitNavItems=document.getElementById('splitNavItems');
+var splitNavItems=ge('splitNavItems');
 var splitBuilt=false,splitCurrent=null,splitOn=false,splitRot=false;
 /* the rail holds exactly three blocks: the page's three big sections */
 var NAV_ITEMS=[
@@ -1850,17 +1851,17 @@ return el;
 }
 function spClone(el){if(!el)return null;return spStripIds(el.cloneNode(true));}
 function spFindLayer(labelPart){
-var secs=document.querySelectorAll('section.layer');
+var secs=dqa('section.layer');
 for(var i=0;i<secs.length;i++){if(secs[i].getAttribute('aria-label')&&secs[i].getAttribute('aria-label').indexOf(labelPart)>-1)return secs[i];}
 return null;
 }
 function spFindInTopo(text){
-var nodes=document.querySelectorAll('#topoMain .node, #topoMain .leaf, #topoMain .group');
+var nodes=dqa('#topoMain .node, #topoMain .leaf, #topoMain .group');
 for(var i=0;i<nodes.length;i++){var h=nodes[i].querySelector('h3,h4');if(h&&h.textContent.indexOf(text)>-1)return nodes[i];}
 return null;
 }
 function spFindCard(text){
-var cards=document.querySelectorAll('section.layer .card');
+var cards=dqa('section.layer .card');
 for(var i=0;i<cards.length;i++){var h=cards[i].querySelector('h4');if(h&&h.textContent.indexOf(text)>-1)return cards[i];}
 return null;
 }
@@ -1869,7 +1870,7 @@ var w=document.createElement('div');w.className='pv-topo';
 for(var i=0;i<els.length;i++){if(els[i])w.appendChild(els[i]);}
 return w;
 }
-function spBand(cls){return spClone(document.querySelector('#topoMain .'+cls));}
+function spBand(cls){return spClone(dq('#topoMain .'+cls));}
 function spLayerClone(labelPart){var s=spFindLayer(labelPart);return s?spClone(s):null;}
 /* --- preview zoom state (pinch / drag / double-tap inside the pane) --- */
 var spS=1,spTx=0,spTy=0;
@@ -1889,7 +1890,7 @@ spApply();
 }
 /* fit the full topology or 门牌 section wholly into the preview pane; gesture pinch/drag/double-tap zooms from this fitted state */
 function spFitAll(){
-var stage=document.getElementById('pvFitStage');if(!stage)return;
+var stage=ge('pvFitStage');if(!stage)return;
 var c=stage.firstChild;if(!c)return;
 c.style.transform='';c.style.marginRight='';c.style.marginBottom='';
 var natW=c.offsetWidth,natH=c.offsetHeight;
@@ -1909,7 +1910,7 @@ stage.setAttribute('data-fit-scale',String(s));spS>1&&spZoomAt(0,0,spS);
 }
 /* 详解 preview downscale: render at 78% with exact width compensation (1/0.78) so the scaled result fills 100% of the pane width with zero right gutter */
 function spScaleDetail(){
-var w=document.getElementById('pvDetailWrap');if(!w)return;
+var w=ge('pvDetailWrap');if(!w)return;
 var s=0.78;
 w.style.transform='';w.style.marginBottom='';
 w.style.width=(100/s).toFixed(4)+'%';
@@ -1933,12 +1934,12 @@ vp:splitPv,el:splitInner,useScroll:true,
 isFitMode:function(){return splitPv.classList.contains('pv-fit-mode');},
 toLocal:function(cx,cy,r){return spPos(cx,cy,r);},
 getRasterTarget:function(){
-var stg=document.getElementById('pvFitStage');
+var stg=ge('pvFitStage');
 if(stg&&stg.firstChild){
 var fs=parseFloat(stg.getAttribute('data-fit-scale'));
 if(fs>0)return{el:stg.firstChild,baseScale:fs,ox:stg.offsetLeft,oy:stg.offsetTop};
 }
-var dw=document.getElementById('pvDetailWrap');
+var dw=ge('pvDetailWrap');
 if(dw){
 var ds=parseFloat(dw.getAttribute('data-scale'));
 if(ds>0)return{el:dw,baseScale:ds,ox:dw.offsetLeft,oy:dw.offsetTop};
@@ -1959,7 +1960,7 @@ splitPv.classList.remove('pv-fit-mode');
 splitInner.innerHTML='';
 var frag=document.createDocumentFragment();
 if(id==='all'){
-var c=spClone(document.getElementById('topoMain'));
+var c=spClone(ge('topoMain'));
 c.setAttribute('data-orient','h');c.classList.add('land-compact');c.classList.remove('land-fit');
 var stage=document.createElement('div');stage.className='pv-fit';stage.id='pvFitStage';stage.appendChild(c);
 frag.appendChild(stage);
@@ -1975,10 +1976,10 @@ frag.appendChild(spTopoWrap([spBand('band-domain')]));var l4=spLayerClone('域�
 }else if(id==='gateway'){
 frag.appendChild(spTopoWrap([spBand('band-gw')]));var l5=spLayerClone('域名与网关详解');if(l5)frag.appendChild(l5);
 }else if(id==='routes'){
-frag.appendChild(spTopoWrap([spBand('band-routes'),spClone(document.querySelector('#topoMain .xrel'))]));var l6=spLayerClone('源站与部署详解');if(l6)frag.appendChild(l6);
+frag.appendChild(spTopoWrap([spBand('band-routes'),spClone(dq('#topoMain .xrel'))]));var l6=spLayerClone('源站与部署详解');if(l6)frag.appendChild(l6);
 }else if(id==='route-a'||id==='route-b'||id==='route-c'){
 var idx=id==='route-a'?0:(id==='route-b'?1:2);
-var routes=document.querySelectorAll('#topoMain .routes .route');
+var routes=dqa('#topoMain .routes .route');
 var rc=routes[idx]?spClone(routes[idx]):null;
 frag.appendChild(spTopoWrap([rc]));var l7=spLayerClone('源站与部署详解');if(l7)frag.appendChild(l7);
 }else if(id==='case'){
@@ -1994,17 +1995,17 @@ splitPv.classList.add('pv-fit-mode');
 }
 }else if(id==='detail'){
 var dw=document.createElement('div');dw.className='pv-detail';dw.id='pvDetailWrap';
-var dh=document.querySelector('.detail-head');if(dh)dw.appendChild(spClone(dh));
-var secs=document.querySelectorAll('section.layer');
+var dh=dq('.detail-head');if(dh)dw.appendChild(spClone(dh));
+var secs=dqa('section.layer');
 for(var i=0;i<secs.length;i++){if(secs[i].querySelector('.case-diagram'))continue;dw.appendChild(spClone(secs[i]));}
-var sm2=document.querySelector('.summary');if(sm2)dw.appendChild(spClone(sm2));
-var fn2=document.querySelector('.foot-note');if(fn2)dw.appendChild(spClone(fn2));
+var sm2=dq('.summary');if(sm2)dw.appendChild(spClone(sm2));
+var fn2=dq('.foot-note');if(fn2)dw.appendChild(spClone(fn2));
 frag.appendChild(dw);
 }else if(id==='subs'){
 var ls=spLayerClone('三级域名详解');if(ls)frag.appendChild(ls);
 }else if(id==='summary'){
-var sm=document.querySelector('.summary');if(sm)frag.appendChild(spClone(sm));
-var fn=document.querySelector('.foot-note');if(fn)frag.appendChild(spClone(fn));
+var sm=dq('.summary');if(sm)frag.appendChild(spClone(sm));
+var fn=dq('.foot-note');if(fn)frag.appendChild(spClone(fn));
 }else if(id.indexOf('node-')===0||id.indexOf('route-')===0){
 var map={'node-you':['你','你 · 总控'],'node-doubao':['豆包','豆包 · 执行中枢'],'node-kaggle':['Kaggle','Kaggle GPU'],'node-colab':['Google Colab','Google Colab'],'node-insta':['InstaBox','InstaBox'],'node-simular':['Simular','Simular Box'],'node-github':['GitHub · 代码的家','useful-budget'],'node-drive':['Google Drive','Google Drive · 网盘镜像']};
 var m=map[id]||['',''];
@@ -2036,7 +2037,7 @@ b.addEventListener('click',function(){spSelect(it.id);});
 });
 }
 function spApplyRotSize(){
-var sv=document.getElementById('splitView');
+var sv=ge('splitView');
 if(!sv)return;
 if(!splitOn){sv.style.width='';sv.style.height='';sv.style.top='';sv.style.transform='';return;}
 var HH=0;/* split view is full-screen: the page head is hidden while split is active, so no head height is reserved and no top offset is applied */
@@ -2044,7 +2045,7 @@ if(splitRot){sv.style.width=(window.innerHeight-HH)+'px';sv.style.height=window.
 else{sv.style.width='';sv.style.height='calc(100dvh - '+HH+'px)';sv.style.top=HH+'px';sv.style.transform='';}
 }
 function syncSplit(){
-var topo=document.getElementById('topoMain');
+var topo=ge('topoMain');
 var isH=!!(topo&&topo.getAttribute('data-orient')==='h');
 var genuine=!!(splitMQ.matches&&window.innerWidth>window.innerHeight);
 /* page-state trigger: 横向 selected + the page's own rotated presentation active on a portrait phone (his viewer never reports a real landscape viewport) */
@@ -2067,25 +2068,25 @@ if(splitMQ.addEventListener)splitMQ.addEventListener('change',function(){setTime
 window.addEventListener('orientationchange',function(){setTimeout(syncSplit,180);});
 var spRz=null;
 window.addEventListener('resize',function(){clearTimeout(spRz);spRz=setTimeout(function(){syncSplit();if(splitOn&&(splitCurrent==='all'||splitCurrent==='case')&&spS<=1.02)spFitAll();if(splitOn&&splitCurrent==='detail'&&spS<=1.02)spScaleDetail();},150);});
-document.getElementById('btnH').addEventListener('click',function(){setTimeout(syncSplit,200);});
-document.getElementById('btnV').addEventListener('click',function(){setTimeout(syncSplit,200);});
-var spRot=document.getElementById('rotBigBtn');
+ge('btnH').addEventListener('click',function(){setTimeout(syncSplit,200);});
+ge('btnV').addEventListener('click',function(){setTimeout(syncSplit,200);});
+var spRot=ge('rotBigBtn');
 if(spRot)spRot.addEventListener('click',function(){setTimeout(syncSplit,220);});
 /* return lives at the bottom of the left rail in split view: same exit as the head's return — rotated split turns the rotation off; genuine-landscape split leaves 横向 — then syncSplit closes the split view */
-var splitReturnBtn=document.getElementById('splitReturnBtn');
+var splitReturnBtn=ge('splitReturnBtn');
 if(splitReturnBtn)splitReturnBtn.addEventListener('click',function(){
 if(splitRot){embUserOff=true;if(typeof disableEmbRot==='function')disableEmbRot();}
-else{var bv=document.getElementById('btnV');if(bv)bv.click();}
+else{var bv=ge('btnV');if(bv)bv.click();}
 setTimeout(syncSplit,220);
 });
 window.addEventListener('load',function(){setTimeout(syncSplit,120);});
 syncSplit();
 setTimeout(syncSplit,400);
-window.splitViewApi={sync:syncSplit,select:spSelect,fit:spFitAll,zoomAt:function(x,y,s){spZoomAt(x,y,s);},reset:spReset,isOn:function(){return splitOn;},isRot:function(){return splitRot;},getCurrent:function(){return splitCurrent;},getScale:function(){return spS;},railInfo:function(){var n=document.getElementById('splitNav');return{width:n?n.getBoundingClientRect().width:0,items:n?n.querySelectorAll('.split-nav-item').length:0,labels:n?Array.prototype.map.call(n.querySelectorAll('.split-nav-item .nl'),function(e){return e.textContent;}):[]};},pvInfo:function(){var st=document.getElementById('pvFitStage');var dw=document.getElementById('pvDetailWrap');var cd=splitInner.querySelector('.case-diagram');var src=splitInner.querySelector('.case-source');return{current:splitCurrent,fitScale:st?st.getAttribute('data-fit-scale'):null,detailScale:dw?dw.getAttribute('data-scale'):null,caseVisible:cd?{w:Math.round(cd.getBoundingClientRect().width),h:Math.round(cd.getBoundingClientRect().height)}:null,sourceVisible:src?{w:Math.round(src.getBoundingClientRect().width),h:Math.round(src.getBoundingClientRect().height)}:null,pane:{w:splitPv.clientWidth,h:splitPv.clientHeight}};},activate:function(){var bh=document.getElementById('btnH');if(bh)bh.click();if(typeof enableEmbRot==='function')enableEmbRot();syncSplit();setTimeout(syncSplit,150);return splitOn;}};
+window.splitViewApi={sync:syncSplit,select:spSelect,fit:spFitAll,zoomAt:function(x,y,s){spZoomAt(x,y,s);},reset:spReset,isOn:function(){return splitOn;},isRot:function(){return splitRot;},getCurrent:function(){return splitCurrent;},getScale:function(){return spS;},railInfo:function(){var n=ge('splitNav');return{width:n?n.getBoundingClientRect().width:0,items:n?n.querySelectorAll('.split-nav-item').length:0,labels:n?Array.prototype.map.call(n.querySelectorAll('.split-nav-item .nl'),function(e){return e.textContent;}):[]};},pvInfo:function(){var st=ge('pvFitStage');var dw=ge('pvDetailWrap');var cd=splitInner.querySelector('.case-diagram');var src=splitInner.querySelector('.case-source');return{current:splitCurrent,fitScale:st?st.getAttribute('data-fit-scale'):null,detailScale:dw?dw.getAttribute('data-scale'):null,caseVisible:cd?{w:Math.round(cd.getBoundingClientRect().width),h:Math.round(cd.getBoundingClientRect().height)}:null,sourceVisible:src?{w:Math.round(src.getBoundingClientRect().width),h:Math.round(src.getBoundingClientRect().height)}:null,pane:{w:splitPv.clientWidth,h:splitPv.clientHeight}};},activate:function(){var bh=ge('btnH');if(bh)bh.click();if(typeof enableEmbRot==='function')enableEmbRot();syncSplit();setTimeout(syncSplit,150);return splitOn;}};
 </script>
 <script>
 /* ===== zoom reset lives in the single controls row above the stage — never floating over any diagram ===== */
-var allResetBtn=document.getElementById('allResetBtn');
+var allResetBtn=ge('allResetBtn');
 window.__syncResetBar=function(){
 if(!allResetBtn)return;
 var z=false;
