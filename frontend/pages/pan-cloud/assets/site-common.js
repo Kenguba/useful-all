@@ -31,7 +31,7 @@ window.SiteCommon = (function () {
     title: { zh: "12色弥散主题", en: "12 Diffuse Themes" },
     hint: { zh: "长按滑动或点击选择", en: "Long-press, slide or tap to pick" }
   };
-  /* ---------- Cookie A：第 1 位语言（0 中 / 1 英）、第 2 位日夜（0 黑 / 1 浅）、其余主题号 1–12 不补零 ---------- */
+  /* ---------- Cookie A：第 1 位语言（0 中 / 1 英）、第 2 位日夜（0 深色 / 1 浅色 / 2 纯黑）、其余主题号 1–12 不补零 ---------- */
   function readARaw() {
     try {
       var m = document.cookie.match(/(?:^|;\s*)A=(\d+)(?:;|$)/);
@@ -42,17 +42,17 @@ window.SiteCommon = (function () {
     var v = readARaw();
     if (!v || v.length < 3) return null;
     var t = parseInt(v.slice(2), 10);
-    if (v.charAt(1) !== "0" && v.charAt(1) !== "1") return null;
+    if (v.charAt(1) !== "0" && v.charAt(1) !== "1" && v.charAt(1) !== "2") return null;
     if (!(t >= 1 && t <= 12)) return null;
     return { l: v.charAt(0), m: v.charAt(1), t: t };
   }
-  /* writeA(state)：state 可给 lang（"zh"/"en"）、dark（布尔）、themeIdx（0 起）；
+  /* writeA(state)：state 可给 lang（"zh"/"en"）、dark（布尔）、mode（"light"/"dark"/"black"，优先于 dark）、themeIdx（0 起）；
      没给的段位原样保留现有 A 的对应位，自己不管理的段位不许动 */
   function writeA(state) {
     state = state || {};
     var old = readARaw() || "";
     var l = state.lang != null ? (state.lang === "en" ? "1" : "0") : (old.charAt(0) || "0");
-    var m = state.dark != null ? (state.dark ? "0" : "1") : (old.charAt(1) || "1");
+    var m = state.mode != null ? (state.mode === "black" ? "2" : state.mode === "dark" ? "0" : "1") : state.dark != null ? (state.dark ? "0" : "1") : (old.charAt(1) || "1");
     var t = state.themeIdx != null ? String(state.themeIdx + 1) : (old.slice(2) || "12");
     try {
       var h = location.hostname, s = "A=" + l + m + t + ";path=/;max-age=31536000;SameSite=Lax";
