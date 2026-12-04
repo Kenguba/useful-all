@@ -1897,7 +1897,7 @@ var SECTION_META = {
 var COLLECTIONS = ["inspiration", "resources", "tools", "portfolios"];
 var PAGE = 24;
 
-var state = { q: "", tag: "all", expanded: {}, themeIdx: 11, dark: false, lang: "zh" };
+var state = { q: "", tag: "all", expanded: {}, themeIdx: 11, dark: false, black: false, lang: "zh" };
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function pricingLabel(p){ return p === "free" ? "Free" : p === "freemium" ? "Freemium" : p === "paid" ? "Paid" : ""; }
@@ -1908,17 +1908,19 @@ function zh(){ return state.lang === "zh"; }
    无 A 且无本站记录时只用默认值，不写任何种子 */
 function readCookieA(){
   var a = window.SiteCommon.readA();
-  return a ? { idx: a.t - 1, dark: a.m === "0", lang: a.l === "1" ? "en" : "zh" } : null;
+  return a ? { idx: a.t - 1, dark: a.m === "0" || a.m === "2", black: a.m === "2", lang: a.l === "1" ? "en" : "zh" } : null;
 }
 function loadPrefs(){
   var a = readCookieA();
   if (a) return a;
-  var p = { idx: 11, dark: false, lang: "zh" };
+  var p = { idx: 11, dark: false, black: false, lang: "zh" };
   try {
     var ti = localStorage.getItem("ui-theme-idx");
     if (ti !== null) { var n = parseInt(ti, 10); if (n >= 0 && n < 12) p.idx = n; }
     var dk = localStorage.getItem("ui-dark");
     if (dk !== null) p.dark = dk === "1";
+    var bk = localStorage.getItem("ui-black");
+    if (bk !== null) p.black = bk === "1";
     var lg = localStorage.getItem("ui-lang");
     if (lg === "en" || lg === "zh") p.lang = lg;
   } catch (e) {}
@@ -1928,9 +1930,10 @@ function savePrefs(){
   try {
     localStorage.setItem("ui-theme-idx", String(state.themeIdx));
     localStorage.setItem("ui-dark", state.dark ? "1" : "0");
+    localStorage.setItem("ui-black", state.black ? "1" : "0");
     localStorage.setItem("ui-lang", state.lang);
   } catch (e) {}
-  window.SiteCommon.writeA({ lang: state.lang, dark: state.dark, themeIdx: state.themeIdx });
+  window.SiteCommon.writeA({ lang: state.lang, mode: state.black ? "black" : (state.dark ? "dark" : "light"), themeIdx: state.themeIdx });
 }
 
 /* ================= Toast ================= */
@@ -2008,12 +2011,12 @@ var SUN_ICON = '<circle cx="12" cy="12" r="4"></circle>' +
   '<line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line><line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line>';
 var MOON_ICON = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
 function setDark(on){
-  state.dark = on;
+  state.dark = on; if (!on) state.black = false;
   var root = document.documentElement;
   var icon = document.getElementById("sunMoonIcon");
   if (on) {
     root.setAttribute("data-dark", "true");
-    root.style.setProperty("--page-bg", "#090D16");
+    root.style.setProperty("--page-bg", state.black ? "#000000" : "#090D16");
     icon.innerHTML = MOON_ICON;
   } else {
     root.removeAttribute("data-dark");
@@ -2025,7 +2028,9 @@ function toggleDarkMode(){
   var btn = document.getElementById("darkModeBtn");
   btn.classList.add("rotating");
   setTimeout(function(){ btn.classList.remove("rotating"); }, 450);
-  setDark(!state.dark);
+  if (!state.dark) { state.black = false; setDark(true); }
+  else if (!state.black) { state.black = true; setDark(true); }
+  else setDark(false);
   savePrefs();
 }
 
@@ -2392,7 +2397,7 @@ function bindPosterLazy(scope){
 var PREFS = loadPrefs();
 state.themeIdx = PREFS.idx;
 state.lang = PREFS.lang;
-if (PREFS.dark) setDark(true); else state.dark = false;
+state.black = !!PREFS.black; if (PREFS.dark) setDark(true); else state.dark = false;
 applyThemeByGlobalIndex(state.themeIdx);
 applyLang();
 renderAll();

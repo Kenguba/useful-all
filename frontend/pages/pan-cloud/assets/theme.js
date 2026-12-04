@@ -14,27 +14,30 @@
   function readSharedA() { return window.SiteCommon.readA(); }
   var pref = window.__panPref || null;
   if (!pref) {
-    pref = { t: 11, d: false, l: "zh", hadLocal: false, hadA: false };
+    pref = { t: 11, d: false, b: false, l: "zh", hadLocal: false, hadA: false };
     try {
       var li = localStorage.getItem("pan-theme-idx"), ld = localStorage.getItem("pan-dark"), ll = localStorage.getItem("pan-lang");
       if (li !== null || ld !== null || ll !== null) pref.hadLocal = true;
       if (li !== null) { var n = parseInt(li, 10); if (n >= 0 && n < 12) pref.t = n; }
       if (ld !== null) pref.d = ld === "1";
+      var lb = null; try { lb = localStorage.getItem("pan-black"); } catch (e) {}
+      if (lb !== null) pref.b = lb === "1";
       if (ll === "en" || ll === "zh") pref.l = ll;
     } catch (e) {}
     var a0 = readSharedA();
-    if (a0) { pref.hadA = true; pref.t = a0.t - 1; pref.d = a0.m === "0"; pref.l = a0.l === "1" ? "en" : "zh"; }
+    if (a0) { pref.hadA = true; pref.t = a0.t - 1; pref.d = a0.m === "0" || a0.m === "2"; pref.b = a0.m === "2"; pref.l = a0.l === "1" ? "en" : "zh"; }
   }
-  var state = { t: pref.t, d: !!pref.d, l: pref.l === "en" ? "en" : "zh" };
+  var state = { t: pref.t, d: !!pref.d, b: !!pref.b, l: pref.l === "en" ? "en" : "zh" };
 
   function saveLocal() {
     try {
       localStorage.setItem("pan-theme-idx", String(state.t));
       localStorage.setItem("pan-dark", state.d ? "1" : "0");
+      localStorage.setItem("pan-black", state.b ? "1" : "0");
       localStorage.setItem("pan-lang", state.l);
     } catch (e) {}
   }
-  function writeSharedA() { window.SiteCommon.writeA({ lang: state.l, dark: state.d, themeIdx: state.t }); }
+  function writeSharedA() { window.SiteCommon.writeA({ lang: state.l, mode: state.b ? "black" : (state.d ? "dark" : "light"), themeIdx: state.t }); }
   function commit() { saveLocal(); writeSharedA(); }
 
   /* ---------- 主题应用 ---------- */
@@ -53,17 +56,18 @@
     root.style.setProperty("--theme-tag-text", t.tagText);
     root.style.setProperty("--search-glow", t.glow);
     if (t.isHolo) root.setAttribute("data-holo", "true"); else root.removeAttribute("data-holo");
-    if (state.d) root.style.removeProperty("--page-bg");
+    if (state.b) root.style.setProperty("--page-bg", "#000000");
+    else if (state.d) root.style.removeProperty("--page-bg");
     else root.style.setProperty("--page-bg", t.pageBg);
     var mtc = document.querySelector('meta[name="theme-color"]');
-    if (mtc) mtc.setAttribute("content", state.d ? "#070B14" : t.pageBg);
+    if (mtc) mtc.setAttribute("content", state.b ? "#000000" : (state.d ? "#070B14" : t.pageBg));
     var items = document.querySelectorAll(".theme-swatch-item");
     Array.prototype.forEach.call(items, function (el) {
       el.classList.toggle("active", Number(el.getAttribute("data-theme-idx")) === idx);
     });
   }
   function setDark(on) {
-    state.d = !!on;
+    state.d = !!on; if (!state.d) state.b = false;
     var root = document.documentElement;
     if (state.d) root.setAttribute("data-dark", "true"); else root.removeAttribute("data-dark");
     var ic = document.getElementById("sunMoonIcon");
@@ -196,7 +200,7 @@
       onTap: function () {
         var pop = document.getElementById("themePopover");
         if (pop && pop.classList.contains("open")) closePanel();
-        else { btn.classList.add("rotating"); setTimeout(function () { btn.classList.remove("rotating"); }, 520); setDark(!state.d); commit(); }
+        else { btn.classList.add("rotating"); setTimeout(function () { btn.classList.remove("rotating"); }, 520); if (!state.d) { state.b = false; setDark(true); } else if (!state.b) { state.b = true; setDark(true); } else setDark(false); commit(); }
       },
       onOpen: function () { openPanel(); },
       onSlide: function (item) { if (item) { applyTheme(Number(item.getAttribute("data-theme-idx"))); if (navigator.vibrate) try { navigator.vibrate(8); } catch (err) {} } },

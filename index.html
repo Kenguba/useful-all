@@ -1232,18 +1232,18 @@ body{
     <script>
     // 首帧偏好：先读本站 localStorage、再读共享 Cookie A（A 优先），在渲染前定版主题/日夜，避免闪色
     (function(){var T=window.SiteCommon.THEMES.map(function(t){return [t.orb1,t.orb2,t.refreshBg,t.sendCircleBg,t.accent,t.tagBg,t.tagText,t.pageBg,t.glow,t.isHolo?1:0]});
-    var st={t:11,d:false,l:'zh'},hasLocal=false,hasA=false;
+    var st={t:11,d:false,b:false,l:'zh'},hasLocal=false,hasA=false;
     try{var tk=localStorage.getItem('home-theme-idx'),dk=localStorage.getItem('home-dark'),lk=localStorage.getItem('home-lang');
     if(tk!==null){var ti=parseInt(tk,10);if(ti>=0&&ti<12){st.t=ti;hasLocal=true;}}
-    if(dk!==null){st.d=dk==='1';hasLocal=true;}
+    if(dk!==null){st.d=dk==='1';hasLocal=true;}var bk=localStorage.getItem('home-black');if(bk!==null){st.b=bk==='1';hasLocal=true;}
     if(lk==='en'||lk==='zh'){st.l=lk;hasLocal=true;}}catch(e){}
     try{var cm=document.cookie.match(/(?:^|;\s*)A=(\d{3,4})(?:;|$)/);
     if(cm){var cv=cm[1],ct=parseInt(cv.slice(2),10);
-    if((cv.charAt(1)==='0'||cv.charAt(1)==='1')&&ct>=1&&ct<=12){st.t=ct-1;st.d=cv.charAt(1)==='0';st.l=cv.charAt(0)==='1'?'en':'zh';hasA=true;}}}catch(e){}
-    window.__homeInit={t:st.t,d:st.d,l:st.l,seed:(!hasA&&hasLocal)};
+    if((cv.charAt(1)==='0'||cv.charAt(1)==='1'||cv.charAt(1)==='2')&&ct>=1&&ct<=12){st.t=ct-1;st.d=cv.charAt(1)==='0'||cv.charAt(1)==='2';st.b=cv.charAt(1)==='2';st.l=cv.charAt(0)==='1'?'en':'zh';hasA=true;}}}catch(e){}
+    window.__homeInit={t:st.t,d:st.d,b:st.b,l:st.l,seed:(!hasA&&hasLocal)};
     var th=T[st.t],r=document.documentElement;
     r.lang=st.l==='en'?'en':'zh-CN';
-    if(st.d){r.setAttribute('data-dark','true');r.style.setProperty('--page-bg','#0B111E');}
+    if(st.d){r.setAttribute('data-dark','true');r.style.setProperty('--page-bg',st.b?'#000000':'#0B111E');}
     else{r.style.setProperty('--page-bg',th[7]);}
     if(th[9])r.setAttribute('data-holo','true');
     r.style.setProperty('--orb-color-1',th[0]);r.style.setProperty('--orb-color-2',th[1]);
@@ -1251,7 +1251,7 @@ body{
     r.style.setProperty('--theme-accent',th[4]);r.style.setProperty('--theme-tag-bg',th[5]);
     r.style.setProperty('--theme-tag-text',th[6]);r.style.setProperty('--search-glow',th[8]);})();
   </script>
-<link rel="stylesheet" href="hub/hub.css?v=20261204b">
+<link rel="stylesheet" href="hub/hub.css?v=20261204c">
   <style>html.hub-deep #masterPhoneChassis{visibility:hidden}</style>
   <script>
     /* 深链首帧防闪：直达 /pan、/ai 等短路径时，总汇外壳 hub.js 在 body 末尾才执行，
@@ -1427,6 +1427,7 @@ body{
     let currentGlobalThemeIndex = window.__homeInit ? window.__homeInit.t : 11;
     let currentLang = window.__homeInit ? window.__homeInit.l : 'zh';
     let isDarkMode = window.__homeInit ? window.__homeInit.d : false;
+    let isBlackMode = window.__homeInit ? !!window.__homeInit.b : false;
     let activeStackIdx = 0;
 
     const L = (pair) => Array.isArray(pair) ? pair[currentLang === 'zh' ? 0 : 1] : pair;
@@ -2559,8 +2560,8 @@ body{
 
     // ================= 7b. 跨子域名共享偏好 Cookie A + 本站持久化（与 ip-check / cloud-phone 同口径） =================
     function readSharedA(){ return window.SiteCommon.readA(); }
-    function writeSharedA(){ window.SiteCommon.writeA({lang: currentLang, dark: isDarkMode, themeIdx: currentGlobalThemeIndex}); }
-    function saveHomePrefs(){try{localStorage.setItem('home-theme-idx',String(currentGlobalThemeIndex));localStorage.setItem('home-dark',isDarkMode?'1':'0');localStorage.setItem('home-lang',currentLang);}catch(e){}}
+    function writeSharedA(){ window.SiteCommon.writeA({lang: currentLang, mode: isBlackMode ? 'black' : (isDarkMode ? 'dark' : 'light'), themeIdx: currentGlobalThemeIndex}); }
+    function saveHomePrefs(){try{localStorage.setItem('home-theme-idx',String(currentGlobalThemeIndex));localStorage.setItem('home-dark',isDarkMode?'1':'0');localStorage.setItem('home-black',isBlackMode?'1':'0');localStorage.setItem('home-lang',currentLang);}catch(e){}}
     if (window.__homeInit && window.__homeInit.seed) writeSharedA();
 
     // ================= 8. 统一的多语言渲染与日夜切换 =================
@@ -2588,7 +2589,9 @@ body{
     }
 
     function toggleDarkMode() {
-      isDarkMode = !isDarkMode;
+      if (!isDarkMode) { isDarkMode = true; isBlackMode = false; }
+      else if (!isBlackMode) { isBlackMode = true; }
+      else { isDarkMode = false; isBlackMode = false; }
       const root = document.documentElement;
       const btn = document.getElementById('darkModeBtn');
       btn.classList.add('rotating');
@@ -2596,7 +2599,7 @@ body{
 
       if (isDarkMode) {
         root.setAttribute('data-dark', 'true');
-        root.style.setProperty('--page-bg', '#0B111E');
+        root.style.setProperty('--page-bg', isBlackMode ? '#000000' : '#0B111E');
       } else {
         root.removeAttribute('data-dark');
         root.style.setProperty('--page-bg', allThemes[currentGlobalThemeIndex].pageBg);
@@ -2667,6 +2670,6 @@ body{
     document.getElementById('sunMoonIcon').innerHTML = isDarkMode ? MOON_SVG : SUN_SVG;
     syncStaticUIText();
   </script>
-<script src="hub/hub.js?v=20261204b"></script>
+<script src="hub/hub.js?v=20261204c"></script>
 </body>
 </html>

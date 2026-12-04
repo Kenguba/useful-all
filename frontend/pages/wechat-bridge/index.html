@@ -2792,6 +2792,7 @@
     const STORAGE_KEYS = {
       themeIdx: 'useful_budget_wechat_theme_idx',
       darkMode: 'useful_budget_wechat_dark_mode',
+      blackMode: 'useful_budget_wechat_black_mode',
       lang: 'useful_budget_wechat_lang',
     };
 
@@ -2816,7 +2817,7 @@
       return a ? { lang: a.l, mode: a.m, theme: a.t } : null;
     }
 
-    function writeCookieA() { window.SiteCommon.writeA({lang: currentLang, dark: isDarkMode, themeIdx: currentGlobalThemeIndex}); }
+    function writeCookieA() { window.SiteCommon.writeA({lang: currentLang, mode: isBlackMode ? 'black' : (isDarkMode ? 'dark' : 'light'), themeIdx: currentGlobalThemeIndex}); }
     const cookieA = readCookieA();
 
     let currentTab = 'quote'; // 'quote' | 'shop'
@@ -2825,7 +2826,8 @@
       currentGlobalThemeIndex = 11;
     }
     let currentLang = cookieA ? (cookieA.lang === '1' ? 'en' : 'zh') : (safeGetStorage(STORAGE_KEYS.lang, 'zh') === 'en' ? 'en' : 'zh');
-    let isDarkMode = cookieA ? cookieA.mode === '0' : safeGetStorage(STORAGE_KEYS.darkMode, 'false') === 'true';
+    let isDarkMode = cookieA ? (cookieA.mode === '0' || cookieA.mode === '2') : safeGetStorage(STORAGE_KEYS.darkMode, 'false') === 'true';
+    let isBlackMode = cookieA ? cookieA.mode === '2' : safeGetStorage(STORAGE_KEYS.blackMode, 'false') === 'true';
     let currentCategory = 'all';
     let currentRouteFilter = 'all'; // 'all' | 'official' | 'reverse'
     let currentArchKey = 'wecom';
@@ -3011,7 +3013,7 @@
       const icon = document.getElementById('sunMoonIcon');
       if (isDarkMode) {
         root.setAttribute('data-dark', 'true');
-        root.style.setProperty('--page-bg', '#090D16');
+        root.style.setProperty('--page-bg', isBlackMode ? '#000000' : '#090D16');
         icon.innerHTML = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>`;
       } else {
         root.removeAttribute('data-dark');
@@ -3032,8 +3034,11 @@
     }
 
     function toggleDarkMode() {
-      isDarkMode = !isDarkMode;
+      if (!isDarkMode) { isDarkMode = true; isBlackMode = false; }
+      else if (!isBlackMode) { isBlackMode = true; }
+      else { isDarkMode = false; isBlackMode = false; }
       safeSetStorage(STORAGE_KEYS.darkMode, isDarkMode);
+      safeSetStorage(STORAGE_KEYS.blackMode, isBlackMode);
       writeCookieA();
       const btn = document.getElementById('darkModeBtn');
       btn.classList.add('rotating');

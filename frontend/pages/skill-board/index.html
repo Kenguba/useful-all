@@ -488,22 +488,22 @@ let _rzT;window.addEventListener("resize",()=>{clearTimeout(_rzT);_rzT=setTimeou
 const THEMES=window.SiteCommon.THEMES;
 
 /* ================= 偏好：Cookie A 优先（与 ai-shop / ip-check / 2fa 共享）+ localStorage 备份 ================= */
-let LANG="zh", DARK=false, THEME_IDX=11;
+let LANG="zh", DARK=false, BLACK=false, THEME_IDX=11;
 function readCookieA(){
   const a=window.SiteCommon.readA();
-  return a?{lang:a.l==="1"?"en":"zh",dark:a.m==="0",theme:a.t-1}:null;
+  return a?{lang:a.l==="1"?"en":"zh",dark:a.m==="0"||a.m==="2",black:a.m==="2",theme:a.t-1}:null;
 }
-function writeCookieA(){ window.SiteCommon.writeA({lang:LANG,dark:DARK,themeIdx:THEME_IDX}); }
+function writeCookieA(){ window.SiteCommon.writeA({lang:LANG,mode:BLACK?"black":(DARK?"dark":"light"),themeIdx:THEME_IDX}); }
 function savePrefs(){
   writeCookieA();
-  try{localStorage.setItem("skill-prefs",JSON.stringify({lang:LANG,dark:DARK,theme:THEME_IDX}))}catch(e){}
+  try{localStorage.setItem("skill-prefs",JSON.stringify({lang:LANG,dark:DARK,black:BLACK,theme:THEME_IDX}))}catch(e){}
 }
 function loadPrefs(){
   const a=readCookieA();
-  if(a){LANG=a.lang;DARK=a.dark;THEME_IDX=a.theme;return}
+  if(a){LANG=a.lang;DARK=a.dark;BLACK=!!a.black;THEME_IDX=a.theme;return}
   try{
     const raw=localStorage.getItem("skill-prefs");
-    if(raw){const p=JSON.parse(raw);if(p){LANG=p.lang==="en"?"en":"zh";DARK=!!p.dark;if(Number.isInteger(p.theme)&&p.theme>=0&&p.theme<12)THEME_IDX=p.theme}}
+    if(raw){const p=JSON.parse(raw);if(p){LANG=p.lang==="en"?"en":"zh";DARK=!!p.dark;BLACK=!!p.black;if(Number.isInteger(p.theme)&&p.theme>=0&&p.theme<12)THEME_IDX=p.theme}}
   }catch(e){}
 }
 
@@ -645,7 +645,7 @@ function applyTheme(idx,save=true){
 }
 function updateThemeColor(){
   const meta=document.querySelector('meta[name="theme-color"]');
-  if(meta) meta.setAttribute("content",DARK?"#090D16":THEMES[THEME_IDX].pageBg);
+  if(meta) meta.setAttribute("content",BLACK?"#000000":(DARK?"#090D16":THEMES[THEME_IDX].pageBg));
 }
 function renderThemeSwatches(){
   const grid=document.getElementById("themeSwatchGrid");
@@ -667,12 +667,12 @@ function updateSwatchActiveState(){
 function openThemePanel(){document.getElementById("themePopover").classList.add("open");document.getElementById("themeBackdrop").classList.add("open")}
 function closeThemePanel(){document.getElementById("themePopover").classList.remove("open");document.getElementById("themeBackdrop").classList.remove("open");document.querySelectorAll(".theme-swatch-item").forEach(el=>el.classList.remove("sliding-hover"))}
 function setDark(dark,save=true){
-  DARK=dark;
+  DARK=dark; if(!dark)BLACK=false;
   const root=document.documentElement;
   const icon=document.getElementById("sunMoonIcon");
   if(DARK){
     root.setAttribute("data-dark","true");
-    root.style.setProperty("--page-bg","#090D16");
+    root.style.setProperty("--page-bg",BLACK?"#000000":"#090D16");
     icon.innerHTML='<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
   }else{
     root.removeAttribute("data-dark");
@@ -685,7 +685,7 @@ function setDark(dark,save=true){
 function toggleDarkMode(){
   const btn=document.getElementById("darkModeBtn");
   btn.classList.add("rotating"); setTimeout(()=>btn.classList.remove("rotating"),450);
-  setDark(!DARK);
+  if(!DARK){BLACK=false;setDark(true)}else if(!BLACK){BLACK=true;setDark(true)}else setDark(false);
 }
 (function initThemeButtonGestures(){
   const btn=document.getElementById("darkModeBtn");
