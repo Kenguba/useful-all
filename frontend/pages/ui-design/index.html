@@ -86,6 +86,9 @@
     [data-dark="true"] body {
       background-image: none;
     }
+/* 纯黑态 black：独立标记 data-mode="black"（同时带 data-dark 共用深色卡面），关掉 body 主题色弥散渐变罩，只剩 #000000 底 */
+[data-mode="black"]{--page-bg:#000000}
+[data-mode="black"] body{background-color:#000000;background-image:none}
 
     /* ================= 2. 顶部与侧边栏同源 12 色弥散光晕呼吸动画 ================= */
 
@@ -495,8 +498,9 @@
       stroke-linecap: round;
       stroke-linejoin: round;
       pointer-events: none;
-      transition: transform 0.5s var(--ease-spring);
+      transition:opacity .45s cubic-bezier(0.4,0,0.2,1), transform 0.5s var(--ease-spring);
     }
+.sun-moon-svg.icon-out{opacity:0;transform:rotate(100deg) scale(.6)}
 
     .theme-mode-btn.rotating .sun-moon-svg {
       transform: rotate(180deg) scale(0.85);
@@ -2010,20 +2014,32 @@ var SUN_ICON = '<circle cx="12" cy="12" r="4"></circle>' +
   '<line x1="4.93" y1="4.93" x2="6.7" y2="6.7"></line><line x1="17.3" y1="17.3" x2="19.07" y2="19.07"></line>' +
   '<line x1="2" y1="12" x2="4.5" y2="12"></line><line x1="19.5" y1="12" x2="22" y2="12"></line>' +
   '<line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line><line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line>';
-var MOON_ICON = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+var HALF_ICON = '<circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"></path>';
+var MOON_ICON = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="currentColor" stroke="none"></path>';
+/* 三态 mode：light / dark / black（对应 Cookie A 日夜位 1 / 0 / 2），图标按 mode 三值切换：light 太阳、dark 半实心圆、black 全实心月亮；界面不显示状态名 */
+var ICON_PATHS = { light: SUN_ICON, dark: HALF_ICON, black: MOON_ICON };
+function modeOf(){ return state.black ? "black" : (state.dark ? "dark" : "light"); }
+var iconMode = null, iconTimer = null;
+function swapModeIcon(mode){
+  var icon = document.getElementById("sunMoonIcon"); if (!icon) return;
+  if (iconMode === null) { icon.innerHTML = ICON_PATHS[mode]; iconMode = mode; return; }
+  if (iconMode === mode) return; iconMode = mode;
+  icon.classList.add("icon-out");
+  clearTimeout(iconTimer);
+  iconTimer = setTimeout(function(){ icon.innerHTML = ICON_PATHS[mode]; icon.classList.remove("icon-out"); }, 210);
+}
 function setDark(on){
   state.dark = on; if (!on) state.black = false;
   var root = document.documentElement;
-  var icon = document.getElementById("sunMoonIcon");
   if (on) {
     root.setAttribute("data-dark", "true");
-    root.style.setProperty("--page-bg", state.black ? "#000000" : "#090D16");
-    icon.innerHTML = MOON_ICON;
+    if (state.black) root.style.removeProperty("--page-bg"); else root.style.setProperty("--page-bg", "#090D16");
   } else {
     root.removeAttribute("data-dark");
-    icon.innerHTML = SUN_ICON;
     applyThemeByGlobalIndex(state.themeIdx);
   }
+  root.setAttribute("data-mode", modeOf());
+  swapModeIcon(modeOf());
 }
 function toggleDarkMode(){
   var btn = document.getElementById("darkModeBtn");
@@ -2398,7 +2414,7 @@ function bindPosterLazy(scope){
 var PREFS = loadPrefs();
 state.themeIdx = PREFS.idx;
 state.lang = PREFS.lang;
-state.black = !!PREFS.black; if (PREFS.dark) setDark(true); else state.dark = false;
+state.black = !!PREFS.black; if (PREFS.dark) setDark(true); else { state.dark = false; document.documentElement.setAttribute("data-mode", modeOf()); swapModeIcon(modeOf()); }
 applyThemeByGlobalIndex(state.themeIdx);
 applyLang();
 renderAll();
