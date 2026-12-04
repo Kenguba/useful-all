@@ -12,6 +12,7 @@
 // GitHub Pages 对应目录；主域名（无前缀）分发到仓库根导航页（总体预览页）。
 // 2026-12-04 改名留档更新：pc 改指 pc-cloud（原 cloud-computer 目录按命名规矩改名，横杠前段＝子域名）；同日已部署到 Cloudflare，pc.jpedu.asia 实测 200、新入口在位
 // 2026-12-04 路由补齐留档更新：主域名新增短路径别名表 HUB_ALIAS（pc/mail/blog/media/tech/word/eg 七个未进总汇的子域名，主域名 /<名> 302 跳对应子域名、余下路径与查询串原样带过，HUB_SHORT 七个总汇模块未动）；同日已部署到 Cloudflare（site-router 部署 2a260726），七个短路径与 /pc/architecture/ 实测落点正确
+// 2026-12-05 留档更新：主域名新增 shared 专属规则（/shared/site-common.js 回源仓库 frontend/shared/site-common.js，对外缓存 300 秒、透传 ETag、条件请求回 304，回源失败时回 CF 缓存里的上一版，内缓存留一天）；同日已部署到 Cloudflare（site-router 部署 fbea7502），实测 200、内容与正本 md5 一致、/ai /ip /pc 回归正常
 // 把副本放在仓库里，是为了迁移时直接拿这一份部署，不用去控制台翻。
 // 同步规则：线上代码有任何改动，先部署到 Cloudflare，再同步回本文件。
 //
@@ -54,6 +55,51 @@ const sub = labels.slice(0, -2).join("."); // 前缀键，可多级，如 "a.b"
 if (sub === "") {
 // 总汇短路径：第一段命中短路径表时，直接回总汇外壳（仓库根 index.html）
 const seg = url.pathname.split('/')[1];
+// shared 专属规则：全站公共件 SiteCommon 只此一份正本，主域名 /shared/site-common.js 回源仓库 frontend/shared/site-common.js，对外缓存 300 秒、透传 ETag；回源失败时回 CF 缓存里的上一版
+if (url.pathname === "/shared/site-common.js") {
+const src = "https://kenguba.github.io/useful-budget/frontend/shared/site-common.js";
+const cache = caches.default;
+const key = new Request(src);
+const serve = (r) => { const o = new Response(r.body, r); o.headers.set("Cache-Control", "public, max-age=300"); return o; };
+const notMod = (etag, lm) => { const h = new Headers(); if (etag) h.set("ETag", etag); if (lm) h.set("Last-Modified", lm); h.set("Cache-Control", "public, max-age=300"); return new Response(null, { status: 304, headers: h }); };
+const strip = (v) => (v || "").trim().replace(/^W\//, "");
+const hit = (inm, etag) => !!inm && !!etag && inm.split(",").some((t) => { const s = strip(t); return s === "*" || s === strip(etag); });
+const inm = request.headers.get("If-None-Match");
+let cached = null;
+try { cached = await cache.match(key); } catch (e) { cached = null; }
+if (cached) {
+const age = (Date.now() - new Date(cached.headers.get("Date") || 0).getTime()) / 1000;
+if (age < 300) {
+if (hit(inm, cached.headers.get("ETag"))) return notMod(cached.headers.get("ETag"), cached.headers.get("Last-Modified"));
+return serve(cached);
+}
+}
+const cond = {};
+const baseEtag = cached ? cached.headers.get("ETag") : inm;
+if (baseEtag) cond["If-None-Match"] = baseEtag;
+if (!cached && request.headers.get("If-Modified-Since")) cond["If-Modified-Since"] = request.headers.get("If-Modified-Since");
+let res = null;
+try { res = await fetch(src, { headers: cond }); } catch (e) { res = null; }
+if (res && res.status === 200) {
+const out = serve(res);
+const keep = out.clone();
+keep.headers.set("Cache-Control", "public, max-age=86400");
+try { await cache.put(key, keep); } catch (e) {}
+return out;
+}
+if (res && res.status === 304 && cached) {
+const keep = cached.clone();
+keep.headers.set("Date", new Date().toUTCString());
+keep.headers.set("Cache-Control", "public, max-age=86400");
+try { await cache.put(key, keep); } catch (e) {}
+if (hit(inm, cached.headers.get("ETag"))) return notMod(cached.headers.get("ETag"), cached.headers.get("Last-Modified"));
+return serve(cached);
+}
+if (res && res.status === 304) return notMod(res.headers.get("ETag"), res.headers.get("Last-Modified"));
+if (cached) return serve(cached);
+if (res) return serve(res);
+return new Response("Bad Gateway", { status: 502 });
+}
 if (seg && HUB_SHORT[seg]) {
 return fetch(new URL('https://kenguba.github.io/useful-budget/index.html'), { cf: { cacheEverything: false } });
 }
