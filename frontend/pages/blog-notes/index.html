@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+<meta name="theme-color" id="tcMeta" content="#FBF8F3">
   <title>博客笔记</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <script src="https://jpedu.asia/shared/site-common.js" onerror="document.write('<script src=\'site-common.js\'><\/script>')"></script>
@@ -2449,7 +2450,7 @@
     function savePrefs(){SC.writeA({lang:LANG,mode:MODE,themeIdx:THEME_IDX})}
     function loadPrefs(){const a=SC.readA();if(a){LANG=a.l==="1"?"en":"zh";MODE=a.m==="2"?"black":a.m==="0"?"dark":"light";THEME_IDX=a.t-1}}
     function applyTheme(save){const t=SC.THEMES[THEME_IDX],r=document.documentElement.style;r.setProperty("--accent-gold",t.accent);r.setProperty("--accent-gold-bg",t.tagBg);r.setProperty("--accent-gold-border",t.orb2);if(MODE==="light")r.setProperty("--bg-paper",t.pageBg);else r.removeProperty("--bg-paper");document.querySelectorAll(".swatch-item").forEach(el=>el.classList.toggle("active",Number(el.getAttribute("data-theme-idx"))===THEME_IDX));if(save)savePrefs()}
-    function applyMode(save){const root=document.documentElement;root.setAttribute("data-mode",MODE);root.classList.toggle("dark",MODE!=="light");G("theme-icon").innerHTML=ICONS[MODE];applyTheme(false);if(save)savePrefs()}
+    function applyMode(save){const root=document.documentElement;root.setAttribute("data-mode",MODE);root.classList.toggle("dark",MODE!=="light");G("theme-icon").innerHTML=ICONS[MODE];applyTheme(false);var tcm=document.getElementById("tcMeta");if(tcm)tcm.setAttribute("content",MODE==="black"?"#000000":getComputedStyle(root).getPropertyValue("--bg-paper").trim());if(save)savePrefs()}
     function renderSwatches(){G("themeSwatchGrid").innerHTML=SC.swatchHTML(LANG,THEME_IDX);document.querySelectorAll(".swatch-item").forEach(el=>el.addEventListener("click",()=>{THEME_IDX=Number(el.getAttribute("data-theme-idx"));applyTheme(true);themeStack.requestClose()}))}
     function applyLang(save){const d=LANG==="en"?STR.en:ZH;document.documentElement.lang=LANG==="en"?"en":"zh-CN";document.title=d.brand;document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.getAttribute("data-i18n");if(d[k])el.textContent=d[k];});G("panelTitle").textContent=SC.PANEL_TEXT.title[LANG];G("panelHint").textContent=SC.PANEL_TEXT.hint[LANG];G("langBtn").innerHTML=SC.langCapsuleInner(LANG);renderSwatches();if(save)savePrefs()}
     const themeStack=SC.createStack();themeStack.enableHistory();
