@@ -59,10 +59,10 @@ button { cursor: pointer; }
 .top-link { font-size: 14px; text-decoration: none; padding: 8px 12px; border-radius: 8px; white-space: nowrap; }
 .top-link:hover { background: var(--surface); color: var(--ink); }
 .seg { display: flex; border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden; }
-.seg-b { border: 0; background: transparent; padding: 4px 8px; font: 600 12px/1.4 var(--mono); letter-spacing: 0; color: var(--muted); }
+.seg-b { border: 0; background: transparent; padding: 4px 8px; font: 600 12px/1.4 var(--mono); letter-spacing: 0; color: var(--muted); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .seg-b[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 .seg-b:focus-visible { outline-offset: -2px; }
-.icon-b { display: inline-grid; place-items: center; width: 36px; height: 36px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--ink); flex: none; }
+.icon-b { display: inline-grid; place-items: center; width: 36px; height: 36px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--ink); flex: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .icon-b:hover { background: var(--surface); border-color: var(--line); }
 .icon-b:disabled { opacity: .3; cursor: default; }
 .i-sun { display: none; }
