@@ -16,49 +16,8 @@ window.IPC=(function(){
     if(document.body)document.body.classList.remove("ipc-lock");
     if(window.scrollY!==lockY)window.scrollTo(0,lockY);
   }
-  /* PDR：短按走 onTap（指针抬起）/ onClick（真实 click，内部吞掉长按那次）；长按到时 onOpen；滑动命中经 itemSelector+closest（或 hitItem）解析并切换 highlightClass，高亮变化时回调 onSlide；松手命中走 onSelect、未命中走 onMiss；cancelOnLeave 时未达长按前滑出按钮即取消本次按压 */
-  function pressDrag(o){
-    const btn=o.el;if(!btn)return;
-    const threshold=o.threshold||320,hlClass=o.highlightClass||"sliding-hover";
-    let timer=null,down=false,long=false,cancelled=false,cur=null,suppress=false;
-    function setHover(item){
-      if(o.itemSelector)dqa(o.itemSelector).forEach(x=>x.classList.toggle(hlClass,x===item));
-      if(item!==cur){cur=item;if(o.onSlide)o.onSlide(item)}
-    }
-    function hit(e){
-      if(o.hitItem)return o.hitItem(e);
-      const el=document.elementFromPoint(e.clientX,e.clientY);
-      return el&&o.itemSelector?el.closest(o.itemSelector):null;
-    }
-    ae(btn,"pointerdown",e=>{
-      if(e.button&&e.button!==0)return;
-      down=true;long=false;cancelled=false;cur=null;btn.classList.add("pressing");
-      try{btn.setPointerCapture(e.pointerId)}catch(_){}
-      clearTimeout(timer);
-      timer=setTimeout(()=>{if(!down||cancelled)return;long=true;if(o.onOpen)o.onOpen()},threshold);
-    });
-    ae(btn,"pointermove",e=>{
-      if(!down)return;
-      if(!long){
-        if(o.cancelOnLeave){const el=document.elementFromPoint(e.clientX,e.clientY);if(el!==btn&&!btn.contains(el)){cancelled=true;clearTimeout(timer)}}
-        return;
-      }
-      setHover(hit(e));
-    });
-    function finish(e){
-      if(!down)return;
-      down=false;clearTimeout(timer);btn.classList.remove("pressing");
-      if(cancelled){setHover(null);return}
-      if(!long){if(o.onTap)o.onTap(e);return}
-      if(e.type==="pointerup")suppress=true;
-      const item=cur;setHover(null);
-      if(item){if(o.onSelect)o.onSelect(item)}else if(o.onMiss)o.onMiss();
-    }
-    ae(btn,"pointerup",finish);
-    ae(btn,"pointercancel",finish);
-    if(o.onClick)ae(btn,"click",e=>{if(suppress){suppress=false;return}o.onClick(e)});
-    ae(btn,"contextmenu",e=>e.preventDefault());
-  }
+  /* PDR 与弹窗栈已抽到跨站公共件 shared/site-common.js（window.SiteCommon），此处只转接，禁止在本文件重写 */
+  const pressDrag=window.SiteCommon.pressDrag;
   /* 加载工具：prefetch 悬停/按下预取（去重、跳过本页）；speculation 为 Speculation Rules 渐进增强（与手动预取共用浏览器预取缓存）；idle 空闲队列；loadOnce 一次性执行 */
   const pfSet=new Set();
   function prefetch(url){
@@ -96,67 +55,7 @@ window.IPC=(function(){
     let v=null;try{v=typeof fn==="function"?fn():fn}catch(e){}
     onceMap[key]=v;return v;
   }
-  /* 弹窗栈（全站唯一实现）：一层共享 backdrop、同一时刻只开一个面板；开新先关旧、切换全程 backdrop 不落不闪；面板关闭走 closing 快速淡出；滚动锁只在栈由空↔非空时各动一次。关闭入口分工：backdrop 点击 / ESC 走 requestClose；enableHistory 后栈自己 pushState，返回手势经 popstate 关最上层、程序关最后一个面板时顺带消费该历史条目；全站（含主页）同款，主页的 SPA 历史只管它自己的快照/报告弹窗条目，与栈条目互不接管；SPA 路由在场时走 dismiss：只关面板、不消费历史，栈条目由路由 replaceState 回收为视图条目（见 ipc-router.js） */
-  const stack=(function(){
-    let bd=null,openEl=null,locked=false,histOn=false,histPushed=false;
-    function ensureBd(){
-      if(bd&&document.contains(bd))return bd;
-      bd=dq(".ipc-backdrop");
-      if(!bd){bd=ce("div");bd.className="ipc-backdrop";document.body.appendChild(bd)}
-      if(!bd._ipcBound){bd._ipcBound=true;
-        ["touchmove","wheel"].forEach(ev=>ae(bd,ev,e=>e.preventDefault(),{passive:false}));
-        ae(bd,"click",()=>requestClose());
-      }
-      return bd;
-    }
-    function visClose(el){
-      el.classList.add("closing");el.classList.remove("open");
-      el.querySelectorAll(".sliding-hover").forEach(x=>x.classList.remove("sliding-hover"));
-      setTimeout(()=>el.classList.remove("closing"),180);
-    }
-    function show(el){
-      if(!el||openEl===el)return;
-      if(openEl)visClose(openEl);
-      openEl=el;ensureBd().classList.add("open");
-      el.classList.remove("closing");el.classList.add("open");
-      const sk="ipcPScroll:"+(/theme/i.test(el.id||"")?"theme":"nav");
-      if(!el._ipcSB){el._ipcSB=true;ae(el,"scroll",()=>{try{sessionStorage.setItem(sk,String(el.scrollTop))}catch(e){}},{passive:true})}
-      try{const v=sessionStorage.getItem(sk);if(v!==null)el.scrollTop=parseInt(v,10)||0}catch(e){}
-      if(!locked){locked=true;lockScroll()}
-    }
-    function hide(el){
-      if(!el||openEl!==el)return;
-      visClose(el);openEl=null;
-      if(bd)bd.classList.remove("open");
-      if(locked){locked=false;unlockScroll()}
-      if(histPushed){histPushed=false;try{history.back()}catch(e){}}
-    }
-    function open(el){
-      if(!el||openEl===el)return;
-      const wasEmpty=!openEl;
-      show(el);
-      if(wasEmpty&&histOn&&!histPushed){histPushed=true;try{history.pushState({ipcStack:1},"")}catch(e){histPushed=false}}
-    }
-    function requestClose(){
-      if(!openEl)return;
-      if(histPushed){try{history.back()}catch(e){hide(openEl)}}
-      else hide(openEl);
-    }
-    function dismiss(){
-      if(!openEl)return;
-      histPushed=false; /* 先清标记，hide() 便不会 history.back()：待消费的栈条目留给路由回收，本函数只负责把面板关掉 */
-      hide(openEl);
-    }
-    ae(document,"keydown",e=>{if(e.key==="Escape")requestClose()});
-    ae(window,"popstate",()=>{if(histPushed){histPushed=false;if(openEl)hide(openEl)}});
-    return{
-      open:open,close:hide,requestClose:requestClose,dismiss:dismiss,
-      toggle:el=>{if(openEl===el)requestClose();else open(el)},
-      set:(el,on)=>{if(on)show(el);else hide(el)},
-      isOpen:el=>openEl===el,top:()=>openEl,
-      enableHistory:()=>{histOn=true}
-    };
-  })();
+  const stack=window.SiteCommon.createStack({lock:lockScroll,unlock:unlockScroll});
   /* 数据域名预连接：本文件先于各页内联脚本执行，插入早于首次 fetch；按页只给各自实际调用的数据源（D 为域名表，map 值为下标，0 表示前五全量） */
   (function preconnect(){
     const D=["https://ipwho.is","https://ipinfo.io","https://ipapi.co","https://stat.ripe.net","https://dns.google","https://api.globalping.io"];
@@ -177,168 +76,9 @@ try{
   if(localStorage.getItem("ip-lang")==="en")curLang="en";
   const ti=parseInt(localStorage.getItem("ip-theme-idx"),10);if(ti>=0&&ti<=11)curThemeIdx=ti;
 }catch(e){}
-window.allThemes = [
-      {
-        name: "01 · 冰川晴空",
-        nameEn: "01 · Glacier Sky",
-        orb1: "#BCE0FD",
-        orb2: "#93C5FD",
-        refreshBg: "#60A5FA",
-        sendCircleBg: "#9CCAF9",
-        accent: "#1989AC",
-        tagBg: "#EBF5FF",
-        tagText: "#1D4ED8",
-        pageBg: "#EEF6FA",
-        glow: "rgba(147, 197, 253, 0.49)"
-      },
-      {
-        name: "02 · 薄荷微风",
-        nameEn: "02 · Mint Breeze",
-        orb1: "#A7F3D0",
-        orb2: "#6EE7B7",
-        refreshBg: "#34D399",
-        sendCircleBg: "#86EFAC",
-        accent: "#059669",
-        tagBg: "#ECFDF5",
-        tagText: "#047857",
-        pageBg: "#F2FBF7",
-        glow: "rgba(110, 231, 183, 0.47)"
-      },
-      {
-        name: "03 · 极光青蓝",
-        nameEn: "03 · Aurora Cyan",
-        orb1: "#A5F3FC",
-        orb2: "#818CF8",
-        refreshBg: "#6366F1",
-        sendCircleBg: "#A5B4FC",
-        accent: "#4F46E5",
-        tagBg: "#EEF2FF",
-        tagText: "#4338CA",
-        pageBg: "#F4F6FC",
-        glow: "rgba(129, 140, 248, 0.45)"
-      },
-      {
-        name: "04 · 抹茶森屿",
-        nameEn: "04 · Matcha Isle",
-        orb1: "#D9F99D",
-        orb2: "#86EFAC",
-        refreshBg: "#4ADE80",
-        sendCircleBg: "#BEF264",
-        accent: "#16A34A",
-        tagBg: "#F0FDF4",
-        tagText: "#15803D",
-        pageBg: "#F6FAF5",
-        glow: "rgba(134, 239, 172, 0.47)"
-      },
-      {
-        name: "05 · 碧海晴空",
-        nameEn: "05 · Azure Lagoon",
-        orb1: "#99F6E4",
-        orb2: "#7DD3FC",
-        refreshBg: "#2DD4BF",
-        sendCircleBg: "#67E8F9",
-        accent: "#0D9488",
-        tagBg: "#F0FDFA",
-        tagText: "#0F766E",
-        pageBg: "#F2F9FA",
-        glow: "rgba(125, 211, 252, 0.47)"
-      },
-      {
-        name: "06 · 深海星雾",
-        nameEn: "06 · Mist Slate",
-        orb1: "#CBD5E1",
-        orb2: "#93C5FD",
-        refreshBg: "#64748B",
-        sendCircleBg: "#CBD5E1",
-        accent: "#334155",
-        tagBg: "#F1F5F9",
-        tagText: "#1E293B",
-        pageBg: "#F5F7FA",
-        glow: "rgba(148, 163, 184, 0.43)"
-      },
-      {
-        name: "07 · 星云幻紫",
-        nameEn: "07 · Nebula Violet",
-        orb1: "#E9D5FF",
-        orb2: "#C4B5FD",
-        refreshBg: "#8B5CF6",
-        sendCircleBg: "#A396F8",
-        accent: "#6D28D9",
-        tagBg: "#F3E8FF",
-        tagText: "#6D28D9",
-        pageBg: "#F8F5FD",
-        glow: "rgba(167, 139, 250, 0.49)"
-      },
-      {
-        name: "08 · 蜜桃乌龙",
-        nameEn: "08 · Peach Oolong",
-        orb1: "#FBCFE8",
-        orb2: "#FDA4AF",
-        refreshBg: "#F472B6",
-        sendCircleBg: "#F9A8D4",
-        accent: "#DB2777",
-        tagBg: "#FDF2F8",
-        tagText: "#BE185D",
-        pageBg: "#FDF6F9",
-        glow: "rgba(244, 114, 182, 0.45)"
-      },
-      {
-        name: "09 · 晨曦微光",
-        nameEn: "09 · Dawn Amber",
-        orb1: "#FDE68A",
-        orb2: "#FDBA74",
-        refreshBg: "#FB923C",
-        sendCircleBg: "#FCD34D",
-        accent: "#EA580C",
-        tagBg: "#FFF7ED",
-        tagText: "#C2410C",
-        pageBg: "#FCF9F4",
-        glow: "rgba(251, 146, 60, 0.46)"
-      },
-      {
-        name: "10 · 落日粉紫",
-        nameEn: "10 · Sunset Glow",
-        orb1: "#F5D0FE",
-        orb2: "#FECDD3",
-        refreshBg: "#C084FC",
-        sendCircleBg: "#F0ABFC",
-        accent: "#9333EA",
-        tagBg: "#FAF5FF",
-        tagText: "#7E22CE",
-        pageBg: "#FAF6FC",
-        glow: "rgba(192, 132, 252, 0.46)"
-      },
-      {
-        name: "11 · 香槟流金",
-        nameEn: "11 · Champagne Gold",
-        orb1: "#FEF08A",
-        orb2: "#FDE047",
-        refreshBg: "#EAB308",
-        sendCircleBg: "#FDE047",
-        accent: "#CA8A04",
-        tagBg: "#FEFCE8",
-        tagText: "#A16207",
-        pageBg: "#FAF9F2",
-        glow: "rgba(234, 179, 8, 0.43)"
-      },
-      {
-        name: "12 · 幻彩全息",
-        nameEn: "12 · Gemini Holo",
-        isHolo: true,
-        orb1: "#8FDBB8",
-        orb2: "#9CC8F7",
-        refreshBg: "#4FA8F6",
-        sendCircleBg: "#9EE0C5",
-        accent: "#1989AC",
-        tagBg: "#E6F4EA",
-        tagText: "#137333",
-        pageBg: "#F2F8FA",
-        glow: "rgba(143, 219, 184, 0.54)"
-      }
-    ];
-function readA(){try{var m=document.cookie.match(/(?:^|;\s*)A=(\d{3,4})(?:;|$)/);if(!m)return null;var v=m[1],t=parseInt(v.slice(2),10);if(v.charAt(1)!=="0"&&v.charAt(1)!=="1")return null;if(!(t>=1&&t<=12))return null;return{l:v.charAt(0),m:v.charAt(1),t:t};}catch(e){return null}}
-function writeA(){try{var h=location.hostname,s="A="+(curLang==="en"?"1":"0")+(darkMode?"0":"1")+(curThemeIdx+1)+";path=/;max-age=31536000;SameSite=Lax";if(h==="jpedu.asia"||h.slice(-11)===".jpedu.asia")s+=";domain=jpedu.asia";if(location.protocol==="https:")s+=";Secure";document.cookie=s;}catch(e){}}
-(function(){var a=readA();if(a){curThemeIdx=a.t-1;darkMode=a.m==="0";curLang=a.l==="1"?"en":"zh";try{localStorage.setItem("ip-theme-idx",String(curThemeIdx));localStorage.setItem("ip-dark",darkMode?"1":"0");localStorage.setItem("ip-lang",curLang);}catch(e){}}})();
+window.allThemes = window.SiteCommon.THEMES;
+function readA(){return window.SiteCommon.readA()}
+function writeA(){window.SiteCommon.writeA({lang:curLang,dark:darkMode,themeIdx:curThemeIdx})}
 function L(zh,en){return curLang==="en"?en:zh}
 function applyTheme(index){
   curThemeIdx=index;const t=allThemes[index];if(!t)return;
@@ -396,28 +136,28 @@ const NAV_MODULES=[
 ];
 function ipcChrome(activeKey){
   const head=$("ipcHead");if(!head)return;
-  const sw=allThemes.map((t,i)=>"<div class='swatch-item"+(i===curThemeIdx?" active":"")+"' data-theme-idx='"+i+"'><span class='swatch-orb' style='background:linear-gradient(135deg,"+t.orb1+" 0%,"+t.orb2+" 65%,"+t.refreshBg+" 100%)'></span><span class='swatch-label'>"+escHtml(curLang==="en"?t.nameEn:t.name)+"</span></div>").join("");
+  const sw=window.SiteCommon.swatchHTML(curLang,curThemeIdx);
   const nav=NAV_MODULES.map((m,i)=>(((m.hash||m.top)&&!(NAV_MODULES[i-1]&&(NAV_MODULES[i-1].hash||NAV_MODULES[i-1].top)))?"<div class='nav-subs'>":"")+(m.key==="home"?"":"<a class='nav-item"+((m.hash||m.top)?" sub":"")+(m.key===activeKey?" cur":"")+"' href='"+(m.top?IPC_BASE:(m.hash?(IPC_BASE+"#"+m.hash):(IPC_BASE+m.path)))+"'><span class='nav-menu-icon'>"+m.icon+"</span><span><span class='nav-menu-title'>"+(curLang==="en"?m.en:m.zh)+"</span><div class='nav-menu-desc'>"+(curLang==="en"?m.den:m.dzh)+"</div></span></a>")+(((m.hash||m.top)&&!(NAV_MODULES[i+1]&&(NAV_MODULES[i+1].hash||NAV_MODULES[i+1].top)))?"</div>":"")).join("");
   head.innerHTML=
   "<div class='top-nav-bar'><a href='"+IPC_BASE+"' class='ippure-brand'><span class='leaf-wrap' aria-hidden='true'><svg width='28' height='28' viewBox='0 0 32 32' fill='none'><path d='M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z' fill='url(#leafGradI)'/><path d='M7.5 24.5C12.8 18.2 18.5 13.2 24.8 7.2' stroke='#E8F8EE' stroke-width='2.1' stroke-linecap='round'/><defs><linearGradient id='leafGradI' x1='6' y1='26' x2='27' y2='5' gradientUnits='userSpaceOnUse'><stop stop-color='#229A4E'/><stop offset='1' stop-color='#5FD068'/></linearGradient></defs></svg></span><span class='brand-text'>IPPure</span></a>"+
   "<div class='top-widgets'>"+
-  "<button class='lang-btn' id='langBtn' type='button'><svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='10'></circle><line x1='2' y1='12' x2='22' y2='12'></line><path d='M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'></path></svg><span id='langText'>"+(curLang==="en"?"English":"中文")+"</span></button>"+
+  "<button class='lang-btn' id='langBtn' type='button'>"+window.SiteCommon.langCapsuleInner(curLang)+"</button>"+
   "<button class='mode-btn' id='darkBtn' type='button' aria-label='theme'><svg id='sunMoonIcon' viewBox='0 0 24 24'></svg></button>"+
   "<button class='menu-btn' id='ipcMenuBtn' type='button' aria-label='menu'><svg width='19' height='19' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.1' stroke-linecap='round'><line x1='4' y1='7' x2='20' y2='7'></line><line x1='4' y1='12' x2='16' y2='12'></line><line x1='4' y1='17' x2='20' y2='17'></line></svg></button>"+
-  "<div class='ipc-panel' id='ipcThemePanel'><div class='panel-hd'><span class='panel-title'>"+L("12 色主题","12 Themes")+"</span><span class='panel-hint'>"+L("点击选择","Tap to select")+"</span></div><div class='swatch-grid'>"+sw+"</div></div>"+
+  "<div class='ipc-panel' id='ipcThemePanel'><div class='panel-hd'><span class='panel-title'>"+L("12色弥散主题","12 Diffuse Themes")+"</span><span class='panel-hint'>"+L("长按滑动或点击选择","Long-press, slide or tap to pick")+"</span></div><div class='swatch-grid'>"+sw+"</div></div>"+
   "<div class='ipc-panel' id='ipcNavPanel'><div class='panel-hd'><span class='panel-title'>"+L("IPPure 检测模块","IPPure Modules")+"</span><span class='panel-hint'>"+L("点击直达对应页面","Tap to open a module")+"</span></div><div class='nav-menu-list'>"+nav+"</div></div>"+
   "</div></div>";
   /* 面板统一走共享弹窗栈：backdrop、滚动锁、ESC、返回手势都在栈里，页面不再自管开关 */
   IPC.stack.enableHistory();
   const navP=$("ipcNavPanel"),thP=$("ipcThemePanel");
-  IPC.pressDrag({el:$("ipcMenuBtn"),threshold:420,itemSelector:".nav-item",
+  IPC.pressDrag({el:$("ipcMenuBtn"),threshold:320,itemSelector:".nav-item",
     onOpen:()=>{if(!IPC.stack.isOpen(navP))IPC.stack.open(navP)},
     onSelect:item=>item.click(),
     onClick:()=>IPC.stack.toggle(navP)});
   ae(navP,"click",e=>{if(e.target.closest(".nav-item")){const t=IPC.stack.top();if(t)IPC.stack.close(t)}});
   const db=$("darkBtn");
-  IPC.pressDrag({el:db,threshold:420,cancelOnLeave:true,itemSelector:".swatch-item",
-    onOpen:()=>IPC.stack.open(thP),
+  IPC.pressDrag({el:db,threshold:320,cancelOnLeave:true,itemSelector:".swatch-item",
+    onOpen:()=>{IPC.stack.open(thP);if(navigator.vibrate)navigator.vibrate(18)},
     onSlide:item=>{if(item){applyTheme(Number(item.getAttribute("data-theme-idx")));if(navigator.vibrate)navigator.vibrate(8)}},
     onSelect:()=>{IPC.stack.close(thP);showToast(L("主题已切换","Theme changed"))},
     onTap:()=>{if(IPC.stack.isOpen(thP)){IPC.stack.requestClose();return}darkMode=!darkMode;db.classList.add("rotating");setTimeout(()=>db.classList.remove("rotating"),450);applyDark();applyTheme(curThemeIdx);try{localStorage.setItem("ip-dark",darkMode?"1":"0")}catch(e){}writeA();showToast(darkMode?L("已开启深色模式（长按可选 12 色主题）","Dark mode on (long-press for themes)"):L("已切换浅色模式","Light mode on"))}});

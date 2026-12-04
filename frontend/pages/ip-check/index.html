@@ -8,7 +8,8 @@
 <meta name="theme-color" content="#EEF6FA">
 <link rel="icon" href="shared/favicon.svg">
 <link rel="preload" href="shared/ipc-common.css?v=54" as="style">
-<link rel="preload" href="shared/ipc-common.js?v=54" as="script">
+<link rel="preload" href="shared/site-common.js?v=1" as="script">
+<link rel="preload" href="shared/ipc-common.js?v=55" as="script">
 <link rel="stylesheet" href="shared/ipc-common.css?v=54">
 <style>
     /* ================= 1. 核心动态 CSS 变量体系（完整继承 Ai比价.html 12色弥散系统） ================= */
@@ -1144,7 +1145,8 @@
 
   
 
-<script src="shared/ipc-common.js?v=54"></script>
+<script src="shared/site-common.js?v=1"></script>
+<script src="shared/ipc-common.js?v=55"></script>
 <script src="shared/ipc-data.js?v=52"></script>
 <script src="shared/ipc-router.js?v=52"></script>
 <script>
@@ -1161,166 +1163,8 @@ if(window.IPC&&IPC.onUnmount)IPC.onUnmount(()=>{
   window.removeEventListener("scroll",onHomeScroll);
   window.removeEventListener("resize",onHomeResize);
 });
-/* ================= 12 色主题体系（新稿） ================= */
-const allThemes = [
-      {
-        name: "01 · 冰川晴空",
-        nameEn: "01 · Glacier Sky",
-        orb1: "#BCE0FD",
-        orb2: "#93C5FD",
-        refreshBg: "#60A5FA",
-        sendCircleBg: "#9CCAF9",
-        accent: "#1989AC",
-        tagBg: "#EBF5FF",
-        tagText: "#1D4ED8",
-        pageBg: "#EEF6FA",
-        glow: "rgba(147, 197, 253, 0.49)"
-      },
-      {
-        name: "02 · 薄荷微风",
-        nameEn: "02 · Mint Breeze",
-        orb1: "#A7F3D0",
-        orb2: "#6EE7B7",
-        refreshBg: "#34D399",
-        sendCircleBg: "#86EFAC",
-        accent: "#059669",
-        tagBg: "#ECFDF5",
-        tagText: "#047857",
-        pageBg: "#F2FBF7",
-        glow: "rgba(110, 231, 183, 0.47)"
-      },
-      {
-        name: "03 · 极光青蓝",
-        nameEn: "03 · Aurora Cyan",
-        orb1: "#A5F3FC",
-        orb2: "#818CF8",
-        refreshBg: "#6366F1",
-        sendCircleBg: "#A5B4FC",
-        accent: "#4F46E5",
-        tagBg: "#EEF2FF",
-        tagText: "#4338CA",
-        pageBg: "#F4F6FC",
-        glow: "rgba(129, 140, 248, 0.45)"
-      },
-      {
-        name: "04 · 抹茶森屿",
-        nameEn: "04 · Matcha Isle",
-        orb1: "#D9F99D",
-        orb2: "#86EFAC",
-        refreshBg: "#4ADE80",
-        sendCircleBg: "#BEF264",
-        accent: "#16A34A",
-        tagBg: "#F0FDF4",
-        tagText: "#15803D",
-        pageBg: "#F6FAF5",
-        glow: "rgba(134, 239, 172, 0.47)"
-      },
-      {
-        name: "05 · 碧海晴空",
-        nameEn: "05 · Azure Lagoon",
-        orb1: "#99F6E4",
-        orb2: "#7DD3FC",
-        refreshBg: "#2DD4BF",
-        sendCircleBg: "#67E8F9",
-        accent: "#0D9488",
-        tagBg: "#F0FDFA",
-        tagText: "#0F766E",
-        pageBg: "#F2F9FA",
-        glow: "rgba(125, 211, 252, 0.47)"
-      },
-      {
-        name: "06 · 深海星雾",
-        nameEn: "06 · Mist Slate",
-        orb1: "#CBD5E1",
-        orb2: "#93C5FD",
-        refreshBg: "#64748B",
-        sendCircleBg: "#CBD5E1",
-        accent: "#334155",
-        tagBg: "#F1F5F9",
-        tagText: "#1E293B",
-        pageBg: "#F5F7FA",
-        glow: "rgba(148, 163, 184, 0.43)"
-      },
-      {
-        name: "07 · 星云幻紫",
-        nameEn: "07 · Nebula Violet",
-        orb1: "#E9D5FF",
-        orb2: "#C4B5FD",
-        refreshBg: "#8B5CF6",
-        sendCircleBg: "#A396F8",
-        accent: "#6D28D9",
-        tagBg: "#F3E8FF",
-        tagText: "#6D28D9",
-        pageBg: "#F8F5FD",
-        glow: "rgba(167, 139, 250, 0.49)"
-      },
-      {
-        name: "08 · 蜜桃乌龙",
-        nameEn: "08 · Peach Oolong",
-        orb1: "#FBCFE8",
-        orb2: "#FDA4AF",
-        refreshBg: "#F472B6",
-        sendCircleBg: "#F9A8D4",
-        accent: "#DB2777",
-        tagBg: "#FDF2F8",
-        tagText: "#BE185D",
-        pageBg: "#FDF6F9",
-        glow: "rgba(244, 114, 182, 0.45)"
-      },
-      {
-        name: "09 · 晨曦微光",
-        nameEn: "09 · Dawn Amber",
-        orb1: "#FDE68A",
-        orb2: "#FDBA74",
-        refreshBg: "#FB923C",
-        sendCircleBg: "#FCD34D",
-        accent: "#EA580C",
-        tagBg: "#FFF7ED",
-        tagText: "#C2410C",
-        pageBg: "#FCF9F4",
-        glow: "rgba(251, 146, 60, 0.46)"
-      },
-      {
-        name: "10 · 落日粉紫",
-        nameEn: "10 · Sunset Glow",
-        orb1: "#F5D0FE",
-        orb2: "#FECDD3",
-        refreshBg: "#C084FC",
-        sendCircleBg: "#F0ABFC",
-        accent: "#9333EA",
-        tagBg: "#FAF5FF",
-        tagText: "#7E22CE",
-        pageBg: "#FAF6FC",
-        glow: "rgba(192, 132, 252, 0.46)"
-      },
-      {
-        name: "11 · 香槟流金",
-        nameEn: "11 · Champagne Gold",
-        orb1: "#FEF08A",
-        orb2: "#FDE047",
-        refreshBg: "#EAB308",
-        sendCircleBg: "#FDE047",
-        accent: "#CA8A04",
-        tagBg: "#FEFCE8",
-        tagText: "#A16207",
-        pageBg: "#FAF9F2",
-        glow: "rgba(234, 179, 8, 0.43)"
-      },
-      {
-        name: "12 · 幻彩全息",
-        nameEn: "12 · Gemini Holo",
-        isHolo: true,
-        orb1: "#8FDBB8",
-        orb2: "#9CC8F7",
-        refreshBg: "#4FA8F6",
-        sendCircleBg: "#9EE0C5",
-        accent: "#1989AC",
-        tagBg: "#E6F4EA",
-        tagText: "#137333",
-        pageBg: "#F2F8FA",
-        glow: "rgba(143, 219, 184, 0.54)"
-      }
-    ];
+/* ================= 12 色主题体系：单一数据源在跨站公共件 shared/site-common.js（SiteCommon.THEMES），本页不再复刻 ================= */
+const allThemes = window.SiteCommon.THEMES;
 /* 状态正本在共享层 window 绑定（curThemeIdx/darkMode/curLang，见 shared/ipc-common.js），本页 init 只按本页口径覆写同一绑定，不另存局部状态 */
 curThemeIdx=11;darkMode=false;curLang="zh";
 try{
