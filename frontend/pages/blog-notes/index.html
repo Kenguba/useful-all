@@ -782,6 +782,8 @@
     #theme-toggle-btn{touch-action:none}
     /* 纯黑态 black：独立标记 data-mode="black"（同时带 dark 类共用深色卡面），关掉 body 网格渐变罩，只剩 #000000 底 */
     html[data-mode="black"]{--bg-paper:#000000;--bg-card:#1C1C1E;--bg-card-hover:#2C2C2E;--bg-elevated:#2C2C2E;--text-main:#FFFFFF;--text-secondary:#8D8D93;--border-subtle:#38383A;--border-strong:#38383A}
+    html[data-mode="black"] .theme-popover-panel{background:#1C1C1E;border:1px solid #38383A}
+    html[data-mode="black"] .theme-popover-panel .swatch-item{background:#2C2C2E}
     html[data-mode="black"] body{background-color:#000000;background-image:none}
 /* 长按禁原生复制面板（ken 定版）：控件层全局，正文与输入区不列 */
 button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
