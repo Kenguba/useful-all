@@ -11,6 +11,7 @@
 // 与主域名路由 xxxxx.asia/* 上，按子域名前缀把七个项目分发到
 // GitHub Pages 对应目录；主域名（无前缀）分发到仓库根导航页（总体预览页）。
 // 2026-12-04 改名留档更新：pc 改指 pc-cloud（原 cloud-computer 目录按命名规矩改名，横杠前段＝子域名）；同日已部署到 Cloudflare，pc.jpedu.asia 实测 200、新入口在位
+// 2026-12-04 路由补齐留档更新：主域名新增短路径别名表 HUB_ALIAS（pc/mail/blog/media/tech/word/eg 七个未进总汇的子域名，主域名 /<名> 302 跳对应子域名、余下路径与查询串原样带过，HUB_SHORT 七个总汇模块未动）；同日已部署到 Cloudflare（site-router 部署 2a260726），七个短路径与 /pc/architecture/ 实测落点正确
 // 把副本放在仓库里，是为了迁移时直接拿这一份部署，不用去控制台翻。
 // 同步规则：线上代码有任何改动，先部署到 Cloudflare，再同步回本文件。
 //
@@ -42,6 +43,7 @@ const ROUTES = {
 };
 
 const HUB_SHORT = { ai: 1, phone: 1, skill: 1, ip: 1, pan: 1, '2fa': 1, ui: 1 };
+const HUB_ALIAS = { pc: 1, mail: 1, blog: 1, media: 1, tech: 1, word: 1, eg: 1 };
 
 export default {
 async fetch(request) {
@@ -54,6 +56,10 @@ if (sub === "") {
 const seg = url.pathname.split('/')[1];
 if (seg && HUB_SHORT[seg]) {
 return fetch(new URL('https://kenguba.github.io/useful-budget/index.html'), { cf: { cacheEverything: false } });
+}
+if (seg && HUB_ALIAS[seg]) {
+const rest = url.pathname.slice(seg.length + 1) || "/";
+return Response.redirect("https://" + seg + ".jpedu.asia" + rest + url.search, 302);
 }
 let q = url.pathname;
 if (q !== "/useful-budget" && !q.startsWith("/useful-budget/")) {
