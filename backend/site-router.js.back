@@ -34,7 +34,7 @@ const ROUTES = {
 "ui": "frontend/pages/ui-design",
 "wechat": "frontend/pages/wechat-bridge",
 "blog": "frontend/pages/blog-notes",
-"pc": "frontend/pages/cloud-computer",
+"pc": "frontend/pages/pc-cloud",
 "tech": "frontend/pages/tech-notes",
 "media": "frontend/pages/media-notes",
 "mail": "frontend/pages/mail-inbox",
