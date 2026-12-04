@@ -1,34 +1,19 @@
-/* Motion Prompt — 12-colour themes + shared Cookie A.
+/* Motion Prompt — theme skin, delegated to the shared SiteCommon component.
    Skin only: the gallery logic (language, day/night toggle, rendering) stays in
-   site.js / found.js. This file adds the shared theme table (same values as
-   ai-shop / ui-design), the header theme picker, and Cookie A read/write so a
-   theme chosen on any jpedu.asia site applies here too.
-   Cookie A format: digit 1 = language, digit 2 = day/night (0 dark, 1 light),
-   rest = theme 1-12. Since the site ships Chinese and English only, the
-   language digit is now in two-way sync with the UI language like on the
-   other sites: entering with A digit 0/1 selects Chinese/English (handled by
-   each page's first-paint script), and switching the UI language here writes
-   the digit back (Chinese = 0, English = 1). This replaces the earlier
-   keep-the-digit-verbatim rule, which existed only because the old third
-   language (Japanese) had no digit to map to. */
+   site.js / found.js. The 12-colour table, Cookie A read/write and theme names
+   all come from window.SiteCommon (single source of truth at
+   https://jpedu.asia/shared/site-common.js, local fallback site-common.js), so
+   a theme chosen on any jpedu.asia site applies here too.
+   Cookie A format: digit 1 = language (0 Chinese, 1 English), digit 2 =
+   day/night (0 dark, 1 light, 2 black), rest = theme 1-12. The day/night
+   digit is in two-way sync with the UI: entering with A selects the mode
+   (black included, it must not be overwritten by a plain dark write), and
+   switching the UI here writes the digit back through SiteCommon.writeA. */
 (function () {
   'use strict';
   var root = document.documentElement;
 
-  var THEMES = [
-    { name: '01 · 冰川晴空', nameEn: '01 · Glacier Sky',   orb1: '#BCE0FD', orb2: '#93C5FD', refreshBg: '#60A5FA', pageBg: '#F4F8FC' },
-    { name: '02 · 薄荷微风', nameEn: '02 · Mint Breeze',   orb1: '#A7F3D0', orb2: '#6EE7B7', refreshBg: '#34D399', pageBg: '#F2FBF7' },
-    { name: '03 · 极光青蓝', nameEn: '03 · Aurora Cyan',   orb1: '#A5F3FC', orb2: '#818CF8', refreshBg: '#6366F1', pageBg: '#F4F6FC' },
-    { name: '04 · 抹茶森屿', nameEn: '04 · Matcha Isle',   orb1: '#D9F99D', orb2: '#86EFAC', refreshBg: '#4ADE80', pageBg: '#F6FAF5' },
-    { name: '05 · 碧海晴空', nameEn: '05 · Azure Lagoon',  orb1: '#99F6E4', orb2: '#7DD3FC', refreshBg: '#2DD4BF', pageBg: '#F2F9FA' },
-    { name: '06 · 深海星雾', nameEn: '06 · Mist Slate',    orb1: '#CBD5E1', orb2: '#93C5FD', refreshBg: '#64748B', pageBg: '#F5F7FA' },
-    { name: '07 · 星云幻紫', nameEn: '07 · Nebula Violet', orb1: '#E9D5FF', orb2: '#C4B5FD', refreshBg: '#8B5CF6', pageBg: '#F8F5FD' },
-    { name: '08 · 蜜桃乌龙', nameEn: '08 · Peach Oolong',  orb1: '#FBCFE8', orb2: '#FDA4AF', refreshBg: '#F472B6', pageBg: '#FDF6F9' },
-    { name: '09 · 晨曦微光', nameEn: '09 · Dawn Amber',    orb1: '#FDE68A', orb2: '#FDBA74', refreshBg: '#FB923C', pageBg: '#FCF9F4' },
-    { name: '10 · 落日粉紫', nameEn: '10 · Sunset Glow',   orb1: '#F5D0FE', orb2: '#FECDD3', refreshBg: '#C084FC', pageBg: '#FAF6FC' },
-    { name: '11 · 香槟流金', nameEn: '11 · Champagne Gold', orb1: '#FEF08A', orb2: '#FDE047', refreshBg: '#EAB308', pageBg: '#FAF9F2' },
-    { name: '12 · 幻彩全息', nameEn: '12 · Gemini Holo',   orb1: '#8FDBB8', orb2: '#9CC8F7', refreshBg: '#4FA8F6', pageBg: '#F3F8FA', isHolo: true }
-  ];
+  var THEMES = window.SiteCommon.THEMES;
   var STR = {
     ja: { title: '12色テーマ', hint: '押して選択', pick: 'テーマを選ぶ', panel: 'テーマ' },
     en: { title: '12-colour themes', hint: 'Tap to choose', pick: 'Choose a theme', panel: 'Themes' },
@@ -40,32 +25,20 @@
   function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 
   function readA() {
-    try {
-      var m = document.cookie.match(/(?:^|;\s*)A=(\d{3,4})(?:;|$)/);
-      if (!m) return null;
-      var v = m[1], t = parseInt(v.slice(2), 10);
-      if (v.charAt(1) !== '0' && v.charAt(1) !== '1') return null;
-      if (!(t >= 1 && t <= 12)) return null;
-      return { l: v.charAt(0), dark: v.charAt(1) === '0', idx: t - 1 };
-    } catch (e) { return null; }
+    var a = window.SiteCommon.readA();
+    return a ? { l: a.l, dark: a.m !== '1', black: a.m === '2', idx: a.t - 1 } : null;
   }
   function writeA() {
-    try {
-      var l = root.lang === 'en' ? '1' : '0';
-      var s = 'A=' + l + (state.dark ? '0' : '1') + String(state.idx + 1) +
-        '; Path=/; Max-Age=31536000; SameSite=Lax';
-      var h = location.hostname;
-      if (h === 'jpedu.asia' || h.slice(-11) === '.jpedu.asia') s += '; Domain=jpedu.asia';
-      if (location.protocol === 'https:') s += '; Secure';
-      document.cookie = s;
-    } catch (e) { /* cookies unavailable */ }
+    window.SiteCommon.writeA({ lang: uiLang(), mode: state.black ? 'black' : state.dark ? 'dark' : 'light', themeIdx: state.idx });
   }
 
-  var state = { idx: 11, dark: false };
+  var state = { idx: 11, dark: false, black: false };
   (function init() {
     var ti = root.getAttribute('data-tidx');
     if (ti !== null) { var n = parseInt(ti, 10); if (n >= 0 && n < 12) state.idx = n; }
     state.dark = root.getAttribute('data-theme') === 'dark';
+    state.black = root.getAttribute('data-mode') === 'black';
+    if (state.black) state.dark = true;
     /* Seed Cookie A only from this site's own saved records, never from defaults. */
     if (!readA() && (read('mp-theme') !== null || read('mp-theme-idx') !== null)) writeA();
   })();
@@ -74,7 +47,7 @@
     root.setAttribute('data-tidx', String(idx));
     if (idx === 11) root.setAttribute('data-holo', 'true'); else root.removeAttribute('data-holo');
     var mt = document.querySelector('meta[name="theme-color"]');
-    if (mt) mt.setAttribute('content', state.dark ? '#101012' : THEMES[idx].pageBg);
+    if (mt) mt.setAttribute('content', state.black ? '#000000' : state.dark ? '#101012' : THEMES[idx].pageBg);
   }
 
   /* Day/night: site.js / found.js own the #theme button and flip data-theme
@@ -83,6 +56,8 @@
   var themeBtn = $('#theme');
   if (themeBtn) themeBtn.addEventListener('click', function () {
     state.dark = root.getAttribute('data-theme') === 'dark';
+    state.black = root.getAttribute('data-mode') === 'black';
+    if (state.black) state.dark = true;
     applyVisual(state.idx);
     store('mp-theme', state.dark ? 'dark' : 'light');
     writeA();

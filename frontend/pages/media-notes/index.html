@@ -6,6 +6,9 @@
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
 <title>媒体笔记</title>
+<script src="https://jpedu.asia/shared/site-common.js" onerror="document.write('<script src=\'site-common.js\'><\/script>')"></script>
+<script>window.SiteCommon||document.write('<script src="site-common.js"><\/script>');</script>
+
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -256,6 +259,28 @@
   @media (prefers-reduced-motion:reduce){
     *{transition:none!important;scroll-behavior:auto!important}
   }
+  /* 主题面板与语言接线（实现委托公共件 site-common，本站只留样式接线） */
+  html.ipc-lock,body.ipc-lock{overflow:hidden}
+  .topbar button{-webkit-touch-callout:none}
+  .ipc-backdrop{position:fixed;inset:0;z-index:98;background:rgba(15,23,42,.82);opacity:0;pointer-events:none}
+  .ipc-backdrop.open{opacity:1;pointer-events:auto}
+  .topbar-in{position:relative}
+  .theme-popover-panel{position:absolute;top:calc(100% + 6px);right:12px;width:min(360px,calc(100vw - 16px));background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:0 22px 44px rgba(0,0,0,.3);z-index:101;opacity:0;pointer-events:none;user-select:none;-webkit-touch-callout:none}
+  .theme-popover-panel.open{opacity:1;pointer-events:auto}
+  .panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 4px}
+  .panel-title{font-size:12px;font-weight:800;color:var(--ink)}
+  .panel-hint{font-size:11px;color:var(--ink-2)}
+  .theme-swatch-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .swatch-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:var(--surface-2);border:1.5px solid transparent;cursor:pointer;user-select:none;-webkit-touch-callout:none}
+  .swatch-item.active{background:var(--accent-soft);border-color:var(--accent)}
+  .swatch-item.sliding-hover{background:var(--accent-soft)}
+  .swatch-orb{width:22px;height:22px;border-radius:50%}
+  .swatch-label{font-size:11.5px;font-weight:600;color:var(--ink);white-space:nowrap;pointer-events:none}
+  .lang-pill-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+  .lang-pill-btn svg{width:16px;height:16px;stroke:var(--accent);fill:none}
+  #themeBtn{touch-action:none}
+  /* 纯黑态 black：独立标记 data-mode="black"（data-theme 同时为 dark 共用深色卡面），body 背景变量直接置 #000000，无渐变罩 */
+  html[data-mode="black"]{--bg:#000000}
 </style>
 </head>
 <body>
@@ -264,11 +289,13 @@
   <div class="wrap topbar-in">
     <button class="brand" id="brandBtn" aria-label="分组导航">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="13" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M16 8.5 20 10v10h-4" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6.5 9h6M6.5 12.5h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-      <span>媒体笔记</span>
+      <span data-i18n="brand">媒体笔记</span>
     </button>
     <div class="spacer"></div>
     <span class="count-chip" id="countChip"></span>
-    <button class="icon-btn" id="themeBtn" type="button" aria-label="切换深浅主题"></button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="切换三态模式，长按选择主题"></button>
+    <button class="lang-pill-btn" id="langBtn" type="button" aria-label="切换语言 / Switch language"></button>
+    <div class="theme-popover-panel" id="themePopover"><div class="panel-header"><span class="panel-title" id="panelTitle">12色弥散主题</span><span class="panel-hint" id="panelHint">长按滑动或点击选择</span></div><div class="theme-swatch-grid" id="themeSwatchGrid"></div></div>
   </div>
 </header>
 
@@ -281,7 +308,7 @@
         <span>练 PS 溶图按组内顺序走：先抠图、再融合、最后用灰色观察层验收调色；做视频先翻视频制作组挑工具，再去提示词组抄一条验证过的提示词，配音与配乐各有一组专门讲</span>
       </div>
 
-    <footer>每篇都标注了作者与出处，链接在篇末</footer>
+    <footer data-i18n="footer">每篇都标注了作者与出处，链接在篇末</footer>
   </div>
 </div>
 
@@ -291,15 +318,15 @@
     <div class="reader-top">
       <button class="back-btn" id="backBtn" type="button">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        回到书架
+        <span data-i18n="back">回到书架</span>
       </button>
       <div class="reader-nav">
         <button class="nav-btn" id="prevBtn" type="button">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          上一篇
+          <span data-i18n="prev">上一篇</span>
         </button>
         <button class="nav-btn" id="nextBtn" type="button">
-          下一篇
+          <span data-i18n="next">下一篇</span>
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
       </div>
@@ -1697,22 +1724,25 @@ document.addEventListener("keydown", function (e) {
   if (e.key === "Escape" && current >= 0) closeArticle();
 });
 
-/* ---------- 主题：存档优先（与子页共用 mp-theme），否则跟随系统，可手动切换 ---------- */
-var themeBtn = $("#themeBtn");
-function applyTheme(t) {
-  document.documentElement.setAttribute("data-theme", t);
-  themeBtn.innerHTML = t === "dark" ? SUN : MOON;
-  themeBtn.setAttribute("aria-label", t === "dark" ? "切换到浅色主题" : "切换到深色主题");
-}
-var savedTheme;try{savedTheme=localStorage.getItem("mp-theme")}catch(e){}
-var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-applyTheme(savedTheme||(prefersDark?"dark":"light"));
-themeBtn.addEventListener("click", function () {
-  var now = document.documentElement.getAttribute("data-theme");
-  var next = now === "dark" ? "light" : "dark";
-  applyTheme(next);
-  try{localStorage.setItem("mp-theme",next)}catch(e){}
-});
+/* ---------- 主题与语言接线：实现委托公共件 SiteCommon，本站只留状态与字典；三态 light / dark / black 对应 Cookie A 日夜位 1 / 0 / 2，图标按 mode 三值切换（light 太阳、dark 半实心圆、black 全实心月亮），界面不显示状态名；仲裁 A 优先，其次 mp-theme / mp-theme-idx 存档，最后跟随系统 ---------- */
+var SC=window.SiteCommon,G=function(id){return document.getElementById(id)};
+var LANG="zh",MODE="light",THEME_IDX=11;
+var HALF='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>';
+var MOONF='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z" fill="currentColor"/></svg>';
+var STR={en:{brand:"Media Notes",footer:"Every piece credits its author and source, with links at the end",back:"Back to shelf",prev:"Previous",next:"Next"}};
+var ZH={};document.querySelectorAll("[data-i18n]").forEach(function(el){ZH[el.getAttribute("data-i18n")]=el.textContent});
+function savePrefs(){SC.writeA({lang:LANG,mode:MODE,themeIdx:THEME_IDX});try{localStorage.setItem("mp-theme",MODE==="light"?"light":"dark");localStorage.setItem("mp-theme-idx",String(THEME_IDX));localStorage.setItem("mp-lang",LANG)}catch(e){}}
+function loadPrefs(){var a=SC.readA();if(a){LANG=a.l==="1"?"en":"zh";MODE=a.m==="2"?"black":a.m==="0"?"dark":"light";THEME_IDX=a.t-1;return}try{var t=localStorage.getItem("mp-theme"),i=localStorage.getItem("mp-theme-idx"),l=localStorage.getItem("mp-lang");if(t)MODE=t==="dark"?"dark":"light";if(i!==null){var n=parseInt(i,10);if(n>=0&&n<12)THEME_IDX=n}if(l==="en"||l==="zh")LANG=l;if(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)MODE="dark"}catch(e){}}
+var themeBtn=$("#themeBtn");
+function applyThemeVars(){var t=SC.THEMES[THEME_IDX],r=document.documentElement.style;if(MODE==="light"){r.setProperty("--bg",t.pageBg);r.setProperty("--accent",t.accent);r.setProperty("--accent-soft",t.tagBg)}else{r.removeProperty("--bg");r.removeProperty("--accent");r.removeProperty("--accent-soft")}document.querySelectorAll(".swatch-item").forEach(function(el){el.classList.toggle("active",Number(el.getAttribute("data-theme-idx"))===THEME_IDX)})}
+function applyMode(save){var root=document.documentElement;root.setAttribute("data-theme",MODE==="light"?"light":"dark");root.setAttribute("data-mode",MODE);themeBtn.innerHTML=MODE==="light"?SUN:MODE==="dark"?HALF:MOONF;applyThemeVars();if(save)savePrefs()}
+function renderSwatches(){G("themeSwatchGrid").innerHTML=SC.swatchHTML(LANG,THEME_IDX);document.querySelectorAll(".swatch-item").forEach(function(el){el.addEventListener("click",function(){THEME_IDX=Number(el.getAttribute("data-theme-idx"));applyThemeVars();savePrefs();themeStack.requestClose()})})}
+function applyLang(save){var d=LANG==="en"?STR.en:ZH;document.documentElement.lang=LANG==="en"?"en":"zh-CN";document.title=d.brand;document.querySelectorAll("[data-i18n]").forEach(function(el){var k=el.getAttribute("data-i18n");if(d[k])el.textContent=d[k]});$("#countChip").textContent=LANG==="en"?ARTICLES.length+" books":"共 "+ARTICLES.length+" 本";G("panelTitle").textContent=SC.PANEL_TEXT.title[LANG];G("panelHint").textContent=SC.PANEL_TEXT.hint[LANG];G("langBtn").innerHTML=SC.langCapsuleInner(LANG);renderSwatches();if(save)savePrefs()}
+var themeStack=SC.createStack();
+loadPrefs();applyMode(false);applyLang(false);
+SC.pressDrag({el:themeBtn,itemSelector:".swatch-item",onTap:function(){if(themeStack.isOpen(G("themePopover")))themeStack.requestClose();else{MODE=MODE==="light"?"dark":MODE==="dark"?"black":"light";applyMode(true)}},onOpen:function(){themeStack.open(G("themePopover"))},onSlide:function(item){if(item){THEME_IDX=Number(item.getAttribute("data-theme-idx"));applyThemeVars();savePrefs()}},onSelect:function(){themeStack.requestClose()}});
+G("langBtn").addEventListener("click",function(){LANG=LANG==="zh"?"en":"zh";applyLang(true)});
+G("langBtn").addEventListener("contextmenu",function(e){e.preventDefault()});
 
 /* ---------- 启动 ---------- */
 renderShelf();

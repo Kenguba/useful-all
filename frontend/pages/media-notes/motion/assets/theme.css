@@ -160,3 +160,17 @@ h1, h2, h3, .sec-h, .f-h1, .pack-h h3, .d-head h2 { font-weight: 500; }
   .icon-b { width: 32px; height: 32px; }
   .logo { font-size: 16px; }
 }
+
+/* pure black (data-mode="black", Cookie A digit 2): wash already off via data-theme="dark"; base goes pure #000000, cards keep the dark surface */
+:root[data-mode="black"] { --bg: #000000; }
+:root[data-mode="black"] body { background-color: #000000; background-image: none; }
+
+/* three icons for three modes, switched by mode value (light sun, dark half-solid circle, black full solid moon); no mode name shown */
+.i-half { display: none; }
+:root[data-theme="light"] .i-moon { display: none; }
+:root[data-theme="light"] .i-sun { display: block; }
+:root[data-theme="dark"]:not([data-mode="black"]) .i-sun { display: none; }
+:root[data-theme="dark"]:not([data-mode="black"]) .i-moon { display: none; }
+:root[data-theme="dark"]:not([data-mode="black"]) .i-half { display: block; }
+:root[data-mode="black"] .i-sun, :root[data-mode="black"] .i-half { display: none; }
+:root[data-mode="black"] .i-moon { display: block; }
