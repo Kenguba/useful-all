@@ -6,6 +6,7 @@
 <meta name="color-scheme" content="dark" />
 <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 <title>技术开发文档</title>
+<meta name="theme-color" id="tcMeta" content="#000000">
 <script src="https://jpedu.asia/shared/site-common.js" onerror="document.write('<script src=\'site-common.js\'><\/script>')"></script>
 <script>window.SiteCommon||document.write('<script src="site-common.js"><\/script>');</script>
 <style>
@@ -1075,7 +1076,8 @@ applyLang();
 if(window.SiteCommon){var SC=window.SiteCommon,MODE="black",THEME_IDX=8;
 var GB=function(id){return document.getElementById(id)};
 function saveP(){SC.writeA({mode:MODE,themeIdx:THEME_IDX,lang:LANG})}
-function applyT(sv){var t=SC.THEMES[THEME_IDX],r=document.documentElement.style;if(MODE==="light")r.setProperty("--bg",t.pageBg);else r.removeProperty("--bg");document.querySelectorAll(".swatch-item").forEach(function(el){el.classList.toggle("active",Number(el.getAttribute("data-theme-idx"))===THEME_IDX)});if(sv)saveP()}
+function syncTc(){var m=document.getElementById("tcMeta");if(m)m.setAttribute("content",MODE==="black"?"#000000":MODE==="dark"?"#090D16":SC.THEMES[THEME_IDX].pageBg)}
+function applyT(sv){var t=SC.THEMES[THEME_IDX],r=document.documentElement.style;if(MODE==="light")r.setProperty("--bg",t.pageBg);else r.removeProperty("--bg");document.querySelectorAll(".swatch-item").forEach(function(el){el.classList.toggle("active",Number(el.getAttribute("data-theme-idx"))===THEME_IDX)});syncTc();if(sv)saveP()}
 function applyM(sv){var root=document.documentElement;root.setAttribute("data-mode",MODE);root.style.colorScheme=MODE==="light"?"light":"dark";applyT(false);if(sv)saveP()}
 function renderS(){GB("themeSwatchGrid").innerHTML=SC.swatchHTML(LANG,THEME_IDX);document.querySelectorAll(".swatch-item").forEach(function(el){el.addEventListener("click",function(){THEME_IDX=Number(el.getAttribute("data-theme-idx"));applyT(true);stack.requestClose()})})}
 var stack=SC.createStack();stack.enableHistory();
