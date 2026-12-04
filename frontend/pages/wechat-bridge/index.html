@@ -201,7 +201,7 @@
     }
 
     .lang-pill-btn:active {
-      transform: scale(0.93);
+      transform: scale(.96);
     }
 
     .globe-svg {
@@ -251,7 +251,7 @@
     }
 
     .theme-mode-btn.pressing {
-      transform: scale(0.9);
+      transform: scale(.93);
       box-shadow: 0 0 0 4px var(--search-glow);
     }
 
@@ -276,7 +276,7 @@
       position: fixed;
       inset: 0;
       z-index: 98;
-      background: rgba(15, 23, 42, 0.06);
+      background:rgba(15,23,42,.82);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s ease;
@@ -286,17 +286,18 @@
       opacity: 1;
       pointer-events: auto;
     }
+[data-dark="true"] .theme-panel-backdrop{background:rgba(3,7,18,.9)}
 
     .theme-popover-panel {
       position: absolute;
       top: 48px;
       right: 0;
-      width: 292px;
+      width:min(360px, calc(100vw - 16px));
       background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       border: 1px solid rgba(255, 255, 255, 0.9);
-      border-radius: 24px;
+      border-radius:22px;
       padding: 14px;
       box-shadow: 0 20px 40px -10px rgba(15, 23, 42, 0.18),
                   0 4px 16px rgba(15, 23, 42, 0.06);
@@ -345,13 +346,14 @@
       font-weight: 500;
     }
 
-    .theme-swatch-grid {
+    .theme-swatch-item:active{transform:scale(.97)}
+.theme-swatch-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 7px;
+      gap: 8px;
     }
 
-    .theme-swatch-item {
+    .theme-swatch-item {min-width:0;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -363,17 +365,15 @@
       transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    [data-dark="true"] .theme-swatch-item {
+    [data-dark="true"] .theme-swatch-item {min-width:0;
       background: rgba(30, 41, 59, 0.75);
-    }
-
-    .theme-swatch-item.active,
-    .theme-swatch-item.sliding-hover {
+    }.theme-swatch-item.active{
       background: var(--card-bg);
       border-color: var(--theme-accent);
       transform: scale(1.04);
       box-shadow: 0 6px 16px -4px var(--search-glow);
     }
+.theme-swatch-item.sliding-hover{background:var(--card-sub-bg)}
 
     .swatch-orb-preview {
       width: 22px;
@@ -388,12 +388,10 @@
     }
 
     .swatch-label {
-      font-size: 12px;
-      font-weight: 700;
+      font-size:11.5px;
+      font-weight:600;
       color: var(--text-primary);
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
       pointer-events: none;
     }
 
@@ -857,7 +855,7 @@
     }
 
     .product-card:active {
-      transform: scale(0.97);
+      transform: scale(.98);
     }
 
     .card-top {
@@ -1848,7 +1846,7 @@
           <div class="theme-popover-panel" id="themePopover">
             <div class="panel-header">
               <span class="panel-title" id="panelTitle">12色弥散主题</span>
-              <span class="panel-hint" id="panelHint">滑动或点击选择</span>
+              <span class="panel-hint" id="panelHint">长按滑动或点击选择</span>
             </div>
             <div class="theme-swatch-grid" id="themeSwatchGrid"></div>
           </div>
@@ -2398,170 +2396,12 @@
     </div>
   </div>
 
-  <script>
+  <script src="site-common.js"></script>
+<script>
     // ================= 1. 12套弥散光晕渐变与全链路配色方案（100% 同步 Ai比价.html） =================
     const themes = {
-      quote: [
-        {
-          name: "01 · 冰川晴空",
-          nameEn: "01 · Glacier Sky",
-          orb1: "#BCE0FD",
-          orb2: "#93C5FD",
-          refreshBg: "#60A5FA",
-          sendCircleBg: "#9CCAF9",
-          accent: "#2563EB",
-          tagBg: "#EBF5FF",
-          tagText: "#1D4ED8",
-          pageBg: "#F4F8FC",
-          glow: "rgba(147, 197, 253, 0.38)"
-        },
-        {
-          name: "02 · 薄荷微风",
-          nameEn: "02 · Mint Breeze",
-          orb1: "#A7F3D0",
-          orb2: "#6EE7B7",
-          refreshBg: "#34D399",
-          sendCircleBg: "#86EFAC",
-          accent: "#059669",
-          tagBg: "#ECFDF5",
-          tagText: "#047857",
-          pageBg: "#F2FBF7",
-          glow: "rgba(110, 231, 183, 0.36)"
-        },
-        {
-          name: "03 · 极光青蓝",
-          nameEn: "03 · Aurora Cyan",
-          orb1: "#A5F3FC",
-          orb2: "#818CF8",
-          refreshBg: "#6366F1",
-          sendCircleBg: "#A5B4FC",
-          accent: "#4F46E5",
-          tagBg: "#EEF2FF",
-          tagText: "#4338CA",
-          pageBg: "#F4F6FC",
-          glow: "rgba(129, 140, 248, 0.34)"
-        },
-        {
-          name: "04 · 抹茶森屿",
-          nameEn: "04 · Matcha Isle",
-          orb1: "#D9F99D",
-          orb2: "#86EFAC",
-          refreshBg: "#4ADE80",
-          sendCircleBg: "#BEF264",
-          accent: "#16A34A",
-          tagBg: "#F0FDF4",
-          tagText: "#15803D",
-          pageBg: "#F6FAF5",
-          glow: "rgba(134, 239, 172, 0.36)"
-        },
-        {
-          name: "05 · 碧海晴空",
-          nameEn: "05 · Azure Lagoon",
-          orb1: "#99F6E4",
-          orb2: "#7DD3FC",
-          refreshBg: "#2DD4BF",
-          sendCircleBg: "#67E8F9",
-          accent: "#0D9488",
-          tagBg: "#F0FDFA",
-          tagText: "#0F766E",
-          pageBg: "#F2F9FA",
-          glow: "rgba(125, 211, 252, 0.36)"
-        },
-        {
-          name: "06 · 深海星雾",
-          nameEn: "06 · Mist Slate",
-          orb1: "#CBD5E1",
-          orb2: "#93C5FD",
-          refreshBg: "#64748B",
-          sendCircleBg: "#CBD5E1",
-          accent: "#334155",
-          tagBg: "#F1F5F9",
-          tagText: "#1E293B",
-          pageBg: "#F5F7FA",
-          glow: "rgba(148, 163, 184, 0.32)"
-        }
-      ],
-      shop: [
-        {
-          name: "07 · 星云幻紫",
-          nameEn: "07 · Nebula Violet",
-          orb1: "#E9D5FF",
-          orb2: "#C4B5FD",
-          refreshBg: "#8B5CF6",
-          sendCircleBg: "#A396F8",
-          accent: "#6D28D9",
-          tagBg: "#F3E8FF",
-          tagText: "#6D28D9",
-          pageBg: "#F8F5FD",
-          glow: "rgba(167, 139, 250, 0.38)"
-        },
-        {
-          name: "08 · 蜜桃乌龙",
-          nameEn: "08 · Peach Oolong",
-          orb1: "#FBCFE8",
-          orb2: "#FDA4AF",
-          refreshBg: "#F472B6",
-          sendCircleBg: "#F9A8D4",
-          accent: "#DB2777",
-          tagBg: "#FDF2F8",
-          tagText: "#BE185D",
-          pageBg: "#FDF6F9",
-          glow: "rgba(244, 114, 182, 0.34)"
-        },
-        {
-          name: "09 · 晨曦微光",
-          nameEn: "09 · Dawn Amber",
-          orb1: "#FDE68A",
-          orb2: "#FDBA74",
-          refreshBg: "#FB923C",
-          sendCircleBg: "#FCD34D",
-          accent: "#EA580C",
-          tagBg: "#FFF7ED",
-          tagText: "#C2410C",
-          pageBg: "#FCF9F4",
-          glow: "rgba(251, 146, 60, 0.34)"
-        },
-        {
-          name: "10 · 落日粉紫",
-          nameEn: "10 · Sunset Glow",
-          orb1: "#F5D0FE",
-          orb2: "#FECDD3",
-          refreshBg: "#C084FC",
-          sendCircleBg: "#F0ABFC",
-          accent: "#9333EA",
-          tagBg: "#FAF5FF",
-          tagText: "#7E22CE",
-          pageBg: "#FAF6FC",
-          glow: "rgba(192, 132, 252, 0.35)"
-        },
-        {
-          name: "11 · 香槟流金",
-          nameEn: "11 · Champagne Gold",
-          orb1: "#FEF08A",
-          orb2: "#FDE047",
-          refreshBg: "#EAB308",
-          sendCircleBg: "#FDE047",
-          accent: "#CA8A04",
-          tagBg: "#FEFCE8",
-          tagText: "#A16207",
-          pageBg: "#FAF9F2",
-          glow: "rgba(234, 179, 8, 0.32)"
-        },
-        {
-          name: "12 · 幻彩全息",
-          nameEn: "12 · Gemini Holo",
-          isHolo: true,
-          orb1: "#8FDBB8",
-          orb2: "#9CC8F7",
-          refreshBg: "#4FA8F6",
-          sendCircleBg: "#9EE0C5",
-          accent: "#1A73E8",
-          tagBg: "#E6F4EA",
-          tagText: "#137333",
-          pageBg: "#F3F8FA",
-          glow: "rgba(143, 219, 184, 0.44)"
-        }
-      ]
+      quote: window.SiteCommon.THEMES.slice(0, 6),
+      shop: window.SiteCommon.THEMES.slice(6)
     };
 
     const allThemes = [...themes.quote, ...themes.shop];
@@ -2979,25 +2819,11 @@
 
     // 跨子域名共享偏好 Cookie A（全站规范）：第1位语言 0中文/1英文，第2位日夜 0黑色/1浅色，其余主题号 1-12
     function readCookieA() {
-      try {
-        const m = document.cookie.match(/(?:^|;\s*)A=(\d{3,})(?:;|$)/);
-        if (!m) return null;
-        const v = m[1];
-        const theme = parseInt(v.slice(2), 10);
-        if ((v.charAt(0) !== '0' && v.charAt(0) !== '1') || (v.charAt(1) !== '0' && v.charAt(1) !== '1') || !(theme >= 1 && theme <= 12)) return null;
-        return { lang: v.charAt(0), mode: v.charAt(1), theme: theme };
-      } catch (_) {
-        return null;
-      }
+      var a = window.SiteCommon.readA();
+      return a ? { lang: a.l, mode: a.m, theme: a.t } : null;
     }
 
-    function writeCookieA() {
-      try {
-        const v = (currentLang === 'en' ? '1' : '0') + (isDarkMode ? '0' : '1') + String(currentGlobalThemeIndex + 1);
-        const secure = location.protocol === 'https:' ? '; Secure' : '';
-        document.cookie = 'A=' + v + '; Domain=jpedu.asia; Path=/; Max-Age=31536000; SameSite=Lax' + secure;
-      } catch (_) {}
-    }
+    function writeCookieA() { window.SiteCommon.writeA({lang: currentLang, dark: isDarkMode, themeIdx: currentGlobalThemeIndex}); }
     const cookieA = readCookieA();
 
     let currentTab = 'quote'; // 'quote' | 'shop'
@@ -3112,75 +2938,15 @@
       closeThemePanel();
     }
 
-    (function initThemeButtonGestures() {
-      const btn = document.getElementById('darkModeBtn');
-      let pressTimer = null;
-      let isLongPressTriggered = false;
-      let isPointerDown = false;
-      let lastHoveredIdx = null;
-      let lastHoverEl = null;
-
-      btn.addEventListener('pointerdown', (e) => {
-        if (e.button && e.button !== 0) return;
-        isPointerDown = true;
-        isLongPressTriggered = false;
-        lastHoveredIdx = null;
-        lastHoverEl = null;
-        btn.classList.add('pressing');
-
-        try { btn.setPointerCapture(e.pointerId); } catch (_) {}
-
-        pressTimer = setTimeout(() => {
-          if (!isPointerDown) return;
-          isLongPressTriggered = true;
-          openThemePanel();
-        }, 340);
-      });
-
-      btn.addEventListener('pointermove', (e) => {
-        if (!isPointerDown || !isLongPressTriggered) return;
-        if (!swatchItemRects.length) refreshSwatchRects();
-        const x = e.clientX, y = e.clientY;
-        let hit = null;
-        for (let i = 0; i < swatchItemRects.length; i++) {
-          const r = swatchItemRects[i].rect;
-          if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) { hit = swatchItemRects[i]; break; }
-        }
-        const swatchItem = hit ? hit.el : null;
-        if (lastHoverEl !== swatchItem) {
-          if (lastHoverEl) lastHoverEl.classList.remove('sliding-hover');
-          if (swatchItem) swatchItem.classList.add('sliding-hover');
-          lastHoverEl = swatchItem;
-        }
-        if (hit && hit.idx !== lastHoveredIdx) {
-          lastHoveredIdx = hit.idx;
-          applyThemeByGlobalIndex(hit.idx);
-          if (navigator.vibrate) navigator.vibrate(8);
-        }
-      });
-
-      const finishGesture = () => {
-        if (!isPointerDown) return;
-        isPointerDown = false;
-        clearTimeout(pressTimer);
-        btn.classList.remove('pressing');
-
-        if (!isLongPressTriggered) {
-          const popover = document.getElementById('themePopover');
-          if (popover.classList.contains('open')) {
-            closeThemePanel();
-          } else {
-            toggleDarkMode();
-          }
-        } else if (lastHoveredIdx !== null) {
-          closeThemePanel();
-        }
-      };
-
-      btn.addEventListener('pointerup', finishGesture);
-      btn.addEventListener('pointercancel', finishGesture);
-      btn.addEventListener('contextmenu', e => e.preventDefault());
-    })();
+    (function initThemeButtonGestures(){
+  const btn=document.getElementById('darkModeBtn');
+  window.SiteCommon.pressDrag({el:btn,itemSelector:".theme-swatch-item",
+    onTap:()=>{const popover=document.getElementById("themePopover"); if(popover.classList.contains("open")) closeThemePanel(); else toggleDarkMode();},
+    onOpen:()=>{openThemePanel()},
+    onSlide:item=>{if(item){applyThemeByGlobalIndex(Number(item.getAttribute('data-theme-idx'))); if(navigator.vibrate)try{navigator.vibrate(8)}catch(e){}}},
+    onSelect:()=>{closeThemePanel()}
+  });
+})();
 
     // ================= 6. Tab 切换（路线对比 ⇄ 架构与开源） =================
     function switchTab(tabName) {
@@ -3218,8 +2984,8 @@
       document.getElementById('mainTitle').textContent = zh ? '微信接入可行方案' : 'WeChat Bot Integration';
       document.getElementById('tabQuote').textContent = zh ? '路线对比 (11)' : 'Routes (11)';
       document.getElementById('tabShop').textContent = zh ? '架构与开源 (6)' : 'Arch & OSS (6)';
-      document.getElementById('panelTitle').textContent = zh ? '12色弥散主题' : '12 Aura Themes';
-      document.getElementById('panelHint').textContent = zh ? '滑动或点击选择' : 'Slide or tap';
+      document.getElementById('panelTitle').textContent = zh ? '12色弥散主题' : '12 Diffuse Themes';
+      document.getElementById('panelHint').textContent = zh ? '长按滑动或点击选择' : 'Long-press, slide or tap to pick';
       document.getElementById('verdictTitle').textContent = zh ? '推荐组合（结论先行）' : 'Recommended Combo (TL;DR)';
       document.getElementById('verdictBadge').textContent = zh ? '零封号 · 双通道互补' : 'Zero Ban · Dual Channel';
       document.getElementById('t1').textContent = zh ? '全路线对比' : 'All Routes Comparison';

@@ -6,34 +6,12 @@
 (function () {
   "use strict";
 
-  var THEMES = [
-    { name: "01 · 冰川晴空", nameEn: "01 · Glacier Sky", orb1: "#BCE0FD", orb2: "#93C5FD", orb3: "#DBEAFE", refreshBg: "#60A5FA", sendCircleBg: "#9CCAF9", accent: "#2563EB", tagBg: "#EBF5FF", tagText: "#1D4ED8", pageBg: "#F4F8FC", glow: "rgba(147, 197, 253, 0.38)" },
-    { name: "02 · 薄荷微风", nameEn: "02 · Mint Breeze", orb1: "#A7F3D0", orb2: "#6EE7B7", orb3: "#D1FAE5", refreshBg: "#34D399", sendCircleBg: "#86EFAC", accent: "#059669", tagBg: "#ECFDF5", tagText: "#047857", pageBg: "#F2FBF7", glow: "rgba(110, 231, 183, 0.36)" },
-    { name: "03 · 极光青蓝", nameEn: "03 · Aurora Cyan", orb1: "#A5F3FC", orb2: "#818CF8", orb3: "#C7D2FE", refreshBg: "#6366F1", sendCircleBg: "#A5B4FC", accent: "#4F46E5", tagBg: "#EEF2FF", tagText: "#4338CA", pageBg: "#F4F6FC", glow: "rgba(129, 140, 248, 0.34)" },
-    { name: "04 · 抹茶森屿", nameEn: "04 · Matcha Isle", orb1: "#D9F99D", orb2: "#86EFAC", orb3: "#BBF7D0", refreshBg: "#4ADE80", sendCircleBg: "#BEF264", accent: "#16A34A", tagBg: "#F0FDF4", tagText: "#15803D", pageBg: "#F6FAF5", glow: "rgba(134, 239, 172, 0.36)" },
-    { name: "05 · 碧海晴空", nameEn: "05 · Azure Lagoon", orb1: "#99F6E4", orb2: "#7DD3FC", orb3: "#BAE6FD", refreshBg: "#2DD4BF", sendCircleBg: "#67E8F9", accent: "#0D9488", tagBg: "#F0FDFA", tagText: "#0F766E", pageBg: "#F2F9FA", glow: "rgba(125, 211, 252, 0.36)" },
-    { name: "06 · 深海星雾", nameEn: "06 · Mist Slate", orb1: "#CBD5E1", orb2: "#93C5FD", orb3: "#E2E8F0", refreshBg: "#64748B", sendCircleBg: "#CBD5E1", accent: "#334155", tagBg: "#F1F5F9", tagText: "#1E293B", pageBg: "#F5F7FA", glow: "rgba(148, 163, 184, 0.32)" },
-    { name: "07 · 星云幻紫", nameEn: "07 · Nebula Violet", orb1: "#E9D5FF", orb2: "#C4B5FD", orb3: "#DDD6FE", refreshBg: "#8B5CF6", sendCircleBg: "#A396F8", accent: "#6D28D9", tagBg: "#F3E8FF", tagText: "#6D28D9", pageBg: "#F8F5FD", glow: "rgba(167, 139, 250, 0.38)" },
-    { name: "08 · 蜜桃乌龙", nameEn: "08 · Peach Oolong", orb1: "#FBCFE8", orb2: "#FDA4AF", orb3: "#FCE7F3", refreshBg: "#F472B6", sendCircleBg: "#F9A8D4", accent: "#DB2777", tagBg: "#FDF2F8", tagText: "#BE185D", pageBg: "#FDF6F9", glow: "rgba(244, 114, 182, 0.34)" },
-    { name: "09 · 晨曦微光", nameEn: "09 · Dawn Amber", orb1: "#FDE68A", orb2: "#FDBA74", orb3: "#FEF3C7", refreshBg: "#FB923C", sendCircleBg: "#FCD34D", accent: "#EA580C", tagBg: "#FFF7ED", tagText: "#C2410C", pageBg: "#FCF9F4", glow: "rgba(251, 146, 60, 0.34)" },
-    { name: "10 · 落日粉紫", nameEn: "10 · Sunset Glow", orb1: "#F5D0FE", orb2: "#FECDD3", orb3: "#FAE8FF", refreshBg: "#C084FC", sendCircleBg: "#F0ABFC", accent: "#9333EA", tagBg: "#FAF5FF", tagText: "#7E22CE", pageBg: "#FAF6FC", glow: "rgba(192, 132, 252, 0.35)" },
-    { name: "11 · 香槟流金", nameEn: "11 · Champagne Gold", orb1: "#FEF08A", orb2: "#FDE047", orb3: "#FEF9C3", refreshBg: "#EAB308", sendCircleBg: "#FDE047", accent: "#CA8A04", tagBg: "#FEFCE8", tagText: "#A16207", pageBg: "#FAF9F2", glow: "rgba(234, 179, 8, 0.32)" },
-    { name: "12 · 幻彩全息", nameEn: "12 · Gemini Holo", isHolo: true, orb1: "#8FDBB8", orb2: "#9CC8F7", orb3: "#B9CFF8", refreshBg: "#4FA8F6", sendCircleBg: "#9EE0C5", accent: "#1A73E8", tagBg: "#E6F4EA", tagText: "#137333", pageBg: "#F3F8FA", glow: "rgba(143, 219, 184, 0.44)" }
-  ];
+  var THEMES = window.SiteCommon.THEMES;
   var SUN = '<circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4.5"></line><line x1="12" y1="19.5" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="6.7" y2="6.7"></line><line x1="17.3" y1="17.3" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="4.5" y2="12"></line><line x1="19.5" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line><line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line>';
   var MOON = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
 
   /* ---------- 偏好状态：早期脚本已算好（window.__panPref）则直接用，否则同口径重算 ---------- */
-  function readSharedA() {
-    try {
-      var m = document.cookie.match(/(?:^|;\s*)A=(\d{3,4})(?:;|$)/);
-      if (!m) return null;
-      var v = m[1], t = parseInt(v.slice(2), 10);
-      if (v.charAt(1) !== "0" && v.charAt(1) !== "1") return null;
-      if (!(t >= 1 && t <= 12)) return null;
-      return { l: v.charAt(0), m: v.charAt(1), t: t };
-    } catch (e) { return null; }
-  }
+  function readSharedA() { return window.SiteCommon.readA(); }
   var pref = window.__panPref || null;
   if (!pref) {
     pref = { t: 11, d: false, l: "zh", hadLocal: false, hadA: false };
@@ -56,15 +34,7 @@
       localStorage.setItem("pan-lang", state.l);
     } catch (e) {}
   }
-  function writeSharedA() {
-    try {
-      var h = location.hostname;
-      var s = "A=" + (state.l === "en" ? "1" : "0") + (state.d ? "0" : "1") + (state.t + 1) + ";path=/;max-age=31536000;SameSite=Lax";
-      if (h === "jpedu.asia" || h.slice(-11) === ".jpedu.asia") s += ";domain=jpedu.asia";
-      if (location.protocol === "https:") s += ";Secure";
-      document.cookie = s;
-    } catch (e) {}
-  }
+  function writeSharedA() { window.SiteCommon.writeA({ lang: state.l, dark: state.d, themeIdx: state.t }); }
   function commit() { saveLocal(); writeSharedA(); }
 
   /* ---------- 主题应用 ---------- */
@@ -128,7 +98,7 @@
     "从热门榜单，发现下一部好内容": "Find your next favorite from the charts",
     "新发布与追更内容 · 共 ": "New and updated · ", " 项": " items",
     "电影": "Movies", "剧集": "Series", "动漫": "Anime", "综艺": "Variety",
-    "12色弥散主题": "12-Color Aura Themes", "滑动或点击选择": "Slide or tap to select",
+    "12色弥散主题": "12 Diffuse Themes", "长按滑动或点击选择": "Long-press, slide or tap to pick",
     "⚡ 夸克网盘搜索 · 迅雷会员特权直达 · 磁力聚合": "⚡ Quark Search · Xunlei Privilege Direct · Magnet Index"
   };
   var I18N_REV = {};
@@ -222,45 +192,16 @@
     if (bd) bd.addEventListener("click", closePanel);
 
     /* 单击切日夜 / 长按开面板，面板内滑动预选、松手定选（与 ai 站同手势） */
-    var pressTimer = null, isDown = false, isLong = false, lastIdx = null;
-    btn.addEventListener("pointerdown", function (e) {
-      if (e.button && e.button !== 0) return;
-      isDown = true; isLong = false; lastIdx = null;
-      btn.classList.add("pressing");
-      try { btn.setPointerCapture(e.pointerId); } catch (err) {}
-      pressTimer = setTimeout(function () { if (!isDown) return; isLong = true; openPanel(); }, 340);
-    });
-    btn.addEventListener("pointermove", function (e) {
-      if (!isDown || !isLong) return;
-      var target = document.elementFromPoint(e.clientX, e.clientY);
-      var sw = target && target.closest ? target.closest(".theme-swatch-item") : null;
-      Array.prototype.forEach.call(document.querySelectorAll(".theme-swatch-item"), function (el) {
-        el.classList.toggle("sliding-hover", el === sw);
-      });
-      if (sw) {
-        var idx = Number(sw.getAttribute("data-theme-idx"));
-        if (idx !== lastIdx) {
-          lastIdx = idx; applyTheme(idx);
-          if (navigator.vibrate) try { navigator.vibrate(8); } catch (err) {}
-        }
-      }
-    });
-    function finish() {
-      if (!isDown) return;
-      isDown = false; clearTimeout(pressTimer); btn.classList.remove("pressing");
-      if (!isLong) {
+    window.SiteCommon.pressDrag({ el: btn, itemSelector: ".theme-swatch-item",
+      onTap: function () {
         var pop = document.getElementById("themePopover");
         if (pop && pop.classList.contains("open")) closePanel();
-        else {
-          btn.classList.add("rotating");
-          setTimeout(function () { btn.classList.remove("rotating"); }, 520);
-          setDark(!state.d); commit();
-        }
-      } else if (lastIdx !== null) { commit(); closePanel(); }
-    }
-    btn.addEventListener("pointerup", finish);
-    btn.addEventListener("pointercancel", finish);
-    btn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+        else { btn.classList.add("rotating"); setTimeout(function () { btn.classList.remove("rotating"); }, 520); setDark(!state.d); commit(); }
+      },
+      onOpen: function () { openPanel(); },
+      onSlide: function (item) { if (item) { applyTheme(Number(item.getAttribute("data-theme-idx"))); if (navigator.vibrate) try { navigator.vibrate(8); } catch (err) {} } },
+      onSelect: function () { commit(); closePanel(); }
+    });
 
     var langBtn = document.getElementById("langBtn");
     if (langBtn) langBtn.addEventListener("click", function () {

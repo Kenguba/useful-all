@@ -60,28 +60,30 @@ button{font-family:inherit}
 .top-right-widgets{display:flex;align-items:center;gap:8px;position:relative;flex-shrink:0}
 .lang-pill-btn{height:36px;padding:0 13px;border-radius:999px;background-color:var(--pill-surface);border:none;box-shadow:var(--pill-shadow);display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none;flex-shrink:0;white-space:nowrap;transition:transform .25s cubic-bezier(0.34,1.56,0.64,1),box-shadow .3s ease,background-color .4s ease}
 @media(max-width:380px){.brand-tag{font-size:10.5px;letter-spacing:.6px}}
-.lang-pill-btn:active{transform:scale(.93)}
+.lang-pill-btn:active{transform:scale(.96)}
 .globe-svg{width:16px;height:16px;stroke:var(--theme-accent);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:stroke .45s ease,transform .4s ease}
 .lang-text{font-size:13px;font-weight:700;color:var(--text-primary);white-space:nowrap}
 .theme-mode-btn{width:36px;height:36px;border-radius:50%;background-color:var(--pill-surface);border:none;box-shadow:var(--pill-shadow);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-primary);user-select:none;-webkit-user-select:none;touch-action:none;position:relative;z-index:102;transition:transform .25s cubic-bezier(0.34,1.56,0.64,1),background-color .4s ease,color .3s ease,box-shadow .3s ease}
-.theme-mode-btn.pressing{transform:scale(.9);box-shadow:0 0 0 4px var(--search-glow)}
+.theme-mode-btn.pressing{transform:scale(.93);box-shadow:0 0 0 4px var(--search-glow)}
 .sun-moon-svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;transition:transform .5s cubic-bezier(0.34,1.56,0.64,1)}
 .theme-mode-btn.rotating .sun-moon-svg{transform:rotate(180deg) scale(.85)}
-.theme-panel-backdrop{position:fixed;inset:0;z-index:98;background:rgba(15,23,42,.18);opacity:0;pointer-events:none;transition:opacity .25s ease}
+.theme-panel-backdrop{position:fixed;inset:0;z-index:98;background:rgba(15,23,42,.82);opacity:0;pointer-events:none;transition:opacity .25s ease}
 .theme-panel-backdrop.open{opacity:1;pointer-events:auto}
-.theme-popover-panel{position:absolute;top:46px;right:0;width:292px;max-width:86vw;background:var(--card-bg);border:none;border-radius:24px;padding:14px;box-shadow:0 20px 40px -10px rgba(15,23,42,.18),0 4px 16px rgba(15,23,42,.06);z-index:101;opacity:0;transform:translateY(-10px) scale(.92);transform-origin:top right;pointer-events:none;user-select:none;transition:opacity .26s cubic-bezier(0.22,1,0.36,1),transform .3s cubic-bezier(0.34,1.56,0.64,1)}
+[data-dark="true"] .theme-panel-backdrop{background:rgba(3,7,18,.9)}
+.theme-popover-panel{position:absolute;top:46px;right:0;width:min(360px, calc(100vw - 16px));max-width:calc(100vw - 16px);background:var(--card-bg);border:none;border-radius:22px;padding:14px;box-shadow:0 20px 40px -10px rgba(15,23,42,.18),0 4px 16px rgba(15,23,42,.06);z-index:101;opacity:0;transform:translateY(-10px) scale(.92);transform-origin:top right;pointer-events:none;user-select:none;transition:opacity .26s cubic-bezier(0.22,1,0.36,1),transform .3s cubic-bezier(0.34,1.56,0.64,1)}
 [data-dark="true"] .theme-popover-panel{background:var(--card-bg);box-shadow:0 22px 44px -8px rgba(0,0,0,.55)}
 .theme-popover-panel.open{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
 .panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 4px}
 .panel-title{font-size:12px;font-weight:800;color:var(--text-primary)}
 .panel-hint{font-size:11px;color:var(--text-secondary);font-weight:500}
-.theme-swatch-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
-.theme-swatch-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:rgba(248,250,252,.75);border:1.5px solid transparent;cursor:pointer;transition:transform .18s ease,background-color .2s ease,border-color .2s ease,box-shadow .2s ease}
-[data-dark="true"] .theme-swatch-item{background:rgba(30,41,59,.75)}
-.theme-swatch-item.active,.theme-swatch-item.sliding-hover{background:var(--theme-tag-bg);border-color:var(--theme-accent);transform:scale(1.04);box-shadow:0 6px 16px -4px var(--search-glow)}
+.theme-swatch-item:active{transform:scale(.97)}
+.theme-swatch-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.theme-swatch-item{min-width:0;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:rgba(248,250,252,.75);border:1.5px solid transparent;cursor:pointer;transition:transform .18s cubic-bezier(.22,.9,.28,1),background-color .2s ease,border-color .2s ease,box-shadow .2s ease}
+[data-dark="true"] .theme-swatch-item{min-width:0;background:rgba(30,41,59,.75)}.theme-swatch-item.active{background:var(--theme-tag-bg);border-color:var(--theme-accent);transform:scale(1.04);box-shadow:0 6px 16px -4px var(--search-glow)}
+.theme-swatch-item.sliding-hover{background:var(--card-sub-bg)}
 .swatch-orb-preview{width:22px;height:22px;border-radius:50%;flex-shrink:0;box-shadow:inset 0 1px 3px rgba(255,255,255,.6),0 2px 5px rgba(15,23,42,.1)}
 .swatch-orb-preview.holo-animated{background:linear-gradient(135deg,#B2E2B4 0%,#8FDBB8 35%,#92C6F2 72%,#B9CFF8 100%)!important;background-size:220% 220%!important;animation:videoHoloBtn 3.2s ease infinite}
-.swatch-label{font-size:12px;font-weight:700;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.swatch-label{font-size:11.5px;font-weight:600;color:var(--text-primary);white-space:nowrap;pointer-events:none}
 .shop-title{font-size:24px;font-weight:800;color:var(--text-primary);letter-spacing:-.3px;line-height:1.25;margin-bottom:5px}
 .skills-highlight{position:relative;display:inline-block;padding:0 4px;z-index:1}
 .skills-highlight::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:10px;background:rgba(253,224,71,.75);border-radius:3px;z-index:-1}
@@ -90,7 +92,7 @@ button{font-family:inherit}
 .status-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:nowrap}
 .period-select-pill{background:var(--pill-surface);color:var(--text-primary);border:none;border-radius:8px;padding:6.5px 12px;font-size:12.5px;font-weight:700;outline:none;cursor:pointer;white-space:nowrap;flex-shrink:1;min-width:0;box-shadow:0 2px 8px rgba(15,23,42,.05)}
 .refresh-btn{background-color:var(--refresh-btn-bg);color:var(--refresh-btn-text);border:none;padding:7px 15px;border-radius:999px;font-size:12.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0;box-shadow:0 5px 15px rgba(15,23,42,.12);transition:background-color .45s ease,transform .25s cubic-bezier(0.34,1.56,0.64,1),box-shadow .45s ease,opacity .2s}
-.refresh-btn:active{transform:scale(.94)}
+.refresh-btn:active{transform:scale(.95)}
 .refresh-btn:disabled{opacity:.55;cursor:not-allowed}
 .refresh-svg{width:14px;height:14px;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round;transition:transform .55s cubic-bezier(0.34,1.56,0.64,1)}
 .refresh-btn.spinning .refresh-svg{transform:rotate(360deg)}
@@ -357,7 +359,7 @@ code.cmd::-webkit-scrollbar{display:none}
         </button>
         <div class="theme-panel-backdrop" id="themeBackdrop"></div>
         <div class="theme-popover-panel" id="themePopover">
-          <div class="panel-header"><span class="panel-title" id="panelTitle">12色弥散主题</span><span class="panel-hint" id="panelHint">滑动或点击选择</span></div>
+          <div class="panel-header"><span class="panel-title" id="panelTitle">12色弥散主题</span><span class="panel-hint" id="panelHint">长按滑动或点击选择</span></div>
           <div class="theme-swatch-grid" id="themeSwatchGrid"></div>
         </div>
       </div>
@@ -462,6 +464,7 @@ code.cmd::-webkit-scrollbar{display:none}
   </div>
 </div>
 <div id="toast" role="status">复制成功</div>
+<script src="site-common.js"></script>
 <script>
 /* ================= 通用工具 ================= */
 const fmt=n=>n==null?"—":Number(n).toLocaleString("en-US");
@@ -482,43 +485,15 @@ function fitCmds(){
 let _rzT;window.addEventListener("resize",()=>{clearTimeout(_rzT);_rzT=setTimeout(fitCmds,150)});
 
 /* ================= 12 套主题（全套搬入新稿，不缩水） ================= */
-const THEMES=[
- {name:"01 · 冰川晴空",nameEn:"01 · Glacier Sky",orb1:"#BCE0FD",orb2:"#93C5FD",refreshBg:"#60A5FA",sendCircleBg:"#9CCAF9",accent:"#2563EB",tagBg:"#EBF5FF",tagText:"#1D4ED8",pageBg:"#F4F8FC",glow:"rgba(147,197,253,0.38)"},
- {name:"02 · 薄荷微风",nameEn:"02 · Mint Breeze",orb1:"#A7F3D0",orb2:"#6EE7B7",refreshBg:"#34D399",sendCircleBg:"#86EFAC",accent:"#059669",tagBg:"#ECFDF5",tagText:"#047857",pageBg:"#F2FBF7",glow:"rgba(110,231,183,0.36)"},
- {name:"03 · 极光青蓝",nameEn:"03 · Aurora Cyan",orb1:"#A5F3FC",orb2:"#818CF8",refreshBg:"#6366F1",sendCircleBg:"#A5B4FC",accent:"#4F46E5",tagBg:"#EEF2FF",tagText:"#4338CA",pageBg:"#F4F6FC",glow:"rgba(129,140,248,0.34)"},
- {name:"04 · 抹茶森屿",nameEn:"04 · Matcha Isle",orb1:"#D9F99D",orb2:"#86EFAC",refreshBg:"#4ADE80",sendCircleBg:"#BEF264",accent:"#16A34A",tagBg:"#F0FDF4",tagText:"#15803D",pageBg:"#F6FAF5",glow:"rgba(134,239,172,0.36)"},
- {name:"05 · 碧海晴空",nameEn:"05 · Azure Lagoon",orb1:"#99F6E4",orb2:"#7DD3FC",refreshBg:"#2DD4BF",sendCircleBg:"#67E8F9",accent:"#0D9488",tagBg:"#F0FDFA",tagText:"#0F766E",pageBg:"#F2F9FA",glow:"rgba(125,211,252,0.36)"},
- {name:"06 · 深海星雾",nameEn:"06 · Mist Slate",orb1:"#CBD5E1",orb2:"#93C5FD",refreshBg:"#64748B",sendCircleBg:"#CBD5E1",accent:"#334155",tagBg:"#F1F5F9",tagText:"#1E293B",pageBg:"#F5F7FA",glow:"rgba(148,163,184,0.32)"},
- {name:"07 · 星云幻紫",nameEn:"07 · Nebula Violet",orb1:"#E9D5FF",orb2:"#C4B5FD",refreshBg:"#8B5CF6",sendCircleBg:"#A396F8",accent:"#6D28D9",tagBg:"#F3E8FF",tagText:"#6D28D9",pageBg:"#F8F5FD",glow:"rgba(167,139,250,0.38)"},
- {name:"08 · 蜜桃乌龙",nameEn:"08 · Peach Oolong",orb1:"#FBCFE8",orb2:"#FDA4AF",refreshBg:"#F472B6",sendCircleBg:"#F9A8D4",accent:"#DB2777",tagBg:"#FDF2F8",tagText:"#BE185D",pageBg:"#FDF6F9",glow:"rgba(244,114,182,0.34)"},
- {name:"09 · 晨曦微光",nameEn:"09 · Dawn Amber",orb1:"#FDE68A",orb2:"#FDBA74",refreshBg:"#FB923C",sendCircleBg:"#FCD34D",accent:"#EA580C",tagBg:"#FFF7ED",tagText:"#C2410C",pageBg:"#FCF9F4",glow:"rgba(251,146,60,0.46)"},
- {name:"10 · 落日粉紫",nameEn:"10 · Sunset Glow",orb1:"#F5D0FE",orb2:"#FECDD3",refreshBg:"#C084FC",sendCircleBg:"#F0ABFC",accent:"#9333EA",tagBg:"#FAF5FF",tagText:"#7E22CE",pageBg:"#FAF6FC",glow:"rgba(192,132,252,0.35)"},
- {name:"11 · 香槟流金",nameEn:"11 · Champagne Gold",orb1:"#FEF08A",orb2:"#FDE047",refreshBg:"#EAB308",sendCircleBg:"#FDE047",accent:"#CA8A04",tagBg:"#FEFCE8",tagText:"#A16207",pageBg:"#FAF9F2",glow:"rgba(234,179,8,0.32)"},
- {name:"12 · 幻彩全息",nameEn:"12 · Gemini Holo",isHolo:true,orb1:"#8FDBB8",orb2:"#9CC8F7",refreshBg:"#4FA8F6",sendCircleBg:"#9EE0C5",accent:"#1A73E8",tagBg:"#E6F4EA",tagText:"#137333",pageBg:"#F3F8FA",glow:"rgba(143,219,184,0.54)"}
-];
+const THEMES=window.SiteCommon.THEMES;
 
 /* ================= 偏好：Cookie A 优先（与 ai-shop / ip-check / 2fa 共享）+ localStorage 备份 ================= */
 let LANG="zh", DARK=false, THEME_IDX=11;
 function readCookieA(){
-  try{
-    const m=document.cookie.match(/(?:^|;\s*)A=([0-9]+)/);
-    if(!m) return null;
-    const v=m[1];
-    if(v.length<3) return null;
-    const lang=v[0]==="1"?"en":"zh";
-    const dark=v[1]==="0";
-    const themeNum=parseInt(v.slice(2),10);
-    if(!(themeNum>=1&&themeNum<=12)) return null;
-    return {lang,dark,theme:themeNum-1};
-  }catch(e){return null}
+  const a=window.SiteCommon.readA();
+  return a?{lang:a.l==="1"?"en":"zh",dark:a.m==="0",theme:a.t-1}:null;
 }
-function writeCookieA(){
-  try{
-    const v=(LANG==="en"?"1":"0")+(DARK?"0":"1")+String(THEME_IDX+1);
-    const onDomain=location.hostname.endsWith("jpedu.asia");
-    document.cookie="A="+v+"; Path=/; Max-Age=31536000; SameSite=Lax"+(onDomain?"; Domain=jpedu.asia":"");
-  }catch(e){}
-}
+function writeCookieA(){ window.SiteCommon.writeA({lang:LANG,dark:DARK,themeIdx:THEME_IDX}); }
 function savePrefs(){
   writeCookieA();
   try{localStorage.setItem("skill-prefs",JSON.stringify({lang:LANG,dark:DARK,theme:THEME_IDX}))}catch(e){}
@@ -537,7 +512,7 @@ const STR={
  zh:{
   title:'全球 <span class="skills-highlight">Skills</span> 使用量排行榜',
   subtitle:"两张榜：谁被装得最多（3 个注册中心）+ 谁的源码最值得信（GitHub）",
-  refresh:"刷新数据", panelTitle:"12色弥散主题", panelHint:"滑动或点击选择",
+  refresh:"刷新数据", panelTitle:"12色弥散主题", panelHint:"长按滑动或点击选择",
   searchPh:"搜技能名，过滤所有榜单（如 find-skills）",
   allSources:"全部数据源",
   nav:["安装量总榜","三平台分区榜","WIS 值得装","动能 · 声量","厂商榜","视频区"],
@@ -593,7 +568,7 @@ const STR={
  en:{
   title:'Global <span class="skills-highlight">Skills</span> Usage Ranking',
   subtitle:"Two Leaderboards: Most Installed (3 Registries) + Most Trusted Source (GitHub)",
-  refresh:"Refresh", panelTitle:"12-Color Aura Themes", panelHint:"Slide or tap to pick",
+  refresh:"Refresh", panelTitle:"12 Diffuse Themes", panelHint:"Long-press, slide or tap to pick",
   searchPh:"Search skills across all boards (e.g. find-skills)",
   allSources:"All Sources",
   nav:["Top Installed","Per-Platform","WIS Picks","Momentum · Buzz","Vendors","Video Zone"],
@@ -714,35 +689,12 @@ function toggleDarkMode(){
 }
 (function initThemeButtonGestures(){
   const btn=document.getElementById("darkModeBtn");
-  let pressTimer=null,isLongPressTriggered=false,isPointerDown=false,lastHoveredIdx=null;
-  btn.addEventListener("pointerdown",e=>{
-    if(e.button&&e.button!==0) return;
-    isPointerDown=true; isLongPressTriggered=false; lastHoveredIdx=null;
-    btn.classList.add("pressing");
-    try{btn.setPointerCapture(e.pointerId)}catch(_){}
-    pressTimer=setTimeout(()=>{if(!isPointerDown) return; isLongPressTriggered=true; openThemePanel()},340);
+  window.SiteCommon.pressDrag({el:btn,itemSelector:".theme-swatch-item",
+    onTap:()=>{const popover=document.getElementById("themePopover"); if(popover.classList.contains("open")) closeThemePanel(); else toggleDarkMode();},
+    onOpen:()=>{openThemePanel()},
+    onSlide:item=>{if(item){applyTheme(Number(item.getAttribute("data-theme-idx")))}},
+    onSelect:()=>{closeThemePanel()}
   });
-  btn.addEventListener("pointermove",e=>{
-    if(!isPointerDown||!isLongPressTriggered) return;
-    const targetEl=document.elementFromPoint(e.clientX,e.clientY);
-    const swatchItem=targetEl?targetEl.closest(".theme-swatch-item"):null;
-    document.querySelectorAll(".theme-swatch-item").forEach(el=>el.classList.toggle("sliding-hover",el===swatchItem));
-    if(swatchItem){
-      const idx=Number(swatchItem.getAttribute("data-theme-idx"));
-      if(idx!==lastHoveredIdx){lastHoveredIdx=idx;applyTheme(idx)}
-    }
-  });
-  const finishGesture=()=>{
-    if(!isPointerDown) return;
-    isPointerDown=false; clearTimeout(pressTimer); btn.classList.remove("pressing");
-    if(!isLongPressTriggered){
-      const popover=document.getElementById("themePopover");
-      if(popover.classList.contains("open")) closeThemePanel(); else toggleDarkMode();
-    }else if(lastHoveredIdx!==null){closeThemePanel()}
-  };
-  btn.addEventListener("pointerup",finishGesture);
-  btn.addEventListener("pointercancel",finishGesture);
-  btn.addEventListener("contextmenu",e=>e.preventDefault());
 })();
 
 /* ================= 语言 ================= */
