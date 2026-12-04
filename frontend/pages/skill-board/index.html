@@ -42,6 +42,9 @@ body{font-variant-numeric:tabular-nums;background-color:var(--page-bg);backgroun
 button{font-variant-numeric:inherit}
 html{scroll-behavior:smooth}
 [data-dark="true"] body{background-image:none}
+/* 纯黑态 black：独立标记 data-mode="black"（同时带 data-dark 共用深色卡面），关掉 body 主题色弥散渐变罩，只剩 #000000 底 */
+[data-mode="black"]{--page-bg:#000000}
+[data-mode="black"] body{background-color:#000000;background-image:none}
 .wrap{max-width:900px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:48px}
 .hidden{display:none!important}
 button{font-family:inherit}
@@ -65,7 +68,8 @@ button{font-family:inherit}
 .lang-text{font-size:13px;font-weight:700;color:var(--text-primary);white-space:nowrap}
 .theme-mode-btn{width:36px;height:36px;border-radius:50%;background-color:var(--pill-surface);border:none;box-shadow:var(--pill-shadow);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-primary);user-select:none;-webkit-user-select:none;touch-action:none;position:relative;z-index:102;transition:transform .25s cubic-bezier(0.34,1.56,0.64,1),background-color .4s ease,color .3s ease,box-shadow .3s ease;-webkit-touch-callout:none;}
 .theme-mode-btn.pressing{transform:scale(.93);box-shadow:0 0 0 4px var(--search-glow)}
-.sun-moon-svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;transition:transform .5s cubic-bezier(0.34,1.56,0.64,1)}
+.sun-moon-svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;transition:transform .45s cubic-bezier(0.4,0,0.2,1),opacity .45s cubic-bezier(0.4,0,0.2,1)}
+.sun-moon-svg.icon-out{opacity:0;transform:rotate(100deg) scale(.6)}
 .theme-mode-btn.rotating .sun-moon-svg{transform:rotate(180deg) scale(.85)}
 .theme-panel-backdrop{position:fixed;inset:0;z-index:98;background:rgba(15,23,42,.82);opacity:0;pointer-events:none;transition:opacity .25s ease}
 .theme-panel-backdrop.open{opacity:1;pointer-events:auto}
@@ -667,19 +671,33 @@ function updateSwatchActiveState(){
 }
 function openThemePanel(){document.getElementById("themePopover").classList.add("open");document.getElementById("themeBackdrop").classList.add("open")}
 function closeThemePanel(){document.getElementById("themePopover").classList.remove("open");document.getElementById("themeBackdrop").classList.remove("open");document.querySelectorAll(".theme-swatch-item").forEach(el=>el.classList.remove("sliding-hover"))}
+/* 三态 mode：light / dark / black（对应 Cookie A 日夜位 1 / 0 / 2），图标按 mode 三值切换：light 太阳、dark 半实心圆、black 全实心月亮；界面不显示状态名 */
+const SUN_PATHS='<circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4.5"></line><line x1="12" y1="19.5" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="6.7" y2="6.7"></line><line x1="17.3" y1="17.3" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="4.5" y2="12"></line><line x1="19.5" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line><line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line>';
+const HALF_PATHS='<circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"></path>';
+const MOON_PATHS='<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="currentColor" stroke="none"></path>';
+const ICON_PATHS={light:SUN_PATHS,dark:HALF_PATHS,black:MOON_PATHS};
+function modeOf(){return BLACK?"black":(DARK?"dark":"light")}
+let iconMode=null,iconTimer=null;
+function swapModeIcon(mode){
+  const icon=document.getElementById("sunMoonIcon"); if(!icon)return;
+  if(iconMode===null){icon.innerHTML=ICON_PATHS[mode];iconMode=mode;return}
+  if(iconMode===mode)return; iconMode=mode;
+  icon.classList.add("icon-out");
+  clearTimeout(iconTimer);
+  iconTimer=setTimeout(()=>{icon.innerHTML=ICON_PATHS[mode];icon.classList.remove("icon-out")},210);
+}
 function setDark(dark,save=true){
   DARK=dark; if(!dark)BLACK=false;
   const root=document.documentElement;
-  const icon=document.getElementById("sunMoonIcon");
   if(DARK){
     root.setAttribute("data-dark","true");
-    root.style.setProperty("--page-bg",BLACK?"#000000":"#090D16");
-    icon.innerHTML='<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+    if(BLACK) root.style.removeProperty("--page-bg"); else root.style.setProperty("--page-bg","#090D16");
   }else{
     root.removeAttribute("data-dark");
     root.style.setProperty("--page-bg",THEMES[THEME_IDX].pageBg);
-    icon.innerHTML='<circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4.5"></line><line x1="12" y1="19.5" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="6.7" y2="6.7"></line><line x1="17.3" y1="17.3" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="4.5" y2="12"></line><line x1="19.5" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line><line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line>';
   }
+  root.setAttribute("data-mode",modeOf());
+  swapModeIcon(modeOf());
   updateThemeColor();
   if(save) savePrefs();
 }
