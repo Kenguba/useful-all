@@ -1,7 +1,10 @@
 package asia.jpedu.mail.data.repository
 
+import asia.jpedu.mail.data.local.LocalSentMail
+import asia.jpedu.mail.data.local.SavedAccount
 import asia.jpedu.mail.data.local.SessionData
 import asia.jpedu.mail.data.local.SessionStore
+import asia.jpedu.mail.data.model.AddressSettingsResponse
 import asia.jpedu.mail.data.model.AddressItemDto
 import asia.jpedu.mail.data.model.AuthMode
 import asia.jpedu.mail.data.model.LocalDraft
@@ -103,7 +106,7 @@ class JmailRepository(private val sessionStore: SessionStore) {
         }
     }
 
-    suspend fun refreshAddressSettingsIfNeeded(): Result<String> = withContext(Dispatchers.IO) {
+    suspend fun refreshAddressSettingsIfNeeded(): Result<AddressSettingsResponse> = withContext(Dispatchers.IO) {
         runCatching {
             val res = api.getAddressSettings()
             if (!res.isSuccessful || res.body() == null) {
@@ -119,7 +122,7 @@ class JmailRepository(private val sessionStore: SessionStore) {
                 cachedSession = cachedSession.copy(currentAddress = addr)
                 sessionStore.saveSession(cachedSession)
             }
-            addr
+            body
         }
     }
 
@@ -228,9 +231,9 @@ class JmailRepository(private val sessionStore: SessionStore) {
                         throw Exception(parseError(listRes, "查询发件邮箱失败"))
                     }
                     listRes.body()!!.results.firstOrNull { it.name.equals(addr, ignoreCase = true) }?.id
-                        ?: throw Exception("未找到发件邮箱：\$addr")
+                        ?: throw Exception("未找到发件邮箱：$addr")
                 }
-                "Bearer \${fetchAddressCredential(targetId).getOrThrow().trim()}"
+                "Bearer ${fetchAddressCredential(targetId).getOrThrow().trim()}"
             } else {
                 null
             }
@@ -244,6 +247,14 @@ class JmailRepository(private val sessionStore: SessionStore) {
     fun loadDraft(): LocalDraft = sessionStore.loadDraft()
     fun saveDraft(draft: LocalDraft) = sessionStore.saveDraft(draft)
     fun clearDraft() = sessionStore.clearDraft()
+    fun loadStarredIds(): Set<Long> = sessionStore.loadStarredIds()
+    fun saveStarredIds(ids: Set<Long>) = sessionStore.saveStarredIds(ids)
+    fun loadSentMails(): List<LocalSentMail> = sessionStore.loadSentMails()
+    fun addSentMail(item: LocalSentMail): List<LocalSentMail> = sessionStore.addSentMail(item)
+    fun loadSavedAccounts(): List<SavedAccount> = sessionStore.loadSavedAccounts()
+    fun upsertCurrentAccount(): List<SavedAccount> = sessionStore.upsertSavedAccount(cachedSession)
+    fun removeSavedAccount(accountId: String): List<SavedAccount> = sessionStore.removeSavedAccount(accountId)
+    fun switchToAccount(account: SavedAccount) = rebuildClient(account.toSession())
 
     private fun parseError(response: Response<*>, fallback: String): String {
         val err = runCatching { response.errorBody()?.string() }.getOrNull().orEmpty().trim()

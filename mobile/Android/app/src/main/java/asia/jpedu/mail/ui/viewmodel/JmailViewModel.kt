@@ -3,6 +3,8 @@ package asia.jpedu.mail.ui.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import asia.jpedu.mail.data.local.LocalSentMail
+import asia.jpedu.mail.data.local.SavedAccount
 import asia.jpedu.mail.data.local.SessionData
 import asia.jpedu.mail.data.local.SessionStore
 import asia.jpedu.mail.data.model.AddressItemDto
@@ -16,11 +18,25 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 enum class MainTab {
     ALL_MAILS,
     MAILBOXES
+}
+
+enum class DrawerFolder {
+    ALL_MAILS,
+    STARRED,
+    SENT
+}
+
+enum class MailQuickFilter {
+    ALL,
+    UNREAD,
+    HAS_ATTACHMENT
 }
 
 data class JmailUiState(
@@ -31,7 +47,10 @@ data class JmailUiState(
     val authError: String? = null,
 
     val selectedTab: MainTab = MainTab.ALL_MAILS,
+    val drawerFolder: DrawerFolder = DrawerFolder.ALL_MAILS,
     val activeMailboxFilter: String? = null,
+    val showFilterBar: Boolean = true,
+    val quickFilter: MailQuickFilter = MailQuickFilter.ALL,
 
     // Mail list state
     val mails: List<ParsedMail> = emptyList(),
@@ -60,19 +79,40 @@ data class JmailUiState(
     val credentialDialogAddress: String? = null,
     val credentialDialogJwt: String? = null,
     val credentialLoading: Boolean = false,
+    val starredIds: Set<Long> = emptySet(),
+    val sentMails: List<LocalSentMail> = emptyList(),
+    val savedAccounts: List<SavedAccount> = emptyList(),
+    val sendBalance: Int? = null,
+    val selectedMailIds: Set<Long> = emptySet(),
+    val pendingDeleteIds: Set<Long> = emptySet(),
     val actionInProgress: Boolean = false,
-    val snackbarMessage: String? = null
+    val snackbarMessage: String? = null,
+    val snackbarActionLabel: String? = null
 ) {
+    val hasDraft: Boolean
+        get() = draft.toAddress.isNotBlank() || draft.subject.isNotBlank() || draft.body.isNotBlank()
+
+    val unreadCount: Int
+        get() = mails.count { it.isUnread && it.id !in pendingDeleteIds }
+
     val filteredMails: List<ParsedMail>
         get() {
             val q = mailSearchQuery.trim().lowercase()
-            if (q.isBlank()) return mails
             return mails.filter { mail ->
-                mail.subject.lowercase().contains(q) ||
-                    mail.senderName.lowercase().contains(q) ||
-                    mail.senderEmail.lowercase().contains(q) ||
-                    mail.recipientAddress.lowercase().contains(q) ||
-                    mail.snippet.lowercase().contains(q)
+                if (mail.id in pendingDeleteIds) return@filter false
+                if (drawerFolder == DrawerFolder.STARRED && mail.id !in starredIds) return@filter false
+                when (quickFilter) {
+                    MailQuickFilter.UNREAD -> if (!mail.isUnread) return@filter false
+                    MailQuickFilter.HAS_ATTACHMENT -> if (mail.attachments.isEmpty()) return@filter false
+                    MailQuickFilter.ALL -> Unit
+                }
+                if (q.isBlank()) true else (
+                    mail.subject.lowercase().contains(q) ||
+                        mail.senderName.lowercase().contains(q) ||
+                        mail.senderEmail.lowercase().contains(q) ||
+                        mail.recipientAddress.lowercase().contains(q) ||
+                        mail.snippet.lowercase().contains(q)
+                )
             }
         }
 }
@@ -82,10 +122,15 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     private val sessionStore = SessionStore(application)
     private val repository = JmailRepository(sessionStore)
 
+    private var pendingDeleteJob: Job? = null
+
     private val _uiState = MutableStateFlow(
         JmailUiState(
             session = repository.getSession(),
-            draft = repository.loadDraft()
+            draft = repository.loadDraft(),
+            starredIds = repository.loadStarredIds(),
+            sentMails = repository.loadSentMails(),
+            savedAccounts = repository.loadSavedAccounts()
         )
     )
     val uiState: StateFlow<JmailUiState> = _uiState.asStateFlow()
@@ -98,11 +143,15 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun bootstrapAfterLogin() {
         val current = repository.getSession()
+        val accounts = repository.upsertCurrentAccount()
         _uiState.update {
             it.copy(
                 session = current,
+                savedAccounts = accounts,
                 selectedTab = MainTab.ALL_MAILS,
-                activeMailboxFilter = null
+                drawerFolder = DrawerFolder.ALL_MAILS,
+                activeMailboxFilter = null,
+                selectedMailIds = emptySet()
             )
         }
         viewModelScope.launch {
@@ -113,8 +162,15 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 _uiState.update { it.copy(openSettings = settings, availableDomains = domains) }
             }
             if (current.authMode == AuthMode.ADDRESS_JWT) {
-                repository.refreshAddressSettingsIfNeeded().onSuccess {
-                    _uiState.update { st -> st.copy(session = repository.getSession()) }
+                repository.refreshAddressSettingsIfNeeded().onSuccess { cfg ->
+                    val accounts = repository.upsertCurrentAccount()
+                    _uiState.update { st ->
+                        st.copy(
+                            session = repository.getSession(),
+                            savedAccounts = accounts,
+                            sendBalance = cfg.sendBalance
+                        )
+                    }
                 }
             }
         }
@@ -180,19 +236,175 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun logout() {
+        pendingDeleteJob?.cancel()
         repository.logout()
         _uiState.value = JmailUiState(
             session = repository.getSession(),
-            draft = repository.loadDraft()
+            draft = repository.loadDraft(),
+            starredIds = repository.loadStarredIds(),
+            sentMails = repository.loadSentMails(),
+            savedAccounts = repository.loadSavedAccounts()
         )
     }
 
+    fun switchAccount(account: SavedAccount) {
+        pendingDeleteJob?.cancel()
+        repository.switchToAccount(account)
+        _uiState.value = JmailUiState(
+            session = repository.getSession(),
+            draft = repository.loadDraft(),
+            starredIds = repository.loadStarredIds(),
+            sentMails = repository.loadSentMails(),
+            savedAccounts = repository.loadSavedAccounts()
+        )
+        bootstrapAfterLogin()
+    }
+
+    fun removeSavedAccount(accountId: String) {
+        val updated = repository.removeSavedAccount(accountId)
+        _uiState.update { it.copy(savedAccounts = updated, snackbarMessage = "已移除保存的账号") }
+    }
+
     fun selectTab(tab: MainTab) {
-        _uiState.update { it.copy(selectedTab = tab, activeMailboxFilter = null) }
+        _uiState.update {
+            it.copy(
+                selectedTab = tab,
+                drawerFolder = if (tab == MainTab.ALL_MAILS && it.drawerFolder == DrawerFolder.SENT) DrawerFolder.ALL_MAILS else it.drawerFolder,
+                activeMailboxFilter = null,
+                selectedMailIds = emptySet()
+            )
+        }
         if (tab == MainTab.MAILBOXES && _uiState.value.addresses.isEmpty()) {
             refreshAddresses()
         } else if (tab == MainTab.ALL_MAILS) {
             refreshMails()
+        }
+    }
+
+    fun selectDrawerFolder(folder: DrawerFolder) {
+        _uiState.update {
+            it.copy(
+                selectedTab = MainTab.ALL_MAILS,
+                drawerFolder = folder,
+                activeMailboxFilter = null,
+                selectedMailIds = emptySet()
+            )
+        }
+        if (folder != DrawerFolder.SENT && _uiState.value.mails.isEmpty()) {
+            refreshMails()
+        }
+    }
+
+    fun toggleFilterBar() {
+        _uiState.update { it.copy(showFilterBar = !it.showFilterBar) }
+    }
+
+    fun setQuickFilter(filter: MailQuickFilter) {
+        _uiState.update { it.copy(quickFilter = filter) }
+    }
+
+    fun toggleStar(mailId: Long) {
+        val next = _uiState.value.starredIds.toMutableSet().apply {
+            if (!add(mailId)) remove(mailId)
+        }
+        repository.saveStarredIds(next)
+        _uiState.update { it.copy(starredIds = next) }
+    }
+
+    fun toggleMailSelection(mailId: Long) {
+        _uiState.update { st ->
+            val next = st.selectedMailIds.toMutableSet().apply {
+                if (!add(mailId)) remove(mailId)
+            }
+            st.copy(selectedMailIds = next)
+        }
+    }
+
+    fun toggleSelectAllFiltered() {
+        _uiState.update { st ->
+            val visibleIds = st.filteredMails.map { it.id }.toSet()
+            val allSelected = visibleIds.isNotEmpty() && visibleIds.all { it in st.selectedMailIds }
+            st.copy(selectedMailIds = if (allSelected) emptySet() else visibleIds)
+        }
+    }
+
+    fun clearSelection() {
+        _uiState.update { it.copy(selectedMailIds = emptySet()) }
+    }
+
+    fun batchDeleteSelected() {
+        val ids = _uiState.value.selectedMailIds
+        if (ids.isEmpty()) return
+        pendingDeleteJob?.cancel()
+        val combined = _uiState.value.pendingDeleteIds + ids
+        _uiState.update {
+            it.copy(
+                selectedMailIds = emptySet(),
+                pendingDeleteIds = combined,
+                snackbarMessage = "已删除 ${ids.size} 封邮件",
+                snackbarActionLabel = "撤销"
+            )
+        }
+        pendingDeleteJob = viewModelScope.launch {
+            delay(4200)
+            commitPendingDeletes()
+        }
+    }
+
+    fun undoPendingDelete() {
+        pendingDeleteJob?.cancel()
+        pendingDeleteJob = null
+        _uiState.update {
+            it.copy(
+                pendingDeleteIds = emptySet(),
+                snackbarMessage = null,
+                snackbarActionLabel = null
+            )
+        }
+    }
+
+    private suspend fun commitPendingDeletes() {
+        val toDelete = _uiState.value.pendingDeleteIds
+        if (toDelete.isEmpty()) return
+        val deleted = mutableSetOf<Long>()
+        var failedCount = 0
+        for (id in toDelete) {
+            repository.deleteMail(id)
+                .onSuccess { deleted.add(id) }
+                .onFailure { failedCount += 1 }
+        }
+        _uiState.update { st ->
+            st.copy(
+                mails = st.mails.filterNot { it.id in deleted },
+                mailsTotal = (st.mailsTotal - deleted.size).coerceAtLeast(0),
+                pendingDeleteIds = emptySet(),
+                snackbarMessage = if (failedCount > 0) "${failedCount} 封邮件删除失败" else st.snackbarMessage,
+                snackbarActionLabel = null
+            )
+        }
+    }
+
+    fun batchMarkReadSelected(markUnread: Boolean) {
+        val st = _uiState.value
+        if (st.session.authMode != AuthMode.ADDRESS_JWT) {
+            _uiState.update { it.copy(snackbarMessage = "仅单邮箱凭据模式支持修改已读状态", snackbarActionLabel = null) }
+            return
+        }
+        val ids = st.selectedMailIds
+        if (ids.isEmpty()) return
+        viewModelScope.launch {
+            var ok = 0
+            for (id in ids) {
+                repository.updateMailReadStatus(id, markUnread).onSuccess { ok += 1 }
+            }
+            _uiState.update { cur ->
+                cur.copy(
+                    selectedMailIds = emptySet(),
+                    mails = cur.mails.map { if (it.id in ids) it.copy(isUnread = markUnread) else it },
+                    snackbarMessage = "已将 ${ok} 封邮件标为${if (markUnread) "未读" else "已读"}",
+                    snackbarActionLabel = null
+                )
+            }
         }
     }
 
@@ -563,12 +775,24 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             repository.sendMailReserved(req, fromAddress = from, addressId = matchedId)
                 .onSuccess {
                     repository.clearDraft()
+                    val updatedSent = repository.addSentMail(
+                        LocalSentMail(
+                            id = System.currentTimeMillis(),
+                            fromAddress = from.ifBlank { st.session.currentAddress },
+                            toAddress = to,
+                            subject = subject,
+                            body = body,
+                            sentAtMillis = System.currentTimeMillis()
+                        )
+                    )
                     _uiState.update {
                         it.copy(
                             actionInProgress = false,
                             draft = LocalDraft(),
+                            sentMails = updatedSent,
                             showCompose = false,
-                            snackbarMessage = "发送成功"
+                            snackbarMessage = "发送成功",
+                            snackbarActionLabel = null
                         )
                     }
                 }
@@ -600,7 +824,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun consumeSnackbar() {
-        _uiState.update { it.copy(snackbarMessage = null) }
+        _uiState.update { it.copy(snackbarMessage = null, snackbarActionLabel = null) }
     }
 
     companion object {

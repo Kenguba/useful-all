@@ -6,6 +6,8 @@ import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import asia.jpedu.mail.data.model.AuthMode
 import asia.jpedu.mail.data.model.LocalDraft
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 
 data class SessionData(
     val baseUrl: String = DEFAULT_BASE_URL,
@@ -26,9 +28,39 @@ data class SessionData(
     }
 }
 
+data class SavedAccount(
+    val id: String,
+    val label: String,
+    val baseUrl: String,
+    val authMode: AuthMode,
+    val adminPassword: String = "",
+    val addressJwt: String = "",
+    val currentAddress: String = "",
+    val customAuth: String = ""
+) {
+    fun toSession(): SessionData = SessionData(
+        baseUrl = baseUrl,
+        authMode = authMode,
+        adminPassword = adminPassword,
+        addressJwt = addressJwt,
+        currentAddress = currentAddress,
+        customAuth = customAuth
+    )
+}
+
+data class LocalSentMail(
+    val id: Long,
+    val fromAddress: String,
+    val toAddress: String,
+    val subject: String,
+    val body: String,
+    val sentAtMillis: Long
+)
+
 class SessionStore(context: Context) {
 
     private val prefs: SharedPreferences = createSecurePrefs(context.applicationContext)
+    private val gson = Gson()
 
     private fun createSecurePrefs(context: Context): SharedPreferences {
         return try {
@@ -117,6 +149,67 @@ class SessionStore(context: Context) {
             .apply()
     }
 
+    fun loadStarredIds(): Set<Long> {
+        val raw = prefs.getString(KEY_STARRED_IDS, "").orEmpty()
+        if (raw.isBlank()) return emptySet()
+        return raw.split(',').mapNotNull { it.trim().toLongOrNull() }.toSet()
+    }
+
+    fun saveStarredIds(ids: Set<Long>) {
+        prefs.edit().putString(KEY_STARRED_IDS, ids.joinToString(",")).apply()
+    }
+
+    fun loadSentMails(): List<LocalSentMail> {
+        val raw = prefs.getString(KEY_SENT_MAILS, "").orEmpty()
+        if (raw.isBlank()) return emptyList()
+        val type = object : TypeToken<List<LocalSentMail>>() {}.type
+        return runCatching { gson.fromJson<List<LocalSentMail>>(raw, type) }.getOrNull().orEmpty()
+    }
+
+    fun addSentMail(item: LocalSentMail): List<LocalSentMail> {
+        val updated = (listOf(item) + loadSentMails()).take(50)
+        prefs.edit().putString(KEY_SENT_MAILS, gson.toJson(updated)).apply()
+        return updated
+    }
+
+    fun loadSavedAccounts(): List<SavedAccount> {
+        val raw = prefs.getString(KEY_SAVED_ACCOUNTS, "").orEmpty()
+        if (raw.isBlank()) return emptyList()
+        val type = object : TypeToken<List<SavedAccount>>() {}.type
+        return runCatching { gson.fromJson<List<SavedAccount>>(raw, type) }.getOrNull().orEmpty()
+    }
+
+    fun upsertSavedAccount(session: SessionData): List<SavedAccount> {
+        if (!session.isLoggedIn) return loadSavedAccounts()
+        val id = when (session.authMode) {
+            AuthMode.ADMIN -> "admin:${session.baseUrl}"
+            AuthMode.ADDRESS_JWT -> "jwt:${session.baseUrl}:${session.currentAddress.ifBlank { session.addressJwt.take(12) }}"
+        }
+        val label = when (session.authMode) {
+            AuthMode.ADMIN -> "管理员"
+            AuthMode.ADDRESS_JWT -> session.currentAddress.ifBlank { "单邮箱凭据" }
+        }
+        val account = SavedAccount(
+            id = id,
+            label = label,
+            baseUrl = session.baseUrl,
+            authMode = session.authMode,
+            adminPassword = session.adminPassword,
+            addressJwt = session.addressJwt,
+            currentAddress = session.currentAddress,
+            customAuth = session.customAuth
+        )
+        val updated = (listOf(account) + loadSavedAccounts().filterNot { it.id == id }).take(10)
+        prefs.edit().putString(KEY_SAVED_ACCOUNTS, gson.toJson(updated)).apply()
+        return updated
+    }
+
+    fun removeSavedAccount(accountId: String): List<SavedAccount> {
+        val updated = loadSavedAccounts().filterNot { it.id == accountId }
+        prefs.edit().putString(KEY_SAVED_ACCOUNTS, gson.toJson(updated)).apply()
+        return updated
+    }
+
     companion object {
         private const val PREF_NAME = "jmail_secure_prefs"
         private const val KEY_BASE_URL = "base_url"
@@ -130,5 +223,8 @@ class SessionStore(context: Context) {
         private const val KEY_DRAFT_SUBJECT = "draft_subject"
         private const val KEY_DRAFT_BODY = "draft_body"
         private const val KEY_DRAFT_UPDATED = "draft_updated"
+        private const val KEY_STARRED_IDS = "starred_ids"
+        private const val KEY_SENT_MAILS = "sent_mails_json"
+        private const val KEY_SAVED_ACCOUNTS = "saved_accounts_json"
     }
 }
