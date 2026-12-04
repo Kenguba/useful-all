@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>博客笔记</title>
+  <script src="https://jpedu.asia/shared/site-common.js" onerror="document.write('<script src=\'site-common.js\'><\/script>')"></script>
+<script>window.SiteCommon||document.write('<script src="site-common.js"><\/script>');</script>
+
   <style>
     :root {
       --bg-paper: #FBF8F3;
@@ -754,6 +757,30 @@
       background: var(--border-strong);
       border-radius: 3px;
     }
+
+    /* 主题面板与语言接线（实现委托公共件 site-common，本站只留样式接线） */
+    html.ipc-lock,body.ipc-lock{overflow:hidden}
+    .site-header button{-webkit-touch-callout:none}
+    .ipc-backdrop{position:fixed;inset:0;z-index:98;background:rgba(15,23,42,.82);opacity:0;pointer-events:none}
+    .ipc-backdrop.open{opacity:1;pointer-events:auto}
+    .header-actions{position:relative}
+    .theme-popover-panel{position:absolute;top:calc(100% + 10px);right:0;width:min(360px,calc(100vw - 16px));background:var(--bg-elevated);border-radius:22px;padding:14px;box-shadow:0 22px 44px rgba(0,0,0,.35);z-index:101;opacity:0;pointer-events:none;user-select:none;-webkit-touch-callout:none}
+    .theme-popover-panel.open{opacity:1;pointer-events:auto}
+    .panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 4px}
+    .panel-title{font-size:12px;font-weight:800;color:var(--text-main)}
+    .panel-hint{font-size:11px}
+    .theme-swatch-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+    .swatch-item{min-width:0;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:var(--bg-card);border:1.5px solid transparent;cursor:pointer;user-select:none;-webkit-touch-callout:none}
+    .swatch-item.active{background:var(--accent-gold-bg);border-color:var(--accent-gold)}
+    .swatch-item.sliding-hover{background:var(--bg-card-hover)}
+    .swatch-orb{width:22px;height:22px;border-radius:50%}
+    .swatch-label{font-size:11.5px;font-weight:600;white-space:nowrap;pointer-events:none}
+    .lang-pill-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;cursor:pointer}
+    .lang-pill-btn svg{width:16px;height:16px;stroke:var(--accent-gold);fill:none;stroke-width:1.9}
+    #theme-toggle-btn{touch-action:none}
+    /* 纯黑态 black：独立标记 data-mode="black"（同时带 dark 类共用深色卡面），关掉 body 网格渐变罩，只剩 #000000 底 */
+    html[data-mode="black"]{--bg-paper:#000000}
+    html[data-mode="black"] body{background-color:#000000;background-image:none}
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-amber-200/60 dark:selection:bg-amber-700/40">
@@ -779,7 +806,7 @@
               <line x1="16" y1="29.5" x2="24" y2="29.5" stroke="#A16207" stroke-width="1.2" stroke-linecap="round"/>
             </svg>
           </span>
-          <span class="font-bold text-base sm:text-lg tracking-tight text-[var(--text-main)] whitespace-nowrap">博客笔记</span>
+          <span class="font-bold text-base sm:text-lg tracking-tight text-[var(--text-main)] whitespace-nowrap" data-i18n="brand">博客笔记</span>
           <span id="header-domain-badge" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--bg-card)] border border-dashed border-[var(--border-strong)] text-[var(--text-secondary)] whitespace-nowrap">
             blog <span class="text-[var(--accent-gold)]">✦</span> jpedu <span class="text-[var(--accent-gold)]">✦</span> asia
           </span>
@@ -789,41 +816,32 @@
 
       <!-- 中间主导航（在首页/列表页显示，窄屏自动排在第二行居中；在文章详情页自动隐藏） -->
       <nav id="header-main-nav" class="header-nav" aria-label="主导航">
-        <button type="button" id="nav-home" onclick="navigateTo('/')" class="px-2.5 py-1 text-xs sm:text-sm font-medium rounded-md transition-colors">
-          首页
-        </button>
-        <button type="button" id="nav-articles" onclick="navigateTo('/articles')" class="px-2.5 py-1 text-xs sm:text-sm font-medium rounded-md transition-colors">
-          原创
-        </button>
-        <button type="button" id="nav-curated" onclick="navigateTo('/curated')" class="px-2.5 py-1 text-xs sm:text-sm font-medium rounded-md transition-colors">
-          精选收录
-        </button>
+        <button type="button" id="nav-home" onclick="navigateTo('/')" class="px-2.5 py-1 text-xs sm:text-sm font-medium rounded-md transition-colors" data-i18n="navHome">首页</button>
+        <button type="button" id="nav-articles" onclick="navigateTo('/articles')" class="px-2.5 py-1 text-xs sm:text-sm font-medium rounded-md transition-colors" data-i18n="navOrig">原创</button>
+        <button type="button" id="nav-curated" onclick="navigateTo('/curated')" class="px-2.5 py-1 text-xs sm:text-sm font-medium rounded-md transition-colors" data-i18n="navCur">精选收录</button>
         <button type="button" id="nav-routes" onclick="navigateTo('/routes')" class="px-2.5 py-1 text-xs sm:text-sm font-medium rounded-md transition-colors inline-flex items-center gap-1" title="查看 blog.jpedu.asia 全站 8 条子孙路由索引">
-          <span>全站路由</span>
+          <span data-i18n="navRoutes">全站路由</span>
           <span class="text-[10px] px-1.5 py-0.2 rounded-full pro-badge font-semibold">8</span>
         </button>
       </nav>
 
       <!-- 右侧功能按钮区 -->
       <div class="header-actions">
-        <button type="button" onclick="toggleTheme()" id="theme-toggle-btn" class="p-1.5 sm:p-2 rounded-lg paper-card hover:border-[var(--border-strong)] text-[var(--text-secondary)]" title="切换深浅色模式" aria-label="切换深浅色模式">
-          <svg id="theme-icon-moon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-          </svg>
-        </button>
+        <button type="button" id="langBtn" class="lang-pill-btn paper-card text-[var(--text-main)]" aria-label="切换语言 / Switch language"></button>
+        <button type="button" id="theme-toggle-btn" class="p-1.5 sm:p-2 rounded-lg paper-card hover:border-[var(--border-strong)] text-[var(--text-secondary)]" title="单击切换三态，长按滑动选 12 色主题" aria-label="切换三态模式，长按选择主题"><svg id="theme-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></svg></button>
+        <div class="theme-popover-panel" id="themePopover"><div class="panel-header"><span class="panel-title" id="panelTitle">12色弥散主题</span><span class="panel-hint" id="panelHint">长按滑动或点击选择</span></div><div class="theme-swatch-grid" id="themeSwatchGrid"></div></div>
         <button type="button" onclick="openModal('submit')" class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-medium paper-card hover:border-[var(--border-strong)] text-[var(--text-main)]">
           <svg class="w-3.5 h-3.5 text-[var(--text-secondary)] hidden sm:inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="2" y="4" width="20" height="16" rx="2"></rect>
             <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
           </svg>
-          <span>投稿</span>
+          <span data-i18n="submit">投稿</span>
         </button>
-        <button type="button" onclick="openModal('login')" id="header-login-btn" class="px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-medium paper-card hover:border-[var(--border-strong)] text-[var(--text-main)]">
-          登录
+        <button type="button" onclick="openModal('login')" id="header-login-btn" class="px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-medium paper-card hover:border-[var(--border-strong)] text-[var(--text-main)]" data-i18n="login">登录
         </button>
         <button type="button" onclick="openModal('pro')" id="header-pro-btn" class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold gold-btn shadow-xs">
           <span>✦</span>
-          <span id="header-pro-text">订阅 Pro</span>
+          <span id="header-pro-text" data-i18n="pro">订阅 Pro</span>
         </button>
       </div>
     </div>
@@ -837,12 +855,12 @@
     <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--text-muted)]">
       <div class="flex items-center gap-2">
         <span class="text-[var(--accent-gold)] font-bold">✦</span>
-        <span class="font-medium text-[var(--text-secondary)]">博客笔记</span>
+        <span class="font-medium text-[var(--text-secondary)]" data-i18n="brand">博客笔记</span>
         <span>·</span>
         <a href="https://blog.jpedu.asia/" target="_blank" rel="noopener noreferrer" class="underline hover:text-[var(--text-main)]">blog.jpedu.asia ↗</a>
       </div>
       <div class="flex flex-wrap items-center justify-center gap-4">
-        <button type="button" onclick="navigateTo('/')" class="hover:text-[var(--text-main)]">首页</button>
+        <button type="button" onclick="navigateTo('/')" class="hover:text-[var(--text-main)]" data-i18n="navHome">首页</button>
         <button type="button" onclick="navigateTo('/articles')" class="hover:text-[var(--text-main)]">原创 (3)</button>
         <button type="button" onclick="navigateTo('/curated')" class="hover:text-[var(--text-main)]">精选收录 (1)</button>
         <button type="button" onclick="navigateTo('/routes')" class="hover:text-[var(--text-main)]">全站子孙路由表 (8)</button>
@@ -2421,16 +2439,27 @@
     // =========================================================================
     // 8. 主题切换、倒计时与轻提示 (Toast)
     // =========================================================================
-    function toggleTheme() {
-      const root = document.documentElement;
-      root.classList.toggle("dark");
-      const isDark = root.classList.contains("dark");
-      showToast(isDark ? "已切换至夜间护眼模式" : "已切换至米白和纸浅色模式");
-    }
+    // 8b. 主题与语言接线：实现委托公共件 SiteCommon，本站只留状态与字典；三态 light / dark / black 对应 Cookie A 日夜位 1 / 0 / 2，图标按 mode 三值切换（light 太阳、dark 半实心圆、black 全实心月亮），界面不显示状态名；持久化走 Cookie A
+    const SC=window.SiteCommon,G=id=>document.getElementById(id);
+    const STR={en:{brand:"Blog Notes",navHome:"Home",navOrig:"Originals",navCur:"Curated",navRoutes:"All Routes",submit:"Submit",login:"Log in",pro:"Pro"}};
+    const ZH={};document.querySelectorAll("[data-i18n]").forEach(el=>ZH[el.getAttribute("data-i18n")]=el.textContent);
+    let LANG="zh",MODE="light",THEME_IDX=11;
+    const ICONS={light:'<circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"></path>',dark:'<circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"></path>',black:'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="currentColor" stroke="none"></path>'};
+    function savePrefs(){SC.writeA({lang:LANG,mode:MODE,themeIdx:THEME_IDX})}
+    function loadPrefs(){const a=SC.readA();if(a){LANG=a.l==="1"?"en":"zh";MODE=a.m==="2"?"black":a.m==="0"?"dark":"light";THEME_IDX=a.t-1}}
+    function applyTheme(save){const t=SC.THEMES[THEME_IDX],r=document.documentElement.style;r.setProperty("--accent-gold",t.accent);r.setProperty("--accent-gold-bg",t.tagBg);r.setProperty("--accent-gold-border",t.orb2);if(MODE==="light")r.setProperty("--bg-paper",t.pageBg);else r.removeProperty("--bg-paper");document.querySelectorAll(".swatch-item").forEach(el=>el.classList.toggle("active",Number(el.getAttribute("data-theme-idx"))===THEME_IDX));if(save)savePrefs()}
+    function applyMode(save){const root=document.documentElement;root.setAttribute("data-mode",MODE);root.classList.toggle("dark",MODE!=="light");G("theme-icon").innerHTML=ICONS[MODE];applyTheme(false);if(save)savePrefs()}
+    function renderSwatches(){G("themeSwatchGrid").innerHTML=SC.swatchHTML(LANG,THEME_IDX);document.querySelectorAll(".swatch-item").forEach(el=>el.addEventListener("click",()=>{THEME_IDX=Number(el.getAttribute("data-theme-idx"));applyTheme(true);themeStack.requestClose()}))}
+    function applyLang(save){const d=LANG==="en"?STR.en:ZH;document.documentElement.lang=LANG==="en"?"en":"zh-CN";document.title=d.brand;document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.getAttribute("data-i18n");if(d[k])el.textContent=d[k];});G("panelTitle").textContent=SC.PANEL_TEXT.title[LANG];G("panelHint").textContent=SC.PANEL_TEXT.hint[LANG];G("langBtn").innerHTML=SC.langCapsuleInner(LANG);renderSwatches();if(save)savePrefs()}
+    const themeStack=SC.createStack();themeStack.enableHistory();
+    loadPrefs();applyMode(false);applyLang(false);
+    SC.pressDrag({el:G("theme-toggle-btn"),itemSelector:".swatch-item",onTap:()=>{if(themeStack.isOpen(G("themePopover")))themeStack.requestClose();else{MODE=MODE==="light"?"dark":MODE==="dark"?"black":"light";applyMode(true)}},onOpen:()=>themeStack.open(G("themePopover")),onSlide:item=>{if(item){THEME_IDX=Number(item.getAttribute("data-theme-idx"));applyTheme(true)}},onSelect:()=>themeStack.requestClose()});
+    G("langBtn").addEventListener("click",()=>{LANG=LANG==="zh"?"en":"zh";applyLang(true)});
+    G("langBtn").addEventListener("contextmenu",e=>e.preventDefault());
 
     function showToast(msg) {
-      const container = document.getElementById("toast-container");
-      const text = document.getElementById("toast-message");
+      const container = G("toast-container");
+      const text = G("toast-message");
       if (!container || !text) return;
       text.textContent = msg;
       container.classList.remove("hidden");
