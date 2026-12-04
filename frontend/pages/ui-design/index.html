@@ -88,8 +88,10 @@
       background-image: none;
     }
 /* 纯黑态 black：独立标记 data-mode="black"（同时带 data-dark 共用深色卡面），关掉 body 主题色弥散渐变罩，只剩 #000000 底 */
-[data-mode="black"]{--page-bg:#000000;--hero-bg-base:#000000;--card-bg:#101012;--pill-surface:#161618;--text-primary:#F5F5F5;--text-secondary:#A6A6A6;--text-muted:#737373}
+[data-mode="black"]{--page-bg:#000000;--hero-bg-base:#000000;--card-bg:#1C1C1E;--pill-surface:#2C2C2E;--card-border:#38383A;--text-primary:#FFFFFF;--text-secondary:#8D8D93;--text-muted:#737373}
 [data-mode="black"] body{background-color:#000000;background-image:none}
+/* 长按禁原生复制面板（ken 定版）：控件层全局，正文与输入区不列 */
+button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
 
     /* ================= 2. 顶部与侧边栏同源 12 色弥散光晕呼吸动画 ================= */
 
@@ -2428,5 +2430,9 @@ loadCollection(COLLECTIONS.indexOf(initialView) !== -1 ? initialView : "inspirat
 setTimeout(warmRemaining, 900);
 
   </script>
+<script>
+/* 长按禁原生菜单（ken 定版）：控件 contextmenu 全局委托拦截，输入区放行 */
+document.addEventListener("contextmenu",function(e){if(e.target.closest("input,textarea,[contenteditable]"))return;if(e.target.closest("button,a,[role='button']"))e.preventDefault()});
+</script>
 </body>
 </html>
