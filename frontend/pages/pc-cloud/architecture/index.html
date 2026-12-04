@@ -54,7 +54,7 @@ html{scroll-behavior:smooth}
 :root[data-accent="10"]{--t-accent:#CA8A04;--t-pagebg:#FAF9F2}
 :root[data-accent="11"]{--t-accent:#1989AC;--t-pagebg:#F2F8FA}
 :root,[data-theme="dark"],[data-theme="black"]{color-scheme:dark;--bg:#090D16;--bg2:#0D1422;--surface:#151F32;--surface2:#1B273D;--surface3:#223049;--border:#26262e;--border-soft:#1b1b21;--text:#F8FAFC;--text2:#c6c6cd;--muted:#8e8e97;--faint:#5f5f68;--accent:var(--t-accent,#1989AC);--accent-soft:color-mix(in srgb,var(--t-accent,#1989AC) 13%,transparent);--ok:#3fb97f;--ok-soft:rgba(63,185,127,.12);--warn:#e0a63f;--warn-soft:rgba(224,166,63,.12);--idle:#8e8e97;--idle-soft:rgba(142,142,150,.12);--edge:#3a3a44;--edge-soft:#2a2a33;--grid-dot:rgba(255,255,255,.055);--shadow:0 1px 2px rgba(0,0,0,.5)}
-[data-theme="black"]{--bg:#000000;--bg2:#000000;--surface:#101012;--surface2:#161618;--surface3:#1D1D20}
+[data-theme="black"]{--bg:#000000;--bg2:#000000;--surface:#1C1C1E;--surface2:#2C2C2E;--surface3:#3A3A3C;--border:#38383A;--border-soft:#2C2C2E;--text:#FFFFFF;--text2:#8D8D93}
 [data-theme="light"]{color-scheme:light;--bg:var(--t-pagebg,#F4F8FC);--bg2:#fafafa;--surface:#fff;--surface2:#f7f7f8;--surface3:#efeff1;--border:#dcdce1;--border-soft:#e7e7ea;--text:#101013;--text2:#3c3c43;--muted:#6d6d76;--faint:#9a9aa2;--accent:var(--t-accent,#1989AC);--accent-soft:color-mix(in srgb,var(--t-accent,#1989AC) 9%,transparent);--ok:#178a52;--ok-soft:rgba(23,138,82,.09);--warn:#a86e0d;--warn-soft:rgba(168,110,13,.1);--idle:#6d6d76;--idle-soft:rgba(109,109,118,.1);--edge:#b9b9c1;--edge-soft:#d5d5db;--grid-dot:rgba(16,16,19,.07);--shadow:0 1px 2px rgba(16,16,19,.05)}
 body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
 .mono{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace}
@@ -73,6 +73,8 @@ a:hover{color:var(--accent)}
 /* 纯黑态 black：独立标记 data-mode="black"，body 只剩 #000000 底（--bg 已在 [data-theme="black"] 置 #000000，此处按 data-mode 再钉死） */
 [data-mode="black"]{--bg:#000000;--bg2:#000000}
 [data-mode="black"] body{background-color:#000000}
+/* 长按禁原生复制面板（ken 定版）：控件层全局，正文与输入区不列 */
+button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
 .dot{width:7px;height:7px;border-radius:50%;flex:none;display:inline-block}
 .dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.idle{background:var(--idle)}.dot.accent{background:var(--accent)}
 /* ===== topology canvas ===== */
@@ -2289,6 +2291,10 @@ setTimeout(function(){queued=false;if(window.__archLang==='en'){applying=true;wa
 }).observe(document.body,{childList:true,subtree:true,characterData:true});
 }
 })();
+</script>
+<script>
+/* 长按禁原生菜单（ken 定版）：控件 contextmenu 全局委托拦截，输入区放行 */
+document.addEventListener("contextmenu",function(e){if(e.target.closest("input,textarea,[contenteditable]"))return;if(e.target.closest("button,a,[role='button']"))e.preventDefault()});
 </script>
 </body>
 </html>
