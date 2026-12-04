@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" id="tcMeta" content="#171410">
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="favicon.svg" type="image/svg+xml" />
 <title>媒体笔记</title>
@@ -280,7 +281,7 @@
   .lang-pill-btn svg{width:16px;height:16px;stroke:var(--accent);fill:none}
   #themeBtn{touch-action:none}
   /* 纯黑态 black：独立标记 data-mode="black"（data-theme 同时为 dark 共用深色卡面），body 背景变量直接置 #000000，无渐变罩 */
-  html[data-mode="black"]{--bg:#000000}
+  html[data-mode="black"]{--bg:#000000;--bg-soft:#0B0B0B;--surface:#131211;--surface-2:#1B1A18;--line:#2B2B2B;--code-bg:#000000}
 </style>
 </head>
 <body>
@@ -1735,7 +1736,7 @@ function savePrefs(){SC.writeA({lang:LANG,mode:MODE,themeIdx:THEME_IDX});try{loc
 function loadPrefs(){var a=SC.readA();if(a){LANG=a.l==="1"?"en":"zh";MODE=a.m==="2"?"black":a.m==="0"?"dark":"light";THEME_IDX=a.t-1;return}try{var t=localStorage.getItem("mp-theme"),i=localStorage.getItem("mp-theme-idx"),l=localStorage.getItem("mp-lang");if(t)MODE=t==="dark"?"dark":"light";if(i!==null){var n=parseInt(i,10);if(n>=0&&n<12)THEME_IDX=n}if(l==="en"||l==="zh")LANG=l;if(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)MODE="dark"}catch(e){}}
 var themeBtn=$("#themeBtn");
 function applyThemeVars(){var t=SC.THEMES[THEME_IDX],r=document.documentElement.style;if(MODE==="light"){r.setProperty("--bg",t.pageBg);r.setProperty("--accent",t.accent);r.setProperty("--accent-soft",t.tagBg)}else{r.removeProperty("--bg");r.removeProperty("--accent");r.removeProperty("--accent-soft")}document.querySelectorAll(".swatch-item").forEach(function(el){el.classList.toggle("active",Number(el.getAttribute("data-theme-idx"))===THEME_IDX)})}
-function applyMode(save){var root=document.documentElement;root.setAttribute("data-theme",MODE==="light"?"light":"dark");root.setAttribute("data-mode",MODE);themeBtn.innerHTML=MODE==="light"?SUN:MODE==="dark"?HALF:MOONF;applyThemeVars();if(save)savePrefs()}
+function applyMode(save){var root=document.documentElement;root.setAttribute("data-theme",MODE==="light"?"light":"dark");root.setAttribute("data-mode",MODE);themeBtn.innerHTML=MODE==="light"?SUN:MODE==="dark"?HALF:MOONF;applyThemeVars();var tcm=document.getElementById("tcMeta");if(tcm)tcm.setAttribute("content",MODE==="black"?"#000000":getComputedStyle(root).getPropertyValue("--bg").trim());if(save)savePrefs()}
 function renderSwatches(){G("themeSwatchGrid").innerHTML=SC.swatchHTML(LANG,THEME_IDX);document.querySelectorAll(".swatch-item").forEach(function(el){el.addEventListener("click",function(){THEME_IDX=Number(el.getAttribute("data-theme-idx"));applyThemeVars();savePrefs();themeStack.requestClose()})})}
 function applyLang(save){var d=LANG==="en"?STR.en:ZH;document.documentElement.lang=LANG==="en"?"en":"zh-CN";document.title=d.brand;document.querySelectorAll("[data-i18n]").forEach(function(el){var k=el.getAttribute("data-i18n");if(d[k])el.textContent=d[k]});$("#countChip").textContent=LANG==="en"?ARTICLES.length+" books":"共 "+ARTICLES.length+" 本";G("panelTitle").textContent=SC.PANEL_TEXT.title[LANG];G("panelHint").textContent=SC.PANEL_TEXT.hint[LANG];G("langBtn").innerHTML=SC.langCapsuleInner(LANG);renderSwatches();if(save)savePrefs()}
 var themeStack=SC.createStack();
