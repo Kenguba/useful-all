@@ -7,6 +7,27 @@
 <meta name="theme-color" id="tcMeta" content="#000000" />
 <link rel="icon" href="data:," />
 <title>我的架构</title>
+<script>
+/* 深/浅跟外面同步：读时 Cookie A 日夜位优先、没有再读 pc 首页 ai-yun-theme，写时双写两处，A 的语言位与主题号保留（口径同 规范/跨子域名共享偏好.md） */
+(function(){
+function readA(){try{var m=document.cookie.match(/(?:^|;\s*)A=(\d{3,4})(?:;|$)/);if(!m)return null;var v=m[1],t=parseInt(v.slice(2),10);if(v.charAt(1)!=='0'&&v.charAt(1)!=='1')return null;if(!(t>=1&&t<=12))return null;return v;}catch(e){return null;}}
+window.__writeSharedTheme=function(m){
+try{localStorage.setItem('ai-yun-theme',m);}catch(e){}
+try{var old=readA(),lang='0',theme='1';
+if(old){lang=old.charAt(0);theme=old.slice(2);}
+else{var n=parseInt(localStorage.getItem('ai-yun-accent'),10);if(!isNaN(n)&&n>=0&&n<=11)theme=String(n+1);}
+var s='A='+lang+(m==='dark'?'0':'1')+theme+';path=/;max-age=31536000;SameSite=Lax';
+var h=location.hostname;if(h==='jpedu.asia'||h.slice(-11)==='.jpedu.asia')s+=';domain=jpedu.asia';
+if(location.protocol==='https:')s+=';Secure';
+document.cookie=s;}catch(e){}};
+var a=readA(),mode=null;
+if(a)mode=a.charAt(1)==='0'?'dark':'light';
+if(!mode){try{var t=localStorage.getItem('ai-yun-theme');if(t==='light'||t==='dark')mode=t;}catch(e){}}
+if(mode){document.documentElement.setAttribute('data-theme',mode);
+if(a){try{localStorage.setItem('ai-yun-theme',mode);}catch(e){}}
+else window.__writeSharedTheme(mode);}
+})();
+</script>
 <style>
 button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
 *{box-sizing:border-box}
@@ -1036,6 +1057,7 @@ syncLabel();
 syncThemeColor();
 ge('themeBtn').addEventListener('click',function(){
 root.setAttribute('data-theme',root.getAttribute('data-theme')==='dark'?'light':'dark');
+if(window.__writeSharedTheme)window.__writeSharedTheme(root.getAttribute('data-theme'));
 syncLabel();
 syncThemeColor();
 });
