@@ -473,7 +473,7 @@
       flex-shrink: 0;
     }
 
-    .lang-pill-btn {
+    .lang-pill-btn{
       height: 36px;
       padding: 0 14px;
       border-radius: 999px;
@@ -489,13 +489,11 @@
       flex-shrink: 0;
       transition: transform 0.25s var(--ease-spring),
                   box-shadow 0.3s ease,
-                  background-color 0.4s ease;
-    }
+                  background-color 0.4s ease;-webkit-touch-callout:none;}
 
     [data-dark="true"] .lang-pill-btn,
-    [data-dark="true"] .theme-mode-btn {
-      border-color: rgba(255, 255, 255, 0.1);
-    }
+    [data-dark="true"] .theme-mode-btn{
+      border-color: rgba(255, 255, 255, 0.1);-webkit-touch-callout:none;}
 
     .lang-pill-btn:active {
       transform: scale(.96);
@@ -523,7 +521,7 @@
     }
 
     /* 右侧日夜切换按钮（单击切换日夜，长按弹出12色主题面板） */
-    .theme-mode-btn {
+    .theme-mode-btn{
       width: 36px;
       height: 36px;
       border-radius: 50%;
@@ -544,8 +542,7 @@
       transition: transform 0.25s var(--ease-spring),
                   background-color 0.4s ease,
                   color 0.3s ease,
-                  box-shadow 0.3s ease;
-    }
+                  box-shadow 0.3s ease;-webkit-touch-callout:none;}
 
     .theme-mode-btn.pressing {
       transform: scale(.93);
@@ -585,7 +582,7 @@
     }
 [data-dark="true"] .theme-panel-backdrop{background:rgba(3,7,18,.9)}
 
-    .theme-popover-panel {
+    .theme-popover-panel{
       position: absolute;
       top: 46px;
       right: 0;
@@ -607,14 +604,12 @@
       -webkit-user-select: none;
       touch-action: none;
       transition: opacity 0.26s var(--ease-smooth),
-                  transform 0.3s var(--ease-spring);
-    }
+                  transform 0.3s var(--ease-spring);-webkit-touch-callout:none;}
 
-    [data-dark="true"] .theme-popover-panel {
+    [data-dark="true"] .theme-popover-panel{
       background: rgba(21, 31, 50, 0.96);
       border-color: rgba(255, 255, 255, 0.12);
-      box-shadow: 0 22px 44px -8px rgba(0, 0, 0, 0.55);
-    }
+      box-shadow: 0 22px 44px -8px rgba(0, 0, 0, 0.55);-webkit-touch-callout:none;}
 
     .theme-popover-panel.open {
       opacity: 1;
@@ -650,7 +645,7 @@
       gap: 8px;
     }
 
-    .theme-swatch-item {min-width:0;
+    .theme-swatch-item{min-width:0;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -659,12 +654,10 @@
       background: rgba(248, 250, 252, 0.82);
       border: 1.5px solid transparent;
       cursor: pointer;
-      transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-    }
+      transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
 
-    [data-dark="true"] .theme-swatch-item {min-width:0;
-      background: rgba(30, 41, 59, 0.78);
-    }[data-dark="true"] .theme-swatch-item.active{
+    [data-dark="true"] .theme-swatch-item{min-width:0;
+      background: rgba(30, 41, 59, 0.78);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}[data-dark="true"] .theme-swatch-item.active{
       background: rgba(30, 41, 59, 0.78);
     }
 [data-dark="true"] .theme-swatch-item.sliding-hover{background:var(--card-sub-bg)}.theme-swatch-item.active{

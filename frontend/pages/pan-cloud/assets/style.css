@@ -73,13 +73,13 @@ button{font-family:inherit;cursor:pointer}
 .btn-install.show{display:inline-flex;align-items:center}
 .lang-pill-btn{height:34px;padding:0 11px;border:none;border-radius:999px;background:var(--pill-surface);box-shadow:var(--pill-shadow);
   color:var(--text-primary);font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:none;
-  transition:transform .24s var(--ease-spring),background-color .35s ease;-webkit-tap-highlight-color:transparent}
+  transition:transform .24s var(--ease-spring),background-color .35s ease;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;}
 .lang-pill-btn:active{transform:scale(.96)}
 .lang-pill-btn .globe-svg{width:15px;height:15px;fill:none;stroke:var(--theme-accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .theme-mode-btn{width:34px;height:34px;border:none;border-radius:50%;background:var(--pill-surface);box-shadow:var(--pill-shadow);
   display:inline-flex;align-items:center;justify-content:center;color:var(--text-primary);flex:none;position:relative;z-index:102;
   user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent;
-  transition:transform .25s var(--ease-spring),background-color .4s ease,box-shadow .3s ease}
+  transition:transform .25s var(--ease-spring),background-color .4s ease,box-shadow .3s ease;-webkit-touch-callout:none;}
 .theme-mode-btn:active,.theme-mode-btn.pressing{transform:scale(.93)}
 .theme-mode-btn.rotating{animation:pan-rot .52s ease}
 @keyframes pan-rot{to{transform:rotate(360deg)}}
@@ -93,8 +93,8 @@ button{font-family:inherit;cursor:pointer}
   border:1px solid rgba(255,255,255,.9);border-radius:22px;padding:14px;
   box-shadow:0 20px 40px -10px rgba(15,23,42,.18),0 4px 16px rgba(15,23,42,.06);
   opacity:0;transform:translateY(-6px) scale(.97);transform-origin:top right;pointer-events:none;
-  transition:opacity .22s ease,transform .26s var(--ease-smooth)}
-[data-dark="true"] .theme-popover-panel{background:rgba(21,31,50,.94);border-color:rgba(255,255,255,.12);box-shadow:0 22px 44px -8px rgba(0,0,0,.55)}
+  transition:opacity .22s ease,transform .26s var(--ease-smooth);-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;}
+[data-dark="true"] .theme-popover-panel{background:rgba(21,31,50,.94);border-color:rgba(255,255,255,.12);box-shadow:0 22px 44px -8px rgba(0,0,0,.55);-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;}
 .theme-popover-panel.open{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
 .theme-popover-panel .panel-header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px;padding:0 2px}
 .theme-popover-panel .panel-title{font-size:13.5px;font-weight:800;color:var(--text-primary)}
@@ -103,8 +103,8 @@ button{font-family:inherit;cursor:pointer}
 .theme-swatch-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .theme-swatch-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;min-width:0;
   background:rgba(248,250,252,.75);border:1.5px solid transparent;cursor:pointer;
-  transition:transform .18s cubic-bezier(.22,.9,.28,1),background-color .2s ease,border-color .2s ease,box-shadow .2s ease}
-[data-dark="true"] .theme-swatch-item{min-width:0;background:rgba(30,41,59,.75)}.theme-swatch-item.active{background:var(--theme-tag-bg);border-color:var(--theme-accent);
+  transition:transform .18s cubic-bezier(.22,.9,.28,1),background-color .2s ease,border-color .2s ease,box-shadow .2s ease;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+[data-dark="true"] .theme-swatch-item{min-width:0;background:rgba(30,41,59,.75);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}.theme-swatch-item.active{background:var(--theme-tag-bg);border-color:var(--theme-accent);
   transform:scale(1.04);box-shadow:0 6px 16px -4px var(--search-glow)}
 .theme-swatch-item.sliding-hover{background:var(--card-sub-bg)}
 .theme-swatch-item .swatch-orb-preview{width:22px;height:22px;border-radius:50%;flex:none}
@@ -497,7 +497,7 @@ details.about summary{cursor:pointer;color:var(--text-secondary);font-weight:600
   .page-head-flex{flex-wrap:wrap}
   .today-tools .t-search{flex-wrap:wrap;min-width:0}
   .today-tools .t-search input{min-width:0}
-  .lang-pill-btn{padding:0 10px}
+  .lang-pill-btn{padding:0 10px;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;}
   .btn-app{padding:0 10px}
   .logo{gap:7px}
 }
