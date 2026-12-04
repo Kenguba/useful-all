@@ -1610,3 +1610,6 @@
   loadAndRender(page, ++renderSeq).then(function () { installRouter(); });
   liveOr("/site", "site", function () { state.live = true; }).then(applySiteInfo);
 })();
+
+/* 长按禁原生菜单（ken 定版）：控件 contextmenu 全局委托拦截，输入区放行 */
+document.addEventListener("contextmenu",function(e){if(e.target.closest("input,textarea,[contenteditable]"))return;if(e.target.closest("button,a,[role='button']"))e.preventDefault()});
