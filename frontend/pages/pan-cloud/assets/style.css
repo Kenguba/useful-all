@@ -57,9 +57,9 @@ button{font-family:inherit;cursor:pointer}
 [data-mode="black"]{--page-bg:#000000;--hero-bg-base:#000000;--card-bg:#1C1C1E;--card-bg-hover:#2C2C2E;--sub-surface:#2C2C2E;--pill-surface:#2C2C2E;--line:#38383A;--text-primary:#FFFFFF;--text-secondary:#8D8D93;--text-muted:#737373;--blue-soft2:#1C1C1F}
 [data-mode="black"] body{background-color:#000000;background-image:none}
 /* 十二套：纯黑浮层按苹果 elevated——面板 #1C1C1E、行 #2C2C2E、边框 #38383A，选中描边保留主题色 */
-[data-mode="black"] .theme-popover-panel{background:rgba(28,28,30,.97);border-color:#38383A}
-[data-mode="black"] .theme-swatch-item{background:#2C2C2E}
-[data-mode="black"] .theme-swatch-item.active{background:#2C2C2E}
+html[data-mode="black"] .theme-popover-panel{background:rgba(28,28,30,.97);border-color:#38383A}
+html[data-mode="black"] .theme-swatch-item{background:#2C2C2E}
+html[data-mode="black"] .theme-swatch-item.active{background:#2C2C2E}
 /* 十二套：深/黑关大面积弥散晕染——顶栏与头卡的 42% orb 渐变层关闭 */
 [data-dark="true"] .topbar{background-image:none}
 [data-dark="true"] body.page-home .head-card{background-image:none}
@@ -290,7 +290,7 @@ body[data-page="search"] .searchbar:focus-within{box-shadow:0 10px 24px -10px rg
 .upd-row:hover{background:var(--card-bg-hover);box-shadow:var(--soft-aura-glow)}
 .upd-no{color:var(--text-muted);font-size:15px;font-weight:700;width:26px;flex:none;font-variant-numeric:tabular-nums}
 .upd-main{flex:1;min-width:0}
-.upd-title{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.upd-title{font-size:15px;font-weight:600;line-height:1.4}
 .upd-title a:hover{color:var(--theme-accent)}
 .upd-time{color:var(--faint);font-size:12.5px;margin-top:2px}
 .btn-pan{flex:none;border:none;font-size:13px;font-weight:600;padding:7px 14px;border-radius:999px;background:var(--blue-soft);color:var(--blue);display:inline-flex;align-items:center;justify-content:center;transition:background-color .3s,color .3s,box-shadow .3s}
