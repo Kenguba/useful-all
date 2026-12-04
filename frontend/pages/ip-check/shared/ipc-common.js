@@ -780,3 +780,6 @@ function ipcBgpSvg(o){
   "<rect x='408' y='52' width='140' height='84' rx='8' fill='#eef4fb' stroke='#8fb8d8'/><text x='478' y='78' text-anchor='middle' font-size='12.5' fill='#1f5f8b' font-weight='700'>"+L("对等 / 下游","Peers")+"</text><text x='478' y='100' text-anchor='middle' font-size='11.5' fill='#3a3f47'>"+L("上游 ","Up ")+(o.neighbours||[]).filter(n=>n.side==="left").length+" · "+L("下游 ","Down ")+downCount+"</text><text x='478' y='118' text-anchor='middle' font-size='11' fill='#6d7680'>RIPEstat "+L("实时","live")+"</text>"+
   "</svg>";
 }
+
+/* 长按禁原生菜单（ken 定版）：控件 contextmenu 全局委托拦截，输入区放行 */
+document.addEventListener("contextmenu",function(e){if(e.target.closest("input,textarea,[contenteditable]"))return;if(e.target.closest("button,a,[role='button']"))e.preventDefault()});
