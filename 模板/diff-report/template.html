@@ -1,0 +1,43 @@
+<!-- Diff 对比模板（ken 2026-12-04 定：git 式 diff；同日晚补：要更强的代码感——等宽代码字体、双列行号、@@ -旧,旧长 +新,新长 @@ 区间头、文件头栏、签名列红绿）
+占位符：{{TITLE}} / {{META}} / {{SUMMARY}} / {{HUNKS}} / {{FOOT}} -->
+<style>
+.df{font:12.5px/1.55 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;color:var(--hatch-widget-text);background:var(--hatch-widget-surface);border:1px solid var(--hatch-widget-border);border-radius:12px;padding:12px;box-sizing:border-box;overflow:hidden}
+.df .cb{border:1px solid var(--hatch-widget-border);border-radius:8px;background:color-mix(in srgb,var(--hatch-widget-surface-muted) 35%,var(--hatch-widget-surface));overflow-x:auto;scrollbar-width:none}
+.df .cb::-webkit-scrollbar{display:none}
+.df .ln{display:flex;align-items:flex-start;min-width:max-content}
+.df .no{flex:0 0 var(--nw,2ch);text-align:right;padding-right:4px;color:var(--hatch-widget-muted);font-size:11px;user-select:none}
+.df .sg{flex:0 0 1ch;text-align:center;font-weight:700;user-select:none}
+.df .cd{white-space:pre-wrap;word-break:break-all;padding-right:10px;max-width:78vw}
+.df tr.del td,.df tr.add td{background:transparent}
+.df .ln.del{background:color-mix(in srgb,#cf222e 9%,transparent)}.df .ln.del .sg{color:#cf222e}.df .ln.del .cd strong{background:color-mix(in srgb,#cf222e 34%,transparent);border-radius:3px;padding:0 1px}
+.df .ln.add{background:color-mix(in srgb,#2da44e 10%,transparent)}.df .ln.add .sg{color:#2da44e}.df .ln.add .cd strong{background:color-mix(in srgb,#2da44e 36%,transparent);border-radius:3px;padding:0 1px}
+.df .ln.ctx .cd{color:var(--hatch-widget-muted)}
+.df h3{margin:0 0 2px;font-size:15px;font-weight:700;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.df .meta{color:var(--hatch-widget-muted);font-size:12px;margin-bottom:10px;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.df .sum{display:inline-block;border:1px solid var(--hatch-widget-border);border-radius:6px;padding:2px 8px;font-size:12px;margin-bottom:10px;background:var(--hatch-widget-surface-muted)}
+.df .sum .p{color:#2da44e;font-weight:700}.df .sum .m{color:#cf222e;font-weight:700}
+.df .file{border:1px solid var(--hatch-widget-border);border-radius:8px;overflow:hidden;margin-bottom:10px;box-shadow:0 1px 2px color-mix(in srgb,#0F172A 5%,transparent);background:color-mix(in srgb,var(--hatch-widget-surface-muted) 35%,var(--hatch-widget-surface))}
+.df .fh{padding:5px 9px;font-size:12px;white-space:pre-wrap;word-break:break-all;background:var(--hatch-widget-surface-muted);border-bottom:1px solid var(--hatch-widget-border)}
+.df .fh .cmd{color:var(--hatch-widget-muted)}
+.df .hunk{color:var(--hatch-widget-accent);background:color-mix(in srgb,var(--hatch-widget-accent) 7%,transparent);padding:2px 9px;font-size:12px;border-bottom:1px solid color-mix(in srgb,var(--hatch-widget-border) 45%,transparent)}
+.df table{width:100%;border-collapse:collapse;table-layout:fixed}
+.df td{vertical-align:top;padding:1px 0}
+.df td.no{width:34px;text-align:right;padding-right:7px;color:var(--hatch-widget-muted);font-size:11px;user-select:none;border-right:1px solid color-mix(in srgb,var(--hatch-widget-border) 45%,transparent);background:color-mix(in srgb,var(--hatch-widget-surface-muted) 45%,transparent)}
+.df td.sign{width:16px;text-align:center;font-weight:700;user-select:none}
+.df td.code{white-space:pre-wrap;word-break:break-all;padding-left:6px;padding-right:10px}
+.df tr.del td{background:color-mix(in srgb,#cf222e 9%,transparent)}
+.df tr.del td.sign{color:#cf222e}
+.df tr.del td.code strong{background:color-mix(in srgb,#cf222e 34%,transparent);border-radius:3px;padding:0 1px}
+.df tr.add td{background:color-mix(in srgb,#2da44e 10%,transparent)}
+.df tr.add td.sign{color:#2da44e}
+.df tr.add td.code strong{background:color-mix(in srgb,#2da44e 36%,transparent);border-radius:3px;padding:0 1px}
+.df tr.ctx td.code{color:var(--hatch-widget-muted)}
+.df .foot{margin-top:2px;padding-top:10px;border-top:1px dashed var(--hatch-widget-border);font-size:12.5px;color:var(--hatch-widget-muted);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+</style>
+<div class="df">
+<h3>{{TITLE}}</h3>
+<div class="meta">{{META}}</div>
+<div><span class="sum">{{SUMMARY}}</span></div>
+{{HUNKS}}
+<div class="foot">{{FOOT}}</div>
+</div>

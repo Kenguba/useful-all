@@ -1,0 +1,39 @@
+<!-- 分析/测试报告卡模板（ken 2026-11-24 定：这类汇报一律表格 + 图文卡片，套模板不重排版；2026-12-04 美化：家族风——家蓝点缀、浮卡柔影、斑马纹表格、结论条胶囊化，两主题自适应）
+占位符：{{TITLE}} 标题 / {{META}} 副行（对象·版本·时间） / {{VERDICT_CLASS}} ok|warn|bad / {{VERDICT_TEXT}} 一句结论 / {{ROWS}} 表格行 / {{FOOT}} 脚注（待决/已决事项）
+状态图标三档（行内 SVG，勿用 emoji）：过=check 圆，挂=x 圆，跳过/受阻=minus 圆，注意=三角
+过 #2da44e / 挂 #cf222e / 注意与跳过 #bf8700，两主题都可读 -->
+<style>
+.ar{font:14px/1.55 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--hatch-widget-text);background:linear-gradient(180deg,color-mix(in srgb,#1A73E8 4%,var(--hatch-widget-surface)),var(--hatch-widget-surface) 120px);border:1px solid var(--hatch-widget-border);border-radius:16px;padding:18px 18px 14px;box-sizing:border-box;box-shadow:0 1px 2px color-mix(in srgb,#0F172A 6%,transparent),0 8px 24px -12px color-mix(in srgb,#0F172A 18%,transparent);position:relative;overflow:hidden}
+.ar::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#1A73E8,#4f9cf9 55%,color-mix(in srgb,#1A73E8 25%,transparent))}
+.ar h3{margin:2px 0 3px;font-size:17px;font-weight:700;letter-spacing:.2px;line-height:1.35}
+.ar .meta{color:var(--hatch-widget-muted);font-size:12px;margin-bottom:12px;letter-spacing:.2px}
+.ar .verdict{display:flex;gap:9px;align-items:center;border-radius:10px;padding:10px 12px;margin-bottom:14px;font-weight:600;font-size:13.5px;line-height:1.45;border:1px solid transparent}
+.ar .verdict.ok{background:color-mix(in srgb,#2da44e 10%,transparent);border-color:color-mix(in srgb,#2da44e 28%,transparent)}
+.ar .verdict.warn{background:color-mix(in srgb,#bf8700 11%,transparent);border-color:color-mix(in srgb,#bf8700 30%,transparent)}
+.ar .verdict.bad{background:color-mix(in srgb,#cf222e 10%,transparent);border-color:color-mix(in srgb,#cf222e 28%,transparent)}
+.ar .verdict svg{width:19px;height:19px}
+.ar .tw{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;border:1px solid var(--hatch-widget-border);border-radius:12px;background:var(--hatch-widget-surface)}
+.ar .tw::-webkit-scrollbar{display:none}
+.ar table{width:100%;min-width:540px;border-collapse:collapse;font-size:13px}
+.ar th,.ar td{text-align:left;padding:8px 10px;vertical-align:top;line-height:1.5}
+.ar th{color:var(--hatch-widget-muted);font-weight:600;font-size:12px;letter-spacing:.4px;white-space:nowrap;background:var(--hatch-widget-surface-muted);border-bottom:1px solid var(--hatch-widget-border)}
+.ar th:first-child{border-top-left-radius:11px}
+.ar th:last-child{border-top-right-radius:11px}
+.ar td{border-bottom:1px solid color-mix(in srgb,var(--hatch-widget-border) 55%,transparent)}
+.ar tbody tr:last-child td,.ar table tr:last-child td{border-bottom:none}
+.ar table tr:nth-child(even) td{background:color-mix(in srgb,var(--hatch-widget-surface-muted) 45%,transparent)}
+.ar td:first-child{font-weight:600}
+.ar td.n{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--hatch-widget-muted);font-size:12.5px}
+.ar td:last-child{color:color-mix(in srgb,var(--hatch-widget-text) 88%,var(--hatch-widget-muted))}
+.ar .foot{margin-top:12px;padding-top:10px;border-top:1px dashed var(--hatch-widget-border);font-size:12.5px;line-height:1.55;color:var(--hatch-widget-muted)}
+.ar svg{flex:none;vertical-align:-3px}
+</style>
+<div class="ar">
+<h3>{{TITLE}}</h3>
+<div class="meta">{{META}}</div>
+<div class="verdict {{VERDICT_CLASS}}">{{VERDICT_ICON}}<span>{{VERDICT_TEXT}}</span></div>
+<div class="tw"><table><tr><th>模块</th><th>结果</th><th>过/挂</th><th>备注</th></tr>
+{{ROWS}}
+</table></div>
+<div class="foot">{{FOOT}}</div>
+</div>
