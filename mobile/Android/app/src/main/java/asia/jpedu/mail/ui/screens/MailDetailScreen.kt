@@ -380,7 +380,7 @@ fun MailDetailScreen(
                         onShare = {
                             runCatching {
                                 val dir = File(context.cacheDir, "attachments").apply { mkdirs() }
-                                val safeName = att.filename.replace(Regex("[^a-zA-Z0-9._\-\u4e00-\u9fa5]"), "_")
+                                val safeName = att.filename.replace(Regex("[^a-zA-Z0-9._\\-\u4e00-\u9fa5]"), "_")
                                 val outFile = File(dir, safeName.ifBlank { "attachment.bin" })
                                 outFile.writeBytes(att.data)
                                 val uri: Uri = FileProvider.getUriForFile(

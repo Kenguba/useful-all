@@ -15,10 +15,10 @@ import java.util.Locale
 
 object MimeMailParser {
 
-    private val encodedWordRegex = Regex("=\?([^?]+)\?([bBqQ])\?([^?]*)\?=")
+    private val encodedWordRegex = Regex("""=\?([^?]+)\?([bBqQ])\?([^?]*)\?=""")
     private val htmlTagRegex = Regex("<[^>]+>")
-    private val styleScriptRegex = Regex("<(style|script)[^>]*>[\s\S]*?</\1>", RegexOption.IGNORE_CASE)
-    private val whitespaceRegex = Regex("\s+")
+    private val styleScriptRegex = Regex("""<(style|script)[^>]*>[\s\S]*?</\1>""", RegexOption.IGNORE_CASE)
+    private val whitespaceRegex = Regex("""\s+""")
 
     fun parse(dto: MailItemDto): ParsedMail {
         val raw = dto.raw.orEmpty()
@@ -47,10 +47,8 @@ object MimeMailParser {
             attachments = attachments
         )
 
-        val htmlBody = htmlParts.joinToString("
-").takeIf { it.isNotBlank() }
-        val textBody = textParts.joinToString("
-").ifBlank {
+        val htmlBody = htmlParts.joinToString("\n").takeIf { it.isNotBlank() }
+        val textBody = textParts.joinToString("\n").ifBlank {
             htmlBody?.let { stripHtml(it) } ?: body.trim()
         }
 
@@ -81,21 +79,16 @@ object MimeMailParser {
     }
 
     private fun splitHeadersAndBody(raw: String): Pair<Map<String, String>, String> {
-        val normalized = raw.replace("
-", "
-")
-        val sepIndex = normalized.indexOf("
-
-")
+        val normalized = raw.replace("\r\n", "\n")
+        val sepIndex = normalized.indexOf("\n\n")
         val headerBlock = if (sepIndex >= 0) normalized.substring(0, sepIndex) else normalized
         val body = if (sepIndex >= 0) normalized.substring(sepIndex + 2) else ""
 
         val headers = LinkedHashMap<String, String>()
         var lastKey: String? = null
-        for (line in headerBlock.split("
-")) {
+        for (line in headerBlock.split("\n")) {
             if (line.isEmpty()) continue
-            if ((line.startsWith(" ") || line.startsWith("	")) && lastKey != null) {
+            if ((line.startsWith(" ") || line.startsWith("\t")) && lastKey != null) {
                 headers[lastKey] = (headers[lastKey] ?: "") + " " + line.trim()
             } else {
                 val colon = line.indexOf(':')
@@ -128,8 +121,7 @@ object MimeMailParser {
                 for (i in 1 until sections.size) {
                     val part = sections[i]
                     if (part.startsWith("--")) break
-                    val trimmedPart = part.removePrefix("
-")
+                    val trimmedPart = part.removePrefix("\n")
                     val (partHeaders, partBody) = splitHeadersAndBody(trimmedPart)
                     val partType = partHeaders["content-type"] ?: "text/plain; charset=utf-8"
                     val partEnc = partHeaders["content-transfer-encoding"].orEmpty()
@@ -188,8 +180,7 @@ object MimeMailParser {
         while (i < len) {
             val ch = input[i]
             when {
-                ch == '=' && i + 1 < len && input[i + 1] == '
-' -> {
+                ch == '=' && i + 1 < len && input[i + 1] == '\n' -> {
                     i += 2
                 }
                 ch == '=' && i + 2 < len -> {
@@ -219,7 +210,7 @@ object MimeMailParser {
     fun decodeHeaderValue(raw: String): String {
         if (!raw.contains("=?")) return raw.trim()
         // Collapse whitespace between adjacent RFC2047 encoded words
-        val joined = raw.replace(Regex("\?=\s+=\?"), "?==?")
+        val joined = raw.replace(Regex("""\?=\s+=\?"""), "?==?")
         return encodedWordRegex.replace(joined) { match ->
             val charsetName = match.groupValues[1]
             val encoding = match.groupValues[2].uppercase(Locale.ROOT)
@@ -235,7 +226,7 @@ object MimeMailParser {
     }
 
     private fun extractParam(header: String, key: String): String? {
-        val regex = Regex("(?:^|;)\s*$key\s*=\s*(?:"([^"]*)"|([^;\s]+))", RegexOption.IGNORE_CASE)
+        val regex = Regex("""(?:^|;)\s*$key\s*=\s*(?:"([^"]*)"|([^;\s]+))""", RegexOption.IGNORE_CASE)
         val match = regex.find(header) ?: return null
         return (match.groupValues[1].ifBlank { match.groupValues[2] }).trim()
     }
@@ -262,7 +253,7 @@ object MimeMailParser {
             .replace("&amp;", "&")
             .replace("&lt;", "<")
             .replace("&gt;", ">")
-            .replace("&quot;", """)
+            .replace("&quot;", "\"")
             .replace("&#39;", "'")
     }
 
