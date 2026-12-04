@@ -12,13 +12,13 @@
 <style>
 :root{
   --bg:#000000;
-  --card:#0A0A0C;
-  --card2:#121214;
-  --card3:#1C1C1E;
-  --line:rgba(235,235,245,.12);
-  --line2:rgba(235,235,245,.08);
-  --t100:rgba(235,235,245,1);
-  --t60:rgba(235,235,245,.6);
+  --card:#1C1C1E;
+  --card2:#2C2C2E;
+  --card3:#3A3A3C;
+  --line:#38383A;
+  --line2:#2C2C2E;
+  --t100:#FFFFFF;
+  --t60:#8D8D93;
   --t30:rgba(235,235,245,.3);
   --orange:#FF9F0A;
   --orange-dim:rgba(255,159,10,.14);
@@ -1072,7 +1072,7 @@ document.getElementById("langBtn").addEventListener("click", function(){
 applyLang();
 </script>
 <script>
-/* 主题三态接线：委托公共件 SiteCommon；三态 light/dark/black 对应 Cookie A 日夜位 1/0/2，图标 0.45s 交叉过渡；浅色取主题 pageBg＋#FFFFFF 卡＋#1C1917 字＋达标语义色，深色用 DARK，纯黑保留本站 #0A0A0C 系；默认主题 09、无 A 默认纯黑；语言由视图脚本接线、saveP 写 A 时带语言位 */
+/* 主题三态接线：委托公共件 SiteCommon；三态 light/dark/black 对应 Cookie A 日夜位 1/0/2，图标 0.45s 交叉过渡；浅色取主题 pageBg＋#FFFFFF 卡＋#1C1917 字＋达标语义色，深色用 DARK，纯黑用苹果阶梯表面套（卡 #1C1C1E/子面 #2C2C2E/边框 #38383A）；默认主题 09、无 A 默认纯黑；语言由视图脚本接线、saveP 写 A 时带语言位 */
 if(window.SiteCommon){var SC=window.SiteCommon,MODE="black",THEME_IDX=8;
 var GB=function(id){return document.getElementById(id)};
 function saveP(){SC.writeA({mode:MODE,themeIdx:THEME_IDX,lang:LANG})}
