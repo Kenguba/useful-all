@@ -1739,17 +1739,6 @@
      "pc": "2026-12-03"
     },
     {
-     "price": 10.0,
-     "shop": "圆梦AI",
-     "platform": "16688",
-     "stock": 3,
-     "title": "Plus | 日抛成品号  iCloud|一号一住宅IP| UPI | 未绑定手机 | 邮箱+G密码+2FA |购买前，详细查看| 质保半小时",
-     "url": "https://www.16688.com.cn/goods/G66995355",
-     "kind": "",
-     "same_source": 1,
-     "pc": "2026-12-03"
-    },
-    {
      "price": 10.18,
      "shop": "欧一",
      "platform": "16688",
@@ -2048,32 +2037,6 @@
      "pc": "2026-11-28"
     },
     {
-     "price": 10.5,
-     "shop": "旧梦 AI小铺",
-     "platform": "16688",
-     "stock": 3,
-     "title": "Plus | 日抛成品号  iCloud|12.3|一号一住宅IP| UPI | 未绑定手机 | 邮箱+G密码+2FA |购买前，详细查看| 质保半小时",
-     "url": "https://www.16688.com.cn/goods/G87709581",
-     "kind": "",
-     "same_source": 2,
-     "sources": [
-      {
-       "price": 10.5,
-       "shop": "旧梦 AI小铺",
-       "platform": "16688",
-       "stock": 3,
-       "url": "https://www.16688.com.cn/goods/G87709581"
-      },
-      {
-       "price": 12.5,
-       "shop": "云边AI小卖部｜Gemini Pro·反重力·OpenAI·Claude自动发卡",
-       "platform": "16688",
-       "stock": 5,
-       "url": "https://www.16688.com.cn/goods/G82459294"
-      }
-     ]
-    },
-    {
      "price": 10.6,
      "shop": "旧梦 AI小铺",
      "platform": "16688",
@@ -2118,7 +2081,7 @@
      "price": 10.88,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 60,
+     "stock": 53,
      "title": "【Upi渠道】Plus独享成品账号纯手工 未接马 iCloud邮箱 质保首登 发货 · 账密+2FA",
      "url": "https://aicdks.com/product/117683",
      "kind": "",
@@ -2128,7 +2091,7 @@
        "price": 10.88,
        "shop": "aicdks",
        "platform": "aicdks",
-       "stock": 60,
+       "stock": 53,
        "url": "https://aicdks.com/product/117683"
       },
       {
@@ -2570,7 +2533,7 @@
      "price": 9.77,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 31,
+     "stock": 53,
      "title": "iCloud邮箱Plus独享成品号 已接马 质保1小时内首登 精品宽限期耐活老号，随机带0-3张重置卡",
      "url": "https://aicdks.com/product/116750",
      "kind": "",
@@ -3809,7 +3772,7 @@
      "price": 10.74,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 19,
+     "stock": 16,
      "title": "【新产gopay】Plus 已接马 反代+网页",
      "url": "https://aicdks.com/product/106726",
      "kind": "",
@@ -5168,7 +5131,7 @@
      "price": 41.23,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 31,
+     "stock": 30,
      "title": "【没有5小时限制 · 美卡】Plus独享成品账号纯手工 质保首登 未接马 账密+2fa",
      "url": "https://aicdks.com/product/113435",
      "kind": "未接马",
@@ -6378,7 +6341,7 @@
      "price": 4.95,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 2725,
+     "stock": 2721,
      "title": "反重力antigravity 24小时自助代过 CDK激活（失败投诉直接退，不墨迹成功就不退）",
      "url": "https://aicdks.com/product/101274",
      "kind": "激活链接·免绑卡",
@@ -6856,7 +6819,7 @@
      "price": 10.89,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 3,
+     "stock": 100,
      "title": "Gemini Pro 反重力Antigravity成品号Xiaomi开通3月会员（直接登录就可使用）",
      "url": "https://aicdks.com/product/108094",
      "kind": "成品号",
@@ -7113,7 +7076,7 @@
      "price": 10.89,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 3,
+     "stock": 100,
      "title": "Gemini Pro 反重力Antigravity成品号Xiaomi开通3月会员（直接登录就可使用）",
      "url": "https://aicdks.com/product/108094",
      "kind": "成品号",
@@ -12488,7 +12451,7 @@
      "price": 2.09,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 171,
+     "stock": 170,
      "title": "Muse 成品号 额度20亿token",
      "url": "https://aicdks.com/product/111456",
      "kind": "成品号",
@@ -12498,7 +12461,7 @@
        "price": 2.09,
        "shop": "aicdks",
        "platform": "aicdks",
-       "stock": 171,
+       "stock": 170,
        "url": "https://aicdks.com/product/111456"
       },
       {
@@ -22452,5 +22415,5 @@
    3
   ]
  },
- "stock_checked_at": "2026-12-04 12:25"
+ "stock_checked_at": "2026-12-04 12:37"
 }
