@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # word.xxxxx.asia —— Cloudflare Tunnel 一键部署脚本（v2，支持迁移）
-# 目标机：腾讯云 Ubuntu（nginx 80 端口跑着「日背单词」应用）
+# 目标机：腾讯云 Ubuntu（「日背单词」应用监听本机 8009 端口）
 #
 # 全新部署：在新服务器上执行  bash word-tunnel-setup.sh
 # 迁移部署（换服务器/换 IP）：先把老服务器 /etc/cloudflared/ 里的三个文件
@@ -47,7 +47,7 @@ tunnel: $UUID
 credentials-file: /etc/cloudflared/$UUID.json
 ingress:
   - hostname: word.xxxxx.asia
-    service: http://localhost:80
+    service: http://localhost:8009
   - service: http_status:404
 EOF
 

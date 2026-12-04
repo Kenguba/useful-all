@@ -108,7 +108,7 @@ tunnel: <隧道UUID>
 credentials-file: /etc/cloudflared/<隧道UUID>.json
 ingress:
   - hostname: <子域名>
-    service: http://localhost:80
+    service: http://localhost:8009
   - service: http_status:404
 ```
 
