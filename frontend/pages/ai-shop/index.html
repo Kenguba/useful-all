@@ -78,9 +78,9 @@
       background-image: none;
     }
 /* 十二套：纯黑浮层按苹果 elevated——面板 #1C1C1E、行 #2C2C2E、边框 #38383A，选中描边保留主题色 */
-[data-mode="black"] .theme-popover-panel{background:rgba(28,28,30,.97);border-color:#38383A}
-[data-mode="black"] .theme-swatch-item{background:#2C2C2E}
-[data-mode="black"] .theme-swatch-item.active{background:#2C2C2E}
+html[data-mode="black"] .theme-popover-panel{background:rgba(28,28,30,.97);border-color:#38383A}
+html[data-mode="black"] .theme-swatch-item{background:#2C2C2E}
+html[data-mode="black"] .theme-swatch-item.active{background:#2C2C2E}
 /* 十二套：深/黑关大面积弥散晕染——hero 渐变层关闭，彩色大影换中性影（聚焦环等小处保留） */
 [data-dark="true"] .hero-header{background-image:none}
 [data-dark="true"] .theme-swatch-item.active{box-shadow:0 6px 16px -4px rgba(0,0,0,.40)}
@@ -803,10 +803,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
       color: var(--text-primary);
       line-height: 1.42;
       margin-bottom: 7px;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
+      display: block;
     }
 
     .product-tag {
@@ -1545,9 +1542,6 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
       font-size: 13px;
       font-weight: 700;
       color: var(--text-primary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .modal-seller-meta {
