@@ -53,6 +53,9 @@ button{font-family:inherit;cursor:pointer}
   box-shadow:0 16px 40px -12px rgba(15,23,42,.13),0 4px 14px rgba(15,23,42,.03);
   transition:background-color .55s ease,box-shadow .6s ease}
 [data-dark="true"] body{background-image:none}
+/* 纯黑态 black：独立标记 data-mode="black"（同时带 data-dark 共用深色卡面），关掉 body 主题色弥散渐变罩，只剩 #000000 底 */
+[data-mode="black"]{--page-bg:#000000}
+[data-mode="black"] body{background-color:#000000;background-image:none}
 .topbar-in{position:relative;z-index:1;display:flex;flex-direction:column;gap:10px;padding:14px 16px 12px}
 /* 第一行不换行：品牌可收缩省略，右侧控件组 flex:none 不许压（主题钮防消失的机制修复） */
 .top-row{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;min-width:0}
@@ -83,7 +86,8 @@ button{font-family:inherit;cursor:pointer}
 .theme-mode-btn:active,.theme-mode-btn.pressing{transform:scale(.93)}
 .theme-mode-btn.rotating{animation:pan-rot .52s ease}
 @keyframes pan-rot{to{transform:rotate(360deg)}}
-.theme-mode-btn .sun-moon-svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.theme-mode-btn .sun-moon-svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;transition:transform .45s cubic-bezier(0.4,0,0.2,1),opacity .45s cubic-bezier(0.4,0,0.2,1)}
+.theme-mode-btn .sun-moon-svg.icon-out{opacity:0;transform:rotate(100deg) scale(.6)}
 /* 12 色面板（选中高亮为合并款：透明边占位 + 主题边 + 主题浅底 + scale(1.04) + 光晕） */
 .theme-panel-backdrop{position:fixed;inset:0;z-index:98;background:rgba(15,23,42,.82);opacity:0;pointer-events:none;transition:opacity .25s ease}
 .theme-panel-backdrop.open{opacity:1;pointer-events:auto}

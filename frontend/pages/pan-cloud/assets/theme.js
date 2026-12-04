@@ -8,7 +8,8 @@
 
   var THEMES = window.SiteCommon.THEMES;
   var SUN = '<circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4.5"></line><line x1="12" y1="19.5" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="6.7" y2="6.7"></line><line x1="17.3" y1="17.3" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="4.5" y2="12"></line><line x1="19.5" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line><line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line>';
-  var MOON = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+  var HALF = '<circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"></path>';
+  var MOON = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="currentColor" stroke="none"></path>';
 
   /* ---------- 偏好状态：早期脚本已算好（window.__panPref）则直接用，否则同口径重算 ---------- */
   function readSharedA() { return window.SiteCommon.readA(); }
@@ -56,7 +57,7 @@
     root.style.setProperty("--theme-tag-text", t.tagText);
     root.style.setProperty("--search-glow", t.glow);
     if (t.isHolo) root.setAttribute("data-holo", "true"); else root.removeAttribute("data-holo");
-    if (state.b) root.style.setProperty("--page-bg", "#000000");
+    if (state.b) root.style.removeProperty("--page-bg");
     else if (state.d) root.style.removeProperty("--page-bg");
     else root.style.setProperty("--page-bg", t.pageBg);
     var mtc = document.querySelector('meta[name="theme-color"]');
@@ -66,12 +67,24 @@
       el.classList.toggle("active", Number(el.getAttribute("data-theme-idx")) === idx);
     });
   }
+  /* 三态 mode：light / dark / black（对应 Cookie A 日夜位 1 / 0 / 2），图标按 mode 三值切换：light 太阳、dark 半实心圆、black 全实心月亮；界面不显示状态名 */
+  var ICON_PATHS = { light: SUN, dark: HALF, black: MOON };
+  function modeOf() { return state.b ? "black" : (state.d ? "dark" : "light"); }
+  var iconMode = null, iconTimer = null;
+  function swapModeIcon(mode) {
+    var ic = document.getElementById("sunMoonIcon"); if (!ic) return;
+    if (iconMode === null) { ic.innerHTML = ICON_PATHS[mode]; iconMode = mode; return; }
+    if (iconMode === mode) return; iconMode = mode;
+    ic.classList.add("icon-out");
+    clearTimeout(iconTimer);
+    iconTimer = setTimeout(function () { ic.innerHTML = ICON_PATHS[mode]; ic.classList.remove("icon-out"); }, 210);
+  }
   function setDark(on) {
     state.d = !!on; if (!state.d) state.b = false;
     var root = document.documentElement;
     if (state.d) root.setAttribute("data-dark", "true"); else root.removeAttribute("data-dark");
-    var ic = document.getElementById("sunMoonIcon");
-    if (ic) ic.innerHTML = state.d ? MOON : SUN;
+    root.setAttribute("data-mode", modeOf());
+    swapModeIcon(modeOf());
     applyTheme(state.t);
   }
 
