@@ -168,7 +168,7 @@
     }
 
     /* 「🌐 中文」胶囊按钮 */
-    .lang-pill-btn {
+    .lang-pill-btn{
       padding: 7px 13px;
       border-radius: 999px;
       background-color: var(--pill-surface);
@@ -181,13 +181,13 @@
       user-select: none;
       transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
                   box-shadow 0.3s ease,
-                  background-color 0.4s ease;
-    }
+                  background-color 0.4s ease;-webkit-touch-callout:none;
+      flex: none;
+      white-space: nowrap;}
 
     [data-dark="true"] .lang-pill-btn,
-    [data-dark="true"] .theme-mode-btn {
-      border-color: rgba(255, 255, 255, 0.1);
-    }
+    [data-dark="true"] .theme-mode-btn{
+      border-color: rgba(255, 255, 255, 0.1);-webkit-touch-callout:none;}
 
     .lang-pill-btn:hover {
       transform: translateY(-1px);
@@ -197,7 +197,6 @@
       transform: scale(.96);
     }
 
-    .lang-pill-btn:hover
     .lang-pill-btn svg {
       width: 18px;
       height: 18px;
@@ -212,10 +211,10 @@
       font-size: 13.5px;
       font-weight: 600;
       color: var(--text-primary);
-    }
+      white-space: nowrap;}
 
     /* 右侧「☀️/🌙」独立圆形按钮（单击切换日夜，长按弹出12色主题面板） */
-    .theme-mode-btn {
+    .theme-mode-btn{
       width: 38px;
       height: 38px;
       border-radius: 50%;
@@ -235,8 +234,7 @@
       transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
                   background-color 0.4s ease,
                   color 0.3s ease,
-                  box-shadow 0.3s ease;
-    }
+                  box-shadow 0.3s ease;-webkit-touch-callout:none;}
 
     .theme-mode-btn.pressing {
       transform: scale(.93);
@@ -278,7 +276,7 @@
     }
 [data-dark="true"] .theme-panel-backdrop{background:rgba(3,7,18,.9)}
 
-    .theme-popover-panel {
+    .theme-popover-panel{
       position: absolute;
       top: 48px;
       right: 0;
@@ -300,14 +298,12 @@
       -webkit-user-select: none;
       touch-action: none;
       transition: opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
+                  transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);-webkit-touch-callout:none;}
 
-    [data-dark="true"] .theme-popover-panel {
+    [data-dark="true"] .theme-popover-panel{
       background: rgba(21, 31, 50, 0.94);
       border-color: rgba(255, 255, 255, 0.12);
-      box-shadow: 0 22px 44px -8px rgba(0, 0, 0, 0.55);
-    }
+      box-shadow: 0 22px 44px -8px rgba(0, 0, 0, 0.55);-webkit-touch-callout:none;}
 
     .theme-popover-panel.open {
       opacity: 1;
@@ -343,7 +339,7 @@
       gap: 8px;
     }
 
-    .theme-swatch-item {min-width:0;
+    .theme-swatch-item{min-width:0;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -352,12 +348,10 @@
       background: rgba(248, 250, 252, 0.75);
       border: 1.5px solid transparent;
       cursor: pointer;
-      transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-    }
+      transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
 
-    [data-dark="true"] .theme-swatch-item {min-width:0;
-      background: rgba(30, 41, 59, 0.75);
-    }[data-dark="true"] .theme-swatch-item.active{
+    [data-dark="true"] .theme-swatch-item{min-width:0;
+      background: rgba(30, 41, 59, 0.75);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}[data-dark="true"] .theme-swatch-item.active{
       background: rgba(30, 41, 59, 0.75);
     }
 [data-dark="true"] .theme-swatch-item.sliding-hover{background:var(--card-sub-bg)}.theme-swatch-item.active{
