@@ -1678,7 +1678,7 @@ html:not([data-mode]) .theme-mode-btn .icon-sun,[data-mode="light"] .theme-mode-
 [data-mode="dark"] .theme-mode-btn .icon-half{opacity:1;transform:none}
 [data-mode="black"] .theme-mode-btn .icon-moon{opacity:1;transform:none}
 /* 纯黑态 black：独立标记 data-mode="black"（同时带 data-dark 共用深色卡面），关掉 body 主题色弥散渐变罩，只剩 #000000 底 */
-[data-mode="black"]{--page-bg:#000000}
+[data-mode="black"]{--page-bg:#000000;--hero-bg-base:#000000;--card-bg:#101012;--input-bg:rgba(22,22,24,0.68);--sidebar-bg:rgba(10,10,10,0.88);--pill-surface:#161618;--text-primary:#F5F5F5;--text-secondary:#A6A6A6;--text-muted:#737373;--theme-tab-text:#F5F5F5}
 [data-mode="black"] body{background-color:#000000;background-image:none}
 .aura-card form{display:flex;flex-direction:column;flex:1;min-height:0}
 .primary-aura-btn{position:relative;overflow:hidden}
