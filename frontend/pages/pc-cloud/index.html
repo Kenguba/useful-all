@@ -23,9 +23,13 @@
       if (t === 'light') return false;
       return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
     };
-    window.__aiYunThemeColor = function(dark){
+    window.__aiYunThemeColor = function(){
       var m = document.querySelector('meta[name="theme-color"]');
-      if (m) m.setAttribute('content', dark ? '#000000' : '#FFFFFF');
+      if (!m) return;
+      var r = document.documentElement;
+      var black = window.__pcMode === 'black' || r.getAttribute('data-mode') === 'black';
+      var dark = black || window.__pcMode === 'dark' || r.getAttribute('data-theme') === 'dark' || (window.__aiYunMainDark && window.__aiYunMainDark());
+      m.setAttribute('content', black ? '#000000' : dark ? '#090D16' : '#FFFFFF');
     };
     try{
       var A = (window.SiteCommon && SiteCommon.readA) ? SiteCommon.readA() : null;
@@ -153,12 +157,14 @@
     :root:not([data-theme="light"]) .theme-item.on,:root:not([data-theme="light"]) .theme-item.hl{background:var(--theme-tag-bg)}
   }
   /* 纯黑态 black：独立标记 data-mode="black"（data-theme 同时为 dark 共用深色卡面），关掉 body 与顶卡的主题色弥散渐变罩，只剩 #000000 底 */
-  :root[data-mode="black"]{--page-bg:#000000;--hero-bg-base:#000000}
+  :root[data-mode="black"]{--page-bg:#000000;--hero-bg-base:#000000;--hero-bg:#000000;--card-bg:#101012;--pill-surface:#161618;--specs-bg:#161618;--theme-tag-bg:color-mix(in srgb, var(--t-accent,#1989AC) 18%, #101012)}
   :root[data-mode="black"] body{background-color:#000000;background-image:none}
   :root[data-mode="black"] .top{background-image:none}
   :root[data-theme="dark"] .panel-backdrop{background:rgba(3,7,18,.9)}
   :root[data-theme="dark"] .theme-panel{background:rgba(28,28,30,.96);border-color:rgba(255,255,255,.12);box-shadow:0 22px 44px -8px rgba(0,0,0,.55)}
   :root[data-theme="dark"] .theme-item{background:#1B273D}
+  :root[data-mode="black"] .theme-item{background:#161618}
+  :root[data-mode="black"] .panel-backdrop{background:rgba(0,0,0,.9)}
   :root[data-theme="dark"] .theme-item.on,:root[data-theme="dark"] .theme-item.hl{background:var(--theme-tag-bg)}
 
   /* 深色专属外观对齐参考文件：只改间距、圆角、底色与状态边框；字体/字号/字重/行高与全部逻辑不动，浅色不进此块。
