@@ -38,3 +38,7 @@
 /* sub-application root (pan, phase 4): the frame owns its own scroll */
 #hubView .modRoot.subappRoot{overflow:hidden}
 #hubView .modRoot .subappFrame{width:100%;height:100%;border:0;display:block;background:#f3f8fa}
+
+
+/* 长按禁原生复制面板（ken 定版）：控件层全局，正文与输入区不列 */
+button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
