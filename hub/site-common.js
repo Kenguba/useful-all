@@ -47,13 +47,13 @@ window.SiteCommon = (function () {
     return { l: v.charAt(0), m: v.charAt(1), t: t };
   }
   /* writeA(state)：state 可给 lang（"zh"/"en"）、dark（布尔）、mode（"light"/"dark"/"black"，优先于 dark）、themeIdx（0 起）；
-     没给的段位原样保留现有 A 的对应位，自己不管理的段位不许动 */
+     没给的段位以 readA() 的校验结果为准保留现行 A 的对应位（现行 A 无效或不存在时才用默认值兜底），不许按原始串逐字回填 */
   function writeA(state) {
     state = state || {};
-    var old = readARaw() || "";
-    var l = state.lang != null ? (state.lang === "en" ? "1" : "0") : (old.charAt(0) || "0");
-    var m = state.mode != null ? (state.mode === "black" ? "2" : state.mode === "dark" ? "0" : "1") : state.dark != null ? (state.dark ? "0" : "1") : (old.charAt(1) || "1");
-    var t = state.themeIdx != null ? String(state.themeIdx + 1) : (old.slice(2) || "12");
+    var cur = readA();
+    var l = state.lang != null ? (state.lang === "en" ? "1" : "0") : (cur ? cur.l : "0");
+    var m = state.mode != null ? (state.mode === "black" ? "2" : state.mode === "dark" ? "0" : "1") : state.dark != null ? (state.dark ? "0" : "1") : (cur ? cur.m : "1");
+    var t = state.themeIdx != null ? String(state.themeIdx + 1) : (cur ? String(cur.t) : "12");
     try {
       var h = location.hostname, s = "A=" + l + m + t + ";path=/;max-age=31536000;SameSite=Lax";
       if (h === "jpedu.asia" || h.slice(-11) === ".jpedu.asia") s += ";domain=jpedu.asia";
