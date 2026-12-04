@@ -8,7 +8,7 @@
 <link rel="icon" href="data:," />
 <title>我的架构</title>
 <script>
-/* 深/浅跟外面同步：读时 Cookie A 日夜位优先、没有再读 pc 首页 ai-yun-theme，写时双写两处，A 的语言位与主题号保留（口径同 规范/跨子域名共享偏好.md） */
+/* 深/浅与主题色跟外面同步：读时 Cookie A 优先（日夜位定深/浅、主题号定主题色）、没有再读 pc 首页 ai-yun-theme / ai-yun-accent，都没有就跟系统；写时双写，A 的语言位与主题号保留（口径同 规范/跨子域名共享偏好.md） */
 (function(){
 function readA(){try{var m=document.cookie.match(/(?:^|;\s*)A=(\d{3,4})(?:;|$)/);if(!m)return null;var v=m[1],t=parseInt(v.slice(2),10);if(v.charAt(1)!=='0'&&v.charAt(1)!=='1')return null;if(!(t>=1&&t<=12))return null;return v;}catch(e){return null;}}
 window.__writeSharedTheme=function(m){
@@ -20,10 +20,17 @@ var s='A='+lang+(m==='dark'?'0':'1')+theme+';path=/;max-age=31536000;SameSite=La
 var h=location.hostname;if(h==='jpedu.asia'||h.slice(-11)==='.jpedu.asia')s+=';domain=jpedu.asia';
 if(location.protocol==='https:')s+=';Secure';
 document.cookie=s;}catch(e){}};
-var a=readA(),mode=null;
-if(a)mode=a.charAt(1)==='0'?'dark':'light';
+var a=readA(),mode=null,fromA=false;
+if(a){mode=a.charAt(1)==='0'?'dark':'light';fromA=true;}
 if(!mode){try{var t=localStorage.getItem('ai-yun-theme');if(t==='light'||t==='dark')mode=t;}catch(e){}}
-if(mode){document.documentElement.setAttribute('data-theme',mode);
+var acc=null;
+if(a){var tn=parseInt(a.slice(2),10);if(tn>=1&&tn<=12)acc=tn-1;}
+if(acc===null){try{var an=parseInt(localStorage.getItem('ai-yun-accent'),10);if(!isNaN(an)&&an>=0&&an<=11)acc=an;}catch(e){}}
+if(acc!==null){document.documentElement.setAttribute('data-accent',String(acc));
+if(fromA){try{localStorage.setItem('ai-yun-accent',String(acc));}catch(e){}}}
+if(!mode){mode=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
+document.documentElement.setAttribute('data-theme',mode);}
+else{document.documentElement.setAttribute('data-theme',mode);
 if(a){try{localStorage.setItem('ai-yun-theme',mode);}catch(e){}}
 else window.__writeSharedTheme(mode);}
 })();
@@ -32,8 +39,20 @@ else window.__writeSharedTheme(mode);}
 button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-:root,[data-theme="dark"]{color-scheme:dark;--bg:#000;--bg2:#050506;--surface:#0a0a0c;--surface2:#101013;--surface3:#17171b;--border:#26262e;--border-soft:#1b1b21;--text:#f4f4f5;--text2:#c6c6cd;--muted:#8e8e97;--faint:#5f5f68;--accent:#5b8def;--accent-soft:rgba(91,141,239,.13);--ok:#3fb97f;--ok-soft:rgba(63,185,127,.12);--warn:#e0a63f;--warn-soft:rgba(224,166,63,.12);--idle:#8e8e97;--idle-soft:rgba(142,142,150,.12);--edge:#3a3a44;--edge-soft:#2a2a33;--grid-dot:rgba(255,255,255,.055);--shadow:0 1px 2px rgba(0,0,0,.5)}
-[data-theme="light"]{color-scheme:light;--bg:#fff;--bg2:#fafafa;--surface:#fff;--surface2:#f7f7f8;--surface3:#efeff1;--border:#dcdce1;--border-soft:#e7e7ea;--text:#101013;--text2:#3c3c43;--muted:#6d6d76;--faint:#9a9aa2;--accent:#2f6bd8;--accent-soft:rgba(47,107,216,.09);--ok:#178a52;--ok-soft:rgba(23,138,82,.09);--warn:#a86e0d;--warn-soft:rgba(168,110,13,.1);--idle:#6d6d76;--idle-soft:rgba(109,109,118,.1);--edge:#b9b9c1;--edge-soft:#d5d5db;--grid-dot:rgba(16,16,19,.07);--shadow:0 1px 2px rgba(16,16,19,.05)}
+:root[data-accent="0"]{--t-accent:#2563EB;--t-pagebg:#F4F8FC}
+:root[data-accent="1"]{--t-accent:#059669;--t-pagebg:#F2FBF7}
+:root[data-accent="2"]{--t-accent:#4F46E5;--t-pagebg:#F4F6FC}
+:root[data-accent="3"]{--t-accent:#16A34A;--t-pagebg:#F6FAF5}
+:root[data-accent="4"]{--t-accent:#0D9488;--t-pagebg:#F2F9FA}
+:root[data-accent="5"]{--t-accent:#334155;--t-pagebg:#F5F7FA}
+:root[data-accent="6"]{--t-accent:#6D28D9;--t-pagebg:#F8F5FD}
+:root[data-accent="7"]{--t-accent:#DB2777;--t-pagebg:#FDF6F9}
+:root[data-accent="8"]{--t-accent:#EA580C;--t-pagebg:#FCF9F4}
+:root[data-accent="9"]{--t-accent:#9333EA;--t-pagebg:#FAF6FC}
+:root[data-accent="10"]{--t-accent:#CA8A04;--t-pagebg:#FAF9F2}
+:root[data-accent="11"]{--t-accent:#1A73E8;--t-pagebg:#F3F8FA}
+:root,[data-theme="dark"]{color-scheme:dark;--bg:#000;--bg2:#050506;--surface:#0a0a0c;--surface2:#101013;--surface3:#17171b;--border:#26262e;--border-soft:#1b1b21;--text:#f4f4f5;--text2:#c6c6cd;--muted:#8e8e97;--faint:#5f5f68;--accent:var(--t-accent,#2563EB);--accent-soft:color-mix(in srgb,var(--t-accent,#2563EB) 13%,transparent);--ok:#3fb97f;--ok-soft:rgba(63,185,127,.12);--warn:#e0a63f;--warn-soft:rgba(224,166,63,.12);--idle:#8e8e97;--idle-soft:rgba(142,142,150,.12);--edge:#3a3a44;--edge-soft:#2a2a33;--grid-dot:rgba(255,255,255,.055);--shadow:0 1px 2px rgba(0,0,0,.5)}
+[data-theme="light"]{color-scheme:light;--bg:var(--t-pagebg,#F4F8FC);--bg2:#fafafa;--surface:#fff;--surface2:#f7f7f8;--surface3:#efeff1;--border:#dcdce1;--border-soft:#e7e7ea;--text:#101013;--text2:#3c3c43;--muted:#6d6d76;--faint:#9a9aa2;--accent:var(--t-accent,#2563EB);--accent-soft:color-mix(in srgb,var(--t-accent,#2563EB) 9%,transparent);--ok:#178a52;--ok-soft:rgba(23,138,82,.09);--warn:#a86e0d;--warn-soft:rgba(168,110,13,.1);--idle:#6d6d76;--idle-soft:rgba(109,109,118,.1);--edge:#b9b9c1;--edge-soft:#d5d5db;--grid-dot:rgba(16,16,19,.07);--shadow:0 1px 2px rgba(16,16,19,.05)}
 body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
 .mono{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace}
 a{color:inherit;text-decoration:none}
@@ -628,7 +647,7 @@ body.split-rot #splitView{inset:auto;left:50%;top:50%;right:auto;bottom:auto;tra
 <svg class="icon-sun" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
 <span id="themeLabel">浅色</span>
 </button>
-<span class="build-stamp mono" title="构建版本 v31 · 2026-12-04">v31</span>
+<span class="build-stamp mono" title="构建版本 v33 · 2026-12-04">v33</span>
 </div>
 </header>
 
@@ -731,7 +750,7 @@ body.split-rot #splitView{inset:auto;left:50%;top:50%;right:auto;bottom:auto;tra
 <article class="node drive-node" id="node-drive">
 <div class="nh"><span class="kick grey">Mirror</span><i class="dot ok"></i></div>
 <h3>Google Drive · 网盘镜像</h3>
-<p>jpcard 与 draft 两对目录和仓库按并集保持一致，逐字节相同；你说「网盘同步」立刻双向对账一次</p>
+<p>jpcard、draft 与 useful-budget 三对目录和仓库按并集保持一致，逐字节相同；你说「网盘同步」立刻双向对账一次</p>
 </article>
 </div>
 </div>
@@ -822,8 +841,9 @@ body.split-rot #splitView{inset:auto;left:50%;top:50%;right:auto;bottom:auto;tra
 <div class="meta">UCloud · 2 核 / 4 GB / 80 GB · 到期 2027-11-08 · 每天 09:42 自动巡检</div>
 </article>
 <div class="subtree" aria-label="新加坡机上的部署">
-<div class="leaf"><div class="lh"><h4><a class="mono" href="https://word.jpedu.asia/" target="_blank" rel="noopener">word.jp.xxx<svg class="ext" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></h4><span class="chip accent">隧道回源</span></div><p>jpcard 背单词应用，机内 8009 端口，经 Tunnel 对外</p></div>
-<div class="leaf" id="leaf-eg"><div class="lh"><h4><a class="mono" href="https://eg.jpedu.asia/" target="_blank" rel="noopener">eg.jp.xxx<svg class="ext" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></h4><span class="chip accent">灰云直连</span></div><p>例子库，机内 8010 端口，全系统唯一走灰云直连的站</p></div>
+<div class="leaf"><div class="lh"><h4><a class="mono" href="https://word.jpedu.asia/" target="_blank" rel="noopener">word.jp.xxx<svg class="ext" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></h4><span class="chip accent">隧道回源</span></div><p>jpcard 背单词应用，跑在 Docker 容器里，机内 8009 端口只听本机，经 Tunnel 对外</p></div>
+<div class="leaf" id="leaf-eg"><div class="lh"><h4><a class="mono" href="https://eg.jpedu.asia/" target="_blank" rel="noopener">eg.jp.xxx<svg class="ext" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></h4><span class="chip accent">灰云直连</span></div><p>例子库，跑在 Docker 容器里（只读挂载原文件夹），机内 8010 端口只听本机，全系统唯一走灰云直连的站</p></div>
+<div class="leaf"><div class="lh"><h4>dnsleak</h4><span class="chip accent">Docker 容器</span></div><p>DNS 泄露检测服务，跑在 Docker 容器里，用权威日志法查解析来源</p></div>
 <div class="leaf"><div class="lh"><h4><a class="mono" href="https://wechat.jpedu.asia/" target="_blank" rel="noopener">wechat.jp.xxx<svg class="ext" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></h4><span class="chip ok">在用</span></div><p>微信桥，微信消息的桥接入口，跨端传话走这里</p></div>
 <div class="leaf"><div class="lh"><h4>draft 镜像</h4><span class="chip idle">部署副本</span></div><p>draft 仓在生产机上的一份部署副本，与 GitHub、网盘成对同步</p></div>
 <div class="leaf"><div class="lh"><h4>网络出口</h4><span class="chip idle">基础设施</span></div><p>Hysteria2 与 WireGuard，生产机自用的网络出口</p></div>
@@ -844,8 +864,8 @@ body.split-rot #splitView{inset:auto;left:50%;top:50%;right:auto;bottom:auto;tra
 <div class="leaf"><div class="lh"><h4><a class="mono" href="https://api.jpedu.asia/" target="_blank" rel="noopener">api.jp.xxx<svg class="ext" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></h4><span class="chip ok">Worker</span></div><p>各站共用的后端接口服务</p></div>
 <div class="leaf"><div class="lh"><h4><a class="mono" href="https://img.jpedu.asia/" target="_blank" rel="noopener">img.jp.xxx<svg class="ext" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></h4><span class="chip ok">Worker</span></div><p>图片处理与分发接口</p></div>
 <div class="leaf"><div class="lh"><h4><a class="mono" href="https://gimg.jpedu.asia/" target="_blank" rel="noopener">gimg.jp.xxx<svg class="ext" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></h4><span class="chip ok">Worker</span></div><p>图床，图片托管，上传后给直链</p></div>
-<div class="leaf"><div class="lh"><h4><a class="mono" href="https://mail.jpedu.asia/" target="_blank" rel="noopener">mail.jp.xxx<svg class="ext" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></h4><span class="chip warn">未上线</span></div><p>网页收件箱前端，部署包已备好，还没正式上线，点过去可能打不开</p></div>
-<div class="leaf"><div class="lh"><h4><a class="mono" href="https://mail-api.jpedu.asia/" target="_blank" rel="noopener">mail-api.jp.xxx<svg class="ext" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></h4><span class="chip warn">未上线</span></div><p>收件箱接口，给 mail 供数据的后端，随收件箱一起等上线</p></div>
+<div class="leaf"><div class="lh"><h4><a class="mono" href="https://mail.jpedu.asia/" target="_blank" rel="noopener">mail.jp.xxx<svg class="ext" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></h4><span class="chip ok">已上线</span></div><p>网页收件箱前端（cloudflare_temp_email），已上线收信，只用管理员后台；发信 Resend 还没接，网页发信暂不可用</p></div>
+<div class="leaf"><div class="lh"><h4><a class="mono" href="https://mail-api.jpedu.asia/" target="_blank" rel="noopener">mail-api.jp.xxx<svg class="ext" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></h4><span class="chip ok">已上线</span></div><p>收件箱接口：邮件经 Email Routing 收进 D1＋KV，只收已建地址（现存 ai@、bb@，未知地址关全收），同一发件人灌信会自动拉黑</p></div>
 </div>
 </div>
 
@@ -858,7 +878,7 @@ body.split-rot #splitView{inset:auto;left:50%;top:50%;right:auto;bottom:auto;tra
 <p>这四条是虚线关系：它们不运送访客流量，只负责同步、巡检、实测与临时借用</p>
 <div class="xrel-grid">
 <div class="xrel-item"><b>Simular Box</b><span class="arr">- - -&gt;</span><span>全部三级域名站 · 上线后统一实测，测过才作数</span></div>
-<div class="xrel-item"><b>Google Drive</b><span class="arr">&lt;- - -&gt;</span><span>GitHub 两仓 · 双向镜像同步，逐字节一致</span></div>
+<div class="xrel-item"><b>Google Drive</b><span class="arr">&lt;- - -&gt;</span><span>GitHub 三仓 · 双向镜像同步，逐字节一致</span></div>
 <div class="xrel-item"><b>豆包</b><span class="arr">- - -&gt;</span><span>新加坡机 · 只巡检与部署，不在上面干活</span></div>
 <div class="xrel-item"><b>InstaBox</b><span class="arr">- - -&gt;</span><span>eg 例子库 · 临时演示镜像，正式站永远在新加坡机</span></div>
 <div class="xrel-item"><b>Oracle Cloud</b><span class="arr">- - -&gt;</span><span>干活层 · 计划中的第五台免费机，卡在注册要实体信用卡，还没到手</span></div>
@@ -986,7 +1006,7 @@ body.split-rot #splitView{inset:auto;left:50%;top:50%;right:auto;bottom:auto;tra
 <article class="card"><div class="card-head"><h4><a href="https://github.com/Kenguba/jpcard" target="_blank" rel="noopener">jpcard<svg class="ext" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></h4><span class="chip idle">私有仓</span></div><p class="desc">单词应用的专仓：背单词 H5 的全部源码在这里，打包后部署到新加坡机，对外就是 word 站</p><ul class="spec"><li><span>内容</span><b>单词应用 H5 源码</b></li><li><span>去向</span><b>打包后上新加坡机</b></li></ul></article>
 <article class="card"><div class="card-head"><h4><a href="https://github.com/Kenguba/draft" target="_blank" rel="noopener">draft<svg class="ext" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></h4><span class="chip idle">私有仓</span></div><p class="desc">小脚本仓：写英语、日语、西班牙语的那些小脚本都在这里，和网盘成对同步，也部署了一份到新加坡机</p><ul class="spec"><li><span>内容</span><b>英、日、西语小脚本</b></li><li><span>同步</span><b>与网盘成对互备</b></li></ul></article>
 <article class="card"><div class="card-head"><h4>GitHub Actions</h4><span class="chip accent">流水线</span></div><p class="desc">自动流水线：代码一推上去，它负责打包、把静态站发到 Pages、再通过 SSH 把该上服务器的送到新加坡机</p><ul class="spec"><li><span>触发</span><b>推送到 main 分支</b></li><li><span>干什么</span><b>打包、发 Pages、SSH 部署</b></li></ul></article>
-<article class="card wide"><div class="card-head"><h4>Google Drive · 网盘镜像</h4><span class="chip ok">双向同步</span></div><p class="desc">GitHub 的镜像备份：jpcard 与 draft 两对目录和仓库按并集保持一致，任一边有的文件另一边都要有，内容逐字节相同，哪边变了就往另一边同步</p><ul class="spec"><li><span>成对关系</span><b>jpcard 仓 ↔ 网盘 jpcard 目录 · draft 仓 ↔ 网盘 draft 目录</b></li><li><span>口令</span><b>你说「网盘同步」，立刻双向对账一次</b></li></ul></article>
+<article class="card wide"><div class="card-head"><h4>Google Drive · 网盘镜像</h4><span class="chip ok">双向同步</span></div><p class="desc">GitHub 的镜像备份：jpcard、draft 与 useful-budget 三对目录和仓库按并集保持一致，任一边有的文件另一边都要有，内容逐字节相同，哪边变了就往另一边同步；首次全量 1,304 个文件已逐个校验对齐</p><ul class="spec"><li><span>成对关系</span><b>jpcard 仓 ↔ 网盘 jpcard 目录 · draft 仓 ↔ 网盘 draft 目录 · useful-budget 仓 ↔ 网盘 useful-budget 目录</b></li><li><span>共享</span><b>三个顶层目录都已共享给 kimguba1995</b></li><li><span>口令</span><b>你说「网盘同步」，立刻双向对账一次</b></li></ul></article>
 </div>
 </section>
 
@@ -1002,7 +1022,7 @@ body.split-rot #splitView{inset:auto;left:50%;top:50%;right:auto;bottom:auto;tra
 <div class="relay-item"><b>第一种 · 站点路由 Worker 中转到 Pages</b><p><a class="mono" href="https://ai.jpedu.asia/" target="_blank" rel="noopener">ai.jp.xxx</a>、<a class="mono" href="https://skill.jpedu.asia/" target="_blank" rel="noopener">skill.jp.xxx</a>、<a class="mono" href="https://phone.jpedu.asia/" target="_blank" rel="noopener">phone.jp.xxx</a>、<a class="mono" href="https://pan.jpedu.asia/" target="_blank" rel="noopener">pan.jp.xxx</a>、<a class="mono" href="https://ip.jpedu.asia/" target="_blank" rel="noopener">ip.jp.xxx</a>、<a class="mono" href="https://2fa.jpedu.asia/" target="_blank" rel="noopener">2fa.jp.xxx</a>、<a class="mono" href="https://ui.jpedu.asia/" target="_blank" rel="noopener">ui.jp.xxx</a>、<a class="mono" href="https://pc.jpedu.asia/" target="_blank" rel="noopener">pc.jp.xxx</a>、<a class="mono" href="https://blog.jpedu.asia/" target="_blank" rel="noopener">blog.jp.xxx</a>、<a class="mono" href="https://tech.jpedu.asia/" target="_blank" rel="noopener">tech.jp.xxx</a>、<a class="mono" href="https://media.jpedu.asia/" target="_blank" rel="noopener">media.jp.xxx</a>、<a class="mono" href="https://wechat.jpedu.asia/" target="_blank" rel="noopener">wechat.jp.xxx</a>、<a class="mono" href="https://motion.jpedu.asia/" target="_blank" rel="noopener">motion.jp.xxx</a> 这些静态站都走这条：请求先到站点路由 Worker，它按前缀去 GitHub Pages 取对应文件夹回来；其中 2fa 在站点路由里还有一条针对它密钥路径的特殊规则</p><span class="count">计费：每来一次访问算 1 次 Worker 脚本调用，吃 100,000 次/天那个额度</span></div>
 <div class="relay-item"><b>第二种 · 不是站点路由，灰云直连</b><p><a class="mono" href="https://eg.jpedu.asia/" target="_blank" rel="noopener">eg.jp.xxx</a> 是全系统唯一例外：DNS 是灰云，只做解析、不套代理，请求直接落到新加坡机，中间没有 Worker</p><span class="count">计费：不吃 Worker 脚本调用额度，也不吃 KV 额度</span></div>
 <div class="relay-item"><b>第三种 · 不是站点路由，走 Tunnel 回源</b><p><a class="mono" href="https://word.jpedu.asia/" target="_blank" rel="noopener">word.jp.xxx</a> 走橙云加 Cloudflare Tunnel：请求经加密隧道回到新加坡机上的 jpcard 服务；Tunnel 也算中转，但它和站点路由 Worker 是两种完全不同的机制</p><span class="count">计费：算 Tunnel 流量，不算 Worker 脚本调用</span></div>
-<div class="relay-item"><b>第四种 · 各自的 Worker，不是站点路由取 Pages</b><p><a class="mono" href="https://api.jpedu.asia/" target="_blank" rel="noopener">api.jp.xxx</a> 与 <a class="mono" href="https://img.jpedu.asia/" target="_blank" rel="noopener">img.jp.xxx</a> 是各自的 Worker，用精确路由压在通配路由之上，不归站点路由管；<a class="mono" href="https://gimg.jpedu.asia/" target="_blank" rel="noopener">gimg.jp.xxx</a> 也是自己的 Worker；<a class="mono" href="https://mail.jpedu.asia/" target="_blank" rel="noopener">mail.jp.xxx</a> 与 <a class="mono" href="https://mail-api.jpedu.asia/" target="_blank" rel="noopener">mail-api.jp.xxx</a> 还没上线</p><span class="count">计费：和第一种一样，每来一次访问算 1 次 Worker 脚本调用，吃 100,000 次/天那个额度</span></div>
+<div class="relay-item"><b>第四种 · 各自的 Worker，不是站点路由取 Pages</b><p><a class="mono" href="https://api.jpedu.asia/" target="_blank" rel="noopener">api.jp.xxx</a> 与 <a class="mono" href="https://img.jpedu.asia/" target="_blank" rel="noopener">img.jp.xxx</a> 是各自的 Worker，用精确路由压在通配路由之上，不归站点路由管；<a class="mono" href="https://gimg.jpedu.asia/" target="_blank" rel="noopener">gimg.jp.xxx</a> 也是自己的 Worker；<a class="mono" href="https://mail.jpedu.asia/" target="_blank" rel="noopener">mail.jp.xxx</a> 与 <a class="mono" href="https://mail-api.jpedu.asia/" target="_blank" rel="noopener">mail-api.jp.xxx</a> 是网页收件箱的前端与接口，也已上线收信</p><span class="count">计费：和第一种一样，每来一次访问算 1 次 Worker 脚本调用，吃 100,000 次/天那个额度</span></div>
 </div>
 <div class="quota-note"><b>Worker 与 KV 是两个额度：</b>脚本调用 100,000 次/天是一个；KV 读 100,000 次/天、写 1,000 次/天是另一个；一次访问如果脚本又去读 KV，两个会各记一次；站点路由不碰 KV，只吃脚本调用这一个</div>
 </article>
@@ -1014,8 +1034,8 @@ body.split-rot #splitView{inset:auto;left:50%;top:50%;right:auto;bottom:auto;tra
 <div class="grid">
 <article class="card"><div class="card-head"><h4><a href="https://pc.jpedu.asia/" target="_blank" rel="noopener">新加坡 VPS<svg class="ext" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></h4><span class="chip accent">唯一生产机</span></div><p class="desc">全系统唯一一台正经服务器，也是唯一的生产环境：只跑生产服务，抓取、试验、换出口这类杂活一律不许上它</p><ul class="spec"><li><span>厂商与规格</span><b>UCloud · 2 核 / 4 GB / 80 GB</b></li><li><span>租期</span><b>按年付，到期 2027-11-08</b></li><li><span>巡检</span><b>每天 09:42 自动巡检一次</b></li><li><span>网络</span><b>海外出口</b></li><li><span>铁规矩</span><b>只跑生产，别的机器不许替代它对外</b></li></ul></article>
 <article class="card"><div class="card-head"><h4>GitHub Pages 与 Workers 运行时</h4><span class="chip ok">平台源站</span></div><p class="desc">Pages 是 GitHub 自带的静态托管，放纯网页文件正好，绝大多数三级域名站的文件都躺在这里；Workers 运行时没有固定机器，代码在 Cloudflare 全球节点就近执行</p><ul class="spec"><li><span>Pages 管什么</span><b>静态站点的托管与分发</b></li><li><span>Workers 管什么</span><b>api、img、gimg 等轻服务</b></li></ul></article>
-<article class="card"><div class="card-head"><h4>新加坡机上 · 五件套</h4><span class="chip accent">生产</span></div><p class="desc">生产机上跑着的东西，每一件都对应一个明确用途</p><ul class="spec"><li><span><a href="https://word.jpedu.asia/" target="_blank" rel="noopener">jpcard 服务</a></span><b>内部 8009 端口 → 对外 word 站</b></li><li><span><a href="https://eg.jpedu.asia/" target="_blank" rel="noopener">eg 例子库</a></span><b>内部 8010 端口 → 对外 eg 站</b></li><li><span>draft 镜像</span><b>draft 仓的一份部署副本</b></li><li><span>网络出口</span><b>Hysteria2 与 WireGuard</b></li><li><span>安全与巡检</span><b>fail2ban 防爆破 + 每日巡检</b></li></ul></article>
-<article class="card"><div class="card-head"><h4>Pages 与 Workers 上的文件</h4><span class="chip ok">一夹一站</span></div><p class="desc">Pages 上是 useful-budget 的 frontend 目录，一个文件夹一个站；Workers 上是 api、img、gimg 三份在跑的服务代码，mail-api 已备好待启用</p><div class="tags"><a class="tag mono" href="https://ai.jpedu.asia/" target="_blank" rel="noopener">ai</a><a class="tag mono" href="https://skill.jpedu.asia/" target="_blank" rel="noopener">skill</a><a class="tag mono" href="https://ip.jpedu.asia/" target="_blank" rel="noopener">ip</a><a class="tag mono" href="https://pc.jpedu.asia/" target="_blank" rel="noopener">pc</a><a class="tag mono" href="https://blog.jpedu.asia/" target="_blank" rel="noopener">blog</a><a class="tag mono" href="https://api.jpedu.asia/" target="_blank" rel="noopener">api</a><a class="tag mono" href="https://img.jpedu.asia/" target="_blank" rel="noopener">img</a><a class="tag mono" href="https://gimg.jpedu.asia/" target="_blank" rel="noopener">gimg</a><span class="tag">其余站点同理</span></div></article>
+<article class="card"><div class="card-head"><h4>新加坡机上 · Docker 容器与常驻件</h4><span class="chip accent">生产</span></div><p class="desc">生产机上的服务已全迁入 Docker 容器，端口不变；jpcard deploy.sh 已改 Docker 版，部署按容器形态走</p><ul class="spec"><li><span><a href="https://word.jpedu.asia/" target="_blank" rel="noopener">jpcard 服务（word）</a></span><b>Docker 容器 · 内部 8009 端口只听本机 → 对外 word 站</b></li><li><span><a href="https://eg.jpedu.asia/" target="_blank" rel="noopener">eg 例子库</a></span><b>Docker 容器 · 内部 8010 端口只听本机 → 对外 eg 站；容器只读挂载原文件夹，/downloads/ 仍由老 nginx 直发</b></li><li><span>dnsleak</span><b>Docker 容器 · DNS 泄露检测服务</b></li><li><span>draft 镜像</span><b>draft 仓的一份部署副本</b></li><li><span>网络出口</span><b>Hysteria2 与 WireGuard</b></li><li><span>安全与巡检</span><b>fail2ban 防爆破 + 每日巡检</b></li></ul></article>
+<article class="card"><div class="card-head"><h4>Pages 与 Workers 上的文件</h4><span class="chip ok">一夹一站</span></div><p class="desc">Pages 上是 useful-budget 的 frontend 目录，一个文件夹一个站；Workers 上跑着 api、img、gimg 三份服务代码和网页收件箱（mail 前端与 mail-api 接口）</p><div class="tags"><a class="tag mono" href="https://ai.jpedu.asia/" target="_blank" rel="noopener">ai</a><a class="tag mono" href="https://skill.jpedu.asia/" target="_blank" rel="noopener">skill</a><a class="tag mono" href="https://ip.jpedu.asia/" target="_blank" rel="noopener">ip</a><a class="tag mono" href="https://pc.jpedu.asia/" target="_blank" rel="noopener">pc</a><a class="tag mono" href="https://blog.jpedu.asia/" target="_blank" rel="noopener">blog</a><a class="tag mono" href="https://api.jpedu.asia/" target="_blank" rel="noopener">api</a><a class="tag mono" href="https://img.jpedu.asia/" target="_blank" rel="noopener">img</a><a class="tag mono" href="https://gimg.jpedu.asia/" target="_blank" rel="noopener">gimg</a><span class="tag">其余站点同理</span></div></article>
 </div>
 </section>
 
@@ -1569,8 +1589,8 @@ var SUBS=[
 {name:'api',desc:'后端接口：各站共用的 API 服务，跑在 Cloudflare Worker 上，不占服务器',chip:['ok','Worker'],origin:'Worker',tree:'路线 C · Workers 树'},
 {name:'img',desc:'图片服务：图片处理与分发接口，跑在 Worker 上',chip:['ok','Worker'],origin:'Worker',tree:'路线 C · Workers 树'},
 {name:'gimg',desc:'图床：图片托管服务，上传后给直链，跑在 Worker 上',chip:['ok','Worker'],origin:'Worker',tree:'路线 C · Workers 树'},
-{name:'mail',desc:'网页收件箱：自建的网页邮箱前端，部署包已经备好，还没正式上线，点过去可能打不开',chip:['warn','未上线'],origin:'待部署',tree:'路线 C · Workers 树'},
-{name:'mail-api',desc:'收件箱接口：给 mail 收件箱供数据的后端接口，跑在 Worker 上，随收件箱一起等上线',chip:['warn','未上线'],origin:'Worker · 待启用',tree:'路线 C · Workers 树'}
+{name:'mail',desc:'网页收件箱：自建的网页邮箱（cloudflare_temp_email），已上线收信，只用管理员后台、只收已建地址；发信 Resend 未接，网页发信暂不可用',chip:['ok','已上线'],origin:'Worker',tree:'路线 C · Workers 树'},
+{name:'mail-api',desc:'收件箱接口：给 mail 收件箱供数据的后端接口，跑在 Worker 上，邮件存 D1＋KV，灌信自动拉黑',chip:['ok','已上线'],origin:'Worker',tree:'路线 C · Workers 树'}
 ];
 var grid=ge('subGrid');
 var extSvg='<svg class="ext" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
