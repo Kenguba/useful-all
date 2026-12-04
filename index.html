@@ -406,7 +406,14 @@ body{
 #masterPhoneChassis .sun-moon-svg{transition:transform .45s cubic-bezier(0.4,0,0.2,1),opacity .45s cubic-bezier(0.4,0,0.2,1)}
 #masterPhoneChassis .sun-moon-svg.icon-out{opacity:0;transform:rotate(100deg) scale(.6)}
 /* 纯黑态 black：独立标记 data-mode="black"（同时带 data-dark 共用深色卡面），关掉壳内 aura 弥散光斑罩，只剩 #000000 底 */
-[data-mode="black"]{--page-bg:#000000;--outer-desk-bg:#000000}
+[data-mode="black"]{--page-bg:#000000;--outer-desk-bg:#000000;--card-bg:#1C1C1E;--card-border:#38383A;--pill-surface:#2C2C2E;--screen-subcard-bg:#2C2C2E;--screen-widget-bg:#1C1C1E;--text-primary:#FFFFFF;--text-secondary:#8D8D93;--text-muted:#636366}
+html[data-mode="black"] #masterPhoneChassis .theme-popover-panel{background:rgba(28,28,30,.97);border-color:#38383A}
+html[data-mode="black"] #masterPhoneChassis .theme-swatch-item{background:#2C2C2E}
+html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background:#2C2C2E}
+/* 十二套：深/黑去雾——搜索框与卡片的彩色大影换中性影（聚焦环等小处保留） */
+[data-dark="true"] #masterPhoneChassis .gemini-search-card{box-shadow:0 8px 20px -6px rgba(0,0,0,.40),0 2px 5px rgba(0,0,0,.04)}
+[data-dark="true"] #masterPhoneChassis .flat-cards-grid .app-window-card:hover{box-shadow:0 14px 30px -8px rgba(0,0,0,.40)}
+[data-dark="true"] #masterPhoneChassis .video-clear-pill-btn{box-shadow:0 6px 16px -4px rgba(0,0,0,.40),0 2px 8px rgba(0,0,0,.06)}
 [data-mode="black"] body{background-color:#000000}
 [data-mode="black"] #masterPhoneChassis .aura-orb{opacity:0}
 #masterPhoneChassis .theme-panel-backdrop{
@@ -781,9 +788,6 @@ body{
       color: var(--text-primary);
       line-height: 1.22;
       letter-spacing: -0.2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
       flex: 1;
       min-width: 0;
     }
@@ -812,10 +816,6 @@ body{
       font-size: clamp(10px, 1.45dvh, 11.5px);
       line-height: clamp(1.32, 0.2dvh + 1.25, 1.48);
       color: var(--text-secondary);
-      overflow: hidden;
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
     }
 #masterPhoneChassis .card-tags-row{
       display: flex;
