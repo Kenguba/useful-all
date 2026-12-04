@@ -60,6 +60,9 @@ button{font-family:inherit;cursor:pointer}
 [data-mode="black"] .theme-popover-panel{background:rgba(28,28,30,.97);border-color:#38383A}
 [data-mode="black"] .theme-swatch-item{background:#2C2C2E}
 [data-mode="black"] .theme-swatch-item.active{background:#2C2C2E}
+/* 十二套：深/黑关大面积弥散晕染——顶栏与头卡的 42% orb 渐变层关闭 */
+[data-dark="true"] .topbar{background-image:none}
+[data-dark="true"] body.page-home .head-card{background-image:none}
 /* 长按禁原生复制面板（ken 定版）：控件层全局，正文与输入区不列 */
 button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
 .topbar-in{position:relative;z-index:1;display:flex;flex-direction:column;gap:10px;padding:14px 16px 12px}
