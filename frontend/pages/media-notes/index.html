@@ -281,7 +281,9 @@
   .lang-pill-btn svg{width:16px;height:16px;stroke:var(--accent);fill:none}
   #themeBtn{touch-action:none}
   /* 纯黑态 black：独立标记 data-mode="black"（data-theme 同时为 dark 共用深色卡面），body 背景变量直接置 #000000，无渐变罩 */
-  html[data-mode="black"]{--bg:#000000;--bg-soft:#0B0B0B;--surface:#131211;--surface-2:#1B1A18;--line:#2B2B2B;--code-bg:#000000}
+  html[data-mode="black"]{--bg:#000000;--bg-soft:#1C1C1E;--surface:#1C1C1E;--surface-2:#2C2C2E;--line:#38383A;--code-bg:#000000;--ink:#FFFFFF;--ink-2:#8D8D93}
+/* 长按禁原生复制面板（ken 定版）：控件层全局，正文与输入区不列 */
+button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
 </style>
 </head>
 <body>
@@ -1755,6 +1757,10 @@ renderShelf();
     }
   }
 })();
+</script>
+<script>
+/* 长按禁原生菜单（ken 定版）：控件 contextmenu 全局委托拦截，输入区放行 */
+document.addEventListener("contextmenu",function(e){if(e.target.closest("input,textarea,[contenteditable]"))return;if(e.target.closest("button,a,[role='button']"))e.preventDefault()});
 </script>
 </body>
 </html>
