@@ -8,7 +8,7 @@
 <meta name="description" content="AI 账号全网比价：GPT 日抛/周限、Antigravity 反重力、Codex 接码、Grok Heavy 有货最低价 + 2700 家店铺目录，每 12 小时自动刷新">
 <meta name="theme-color" content="#F4F8FC">
 <script src="site-common.js"></script>
-<script>(function(){var T=window.SiteCommon.THEMES.map(function(t){return [t.orb1,t.orb2,t.refreshBg,t.sendCircleBg,t.accent,t.tagBg,t.tagText,t.pageBg,t.glow,t.isHolo?1:0]});var st={t:0,d:false,b:false};try{var sv=JSON.parse(localStorage.getItem('aishop.theme.v1')||'null');if(sv){if(Number.isInteger(sv.t)&&sv.t>=0&&sv.t<12)st.t=sv.t;else if(Number.isInteger(sv.q)&&sv.q>=0&&sv.q<6)st.t=sv.q;if(typeof sv.d==='boolean')st.d=sv.d;if(typeof sv.b==='boolean')st.b=sv.b;}}catch(e){}try{var cm=document.cookie.match(/(?:^|;\s*)A=(\d{3,4})(?:;|$)/);if(cm){var cv=cm[1],ct=parseInt(cv.slice(2),10);if((cv.charAt(1)==='0'||cv.charAt(1)==='1'||cv.charAt(1)==='2')&&ct>=1&&ct<=12){st.d=cv.charAt(1)==='0'||cv.charAt(1)==='2';st.b=cv.charAt(1)==='2';st.t=ct-1;}}}catch(e){}var t=T[st.t],r=document.documentElement;if(st.d)r.setAttribute('data-dark','true');if(t[9])r.setAttribute('data-holo','true');r.style.setProperty('--orb-color-1',t[0]);r.style.setProperty('--orb-color-2',t[1]);r.style.setProperty('--refresh-btn-bg',t[2]);r.style.setProperty('--send-circle-bg',t[3]);r.style.setProperty('--theme-accent',t[4]);r.style.setProperty('--theme-tag-bg',t[5]);r.style.setProperty('--theme-tag-text',t[6]);if(!st.d)r.style.setProperty('--page-bg',t[7]);if(st.b)r.style.setProperty('--page-bg','#000000');r.style.setProperty('--search-glow',t[8]);var mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute('content',st.b?'#000000':(st.d?'#090D16':t[7]));})();</script>
+<script>(function(){var T=window.SiteCommon.THEMES.map(function(t){return [t.orb1,t.orb2,t.refreshBg,t.sendCircleBg,t.accent,t.tagBg,t.tagText,t.pageBg,t.glow,t.isHolo?1:0]});var st={t:0,d:false,b:false};try{var sv=JSON.parse(localStorage.getItem('aishop.theme.v1')||'null');if(sv){if(Number.isInteger(sv.t)&&sv.t>=0&&sv.t<12)st.t=sv.t;else if(Number.isInteger(sv.q)&&sv.q>=0&&sv.q<6)st.t=sv.q;if(typeof sv.d==='boolean')st.d=sv.d;if(typeof sv.b==='boolean')st.b=sv.b;}}catch(e){}try{var a=window.SiteCommon.readA();if(a){st.d=a.m==='0'||a.m==='2';st.b=a.m==='2';st.t=a.t-1;}}catch(e){}var t=T[st.t],r=document.documentElement;if(st.d)r.setAttribute('data-dark','true');if(t[9])r.setAttribute('data-holo','true');r.style.setProperty('--orb-color-1',t[0]);r.style.setProperty('--orb-color-2',t[1]);r.style.setProperty('--refresh-btn-bg',t[2]);r.style.setProperty('--send-circle-bg',t[3]);r.style.setProperty('--theme-accent',t[4]);r.style.setProperty('--theme-tag-bg',t[5]);r.style.setProperty('--theme-tag-text',t[6]);if(!st.d)r.style.setProperty('--page-bg',t[7]);if(st.b)r.style.setProperty('--page-bg','#000000');r.style.setProperty('--search-glow',t[8]);var mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute('content',st.b?'#000000':(st.d?'#090D16':t[7]));})();</script>
 <style>
     /* ================= 1. 核心动态 CSS 变量体系 ================= */
     :root {
@@ -187,7 +187,7 @@
 
     [data-dark="true"] .lang-pill-btn,
     [data-dark="true"] .theme-mode-btn{
-      border-color: rgba(255, 255, 255, 0.1);-webkit-touch-callout:none;}
+      border-color: rgba(255, 255, 255, 0.1);}
 
     .lang-pill-btn:hover {
       transform: translateY(-1px);
@@ -303,7 +303,7 @@
     [data-dark="true"] .theme-popover-panel{
       background: rgba(21, 31, 50, 0.94);
       border-color: rgba(255, 255, 255, 0.12);
-      box-shadow: 0 22px 44px -8px rgba(0, 0, 0, 0.55);-webkit-touch-callout:none;}
+      box-shadow: 0 22px 44px -8px rgba(0, 0, 0, 0.55);}
 
     .theme-popover-panel.open {
       opacity: 1;
@@ -351,10 +351,10 @@
       transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
 
     [data-dark="true"] .theme-swatch-item{min-width:0;
-      background: rgba(30, 41, 59, 0.75);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}[data-dark="true"] .theme-swatch-item.active{
+      background: rgba(30, 41, 59, 0.75);}[data-dark="true"] .theme-swatch-item.active{
       background: rgba(30, 41, 59, 0.75);
     }
-[data-dark="true"] .theme-swatch-item.sliding-hover{background:var(--card-sub-bg)}.theme-swatch-item.active{
+.theme-swatch-item.active{
       background: var(--theme-tag-bg);
       border-color: var(--theme-accent);
       transform: scale(1.04);
@@ -2640,9 +2640,8 @@ let themeState={t:0,d:false,b:false};
 let LANG='zh';
 try{const saved=JSON.parse(localStorage.getItem('aishop.theme.v1')||'null');if(saved){if(Number.isInteger(saved.t)&&saved.t>=0&&saved.t<12)themeState.t=saved.t;else if(Number.isInteger(saved.q)&&saved.q>=0&&saved.q<6)themeState.t=saved.q;if(typeof saved.d==='boolean')themeState.d=saved.d;if(typeof saved.b==='boolean')themeState.b=saved.b;}}catch(e){}
 let curThemeGlobal=0;
-function readSharedA(){ return window.SiteCommon.readA(); }
 function writeSharedA(){ window.SiteCommon.writeA({lang: LANG, mode: themeState.b?'black':(themeState.d?'dark':'light'), themeIdx: curThemeGlobal}); }
-(function(){var a=readSharedA();if(a){themeState.d=a.m==='0'||a.m==='2';themeState.b=a.m==='2';themeState.t=a.t-1;LANG=a.l==='1'?'en':'zh';}curThemeGlobal=themeState.t;if(!a){try{if(localStorage.getItem('aishop.theme.v1'))writeSharedA();}catch(e){}}})();
+(function(){var a=window.SiteCommon.readA();if(a){themeState.d=a.m==='0'||a.m==='2';themeState.b=a.m==='2';themeState.t=a.t-1;LANG=a.l==='1'?'en':'zh';}curThemeGlobal=themeState.t;if(!a){try{if(localStorage.getItem('aishop.theme.v1'))writeSharedA();}catch(e){}}})();
 function saveThemeState(){try{localStorage.setItem('aishop.theme.v1',JSON.stringify(themeState));}catch(e){}}
 function applyTheme(idx){
   const t=THEMES12[idx]; if(!t) return;
