@@ -1681,9 +1681,9 @@ html:not([data-mode]) .theme-mode-btn .icon-sun,[data-mode="light"] .theme-mode-
 [data-mode="black"]{--page-bg:#000000;--hero-bg-base:#000000;--card-bg:#1C1C1E;--input-bg:rgba(44,44,46,0.68);--sidebar-bg:rgba(0,0,0,0.88);--pill-surface:#2C2C2E;--card-border:#38383A;--text-primary:#FFFFFF;--text-secondary:#8D8D93;--text-muted:#737373;--theme-tab-text:#FFFFFF}
 [data-mode="black"] body{background-color:#000000;background-image:none}
 /* 十二套：纯黑浮层按苹果 elevated——面板 #1C1C1E、行 #2C2C2E、边框 #38383A，选中描边保留主题色 */
-[data-mode="black"] .theme-popover-panel{background:rgba(28,28,30,.97);border-color:#38383A}
-[data-mode="black"] .theme-swatch-item{background:#2C2C2E}
-[data-mode="black"] .theme-swatch-item.active{background:#2C2C2E}
+html[data-mode="black"] .theme-popover-panel{background:rgba(28,28,30,.97);border-color:#38383A}
+html[data-mode="black"] .theme-swatch-item{background:#2C2C2E}
+html[data-mode="black"] .theme-swatch-item.active{background:#2C2C2E}
 /* 十二套：深/黑关大面积弥散晕染——hero 渐变层关闭，彩色大影换中性影（聚焦环等小处保留） */
 [data-dark="true"] .hero-header{background-image:none}
 [data-dark="true"] .hero-header{box-shadow:0 14px 34px -12px rgba(0,0,0,.40)}
