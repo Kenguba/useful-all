@@ -7,8 +7,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>jpedu 邮箱</title>
   <meta name="description" content="jpedu 邮箱">
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101613">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F3F8FA">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#090D16">
+  <script>
+    /* 首帧防闪（pan/ip 家族同口径）：Vue 接管前先按 Cookie A / localStorage 写好明暗与主题变量 */
+    (function () {
+      var T = [["#2563EB", "#F4F8FC"], ["#059669", "#F2FBF7"], ["#4F46E5", "#F4F6FC"], ["#16A34A", "#F6FAF5"], ["#0D9488", "#F2F9FA"], ["#334155", "#F5F7FA"], ["#6D28D9", "#F8F5FD"], ["#DB2777", "#FDF6F9"], ["#EA580C", "#FCF9F4"], ["#9333EA", "#FAF6FC"], ["#CA8A04", "#FAF9F2"], ["#1A73E8", "#F3F8FA"], ["#0C5A43", "#F5F8F7"]];
+      var idx = 11, dark = null;
+      try {
+        var li = localStorage.getItem("mail-theme-idx"); if (li !== null) { var n = parseInt(li, 10); if (n >= 0 && n < 13) idx = n; }
+        var ld = localStorage.getItem("mail-dark"); if (ld !== null) dark = ld === "1";
+        var m = document.cookie.match(/(?:^|;\s*)A=(\d{3,4})(?:;|$)/);
+        if (m) { var v = m[1], t = parseInt(v.slice(2), 10); if ((v.charAt(1) === "0" || v.charAt(1) === "1") && t >= 1 && t <= 13) { idx = t - 1; dark = v.charAt(1) === "0"; } }
+      } catch (e) { }
+      if (dark === null) dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      var r = document.documentElement, th = T[idx] || T[11];
+      if (dark) { r.setAttribute("data-dark", "true"); r.style.setProperty("--page-bg", "#090D16"); }
+      else { r.style.setProperty("--page-bg", th[1]); }
+      r.style.setProperty("--theme-accent", th[0]);
+      r.style.backgroundColor = dark ? "#090D16" : th[1];
+    })();
+  </script>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="jpedu 邮箱">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -16,8 +35,8 @@
   <link rel="apple-touch-icon" href="/logo.png">
   <script id="app-config" type="application/json">{"API_BASE": "https://mail-api.jpedu.asia", "DEFAULT_LANG": "zh"}</script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script>
-  <script type="module" crossorigin src="/assets/index-D3q5BYHU.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-DixaVXXu.css">
+  <script type="module" crossorigin src="/assets/index-CHkt3-bU.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-BsHYba9m.css">
 <link rel="manifest" href="/manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="/registerSW.js"></script></head>
 
 <body>
