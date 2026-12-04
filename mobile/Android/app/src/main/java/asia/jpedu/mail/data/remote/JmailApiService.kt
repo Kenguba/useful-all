@@ -1,15 +1,20 @@
 package asia.jpedu.mail.data.remote
 
 import asia.jpedu.mail.data.model.AddressListResponse
+import asia.jpedu.mail.data.model.AddressSenderListResponse
+import asia.jpedu.mail.data.model.AddressSenderUpdateRequest
 import asia.jpedu.mail.data.model.AddressSettingsResponse
+import asia.jpedu.mail.data.model.AdminStatisticsResponse
 import asia.jpedu.mail.data.model.GenericSuccessResponse
 import asia.jpedu.mail.data.model.MailItemDto
 import asia.jpedu.mail.data.model.MailListResponse
+import asia.jpedu.mail.data.model.NewAddressPublicRequest
 import asia.jpedu.mail.data.model.NewAddressRequest
 import asia.jpedu.mail.data.model.NewAddressResponse
 import asia.jpedu.mail.data.model.OpenSettingsResponse
 import asia.jpedu.mail.data.model.ReadStatusRequest
 import asia.jpedu.mail.data.model.SendMailRequest
+import asia.jpedu.mail.data.model.SendboxListResponse
 import asia.jpedu.mail.data.model.ShowPasswordResponse
 import retrofit2.Response
 import retrofit2.http.Body
@@ -45,6 +50,16 @@ interface JmailApiService {
         @Path("id") id: Long
     ): Response<GenericSuccessResponse>
 
+    @DELETE("admin/clear_inbox/{id}")
+    suspend fun clearAdminInbox(
+        @Path("id") id: Long
+    ): Response<GenericSuccessResponse>
+
+    @DELETE("admin/clear_sent_items/{id}")
+    suspend fun clearAdminSentItems(
+        @Path("id") id: Long
+    ): Response<GenericSuccessResponse>
+
     @GET("admin/show_password/{id}")
     suspend fun getAddressCredential(
         @Path("id") id: Long
@@ -67,7 +82,48 @@ interface JmailApiService {
         @Path("id") id: Long
     ): Response<GenericSuccessResponse>
 
-    // --- Address JWT APIs (Authorization: Bearer <jwt>) ---
+    @GET("admin/mails_unknow")
+    suspend fun getAdminUnknownMails(
+        @Query("limit") limit: Int = 20,
+        @Query("offset") offset: Int = 0
+    ): Response<MailListResponse>
+
+    @GET("admin/sendbox")
+    suspend fun getAdminSendbox(
+        @Query("limit") limit: Int = 20,
+        @Query("offset") offset: Int = 0,
+        @Query("address") address: String? = null
+    ): Response<SendboxListResponse>
+
+    @DELETE("admin/sendbox/{id}")
+    suspend fun deleteAdminSendboxItem(
+        @Path("id") id: Long
+    ): Response<GenericSuccessResponse>
+
+    @GET("admin/statistics")
+    suspend fun getAdminStatistics(): Response<AdminStatisticsResponse>
+
+    @GET("admin/address_sender")
+    suspend fun getAdminAddressSenders(
+        @Query("limit") limit: Int = 20,
+        @Query("offset") offset: Int = 0,
+        @Query("address") address: String? = null
+    ): Response<AddressSenderListResponse>
+
+    @POST("admin/address_sender")
+    suspend fun updateAdminAddressSender(
+        @Body request: AddressSenderUpdateRequest
+    ): Response<GenericSuccessResponse>
+
+    // --- Address JWT / Public APIs (Authorization: Bearer <jwt>) ---
+
+    @POST("api/new_address")
+    suspend fun createPublicAddress(
+        @Body request: NewAddressPublicRequest
+    ): Response<NewAddressResponse>
+
+    @DELETE("api/delete_address")
+    suspend fun deleteCurrentAddress(): Response<GenericSuccessResponse>
 
     @GET("api/settings")
     suspend fun getAddressSettings(): Response<AddressSettingsResponse>
@@ -78,6 +134,11 @@ interface JmailApiService {
         @Query("offset") offset: Int = 0
     ): Response<MailListResponse>
 
+    @GET("api/mail/{id}")
+    suspend fun getAddressMailDetail(
+        @Path("id") id: Long
+    ): Response<MailItemDto>
+
     @PATCH("api/mails/{id}/read")
     suspend fun updateMailReadStatus(
         @Path("id") id: Long,
@@ -87,6 +148,22 @@ interface JmailApiService {
     @DELETE("api/mails/{id}")
     suspend fun deleteAddressMail(
         @Path("id") id: Long
+    ): Response<GenericSuccessResponse>
+
+    @GET("api/sendbox")
+    suspend fun getAddressSendbox(
+        @Query("limit") limit: Int = 20,
+        @Query("offset") offset: Int = 0
+    ): Response<SendboxListResponse>
+
+    @DELETE("api/sendbox/{id}")
+    suspend fun deleteAddressSendboxItem(
+        @Path("id") id: Long
+    ): Response<GenericSuccessResponse>
+
+    @POST("api/request_send_mail_access")
+    suspend fun requestSendMailAccess(
+        @Body body: Map<String, String> = emptyMap()
     ): Response<GenericSuccessResponse>
 
     @POST("api/send_mail")

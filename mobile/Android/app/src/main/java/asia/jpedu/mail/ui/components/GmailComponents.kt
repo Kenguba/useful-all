@@ -1,16 +1,17 @@
 package asia.jpedu.mail.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -24,25 +25,33 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.MarkEmailRead
 import androidx.compose.material.icons.filled.MarkEmailUnread
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Outbox
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,6 +60,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
@@ -58,46 +68,106 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import asia.jpedu.mail.data.model.AddressItemDto
 import asia.jpedu.mail.data.model.ParsedMail
 import asia.jpedu.mail.data.parser.MimeMailParser
 import asia.jpedu.mail.ui.theme.AvatarPalette
-import asia.jpedu.mail.ui.theme.GmailSearchBgDark
-import asia.jpedu.mail.ui.theme.GmailSearchBgLight
 import kotlin.math.abs
 
 @Composable
 fun SenderAvatar(
     label: String,
     size: Dp = 40.dp,
-    showRing: Boolean = false,
-    modifier: Modifier = Modifier
+    showRing: Boolean = false
 ) {
-    val clean = label.trim().ifBlank { "?" }
-    val initial = clean.first().uppercaseChar().toString()
-    val color = AvatarPalette[abs(clean.hashCode()) % AvatarPalette.size]
-    val ringMod = if (showRing) {
-        modifier
-            .size(size + 6.dp)
-            .border(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.75f), CircleShape)
-            .padding(3.dp)
-    } else {
-        modifier
-    }
-
+    val clean = label.trim()
+    val initial = clean.firstOrNull { it.isLetterOrDigit() }?.uppercaseChar()?.toString() ?: "?"
+    val bgColor = AvatarPalette[abs(clean.hashCode()) % AvatarPalette.size]
+    val ringBrush = Brush.sweepGradient(
+        listOf(
+            Color(0xFF4285F4),
+            Color(0xFF34A853),
+            Color(0xFFFBBC05),
+            Color(0xFFEA4335),
+            Color(0xFF4285F4)
+        )
+    )
     Box(
-        modifier = ringMod
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
             .size(size)
+            .then(
+                if (showRing) {
+                    Modifier
+                        .border(2.dp, ringBrush, CircleShape)
+                        .padding(3.dp)
+                } else {
+                    Modifier
+                }
+            )
             .clip(CircleShape)
-            .background(color),
-        contentAlignment = Alignment.Center
+            .background(bgColor)
     ) {
         Text(
             text = initial,
             color = Color.White,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Medium
+            fontWeight = FontWeight.SemiBold,
+            fontSize = (size.value * 0.42f).sp
         )
+    }
+}
+
+@Composable
+fun GmailCompactFilterChip(
+    label: String,
+    selected: Boolean,
+    showDropdownArrow: Boolean = false,
+    onClick: () -> Unit
+) {
+    val bgColor = if (selected) {
+        MaterialTheme.colorScheme.secondaryContainer
+    } else {
+        MaterialTheme.colorScheme.surface
+    }
+    val contentColor = if (selected) {
+        MaterialTheme.colorScheme.onSecondaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    val border = if (selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+
+    Surface(
+        shape = RoundedCornerShape(8.dp),
+        color = bgColor,
+        border = border,
+        modifier = Modifier
+            .height(32.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(onClick = onClick)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                color = contentColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (showDropdownArrow) {
+                Icon(
+                    imageVector = Icons.Default.ArrowDropDown,
+                    contentDescription = null,
+                    tint = contentColor,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+        }
     }
 }
 
@@ -107,42 +177,45 @@ fun GmailSearchTopBar(
     placeholder: String,
     avatarLabel: String,
     showBackButton: Boolean = false,
-    onLeadingClick: () -> Unit,
+    onMenuOrBackClick: () -> Unit,
     onQueryChange: (String) -> Unit,
     onSearchAction: () -> Unit,
     onClearQuery: () -> Unit,
-    onAvatarClick: () -> Unit,
-    modifier: Modifier = Modifier
+    onAvatarClick: () -> Unit
 ) {
-    val searchBg = if (isSystemInDarkTheme()) GmailSearchBgDark else GmailSearchBgLight
     Row(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .padding(horizontal = 8.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        IconButton(onClick = onLeadingClick) {
+        IconButton(
+            onClick = onMenuOrBackClick,
+            modifier = Modifier.size(40.dp)
+        ) {
             Icon(
                 imageVector = if (showBackButton) Icons.AutoMirrored.Filled.ArrowBack else Icons.Default.Menu,
-                contentDescription = if (showBackButton) "返回" else "菜单",
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                contentDescription = if (showBackButton) "返回" else "打开菜单",
+                tint = MaterialTheme.colorScheme.onSurface
             )
         }
 
         Surface(
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.surface,
+            shadowElevation = 0.5.dp,
+            tonalElevation = 1.dp,
             modifier = Modifier
                 .weight(1f)
-                .height(46.dp),
-            shape = CircleShape,
-            color = searchBg,
-            tonalElevation = 1.dp
+                .height(48.dp)
         ) {
             Row(
+                verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically
+                    .padding(horizontal = 16.dp)
             ) {
                 Box(
                     modifier = Modifier.weight(1f),
@@ -172,27 +245,29 @@ fun GmailSearchTopBar(
                 }
 
                 if (query.isNotEmpty()) {
-                    IconButton(onClick = onClearQuery, modifier = Modifier.size(32.dp)) {
+                    IconButton(
+                        onClick = onClearQuery,
+                        modifier = Modifier.size(32.dp)
+                    ) {
                         Icon(
                             imageVector = Icons.Default.Close,
-                            contentDescription = "清除搜索",
-                            modifier = Modifier.size(18.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            contentDescription = "清空搜索",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp)
                         )
                     }
                 }
             }
         }
 
-        Spacer(modifier = Modifier.width(8.dp))
-        SenderAvatar(
-            label = avatarLabel,
-            size = 32.dp,
-            showRing = true,
+        Box(
             modifier = Modifier
-                .padding(end = 6.dp)
-                .clickable { onAvatarClick() }
-        )
+                .clip(CircleShape)
+                .clickable(onClick = onAvatarClick)
+                .padding(2.dp)
+        ) {
+            SenderAvatar(label = avatarLabel, size = 36.dp, showRing = true)
+        }
     }
 }
 
@@ -200,59 +275,149 @@ fun GmailSearchTopBar(
 fun SelectionTopBar(
     selectedCount: Int,
     canToggleRead: Boolean,
-    onClose: () -> Unit,
+    hasUnreadSelected: Boolean,
+    onClearSelection: () -> Unit,
     onDeleteSelected: () -> Unit,
-    onMarkRead: () -> Unit,
-    onMarkUnread: () -> Unit,
-    modifier: Modifier = Modifier
+    onToggleReadSelected: () -> Unit
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .statusBarsPadding()
-            .padding(horizontal = 8.dp, vertical = 8.dp)
-            .height(46.dp),
-        verticalAlignment = Alignment.CenterVertically
+    Surface(
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 2.dp,
+        modifier = Modifier.fillMaxWidth()
     ) {
-        IconButton(onClick = onClose) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = "退出多选",
-                tint = MaterialTheme.colorScheme.onSurface
-            )
-        }
-        Text(
-            text = "$selectedCount",
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onSurface,
+        Row(
             modifier = Modifier
-                .weight(1f)
-                .padding(start = 8.dp)
-        )
-        IconButton(onClick = onDeleteSelected) {
-            Icon(
-                imageVector = Icons.Default.DeleteOutline,
-                contentDescription = "批量删除",
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                .fillMaxWidth()
+                .statusBarsPadding()
+                .height(64.dp)
+                .padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onClearSelection) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "退出多选",
+                    tint = MaterialTheme.colorScheme.onSurface
+                )
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = "$selectedCount",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f)
             )
-        }
-        if (canToggleRead) {
-            IconButton(onClick = onMarkRead) {
+            if (canToggleRead) {
+                IconButton(onClick = onToggleReadSelected) {
+                    Icon(
+                        imageVector = if (hasUnreadSelected) Icons.Default.MarkEmailRead else Icons.Default.MarkEmailUnread,
+                        contentDescription = if (hasUnreadSelected) "标为已读" else "标为未读",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            IconButton(onClick = onDeleteSelected) {
                 Icon(
-                    imageVector = Icons.Default.MarkEmailRead,
-                    contentDescription = "标为已读",
+                    imageVector = Icons.Default.DeleteOutline,
+                    contentDescription = "删除选中邮件",
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            IconButton(onClick = onMarkUnread) {
-                Icon(
-                    imageVector = Icons.Default.MarkEmailUnread,
-                    contentDescription = "标为未读",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SwipeableMailListRow(
+    mail: ParsedMail,
+    showRecipientBadge: Boolean,
+    isStarred: Boolean,
+    isSelected: Boolean,
+    isSelectionMode: Boolean,
+    canToggleRead: Boolean,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    onAvatarClick: () -> Unit,
+    onStarClick: () -> Unit,
+    onSwipeDelete: () -> Unit,
+    onSwipeToggleRead: () -> Unit
+) {
+    val dismissState = rememberSwipeToDismissBoxState(
+        confirmValueChange = { value ->
+            when (value) {
+                SwipeToDismissBoxValue.EndToStart -> {
+                    onSwipeDelete()
+                    false
+                }
+                SwipeToDismissBoxValue.StartToEnd -> {
+                    if (canToggleRead) {
+                        onSwipeToggleRead()
+                    }
+                    false
+                }
+                SwipeToDismissBoxValue.Settled -> false
             }
         }
+    )
+
+    SwipeToDismissBox(
+        state = dismissState,
+        enableDismissFromStartToEnd = canToggleRead && !isSelectionMode,
+        enableDismissFromEndToStart = !isSelectionMode,
+        gesturesEnabled = !isSelectionMode,
+        backgroundContent = {
+            val direction = dismissState.dismissDirection
+            val bgColor = when (direction) {
+                SwipeToDismissBoxValue.EndToStart -> MaterialTheme.colorScheme.errorContainer
+                SwipeToDismissBoxValue.StartToEnd -> MaterialTheme.colorScheme.primaryContainer
+                else -> Color.Transparent
+            }
+            val alignment = when (direction) {
+                SwipeToDismissBoxValue.EndToStart -> Alignment.CenterEnd
+                else -> Alignment.CenterStart
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 10.dp, vertical = 3.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(bgColor)
+                    .padding(horizontal = 20.dp),
+                contentAlignment = alignment
+            ) {
+                when (direction) {
+                    SwipeToDismissBoxValue.EndToStart -> {
+                        Icon(
+                            imageVector = Icons.Default.DeleteOutline,
+                            contentDescription = "滑动删除",
+                            tint = MaterialTheme.colorScheme.onErrorContainer
+                        )
+                    }
+                    SwipeToDismissBoxValue.StartToEnd -> {
+                        Icon(
+                            imageVector = if (mail.isUnread) Icons.Default.MarkEmailRead else Icons.Default.MarkEmailUnread,
+                            contentDescription = "切换已读",
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    }
+                    else -> Unit
+                }
+            }
+        }
+    ) {
+        MailListRow(
+            mail = mail,
+            showRecipientBadge = showRecipientBadge,
+            isStarred = isStarred,
+            isSelected = isSelected,
+            isSelectionMode = isSelectionMode,
+            onClick = onClick,
+            onLongClick = onLongClick,
+            onAvatarClick = onAvatarClick,
+            onStarClick = onStarClick
+        )
     }
 }
 
@@ -261,34 +426,34 @@ fun SelectionTopBar(
 fun MailListRow(
     mail: ParsedMail,
     showRecipientBadge: Boolean,
-    isSelected: Boolean,
     isStarred: Boolean,
+    isSelected: Boolean,
+    isSelectionMode: Boolean,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     onAvatarClick: () -> Unit,
-    onToggleStar: () -> Unit,
-    modifier: Modifier = Modifier
+    onStarClick: () -> Unit
 ) {
-    val weight = if (mail.isUnread) FontWeight.Bold else FontWeight.Normal
-    val titleColor = if (mail.isUnread) {
-        MaterialTheme.colorScheme.onSurface
-    } else {
-        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.86f)
-    }
-    val cardColor = if (isSelected) {
-        MaterialTheme.colorScheme.secondaryContainer
+    val cardBg = if (isSelected) {
+        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
     } else {
         MaterialTheme.colorScheme.surface
     }
+    val primaryWeight = if (mail.isUnread) FontWeight.Bold else FontWeight.Medium
+    val subjectWeight = if (mail.isUnread) FontWeight.SemiBold else FontWeight.Normal
 
     Surface(
         shape = RoundedCornerShape(16.dp),
-        color = cardColor,
-        modifier = modifier
+        color = cardBg,
+        tonalElevation = if (isSelected) 2.dp else 0.dp,
+        modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 10.dp, vertical = 2.dp)
+            .padding(horizontal = 10.dp, vertical = 3.dp)
             .clip(RoundedCornerShape(16.dp))
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick
+            )
     ) {
         Row(
             modifier = Modifier
@@ -296,31 +461,32 @@ fun MailListRow(
                 .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.Top
         ) {
-            if (isSelected) {
-                Box(
-                    modifier = Modifier
-                        .padding(top = 2.dp)
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primary)
-                        .clickable(onClick = onAvatarClick),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Check,
-                        contentDescription = "已选中",
-                        tint = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.size(22.dp)
-                    )
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .padding(top = 2.dp)
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .clickable(onClick = onAvatarClick)
+            ) {
+                if (isSelected) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primary)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Check,
+                            contentDescription = "已选中",
+                            tint = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                } else {
+                    SenderAvatar(label = mail.senderName.ifBlank { mail.senderEmail }, size = 40.dp)
                 }
-            } else {
-                SenderAvatar(
-                    label = mail.senderName.ifBlank { mail.senderEmail },
-                    size = 40.dp,
-                    modifier = Modifier
-                        .padding(top = 2.dp)
-                        .clickable(onClick = onAvatarClick)
-                )
             }
 
             Spacer(modifier = Modifier.width(12.dp))
@@ -331,34 +497,30 @@ fun MailListRow(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = mail.senderName,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = if (mail.isUnread) FontWeight.Bold else FontWeight.SemiBold,
-                        color = titleColor,
+                        text = mail.senderName.ifBlank { mail.senderEmail.ifBlank { "(未知发件人)" } },
+                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.5.sp),
+                        fontWeight = primaryWeight,
+                        color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = mail.dateDisplay,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = weight,
-                        color = if (mail.isUnread) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        }
-                    )
                     if (mail.isUnread) {
-                        Spacer(modifier = Modifier.width(5.dp))
                         Box(
                             modifier = Modifier
-                                .size(6.dp)
+                                .size(7.dp)
                                 .clip(CircleShape)
                                 .background(MaterialTheme.colorScheme.primary)
                         )
+                        Spacer(modifier = Modifier.width(5.dp))
                     }
+                    Text(
+                        text = mail.dateDisplay,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = if (mail.isUnread) FontWeight.Bold else FontWeight.Normal,
+                        color = if (mail.isUnread) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(2.dp))
@@ -366,8 +528,8 @@ fun MailListRow(
                 Text(
                     text = mail.subject,
                     style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = weight,
-                    color = titleColor,
+                    fontWeight = subjectWeight,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -379,53 +541,54 @@ fun MailListRow(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = mail.snippet,
+                        text = mail.snippet.ifBlank { "(无正文摘要)" },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
                     )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Icon(
-                        imageVector = if (isStarred) Icons.Default.Star else Icons.Default.StarBorder,
-                        contentDescription = if (isStarred) "取消星标" else "加星标",
-                        tint = if (isStarred) Color(0xFFE37400) else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier
-                            .size(20.dp)
-                            .clickable(onClick = onToggleStar)
-                    )
+                    if (!isSelectionMode) {
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Icon(
+                            imageVector = if (isStarred) Icons.Default.Star else Icons.Default.StarBorder,
+                            contentDescription = if (isStarred) "取消星标" else "添加星标",
+                            tint = if (isStarred) Color(0xFFF4B400) else MaterialTheme.colorScheme.outline,
+                            modifier = Modifier
+                                .size(22.dp)
+                                .clip(CircleShape)
+                                .clickable(onClick = onStarClick)
+                                .padding(1.dp)
+                        )
+                    }
                 }
 
-                if (mail.attachments.isNotEmpty() || (showRecipientBadge && mail.recipientAddress.isNotBlank())) {
+                if (mail.attachments.isNotEmpty()) {
                     Spacer(modifier = Modifier.height(6.dp))
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        mail.attachments.take(2).forEach { att ->
+                        val previewAtts = mail.attachments.take(2)
+                        previewAtts.forEach { att ->
                             Surface(
-                                shape = RoundedCornerShape(8.dp),
-                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
-                                modifier = Modifier.border(
-                                    0.5.dp,
-                                    MaterialTheme.colorScheme.outlineVariant,
-                                    RoundedCornerShape(8.dp)
-                                )
+                                shape = RoundedCornerShape(14.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
+                                modifier = Modifier.weight(1f, fill = false)
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                                    verticalAlignment = Alignment.CenterVertically
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Default.Description,
+                                        imageVector = Icons.Default.AttachFile,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(13.dp)
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text(
-                                        text = att.filename.substringBeforeLast('.').ifBlank { att.filename }.take(12),
+                                        text = att.filename,
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 1,
@@ -435,27 +598,36 @@ fun MailListRow(
                             }
                         }
                         if (mail.attachments.size > 2) {
-                            Text(
-                                text = "+${mail.attachments.size - 2}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        if (showRecipientBadge && mail.recipientAddress.isNotBlank() && mail.attachments.isEmpty()) {
                             Surface(
-                                shape = RoundedCornerShape(6.dp),
-                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
+                                shape = RoundedCornerShape(14.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant
                             ) {
                                 Text(
-                                    text = mail.recipientAddress,
+                                    text = "+${mail.attachments.size - 2}",
                                     style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Medium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
                                 )
                             }
                         }
+                    }
+                }
+
+                if (showRecipientBadge && mail.recipientAddress.isNotBlank()) {
+                    Spacer(modifier = Modifier.height(5.dp))
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f)
+                    ) {
+                        Text(
+                            text = "收件：${mail.recipientAddress}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                        )
                     }
                 }
             }
@@ -469,21 +641,22 @@ fun MailboxListRow(
     onClick: () -> Unit,
     onCopyAddress: () -> Unit,
     onViewCredential: () -> Unit,
-    onDelete: () -> Unit,
-    modifier: Modifier = Modifier
+    onConfigSender: () -> Unit,
+    onClearInbox: () -> Unit,
+    onClearSentItems: () -> Unit,
+    onDelete: () -> Unit
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
-    val updatedText = remember(item.updatedAt, item.createdAt) {
-        val raw = item.updatedAt ?: item.createdAt.orEmpty()
-        MimeMailParser.formatDatePair(raw).second.ifBlank { raw }
+    val (updatedShort, _) = remember(item.updatedAt, item.createdAt) {
+        MimeMailParser.formatDatePair(item.updatedAt ?: item.createdAt)
     }
 
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surface,
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 10.dp, vertical = 2.dp)
+            .padding(horizontal = 10.dp, vertical = 3.dp)
             .clip(RoundedCornerShape(16.dp))
             .clickable(onClick = onClick)
     ) {
@@ -493,71 +666,56 @@ fun MailboxListRow(
                 .padding(start = 14.dp, end = 6.dp, top = 12.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            SenderAvatar(
-                label = item.name,
-                size = 40.dp
-            )
-
+            SenderAvatar(label = item.name, size = 40.dp)
             Spacer(modifier = Modifier.width(12.dp))
 
             Column(modifier = Modifier.weight(1f)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = item.name,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Surface(
-                        shape = CircleShape,
-                        color = if (item.mailCount > 0) {
-                            MaterialTheme.colorScheme.primaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.surfaceVariant
-                        }
-                    ) {
-                        Text(
-                            text = "${item.mailCount} 封",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Medium,
-                            color = if (item.mailCount > 0) {
-                                MaterialTheme.colorScheme.onPrimaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(4.dp))
-
                 Text(
-                    text = "更新：${updatedText.ifBlank { "-" }}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    text = item.name,
+                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp),
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-
-                if (!item.source.isNullOrBlank()) {
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = "来源：${item.source}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                Spacer(modifier = Modifier.height(4.dp))
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (updatedShort.isNotBlank()) {
+                        Text(
+                            text = "更新 $updatedShort",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    val src = item.source?.takeIf { it.isNotBlank() }
+                    if (src != null) {
+                        Text(
+                            text = "来源 $src",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
+            }
+
+            Spacer(modifier = Modifier.width(8.dp))
+
+            Surface(
+                shape = CircleShape,
+                color = if (item.mailCount > 0) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
+            ) {
+                Text(
+                    text = "${item.mailCount} 封",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (item.mailCount > 0) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                )
             }
 
             Box {
@@ -581,7 +739,7 @@ fun MailboxListRow(
                         }
                     )
                     DropdownMenuItem(
-                        text = { Text("查看邮箱凭据") },
+                        text = { Text("查看地址凭据 (JWT)") },
                         leadingIcon = { Icon(Icons.Default.Key, contentDescription = null) },
                         onClick = {
                             menuExpanded = false
@@ -589,7 +747,31 @@ fun MailboxListRow(
                         }
                     )
                     DropdownMenuItem(
-                        text = { Text("删除邮箱", color = MaterialTheme.colorScheme.error) },
+                        text = { Text("发信权限与额度") },
+                        leadingIcon = { Icon(Icons.Default.Tune, contentDescription = null) },
+                        onClick = {
+                            menuExpanded = false
+                            onConfigSender()
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("清空收件箱") },
+                        leadingIcon = { Icon(Icons.Default.CleaningServices, contentDescription = null) },
+                        onClick = {
+                            menuExpanded = false
+                            onClearInbox()
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("清空发件箱") },
+                        leadingIcon = { Icon(Icons.Default.Outbox, contentDescription = null) },
+                        onClick = {
+                            menuExpanded = false
+                            onClearSentItems()
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("删除此邮箱", color = MaterialTheme.colorScheme.error) },
                         leadingIcon = {
                             Icon(
                                 Icons.Default.DeleteOutline,

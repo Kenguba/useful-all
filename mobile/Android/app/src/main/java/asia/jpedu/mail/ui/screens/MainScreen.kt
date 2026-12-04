@@ -1,11 +1,24 @@
 package asia.jpedu.mail.ui.screens
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.webkit.WebSettings
+import android.webkit.WebView
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,27 +29,35 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AllInbox
 import androidx.compose.material.icons.filled.AlternateEmail
+import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.DeleteForever
+import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Drafts
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FilterList
-import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.HelpOutline
+import androidx.compose.material.icons.filled.Inbox
 import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
@@ -45,13 +66,14 @@ import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
@@ -67,8 +89,11 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
@@ -82,33 +107,42 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import asia.jpedu.mail.data.local.LocalSentMail
 import asia.jpedu.mail.data.local.SavedAccount
 import asia.jpedu.mail.data.model.AddressItemDto
+import asia.jpedu.mail.data.model.AppPreferences
 import asia.jpedu.mail.data.model.AuthMode
-import asia.jpedu.mail.data.model.ParsedMail
+import asia.jpedu.mail.data.model.DefaultMailView
+import asia.jpedu.mail.data.model.SentMailItem
+import asia.jpedu.mail.data.model.ThemeMode
+import asia.jpedu.mail.ui.components.GmailCompactFilterChip
 import asia.jpedu.mail.ui.components.GmailSearchTopBar
-import asia.jpedu.mail.ui.components.MailListRow
 import asia.jpedu.mail.ui.components.MailboxListRow
 import asia.jpedu.mail.ui.components.SelectionTopBar
 import asia.jpedu.mail.ui.components.SenderAvatar
+import asia.jpedu.mail.ui.components.SwipeableMailListRow
 import asia.jpedu.mail.ui.viewmodel.DrawerFolder
 import asia.jpedu.mail.ui.viewmodel.JmailUiState
 import asia.jpedu.mail.ui.viewmodel.JmailViewModel
 import asia.jpedu.mail.ui.viewmodel.MailQuickFilter
 import asia.jpedu.mail.ui.viewmodel.MainTab
 import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+
+private enum class TopOverlayScreen {
+    MAIN,
+    SETTINGS,
+    COMPOSE,
+    MAIL_DETAIL,
+    SENT_DETAIL
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -116,26 +150,33 @@ fun MainScreen(
     state: JmailUiState,
     viewModel: JmailViewModel
 ) {
-    val drawerState = rememberDrawerState(DrawerValue.Closed)
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val snackbarHostState = remember { SnackbarHostState() }
-    val clipboard = LocalClipboardManager.current
     val mailListState = rememberLazyListState()
-    val fabExpanded by remember { derivedStateOf { mailListState.firstVisibleItemIndex == 0 } }
 
-    var showCreateMailboxDialog by remember { mutableStateOf(false) }
-    var mailboxPendingDelete by remember { mutableStateOf<AddressItemDto?>(null) }
+    var showCreateDialog by remember { mutableStateOf(false) }
     var showAccountPanel by remember { mutableStateOf(false) }
-    var showAboutDialog by remember { mutableStateOf(false) }
+    var pendingDeleteMailbox by remember { mutableStateOf<AddressItemDto?>(null) }
+    var pendingClearInboxMailbox by remember { mutableStateOf<AddressItemDto?>(null) }
+    var pendingClearSentMailbox by remember { mutableStateOf<AddressItemDto?>(null) }
+    var showDeleteCurrentAddressConfirm by remember { mutableStateOf(false) }
+
+    val fabExpanded by remember {
+        derivedStateOf {
+            mailListState.firstVisibleItemIndex == 0 && mailListState.firstVisibleItemScrollOffset < 60
+        }
+    }
 
     LaunchedEffect(state.snackbarMessage, state.snackbarActionLabel) {
         val msg = state.snackbarMessage
+        val action = state.snackbarActionLabel
         if (!msg.isNullOrBlank()) {
-            val action = state.snackbarActionLabel
             val res = snackbarHostState.showSnackbar(
                 message = msg,
                 actionLabel = action,
-                duration = if (action != null) SnackbarDuration.Short else SnackbarDuration.Short
+                duration = SnackbarDuration.Short
             )
             if (res == SnackbarResult.ActionPerformed && action == "撤销") {
                 viewModel.undoPendingDelete()
@@ -147,81 +188,246 @@ fun MainScreen(
 
     val isAdmin = state.session.authMode == AuthMode.ADMIN
     val inSingleMailboxView = isAdmin && state.activeMailboxFilter != null
-    val selectedMail = state.selectedMail
-    val inSelectionMode = state.selectedMailIds.isNotEmpty()
+    val avatarLabel = if (isAdmin) "A" else state.session.currentAddress.ifBlank { "J" }
+    val canToggleRead = !isAdmin && state.openSettings?.enableMailReadStatus == true
+
+    val activeOverlay = when {
+        state.showSettingsScreen -> TopOverlayScreen.SETTINGS
+        state.composeOpen -> TopOverlayScreen.COMPOSE
+        state.selectedSentMail != null -> TopOverlayScreen.SENT_DETAIL
+        state.selectedMail != null -> TopOverlayScreen.MAIL_DETAIL
+        else -> TopOverlayScreen.MAIN
+    }
 
     BackHandler(
-        enabled = inSelectionMode || showAccountPanel || state.showCompose || selectedMail != null || inSingleMailboxView
+        enabled = showAccountPanel ||
+            activeOverlay != TopOverlayScreen.MAIN ||
+            state.isSelectionMode ||
+            inSingleMailboxView ||
+            state.drawerFolder != DrawerFolder.ALL_MAIL ||
+            drawerState.isOpen
     ) {
         when {
-            inSelectionMode -> viewModel.clearSelection()
             showAccountPanel -> showAccountPanel = false
-            state.showCompose -> viewModel.closeCompose(saveCurrent = true)
-            selectedMail != null -> viewModel.closeMailDetail()
+            state.showSettingsScreen -> viewModel.closeSettings()
+            state.composeOpen -> viewModel.closeCompose(saveCurrent = true)
+            state.selectedSentMail != null -> viewModel.closeSentMail()
+            state.selectedMail != null -> viewModel.closeMailDetail()
+            state.isSelectionMode -> viewModel.clearSelection()
             inSingleMailboxView -> viewModel.closeMailbox()
+            state.drawerFolder != DrawerFolder.ALL_MAIL -> viewModel.selectDrawerFolder(DrawerFolder.ALL_MAIL)
+            drawerState.isOpen -> scope.launch { drawerState.close() }
         }
     }
 
-    if (selectedMail != null) {
-        MailDetailScreen(
-            mail = selectedMail,
-            authMode = state.session.authMode,
-            readStatusEnabled = state.openSettings?.enableMailReadStatus == true,
-            onBack = { viewModel.closeMailDetail() },
-            onDelete = { viewModel.deleteMail(selectedMail) },
-            onToggleRead = { unread -> viewModel.toggleMailReadStatus(selectedMail, unread) },
-            onShowMessage = { viewModel.showMessage(it) }
-        )
-        return
+    AnimatedContent(
+        targetState = activeOverlay,
+        transitionSpec = {
+            if (targetState != TopOverlayScreen.MAIN && initialState == TopOverlayScreen.MAIN) {
+                (slideInHorizontally { it / 6 } + fadeIn()) togetherWith fadeOut()
+            } else if (targetState == TopOverlayScreen.MAIN && initialState != TopOverlayScreen.MAIN) {
+                fadeIn() togetherWith (slideOutHorizontally { it / 6 } + fadeOut())
+            } else {
+                fadeIn() togetherWith fadeOut()
+            }
+        },
+        label = "jmail_overlay_transition"
+    ) { screen ->
+        when (screen) {
+            TopOverlayScreen.SETTINGS -> {
+                SettingsScreen(
+                    state = state,
+                    snackbarHostState = snackbarHostState,
+                    onBack = { viewModel.closeSettings() },
+                    onUpdatePreferences = { viewModel.updatePreferences(it) },
+                    onClearAttachmentCache = { viewModel.clearAttachmentCache(context.cacheDir) }
+                )
+            }
+            TopOverlayScreen.COMPOSE -> {
+                ComposeScreen(
+                    draft = state.draft,
+                    authMode = state.session.authMode,
+                    availableFromAddresses = state.addresses.map { it.name },
+                    sendBalance = state.sendBalance,
+                    requestingSendAccess = state.requestingSendAccess,
+                    sending = state.sendingMail,
+                    snackbarHostState = snackbarHostState,
+                    onDraftChange = { viewModel.updateDraft(it) },
+                    onRequestSendAccess = { viewModel.requestSendMailAccess() },
+                    onSend = { viewModel.sendMail() },
+                    onBack = { viewModel.closeCompose(saveCurrent = true) },
+                    onDiscard = { viewModel.discardDraft() }
+                )
+            }
+            TopOverlayScreen.SENT_DETAIL -> {
+                val sent = state.selectedSentMail
+                if (sent != null) {
+                    SentMailDetailScreen(
+                        item = sent,
+                        onBack = { viewModel.closeSentMail() },
+                        onDelete = { viewModel.deleteSentMail(sent) }
+                    )
+                }
+            }
+            TopOverlayScreen.MAIL_DETAIL -> {
+                val selected = state.selectedMail
+                if (selected != null) {
+                    MailDetailScreen(
+                        mail = selected,
+                        authMode = state.session.authMode,
+                        readStatusEnabled = state.openSettings?.enableMailReadStatus == true,
+                        isStarred = selected.id in state.starredIds,
+                        defaultMailView = state.appPreferences.defaultMailView,
+                        reloading = state.reloadingMailDetail,
+                        onBack = { viewModel.closeMailDetail() },
+                        onDelete = { viewModel.deleteMail(selected) },
+                        onToggleRead = { markUnread -> viewModel.toggleMailReadStatus(selected, markUnread) },
+                        onToggleStar = { viewModel.toggleStar(selected.id) },
+                        onReply = { viewModel.replyToMail(selected) },
+                        onForward = { viewModel.forwardMail(selected) },
+                        onReload = { viewModel.reloadSelectedMail() },
+                        onShowMessage = { viewModel.showMessage(it) }
+                    )
+                }
+            }
+            TopOverlayScreen.MAIN -> {
+                MainScaffoldContent(
+                    context = context,
+                    state = state,
+                    viewModel = viewModel,
+                    drawerState = drawerState,
+                    snackbarHostState = snackbarHostState,
+                    mailListState = mailListState,
+                    fabExpanded = fabExpanded,
+                    isAdmin = isAdmin,
+                    inSingleMailboxView = inSingleMailboxView,
+                    avatarLabel = avatarLabel,
+                    canToggleRead = canToggleRead,
+                    onOpenCreateDialog = { showCreateDialog = true },
+                    onOpenAccountPanel = { showAccountPanel = true },
+                    onRequestDeleteMailbox = { pendingDeleteMailbox = it },
+                    onRequestClearInbox = { pendingClearInboxMailbox = it },
+                    onRequestClearSent = { pendingClearSentMailbox = it }
+                )
+            }
+        }
     }
 
-    if (state.showCompose) {
-        ComposeScreen(
-            draft = state.draft,
-            sending = state.actionInProgress,
-            snackbarHostState = snackbarHostState,
-            onDraftChange = { viewModel.updateDraft(it) },
-            onSend = { viewModel.sendMail() },
-            onBack = { viewModel.closeCompose(saveCurrent = true) },
-            onDiscard = { viewModel.discardDraft() }
-        )
-        return
-    }
-
-    val avatarLabel = if (isAdmin) "A" else state.session.currentAddress.ifBlank { "J" }
-
-    if (showCreateMailboxDialog && isAdmin) {
+    if (showCreateDialog) {
         CreateMailboxDialog(
             domains = state.availableDomains,
-            busy = state.actionInProgress,
-            onDismiss = { showCreateMailboxDialog = false },
+            onDismiss = { showCreateDialog = false },
             onCreate = { name, domain, enablePrefix ->
                 viewModel.createMailbox(name, domain, enablePrefix) {
-                    showCreateMailboxDialog = false
+                    showCreateDialog = false
                 }
             }
         )
     }
 
-    mailboxPendingDelete?.let { target ->
+    pendingDeleteMailbox?.let { target ->
         AlertDialog(
-            onDismissRequest = { mailboxPendingDelete = null },
+            onDismissRequest = { pendingDeleteMailbox = null },
             title = { Text("删除邮箱？") },
-            text = { Text("将永久删除 ${target.name} 及其关联的所有邮件与凭据，无法恢复。") },
+            text = { Text("确定删除 ${target.name}？该邮箱下所有邮件与发件权限都会被一并清除，无法恢复。") },
             confirmButton = {
                 TextButton(
                     onClick = {
-                        mailboxPendingDelete = null
+                        pendingDeleteMailbox = null
                         viewModel.deleteMailbox(target)
                     }
                 ) {
-                    Text("确认删除", color = MaterialTheme.colorScheme.error)
+                    Text("删除", color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { mailboxPendingDelete = null }) {
+                TextButton(onClick = { pendingDeleteMailbox = null }) {
                     Text("取消")
                 }
+            }
+        )
+    }
+
+    pendingClearInboxMailbox?.let { target ->
+        AlertDialog(
+            onDismissRequest = { pendingClearInboxMailbox = null },
+            title = { Text("清空收件箱？") },
+            text = { Text("确定清空 ${target.name} 的全部收件？此操作不可恢复，邮箱地址本身将保留。") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        pendingClearInboxMailbox = null
+                        viewModel.clearMailboxInbox(target)
+                    }
+                ) {
+                    Text("清空收件箱", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingClearInboxMailbox = null }) {
+                    Text("取消")
+                }
+            }
+        )
+    }
+
+    pendingClearSentMailbox?.let { target ->
+        AlertDialog(
+            onDismissRequest = { pendingClearSentMailbox = null },
+            title = { Text("清空发件箱？") },
+            text = { Text("确定清空 ${target.name} 的全部发件记录？此操作不可恢复。") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        pendingClearSentMailbox = null
+                        viewModel.clearMailboxSentItems(target)
+                    }
+                ) {
+                    Text("清空发件箱", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingClearSentMailbox = null }) {
+                    Text("取消")
+                }
+            }
+        )
+    }
+
+    if (showDeleteCurrentAddressConfirm) {
+        AlertDialog(
+            onDismissRequest = { showDeleteCurrentAddressConfirm = false },
+            title = { Text("注销当前邮箱？") },
+            text = { Text("确定永久注销 ${state.session.currentAddress}？所有邮件将被删除且无法恢复。") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDeleteCurrentAddressConfirm = false
+                        showAccountPanel = false
+                        viewModel.deleteCurrentAddress()
+                    }
+                ) {
+                    Text("确认注销", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteCurrentAddressConfirm = false }) {
+                    Text("取消")
+                }
+            }
+        )
+    }
+
+    if (state.senderConfigAddress != null) {
+        SenderConfigDialog(
+            address = state.senderConfigAddress,
+            loading = state.senderConfigLoading,
+            saving = state.senderConfigSaving,
+            initialBalance = state.senderConfigCurrent?.balance ?: 0,
+            initialEnabled = (state.senderConfigCurrent?.enabled ?: 0) != 0,
+            onDismiss = { viewModel.dismissSenderConfig() },
+            onSave = { balance, enabled ->
+                viewModel.saveSenderConfig(state.senderConfigAddress, balance, enabled)
             }
         )
     }
@@ -229,7 +435,7 @@ fun MainScreen(
     if (state.credentialDialogAddress != null) {
         AlertDialog(
             onDismissRequest = { viewModel.dismissCredentialDialog() },
-            title = { Text("邮箱地址凭据 (JWT)") },
+            title = { Text("邮箱凭据 (JWT)") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
@@ -237,34 +443,39 @@ fun MainScreen(
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold
                     )
-                    if (state.credentialLoading) {
+                    if (state.credentialDialogLoading) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                            Text("正在获取凭据...", style = MaterialTheme.typography.bodySmall)
+                            Text("正在获取凭据...")
                         }
                     } else {
-                        SelectionContainer {
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant
+                        ) {
                             Text(
                                 text = state.credentialDialogJwt.orEmpty(),
-                                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace)
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(10.dp)
                             )
                         }
                     }
                 }
             },
             confirmButton = {
-                TextButton(
-                    enabled = !state.credentialDialogJwt.isNullOrBlank(),
-                    onClick = {
-                        clipboard.setText(AnnotatedString(state.credentialDialogJwt.orEmpty()))
-                        viewModel.showMessage("已复制邮箱凭据 JWT")
-                        viewModel.dismissCredentialDialog()
+                if (!state.credentialDialogLoading && !state.credentialDialogJwt.isNullOrBlank()) {
+                    TextButton(
+                        onClick = {
+                            copyToClipboard(context, "Jmail JWT", state.credentialDialogJwt)
+                            viewModel.showMessage("已复制邮箱凭据")
+                            viewModel.dismissCredentialDialog()
+                        }
+                    ) {
+                        Text("复制凭据")
                     }
-                ) {
-                    Text("复制凭据")
                 }
             },
             dismissButton = {
@@ -284,6 +495,9 @@ fun MainScreen(
                 showAccountPanel = false
                 viewModel.switchAccount(acc)
             },
+            onRemoveSavedAccount = { acc ->
+                viewModel.removeSavedAccount(acc.id)
+            },
             onAddAccount = {
                 showAccountPanel = false
                 viewModel.logout()
@@ -292,85 +506,110 @@ fun MainScreen(
                 showAccountPanel = false
                 viewModel.logout()
             },
-            onOpenAbout = {
+            onOpenSettings = {
                 showAccountPanel = false
-                showAboutDialog = true
-            }
-        )
-    }
-
-    if (showAboutDialog) {
-        AlertDialog(
-            onDismissRequest = { showAboutDialog = false },
-            title = { Text("关于 Jmail") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("版本：v1.1.0")
-                    Text("包名：asia.jpedu.mail")
-                    Text("接口：${state.session.baseUrl}")
-                    Text(
-                        text = "基于 Kotlin + Jetpack Compose + Material 3 构建，直连 cloudflare_temp_email v1.14.0 后端。",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                viewModel.openSettings()
             },
-            confirmButton = {
-                TextButton(onClick = { showAboutDialog = false }) {
-                    Text("确定")
-                }
-            }
+            onRefreshStats = { viewModel.refreshAdminStatistics() },
+            onRequestSendAccess = { viewModel.requestSendMailAccess() },
+            onDeleteCurrentAddress = { showDeleteCurrentAddressConfirm = true }
         )
     }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun MainScaffoldContent(
+    context: Context,
+    state: JmailUiState,
+    viewModel: JmailViewModel,
+    drawerState: androidx.compose.material3.DrawerState,
+    snackbarHostState: SnackbarHostState,
+    mailListState: LazyListState,
+    fabExpanded: Boolean,
+    isAdmin: Boolean,
+    inSingleMailboxView: Boolean,
+    avatarLabel: String,
+    canToggleRead: Boolean,
+    onOpenCreateDialog: () -> Unit,
+    onOpenAccountPanel: () -> Unit,
+    onRequestDeleteMailbox: (AddressItemDto) -> Unit,
+    onRequestClearInbox: (AddressItemDto) -> Unit,
+    onRequestClearSent: (AddressItemDto) -> Unit
+) {
+    val scope = rememberCoroutineScope()
+    val isMailboxTab = isAdmin && state.currentTab == MainTab.MAILBOXES && !inSingleMailboxView
 
     ModalNavigationDrawer(
         drawerState = drawerState,
         drawerContent = {
             ModalDrawerSheet(
-                modifier = Modifier.width(304.dp),
-                drawerContainerColor = MaterialTheme.colorScheme.background
+                drawerContainerColor = MaterialTheme.colorScheme.surface,
+                modifier = Modifier.width(304.dp)
             ) {
-                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                    Text(
-                        text = "Jmail",
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 18.dp)
-                    )
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(vertical = 8.dp)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp, vertical = 14.dp)
+                    ) {
+                        Text(
+                            text = "Jmail",
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = if (isAdmin) "管理员模式 · jpedu.asia" else state.session.currentAddress.ifBlank { "单邮箱模式" },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Spacer(modifier = Modifier.height(8.dp))
+
                     Text(
                         text = "全部标签",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 10.dp)
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp)
                     )
 
                     NavigationDrawerItem(
-                        label = { Text(if (isAdmin) "全部邮件" else "收件箱") },
-                        selected = !inSingleMailboxView && state.selectedTab == MainTab.ALL_MAILS && state.drawerFolder == DrawerFolder.ALL_MAILS,
+                        label = { Text("全部邮件") },
                         icon = { Icon(Icons.Default.AllInbox, contentDescription = null) },
                         badge = {
-                            if (state.mailsTotal > 0) {
-                                Text("${state.mailsTotal}", style = MaterialTheme.typography.labelMedium)
+                            val total = state.adminStatistics?.mailCount ?: state.mailsTotal
+                            if (total > 0) {
+                                Text("$total", style = MaterialTheme.typography.labelMedium)
                             }
                         },
+                        selected = !isMailboxTab && state.drawerFolder == DrawerFolder.ALL_MAIL && !inSingleMailboxView,
                         onClick = {
                             scope.launch { drawerState.close() }
-                            viewModel.selectDrawerFolder(DrawerFolder.ALL_MAILS)
+                            viewModel.selectDrawerFolder(DrawerFolder.ALL_MAIL)
                         },
                         modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
                     )
 
                     NavigationDrawerItem(
                         label = { Text("星标邮件") },
-                        selected = !inSingleMailboxView && state.selectedTab == MainTab.ALL_MAILS && state.drawerFolder == DrawerFolder.STARRED,
                         icon = { Icon(Icons.Default.Star, contentDescription = null) },
                         badge = {
                             if (state.starredIds.isNotEmpty()) {
                                 Text("${state.starredIds.size}", style = MaterialTheme.typography.labelMedium)
                             }
                         },
+                        selected = !isMailboxTab && state.drawerFolder == DrawerFolder.STARRED,
                         onClick = {
                             scope.launch { drawerState.close() }
                             viewModel.selectDrawerFolder(DrawerFolder.STARRED)
@@ -380,13 +619,16 @@ fun MainScreen(
 
                     NavigationDrawerItem(
                         label = { Text("已发送") },
-                        selected = !inSingleMailboxView && state.selectedTab == MainTab.ALL_MAILS && state.drawerFolder == DrawerFolder.SENT,
                         icon = { Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null) },
                         badge = {
-                            if (state.sentMails.isNotEmpty()) {
-                                Text("${state.sentMails.size}", style = MaterialTheme.typography.labelMedium)
+                            val count = state.sendboxTotal.takeIf { it > 0 }
+                                ?: state.adminStatistics?.sendMailCount?.takeIf { it > 0 }
+                                ?: state.sentMails.size
+                            if (count > 0) {
+                                Text("$count", style = MaterialTheme.typography.labelMedium)
                             }
                         },
+                        selected = !isMailboxTab && state.drawerFolder == DrawerFolder.SENT,
                         onClick = {
                             scope.launch { drawerState.close() }
                             viewModel.selectDrawerFolder(DrawerFolder.SENT)
@@ -396,13 +638,13 @@ fun MainScreen(
 
                     NavigationDrawerItem(
                         label = { Text("草稿箱") },
-                        selected = false,
                         icon = { Icon(Icons.Default.Drafts, contentDescription = null) },
                         badge = {
                             if (state.hasDraft) {
                                 Text("1", style = MaterialTheme.typography.labelMedium)
                             }
                         },
+                        selected = false,
                         onClick = {
                             scope.launch { drawerState.close() }
                             viewModel.openCompose()
@@ -411,24 +653,43 @@ fun MainScreen(
                     )
 
                     if (isAdmin) {
-                        Spacer(modifier = Modifier.height(6.dp))
+                        NavigationDrawerItem(
+                            label = { Text("未知邮件") },
+                            icon = { Icon(Icons.Default.HelpOutline, contentDescription = null) },
+                            badge = {
+                                if (state.unknownMailsTotal > 0) {
+                                    Text("${state.unknownMailsTotal}", style = MaterialTheme.typography.labelMedium)
+                                }
+                            },
+                            selected = !isMailboxTab && state.drawerFolder == DrawerFolder.UNKNOWN_MAILS,
+                            onClick = {
+                                scope.launch { drawerState.close() }
+                                viewModel.selectDrawerFolder(DrawerFolder.UNKNOWN_MAILS)
+                            },
+                            modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
+                        )
+
+                        Spacer(modifier = Modifier.height(8.dp))
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        Spacer(modifier = Modifier.height(8.dp))
+
                         Text(
                             text = "邮箱管理",
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 10.dp)
+                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp)
                         )
 
                         NavigationDrawerItem(
                             label = { Text("邮箱列表") },
-                            selected = !inSingleMailboxView && state.selectedTab == MainTab.MAILBOXES,
                             icon = { Icon(Icons.Default.AlternateEmail, contentDescription = null) },
                             badge = {
-                                if (state.addressesTotal > 0) {
-                                    Text("${state.addressesTotal}", style = MaterialTheme.typography.labelMedium)
+                                val count = state.adminStatistics?.addressCount ?: state.addressesTotal
+                                if (count > 0) {
+                                    Text("$count", style = MaterialTheme.typography.labelMedium)
                                 }
                             },
+                            selected = isMailboxTab,
                             onClick = {
                                 scope.launch { drawerState.close() }
                                 viewModel.selectTab(MainTab.MAILBOXES)
@@ -438,47 +699,41 @@ fun MainScreen(
 
                         NavigationDrawerItem(
                             label = { Text("新建邮箱") },
-                            selected = false,
                             icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                            selected = false,
                             onClick = {
                                 scope.launch { drawerState.close() }
-                                showCreateMailboxDialog = true
+                                onOpenCreateDialog()
                             },
                             modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    Text(
-                        text = "系统",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 10.dp)
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    NavigationDrawerItem(
+                        label = { Text("账号与凭据") },
+                        icon = { Icon(Icons.Default.AccountCircle, contentDescription = null) },
+                        selected = false,
+                        onClick = {
+                            scope.launch { drawerState.close() }
+                            onOpenAccountPanel()
+                        },
+                        modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
                     )
 
                     NavigationDrawerItem(
-                        label = { Text("账号与凭据面板") },
-                        selected = false,
+                        label = { Text("设置") },
                         icon = { Icon(Icons.Default.Settings, contentDescription = null) },
-                        onClick = {
-                            scope.launch { drawerState.close() }
-                            showAccountPanel = true
-                        },
-                        modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
-                    )
-
-                    NavigationDrawerItem(
-                        label = { Text("关于与接口信息") },
                         selected = false,
-                        icon = { Icon(Icons.Default.Info, contentDescription = null) },
                         onClick = {
                             scope.launch { drawerState.close() }
-                            showAboutDialog = true
+                            viewModel.openSettings()
                         },
                         modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
                     )
-                    Spacer(modifier = Modifier.height(16.dp))
                 }
             }
         }
@@ -487,27 +742,30 @@ fun MainScreen(
             containerColor = MaterialTheme.colorScheme.background,
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
             topBar = {
-                if (inSelectionMode) {
+                if (state.isSelectionMode) {
+                    val hasUnreadSelected = state.filteredMails.any { it.id in state.selectedMailIds && it.isUnread }
                     SelectionTopBar(
                         selectedCount = state.selectedMailIds.size,
-                        canToggleRead = !isAdmin,
-                        onClose = { viewModel.clearSelection() },
+                        canToggleRead = canToggleRead,
+                        hasUnreadSelected = hasUnreadSelected,
+                        onClearSelection = { viewModel.clearSelection() },
                         onDeleteSelected = { viewModel.batchDeleteSelected() },
-                        onMarkRead = { viewModel.batchMarkReadSelected(markUnread = false) },
-                        onMarkUnread = { viewModel.batchMarkReadSelected(markUnread = true) }
+                        onToggleReadSelected = { viewModel.batchMarkReadSelected(markUnread = !hasUnreadSelected) }
                     )
                 } else {
-                    val isMailboxTab = isAdmin && !inSingleMailboxView && state.selectedTab == MainTab.MAILBOXES
                     GmailSearchTopBar(
                         query = if (isMailboxTab) state.addressSearchQuery else state.mailSearchQuery,
                         placeholder = when {
+                            isMailboxTab -> "按地址关键字搜索邮箱"
                             inSingleMailboxView -> "在 ${state.activeMailboxFilter} 中搜索"
-                            isMailboxTab -> "按地址搜索邮箱"
+                            state.drawerFolder == DrawerFolder.STARRED -> "搜索星标邮件"
+                            state.drawerFolder == DrawerFolder.SENT -> "搜索已发邮件"
+                            state.drawerFolder == DrawerFolder.UNKNOWN_MAILS -> "搜索未知邮件"
                             else -> "在邮件中搜索"
                         },
                         avatarLabel = avatarLabel,
                         showBackButton = inSingleMailboxView,
-                        onLeadingClick = {
+                        onMenuOrBackClick = {
                             if (inSingleMailboxView) {
                                 viewModel.closeMailbox()
                             } else {
@@ -534,56 +792,62 @@ fun MainScreen(
                                 viewModel.updateMailSearchQuery("")
                             }
                         },
-                        onAvatarClick = { showAccountPanel = true }
+                        onAvatarClick = onOpenAccountPanel
                     )
                 }
             },
+            floatingActionButton = {
+                if (!state.isSelectionMode) {
+                    if (isMailboxTab) {
+                        ExtendedFloatingActionButton(
+                            onClick = onOpenCreateDialog,
+                            icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                            text = { Text("新建邮箱") },
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            shape = RoundedCornerShape(16.dp)
+                        )
+                    } else {
+                        ExtendedFloatingActionButton(
+                            onClick = { viewModel.openCompose() },
+                            expanded = fabExpanded,
+                            icon = { Icon(Icons.Default.Edit, contentDescription = "写邮件") },
+                            text = { Text("写邮件") },
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            shape = RoundedCornerShape(16.dp)
+                        )
+                    }
+                }
+            },
             bottomBar = {
-                if (isAdmin && !inSingleMailboxView && !inSelectionMode) {
-                    NavigationBar(containerColor = MaterialTheme.colorScheme.background) {
+                if (isAdmin && !inSingleMailboxView && !state.isSelectionMode) {
+                    NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                         NavigationBarItem(
-                            selected = state.selectedTab == MainTab.ALL_MAILS,
+                            selected = state.currentTab == MainTab.ALL_MAILS,
                             onClick = { viewModel.selectTab(MainTab.ALL_MAILS) },
                             icon = {
                                 BadgedBox(
                                     badge = {
                                         if (state.unreadCount > 0) {
-                                            Badge { Text("${state.unreadCount}") }
+                                            Badge {
+                                                Text(if (state.unreadCount > 99) "99+" else "${state.unreadCount}")
+                                            }
                                         }
                                     }
                                 ) {
-                                    Icon(Icons.Default.AllInbox, contentDescription = "全部邮件")
+                                    Icon(Icons.Default.Inbox, contentDescription = "全部邮件")
                                 }
                             },
                             label = { Text("全部邮件") }
                         )
                         NavigationBarItem(
-                            selected = state.selectedTab == MainTab.MAILBOXES,
+                            selected = state.currentTab == MainTab.MAILBOXES,
                             onClick = { viewModel.selectTab(MainTab.MAILBOXES) },
                             icon = { Icon(Icons.Default.AlternateEmail, contentDescription = "邮箱列表") },
                             label = { Text("邮箱列表") }
                         )
                     }
-                }
-            },
-            floatingActionButton = {
-                if (isAdmin && !inSingleMailboxView && state.selectedTab == MainTab.MAILBOXES) {
-                    ExtendedFloatingActionButton(
-                        onClick = { showCreateMailboxDialog = true },
-                        icon = { Icon(Icons.Default.Add, contentDescription = "新建邮箱") },
-                        text = { Text("新建邮箱") },
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                } else {
-                    ExtendedFloatingActionButton(
-                        onClick = { viewModel.openCompose() },
-                        expanded = fabExpanded,
-                        icon = { Icon(Icons.Default.Edit, contentDescription = "写邮件") },
-                        text = { Text("写邮件") },
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
                 }
             }
         ) { innerPadding ->
@@ -592,46 +856,69 @@ fun MainScreen(
                     .fillMaxSize()
                     .padding(innerPadding)
             ) {
-                if (isAdmin && !inSingleMailboxView && state.selectedTab == MainTab.MAILBOXES) {
-                    MailboxListPane(
-                        state = state,
-                        onRefresh = { viewModel.refreshAddresses(isPullRefresh = true) },
-                        onLoadMore = { viewModel.loadMoreAddresses() },
-                        onOpenMailbox = { viewModel.openMailbox(it.name) },
-                        onCopyAddress = { item ->
-                            clipboard.setText(AnnotatedString(item.name))
-                            viewModel.showMessage("已复制：${item.name}")
-                        },
-                        onViewCredential = { viewModel.loadAddressCredential(it) },
-                        onDeleteMailbox = { mailboxPendingDelete = it }
-                    )
-                } else if (state.drawerFolder == DrawerFolder.SENT && !inSingleMailboxView) {
-                    SentListPane(sentMails = state.sentMails)
-                } else {
-                    MailListPane(
-                        state = state,
-                        listState = mailListState,
-                        isAdmin = isAdmin,
-                        singleMailboxAddress = state.activeMailboxFilter ?: if (!isAdmin) state.session.currentAddress else null,
-                        onCopyCurrentAddress = { addr ->
-                            clipboard.setText(AnnotatedString(addr))
-                            viewModel.showMessage("已复制：$addr")
-                        },
-                        onRefresh = { viewModel.refreshMails(isPullRefresh = true) },
-                        onLoadMore = { viewModel.loadMoreMails() },
-                        onSelectMail = { mail ->
-                            if (inSelectionMode) {
-                                viewModel.toggleMailSelection(mail.id)
-                            } else {
-                                viewModel.selectMail(mail)
-                            }
-                        },
-                        onLongSelectMail = { viewModel.toggleMailSelection(it.id) },
-                        onToggleStar = { viewModel.toggleStar(it.id) },
-                        onToggleSelectAll = { viewModel.toggleSelectAllFiltered() },
-                        onToggleFilterBar = { viewModel.toggleFilterBar() },
-                        onQuickFilterChange = { viewModel.setQuickFilter(it) }
-                    )
+                when {
+                    isMailboxTab -> {
+                        MailboxListPane(
+                            state = state,
+                            onRefresh = { viewModel.refreshAddresses(isPullRefresh = true) },
+                            onLoadMore = { viewModel.loadMoreAddresses() },
+                            onOpenMailbox = { addr -> viewModel.openMailbox(addr) },
+                            onCopyAddress = { addr ->
+                                copyToClipboard(context, "Jmail Address", addr)
+                                viewModel.showMessage("已复制：$addr")
+                            },
+                            onViewCredential = { item -> viewModel.loadAddressCredential(item) },
+                            onConfigSender = { item -> viewModel.openSenderConfig(item.name) },
+                            onClearInbox = onRequestClearInbox,
+                            onClearSentItems = onRequestClearSent,
+                            onDeleteMailbox = onRequestDeleteMailbox
+                        )
+                    }
+                    state.drawerFolder == DrawerFolder.SENT -> {
+                        SendboxListPane(
+                            state = state,
+                            onRefresh = { viewModel.refreshSendbox(isPullRefresh = true) },
+                            onLoadMore = { viewModel.loadMoreSendbox() },
+                            onSelectSentMail = { viewModel.selectSentMail(it) }
+                        )
+                    }
+                    else -> {
+                        MailListPane(
+                            state = state,
+                            listState = mailListState,
+                            isAdmin = isAdmin,
+                            canToggleRead = canToggleRead,
+                            singleMailboxAddress = state.activeMailboxFilter ?: if (!isAdmin) state.session.currentAddress else null,
+                            onCopySingleAddress = { addr ->
+                                copyToClipboard(context, "Jmail Address", addr)
+                                viewModel.showMessage("已复制：$addr")
+                            },
+                            onRefresh = {
+                                if (state.drawerFolder == DrawerFolder.UNKNOWN_MAILS) {
+                                    viewModel.refreshUnknownMails(isPullRefresh = true)
+                                } else {
+                                    viewModel.refreshMails(isPullRefresh = true)
+                                }
+                            },
+                            onLoadMore = { viewModel.loadMoreMails() },
+                            onSelectMail = { mail ->
+                                if (state.isSelectionMode) {
+                                    viewModel.toggleMailSelection(mail.id)
+                                } else {
+                                    viewModel.selectMail(mail)
+                                }
+                            },
+                            onLongClickMail = { mail -> viewModel.toggleMailSelection(mail.id) },
+                            onAvatarClickMail = { mail -> viewModel.toggleMailSelection(mail.id) },
+                            onStarClick = { mail -> viewModel.toggleStar(mail.id) },
+                            onSwipeDelete = { mail -> viewModel.swipeDeleteMail(mail) },
+                            onSwipeToggleRead = { mail -> viewModel.toggleMailReadStatus(mail, markUnread = !mail.isUnread) },
+                            onToggleSelectAll = { viewModel.toggleSelectAllFiltered() },
+                            onToggleFilterBar = { viewModel.toggleFilterBar() },
+                            onQuickFilterChange = { viewModel.setQuickFilter(it) },
+                            onSelectMailboxFilter = { addr -> viewModel.selectMailboxFilterFromChip(addr) }
+                        )
+                    }
                 }
             }
         }
@@ -642,208 +929,294 @@ fun MainScreen(
 @Composable
 private fun MailListPane(
     state: JmailUiState,
-    listState: androidx.compose.foundation.lazy.LazyListState,
+    listState: LazyListState,
     isAdmin: Boolean,
+    canToggleRead: Boolean,
     singleMailboxAddress: String?,
-    onCopyCurrentAddress: (String) -> Unit,
+    onCopySingleAddress: (String) -> Unit,
     onRefresh: () -> Unit,
     onLoadMore: () -> Unit,
-    onSelectMail: (ParsedMail) -> Unit,
-    onLongSelectMail: (ParsedMail) -> Unit,
-    onToggleStar: (ParsedMail) -> Unit,
+    onSelectMail: (asia.jpedu.mail.data.model.ParsedMail) -> Unit,
+    onLongClickMail: (asia.jpedu.mail.data.model.ParsedMail) -> Unit,
+    onAvatarClickMail: (asia.jpedu.mail.data.model.ParsedMail) -> Unit,
+    onStarClick: (asia.jpedu.mail.data.model.ParsedMail) -> Unit,
+    onSwipeDelete: (asia.jpedu.mail.data.model.ParsedMail) -> Unit,
+    onSwipeToggleRead: (asia.jpedu.mail.data.model.ParsedMail) -> Unit,
     onToggleSelectAll: () -> Unit,
     onToggleFilterBar: () -> Unit,
-    onQuickFilterChange: (MailQuickFilter) -> Unit
+    onQuickFilterChange: (MailQuickFilter) -> Unit,
+    onSelectMailboxFilter: (String?) -> Unit
 ) {
-    val inSelectionMode = state.selectedMailIds.isNotEmpty()
-    val visibleMails = state.filteredMails
-    val allSelected = visibleMails.isNotEmpty() && visibleMails.all { it.id in state.selectedMailIds }
+    val isUnknownFolder = state.drawerFolder == DrawerFolder.UNKNOWN_MAILS
+    val isRefreshing = if (isUnknownFolder) state.unknownMailsRefreshing else state.mailsRefreshing
+    val isLoading = if (isUnknownFolder) state.unknownMailsLoading else state.mailsLoading
+    val isLoadingMore = if (isUnknownFolder) state.unknownMailsLoadingMore else state.mailsLoadingMore
+    val hasMore = if (isUnknownFolder) state.unknownMailsHasMore else state.mailsHasMore
+    val errMsg = if (isUnknownFolder) state.unknownMailsError else state.mailError
+    val rawListEmpty = if (isUnknownFolder) state.unknownMails.isEmpty() else state.mails.isEmpty()
+    val totalCount = if (isUnknownFolder) state.unknownMailsTotal else state.mailsTotal
+
+    val mails = state.filteredMails
+    val allSelected = mails.isNotEmpty() && mails.all { it.id in state.selectedMailIds }
+    var mailboxFilterMenuExpanded by remember { mutableStateOf(false) }
 
     PullToRefreshBox(
-        isRefreshing = state.mailsRefreshing,
+        isRefreshing = isRefreshing,
         onRefresh = onRefresh,
         modifier = Modifier.fillMaxSize()
     ) {
-        when {
-            state.mailsLoading -> {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
+        Column(modifier = Modifier.fillMaxSize()) {
+            if (!singleMailboxAddress.isNullOrBlank() && !isUnknownFolder) {
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 4.dp)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = singleMailboxAddress,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
+                        )
+                        TextButton(onClick = { onCopySingleAddress(singleMailboxAddress) }) {
+                            Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("复制")
+                        }
+                    }
                 }
             }
-            !state.mailError.isNullOrBlank() && state.mails.isEmpty() -> {
-                ErrorEmptyState(message = state.mailError, onRetry = onRefresh)
+
+            if (state.isSelectionMode) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Checkbox(
+                        checked = allSelected,
+                        onCheckedChange = { onToggleSelectAll() }
+                    )
+                    Text(
+                        text = if (allSelected) "取消全选" else "全选当前列表 (${mails.size})",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.clickable { onToggleSelectAll() }
+                    )
+                }
+            } else if (state.showFilterBar) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = 12.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (isAdmin && !isUnknownFolder && state.addresses.isNotEmpty()) {
+                        Box {
+                            val label = state.activeMailboxFilter?.substringBefore("@")?.let { "邮箱: $it" } ?: "收件邮箱"
+                            GmailCompactFilterChip(
+                                label = label,
+                                selected = state.activeMailboxFilter != null,
+                                showDropdownArrow = true,
+                                onClick = { mailboxFilterMenuExpanded = true }
+                            )
+                            DropdownMenu(
+                                expanded = mailboxFilterMenuExpanded,
+                                onDismissRequest = { mailboxFilterMenuExpanded = false }
+                            ) {
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            text = "全部邮箱",
+                                            fontWeight = if (state.activeMailboxFilter == null) FontWeight.SemiBold else FontWeight.Normal
+                                        )
+                                    },
+                                    onClick = {
+                                        mailboxFilterMenuExpanded = false
+                                        onSelectMailboxFilter(null)
+                                    }
+                                )
+                                state.addresses.forEach { addr ->
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(
+                                                text = "${addr.name} (${addr.mailCount})",
+                                                fontWeight = if (addr.name == state.activeMailboxFilter) FontWeight.SemiBold else FontWeight.Normal
+                                            )
+                                        },
+                                        onClick = {
+                                            mailboxFilterMenuExpanded = false
+                                            onSelectMailboxFilter(addr.name)
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    GmailCompactFilterChip(
+                        label = "全部",
+                        selected = state.quickFilter == MailQuickFilter.ALL,
+                        onClick = { onQuickFilterChange(MailQuickFilter.ALL) }
+                    )
+                    GmailCompactFilterChip(
+                        label = "仅未读",
+                        selected = state.quickFilter == MailQuickFilter.UNREAD,
+                        onClick = { onQuickFilterChange(MailQuickFilter.UNREAD) }
+                    )
+                    GmailCompactFilterChip(
+                        label = "含附件",
+                        selected = state.quickFilter == MailQuickFilter.HAS_ATTACHMENT,
+                        onClick = { onQuickFilterChange(MailQuickFilter.HAS_ATTACHMENT) }
+                    )
+                }
             }
-            else -> {
-                LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
-                    if (inSelectionMode) {
-                        item(key = "select_all_bar") {
+
+            when {
+                isLoading -> {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
+                    }
+                }
+                !errMsg.isNullOrBlank() && rawListEmpty -> {
+                    ErrorEmptyState(message = errMsg, onRetry = onRefresh)
+                }
+                else -> {
+                    LazyColumn(
+                        state = listState,
+                        contentPadding = PaddingValues(bottom = 88.dp, top = 2.dp),
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        item(key = "section_header") {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clickable { onToggleSelectAll() }
-                                    .padding(horizontal = 14.dp, vertical = 4.dp),
+                                    .padding(horizontal = 16.dp, vertical = 6.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Checkbox(
-                                    checked = allSelected,
-                                    onCheckedChange = { onToggleSelectAll() }
-                                )
+                                val headerTitle = when (state.drawerFolder) {
+                                    DrawerFolder.STARRED -> "星标邮件 · ${mails.size} 封"
+                                    DrawerFolder.UNKNOWN_MAILS -> "未知邮件 · 共 $totalCount 封"
+                                    else -> "收件箱 · 共 $totalCount 封"
+                                }
                                 Text(
-                                    text = if (allSelected) "取消全选" else "全选当前列表",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurface
+                                    text = headerTitle,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.weight(1f)
                                 )
-                            }
-                        }
-                    } else if (state.showFilterBar) {
-                        item(key = "filter_chips_bar") {
-                            LazyRow(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 14.dp, vertical = 2.dp),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                item {
-                                    FilterChip(
-                                        selected = state.quickFilter == MailQuickFilter.ALL,
-                                        onClick = { onQuickFilterChange(MailQuickFilter.ALL) },
-                                        label = { Text("全部") }
-                                    )
-                                }
-                                item {
-                                    FilterChip(
-                                        selected = state.quickFilter == MailQuickFilter.UNREAD,
-                                        onClick = { onQuickFilterChange(MailQuickFilter.UNREAD) },
-                                        label = { Text("仅未读") }
-                                    )
-                                }
-                                item {
-                                    FilterChip(
-                                        selected = state.quickFilter == MailQuickFilter.HAS_ATTACHMENT,
-                                        onClick = { onQuickFilterChange(MailQuickFilter.HAS_ATTACHMENT) },
-                                        label = { Text("含附件") }
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    item(key = "section_header") {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            val titleText = when {
-                                !singleMailboxAddress.isNullOrBlank() -> "$singleMailboxAddress · ${state.mailsTotal} 封"
-                                state.drawerFolder == DrawerFolder.STARRED -> "星标邮件 · ${visibleMails.size} 封"
-                                else -> "全部邮件 · ${state.mailsTotal} 封"
-                            }
-                            Text(
-                                text = titleText,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f)
-                            )
-                            if (!singleMailboxAddress.isNullOrBlank()) {
-                                IconButton(
-                                    onClick = { onCopyCurrentAddress(singleMailboxAddress) },
-                                    modifier = Modifier.size(30.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.ContentCopy,
-                                        contentDescription = "复制当前邮箱地址",
-                                        modifier = Modifier.size(16.dp),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-                            if (!inSelectionMode) {
-                                Row(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .clickable { onToggleFilterBar() }
-                                        .padding(horizontal = 6.dp, vertical = 4.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.FilterList,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(15.dp),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                    Spacer(modifier = Modifier.width(4.dp))
-                                    Text(
-                                        text = if (state.showFilterBar) "隐藏筛选" else "筛选",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    if (visibleMails.isEmpty()) {
-                        item(key = "empty_mails") {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 80.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = if (state.mailSearchQuery.isNotBlank() || state.quickFilter != MailQuickFilter.ALL) {
-                                        "当前筛选条件下无匹配邮件"
-                                    } else if (state.drawerFolder == DrawerFolder.STARRED) {
-                                        "暂无星标邮件，点卡片右侧星标即可收藏"
-                                    } else {
-                                        "暂无邮件"
-                                    },
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-                    } else {
-                        items(visibleMails, key = { it.id }) { mail ->
-                            MailListRow(
-                                mail = mail,
-                                showRecipientBadge = isAdmin && state.activeMailboxFilter == null,
-                                isSelected = mail.id in state.selectedMailIds,
-                                isStarred = mail.id in state.starredIds,
-                                onClick = { onSelectMail(mail) },
-                                onLongClick = { onLongSelectMail(mail) },
-                                onAvatarClick = { onLongSelectMail(mail) },
-                                onToggleStar = { onToggleStar(mail) }
-                            )
-                        }
-                    }
-
-                    if (state.mailsHasMore && state.drawerFolder == DrawerFolder.ALL_MAILS) {
-                        item(key = "load_more_mails") {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 16.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                if (state.mailsLoadingMore) {
-                                    CircularProgressIndicator(modifier = Modifier.size(24.dp))
-                                } else {
-                                    OutlinedButton(onClick = onLoadMore) {
-                                        Text("加载更多邮件")
+                                if (!state.isSelectionMode) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .clickable { onToggleFilterBar() }
+                                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.FilterList,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Text(
+                                            text = if (state.showFilterBar) "隐藏筛选" else "筛选",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
                                     }
                                 }
                             }
                         }
-                    }
 
-                    item(key = "bottom_spacer") {
-                        Spacer(modifier = Modifier.height(88.dp))
+                        if (mails.isEmpty()) {
+                            item(key = "empty_mails") {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 24.dp, vertical = 48.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Text(
+                                        text = when {
+                                            state.drawerFolder == DrawerFolder.STARRED -> "暂无星标邮件，点击卡片右侧星标即可收藏"
+                                            state.drawerFolder == DrawerFolder.UNKNOWN_MAILS -> "暂无未知收件人邮件"
+                                            state.mailSearchQuery.isNotBlank() || state.quickFilter != MailQuickFilter.ALL ->
+                                                "当前已加载页中未找到匹配邮件"
+                                            else -> "暂无邮件"
+                                        },
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    if (hasMore && (state.mailSearchQuery.isNotBlank() || state.quickFilter != MailQuickFilter.ALL)) {
+                                        OutlinedButton(
+                                            onClick = onLoadMore,
+                                            enabled = !isLoadingMore
+                                        ) {
+                                            if (isLoadingMore) {
+                                                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                                                Spacer(modifier = Modifier.width(8.dp))
+                                            }
+                                            Text("从服务器加载更多以继续查找")
+                                        }
+                                    }
+                                }
+                            }
+                        } else {
+                            items(mails, key = { it.id }) { mail ->
+                                SwipeableMailListRow(
+                                    mail = mail,
+                                    showRecipientBadge = isAdmin && state.activeMailboxFilter == null,
+                                    isStarred = mail.id in state.starredIds,
+                                    isSelected = mail.id in state.selectedMailIds,
+                                    isSelectionMode = state.isSelectionMode,
+                                    canToggleRead = canToggleRead,
+                                    onClick = { onSelectMail(mail) },
+                                    onLongClick = { onLongClickMail(mail) },
+                                    onAvatarClick = { onAvatarClickMail(mail) },
+                                    onStarClick = { onStarClick(mail) },
+                                    onSwipeDelete = { onSwipeDelete(mail) },
+                                    onSwipeToggleRead = { onSwipeToggleRead(mail) }
+                                )
+                            }
+                        }
+
+                        if (hasMore && mails.isNotEmpty()) {
+                            item(key = "load_more_mails") {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 14.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    if (isLoadingMore) {
+                                        CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+                                    } else {
+                                        TextButton(onClick = onLoadMore) {
+                                            Text(
+                                                if (state.mailSearchQuery.isNotBlank()) "加载更多以继续查找"
+                                                else "加载更多邮件"
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -851,84 +1224,428 @@ private fun MailListPane(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SentListPane(sentMails: List<LocalSentMail>) {
-    val fmt = remember { SimpleDateFormat("MM/dd HH:mm", Locale.getDefault()) }
-    if (sentMails.isEmpty()) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(
-                text = "暂无本机发信记录",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        return
-    }
-    LazyColumn(modifier = Modifier.fillMaxSize()) {
-        item(key = "sent_header") {
-            Text(
-                text = "已发送 · ${sentMails.size} 封",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-            )
-        }
-        items(sentMails, key = { it.id }) { item ->
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surface,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 10.dp, vertical = 2.dp)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.Top
+private fun SendboxListPane(
+    state: JmailUiState,
+    onRefresh: () -> Unit,
+    onLoadMore: () -> Unit,
+    onSelectSentMail: (SentMailItem) -> Unit
+) {
+    val items = state.filteredSendboxMails
+    PullToRefreshBox(
+        isRefreshing = state.sendboxRefreshing,
+        onRefresh = onRefresh,
+        modifier = Modifier.fillMaxSize()
+    ) {
+        when {
+            state.sendboxLoading -> {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+            }
+            !state.sendboxError.isNullOrBlank() && state.sendboxMails.isEmpty() -> {
+                ErrorEmptyState(message = state.sendboxError, onRetry = onRefresh)
+            }
+            items.isEmpty() -> {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(
+                        text = if (state.mailSearchQuery.isNotBlank()) "未找到匹配的已发邮件" else "服务端暂无已发邮件记录",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            else -> {
+                LazyColumn(
+                    contentPadding = PaddingValues(bottom = 88.dp, top = 4.dp),
+                    modifier = Modifier.fillMaxSize()
                 ) {
-                    SenderAvatar(label = item.toAddress, size = 40.dp)
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "收件人：${item.toAddress}",
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = fmt.format(Date(item.sentAtMillis)),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(2.dp))
+                    item(key = "sent_header") {
                         Text(
-                            text = item.subject,
-                            style = MaterialTheme.typography.bodyMedium,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = item.body.replace('\n', ' ').take(120),
-                            style = MaterialTheme.typography.bodySmall,
+                            text = "已发送（服务端）· 共 ${state.sendboxTotal} 封",
+                            style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
                         )
+                    }
+                    items(items, key = { it.id }) { item ->
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = MaterialTheme.colorScheme.surface,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 10.dp, vertical = 3.dp)
+                                .clip(RoundedCornerShape(16.dp))
+                                .clickable { onSelectSentMail(item) }
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.Top
+                            ) {
+                                SenderAvatar(label = item.toAddress.ifBlank { item.fromAddress }, size = 40.dp)
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(
+                                            text = "发至：${item.toAddress.ifBlank { "(未知收件人)" }}",
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.SemiBold,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        Text(
+                                            text = item.dateDisplay,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.height(2.dp))
+                                    Text(
+                                        text = item.subject,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.Medium,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Spacer(modifier = Modifier.height(2.dp))
+                                    Text(
+                                        text = item.snippet.ifBlank { "(无正文内容)" },
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    if (item.fromAddress.isNotBlank()) {
+                                        Spacer(modifier = Modifier.height(4.dp))
+                                        Text(
+                                            text = "发件邮箱：${item.fromAddress}",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if (state.sendboxHasMore) {
+                        item(key = "load_more_sendbox") {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 14.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (state.sendboxLoadingMore) {
+                                    CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+                                } else {
+                                    TextButton(onClick = onLoadMore) {
+                                        Text("加载更多已发邮件")
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
         }
-        item(key = "sent_spacer") { Spacer(modifier = Modifier.height(88.dp)) }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SentMailDetailScreen(
+    item: SentMailItem,
+    onBack: () -> Unit,
+    onDelete: () -> Unit
+) {
+    var showRaw by remember { mutableStateOf(false) }
+    var showDeleteConfirm by remember { mutableStateOf(false) }
+
+    if (showDeleteConfirm) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirm = false },
+            title = { Text("删除发件记录？") },
+            text = { Text("删除后将从服务端发件箱移除，无法恢复。") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDeleteConfirm = false
+                        onDelete()
+                    }
+                ) {
+                    Text("删除", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteConfirm = false }) {
+                    Text("取消")
+                }
+            }
+        )
+    }
+
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.surface,
+        topBar = {
+            TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
+                title = { Text("已发邮件", style = MaterialTheme.typography.titleMedium) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { showRaw = !showRaw }) {
+                        Icon(Icons.Default.Code, contentDescription = "查看原始数据")
+                    }
+                    IconButton(onClick = { showDeleteConfirm = true }) {
+                        Icon(Icons.Default.DeleteOutline, contentDescription = "删除发件记录")
+                    }
+                }
+            )
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(
+                text = item.subject,
+                style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text("发件人：${if (item.fromName.isNotBlank()) "${item.fromName} <${item.fromAddress}>" else item.fromAddress}", style = MaterialTheme.typography.bodySmall)
+                    Text("收件人：${if (item.toName.isNotBlank()) "${item.toName} <${item.toAddress}>" else item.toAddress}", style = MaterialTheme.typography.bodySmall)
+                    Text("时间：${item.fullDateDisplay.ifBlank { item.createdAtRaw }}", style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            when {
+                showRaw -> {
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = item.rawContent.ifBlank { "(无原始数据)" },
+                            style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                            modifier = Modifier.padding(12.dp)
+                        )
+                    }
+                }
+                item.isHtml && item.body.isNotBlank() -> {
+                    val htmlDoc = remember(item.id, item.body) {
+                        "<!DOCTYPE html><html><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" /><style>body{font-family:sans-serif;font-size:15px;line-height:1.55;color:#202124;margin:0;padding:4px 0;word-break:break-word;}</style></head><body>${item.body}</body></html>"
+                    }
+                    AndroidView(
+                        factory = { ctx ->
+                            WebView(ctx).apply {
+                                settings.javaScriptEnabled = false
+                                settings.allowFileAccess = false
+                                settings.allowContentAccess = false
+                                settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                            }
+                        },
+                        update = { it.loadDataWithBaseURL(null, htmlDoc, "text/html", "utf-8", null) },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+                else -> {
+                    Text(
+                        text = item.body.ifBlank { "(无正文内容)" },
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SettingsScreen(
+    state: JmailUiState,
+    snackbarHostState: SnackbarHostState,
+    onBack: () -> Unit,
+    onUpdatePreferences: (AppPreferences) -> Unit,
+    onClearAttachmentCache: () -> Unit
+) {
+    val prefs = state.appPreferences
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        topBar = {
+            TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
+                title = { Text("设置") },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                    }
+                }
+            )
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            // Card 1: Display & Reading preferences
+            Surface(
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.surface,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Text("外观与阅读", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("主题模式", style = MaterialTheme.typography.bodyMedium)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilterChip(
+                                selected = prefs.themeMode == ThemeMode.SYSTEM,
+                                onClick = { onUpdatePreferences(prefs.copy(themeMode = ThemeMode.SYSTEM)) },
+                                label = { Text("跟随系统") }
+                            )
+                            FilterChip(
+                                selected = prefs.themeMode == ThemeMode.LIGHT,
+                                onClick = { onUpdatePreferences(prefs.copy(themeMode = ThemeMode.LIGHT)) },
+                                label = { Text("浅色") }
+                            )
+                            FilterChip(
+                                selected = prefs.themeMode == ThemeMode.DARK,
+                                onClick = { onUpdatePreferences(prefs.copy(themeMode = ThemeMode.DARK)) },
+                                label = { Text("深色") }
+                            )
+                        }
+                    }
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("邮件详情默认视图", style = MaterialTheme.typography.bodyMedium)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilterChip(
+                                selected = prefs.defaultMailView == DefaultMailView.HTML,
+                                onClick = { onUpdatePreferences(prefs.copy(defaultMailView = DefaultMailView.HTML)) },
+                                label = { Text("网页视图 (HTML)") }
+                            )
+                            FilterChip(
+                                selected = prefs.defaultMailView == DefaultMailView.TEXT,
+                                onClick = { onUpdatePreferences(prefs.copy(defaultMailView = DefaultMailView.TEXT)) },
+                                label = { Text("纯文本") }
+                            )
+                        }
+                    }
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("单页拉取条数", style = MaterialTheme.typography.bodyMedium)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf(10, 20, 30, 50).forEach { size ->
+                                FilterChip(
+                                    selected = prefs.pageSize == size,
+                                    onClick = { onUpdatePreferences(prefs.copy(pageSize = size)) },
+                                    label = { Text("$size 条") }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Card 2: Cache management
+            Surface(
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.surface,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .clickable(onClick = onClearAttachmentCache)
+            ) {
+                Row(
+                    modifier = Modifier.padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Default.CleaningServices, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Spacer(modifier = Modifier.width(14.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("清理附件缓存", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                        Text(
+                            text = "清理打开或分享附件时写入本机的临时文件",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+
+            // Card 3: Site announcement & server info
+            Surface(
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.surface,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text("服务器与站点信息", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    Text("应用版本：Jmail v1.1.0 (asia.jpedu.mail)", style = MaterialTheme.typography.bodySmall)
+                    Text("接口地址：${state.session.baseUrl}", style = MaterialTheme.typography.bodySmall)
+                    val domains = state.availableDomains.joinToString(", ")
+                    Text("可用域名：$domains", style = MaterialTheme.typography.bodySmall)
+                    val contact = state.openSettings?.adminContact?.takeIf { it.isNotBlank() }
+                    if (contact != null) {
+                        Text("管理员联系：$contact", style = MaterialTheme.typography.bodySmall)
+                    }
+                    val announcement = state.openSettings?.announcement?.takeIf { it.isNotBlank() }
+                    if (announcement != null) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = "站点公告：${announcement.replace(Regex("<[^>]+>"), "").trim()}",
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(10.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -938,9 +1655,13 @@ private fun AccountPanelDialog(
     avatarLabel: String,
     onDismiss: () -> Unit,
     onSwitchAccount: (SavedAccount) -> Unit,
+    onRemoveSavedAccount: (SavedAccount) -> Unit,
     onAddAccount: () -> Unit,
     onLogout: () -> Unit,
-    onOpenAbout: () -> Unit
+    onOpenSettings: () -> Unit,
+    onRefreshStats: () -> Unit,
+    onRequestSendAccess: () -> Unit,
+    onDeleteCurrentAddress: () -> Unit
 ) {
     val isAdmin = state.session.authMode == AuthMode.ADMIN
     Dialog(
@@ -1028,7 +1749,7 @@ private fun AccountPanelDialog(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clickable { onSwitchAccount(acc) }
-                                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                                    .padding(start = 16.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 SenderAvatar(label = acc.label, size = 34.dp)
@@ -1045,6 +1766,14 @@ private fun AccountPanelDialog(
                                         text = if (acc.authMode == AuthMode.ADMIN) "管理员模式" else "单邮箱凭据",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                IconButton(onClick = { onRemoveSavedAccount(acc) }) {
+                                    Icon(
+                                        imageVector = Icons.Default.Close,
+                                        contentDescription = "移除已保存账号",
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(18.dp)
                                     )
                                 }
                             }
@@ -1064,6 +1793,21 @@ private fun AccountPanelDialog(
                         Text("添加 / 切换其他账号", style = MaterialTheme.typography.bodyMedium)
                     }
 
+                    if (!isAdmin && state.openSettings?.enableUserDeleteEmail == true) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onDeleteCurrentAddress() }
+                                .padding(horizontal = 16.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.DeleteForever, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                            Spacer(modifier = Modifier.width(14.dp))
+                            Text("注销当前邮箱", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                        }
+                    }
+
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
                     Row(
                         modifier = Modifier
@@ -1079,14 +1823,14 @@ private fun AccountPanelDialog(
                 }
             }
 
-            // Card 2: Server & App config
+            // Card 2: Settings entry
             Surface(
                 shape = RoundedCornerShape(20.dp),
                 color = MaterialTheme.colorScheme.surface,
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(20.dp))
-                    .clickable { onOpenAbout() }
+                    .clickable { onOpenSettings() }
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 15.dp),
@@ -1095,9 +1839,9 @@ private fun AccountPanelDialog(
                     Icon(Icons.Default.Settings, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Spacer(modifier = Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("服务器与关于信息", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                        Text("应用设置与站点信息", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                         Text(
-                            text = "${state.session.baseUrl} · v1.1.0",
+                            text = "主题模式、默认视图、单页条数与缓存清理",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -1105,44 +1849,156 @@ private fun AccountPanelDialog(
                 }
             }
 
-            // Card 3: Balance / Stats progress card
+            // Card 3: Real server statistics (Admin) or send balance (JWT)
             Surface(
                 shape = RoundedCornerShape(20.dp),
                 color = MaterialTheme.colorScheme.surface,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val headerText = if (!isAdmin && state.sendBalance != null) {
-                        "当前邮箱发信余额：${state.sendBalance}"
+                    if (isAdmin) {
+                        val stats = state.adminStatistics
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = "全站实时统计",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.weight(1f)
+                            )
+                            IconButton(onClick = onRefreshStats, modifier = Modifier.size(30.dp)) {
+                                Icon(Icons.Default.Refresh, contentDescription = "刷新统计", modifier = Modifier.size(18.dp))
+                            }
+                        }
+                        if (stats != null) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                StatPill("邮箱数", "${stats.addressCount}")
+                                StatPill("收件数", "${stats.mailCount}")
+                                StatPill("发件数", "${stats.sendMailCount}")
+                            }
+                            if (stats.activeAddressCount7d != null || stats.activeAddressCount30d != null) {
+                                Text(
+                                    text = "近 7 天活跃邮箱：${stats.activeAddressCount7d ?: 0} · 近 30 天：${stats.activeAddressCount30d ?: 0}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        } else {
+                            Text(
+                                text = "已管邮箱 ${state.addressesTotal} 个 · 收件 ${state.mailsTotal} 封",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     } else {
-                        "已管邮箱 ${state.addressesTotal} 个 · 邮件 ${state.mailsTotal} 封"
+                        val bal = state.sendBalance
+                        Text(
+                            text = if (bal != null) "当前邮箱发信余额：$bal" else "发信余额：未获取",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        if (bal != null && bal <= 0) {
+                            OutlinedButton(
+                                onClick = onRequestSendAccess,
+                                enabled = !state.requestingSendAccess,
+                                shape = RoundedCornerShape(18.dp)
+                            ) {
+                                Text(if (state.requestingSendAccess) "申请中..." else "申请发信权限")
+                            }
+                        }
+                        Text(
+                            text = "本机星标 ${state.starredIds.size} 封 · 已收邮件 ${state.mailsTotal} 封",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
-                    val progress = if (!isAdmin && state.sendBalance != null) {
-                        (state.sendBalance.coerceIn(0, 100)) / 100f
-                    } else {
-                        ((state.mailsTotal.coerceAtMost(500)) / 500f).coerceAtLeast(0.05f)
-                    }
-                    Text(
-                        text = headerText,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium
-                    )
-                    LinearProgressIndicator(
-                        progress = { progress },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(6.dp)
-                            .clip(CircleShape)
-                    )
-                    Text(
-                        text = "本机星标 ${state.starredIds.size} 封 · 本机发信记录 ${state.sentMails.size} 封",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
                 }
             }
         }
     }
+}
+
+@Composable
+private fun StatPill(label: String, value: String) {
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun SenderConfigDialog(
+    address: String,
+    loading: Boolean,
+    saving: Boolean,
+    initialBalance: Int,
+    initialEnabled: Boolean,
+    onDismiss: () -> Unit,
+    onSave: (balance: Int, enabled: Boolean) -> Unit
+) {
+    var enabled by remember(address, initialEnabled, loading) { mutableStateOf(initialEnabled) }
+    var balanceText by remember(address, initialBalance, loading) { mutableStateOf(initialBalance.toString()) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("发信权限与额度") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(address, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                if (loading) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                        Text("正在读取当前配置...")
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text("允许发信", style = MaterialTheme.typography.bodyMedium)
+                        Switch(checked = enabled, onCheckedChange = { enabled = it })
+                    }
+                    OutlinedTextField(
+                        value = balanceText,
+                        onValueChange = { input -> balanceText = input.filter { it.isDigit() } },
+                        label = { Text("剩余发信额度") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            if (!loading) {
+                TextButton(
+                    onClick = { onSave(balanceText.toIntOrNull() ?: 0, enabled) },
+                    enabled = !saving
+                ) {
+                    Text(if (saving) "保存中..." else "保存")
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, enabled = !saving) {
+                Text("取消")
+            }
+        }
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -1151,9 +2007,12 @@ private fun MailboxListPane(
     state: JmailUiState,
     onRefresh: () -> Unit,
     onLoadMore: () -> Unit,
-    onOpenMailbox: (AddressItemDto) -> Unit,
-    onCopyAddress: (AddressItemDto) -> Unit,
+    onOpenMailbox: (String) -> Unit,
+    onCopyAddress: (String) -> Unit,
     onViewCredential: (AddressItemDto) -> Unit,
+    onConfigSender: (AddressItemDto) -> Unit,
+    onClearInbox: (AddressItemDto) -> Unit,
+    onClearSentItems: (AddressItemDto) -> Unit,
     onDeleteMailbox: (AddressItemDto) -> Unit
 ) {
     PullToRefreshBox(
@@ -1180,8 +2039,11 @@ private fun MailboxListPane(
                 }
             }
             else -> {
-                LazyColumn(modifier = Modifier.fillMaxSize()) {
-                    item(key = "mailbox_header") {
+                LazyColumn(
+                    contentPadding = PaddingValues(bottom = 88.dp, top = 4.dp),
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    item(key = "addr_header") {
                         Text(
                             text = "邮箱列表 · 共 ${state.addressesTotal} 个",
                             style = MaterialTheme.typography.labelMedium,
@@ -1189,38 +2051,35 @@ private fun MailboxListPane(
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
                         )
                     }
-
                     items(state.addresses, key = { it.id }) { item ->
                         MailboxListRow(
                             item = item,
-                            onClick = { onOpenMailbox(item) },
-                            onCopyAddress = { onCopyAddress(item) },
+                            onClick = { onOpenMailbox(item.name) },
+                            onCopyAddress = { onCopyAddress(item.name) },
                             onViewCredential = { onViewCredential(item) },
+                            onConfigSender = { onConfigSender(item) },
+                            onClearInbox = { onClearInbox(item) },
+                            onClearSentItems = { onClearSentItems(item) },
                             onDelete = { onDeleteMailbox(item) }
                         )
                     }
-
                     if (state.addressesHasMore) {
                         item(key = "load_more_addresses") {
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = 16.dp),
+                                    .padding(vertical = 14.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 if (state.addressesLoadingMore) {
-                                    CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                                    CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
                                 } else {
-                                    OutlinedButton(onClick = onLoadMore) {
+                                    TextButton(onClick = onLoadMore) {
                                         Text("加载更多邮箱")
                                     }
                                 }
                             }
                         }
-                    }
-
-                    item(key = "mailbox_bottom_spacer") {
-                        Spacer(modifier = Modifier.height(88.dp))
                     }
                 }
             }
@@ -1234,8 +2093,8 @@ private fun ErrorEmptyState(message: String, onRetry: () -> Unit) {
         modifier = Modifier
             .fillMaxSize()
             .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
         Text(
             text = message,
@@ -1243,7 +2102,7 @@ private fun ErrorEmptyState(message: String, onRetry: () -> Unit) {
             color = MaterialTheme.colorScheme.error
         )
         Spacer(modifier = Modifier.height(12.dp))
-        OutlinedButton(onClick = onRetry) {
+        TextButton(onClick = onRetry) {
             Text("重试")
         }
     }
@@ -1252,61 +2111,66 @@ private fun ErrorEmptyState(message: String, onRetry: () -> Unit) {
 @Composable
 private fun CreateMailboxDialog(
     domains: List<String>,
-    busy: Boolean,
     onDismiss: () -> Unit,
     onCreate: (name: String, domain: String, enablePrefix: Boolean) -> Unit
 ) {
     var name by remember { mutableStateOf("") }
-    var domain by remember { mutableStateOf(domains.firstOrNull() ?: "jpedu.asia") }
-    var enablePrefix by remember { mutableStateOf(true) }
+    var selectedDomain by remember { mutableStateOf(domains.firstOrNull() ?: "jpedu.asia") }
+    var enablePrefix by remember { mutableStateOf(false) }
 
     AlertDialog(
-        onDismissRequest = { if (!busy) onDismiss() },
-        title = { Text("新建邮箱") },
+        onDismissRequest = onDismiss,
+        title = { Text("新建邮箱地址") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("邮箱前缀名") },
-                    placeholder = { Text("例如 notice01") },
+                    label = { Text("邮箱名称（不含 @域名）") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
-                OutlinedTextField(
-                    value = domain,
-                    onValueChange = { domain = it },
-                    label = { Text("域名") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
+                if (domains.size > 1) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        domains.forEach { domain ->
+                            FilterChip(
+                                selected = selectedDomain == domain,
+                                onClick = { selectedDomain = domain },
+                                label = { Text(domain) }
+                            )
+                        }
+                    }
+                } else {
+                    Text(
+                        text = "域名：@$selectedDomain",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Checkbox(
-                        checked = enablePrefix,
-                        onCheckedChange = { enablePrefix = it }
-                    )
-                    Text(
-                        text = "启用站点默认前缀 (enablePrefix)",
-                        style = MaterialTheme.typography.bodySmall
-                    )
+                    Text("自动附加系统前缀", style = MaterialTheme.typography.bodyMedium)
+                    Switch(checked = enablePrefix, onCheckedChange = { enablePrefix = it })
                 }
             }
         },
         confirmButton = {
-            TextButton(
-                enabled = !busy && name.isNotBlank() && domain.isNotBlank(),
-                onClick = { onCreate(name, domain, enablePrefix) }
-            ) {
-                Text(if (busy) "创建中..." else "创建")
+            TextButton(onClick = { onCreate(name, selectedDomain, enablePrefix) }) {
+                Text("创建")
             }
         },
         dismissButton = {
-            TextButton(enabled = !busy, onClick = onDismiss) {
+            TextButton(onClick = onDismiss) {
                 Text("取消")
             }
         }
     )
+}
+
+private fun copyToClipboard(context: Context, label: String, text: String) {
+    val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
+    cm.setPrimaryClip(ClipData.newPlainText(label, text))
 }

@@ -1,49 +1,72 @@
 package asia.jpedu.mail.ui.screens
 
+import android.content.ContentValues
+import android.content.Context
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Forward
+import androidx.compose.material.icons.automirrored.filled.Reply
 import androidx.compose.material.icons.filled.AttachFile
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.MarkEmailRead
 import androidx.compose.material.icons.filled.MarkEmailUnread
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,18 +74,26 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.FileProvider
 import asia.jpedu.mail.data.model.AuthMode
+import asia.jpedu.mail.data.model.DefaultMailView
 import asia.jpedu.mail.data.model.MailAttachment
 import asia.jpedu.mail.data.model.ParsedMail
 import asia.jpedu.mail.ui.components.SenderAvatar
 import java.io.File
+import java.io.FileOutputStream
 
 private enum class BodyViewMode {
     HTML,
@@ -76,16 +107,31 @@ fun MailDetailScreen(
     mail: ParsedMail,
     authMode: AuthMode,
     readStatusEnabled: Boolean,
+    isStarred: Boolean,
+    defaultMailView: DefaultMailView,
+    reloading: Boolean,
     onBack: () -> Unit,
     onDelete: () -> Unit,
     onToggleRead: (Boolean) -> Unit,
+    onToggleStar: () -> Unit,
+    onReply: () -> Unit,
+    onForward: () -> Unit,
+    onReload: () -> Unit,
     onShowMessage: (String) -> Unit
 ) {
     val context = LocalContext.current
     var headerExpanded by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
-    var viewMode by remember(mail.id) {
-        mutableStateOf(if (!mail.htmlBody.isNullOrBlank()) BodyViewMode.HTML else BodyViewMode.TEXT)
+    var moreMenuExpanded by remember { mutableStateOf(false) }
+    var previewImageAttachment by remember { mutableStateOf<MailAttachment?>(null) }
+    var viewMode by remember(mail.id, defaultMailView) {
+        mutableStateOf(
+            when {
+                defaultMailView == DefaultMailView.TEXT -> BodyViewMode.TEXT
+                !mail.htmlBody.isNullOrBlank() -> BodyViewMode.HTML
+                else -> BodyViewMode.TEXT
+            }
+        )
     }
 
     if (showDeleteConfirm) {
@@ -111,9 +157,29 @@ fun MailDetailScreen(
         )
     }
 
+    previewImageAttachment?.let { imgAtt ->
+        ImageAttachmentPreviewDialog(
+            attachment = imgAtt,
+            onDismiss = { previewImageAttachment = null },
+            onDownload = {
+                saveAttachmentToDownloads(context, imgAtt)
+                    .onSuccess { msg -> onShowMessage(msg) }
+                    .onFailure { err -> onShowMessage("保存失败：${err.message}") }
+            },
+            onShare = {
+                shareAttachment(context, imgAtt)
+                    .onFailure { err -> onShowMessage("分享失败：${err.message}") }
+            }
+        )
+    }
+
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
             TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                ),
                 title = {},
                 navigationIcon = {
                     IconButton(onClick = onBack) {
@@ -124,6 +190,14 @@ fun MailDetailScreen(
                     }
                 },
                 actions = {
+                    if (reloading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier
+                                .padding(horizontal = 12.dp)
+                                .size(18.dp),
+                            strokeWidth = 2.dp
+                        )
+                    }
                     if (authMode == AuthMode.ADDRESS_JWT && readStatusEnabled) {
                         IconButton(onClick = { onToggleRead(!mail.isUnread) }) {
                             Icon(
@@ -132,28 +206,88 @@ fun MailDetailScreen(
                             )
                         }
                     }
-                    IconButton(
-                        onClick = {
-                            viewMode = if (viewMode == BodyViewMode.RAW) {
-                                if (!mail.htmlBody.isNullOrBlank()) BodyViewMode.HTML else BodyViewMode.TEXT
-                            } else {
-                                BodyViewMode.RAW
-                            }
-                        }
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Code,
-                            contentDescription = "查看原始邮件"
-                        )
-                    }
                     IconButton(onClick = { showDeleteConfirm = true }) {
                         Icon(
                             imageVector = Icons.Default.DeleteOutline,
                             contentDescription = "删除邮件"
                         )
                     }
+                    Box {
+                        IconButton(onClick = { moreMenuExpanded = true }) {
+                            Icon(
+                                imageVector = Icons.Default.MoreVert,
+                                contentDescription = "更多操作"
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = moreMenuExpanded,
+                            onDismissRequest = { moreMenuExpanded = false }
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text("从服务器重载完整邮件") },
+                                leadingIcon = { Icon(Icons.Default.Refresh, contentDescription = null) },
+                                onClick = {
+                                    moreMenuExpanded = false
+                                    onReload()
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(if (viewMode == BodyViewMode.RAW) "退出原始报文视图" else "查看原始报文") },
+                                leadingIcon = { Icon(Icons.Default.Code, contentDescription = null) },
+                                onClick = {
+                                    moreMenuExpanded = false
+                                    viewMode = if (viewMode == BodyViewMode.RAW) {
+                                        if (!mail.htmlBody.isNullOrBlank()) BodyViewMode.HTML else BodyViewMode.TEXT
+                                    } else {
+                                        BodyViewMode.RAW
+                                    }
+                                }
+                            )
+                        }
+                    }
                 }
             )
+        },
+        bottomBar = {
+            Surface(
+                color = MaterialTheme.colorScheme.surface,
+                shadowElevation = 3.dp
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = onReply,
+                        shape = RoundedCornerShape(24.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.Reply,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("回复")
+                    }
+                    OutlinedButton(
+                        onClick = onForward,
+                        shape = RoundedCornerShape(24.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.Forward,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("转发")
+                    }
+                }
+            }
         }
     ) { innerPadding ->
         Column(
@@ -163,15 +297,31 @@ fun MailDetailScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
-            Text(
-                text = mail.subject,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Normal,
-                color = MaterialTheme.colorScheme.onSurface
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top
+            ) {
+                Text(
+                    text = mail.subject,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Normal,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(
+                    onClick = onToggleStar,
+                    modifier = Modifier.size(36.dp)
+                ) {
+                    Icon(
+                        imageVector = if (isStarred) Icons.Default.Star else Icons.Default.StarBorder,
+                        contentDescription = if (isStarred) "取消星标" else "添加星标",
+                        tint = if (isStarred) Color(0xFFF4B400) else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
 
             if (mail.recipientAddress.isNotBlank()) {
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(6.dp))
                 Surface(
                     shape = RoundedCornerShape(8.dp),
                     color = MaterialTheme.colorScheme.surfaceVariant
@@ -281,21 +431,20 @@ fun MailDetailScreen(
 
             when (viewMode) {
                 BodyViewMode.HTML -> {
-                    val html = mail.htmlBody.orEmpty()
-                    val wrappedHtml = remember(html) {
+                    val htmlDoc = remember(mail.id, mail.htmlBody) {
                         """
                         <!DOCTYPE html>
                         <html>
                         <head>
-                        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=4.0, user-scalable=yes" />
-                        <style>
-                          body { margin: 0; padding: 0; font-family: sans-serif; font-size: 15px; line-height: 1.6; color: #1F1F1F; word-break: break-word; }
-                          img { max-width: 100%; height: auto; }
-                          table { max-width: 100% !important; }
-                          pre { white-space: pre-wrap; overflow-x: auto; }
-                        </style>
+                          <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+                          <style>
+                            body { font-family: sans-serif; font-size: 15px; line-height: 1.55; color: #202124; margin: 0; padding: 4px 0; word-break: break-word; }
+                            img { max-width: 100%; height: auto; }
+                            table { max-width: 100%; }
+                            pre, code { white-space: pre-wrap; word-break: break-all; }
+                          </style>
                         </head>
-                        <body>$html</body>
+                        <body>${mail.htmlBody.orEmpty()}</body>
                         </html>
                         """.trimIndent()
                     }
@@ -305,61 +454,56 @@ fun MailDetailScreen(
                                 settings.javaScriptEnabled = false
                                 settings.allowFileAccess = false
                                 settings.allowContentAccess = false
-                                settings.loadWithOverviewMode = true
-                                settings.useWideViewPort = true
                                 settings.builtInZoomControls = true
                                 settings.displayZoomControls = false
+                                settings.loadWithOverviewMode = true
+                                settings.useWideViewPort = true
                                 settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
                                 webViewClient = object : WebViewClient() {
                                     override fun shouldOverrideUrlLoading(
                                         view: WebView?,
                                         request: WebResourceRequest?
                                     ): Boolean {
-                                        val url = request?.url ?: return false
-                                        if (url.scheme == "http" || url.scheme == "https" || url.scheme == "mailto") {
-                                            runCatching {
-                                                ctx.startActivity(Intent(Intent.ACTION_VIEW, url))
-                                            }
-                                            return true
+                                        val url = request?.url ?: return true
+                                        runCatching {
+                                            ctx.startActivity(Intent(Intent.ACTION_VIEW, url))
                                         }
-                                        return false
+                                        return true
                                     }
                                 }
                             }
                         },
                         update = { webView ->
-                            webView.loadDataWithBaseURL(null, wrappedHtml, "text/html", "UTF-8", null)
+                            webView.loadDataWithBaseURL(
+                                null,
+                                htmlDoc,
+                                "text/html",
+                                "utf-8",
+                                null
+                            )
                         },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(480.dp)
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
-
                 BodyViewMode.TEXT -> {
-                    SelectionContainer {
-                        Text(
-                            text = mail.textBody.ifBlank { "(无正文内容)" },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
+                    Text(
+                        text = mail.textBody.ifBlank { "(无纯文本正文)" },
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
                 }
-
                 BodyViewMode.RAW -> {
-                    SelectionContainer {
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(
-                                text = mail.rawMime.ifBlank { "(无原始报文)" },
-                                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(12.dp)
-                            )
-                        }
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = mail.rawMime.ifBlank { "(无原始报文)" },
+                            style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(12.dp)
+                        )
                     }
                 }
             }
@@ -377,34 +521,88 @@ fun MailDetailScreen(
                 mail.attachments.forEach { att ->
                     AttachmentCard(
                         attachment = att,
+                        onPreviewImage = { previewImageAttachment = att },
+                        onOpen = {
+                            openAttachment(context, att)
+                                .onFailure { err -> onShowMessage("打开附件失败：${err.message}") }
+                        },
+                        onDownload = {
+                            saveAttachmentToDownloads(context, att)
+                                .onSuccess { msg -> onShowMessage(msg) }
+                                .onFailure { err -> onShowMessage("保存失败：${err.message}") }
+                        },
                         onShare = {
-                            runCatching {
-                                val dir = File(context.cacheDir, "attachments").apply { mkdirs() }
-                                val safeName = att.filename.replace(Regex("[^a-zA-Z0-9._\\-\u4e00-\u9fa5]"), "_")
-                                val outFile = File(dir, safeName.ifBlank { "attachment.bin" })
-                                outFile.writeBytes(att.data)
-                                val uri: Uri = FileProvider.getUriForFile(
-                                    context,
-                                    "${context.packageName}.fileprovider",
-                                    outFile
-                                )
-                                val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                                    type = att.mimeType
-                                    putExtra(Intent.EXTRA_STREAM, uri)
-                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                }
-                                context.startActivity(Intent.createChooser(shareIntent, "打开或保存附件"))
-                            }.onFailure {
-                                onShowMessage("导出附件失败：${it.message}")
-                            }
+                            shareAttachment(context, att)
+                                .onFailure { err -> onShowMessage("分享失败：${err.message}") }
                         }
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                 }
             }
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(24.dp))
         }
+    }
+}
+
+private fun sanitizeFilename(name: String): String {
+    return name.replace(Regex("[^a-zA-Z0-9._\\--]"), "_").ifBlank { "attachment.bin" }
+}
+
+private fun writeAttachmentToCache(context: Context, att: MailAttachment): File {
+    val dir = File(context.cacheDir, "attachments").apply { mkdirs() }
+    val outFile = File(dir, sanitizeFilename(att.filename))
+    outFile.writeBytes(att.data)
+    return outFile
+}
+
+private fun openAttachment(context: Context, att: MailAttachment): Result<Unit> = runCatching {
+    val outFile = writeAttachmentToCache(context, att)
+    val uri: Uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", outFile)
+    val intent = Intent(Intent.ACTION_VIEW).apply {
+        setDataAndType(uri, att.mimeType.ifBlank { "*/*" })
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    context.startActivity(Intent.createChooser(intent, "打开附件"))
+}
+
+private fun shareAttachment(context: Context, att: MailAttachment): Result<Unit> = runCatching {
+    val outFile = writeAttachmentToCache(context, att)
+    val uri: Uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", outFile)
+    val intent = Intent(Intent.ACTION_SEND).apply {
+        type = att.mimeType.ifBlank { "*/*" }
+        putExtra(Intent.EXTRA_STREAM, uri)
+        putExtra(Intent.EXTRA_SUBJECT, att.filename)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    context.startActivity(Intent.createChooser(intent, "分享附件"))
+}
+
+private fun saveAttachmentToDownloads(context: Context, att: MailAttachment): Result<String> = runCatching {
+    val safeName = sanitizeFilename(att.filename)
+    val mime = att.mimeType.ifBlank { "application/octet-stream" }
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        val values = ContentValues().apply {
+            put(MediaStore.Downloads.DISPLAY_NAME, safeName)
+            put(MediaStore.Downloads.MIME_TYPE, mime)
+            put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Jmail")
+        }
+        val resolver = context.contentResolver
+        val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+            ?: throw IllegalStateException("无法写入系统下载目录")
+        resolver.openOutputStream(uri)?.use { out ->
+            out.write(att.data)
+        } ?: throw IllegalStateException("无法打开下载输出流")
+        "已保存到 下载/Jmail/$safeName"
+    } else {
+        @Suppress("DEPRECATION")
+        val downloadsDir = File(
+            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
+            "Jmail"
+        ).apply { mkdirs() }
+        val target = File(downloadsDir, safeName)
+        FileOutputStream(target).use { it.write(att.data) }
+        "已保存到 ${target.absolutePath}"
     }
 }
 
@@ -429,6 +627,9 @@ private fun HeaderDetailLine(label: String, value: String) {
 @Composable
 private fun AttachmentCard(
     attachment: MailAttachment,
+    onPreviewImage: () -> Unit,
+    onOpen: () -> Unit,
+    onDownload: () -> Unit,
     onShare: () -> Unit
 ) {
     val sizeLabel = remember(attachment.sizeBytes) {
@@ -438,41 +639,145 @@ private fun AttachmentCard(
             else -> "${attachment.sizeBytes} B"
         }
     }
+    val isImage = attachment.mimeType.startsWith("image/", ignoreCase = true)
+    val imageBitmap = remember(attachment.filename, attachment.sizeBytes) {
+        if (isImage && attachment.data.isNotEmpty()) {
+            runCatching { BitmapFactory.decodeByteArray(attachment.data, 0, attachment.data.size)?.asImageBitmap() }
+                .getOrNull()
+        } else {
+            null
+        }
+    }
+
     Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onShare)
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
+        modifier = Modifier.fillMaxWidth()
     ) {
-        Row(
-            modifier = Modifier.padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = Icons.Default.AttachFile,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary
-            )
-            Spacer(modifier = Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = attachment.filename,
-                    style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = "${attachment.mimeType} · $sizeLabel",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+        Column(modifier = Modifier.fillMaxWidth()) {
+            if (imageBitmap != null) {
+                Image(
+                    bitmap = imageBitmap,
+                    contentDescription = attachment.filename,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(160.dp)
+                        .clip(RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp))
+                        .clickable { onPreviewImage() }
                 )
             }
-            Icon(
-                imageVector = Icons.Default.Share,
-                contentDescription = "导出附件",
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { if (imageBitmap != null) onPreviewImage() else onOpen() }
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = Icons.Default.AttachFile,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = attachment.filename,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = "${attachment.mimeType} · $sizeLabel",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                IconButton(onClick = onOpen, modifier = Modifier.size(34.dp)) {
+                    Icon(
+                        imageVector = Icons.Default.OpenInNew,
+                        contentDescription = "打开附件",
+                        modifier = Modifier.size(19.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                IconButton(onClick = onDownload, modifier = Modifier.size(34.dp)) {
+                    Icon(
+                        imageVector = Icons.Default.Download,
+                        contentDescription = "保存到下载",
+                        modifier = Modifier.size(19.dp),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+                IconButton(onClick = onShare, modifier = Modifier.size(34.dp)) {
+                    Icon(
+                        imageVector = Icons.Default.Share,
+                        contentDescription = "分享附件",
+                        modifier = Modifier.size(19.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ImageAttachmentPreviewDialog(
+    attachment: MailAttachment,
+    onDismiss: () -> Unit,
+    onDownload: () -> Unit,
+    onShare: () -> Unit
+) {
+    val bitmap = remember(attachment.filename, attachment.sizeBytes) {
+        runCatching { BitmapFactory.decodeByteArray(attachment.data, 0, attachment.data.size)?.asImageBitmap() }
+            .getOrNull()
+    }
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.94f))
+        ) {
+            if (bitmap != null) {
+                Image(
+                    bitmap = bitmap,
+                    contentDescription = attachment.filename,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(vertical = 64.dp, horizontal = 12.dp)
+                )
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.TopCenter)
+                    .padding(horizontal = 12.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = onDismiss) {
+                    Icon(Icons.Default.Close, contentDescription = "关闭预览", tint = Color.White)
+                }
+                Text(
+                    text = attachment.filename,
+                    color = Color.White,
+                    style = MaterialTheme.typography.titleSmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(onClick = onDownload) {
+                    Icon(Icons.Default.Download, contentDescription = "保存到下载", tint = Color.White)
+                }
+                IconButton(onClick = onShare) {
+                    Icon(Icons.Default.Share, contentDescription = "分享", tint = Color.White)
+                }
+            }
         }
     }
 }

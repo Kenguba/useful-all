@@ -7,6 +7,23 @@ enum class AuthMode {
     ADDRESS_JWT
 }
 
+enum class ThemeMode {
+    SYSTEM,
+    LIGHT,
+    DARK
+}
+
+enum class DefaultMailView {
+    HTML,
+    TEXT
+}
+
+data class AppPreferences(
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val defaultMailView: DefaultMailView = DefaultMailView.HTML,
+    val pageSize: Int = 20
+)
+
 data class OpenSettingsResponse(
     val title: String? = null,
     val prefix: String? = null,
@@ -19,6 +36,13 @@ data class OpenSettingsResponse(
     val enableUserCreateEmail: Boolean = false,
     @SerializedName("enableUserDeleteEmail")
     val enableUserDeleteEmail: Boolean = false,
+    val announcement: String? = null,
+    @SerializedName("adminContact")
+    val adminContact: String? = null,
+    @SerializedName("minAddressLen")
+    val minAddressLen: Int = 1,
+    @SerializedName("maxAddressLen")
+    val maxAddressLen: Int = 30,
     val needAuth: Boolean = false
 )
 
@@ -55,6 +79,11 @@ data class NewAddressRequest(
     val domain: String
 )
 
+data class NewAddressPublicRequest(
+    val name: String,
+    val domain: String
+)
+
 data class NewAddressResponse(
     val jwt: String? = null,
     val address: String? = null,
@@ -84,6 +113,69 @@ data class MailItemDto(
     val isUnread: Int? = null
 )
 
+data class SendboxListResponse(
+    val results: List<SendboxItemDto> = emptyList(),
+    val count: Int = 0
+)
+
+data class SendboxItemDto(
+    val id: Long = 0L,
+    val address: String? = null,
+    val raw: String? = null,
+    @SerializedName("created_at")
+    val createdAt: String? = null
+)
+
+data class SentMailItem(
+    val id: Long,
+    val fromAddress: String,
+    val fromName: String = "",
+    val toAddress: String,
+    val toName: String = "",
+    val subject: String,
+    val snippet: String,
+    val body: String,
+    val isHtml: Boolean = false,
+    val dateDisplay: String,
+    val fullDateDisplay: String,
+    val createdAtRaw: String,
+    val rawContent: String,
+    val isLocalOnly: Boolean = false
+)
+
+data class AdminStatisticsResponse(
+    @SerializedName(value = "mailCount", alternate = ["mail_count"])
+    val mailCount: Int = 0,
+    @SerializedName(value = "addressCount", alternate = ["address_count"])
+    val addressCount: Int = 0,
+    @SerializedName(value = "sendMailCount", alternate = ["send_mail_count", "sendboxCount"])
+    val sendMailCount: Int = 0,
+    @SerializedName(value = "userCount", alternate = ["user_count"])
+    val userCount: Int = 0,
+    @SerializedName(value = "activeAddressCount7d", alternate = ["active_address_count_7d"])
+    val activeAddressCount7d: Int? = null,
+    @SerializedName(value = "activeAddressCount30d", alternate = ["active_address_count_30d"])
+    val activeAddressCount30d: Int? = null
+)
+
+data class AddressSenderListResponse(
+    val results: List<AddressSenderDto> = emptyList(),
+    val count: Int = 0
+)
+
+data class AddressSenderDto(
+    val id: Long = 0L,
+    val address: String = "",
+    val balance: Int = 0,
+    val enabled: Int = 0
+)
+
+data class AddressSenderUpdateRequest(
+    val address: String,
+    val balance: Int,
+    val enabled: Int
+)
+
 data class ReadStatusRequest(
     val isUnread: Boolean
 )
@@ -103,6 +195,7 @@ data class SendMailRequest(
 
 data class GenericSuccessResponse(
     val success: Boolean = true,
+    val status: String? = null,
     val message: String? = null
 )
 
@@ -147,8 +240,11 @@ data class ParsedMail(
 
 data class LocalDraft(
     val fromAddress: String = "",
+    val fromName: String = "",
     val toAddress: String = "",
+    val toName: String = "",
     val subject: String = "",
     val body: String = "",
+    val isHtml: Boolean = false,
     val updatedAtMillis: Long = 0L
 )

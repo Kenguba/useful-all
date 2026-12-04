@@ -4,22 +4,31 @@ import asia.jpedu.mail.data.local.LocalSentMail
 import asia.jpedu.mail.data.local.SavedAccount
 import asia.jpedu.mail.data.local.SessionData
 import asia.jpedu.mail.data.local.SessionStore
-import asia.jpedu.mail.data.model.AddressSettingsResponse
 import asia.jpedu.mail.data.model.AddressItemDto
+import asia.jpedu.mail.data.model.AddressSenderDto
+import asia.jpedu.mail.data.model.AddressSenderUpdateRequest
+import asia.jpedu.mail.data.model.AddressSettingsResponse
+import asia.jpedu.mail.data.model.AdminStatisticsResponse
+import asia.jpedu.mail.data.model.AppPreferences
 import asia.jpedu.mail.data.model.AuthMode
 import asia.jpedu.mail.data.model.LocalDraft
+import asia.jpedu.mail.data.model.NewAddressPublicRequest
 import asia.jpedu.mail.data.model.NewAddressRequest
 import asia.jpedu.mail.data.model.NewAddressResponse
 import asia.jpedu.mail.data.model.OpenSettingsResponse
 import asia.jpedu.mail.data.model.ParsedMail
 import asia.jpedu.mail.data.model.ReadStatusRequest
 import asia.jpedu.mail.data.model.SendMailRequest
+import asia.jpedu.mail.data.model.SendboxItemDto
+import asia.jpedu.mail.data.model.SentMailItem
 import asia.jpedu.mail.data.parser.MimeMailParser
 import asia.jpedu.mail.data.remote.ApiClientFactory
 import asia.jpedu.mail.data.remote.JmailApiService
+import com.google.gson.JsonParser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import retrofit2.Response
+import java.io.File
 
 class JmailRepository(private val sessionStore: SessionStore) {
 
@@ -27,72 +36,117 @@ class JmailRepository(private val sessionStore: SessionStore) {
     private var cachedSession: SessionData = sessionStore.loadSession()
 
     @Volatile
-    private var api: JmailApiService = ApiClientFactory.create { cachedSession }
+    private var api: JmailApiService = ApiClientFactory.create(cachedSession.baseUrl) { cachedSession }
 
     fun getSession(): SessionData = cachedSession
 
     private fun rebuildClient(newSession: SessionData) {
-        val baseChanged = newSession.baseUrl != cachedSession.baseUrl
-        cachedSession = newSession
-        sessionStore.saveSession(newSession)
-        if (baseChanged) {
-            api = ApiClientFactory.create { cachedSession }
-        }
+        val normalized = newSession.copy(baseUrl = SessionStore.normalizeBaseUrl(newSession.baseUrl))
+        cachedSession = normalized
+        sessionStore.saveSession(normalized)
+        api = ApiClientFactory.create(normalized.baseUrl) { cachedSession }
     }
 
     suspend fun loginAdmin(baseUrl: String, adminPassword: String, customAuth: String): Result<OpenSettingsResponse?> =
         withContext(Dispatchers.IO) {
             val candidate = SessionData(
-                baseUrl = baseUrl.trim().trimEnd('/').ifBlank { SessionData.DEFAULT_BASE_URL },
                 authMode = AuthMode.ADMIN,
+                baseUrl = SessionStore.normalizeBaseUrl(baseUrl),
                 adminPassword = adminPassword.trim(),
-                customAuth = customAuth.trim()
+                addressJwt = "",
+                customAuth = customAuth.trim(),
+                currentAddress = ""
             )
-            val prev = cachedSession
-            rebuildClient(candidate)
-            try {
-                val check = api.getAdminAddresses(limit = 1, offset = 0)
-                if (!check.isSuccessful) {
-                    rebuildClient(prev)
-                    return@withContext Result.failure(Exception(parseError(check, "管理员密码验证失败")))
+            val tempApi = ApiClientFactory.create(candidate.baseUrl) { candidate }
+            runCatching {
+                val res = tempApi.getAdminAddresses(limit = 1, offset = 0)
+                if (!res.isSuccessful) {
+                    throw IllegalStateException(parseError(res, "管理员认证失败（HTTP ${res.code()}）"))
                 }
+                rebuildClient(candidate)
                 val settings = runCatching { api.getOpenSettings().body() }.getOrNull()
-                Result.success(settings)
-            } catch (e: Exception) {
-                rebuildClient(prev)
-                Result.failure(e)
+                settings
             }
         }
 
     suspend fun loginAddressJwt(baseUrl: String, jwt: String, customAuth: String): Result<String> =
         withContext(Dispatchers.IO) {
             val candidate = SessionData(
-                baseUrl = baseUrl.trim().trimEnd('/').ifBlank { SessionData.DEFAULT_BASE_URL },
                 authMode = AuthMode.ADDRESS_JWT,
+                baseUrl = SessionStore.normalizeBaseUrl(baseUrl),
+                adminPassword = "",
                 addressJwt = jwt.trim(),
-                customAuth = customAuth.trim()
+                customAuth = customAuth.trim(),
+                currentAddress = ""
             )
-            val prev = cachedSession
-            rebuildClient(candidate)
-            try {
-                val res = api.getAddressSettings()
+            val tempApi = ApiClientFactory.create(candidate.baseUrl) { candidate }
+            runCatching {
+                val res = tempApi.getAddressSettings()
                 if (!res.isSuccessful) {
-                    rebuildClient(prev)
-                    return@withContext Result.failure(Exception(parseError(res, "邮箱凭据验证失败")))
+                    throw IllegalStateException(parseError(res, "邮箱凭据无效或已过期（HTTP ${res.code()}）"))
                 }
                 val body = res.body()
+                val refreshedJwt = body?.newAddressToken?.takeIf { it.isNotBlank() } ?: candidate.addressJwt
                 val address = body?.address.orEmpty()
-                val refreshedJwt = body?.newAddressToken?.takeIf { it.isNotBlank() } ?: jwt.trim()
                 rebuildClient(candidate.copy(addressJwt = refreshedJwt, currentAddress = address))
-                Result.success(address)
-            } catch (e: Exception) {
-                rebuildClient(prev)
-                Result.failure(e)
+                address
+            }
+        }
+
+    suspend fun createPublicAddressAndLogin(
+        baseUrl: String,
+        name: String,
+        domain: String,
+        customAuth: String
+    ): Result<String> = withContext(Dispatchers.IO) {
+        val normUrl = SessionStore.normalizeBaseUrl(baseUrl)
+        val tempSession = SessionData(
+            authMode = AuthMode.ADDRESS_JWT,
+            baseUrl = normUrl,
+            customAuth = customAuth.trim()
+        )
+        val tempApi = ApiClientFactory.create(normUrl) { tempSession }
+        runCatching {
+            val res = tempApi.createPublicAddress(
+                NewAddressPublicRequest(name = name.trim(), domain = domain.trim())
+            )
+            if (!res.isSuccessful) {
+                throw IllegalStateException(parseError(res, "自助新建邮箱失败（HTTP ${res.code()}）"))
+            }
+            val body = res.body() ?: throw IllegalStateException("服务器未返回邮箱凭据")
+            val jwt = body.jwt?.takeIf { it.isNotBlank() }
+                ?: throw IllegalStateException("服务器未返回有效 JWT")
+            val addr = body.address?.takeIf { it.isNotBlank() } ?: "${name.trim()}@${domain.trim()}"
+            rebuildClient(
+                SessionData(
+                    authMode = AuthMode.ADDRESS_JWT,
+                    baseUrl = normUrl,
+                    adminPassword = "",
+                    addressJwt = jwt,
+                    customAuth = customAuth.trim(),
+                    currentAddress = addr
+                )
+            )
+            addr
+        }
+    }
+
+    suspend fun fetchPublicOpenSettings(baseUrl: String, customAuth: String = ""): Result<OpenSettingsResponse> =
+        withContext(Dispatchers.IO) {
+            val normUrl = SessionStore.normalizeBaseUrl(baseUrl)
+            val tempSession = SessionData(baseUrl = normUrl, customAuth = customAuth.trim())
+            val tempApi = ApiClientFactory.create(normUrl) { tempSession }
+            runCatching {
+                val res = tempApi.getOpenSettings()
+                if (!res.isSuccessful || res.body() == null) {
+                    throw IllegalStateException(parseError(res, "获取站点配置失败"))
+                }
+                res.body()!!
             }
         }
 
     fun logout() {
-        sessionStore.clearAuth()
+        sessionStore.clearCredentials()
         cachedSession = sessionStore.loadSession()
     }
 
@@ -100,7 +154,7 @@ class JmailRepository(private val sessionStore: SessionStore) {
         runCatching {
             val res = api.getOpenSettings()
             if (!res.isSuccessful || res.body() == null) {
-                throw Exception(parseError(res, "获取站点配置失败"))
+                throw IllegalStateException(parseError(res, "获取站点配置失败"))
             }
             res.body()!!
         }
@@ -110,32 +164,54 @@ class JmailRepository(private val sessionStore: SessionStore) {
         runCatching {
             val res = api.getAddressSettings()
             if (!res.isSuccessful || res.body() == null) {
-                throw Exception(parseError(res, "获取邮箱配置失败"))
+                throw IllegalStateException(parseError(res, "读取邮箱设置失败"))
             }
             val body = res.body()!!
-            if (!body.newAddressToken.isNullOrBlank()) {
-                sessionStore.updateAddressJwt(body.newAddressToken)
-                cachedSession = cachedSession.copy(addressJwt = body.newAddressToken)
-            }
-            val addr = body.address.orEmpty()
-            if (addr.isNotBlank() && addr != cachedSession.currentAddress) {
-                cachedSession = cachedSession.copy(currentAddress = addr)
-                sessionStore.saveSession(cachedSession)
+            val updatedToken = body.newAddressToken?.takeIf { it.isNotBlank() }
+            val updatedAddr = body.address?.takeIf { it.isNotBlank() }
+            if (updatedToken != null || updatedAddr != null) {
+                val next = cachedSession.copy(
+                    addressJwt = updatedToken ?: cachedSession.addressJwt,
+                    currentAddress = updatedAddr ?: cachedSession.currentAddress
+                )
+                cachedSession = next
+                sessionStore.saveSession(next)
             }
             body
+        }
+    }
+
+    suspend fun deleteCurrentAddress(): Result<Unit> = withContext(Dispatchers.IO) {
+        runCatching {
+            val res = api.deleteCurrentAddress()
+            if (!res.isSuccessful) {
+                throw IllegalStateException(parseError(res, "注销当前邮箱失败"))
+            }
+        }
+    }
+
+    suspend fun requestSendMailAccess(): Result<Unit> = withContext(Dispatchers.IO) {
+        runCatching {
+            val res = api.requestSendMailAccess()
+            if (!res.isSuccessful) {
+                throw IllegalStateException(parseError(res, "申请发信权限失败"))
+            }
         }
     }
 
     suspend fun fetchAddresses(limit: Int = 20, offset: Int = 0, query: String? = null): Result<Pair<List<AddressItemDto>, Int>> =
         withContext(Dispatchers.IO) {
             runCatching {
-                val cleanQuery = query?.trim()?.takeIf { it.isNotBlank() }
-                val res = api.getAdminAddresses(limit = limit, offset = offset, query = cleanQuery)
+                val res = api.getAdminAddresses(
+                    limit = limit,
+                    offset = offset,
+                    query = query?.trim()?.takeIf { it.isNotBlank() }
+                )
                 if (!res.isSuccessful || res.body() == null) {
-                    throw Exception(parseError(res, "加载邮箱列表失败"))
+                    throw IllegalStateException(parseError(res, "加载邮箱列表失败"))
                 }
                 val body = res.body()!!
-                body.results to body.count
+                Pair(body.results, body.count)
             }
         }
 
@@ -150,7 +226,7 @@ class JmailRepository(private val sessionStore: SessionStore) {
                     )
                 )
                 if (!res.isSuccessful || res.body() == null) {
-                    throw Exception(parseError(res, "创建邮箱失败"))
+                    throw IllegalStateException(parseError(res, "新建邮箱失败"))
                 }
                 res.body()!!
             }
@@ -160,7 +236,25 @@ class JmailRepository(private val sessionStore: SessionStore) {
         runCatching {
             val res = api.deleteAdminAddress(addressId)
             if (!res.isSuccessful) {
-                throw Exception(parseError(res, "删除邮箱失败"))
+                throw IllegalStateException(parseError(res, "删除邮箱失败"))
+            }
+        }
+    }
+
+    suspend fun clearInbox(addressId: Long): Result<Unit> = withContext(Dispatchers.IO) {
+        runCatching {
+            val res = api.clearAdminInbox(addressId)
+            if (!res.isSuccessful) {
+                throw IllegalStateException(parseError(res, "清空收件箱失败"))
+            }
+        }
+    }
+
+    suspend fun clearSentItems(addressId: Long): Result<Unit> = withContext(Dispatchers.IO) {
+        runCatching {
+            val res = api.clearAdminSentItems(addressId)
+            if (!res.isSuccessful) {
+                throw IllegalStateException(parseError(res, "清空发件箱失败"))
             }
         }
     }
@@ -168,10 +262,48 @@ class JmailRepository(private val sessionStore: SessionStore) {
     suspend fun fetchAddressCredential(addressId: Long): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
             val res = api.getAddressCredential(addressId)
-            if (!res.isSuccessful || res.body()?.jwt.isNullOrBlank()) {
-                throw Exception(parseError(res, "获取邮箱凭据失败"))
+            val jwt = res.body()?.jwt
+            if (!res.isSuccessful || jwt.isNullOrBlank()) {
+                throw IllegalStateException(parseError(res, "获取邮箱凭据失败"))
             }
-            res.body()!!.jwt!!
+            jwt
+        }
+    }
+
+    suspend fun fetchAddressSender(address: String): Result<AddressSenderDto?> = withContext(Dispatchers.IO) {
+        runCatching {
+            val res = api.getAdminAddressSenders(limit = 20, offset = 0, address = address.trim())
+            if (!res.isSuccessful || res.body() == null) {
+                throw IllegalStateException(parseError(res, "查询发信额度失败"))
+            }
+            res.body()!!.results.firstOrNull { it.address.equals(address.trim(), ignoreCase = true) }
+                ?: res.body()!!.results.firstOrNull()
+        }
+    }
+
+    suspend fun updateAddressSender(address: String, balance: Int, enabled: Boolean): Result<Unit> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val res = api.updateAdminAddressSender(
+                    AddressSenderUpdateRequest(
+                        address = address.trim(),
+                        balance = balance.coerceAtLeast(0),
+                        enabled = if (enabled) 1 else 0
+                    )
+                )
+                if (!res.isSuccessful) {
+                    throw IllegalStateException(parseError(res, "更新发信权限与额度失败"))
+                }
+            }
+        }
+
+    suspend fun fetchAdminStatistics(): Result<AdminStatisticsResponse> = withContext(Dispatchers.IO) {
+        runCatching {
+            val res = api.getAdminStatistics()
+            if (!res.isSuccessful || res.body() == null) {
+                throw IllegalStateException(parseError(res, "加载全站统计失败"))
+            }
+            res.body()!!
         }
     }
 
@@ -187,13 +319,39 @@ class JmailRepository(private val sessionStore: SessionStore) {
                     AuthMode.ADDRESS_JWT -> api.getAddressMails(limit = limit, offset = offset)
                 }
                 if (!res.isSuccessful || res.body() == null) {
-                    throw Exception(parseError(res, "加载邮件列表失败"))
+                    throw IllegalStateException(parseError(res, "加载邮件失败"))
                 }
                 val body = res.body()!!
                 val parsed = body.results.map { MimeMailParser.parse(it) }
-                parsed to body.count
+                Pair(parsed, body.count)
             }
         }
+
+    suspend fun fetchUnknownMails(limit: Int = 20, offset: Int = 0): Result<Pair<List<ParsedMail>, Int>> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val res = api.getAdminUnknownMails(limit = limit, offset = offset)
+                if (!res.isSuccessful || res.body() == null) {
+                    throw IllegalStateException(parseError(res, "加载未知邮件失败"))
+                }
+                val body = res.body()!!
+                val parsed = body.results.map { MimeMailParser.parse(it) }
+                Pair(parsed, body.count)
+            }
+        }
+
+    suspend fun fetchSingleMail(mailId: Long): Result<ParsedMail> = withContext(Dispatchers.IO) {
+        runCatching {
+            val res = when (cachedSession.authMode) {
+                AuthMode.ADMIN -> api.getAdminMailDetail(mailId)
+                AuthMode.ADDRESS_JWT -> api.getAddressMailDetail(mailId)
+            }
+            if (!res.isSuccessful || res.body() == null) {
+                throw IllegalStateException(parseError(res, "重载邮件详情失败"))
+            }
+            MimeMailParser.parse(res.body()!!)
+        }
+    }
 
     suspend fun deleteMail(mailId: Long): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
@@ -202,7 +360,7 @@ class JmailRepository(private val sessionStore: SessionStore) {
                 AuthMode.ADDRESS_JWT -> api.deleteAddressMail(mailId)
             }
             if (!res.isSuccessful) {
-                throw Exception(parseError(res, "删除邮件失败"))
+                throw IllegalStateException(parseError(res, "删除邮件失败"))
             }
         }
     }
@@ -211,42 +369,148 @@ class JmailRepository(private val sessionStore: SessionStore) {
         runCatching {
             val res = api.updateMailReadStatus(mailId, ReadStatusRequest(isUnread = isUnread))
             if (!res.isSuccessful) {
-                throw Exception(parseError(res, "更新已读状态失败"))
+                throw IllegalStateException(parseError(res, "更新已读状态失败"))
+            }
+        }
+    }
+
+    suspend fun fetchSendbox(
+        limit: Int = 20,
+        offset: Int = 0,
+        addressFilter: String? = null
+    ): Result<Pair<List<SentMailItem>, Int>> = withContext(Dispatchers.IO) {
+        runCatching {
+            val res = when (cachedSession.authMode) {
+                AuthMode.ADMIN -> api.getAdminSendbox(
+                    limit = limit,
+                    offset = offset,
+                    address = addressFilter?.trim()?.takeIf { it.isNotBlank() }
+                )
+                AuthMode.ADDRESS_JWT -> api.getAddressSendbox(limit = limit, offset = offset)
+            }
+            if (!res.isSuccessful || res.body() == null) {
+                throw IllegalStateException(parseError(res, "加载已发邮件失败"))
+            }
+            val body = res.body()!!
+            val items = body.results.map { parseSendboxItem(it) }
+            Pair(items, body.count)
+        }
+    }
+
+    suspend fun deleteSendboxItem(id: Long): Result<Unit> = withContext(Dispatchers.IO) {
+        runCatching {
+            val res = when (cachedSession.authMode) {
+                AuthMode.ADMIN -> api.deleteAdminSendboxItem(id)
+                AuthMode.ADDRESS_JWT -> api.deleteAddressSendboxItem(id)
+            }
+            if (!res.isSuccessful) {
+                throw IllegalStateException(parseError(res, "删除发件记录失败"))
             }
         }
     }
 
     suspend fun sendMailReserved(
         request: SendMailRequest,
-        fromAddress: String? = null,
+        fromAddress: String = "",
         addressId: Long? = null
     ): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
-            val authHeader = if (cachedSession.authMode == AuthMode.ADMIN) {
+            val authHeader: String? = if (cachedSession.authMode == AuthMode.ADMIN) {
                 val targetId = addressId ?: run {
-                    val addr = fromAddress?.trim().orEmpty()
-                    if (addr.isBlank()) throw Exception("请先填写发件人邮箱")
-                    val listRes = api.getAdminAddresses(limit = 20, offset = 0, query = addr)
-                    if (!listRes.isSuccessful || listRes.body() == null) {
-                        throw Exception(parseError(listRes, "查询发件邮箱失败"))
+                    val trimmed = fromAddress.trim()
+                    if (trimmed.isBlank()) {
+                        throw IllegalStateException("请先填写或选择发件邮箱")
                     }
-                    listRes.body()!!.results.firstOrNull { it.name.equals(addr, ignoreCase = true) }?.id
-                        ?: throw Exception("未找到发件邮箱：$addr")
+                    val addrRes = api.getAdminAddresses(limit = 50, offset = 0, query = trimmed)
+                    if (!addrRes.isSuccessful || addrRes.body() == null) {
+                        throw IllegalStateException(parseError(addrRes, "查询发件邮箱失败"))
+                    }
+                    addrRes.body()!!.results.firstOrNull {
+                        it.name.equals(trimmed, ignoreCase = true)
+                    }?.id ?: throw IllegalStateException("未找到发件邮箱：$trimmed")
                 }
-                "Bearer ${fetchAddressCredential(targetId).getOrThrow().trim()}"
+                val jwt = fetchAddressCredential(targetId).getOrElse { throw it }
+                "Bearer $jwt"
             } else {
                 null
             }
-            val res = api.sendMail(request, authHeader)
+            val res = api.sendMail(request, authorization = authHeader)
             if (!res.isSuccessful) {
-                throw Exception(parseError(res, "发信失败"))
+                throw IllegalStateException(parseError(res, "发送失败（HTTP ${res.code()}）"))
             }
         }
+    }
+
+    private fun parseSendboxItem(dto: SendboxItemDto): SentMailItem {
+        val raw = dto.raw.orEmpty().trim()
+        val (shortDate, fullDate) = MimeMailParser.formatDatePair(dto.createdAt)
+        val fromAddr = dto.address.orEmpty()
+        if (raw.startsWith("{")) {
+            val parsedJson = runCatching { JsonParser.parseString(raw).asJsonObject }.getOrNull()
+            if (parsedJson != null) {
+                val fromName = parsedJson.get("from_name")?.takeIf { !it.isJsonNull }?.asString.orEmpty()
+                val toName = parsedJson.get("to_name")?.takeIf { !it.isJsonNull }?.asString.orEmpty()
+                val toMail = parsedJson.get("to_mail")?.takeIf { !it.isJsonNull }?.asString.orEmpty()
+                val subject = parsedJson.get("subject")?.takeIf { !it.isJsonNull }?.asString
+                    .orEmpty().ifBlank { "(无主题)" }
+                val content = parsedJson.get("content")?.takeIf { !it.isJsonNull }?.asString.orEmpty()
+                val isHtml = parsedJson.get("is_html")?.takeIf { !it.isJsonNull }?.asBoolean ?: false
+                val snippetSource = if (isHtml) content.replace(Regex("<[^>]+>"), " ") else content
+                val snippet = snippetSource.replace(Regex("""\s+"""), " ").trim().take(140)
+                return SentMailItem(
+                    id = dto.id,
+                    fromAddress = fromAddr,
+                    fromName = fromName,
+                    toAddress = toMail,
+                    toName = toName,
+                    subject = subject,
+                    snippet = snippet,
+                    body = content,
+                    isHtml = isHtml,
+                    dateDisplay = shortDate,
+                    fullDateDisplay = fullDate,
+                    createdAtRaw = dto.createdAt.orEmpty(),
+                    rawContent = raw,
+                    isLocalOnly = false
+                )
+            }
+        }
+        val snippet = raw.replace(Regex("""\s+"""), " ").trim().take(140)
+        return SentMailItem(
+            id = dto.id,
+            fromAddress = fromAddr,
+            toAddress = "",
+            subject = "(已发邮件 #${dto.id})",
+            snippet = snippet,
+            body = raw,
+            isHtml = false,
+            dateDisplay = shortDate,
+            fullDateDisplay = fullDate,
+            createdAtRaw = dto.createdAt.orEmpty(),
+            rawContent = raw,
+            isLocalOnly = false
+        )
+    }
+
+    fun clearAttachmentCache(cacheDir: File): Pair<Int, Long> {
+        val dir = File(cacheDir, "attachments")
+        if (!dir.exists()) return Pair(0, 0L)
+        var count = 0
+        var bytes = 0L
+        dir.listFiles()?.forEach { file ->
+            if (file.isFile) {
+                bytes += file.length()
+                if (file.delete()) count++
+            }
+        }
+        return Pair(count, bytes)
     }
 
     fun loadDraft(): LocalDraft = sessionStore.loadDraft()
     fun saveDraft(draft: LocalDraft) = sessionStore.saveDraft(draft)
     fun clearDraft() = sessionStore.clearDraft()
+    fun loadPreferences(): AppPreferences = sessionStore.loadPreferences()
+    fun savePreferences(preferences: AppPreferences) = sessionStore.savePreferences(preferences)
     fun loadStarredIds(): Set<Long> = sessionStore.loadStarredIds()
     fun saveStarredIds(ids: Set<Long>) = sessionStore.saveStarredIds(ids)
     fun loadSentMails(): List<LocalSentMail> = sessionStore.loadSentMails()
@@ -257,11 +521,8 @@ class JmailRepository(private val sessionStore: SessionStore) {
     fun switchToAccount(account: SavedAccount) = rebuildClient(account.toSession())
 
     private fun parseError(response: Response<*>, fallback: String): String {
-        val err = runCatching { response.errorBody()?.string() }.getOrNull().orEmpty().trim()
-        return if (err.isNotBlank()) {
-            "$fallback (HTTP ${response.code()}): ${err.take(160)}"
-        } else {
-            "$fallback (HTTP ${response.code()})"
-        }
+        val raw = runCatching { response.errorBody()?.string() }.getOrNull()?.trim()
+        if (raw.isNullOrBlank()) return fallback
+        return if (raw.length > 200) raw.take(200) else raw
     }
 }

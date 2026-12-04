@@ -12,10 +12,12 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AddCircleOutline
 import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -29,6 +31,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -46,14 +49,18 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import asia.jpedu.mail.data.local.SessionData
 import asia.jpedu.mail.data.model.AuthMode
+import asia.jpedu.mail.data.model.OpenSettingsResponse
 
 @Composable
 fun LoginScreen(
     initialSession: SessionData,
+    openSettings: OpenSettingsResponse?,
+    availableDomains: List<String>,
     loading: Boolean,
     error: String?,
     onLoginAdmin: (baseUrl: String, password: String, customAuth: String) -> Unit,
-    onLoginJwt: (baseUrl: String, jwt: String, customAuth: String) -> Unit
+    onLoginJwt: (baseUrl: String, jwt: String, customAuth: String) -> Unit,
+    onCreatePublicAddress: (baseUrl: String, name: String, domain: String, customAuth: String) -> Unit
 ) {
     var mode by remember { mutableStateOf(initialSession.authMode) }
     var baseUrl by remember { mutableStateOf(initialSession.baseUrl.ifBlank { SessionData.DEFAULT_BASE_URL }) }
@@ -62,6 +69,13 @@ fun LoginScreen(
     var customAuth by remember { mutableStateOf(initialSession.customAuth) }
     var passwordVisible by remember { mutableStateOf(false) }
     var showAdvanced by remember { mutableStateOf(false) }
+    var showQuickCreate by remember { mutableStateOf(false) }
+    var newAddressName by remember { mutableStateOf("") }
+    var selectedDomain by remember(availableDomains) {
+        mutableStateOf(availableDomains.firstOrNull() ?: "jpedu.asia")
+    }
+
+    val allowPublicCreate = openSettings?.enableUserCreateEmail ?: true
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -171,6 +185,74 @@ fun LoginScreen(
                     maxLines = 5,
                     modifier = Modifier.fillMaxWidth()
                 )
+
+                if (allowPublicCreate) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    OutlinedButton(
+                        onClick = { showQuickCreate = !showQuickCreate },
+                        enabled = !loading,
+                        shape = RoundedCornerShape(20.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.AddCircleOutline,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(if (showQuickCreate) "收起自助新建邮箱" else "快速新建 @$selectedDomain 邮箱")
+                    }
+
+                    AnimatedVisibility(visible = showQuickCreate) {
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = MaterialTheme.colorScheme.surface,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 10.dp)
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Text(
+                                    text = "自助创建新邮箱并自动登录",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Medium
+                                )
+                                OutlinedTextField(
+                                    value = newAddressName,
+                                    onValueChange = { newAddressName = it },
+                                    label = { Text("邮箱前缀（字母/数字）") },
+                                    suffix = { Text("@$selectedDomain") },
+                                    singleLine = true,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                if (availableDomains.size > 1) {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        availableDomains.forEach { domain ->
+                                            FilterChip(
+                                                selected = selectedDomain == domain,
+                                                onClick = { selectedDomain = domain },
+                                                label = { Text(domain) }
+                                            )
+                                        }
+                                    }
+                                }
+                                Button(
+                                    onClick = {
+                                        onCreatePublicAddress(baseUrl, newAddressName, selectedDomain, customAuth)
+                                    },
+                                    enabled = !loading && newAddressName.isNotBlank(),
+                                    shape = RoundedCornerShape(20.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text("创建并登录")
+                                }
+                            }
+                        }
+                    }
+                }
             }
 
             Spacer(modifier = Modifier.height(8.dp))
