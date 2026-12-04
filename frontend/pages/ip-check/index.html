@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#EEF6FA">
 <link rel="icon" href="shared/favicon.svg">
 <link rel="preload" href="shared/ipc-common.css?v=53" as="style">
-<link rel="preload" href="shared/ipc-common.js?v=53" as="script">
+<link rel="preload" href="shared/ipc-common.js?v=54" as="script">
 <link rel="stylesheet" href="shared/ipc-common.css?v=53">
 <style>
     /* ================= 1. 核心动态 CSS 变量体系（完整继承 Ai比价.html 12色弥散系统） ================= */
@@ -1144,7 +1144,7 @@
 
   
 
-<script src="shared/ipc-common.js?v=53"></script>
+<script src="shared/ipc-common.js?v=54"></script>
 <script src="shared/ipc-data.js?v=52"></script>
 <script src="shared/ipc-router.js?v=52"></script>
 <script>
@@ -1737,7 +1737,7 @@ async function runQuery(ip,selfMode,fromHist){
     d._why=sc.why.map(w=>w.s);
     d.tagsFinal=true;
     render(d,true);
-    if(!fromHist)pushHistory(d.ip,d.cc);
+    pushHistory(d.ip,d.cc);
     if(seq===state.querySeq)setBusy(false);
     // PTR 保持实时探测（报告主机名与分类用）；ASN 历史 / BGP / 地图已拆到 geo 页按需拉取
     if(!d.host){ptrP.then(ptrHost=>{if(seq===state.querySeq&&!(vsig&&vsig.aborted)){if(ptrHost)d.host=ptrHost;d.hostDone=true}})}
@@ -1983,7 +1983,7 @@ function renderHistory(){
   const bar=$("historyBar");if(!bar)return;
   if(!histList.length){bar.style.display="none";bar.innerHTML="";return}
   bar.style.display="";
-  bar.innerHTML=histList.map(e=>'<button type="button" class="preset-chip" data-ip="'+e.ip+'">'+(e.cc?'<img class="chip-flag" src="https://flagcdn.com/w80/'+String(e.cc).toLowerCase()+'.png" alt="" loading="lazy">':'')+e.ip+'</button>').join("");
+  bar.innerHTML=histList.map(e=>'<button type="button" class="preset-chip" data-ip="'+e.ip+'">'+(flagCc(e.cc)?'<img class="chip-flag" src="https://flagcdn.com/w80/'+flagCc(e.cc).toLowerCase()+'.png" alt="" loading="lazy" onerror="this.remove()">':'')+e.ip+'</button>').join("");
   markPreset(state.data?state.data.ip:null);
 }
 function pushHistory(ip,cc){
