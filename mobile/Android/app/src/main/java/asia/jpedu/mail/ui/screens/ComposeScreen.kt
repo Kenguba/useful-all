@@ -8,32 +8,27 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
@@ -44,29 +39,15 @@ import asia.jpedu.mail.data.model.LocalDraft
 @Composable
 fun ComposeScreen(
     draft: LocalDraft,
+    sending: Boolean,
+    snackbarHostState: SnackbarHostState,
     onDraftChange: (LocalDraft) -> Unit,
+    onSend: () -> Unit,
     onBack: () -> Unit,
     onDiscard: () -> Unit
 ) {
-    var showResendNotice by remember { mutableStateOf(false) }
-
-    if (showResendNotice) {
-        AlertDialog(
-            onDismissRequest = { showResendNotice = false },
-            icon = { Icon(Icons.Default.Info, contentDescription = null) },
-            title = { Text("发信后端暂未接通") },
-            text = {
-                Text("当前后端 Resend 发信服务尚未配置，第一版暂不实际发送邮件。你的内容已自动保存为本机草稿，待后端接通 Resend 后即可直接启用发送。")
-            },
-            confirmButton = {
-                TextButton(onClick = { showResendNotice = false }) {
-                    Text("知道了")
-                }
-            }
-        )
-    }
-
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text("写邮件") },
@@ -79,18 +60,25 @@ fun ComposeScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = onDiscard) {
+                    IconButton(onClick = onDiscard, enabled = !sending) {
                         Icon(
                             imageVector = Icons.Default.DeleteOutline,
                             contentDescription = "丢弃草稿"
                         )
                     }
-                    IconButton(onClick = { showResendNotice = true }) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.Send,
-                            contentDescription = "发送",
-                            tint = MaterialTheme.colorScheme.primary
-                        )
+                    IconButton(onClick = onSend, enabled = !sending) {
+                        if (sending) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(20.dp),
+                                strokeWidth = 2.dp
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.Send,
+                                contentDescription = "发送",
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
                     }
                 }
             )
@@ -103,21 +91,6 @@ fun ComposeScreen(
                 .imePadding()
                 .verticalScroll(rememberScrollState())
         ) {
-            Surface(
-                color = MaterialTheme.colorScheme.surfaceVariant,
-                shape = RoundedCornerShape(10.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 6.dp)
-            ) {
-                Text(
-                    text = "提示：发信后端（Resend）待配置，编辑内容会自动保存在本机草稿箱。",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
-                )
-            }
-
             ComposeFieldRow(
                 label = "发件人",
                 value = draft.fromAddress,

@@ -1,5 +1,6 @@
 package asia.jpedu.mail.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -99,7 +100,18 @@ fun MainScreen(
         }
     }
 
+    val isAdmin = state.session.authMode == AuthMode.ADMIN
+    val inSingleMailboxView = isAdmin && state.activeMailboxFilter != null
     val selectedMail = state.selectedMail
+
+    BackHandler(enabled = state.showCompose || selectedMail != null || inSingleMailboxView) {
+        when {
+            state.showCompose -> viewModel.closeCompose(saveCurrent = true)
+            selectedMail != null -> viewModel.closeMailDetail()
+            inSingleMailboxView -> viewModel.closeMailbox()
+        }
+    }
+
     if (selectedMail != null) {
         MailDetailScreen(
             mail = selectedMail,
@@ -116,15 +128,15 @@ fun MainScreen(
     if (state.showCompose) {
         ComposeScreen(
             draft = state.draft,
+            sending = state.actionInProgress,
+            snackbarHostState = snackbarHostState,
             onDraftChange = { viewModel.updateDraft(it) },
+            onSend = { viewModel.sendMail() },
             onBack = { viewModel.closeCompose(saveCurrent = true) },
             onDiscard = { viewModel.discardDraft() }
         )
         return
     }
-
-    val isAdmin = state.session.authMode == AuthMode.ADMIN
-    val inSingleMailboxView = isAdmin && state.activeMailboxFilter != null
     val avatarLabel = if (isAdmin) "A" else state.session.currentAddress.ifBlank { "J" }
 
     if (showCreateMailboxDialog && isAdmin) {

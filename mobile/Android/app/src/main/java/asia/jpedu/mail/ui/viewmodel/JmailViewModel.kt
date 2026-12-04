@@ -10,6 +10,7 @@ import asia.jpedu.mail.data.model.AuthMode
 import asia.jpedu.mail.data.model.LocalDraft
 import asia.jpedu.mail.data.model.OpenSettingsResponse
 import asia.jpedu.mail.data.model.ParsedMail
+import asia.jpedu.mail.data.model.SendMailRequest
 import asia.jpedu.mail.data.repository.JmailRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -517,6 +518,70 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     fun updateDraft(draft: LocalDraft) {
         _uiState.update { it.copy(draft = draft) }
         repository.saveDraft(draft)
+    }
+
+    fun sendMail() {
+        val st = _uiState.value
+        if (st.actionInProgress) return
+        val draft = st.draft
+        val from = draft.fromAddress.trim()
+        val to = draft.toAddress.trim()
+        val subject = draft.subject.trim()
+        val body = draft.body
+        if (st.session.authMode == AuthMode.ADMIN && from.isBlank()) {
+            _uiState.update { it.copy(snackbarMessage = "请输入发件人邮箱") }
+            return
+        }
+        if (to.isBlank()) {
+            _uiState.update { it.copy(snackbarMessage = "请输入收件人邮箱") }
+            return
+        }
+        if (subject.isBlank()) {
+            _uiState.update { it.copy(snackbarMessage = "请输入邮件主题") }
+            return
+        }
+        if (body.isBlank()) {
+            _uiState.update { it.copy(snackbarMessage = "请输入邮件正文") }
+            return
+        }
+        repository.saveDraft(draft)
+        val matchedId = if (st.session.authMode == AuthMode.ADMIN) {
+            st.addresses.firstOrNull { it.name.equals(from, ignoreCase = true) }?.id
+        } else {
+            null
+        }
+        val req = SendMailRequest(
+            fromName = from.substringBefore('@'),
+            toName = to.substringBefore('@'),
+            toMail = to,
+            subject = subject,
+            isHtml = false,
+            content = body
+        )
+        viewModelScope.launch {
+            _uiState.update { it.copy(actionInProgress = true) }
+            repository.sendMailReserved(req, fromAddress = from, addressId = matchedId)
+                .onSuccess {
+                    repository.clearDraft()
+                    _uiState.update {
+                        it.copy(
+                            actionInProgress = false,
+                            draft = LocalDraft(),
+                            showCompose = false,
+                            snackbarMessage = "发送成功"
+                        )
+                    }
+                }
+                .onFailure { err ->
+                    repository.saveDraft(draft)
+                    _uiState.update {
+                        it.copy(
+                            actionInProgress = false,
+                            snackbarMessage = err.message ?: "发信失败"
+                        )
+                    }
+                }
+        }
     }
 
     fun discardDraft() {

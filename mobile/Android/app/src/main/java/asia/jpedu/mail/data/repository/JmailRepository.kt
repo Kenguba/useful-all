@@ -213,10 +213,28 @@ class JmailRepository(private val sessionStore: SessionStore) {
         }
     }
 
-    // Wired for future Resend backend activation
-    suspend fun sendMailReserved(request: SendMailRequest): Result<Unit> = withContext(Dispatchers.IO) {
+    suspend fun sendMailReserved(
+        request: SendMailRequest,
+        fromAddress: String? = null,
+        addressId: Long? = null
+    ): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
-            val res = api.sendMail(request)
+            val authHeader = if (cachedSession.authMode == AuthMode.ADMIN) {
+                val targetId = addressId ?: run {
+                    val addr = fromAddress?.trim().orEmpty()
+                    if (addr.isBlank()) throw Exception("请先填写发件人邮箱")
+                    val listRes = api.getAdminAddresses(limit = 20, offset = 0, query = addr)
+                    if (!listRes.isSuccessful || listRes.body() == null) {
+                        throw Exception(parseError(listRes, "查询发件邮箱失败"))
+                    }
+                    listRes.body()!!.results.firstOrNull { it.name.equals(addr, ignoreCase = true) }?.id
+                        ?: throw Exception("未找到发件邮箱：\$addr")
+                }
+                "Bearer \${fetchAddressCredential(targetId).getOrThrow().trim()}"
+            } else {
+                null
+            }
+            val res = api.sendMail(request, authHeader)
             if (!res.isSuccessful) {
                 throw Exception(parseError(res, "发信失败"))
             }
