@@ -70,15 +70,19 @@ window.IPC=(function(){
    与主页 index.html 同源实现，各子页只写本页特有部分，禁止复制本文件内容到页面里 */
 window.$=id=>document.getElementById(id);
 const IPC_BASE="../";
-window.curLang="zh";window.darkMode=false;window.curThemeIdx=11;
+window.curLang="zh";window.darkMode=false;window.colorMode="light";window.curThemeIdx=11;
 try{
-  if(localStorage.getItem("ip-dark")==="1")darkMode=true;
+  if(localStorage.getItem("ip-dark")==="1")colorMode="dark";
+  const im=localStorage.getItem("ip-mode");if(im==="light"||im==="dark"||im==="black")colorMode=im;
   if(localStorage.getItem("ip-lang")==="en")curLang="en";
   const ti=parseInt(localStorage.getItem("ip-theme-idx"),10);if(ti>=0&&ti<=11)curThemeIdx=ti;
 }catch(e){}
+try{const a=window.SiteCommon.readA();if(a){colorMode=a.m==="2"?"black":a.m==="0"?"dark":"light";curThemeIdx=a.t-1;curLang=a.l==="1"?"en":"zh";}}catch(e){}
+darkMode=colorMode!=="light";
+try{localStorage.setItem("ip-mode",colorMode);localStorage.setItem("ip-dark",darkMode?"1":"0");localStorage.setItem("ip-theme-idx",String(curThemeIdx));localStorage.setItem("ip-lang",curLang)}catch(e){}
 window.allThemes = window.SiteCommon.THEMES;
 function readA(){return window.SiteCommon.readA()}
-function writeA(){window.SiteCommon.writeA({lang:curLang,dark:darkMode,themeIdx:curThemeIdx})}
+function writeA(){window.SiteCommon.writeA({lang:curLang,mode:colorMode,themeIdx:curThemeIdx})}
 function L(zh,en){return curLang==="en"?en:zh}
 function applyTheme(index){
   curThemeIdx=index;const t=allThemes[index];if(!t)return;
@@ -89,16 +93,21 @@ function applyTheme(index){
   root.style.setProperty("--theme-tag-text",t.tagText);root.style.setProperty("--search-glow",t.glow);
   if(t.isHolo)root.setAttribute("data-holo","true");else root.removeAttribute("data-holo");
   if(!darkMode)root.style.setProperty("--page-bg",t.pageBg);
-  const mt=dq('meta[name="theme-color"]');if(mt)mt.setAttribute("content",darkMode?"#090D16":t.pageBg);
+  const mt=dq('meta[name="theme-color"]');if(mt)mt.setAttribute("content",colorMode==="black"?"#000000":darkMode?"#090D16":t.pageBg);
   try{localStorage.setItem("ip-theme-idx",String(index))}catch(e){}
   writeA();
   dqa(".swatch-item").forEach(el=>el.classList.toggle("active",Number(el.getAttribute("data-theme-idx"))===index));
 }
-function applyDark(){
-  const root=document.documentElement,icon=$("sunMoonIcon");
-  if(darkMode){root.setAttribute("data-dark","true");root.style.setProperty("--page-bg","#090D16");if(icon)icon.innerHTML="<path d='M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z'></path>"}
-  else{root.removeAttribute("data-dark");const t=allThemes[curThemeIdx];if(t)root.style.setProperty("--page-bg",t.pageBg);if(icon)icon.innerHTML="<circle cx='12' cy='12' r='4'></circle><line x1='12' y1='2' x2='12' y2='4.5'></line><line x1='12' y1='19.5' x2='12' y2='22'></line><line x1='4.93' y1='4.93' x2='6.7' y2='6.7'></line><line x1='17.3' y1='17.3' x2='19.07' y2='19.07'></line><line x1='2' y1='12' x2='4.5' y2='12'></line><line x1='19.5' y1='12' x2='22' y2='12'></line><line x1='4.93' y1='19.07' x2='6.7' y2='17.3'></line><line x1='17.3' y1='6.7' x2='19.07' y2='4.93'></line>"}
+function applyMode(){
+  const root=document.documentElement;
+  darkMode=colorMode!=="light";
+  if(darkMode)root.setAttribute("data-dark","true");else root.removeAttribute("data-dark");
+  if(colorMode==="black")root.setAttribute("data-black","true");else root.removeAttribute("data-black");
+  const t=allThemes[curThemeIdx];
+  root.style.setProperty("--page-bg",colorMode==="black"?"#000000":colorMode==="dark"?"#090D16":(t?t.pageBg:"#F3F8FA"));
+  const mt=dq('meta[name="theme-color"]');if(mt)mt.setAttribute("content",colorMode==="black"?"#000000":colorMode==="dark"?"#090D16":(t?t.pageBg:"#F3F8FA"));
 }
+function applyDark(){applyMode()}
 function showToast(msg,id){const t=$(id||"ipcToast");if(!t)return;t.textContent=msg;t.classList.add("show");clearTimeout(t._tm);t._tm=setTimeout(()=>t.classList.remove("show"),1900)}
 function escHtml(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function flagCc(cc){const c=String(cc||"").toUpperCase();return c==="UK"?"GB":/^[A-Z]{2}$/.test(c)?c:""}
@@ -134,6 +143,7 @@ const NAV_MODULES=[
   {key:"news",path:"news/",zh:"AI 资讯",en:"AI News",dzh:"Claude / OpenAI 等动态汇总",den:"Claude / OpenAI news feed",icon:ipcIcon('<path d="M5 4h14v16H5z"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4.5"/>')},
   {key:"card",path:"card/",zh:"IP 卡片",en:"IP Card",dzh:"生成当前出口 IP 信息卡图片",den:"Generate an IP info card image",icon:ipcIcon('<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><circle cx="8.5" cy="11" r="1.8"/><path d="M5.5 16.5c.8-1.6 4.8-1.6 5.6 0M14.5 9.5h4M14.5 13h4"/>')}
 ];
+const MODE_ICONS="<svg class='mi mi-l' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round'><circle cx='12' cy='12' r='4'/><path d='M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M19.07 4.93L17.3 6.7M6.7 17.3l-1.77 1.77'/></svg><svg class='mi mi-d' viewBox='0 0 24 24' fill='none'><circle cx='12' cy='12' r='8.5' stroke='currentColor' stroke-width='1.8'/><path class='fillp' d='M12 3.5a8.5 8.5 0 0 1 0 17z' fill='currentColor'/></svg><svg class='mi mi-b' viewBox='0 0 24 24' fill='none'><path d='M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z' fill='currentColor'/></svg>";
 function ipcChrome(activeKey){
   const head=$("ipcHead");if(!head)return;
   const sw=window.SiteCommon.swatchHTML(curLang,curThemeIdx);
@@ -142,7 +152,7 @@ function ipcChrome(activeKey){
   "<div class='top-nav-bar'><a href='"+IPC_BASE+"' class='ippure-brand'><span class='leaf-wrap' aria-hidden='true'><svg width='28' height='28' viewBox='0 0 32 32' fill='none'><path d='M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z' fill='url(#leafGradI)'/><path d='M7.5 24.5C12.8 18.2 18.5 13.2 24.8 7.2' stroke='#E8F8EE' stroke-width='2.1' stroke-linecap='round'/><defs><linearGradient id='leafGradI' x1='6' y1='26' x2='27' y2='5' gradientUnits='userSpaceOnUse'><stop stop-color='#229A4E'/><stop offset='1' stop-color='#5FD068'/></linearGradient></defs></svg></span><span class='brand-text'>IPPure</span></a>"+
   "<div class='top-widgets'>"+
   "<button class='lang-btn' id='langBtn' type='button'>"+window.SiteCommon.langCapsuleInner(curLang)+"</button>"+
-  "<button class='mode-btn' id='darkBtn' type='button' aria-label='theme'><svg id='sunMoonIcon' viewBox='0 0 24 24'></svg></button>"+
+  "<button class='mode-btn' id='darkBtn' type='button' aria-label='theme'>"+MODE_ICONS+"</button>"+
   "<button class='menu-btn' id='ipcMenuBtn' type='button' aria-label='menu'><svg width='19' height='19' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.1' stroke-linecap='round'><line x1='4' y1='7' x2='20' y2='7'></line><line x1='4' y1='12' x2='16' y2='12'></line><line x1='4' y1='17' x2='20' y2='17'></line></svg></button>"+
   "<div class='ipc-panel' id='ipcThemePanel'><div class='panel-hd'><span class='panel-title'>"+L("12色弥散主题","12 Diffuse Themes")+"</span><span class='panel-hint'>"+L("长按滑动或点击选择","Long-press, slide or tap to pick")+"</span></div><div class='swatch-grid'>"+sw+"</div></div>"+
   "<div class='ipc-panel' id='ipcNavPanel'><div class='panel-hd'><span class='panel-title'>"+L("IPPure 检测模块","IPPure Modules")+"</span><span class='panel-hint'>"+L("点击直达对应页面","Tap to open a module")+"</span></div><div class='nav-menu-list'>"+nav+"</div></div>"+
@@ -160,7 +170,7 @@ function ipcChrome(activeKey){
     onOpen:()=>{IPC.stack.open(thP);if(navigator.vibrate)navigator.vibrate(18)},
     onSlide:item=>{if(item){applyTheme(Number(item.getAttribute("data-theme-idx")));if(navigator.vibrate)navigator.vibrate(8)}},
     onSelect:()=>{IPC.stack.close(thP);showToast(L("主题已切换","Theme changed"))},
-    onTap:()=>{if(IPC.stack.isOpen(thP)){IPC.stack.requestClose();return}darkMode=!darkMode;db.classList.add("rotating");setTimeout(()=>db.classList.remove("rotating"),450);applyDark();applyTheme(curThemeIdx);try{localStorage.setItem("ip-dark",darkMode?"1":"0")}catch(e){}writeA();showToast(darkMode?L("已开启深色模式（长按可选 12 色主题）","Dark mode on (long-press for themes)"):L("已切换浅色模式","Light mode on"))}});
+    onTap:()=>{if(IPC.stack.isOpen(thP)){IPC.stack.requestClose();return}colorMode=colorMode==="light"?"dark":colorMode==="dark"?"black":"light";db.classList.add("rotating");setTimeout(()=>db.classList.remove("rotating"),450);applyMode();applyTheme(curThemeIdx);try{localStorage.setItem("ip-mode",colorMode);localStorage.setItem("ip-dark",darkMode?"1":"0")}catch(e){}writeA();showToast(colorMode==="dark"?L("已开启深色模式（长按可选 12 色主题）","Dark mode on (long-press for themes)"):colorMode==="black"?L("已开启纯黑模式","Pure black mode on"):L("已切换浅色模式","Light mode on"))}});
   dqa(".swatch-item").forEach(el=>ae(el,"click",()=>{applyTheme(Number(el.getAttribute("data-theme-idx")));IPC.stack.close(thP);showToast(L("主题已切换","Theme changed"))}));
   ipcSkeletons();
   ae($("langBtn"),"click",()=>{
@@ -175,7 +185,7 @@ function ipcChrome(activeKey){
   });
   IPC.bindPre(head,".nav-item");
   IPC.loadOnce("navSpec",()=>IPC.speculation(NAV_MODULES.filter(m=>m.path).map(m=>IPC_BASE+m.path)));
-  applyDark();applyTheme(curThemeIdx);
+  applyMode();applyTheme(curThemeIdx);
 }
 function reveal(){
   const els=dqa(".rv");

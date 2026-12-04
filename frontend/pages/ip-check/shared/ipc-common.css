@@ -28,6 +28,14 @@
 html{scroll-behavior:smooth}
 body{background-color:var(--page-bg);background-image:radial-gradient(120% 700px at 26% 0%,color-mix(in srgb,var(--orb-color-1) 8%,transparent) 0%,transparent 100%),radial-gradient(120% 700px at 74% 0%,color-mix(in srgb,var(--o2) 8%,transparent) 0%,transparent 100%);background-repeat:no-repeat;color:var(--tp);min-height:100vh;overflow-x:hidden;transition:background-color .55s cubic-bezier(.4,0,.2,1),color .4s ease}
 a{color:inherit;text-decoration:none}
+[data-black="true"]{--page-bg:#000000;--hero-bg-base:#000000}
+[data-black="true"] body{background-image:none}
+.mode-btn{position:relative}
+.mode-btn .mi{position:absolute;inset:0;margin:auto;width:20px;height:20px;opacity:0;transform:rotate(-50deg) scale(.6);transition:opacity .45s ease,transform .45s ease;pointer-events:none}
+.mode-btn .mi-d .fillp,.mode-btn .mi-b path{fill:currentColor;stroke:none}
+html:not([data-dark="true"]) .mode-btn .mi-l{opacity:1;transform:none}
+html[data-dark="true"]:not([data-black="true"]) .mode-btn .mi-d{opacity:1;transform:none}
+html[data-black="true"] .mode-btn .mi-b{opacity:1;transform:none}
 button{font-family:inherit}
 .app-wrap{max-width:560px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:52px}
 
