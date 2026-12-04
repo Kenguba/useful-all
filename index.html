@@ -1228,7 +1228,8 @@ body{
         margin-left: 0;
       }}</style>
 
-  <script src="hub/site-common.js"></script>
+  <script src="https://jpedu.asia/shared/site-common.js" onerror="document.write('<script src=\'hub/site-common.js\'><\/script>')"></script>
+  <script>window.SiteCommon||document.write('<script src="hub/site-common.js"><\/script>');</script>
     <script>
     // 首帧偏好：先读本站 localStorage、再读共享 Cookie A（A 优先），在渲染前定版主题/日夜，避免闪色
     (function(){var T=window.SiteCommon.THEMES.map(function(t){return [t.orb1,t.orb2,t.refreshBg,t.sendCircleBg,t.accent,t.tagBg,t.tagText,t.pageBg,t.glow,t.isHolo?1:0]});
