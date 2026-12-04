@@ -464,7 +464,8 @@ code.cmd::-webkit-scrollbar{display:none}
   </div>
 </div>
 <div id="toast" role="status">复制成功</div>
-<script src="site-common.js"></script>
+<script src="https://jpedu.asia/shared/site-common.js" onerror="document.write('<script src=\'site-common.js\'><\/script>')"></script>
+<script>window.SiteCommon||document.write('<script src="site-common.js"><\/script>');</script>
 <script>
 /* ================= 通用工具 ================= */
 const fmt=n=>n==null?"—":Number(n).toLocaleString("en-US");
