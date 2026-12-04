@@ -157,13 +157,15 @@
     :root:not([data-theme="light"]) .theme-item.on,:root:not([data-theme="light"]) .theme-item.hl{background:var(--theme-tag-bg)}
   }
   /* 纯黑态 black：独立标记 data-mode="black"（data-theme 同时为 dark 共用深色卡面），关掉 body 与顶卡的主题色弥散渐变罩，只剩 #000000 底 */
-  :root[data-mode="black"]{--page-bg:#000000;--hero-bg-base:#000000;--hero-bg:#000000;--card-bg:#101012;--pill-surface:#161618;--specs-bg:#161618;--theme-tag-bg:color-mix(in srgb, var(--t-accent,#1989AC) 18%, #101012)}
+  :root[data-mode="black"]{--page-bg:#000000;--hero-bg-base:#000000;--hero-bg:#000000;--card-bg:#1C1C1E;--pill-surface:#2C2C2E;--specs-bg:#2C2C2E;--card-border:#38383A;--text-primary:#FFFFFF;--text-secondary:#8D8D93;--theme-tag-bg:color-mix(in srgb, var(--t-accent,#1989AC) 18%, #1C1C1E)}
   :root[data-mode="black"] body{background-color:#000000;background-image:none}
+/* 长按禁原生复制面板（ken 定版）：控件层全局，正文与输入区不列 */
+button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
   :root[data-mode="black"] .top{background-image:none}
   :root[data-theme="dark"] .panel-backdrop{background:rgba(3,7,18,.9)}
   :root[data-theme="dark"] .theme-panel{background:rgba(28,28,30,.96);border-color:rgba(255,255,255,.12);box-shadow:0 22px 44px -8px rgba(0,0,0,.55)}
   :root[data-theme="dark"] .theme-item{background:#1B273D}
-  :root[data-mode="black"] .theme-item{background:#161618}
+  :root[data-mode="black"] .theme-item{background:#2C2C2E}
   :root[data-mode="black"] .panel-backdrop{background:rgba(0,0,0,.9)}
   :root[data-theme="dark"] .theme-item.on,:root[data-theme="dark"] .theme-item.hl{background:var(--theme-tag-bg)}
 
@@ -5299,6 +5301,10 @@
       mo.observe(document.body, { childList: true, subtree: true, characterData: true });
     }
   })();
+</script>
+<script>
+/* 长按禁原生菜单（ken 定版）：控件 contextmenu 全局委托拦截，输入区放行 */
+document.addEventListener("contextmenu",function(e){if(e.target.closest("input,textarea,[contenteditable]"))return;if(e.target.closest("button,a,[role='button']"))e.preventDefault()});
 </script>
 </body>
 </html>
