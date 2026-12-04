@@ -45,8 +45,9 @@ button{font-family:inherit;cursor:pointer}
 .topbar-in{max-width:1120px;margin:0 auto;padding:0 20px;height:58px;display:flex;align-items:center;gap:14px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:.02em;white-space:nowrap}
 .brand svg{flex:none}
-.topnav{display:flex;gap:4px;margin-left:8px}
-.topnav a{padding:8px 14px;border-radius:999px;font-size:14px;color:var(--t60);min-height:36px;display:inline-flex;align-items:center}
+.topnav{display:flex;gap:4px;margin-left:8px;overflow-x:auto;scrollbar-width:none;min-width:0}
+.topnav::-webkit-scrollbar{display:none}
+.topnav a{padding:8px 14px;border-radius:999px;font-size:14px;color:var(--t60);min-height:36px;display:inline-flex;align-items:center;white-space:nowrap;flex:none}
 .topnav a.on{color:var(--t100);background:var(--card3)}
 .topbar .sp{flex:1}
 .count-badge{
@@ -308,7 +309,9 @@ code.inl{font-family:var(--mono);font-size:.88em;color:var(--orange);background:
 [hidden]{display:none !important}
 
 @media (max-width:640px){
-  .topbar-in{padding:0 14px;gap:8px}
+  .topbar-in{padding:8px 14px;gap:8px;flex-wrap:wrap;height:auto;min-height:58px}
+  .brand{flex:none}
+  .topnav{order:10;flex:1 1 100%;margin-left:0}
   .topnav a{padding:8px 10px}
   .wrap{padding:0 14px}
   .hero{padding:36px 0 4px}
@@ -372,6 +375,8 @@ html.ipc-lock,body.ipc-lock{overflow:hidden}
 #themeBtn{touch-action:none;position:relative;width:38px;height:38px;flex:none;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--t60);display:inline-flex;align-items:center;justify-content:center;-webkit-touch-callout:none;user-select:none}
 #themeBtn .ti{position:absolute;inset:0;margin:auto;width:20px;height:20px;opacity:0;transform:rotate(-50deg) scale(.6);transition:opacity .45s ease,transform .45s ease;pointer-events:none}
 html[data-mode="light"] .ti-l,html[data-mode="dark"] .ti-d,html[data-mode="black"] .ti-b{opacity:1;transform:none}
+/* 长按禁原生复制面板（ken 定版）：控件层全局——按钮/胶囊/药丸/页签/卡片一律，正文与输入框不列 */
+button,[role="button"],.topnav a,.toc a,.fbtn,.book,.chip{-webkit-touch-callout:none;user-select:none}
 </style>
 </head>
 <body>
@@ -1083,6 +1088,8 @@ function renderS(){GB("themeSwatchGrid").innerHTML=SC.swatchHTML(LANG,THEME_IDX)
 var stack=SC.createStack();stack.enableHistory();
 (function(){var a=SC.readA();if(a){MODE=a.m==="2"?"black":a.m==="0"?"dark":"light";THEME_IDX=a.t-1}})();
 applyM(false);renderS();window.__renderSwatches=renderS;window.__saveP=saveP;
+/* 长按禁原生菜单：控件上的 contextmenu 一律拦下；正文文字与输入框放行（用户主动复制场景） */
+document.addEventListener("contextmenu",function(e){if(e.target.closest("input,textarea,[contenteditable]"))return;if(e.target.closest("button,[role='button'],.topnav a,.toc a,.fbtn,.book,.chip,.theme-popover-panel"))e.preventDefault()});
 SC.pressDrag({el:GB("themeBtn"),itemSelector:".swatch-item",onTap:function(){if(stack.isOpen(GB("themePopover")))stack.requestClose();else{MODE=MODE==="light"?"dark":MODE==="dark"?"black":"light";applyM(true)}},onOpen:function(){stack.open(GB("themePopover"))},onSlide:function(item){if(item){THEME_IDX=Number(item.getAttribute("data-theme-idx"));applyT(true)}},onSelect:function(){stack.requestClose()}});
 }
 </script>
