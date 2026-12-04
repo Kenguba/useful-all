@@ -61,6 +61,7 @@ button{font-family:inherit;cursor:pointer}
 .logo-grid{display:grid;grid-template-columns:repeat(3,6px);grid-template-rows:repeat(3,6px);gap:2.5px;background:var(--refresh-btn-bg);padding:6px;border-radius:8px;flex:none;transition:background-color .4s ease}
 .logo-grid i{background:#fff;border-radius:1.5px;display:block}
 .top-right-widgets{margin-left:auto;display:flex;align-items:center;gap:7px;flex:none;position:relative}
+.top-row .logo,.top-right-widgets{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .nav-pill-btn,.btn-app{height:34px;padding:0 12px;border:none;border-radius:999px;background:var(--pill-surface);box-shadow:var(--pill-shadow);
   color:var(--text-primary);font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:none;
   transition:transform .24s var(--ease-spring),box-shadow .3s ease,background-color .35s ease;-webkit-tap-highlight-color:transparent}
