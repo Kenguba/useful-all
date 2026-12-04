@@ -402,6 +402,12 @@ body{
 #masterPhoneChassis .theme-mode-btn.rotating .sun-moon-svg{
       transform: rotate(180deg) scale(0.85);
     }
+#masterPhoneChassis .sun-moon-svg{transition:transform .45s cubic-bezier(0.4,0,0.2,1),opacity .45s cubic-bezier(0.4,0,0.2,1)}
+#masterPhoneChassis .sun-moon-svg.icon-out{opacity:0;transform:rotate(100deg) scale(.6)}
+/* 纯黑态 black：独立标记 data-mode="black"（同时带 data-dark 共用深色卡面），关掉壳内 aura 弥散光斑罩，只剩 #000000 底 */
+[data-mode="black"]{--page-bg:#000000;--outer-desk-bg:#000000}
+[data-mode="black"] body{background-color:#000000}
+[data-mode="black"] #masterPhoneChassis .aura-orb{opacity:0}
 #masterPhoneChassis .theme-panel-backdrop{
       position: fixed;
       inset: 0;
@@ -1245,7 +1251,8 @@ body{
     window.__homeInit={t:st.t,d:st.d,b:st.b,l:st.l,seed:(!hasA&&hasLocal)};
     var th=T[st.t],r=document.documentElement;
     r.lang=st.l==='en'?'en':'zh-CN';
-    if(st.d){r.setAttribute('data-dark','true');r.style.setProperty('--page-bg',st.b?'#000000':'#0B111E');}
+    r.setAttribute('data-mode',st.b?'black':(st.d?'dark':'light'));
+    if(st.d){r.setAttribute('data-dark','true');if(st.b)r.style.removeProperty('--page-bg');else r.style.setProperty('--page-bg','#0B111E');}
     else{r.style.setProperty('--page-bg',th[7]);}
     if(th[9])r.setAttribute('data-holo','true');
     r.style.setProperty('--orb-color-1',th[0]);r.style.setProperty('--orb-color-2',th[1]);
@@ -1450,7 +1457,8 @@ body{
     };
 
     const SUN_SVG = `<circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4.5"></line><line x1="12" y1="19.5" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="6.7" y2="6.7"></line><line x1="17.3" y1="17.3" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="4.5" y2="12"></line><line x1="19.5" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line><line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line>`;
-    const MOON_SVG = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>`;
+    const HALF_SVG = `<circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"></path>`;
+    const MOON_SVG = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="currentColor" stroke="none"></path>`;
 
     // ================= 2. 12套主题紧凑表（自动生成序号，消除重复键名） =================
     const allThemes = window.SiteCommon.THEMES.map((t, i) => ({
@@ -2589,6 +2597,18 @@ body{
       syncStaticUIText();
     }
 
+    /* 三态 mode：light / dark / black（对应 Cookie A 日夜位 1 / 0 / 2），图标按 mode 三值切换：light 太阳、dark 半实心圆、black 全实心月亮；界面不显示状态名 */
+    const ICON_SVGS = { light: SUN_SVG, dark: HALF_SVG, black: MOON_SVG };
+    function modeOf(){ return isBlackMode ? 'black' : (isDarkMode ? 'dark' : 'light'); }
+    let iconMode = null, iconTimer = null;
+    function swapModeIcon(mode){
+      const icon = document.getElementById('sunMoonIcon'); if (!icon) return;
+      if (iconMode === null) { icon.innerHTML = ICON_SVGS[mode]; iconMode = mode; return; }
+      if (iconMode === mode) return; iconMode = mode;
+      icon.classList.add('icon-out');
+      clearTimeout(iconTimer);
+      iconTimer = setTimeout(() => { icon.innerHTML = ICON_SVGS[mode]; icon.classList.remove('icon-out'); }, 210);
+    }
     function toggleDarkMode() {
       if (!isDarkMode) { isDarkMode = true; isBlackMode = false; }
       else if (!isBlackMode) { isBlackMode = true; }
@@ -2600,12 +2620,13 @@ body{
 
       if (isDarkMode) {
         root.setAttribute('data-dark', 'true');
-        root.style.setProperty('--page-bg', isBlackMode ? '#000000' : '#0B111E');
+        if (isBlackMode) root.style.removeProperty('--page-bg'); else root.style.setProperty('--page-bg', '#0B111E');
       } else {
         root.removeAttribute('data-dark');
         root.style.setProperty('--page-bg', allThemes[currentGlobalThemeIndex].pageBg);
       }
-      document.getElementById('sunMoonIcon').innerHTML = isDarkMode ? MOON_SVG : SUN_SVG;
+      root.setAttribute('data-mode', modeOf());
+      swapModeIcon(modeOf());
       saveHomePrefs();
       writeSharedA();
     }
@@ -2668,7 +2689,7 @@ body{
     }
 
     // 初始化渲染
-    document.getElementById('sunMoonIcon').innerHTML = isDarkMode ? MOON_SVG : SUN_SVG;
+    swapModeIcon(modeOf());
     syncStaticUIText();
   </script>
 <script src="hub/hub.js?v=20261204c"></script>
