@@ -35,7 +35,8 @@ if(a){try{localStorage.setItem('ai-yun-theme',mode);}catch(e){}}
 else window.__writeSharedTheme(mode);}
 })();
 </script>
-<script src="site-common.js"></script>
+<script src="https://jpedu.asia/shared/site-common.js" onerror="document.write('<script src=\'site-common.js\'><\/script>')"></script>
+<script>window.SiteCommon||document.write('<script src="site-common.js"><\/script>');</script>
 <style>
 button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
 *{box-sizing:border-box}
