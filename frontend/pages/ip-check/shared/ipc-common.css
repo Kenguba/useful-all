@@ -1,5 +1,7 @@
 /* ip-check 子页面共享样式：与主页 index.html 同一套设计变量与卡片语言
    主题色由 ipc-common.js 按 Cookie A / localStorage 写入 CSS 变量 */
+*{scrollbar-width:none;-ms-overflow-style:none}
+*::-webkit-scrollbar{display:none}
 :root{
   --ts:var(--text-secondary);--tp:var(--text-primary);--tm:var(--text-muted);--tl:var(--text-light);--ta:var(--theme-accent);--cb:var(--card-bg);--cs:var(--card-sub-bg);--bd:1px solid var(--card-border);--dv:1px solid var(--divider-line);--o2:var(--orb-color-2);
   --orb-color-1:#8FDBB8;--orb-color-2:#9CC8F7;
