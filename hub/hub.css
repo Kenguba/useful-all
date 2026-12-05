@@ -42,3 +42,7 @@
 
 /* 长按禁原生复制面板（ken 定版）：控件层全局，正文与输入区不列 */
 button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
+
+/* 十二套同步：模块根底色随三态（壳 .modRoot 原 background:inherit 恒浅色 #f4f8fc，深/黑态在此压过；浅态维持原样） */
+#hubView .modRoot[data-dark="true"]{background:#090D16}
+#hubView .modRoot[data-mode="black"],#hubView .modRoot[data-black="true"]{background:#000000}
