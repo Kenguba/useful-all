@@ -36,15 +36,15 @@
 [data-dark="true"]{
       --hero-bg-base: #0B1120;
       --outer-desk-bg: #03060C;
-      --page-bg: #0B111E;
+      --page-bg: #090D16;
       --card-bg: #151F32;
-      --card-border: #26334D;
+      --card-border: rgba(255,255,255,0.08);
       --screen-widget-bg: #0F172A;
-      --screen-subcard-bg: #1E293B;
+      --screen-subcard-bg: #1B273D;
       --text-primary: #F8FAFC;
-      --text-secondary: #94A3B8;
-      --text-muted: #64748B;
-      --pill-surface: #1E293B;
+      --text-secondary: #A1A1AA;
+      --text-muted: #71717A;
+      --pill-surface: #1B273D;
       --pill-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
       --theme-tab-text: #F8FAFC;
     }
@@ -407,7 +407,7 @@ body{
 #masterPhoneChassis .sun-moon-svg{transition:transform .45s cubic-bezier(0.4,0,0.2,1),opacity .45s cubic-bezier(0.4,0,0.2,1)}
 #masterPhoneChassis .sun-moon-svg.icon-out{opacity:0;transform:rotate(100deg) scale(.6)}
 /* 纯黑态 black：独立标记 data-mode="black"（同时带 data-dark 共用深色卡面），关掉壳内 aura 弥散光斑罩，只剩 #000000 底 */
-[data-mode="black"]{--page-bg:#000000;--outer-desk-bg:#000000;--card-bg:#1C1C1E;--card-border:#38383A;--pill-surface:#2C2C2E;--screen-subcard-bg:#2C2C2E;--screen-widget-bg:#1C1C1E;--text-primary:#FFFFFF;--text-secondary:#8D8D93;--text-muted:#636366}
+[data-mode="black"]{--page-bg:#000000;--outer-desk-bg:#000000;--card-bg:#1C1C1E;--card-border:#38383A;--pill-surface:#2C2C2E;--screen-subcard-bg:#2C2C2E;--screen-widget-bg:#1C1C1E;--text-primary:#FFFFFF;--text-secondary:#8D8D93;--text-muted:#71717A}
 html[data-mode="black"] #masterPhoneChassis .theme-popover-panel{background:rgba(28,28,30,.97);border-color:#38383A}
 html[data-mode="black"] #masterPhoneChassis .theme-swatch-item{background:#2C2C2E}
 html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background:#2C2C2E}
