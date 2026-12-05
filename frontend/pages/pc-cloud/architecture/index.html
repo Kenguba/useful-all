@@ -1096,6 +1096,546 @@ html.ipc-lock,body.ipc-lock{overflow:hidden !important}
 <p>你下令，<span class="hl">豆包</span>调度四台免费机干活，代码进 <span class="hl">GitHub</span> 与网盘，<span class="hl mono">jp.xxx</span> 经 <span class="hl">Cloudflare</span> 分流到新加坡机、Pages 与 Worker 上的文件，最后变成每一个三级域名能打开的站</p>
 </section>
 
+<style>
+/* ===== 链式追溯网（移植自模板库 chain-trace-net 正本）：配色全走本页语义变量，12 套主题 × 三态自动跟随；字号沿用模板冻结值 ===== */
+.chain-sec{
+  --cn-surface:var(--surface);--cn-surface2:var(--surface2);--cn-surface3:var(--surface3);
+  --cn-text:var(--text);--cn-muted:var(--muted);--cn-faint:var(--faint);
+  --cn-border:var(--border);--cn-border-soft:var(--border-soft);
+  --cn-accent:var(--accent);--cn-accent-soft:var(--accent-soft);
+  --cn-accent-mid:color-mix(in srgb,var(--accent) 60%,var(--surface));
+  --cn-edge:var(--edge);--cn-edge-dim:var(--edge-soft);--cn-shadow:var(--shadow);
+  margin-top:8px;
+}
+.chain-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:10px}
+.chain-tbtn{
+  min-height:28px;padding:0 9px;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  background:var(--cn-surface);color:var(--cn-text);
+  border:1px solid var(--cn-border);border-radius:8px;
+  font:inherit;font-size:11px;font-weight:600;cursor:pointer;
+  box-shadow:var(--cn-shadow);
+  transition:background-color .15s ease,border-color .15s ease;
+  -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;
+  touch-action:manipulation;
+}
+.chain-tbtn:active{background:var(--cn-surface2)}
+.chain-tbtn:focus-visible{outline:2px solid var(--cn-accent);outline-offset:2px}
+.chain-tbtn.chain-primary{background:var(--cn-accent);border-color:var(--cn-accent);color:#fff}
+.chain-tbtn.chain-primary:active{background:color-mix(in srgb,var(--accent) 82%,#000);border-color:color-mix(in srgb,var(--accent) 82%,#000)}
+.chain-zoom-group{display:inline-flex;align-items:stretch;gap:0;border:1px solid var(--cn-border);border-radius:8px;overflow:hidden;background:var(--cn-surface);box-shadow:var(--cn-shadow)}
+.chain-zoom-group .chain-tbtn{border:0;border-radius:0;box-shadow:none;min-width:30px;padding:0 6px}
+.chain-zoom-group .chain-zval{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:40px;padding:0 4px;
+  font-size:11px;font-weight:700;color:var(--cn-muted);
+  font-variant-numeric:tabular-nums;
+  border-left:1px solid var(--cn-border);border-right:1px solid var(--cn-border);
+}
+@media (hover:hover){
+  .chain-tbtn:hover{background:var(--cn-surface2);border-color:var(--cn-faint)}
+  .chain-tbtn.chain-primary:hover{background:color-mix(in srgb,var(--accent) 88%,#000);border-color:color-mix(in srgb,var(--accent) 88%,#000)}
+  .chain-zoom-group .chain-tbtn:hover{background:var(--cn-surface2)}
+}
+.chain-viewport{
+  position:relative;height:460px;
+  overflow:hidden;isolation:isolate;
+  background:var(--cn-surface);
+  border:1px solid var(--cn-border);border-radius:14px;
+  box-shadow:var(--cn-shadow);
+  touch-action:none;cursor:grab;
+  -webkit-tap-highlight-color:transparent;
+}
+@media (max-width:620px){.chain-viewport{height:370px}}
+.chain-viewport.chain-grabbing{cursor:grabbing}
+.chain-canvas{position:absolute;left:0;top:0;z-index:1;isolation:isolate;transform-origin:0 0}
+.chain-canvas.chain-interacting{will-change:transform}
+.chain-canvas.chain-animating{transition:transform .26s cubic-bezier(.22,1,.36,1)}
+.chain-canvas svg{position:absolute;left:0;top:0;z-index:1;display:block;overflow:visible;pointer-events:none}
+.chain-edge{stroke:var(--cn-edge);stroke-width:1.5;stroke-linecap:round;fill:none;transition:stroke .28s ease,stroke-width .28s ease}
+.chain-edge.chain-dim{stroke:var(--cn-edge-dim)}
+.chain-edge.chain-hl{stroke:var(--cn-accent);stroke-width:2.4}
+.chain-node{
+  position:absolute;z-index:2;
+  width:148px;min-height:32px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:4px 8px 5px;
+  background:var(--cn-surface);
+  border:1.5px solid var(--cn-border);border-radius:999px;
+  box-shadow:var(--cn-shadow);
+  cursor:pointer;text-align:center;
+  transition:border-color .28s ease,background-color .28s ease,box-shadow .28s ease;
+  -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;
+}
+.chain-node .chain-nm{display:block;font-size:10.5px;line-height:1.3;word-break:normal;overflow-wrap:anywhere;color:var(--cn-text);transition:color .28s ease}
+.chain-node .chain-by{font-size:9.5px;font-weight:700;color:var(--cn-muted);white-space:nowrap;font-variant-numeric:tabular-nums;transition:color .28s ease}
+.chain-node.chain-branch{background:var(--cn-surface2)}
+.chain-node.chain-branch .chain-nm{font-size:12px;font-weight:800}
+.chain-node.chain-pool{background:var(--cn-surface2);border-style:dashed}
+.chain-node.chain-dim{z-index:2;background:var(--cn-surface);border-color:var(--cn-border-soft);box-shadow:none}
+.chain-node.chain-dim .chain-nm{color:var(--cn-faint)}
+.chain-node.chain-dim .chain-by{color:var(--cn-faint)}
+.chain-node.chain-branch.chain-dim,.chain-node.chain-pool.chain-dim{background:var(--cn-surface)}
+.chain-node.chain-hl,.chain-node.chain-branch.chain-hl,.chain-node.chain-pool.chain-hl{
+  z-index:3;border-style:solid;border-color:var(--cn-accent-mid);
+  background:var(--cn-accent-soft);box-shadow:var(--cn-shadow);
+}
+.chain-node.chain-hl .chain-nm{color:var(--cn-accent);font-weight:700}
+.chain-node.chain-hl .chain-by{color:var(--cn-accent)}
+.chain-node.chain-sel,.chain-node.chain-branch.chain-sel,.chain-node.chain-pool.chain-sel{
+  z-index:5;border-style:solid;border-color:var(--cn-accent);
+  background:var(--cn-accent-soft);
+  box-shadow:inset 0 0 0 .5px var(--cn-accent),var(--cn-shadow);
+}
+.chain-node.chain-sel .chain-nm{color:var(--cn-text);font-weight:700}
+.chain-node.chain-sel .chain-by{color:var(--cn-accent)}
+.chain-node.chain-root,.chain-node.chain-root.chain-hl,.chain-node.chain-root.chain-sel{
+  z-index:3;background:var(--cn-accent);border-color:var(--cn-accent);box-shadow:var(--cn-shadow);
+}
+.chain-node.chain-root.chain-hl{z-index:4}
+.chain-node.chain-root.chain-sel{z-index:5;box-shadow:0 0 0 1.5px var(--cn-surface),0 0 0 3px var(--cn-accent),var(--cn-shadow)}
+.chain-node.chain-root .chain-nm,.chain-node.chain-root.chain-hl .chain-nm,.chain-node.chain-root.chain-sel .chain-nm{color:#fff;font-size:11px;font-weight:800}
+.chain-node.chain-root .chain-by,.chain-node.chain-root.chain-hl .chain-by,.chain-node.chain-root.chain-sel .chain-by{color:color-mix(in srgb,#fff 82%,transparent)}
+.chain-node.chain-root.chain-dim{z-index:2;background:var(--cn-accent-soft);border-color:var(--cn-border-soft);box-shadow:none}
+.chain-node.chain-root.chain-dim .chain-nm,.chain-node.chain-root.chain-dim .chain-by{color:var(--cn-faint)}
+.chain-node:focus-visible{z-index:6;outline:2px solid var(--cn-accent);outline-offset:2px}
+@media (hover:hover){
+  .chain-node:not(.chain-root):hover{z-index:6;border-color:var(--cn-accent)}
+  .chain-node.chain-dim:not(.chain-root):hover{background:var(--cn-surface)}
+  .chain-node.chain-dim:not(.chain-root):hover .chain-nm{color:var(--cn-text)}
+  .chain-node.chain-dim:not(.chain-root):hover .chain-by{color:var(--cn-muted)}
+}
+.chain-badge-fit{
+  position:absolute;right:10px;bottom:10px;z-index:10;
+  min-height:36px;padding:0 12px;
+  display:inline-flex;align-items:center;
+  background:var(--cn-surface);color:var(--cn-text);
+  border:1px solid var(--cn-border);border-radius:999px;
+  font:inherit;font-size:12px;font-weight:700;cursor:pointer;
+  box-shadow:var(--cn-shadow);
+  transition:color .16s ease,border-color .16s ease,background-color .16s ease;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+}
+.chain-badge-fit.chain-at-fit{border-color:var(--cn-border-soft);color:var(--cn-faint);box-shadow:none}
+.chain-badge-fit:active{background:var(--cn-surface2);color:var(--cn-text)}
+.chain-badge-fit:focus-visible{outline:2px solid var(--cn-accent);outline-offset:2px;color:var(--cn-text)}
+@media (hover:hover){.chain-badge-fit:hover{color:var(--cn-text);border-color:var(--cn-accent)}}
+.chain-panel{
+  margin-top:12px;
+  background:var(--cn-surface);border:1px solid var(--cn-border);border-radius:16px;
+  padding:0 16px 14px;
+  max-height:368px;overflow-y:auto;overscroll-behavior:contain;
+  box-shadow:var(--cn-shadow);
+  scrollbar-width:none;
+}
+.chain-panel::-webkit-scrollbar{display:none}
+.chain-panel .chain-empty{font-size:13px;color:var(--cn-muted);line-height:1.65;padding:16px 2px 4px}
+.chain-panel .chain-ptitle{font-size:13.5px;font-weight:700;line-height:1.55;padding-top:14px;margin-bottom:6px;letter-spacing:.01em}
+.chain-panel .chain-ptitle span{color:var(--cn-accent)}
+.chain-phead,.chain-prow{display:grid;grid-template-columns:24px minmax(0,1fr) auto auto;column-gap:12px;align-items:start}
+.chain-phead{
+  position:sticky;top:0;z-index:2;
+  background:var(--cn-surface);
+  padding:8px 8px 8px;margin:0 -8px 2px;
+  font-size:10.5px;font-weight:600;color:var(--cn-muted);
+  border-bottom:1px solid var(--cn-border);
+}
+.chain-phead .chain-ph-num{text-align:right;white-space:nowrap}
+.chain-phead .chain-ph-sub{display:block;font-size:10px;font-weight:500;line-height:1.45;min-height:15px}
+.chain-prow{
+  position:relative;padding:8px 8px;margin:0 -8px;
+  border-radius:10px;font-size:12.5px;cursor:pointer;
+  transition:background-color .14s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.chain-prow::after{content:"";position:absolute;left:44px;right:8px;bottom:0;height:1px;background:var(--cn-border-soft);pointer-events:none}
+.chain-prow:last-child::after,.chain-prow.chain-cur::after,.chain-prow.chain-before-cur::after{display:none}
+.chain-prow.chain-cur{background:var(--cn-accent-soft)}
+.chain-prow:active{background:var(--cn-surface3)}
+.chain-prow:focus-visible{outline:2px solid var(--cn-accent);outline-offset:-2px}
+@media (hover:hover){
+  .chain-prow:hover{background:var(--cn-surface2)}
+  .chain-prow.chain-cur:hover{background:var(--cn-accent-soft)}
+}
+.chain-prow .chain-step{
+  width:20px;height:20px;border-radius:50%;
+  background:var(--cn-surface2);color:var(--cn-muted);
+  font-size:10.5px;font-weight:700;font-variant-numeric:tabular-nums;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.chain-prow.chain-on .chain-step{background:var(--cn-accent-soft);color:var(--cn-accent)}
+.chain-prow.chain-cur .chain-step{background:var(--cn-accent);color:#fff}
+.chain-pcell{display:block;min-width:0}
+.chain-pcell-num{text-align:right}
+.chain-pname{display:block;line-height:1.35;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chain-prow.chain-cur .chain-pname{font-weight:700;color:var(--cn-accent)}
+.chain-pnote{display:block;font-size:11px;color:var(--cn-muted);line-height:1.45;min-height:16px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chain-pfig{display:block;line-height:1.35;white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
+.chain-pfig.chain-dash{color:var(--cn-muted);font-weight:400}
+.chain-pcum{display:block;line-height:1.45;min-height:16px;white-space:nowrap;color:var(--cn-muted);font-size:11px;font-variant-numeric:tabular-nums}
+.chain-ptotal{
+  display:flex;align-items:center;gap:8px;
+  background:var(--cn-accent-soft);
+  border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);
+  border-radius:10px;
+  margin-top:12px;padding:11px 12px;
+  font-size:14px;font-weight:700;color:var(--cn-text);
+}
+.chain-ptotal .chain-tv{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums;color:var(--cn-accent)}
+.chain-ptotal .chain-tv small{display:block;font-size:11.5px;font-weight:500;color:var(--cn-muted);margin-top:1px}
+.chain-foot{font-size:11px;color:var(--cn-muted);margin-top:10px;line-height:1.55}
+@media (prefers-reduced-motion:reduce){
+  .chain-edge,.chain-node,.chain-node .chain-nm,.chain-node .chain-by,.chain-canvas,.chain-tbtn,.chain-badge-fit,.chain-prow{transition:none !important}
+}
+</style>
+<section class="chain-sec" id="chainSec" aria-label="链式追溯网">
+<div class="layer-head"><p class="layer-tag">Chain Trace · 链式追溯网</p><h3>链式追溯网 · 四仓 README 的调用链</h3><p>点任何一个节点，它从根 AGENTS 一路读下来的账就列在下面；沿途全算上，按最大口径给总数</p></div>
+<div class="chain-root">
+<div class="chain-toolbar">
+<button type="button" class="chain-tbtn chain-primary" data-chain-act="max">看最贵的一条链</button>
+<span class="chain-zoom-group" role="group" aria-label="缩放">
+<button type="button" class="chain-tbtn" data-chain-act="out" aria-label="缩小">−</button>
+<span class="chain-zval">100%</span>
+<button type="button" class="chain-tbtn" data-chain-act="in" aria-label="放大">＋</button>
+</span>
+<button type="button" class="chain-tbtn" data-chain-act="fit">全图</button>
+</div>
+<div class="chain-viewport" aria-label="链式追溯网画布，可拖动与捏合缩放">
+<div class="chain-canvas"></div>
+<button type="button" class="chain-badge-fit chain-at-fit" data-chain-act="fit">回全图</button>
+</div>
+<section class="chain-panel" aria-live="polite">
+<div class="chain-empty">还没选 — 点网里任何一个节点，它从根一路过来的账就列在这里</div>
+</section>
+</div>
+</section>
+<script>
+/* ===== 链式追溯网：数据驱动渲染（数据为四仓 README 链实测快照），实例以 .chain-root 为作用域，分栏克隆里可点选、不可拖拽 ===== */
+(function(){
+var CHAIN_DATA={"title":"四仓 README 链 · 链式追溯网","trees":[{"name":"根 AGENTS.md (统一正本)","bytes":1598,"children":[{"name":"jpcard","bytes":0,"children":[{"bytes":6633,"children":[{"bytes":5579,"children":[{"bytes":1976,"children":[{"bytes":316940,"name":"按需池 · h5/规范 23 份","note":"盘点/验证类大文档, 一次任务只触发其中一份"}],"name":"h5/规范/README.md"}],"name":"h5/README.md"},{"bytes":5406,"children":[{"bytes":4101,"name":"mobile/docs/dev-rules.md","note":"收编自 mobile/AGENTS, 改 Flutter/Dart 时才读"},{"bytes":2475,"children":[{"bytes":6460,"name":"mobile/docs/concise-reference/README.md"},{"bytes":104839,"name":"按需池 · mobile/docs 14 份"}],"name":"mobile/docs/README.md"}],"name":"mobile/README.md"},{"bytes":9777,"children":[{"bytes":76272,"name":"按需池 · eg (docs + 规范 10 份)"}],"name":"eg/README.md"},{"bytes":5658,"children":[{"bytes":28044,"name":"按需 · startup-validation"}],"name":"hybrid-app/README.md"},{"bytes":5474,"children":[{"bytes":304,"name":"脚本/keys/README.md"},{"bytes":20814,"name":"按需池 · 脚本 (DOCKER_DEPLOY 等 4 份)"}],"name":"脚本/README.md"},{"bytes":1104,"name":"测试/README.md"},{"bytes":4757,"name":"规范/协作与效率.md (共用按需)","note":"多 Agent 协作时才读"},{"bytes":6829,"name":"规范/仓库规矩.md (共用按需)","note":"本仓自有老规矩"}],"name":"根 README.md"}]},{"name":"jpdict","bytes":0,"children":[{"bytes":3114,"children":[{"bytes":1149,"name":"app/README.md"},{"bytes":1054,"children":[{"bytes":72855,"name":"按需池 · docs (细则 + style 6 份 + style.md)"}],"name":"docs/README.md"},{"bytes":876,"name":"scripts/README.md"},{"bytes":809,"children":[{"bytes":799,"name":"tests/vectors/README.md"}],"name":"tests/README.md"},{"bytes":737,"name":"signing/README.md"},{"bytes":4757,"name":"规范/协作与效率.md (共用按需)"},{"bytes":5442,"name":"规范/仓库规矩.md (共用按需)"}],"name":"根 README.md"}]},{"name":"useful-budget","bytes":0,"children":[{"bytes":6050,"children":[{"bytes":3886,"children":[{"bytes":11714,"name":"frontend/pages/ip-check/README.md","note":"README 链全场最贵的项目链"},{"bytes":5321,"name":"frontend/pages/blog-notes/README.md"},{"bytes":4891,"name":"frontend/pages/skill-board/README.md"},{"bytes":4476,"name":"frontend/pages/ai-shop/README.md"},{"bytes":2329,"children":[{"bytes":6926,"name":"packs/lp2/README.md"}],"name":"frontend/pages/motion/packs/README.md"},{"bytes":17319,"name":"按需池 · frontend/规范 8 份"}],"name":"frontend/README.md"},{"bytes":7067,"children":[{"bytes":2868,"children":[{"bytes":49334,"name":"按需池 · 微信桥 (架构 + 可行方案)"}],"name":"backend/wechat-bridge/README.md"}],"name":"backend/README.md"},{"bytes":9306,"children":[{"bytes":33636,"name":"按需池 · 脚本 6 份"}],"name":"脚本/README.md"},{"bytes":22325,"name":"按需池 · hub 模块 audit 6 份","note":"hub 无下级 README, 直接挂根"},{"bytes":4757,"name":"规范/协作与效率.md (共用按需)"}],"name":"根 README.md"}]},{"name":"draft","bytes":0,"children":[{"bytes":5790,"children":[{"bytes":1329,"name":"欧陆笔记/README.md"},{"bytes":958,"name":"java/README.md"},{"bytes":693,"name":"修改词根词典词源笔记/README.md"},{"bytes":653,"name":"图片标记/README.md"},{"bytes":589,"name":"获取mdx单词/README.md"},{"bytes":4757,"name":"规范/协作与效率.md (共用按需)"}],"name":"根 README.md"}]}]}]};
+var byId={},edges=[],seq=0,allRecs=[];
+function flatten(node,parent,depth){
+  var id="n"+(seq++);
+  var rec={id:id,name:String(node.name||""),bytes:Number(node.bytes)||0,note:node.note?String(node.note):"",parent:parent,depth:depth,children:[],x:0,y:0,h:32,cy:0};
+  byId[id]=rec;allRecs.push(rec);
+  if(parent){byId[parent].children.push(id);edges.push([parent,id]);}
+  (node.children||[]).forEach(function(c){flatten(c,id,depth+1);});
+}
+(CHAIN_DATA.trees||[]).forEach(function(t){flatten(t,null,0);});
+var NW=148,DX=166,DY=37;
+var L={w:0,h:0};
+(function computeLayout(){
+  var slot=0;
+  function place(rec){
+    if(!rec.children.length){rec.y=slot*DY+6;slot++;}
+    else{rec.children.forEach(function(cid){place(byId[cid]);});rec.y=(byId[rec.children[0]].y+byId[rec.children[rec.children.length-1]].y)/2;}
+    rec.x=rec.depth*DX+6;
+  }
+  allRecs.filter(function(r){return !r.parent;}).forEach(place);
+  var maxDepth=allRecs.length?Math.max.apply(null,allRecs.map(function(r){return r.depth;})):0;
+  L.h=Math.max(80,slot*DY+12);
+  L.w=maxDepth*DX+NW+12;
+})();
+function fmt(b){return b.toLocaleString("en-US")+" B";}
+function tok(b){return Math.round(b/3).toLocaleString("en-US");}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+function pathOf(id){var p=[],cur=id;while(cur&&byId[cur]){p.unshift(cur);cur=byId[cur].parent;}return p;}
+function pathSum(id){return pathOf(id).reduce(function(s,x){return s+byId[x].bytes;},0);}
+var maxLeaf=null,maxSum=-1;
+allRecs.forEach(function(r){if(!r.children.length){var s=pathSum(r.id);if(s>maxSum){maxSum=s;maxLeaf=r;}}});
+var POOL_RE=/^按需(?:池|\s*·)/;
+var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var svgNS="http://www.w3.org/2000/svg";
+
+function indexRoot(root){
+  if(root.__nodes)return root;
+  var nodes={},eds={};
+  var nl=root.querySelectorAll(".chain-node");
+  for(var i=0;i<nl.length;i++)nodes[nl[i].getAttribute("data-cid")]=nl[i];
+  var pl=root.querySelectorAll(".chain-edge");
+  for(var j=0;j<pl.length;j++)eds[pl[j].getAttribute("data-ekey")]=pl[j];
+  root.__nodes=nodes;root.__edges=eds;
+  root.__panel=root.querySelector(".chain-panel");
+  root.__viewport=root.querySelector(".chain-viewport");
+  root.__canvas=root.querySelector(".chain-canvas");
+  root.__zval=root.querySelector(".chain-zval");
+  root.__badge=root.querySelector(".chain-badge-fit");
+  if(!root.__cv)root.__cv={s:1,x:0,y:0,fitScale:1,fitX:0,fitY:0,interacted:false,built:false,selectedId:null,suppressUntil:0};
+  return root;
+}
+function select(root,id){
+  if(!byId[id])return;
+  indexRoot(root);
+  var cv=root.__cv;cv.selectedId=id;
+  var path=pathOf(id),inPath={};
+  path.forEach(function(x){inPath[x]=1;});
+  Object.keys(byId).forEach(function(x){
+    var w=root.__nodes[x];if(!w)return;
+    var on=!!inPath[x];
+    w.classList.toggle("chain-hl",on);
+    w.classList.toggle("chain-sel",x===id);
+    w.classList.toggle("chain-dim",!on);
+    w.style.transitionDelay=(!reduced&&on)?(path.indexOf(x)*90)+"ms":"0ms";
+  });
+  edges.forEach(function(e){
+    var line=root.__edges[e[0]+"-"+e[1]];if(!line)return;
+    var on=!!(inPath[e[0]]&&inPath[e[1]]);
+    line.classList.toggle("chain-hl",on);
+    line.classList.toggle("chain-dim",!on);
+    line.style.transitionDelay=(!reduced&&on)?(path.indexOf(e[1])*90)+"ms":"0ms";
+  });
+  var total=pathSum(id),cum=0,html="";
+  html+='<div class="chain-ptitle">追溯到 <span>'+esc(byId[id].name)+'</span> 的来路，共 '+path.length+' 节</div>';
+  html+='<div class="chain-phead"><span></span><span>文件<span class="chain-ph-sub"></span></span>'+
+    '<span class="chain-ph-num">字节<span class="chain-ph-sub">累计</span></span>'+
+    '<span class="chain-ph-num">约 token<span class="chain-ph-sub">累计</span></span></div>';
+  html+='<div class="chain-prows">';
+  path.forEach(function(x,i){
+    var r=byId[x];cum+=r.bytes;
+    var isCur=x===id;
+    var beforeCur=i+1<path.length&&path[i+1]===id;
+    var sub=r.note?"注："+esc(r.note):(r.bytes?"":"分仓节点，不占字节");
+    html+='<div class="chain-prow chain-on'+(isCur?" chain-cur":"")+(beforeCur?" chain-before-cur":"")+'" data-cid="'+x+'" role="button" tabindex="0" title="点这行，网上定位到这一节"><span class="chain-step">'+(i+1)+'</span>'+
+      '<span class="chain-pcell"><span class="chain-pname" title="'+esc(r.name)+'">'+esc(r.name)+'</span>'+
+      '<span class="chain-pnote">'+(sub||"&nbsp;")+'</span></span>'+
+      (r.bytes
+        ?'<span class="chain-pcell chain-pcell-num"><span class="chain-pfig">'+fmt(r.bytes)+'</span><span class="chain-pcum">'+fmt(cum)+'</span></span>'+
+         '<span class="chain-pcell chain-pcell-num"><span class="chain-pfig">'+tok(r.bytes)+'</span><span class="chain-pcum">'+tok(cum)+'</span></span>'
+        :'<span class="chain-pcell chain-pcell-num"><span class="chain-pfig chain-dash">—</span><span class="chain-pcum">&nbsp;</span></span>'+
+         '<span class="chain-pcell chain-pcell-num"><span class="chain-pfig chain-dash">—</span><span class="chain-pcum">&nbsp;</span></span>')+
+      '</div>';
+  });
+  html+='</div>';
+  html+='<div class="chain-ptotal"><span>这条链一共（按最大算）</span><span class="chain-tv">'+fmt(total)+'<small>约 '+tok(total)+' token</small></span></div>';
+  html+='<div class="chain-foot">token 按中文 Markdown 约 3 B ≈ 1 token 估算；路径走到被点节点为止，沿途文件全算上；点上面任意一行，网上会定位到那一节</div>';
+  root.__panel.innerHTML=html;
+  root.__panel.scrollTop=0;
+}
+/* --- 视图变换（仅主实例 build 后可用） --- */
+function stopAnim(root){root.__canvas.classList.remove("chain-animating");if(root.__animTimer){clearTimeout(root.__animTimer);root.__animTimer=null;}}
+function runAnimated(root,fn){
+  if(!reduced){
+    root.__canvas.classList.add("chain-animating");
+    if(root.__animTimer)clearTimeout(root.__animTimer);
+    root.__animTimer=setTimeout(function(){root.__canvas.classList.remove("chain-animating");root.__animTimer=null;},280);
+  }
+  fn();
+}
+function markInteracting(root){
+  stopAnim(root);
+  root.__canvas.classList.add("chain-interacting");
+  if(root.__idleTimer)clearTimeout(root.__idleTimer);
+  root.__idleTimer=setTimeout(function(){root.__canvas.classList.remove("chain-interacting");root.__idleTimer=null;},180);
+}
+function updateBadge(root){
+  var cv=root.__cv;if(!root.__badge)return;
+  var atFit=Math.abs(cv.s-cv.fitScale)<0.01&&Math.abs(cv.x-cv.fitX)<3&&Math.abs(cv.y-cv.fitY)<3;
+  root.__badge.classList.toggle("chain-at-fit",atFit);
+}
+function clampAxis(t,size,vsize){var m=140;if(size>vsize)return Math.min(Math.max(t,vsize-size-m),m);return Math.min(Math.max(t,-m),vsize-size+m);}
+function apply(root){
+  var cv=root.__cv,vp=root.__viewport;
+  cv.x=clampAxis(cv.x,L.w*cv.s,vp.clientWidth);
+  cv.y=clampAxis(cv.y,L.h*cv.s,vp.clientHeight);
+  root.__canvas.style.transform="translate("+cv.x+"px,"+cv.y+"px) scale("+cv.s+")";
+  if(root.__zval)root.__zval.textContent=Math.round(cv.s*100)+"%";
+  updateBadge(root);
+}
+function fit(root,animate){
+  var doFit=function(){
+    var cv=root.__cv,vp=root.__viewport;
+    var vw=vp.clientWidth||320,vh=vp.clientHeight||320;
+    cv.fitScale=Math.min((vw-14)/L.w,(vh-14)/L.h,1);
+    cv.fitX=(vw-L.w*cv.fitScale)/2;
+    cv.fitY=(vh-L.h*cv.fitScale)/2;
+    cv.s=cv.fitScale;cv.x=cv.fitX;cv.y=cv.fitY;
+    apply(root);
+  };
+  if(animate)runAnimated(root,doFit);else{stopAnim(root);doFit();}
+}
+function centerOn(root,id,animate){
+  var cv=root.__cv;if(!cv.built)return;
+  var r=byId[id];if(!r)return;
+  cv.interacted=true;
+  var doCenter=function(){
+    cv.x=root.__viewport.clientWidth/2-(r.x+NW/2)*cv.s;
+    cv.y=root.__viewport.clientHeight/2-r.cy*cv.s;
+    apply(root);
+  };
+  if(animate)runAnimated(root,doCenter);else{stopAnim(root);doCenter();}
+}
+function zoomAt(root,cx,cy,ns){
+  var cv=root.__cv;
+  ns=Math.min(3,Math.max(cv.fitScale*0.45,ns));
+  cv.x=cx-(cx-cv.x)*(ns/cv.s);
+  cv.y=cy-(cy-cv.y)*(ns/cv.s);
+  cv.s=ns;
+  apply(root);
+}
+/* --- 构建主实例：节点、连线、实测重排、手势 --- */
+function build(root){
+  indexRoot(root);
+  var cv=root.__cv;cv.built=true;
+  var canvas=root.__canvas,vp=root.__viewport;
+  canvas.style.width=L.w+"px";canvas.style.height=L.h+"px";
+  allRecs.forEach(function(r){
+    var d=document.createElement("div");
+    var isPool=r.depth>0&&r.bytes>0&&POOL_RE.test(r.name);
+    d.className="chain-node"+(r.depth===0?" chain-root":(r.bytes===0?" chain-branch":(isPool?" chain-pool":"")));
+    d.setAttribute("data-cid",r.id);
+    d.style.left=r.x+"px";d.style.top=r.y+"px";
+    d.setAttribute("role","button");d.setAttribute("tabindex","0");
+    d.setAttribute("aria-label",r.name+(r.bytes?"，"+fmt(r.bytes):""));
+    var nm=document.createElement("span");nm.className="chain-nm";nm.textContent=r.name;
+    if(r.bytes){var by=document.createElement("span");by.className="chain-by";by.textContent=" · "+fmt(r.bytes);nm.appendChild(by);}
+    d.appendChild(nm);
+    if(r.note)d.title=r.note;
+    canvas.appendChild(d);
+  });
+  indexRoot(root);
+  /* 第二遍：实测高度重排 */
+  allRecs.forEach(function(r){r.h=(root.__nodes[r.id]&&root.__nodes[r.id].offsetHeight)||32;r.cy=0;});
+  var cursor=6;
+  function place(rec){
+    if(!rec.children.length){rec.cy=cursor+rec.h/2;cursor+=Math.max(DY,rec.h+7);}
+    else{rec.children.forEach(function(cid){place(byId[cid]);});rec.cy=(byId[rec.children[0]].cy+byId[rec.children[rec.children.length-1]].cy)/2;}
+  }
+  var roots=allRecs.filter(function(r){return !r.parent;});
+  roots.forEach(function(rt,idx){if(idx>0)cursor+=16;place(rt);});
+  L.h=Math.max(80,cursor+4);
+  allRecs.forEach(function(r){root.__nodes[r.id].style.top=(r.cy-r.h/2)+"px";});
+  canvas.style.height=L.h+"px";
+  var svg=document.createElementNS(svgNS,"svg");
+  svg.setAttribute("width",L.w);svg.setAttribute("height",L.h);
+  edges.forEach(function(e){
+    var a=byId[e[0]],b=byId[e[1]];
+    var x1=a.x+NW,y1=a.cy,x2=b.x,y2=b.cy,mx=(x1+x2)/2;
+    var line=document.createElementNS(svgNS,"path");
+    line.setAttribute("d","M"+x1+" "+y1+" C"+mx+" "+y1+", "+mx+" "+y2+", "+x2+" "+y2);
+    line.setAttribute("class","chain-edge");
+    line.setAttribute("data-ekey",e[0]+"-"+e[1]);
+    svg.appendChild(line);
+  });
+  canvas.insertBefore(svg,canvas.firstChild);
+  indexRoot(root);
+  /* 手势：指针在 window 跟踪，作用域只限本视口 */
+  var pointers=new Map(),downPos=null,gestureMoved=false,pinchDist=0,pinchMid=null,lastTapTime=0,lastTapPos=null;
+  function resetPinch(){
+    if(pointers.size===2){var pts=Array.from(pointers.values());pinchDist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);pinchMid={x:(pts[0].x+pts[1].x)/2,y:(pts[0].y+pts[1].y)/2};}
+    else{pinchDist=0;pinchMid=null;}
+  }
+  function viewPoint(cx,cy){var rect=vp.getBoundingClientRect();return{x:cx-rect.left,y:cy-rect.top};}
+  vp.addEventListener("pointerdown",function(e){
+    if(e.pointerType==="mouse"&&typeof e.button==="number"&&e.button>0)return;
+    if(e.target&&e.target.closest&&e.target.closest("button"))return;
+    stopAnim(root);
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pointers.size===1){downPos={x:e.clientX,y:e.clientY};gestureMoved=false;}
+    if(pointers.size===2){gestureMoved=true;cv.interacted=true;resetPinch();markInteracting(root);}
+    vp.classList.add("chain-grabbing");
+  });
+  window.addEventListener("pointermove",function(e){
+    if(!pointers.has(e.pointerId))return;
+    var prev=pointers.get(e.pointerId);
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pointers.size===1){
+      var dx=e.clientX-prev.x,dy=e.clientY-prev.y;
+      if(downPos&&Math.hypot(e.clientX-downPos.x,e.clientY-downPos.y)>7){gestureMoved=true;cv.interacted=true;}
+      if(gestureMoved){markInteracting(root);cv.x+=dx;cv.y+=dy;apply(root);}
+    }else if(pointers.size===2){
+      gestureMoved=true;cv.interacted=true;markInteracting(root);
+      var pts=Array.from(pointers.values());
+      var d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+      var mid={x:(pts[0].x+pts[1].x)/2,y:(pts[0].y+pts[1].y)/2};
+      if(pinchDist>0&&pinchMid){
+        cv.x+=mid.x-pinchMid.x;cv.y+=mid.y-pinchMid.y;
+        var p=viewPoint(mid.x,mid.y);
+        zoomAt(root,p.x,p.y,cv.s*(d/pinchDist));
+      }
+      pinchDist=d;pinchMid=mid;
+    }
+  },{passive:true});
+  function endPointer(e){
+    if(!pointers.has(e.pointerId))return;
+    var wasPinch=pointers.size>=2;
+    pointers.delete(e.pointerId);
+    resetPinch();
+    if(pointers.size===1){var rest=Array.from(pointers.values())[0];downPos={x:rest.x,y:rest.y};}
+    if(pointers.size===0){
+      vp.classList.remove("chain-grabbing");
+      if(gestureMoved||wasPinch){cv.suppressUntil=Date.now()+250;}
+      else if(downPos&&e.pointerType!=="mouse"){
+        var now=Date.now();
+        var onNode=e.target&&e.target.closest&&e.target.closest(".chain-node");
+        if(!onNode&&lastTapPos&&now-lastTapTime<320&&Math.hypot(e.clientX-lastTapPos.x,e.clientY-lastTapPos.y)<32){fit(root,true);cv.interacted=false;lastTapTime=0;lastTapPos=null;}
+        else if(!onNode){lastTapTime=now;lastTapPos={x:e.clientX,y:e.clientY};}
+      }
+      downPos=null;gestureMoved=false;
+    }
+  }
+  window.addEventListener("pointerup",endPointer);
+  window.addEventListener("pointercancel",endPointer);
+  vp.addEventListener("wheel",function(e){
+    e.preventDefault();cv.interacted=true;markInteracting(root);
+    var p=viewPoint(e.clientX,e.clientY);
+    zoomAt(root,p.x,p.y,cv.s*Math.exp(-e.deltaY*0.0016));
+  },{passive:false});
+  vp.addEventListener("dblclick",function(e){
+    if(e.target&&e.target.closest&&(e.target.closest(".chain-node")||e.target.closest("button")))return;
+    fit(root,true);cv.interacted=false;
+  });
+  function clearPointers(){
+    if(pointers.size){pointers.clear();resetPinch();downPos=null;gestureMoved=false;vp.classList.remove("chain-grabbing");}
+  }
+  window.addEventListener("blur",clearPointers);
+  document.addEventListener("visibilitychange",function(){if(document.hidden)clearPointers();});
+  fit(root,false);
+  var rzT=null;
+  window.addEventListener("resize",function(){clearTimeout(rzT);rzT=setTimeout(function(){if(!cv.interacted)fit(root,false);else apply(root);},200);});
+  if(window.ResizeObserver){new ResizeObserver(function(){if(!cv.interacted)fit(root,false);else apply(root);}).observe(vp);}
+}
+/* --- 全局委托：点选、账表反向联动、工具钮（主实例与分栏克隆共用） --- */
+function rootOf(el){return el&&el.closest?el.closest(".chain-root"):null;}
+document.addEventListener("click",function(e){
+  var t=e.target;if(!t||!t.closest)return;
+  var act=t.closest("[data-chain-act]");
+  if(act){
+    var r0=rootOf(act);if(!r0)return;indexRoot(r0);var cv0=r0.__cv;
+    var a=act.getAttribute("data-chain-act");
+    if(a==="fit"){fit(r0,true);cv0.interacted=false;}
+    else if(a==="in"||a==="out"){if(cv0.built){cv0.interacted=true;runAnimated(r0,function(){zoomAt(r0,r0.__viewport.clientWidth/2,r0.__viewport.clientHeight/2,cv0.s*(a==="in"?1.3:1/1.3));});}}
+    else if(a==="max"&&maxLeaf){
+      select(r0,maxLeaf.id);
+      if(cv0.built){cv0.interacted=true;runAnimated(r0,function(){
+        var target=Math.max(cv0.s,Math.min(1.15,cv0.fitScale*2.2));
+        cv0.s=target;
+        cv0.x=r0.__viewport.clientWidth/2-(maxLeaf.x+NW/2)*cv0.s;
+        cv0.y=r0.__viewport.clientHeight/2-maxLeaf.cy*cv0.s;
+        apply(r0);
+      });}
+    }
+    return;
+  }
+  var row=t.closest(".chain-prow");
+  if(row){var r1=rootOf(row);if(r1){var id1=row.getAttribute("data-cid");select(r1,id1);centerOn(r1,id1,true);}return;}
+  var nd=t.closest(".chain-node");
+  if(nd){var r2=rootOf(nd);if(r2){if(Date.now()<(r2.__cv?r2.__cv.suppressUntil:0))return;select(r2,nd.getAttribute("data-cid"));}}
+});
+document.addEventListener("keydown",function(e){
+  if(e.key!=="Enter"&&e.key!==" ")return;
+  var t=e.target;if(!t||!t.closest)return;
+  var row=t.closest(".chain-prow");
+  if(row){var r1=rootOf(row);if(r1){e.preventDefault();var id1=row.getAttribute("data-cid");select(r1,id1);centerOn(r1,id1,true);}return;}
+  var nd=t.closest(".chain-node");
+  if(nd){var r2=rootOf(nd);if(r2){e.preventDefault();select(r2,nd.getAttribute("data-cid"));}}
+});
+var mainRoot=document.querySelector(".chain-sec .chain-root");
+if(mainRoot){
+  build(mainRoot);
+  if(maxLeaf)setTimeout(function(){select(mainRoot,maxLeaf.id);if(!mainRoot.__cv.interacted)requestAnimationFrame(function(){fit(mainRoot,false);});},reduced?0:400);
+}
+})();
+</script>
 <p class="foot-note">以上为当前架构快照 · 整理于 2026-12-04</p>
 </div>
 
@@ -2107,6 +2647,7 @@ var dh=dq('.detail-head');if(dh)dw.appendChild(spClone(dh));
 var secs=dqa('section.layer');
 for(var i=0;i<secs.length;i++){if(secs[i].querySelector('.case-diagram'))continue;dw.appendChild(spClone(secs[i]));}
 var sm2=dq('.summary');if(sm2)dw.appendChild(spClone(sm2));
+var lc=ge('chainSec');if(lc)dw.appendChild(spClone(lc));
 var fn2=dq('.foot-note');if(fn2)dw.appendChild(spClone(fn2));
 frag.appendChild(dw);
 }else if(id==='subs'){
