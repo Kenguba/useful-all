@@ -35,7 +35,8 @@
   --soft-aura-glow:0 8px 24px -4px rgba(0,0,0,.4),0 2px 8px rgba(0,0,0,.35);
   --line:rgba(148,163,184,.16); --blue-soft2:#1E3A5F; --orange-soft:#3A2410;
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;scrollbar-width:none;-ms-overflow-style:none}
+*::-webkit-scrollbar{display:none}
 html,body{margin:0;padding:0}
 body{background:var(--bg);background-image:radial-gradient(120% 700px at 26% 0%,color-mix(in srgb,var(--orb-color-1) 8%,transparent) 0%,transparent 100%),radial-gradient(120% 700px at 74% 0%,color-mix(in srgb,var(--orb-color-2) 8%,transparent) 0%,transparent 100%);background-repeat:no-repeat;color:var(--ink);overflow-x:hidden;
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Source Han Sans SC",sans-serif;
