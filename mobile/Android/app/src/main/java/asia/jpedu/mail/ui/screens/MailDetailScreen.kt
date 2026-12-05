@@ -59,8 +59,6 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -99,6 +97,9 @@ import asia.jpedu.mail.data.model.AuthMode
 import asia.jpedu.mail.data.model.DefaultMailView
 import asia.jpedu.mail.data.model.MailAttachment
 import asia.jpedu.mail.data.model.ParsedMail
+import asia.jpedu.mail.ui.components.JmailDropdownMenu
+import asia.jpedu.mail.ui.components.JmailDropdownMenuItem
+import asia.jpedu.mail.ui.components.JmailMenuDivider
 import asia.jpedu.mail.ui.components.SenderAvatar
 import java.io.File
 import java.io.FileOutputStream
@@ -249,21 +250,22 @@ fun MailDetailScreen(
                                 contentDescription = "更多操作"
                             )
                         }
-                        DropdownMenu(
+                        JmailDropdownMenu(
                             expanded = moreMenuExpanded,
                             onDismissRequest = { moreMenuExpanded = false }
                         ) {
-                            DropdownMenuItem(
-                                text = { Text("从服务器重载完整邮件") },
-                                leadingIcon = { Icon(Icons.Default.Refresh, contentDescription = null) },
+                            JmailDropdownMenuItem(
+                                text = "从服务器重载完整邮件",
+                                icon = Icons.Default.Refresh,
                                 onClick = {
                                     moreMenuExpanded = false
                                     onReload()
                                 }
                             )
-                            DropdownMenuItem(
-                                text = { Text(if (viewMode == BodyViewMode.RAW) "退出原始报文视图" else "查看原始报文") },
-                                leadingIcon = { Icon(Icons.Default.Code, contentDescription = null) },
+                            JmailMenuDivider()
+                            JmailDropdownMenuItem(
+                                text = if (viewMode == BodyViewMode.RAW) "退出原始报文视图" else "查看原始报文",
+                                icon = Icons.Default.Code,
                                 onClick = {
                                     moreMenuExpanded = false
                                     viewMode = if (viewMode == BodyViewMode.RAW) {

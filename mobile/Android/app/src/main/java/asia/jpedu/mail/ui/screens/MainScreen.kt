@@ -76,8 +76,6 @@ import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
@@ -135,6 +133,9 @@ import asia.jpedu.mail.data.model.SentMailItem
 import asia.jpedu.mail.data.model.ThemeMode
 import asia.jpedu.mail.ui.components.GmailCompactFilterChip
 import asia.jpedu.mail.ui.components.GmailSearchTopBar
+import asia.jpedu.mail.ui.components.JmailDropdownMenu
+import asia.jpedu.mail.ui.components.JmailDropdownMenuItem
+import asia.jpedu.mail.ui.components.JmailMenuDivider
 import asia.jpedu.mail.ui.components.MailboxListRow
 import asia.jpedu.mail.ui.components.SelectionTopBar
 import asia.jpedu.mail.ui.components.SenderAvatar
@@ -1117,30 +1118,23 @@ private fun MailListPane(
                                 showDropdownArrow = true,
                                 onClick = { mailboxFilterMenuExpanded = true }
                             )
-                            DropdownMenu(
+                            JmailDropdownMenu(
                                 expanded = mailboxFilterMenuExpanded,
                                 onDismissRequest = { mailboxFilterMenuExpanded = false }
                             ) {
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(
-                                            text = "全部邮箱",
-                                            fontWeight = if (state.activeMailboxFilter == null) FontWeight.SemiBold else FontWeight.Normal
-                                        )
-                                    },
+                                JmailDropdownMenuItem(
+                                    text = "全部邮箱",
+                                    selected = state.activeMailboxFilter == null,
                                     onClick = {
                                         mailboxFilterMenuExpanded = false
                                         onSelectMailboxFilter(null)
                                     }
                                 )
                                 state.addresses.forEach { addr ->
-                                    DropdownMenuItem(
-                                        text = {
-                                            Text(
-                                                text = "${addr.name} (${addr.mailCount})",
-                                                fontWeight = if (addr.name == state.activeMailboxFilter) FontWeight.SemiBold else FontWeight.Normal
-                                            )
-                                        },
+                                    JmailMenuDivider()
+                                    JmailDropdownMenuItem(
+                                        text = "${addr.name} (${addr.mailCount})",
+                                        selected = addr.name == state.activeMailboxFilter,
                                         onClick = {
                                             mailboxFilterMenuExpanded = false
                                             onSelectMailboxFilter(addr.name)

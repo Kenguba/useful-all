@@ -2,6 +2,7 @@ package asia.jpedu.mail.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -9,15 +10,19 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -42,8 +47,8 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -63,11 +68,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.sp
 import asia.jpedu.mail.data.model.AddressItemDto
 import asia.jpedu.mail.data.model.ParsedMail
@@ -726,59 +736,59 @@ fun MailboxListRow(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                DropdownMenu(
+                JmailDropdownMenu(
                     expanded = menuExpanded,
                     onDismissRequest = { menuExpanded = false }
                 ) {
-                    DropdownMenuItem(
-                        text = { Text("复制邮箱地址") },
-                        leadingIcon = { Icon(Icons.Default.ContentCopy, contentDescription = null) },
+                    JmailDropdownMenuItem(
+                        text = "复制邮箱地址",
+                        icon = Icons.Default.ContentCopy,
                         onClick = {
                             menuExpanded = false
                             onCopyAddress()
                         }
                     )
-                    DropdownMenuItem(
-                        text = { Text("查看地址凭据 (JWT)") },
-                        leadingIcon = { Icon(Icons.Default.Key, contentDescription = null) },
+                    JmailMenuDivider()
+                    JmailDropdownMenuItem(
+                        text = "查看地址凭据 (JWT)",
+                        icon = Icons.Default.Key,
                         onClick = {
                             menuExpanded = false
                             onViewCredential()
                         }
                     )
-                    DropdownMenuItem(
-                        text = { Text("发信权限与额度") },
-                        leadingIcon = { Icon(Icons.Default.Tune, contentDescription = null) },
+                    JmailMenuDivider()
+                    JmailDropdownMenuItem(
+                        text = "发信权限与额度",
+                        icon = Icons.Default.Tune,
                         onClick = {
                             menuExpanded = false
                             onConfigSender()
                         }
                     )
-                    DropdownMenuItem(
-                        text = { Text("清空收件箱") },
-                        leadingIcon = { Icon(Icons.Default.CleaningServices, contentDescription = null) },
+                    JmailMenuDivider()
+                    JmailDropdownMenuItem(
+                        text = "清空收件箱",
+                        icon = Icons.Default.CleaningServices,
                         onClick = {
                             menuExpanded = false
                             onClearInbox()
                         }
                     )
-                    DropdownMenuItem(
-                        text = { Text("清空发件箱") },
-                        leadingIcon = { Icon(Icons.Default.Outbox, contentDescription = null) },
+                    JmailMenuDivider()
+                    JmailDropdownMenuItem(
+                        text = "清空发件箱",
+                        icon = Icons.Default.Outbox,
                         onClick = {
                             menuExpanded = false
                             onClearSentItems()
                         }
                     )
-                    DropdownMenuItem(
-                        text = { Text("删除此邮箱", color = MaterialTheme.colorScheme.error) },
-                        leadingIcon = {
-                            Icon(
-                                Icons.Default.DeleteOutline,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.error
-                            )
-                        },
+                    JmailMenuDivider()
+                    JmailDropdownMenuItem(
+                        text = "删除此邮箱",
+                        icon = Icons.Default.DeleteOutline,
+                        destructive = true,
                         onClick = {
                             menuExpanded = false
                             onDelete()
@@ -788,4 +798,99 @@ fun MailboxListRow(
             }
         }
     }
+}
+
+private val JmailMenuShape = RoundedCornerShape(24.dp)
+private val JmailMenuHairline = 0.5.dp
+private val M3DropdownVerticalPadding = 8.dp
+
+private fun Modifier.cropDropdownVerticalPadding(): Modifier = layout { measurable, constraints ->
+    val padPx = M3DropdownVerticalPadding.roundToPx()
+    val placeable = measurable.measure(constraints.offset(vertical = padPx * 2))
+    val height = (placeable.height - padPx * 2).coerceAtLeast(0)
+    layout(placeable.width, height) {
+        placeable.placeRelative(0, -padPx)
+    }
+}
+
+@Composable
+fun JmailDropdownMenu(
+    expanded: Boolean,
+    onDismissRequest: () -> Unit,
+    modifier: Modifier = Modifier,
+    offset: DpOffset = DpOffset(0.dp, 0.dp),
+    scrollState: ScrollState = rememberScrollState(),
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val cs = MaterialTheme.colorScheme
+    val isDark = cs.surface.luminance() < 0.5f
+    DropdownMenu(
+        expanded = expanded,
+        onDismissRequest = onDismissRequest,
+        modifier = modifier
+            .widthIn(min = 200.dp, max = 300.dp)
+            .cropDropdownVerticalPadding(),
+        offset = offset,
+        scrollState = scrollState,
+        shape = JmailMenuShape,
+        containerColor = if (isDark) cs.surfaceVariant else Color.White,
+        tonalElevation = 0.dp,
+        shadowElevation = 8.dp,
+        border = BorderStroke(
+            JmailMenuHairline,
+            if (isDark) cs.outlineVariant else cs.outlineVariant.copy(alpha = 0.55f)
+        ),
+        content = content
+    )
+}
+
+@Composable
+fun JmailDropdownMenuItem(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+    selected: Boolean = false,
+    destructive: Boolean = false
+) {
+    val cs = MaterialTheme.colorScheme
+    val textColor = if (destructive) cs.error else cs.onSurface
+    val iconColor = if (destructive) cs.error else cs.onSurfaceVariant
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 20.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (icon != null) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(24.dp),
+                tint = iconColor
+            )
+            Spacer(modifier = Modifier.width(14.dp))
+        }
+        Text(
+            text = text,
+            color = textColor,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            style = MaterialTheme.typography.bodyLarge,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+fun JmailMenuDivider(modifier: Modifier = Modifier) {
+    val cs = MaterialTheme.colorScheme
+    val isDark = cs.surface.luminance() < 0.5f
+    HorizontalDivider(
+        modifier = modifier,
+        thickness = JmailMenuHairline,
+        color = if (isDark) cs.outlineVariant else cs.outlineVariant.copy(alpha = 0.85f)
+    )
 }

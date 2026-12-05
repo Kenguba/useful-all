@@ -27,8 +27,6 @@ import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -51,10 +49,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import asia.jpedu.mail.data.model.AuthMode
 import asia.jpedu.mail.data.model.LocalDraft
+import asia.jpedu.mail.ui.components.JmailDropdownMenu
+import asia.jpedu.mail.ui.components.JmailDropdownMenuItem
+import asia.jpedu.mail.ui.components.JmailMenuDivider
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -221,22 +221,15 @@ fun ComposeScreen(
                         }
                     }
                 }
-                DropdownMenu(
+                JmailDropdownMenu(
                     expanded = fromMenuExpanded,
                     onDismissRequest = { fromMenuExpanded = false }
                 ) {
-                    availableFromAddresses.forEach { addr ->
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    text = addr,
-                                    fontWeight = if (addr.equals(draft.fromAddress, ignoreCase = true)) {
-                                        FontWeight.SemiBold
-                                    } else {
-                                        FontWeight.Normal
-                                    }
-                                )
-                            },
+                    availableFromAddresses.forEachIndexed { index, addr ->
+                        if (index > 0) JmailMenuDivider()
+                        JmailDropdownMenuItem(
+                            text = addr,
+                            selected = addr.equals(draft.fromAddress, ignoreCase = true),
                             onClick = {
                                 fromMenuExpanded = false
                                 onDraftChange(draft.copy(fromAddress = addr))
