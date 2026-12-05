@@ -813,9 +813,9 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
   @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto} *{transition-duration:.01ms !important}}
 
   /* ===== 视图二：云电脑矩阵框架图（原独立页整套搬入，样式以 .mx-root 为界、深浅自成一套） ===== */.mx-root[data-mtheme="dark"] {
-      --bg-page: #090D16;
+      --bg-page: #000000;
       --bg-dot: rgba(255, 255, 255, 0.085);
-      --toolbar-bg: rgba(21, 31, 50, 0.88);
+      --toolbar-bg: rgba(12, 12, 16, 0.88);
       --toolbar-border: rgba(255, 255, 255, 0.075);
       --text-primary: #f4f4f6;
       --text-secondary: #a1a1aa;
@@ -833,10 +833,10 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
       --head-desc: #dbeafe;
 
       
-      --machine-bg: #151F32;
+      --machine-bg: #09090c;
       --machine-border: rgba(255, 255, 255, 0.085);
       --machine-hover-border: rgba(255, 255, 255, 0.16);
-      --machine-icon-bg: #1B273D;
+      --machine-icon-bg: #121218;
       --machine-icon-color: #a1a1aa;
       --machine-divider: rgba(255, 255, 255, 0.075);
 
@@ -849,7 +849,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
       --tag-browser-text: #fbbf24;
 
       
-      --output-card-bg: #151F32;
+      --output-card-bg: #09090c;
       --output-card-border: rgba(255, 255, 255, 0.075);
       --output-title: #71717a;
       --output-desc: #a1a1aa;
@@ -861,11 +861,11 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
       
       --tree-line-primary: #3b82f6;
       --tree-line-secondary: #334155;
-      --tree-node-fill: #090D16;
+      --tree-node-fill: #000000;
       --pill-bg: rgba(59, 130, 246, 0.12);
       --pill-border: rgba(59, 130, 246, 0.26);
       --pill-text: #93c5fd;
-      --pill-sub-bg: #1B273D;
+      --pill-sub-bg: #0f1015;
       --pill-sub-border: rgba(255, 255, 255, 0.085);
       --pill-sub-text: #a1a1aa;
 
@@ -877,9 +877,9 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
       --marquee-border: #38bdf8;
       --marquee-fill: rgba(56, 189, 248, 0.12);
 
-      --btn-bg: #151F32;
+      --btn-bg: #0f1015;
       --btn-border: rgba(255, 255, 255, 0.085);
-      --btn-hover: #1B273D;
+      --btn-hover: #14151c;
       --btn-active-bg: rgba(59, 130, 246, 0.2);
       --btn-active-border: #3b82f6;
       --btn-active-text: #93c5fd;
@@ -949,9 +949,9 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
       --marquee-border: #38bdf8;
       --marquee-fill: rgba(56, 189, 248, 0.12);
 
-      --btn-bg: #2C2C2E;
+      --btn-bg: #0f1015;
       --btn-border: #38383A;
-      --btn-hover: #2C2C2E;
+      --btn-hover: #14151c;
       --btn-active-bg: rgba(59, 130, 246, 0.2);
       --btn-active-border: #3b82f6;
       --btn-active-text: #93c5fd;
@@ -1770,9 +1770,9 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
     --ct-node-dim-bg:var(--card-bg);
     --ct-node-branch-dim-bg:var(--specs-bg);
     --ct-node-pool-dim-bg:var(--card-bg);
-    --ct-node-dim-bd:var(--card-border);
-    --ct-node-dim-text:var(--text-muted);
-    --ct-node-dim-by:var(--text-muted);
+    --ct-node-dim-bd:color-mix(in srgb, var(--text-primary) 38%, var(--card-bg));
+    --ct-node-dim-text:color-mix(in srgb, var(--text-primary) 66%, var(--card-bg));
+    --ct-node-dim-by:color-mix(in srgb, var(--text-primary) 66%, var(--card-bg));
     --ct-node-hl-bg:var(--theme-tag-bg);
     --ct-node-hl-bd:var(--theme-accent);
     --ct-node-hl-by:var(--theme-tag-text);
@@ -1785,10 +1785,10 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
     --ct-root-by:rgba(255,255,255,.85);
     --ct-root-dim-bg:var(--theme-tag-bg);
     --ct-root-dim-bd:var(--line-strong);
-    --ct-root-dim-text:var(--theme-tag-text);
+    --ct-root-dim-text:color-mix(in srgb, var(--text-primary) 66%, var(--card-bg));
     --ct-badge-bg:var(--card-bg);
     --ct-badge-fit-bd:var(--card-border);
-    --ct-badge-fit-text:var(--text-muted);
+    --ct-badge-fit-text:color-mix(in srgb, var(--text-primary) 66%, var(--card-bg));
     --ct-shadow:0 1px 3px color-mix(in srgb, var(--text-primary) 10%, transparent);
     --ct-shadow-node:0 1px 2px color-mix(in srgb, var(--text-primary) 8%, transparent);
     --ct-shadow-sel:0 2px 6px color-mix(in srgb, var(--text-primary) 14%, transparent);
@@ -1796,6 +1796,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
     display:flex; flex-direction:column;
     background:var(--page-bg); color:var(--ct-text);
     overflow:hidden; overscroll-behavior:none;
+    -webkit-touch-callout:none;
   }
   /* 布局改版：顶部工具栏整行撤掉——缩放百分比并入画布右下角与「回全图」的合并胶囊，
      「看最贵的一条链」移入下方账表面板标题行之下；本站不设返回钮、标题字与独立「全图」钮 */
@@ -1885,7 +1886,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
   }
   .ct-node .nm{
     display:block; font-size:10.5px; line-height:1.3;
-    word-break:normal; overflow-wrap:anywhere;
+    word-break:keep-all; overflow-wrap:normal;
     color:var(--ct-text);
     transition:color .28s ease;
   }
@@ -1965,26 +1966,34 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
     .ct-node.dim:not(.root):hover .nm{ color:var(--ct-text); }
     .ct-node.dim:not(.root):hover .by{ color:var(--ct-muted); }
   }
-  /* 画布右下角合并胶囊：左缩放百分比（只读小字）＋右「回全图」，一个控件、实底不透明，整体比旧徽章小一号 */
+  /* 画布右下角合并胶囊：左缩放百分比（只读小字）＋右「回全图」，一个控件、实底不透明，可见尺寸保持基线小号，44px 触控面靠「回全图」透明 ::after 上下扩展（同 .ct-divider::before 模式）；.ct-corner 不再 overflow:hidden 裁剪，右端圆角由按钮自身右圆角兜住按下底色 */
   .ct-corner{
-    position:absolute; right:10px; bottom:10px; z-index:10;
+    position:absolute; right:12px; bottom:12px; z-index:10;
     display:inline-flex; align-items:stretch;
     background-color:var(--ct-badge-bg);
     border:1px solid var(--ct-border); border-radius:999px;
-    overflow:hidden;
+    box-shadow:var(--ct-shadow-sel);
   }
   .ct-badge-fit{
+    position:relative;
     min-height:18px; padding:0 6px;
     display:inline-flex; align-items:center;
     background-color:transparent; color:var(--ct-text);
-    border:0; border-left:1px solid var(--ct-border); border-radius:0;
+    border:0; border-left:1px solid var(--ct-border); border-radius:0 999px 999px 0;
     font:inherit; font-size:8px; font-weight:700; cursor:pointer;
     opacity:1;
     transition:color .16s ease, background-color .16s ease;
     -webkit-tap-highlight-color:transparent; touch-action:manipulation;
   }
+  .ct-badge-fit::after{
+    content:"";
+    position:absolute; left:0; right:0; top:50%;
+    height:44px; transform:translateY(-50%);
+    background:transparent;
+  }
   .ct-badge-fit.at-fit{
     color:var(--ct-badge-fit-text);
+    border-left-color:var(--ct-accent);
   }
   .ct-badge-fit:active{ background-color:var(--ct-surface2); color:var(--ct-text); }
   .ct-badge-fit:focus-visible{ outline:2px solid var(--ct-accent); outline-offset:-2px; color:var(--ct-text); }
@@ -2006,7 +2015,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
   .ct-divider::before{
     content:"";
     position:absolute;
-    left:0; right:0; top:-12px; bottom:-14px;
+    left:0; right:0; top:-8px; bottom:-10px;
     touch-action:none;
     background:transparent;
   }
@@ -2044,6 +2053,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
     overscroll-behavior:contain;
     touch-action:pan-y;
     scrollbar-width:none; -ms-overflow-style:none;
+    user-select:none; -webkit-user-select:none;
     box-shadow:var(--ct-shadow);
   }
   .ct-panel::-webkit-scrollbar{ display:none; }
@@ -5989,7 +5999,7 @@ window.__aiYunChainActivate = function () {
       d.setAttribute("aria-label", r.name + (r.bytes ? "，" + fmt(r.bytes) : ""));
       var nm = document.createElement("span");
       nm.className = "nm";
-      nm.textContent = r.name;
+      nm.innerHTML = esc(r.name).replace(/([/-])/g, "$1<wbr>");
       if (r.bytes) {
         var by = document.createElement("span");
         by.className = "by";
@@ -6116,6 +6126,8 @@ window.__aiYunChainActivate = function () {
       html += '<div class="foot">token 按中文 Markdown 约 3 B ≈ 1 token 估算；路径走到被点节点为止，沿途文件全算上；点上面任意一行，网上会定位到那一节</div>';
       panel.innerHTML = html;
       panel.scrollTop = 0;
+      var curRow = panel.querySelector(".prow.cur");
+      if (curRow) curRow.scrollIntoView({ block: "nearest" });
       if (save) storeSel(id);
     }
     function locateFromPanel(id) {
@@ -6205,6 +6217,18 @@ window.__aiYunChainActivate = function () {
         fitScale = Math.min((vw - 14) / L.w, (vh - 14) / L.h, 1);
         fitX = (vw - L.w * fitScale) / 2;
         fitY = (vh - L.h * fitScale) / 2;
+        if (vw < 560 && fitScale < 0.65) {
+          /* 窄屏不硬塞全图：下限 0.65，定位到选中（无则最贵链叶子） */
+          fitScale = 0.65;
+          var t = (selectedId && byId[selectedId]) || maxLeaf;
+          if (t) {
+            fitX = vw / 2 - (t.x + NW / 2) * fitScale;
+            fitY = vh / 2 - t.cy * fitScale;
+          } else {
+            fitX = (vw - L.w * fitScale) / 2;
+            fitY = (vh - L.h * fitScale) / 2;
+          }
+        }
         view.s = fitScale;
         view.x = fitX;
         view.y = fitY;
