@@ -1,5 +1,7 @@
 /* Hub shell overlay: sits above the home stack, below nothing else.
    Module roots carry [data-mod] and their own scoped module.css. */
+*{scrollbar-width:none;-ms-overflow-style:none}
+*::-webkit-scrollbar{display:none}
 #hubView{position:fixed;inset:0;z-index:9000;background:#f4f8fc;display:none}
 #hubView.on{display:block}
 #hubView .modRoot{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:none;background:inherit}
