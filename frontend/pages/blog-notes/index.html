@@ -51,6 +51,8 @@
 
     *, *::before, *::after {
       box-sizing: border-box;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
     }
     html, body {
       margin: 0;
@@ -748,17 +750,7 @@
       .sm\:space-y-14 > :not([hidden]) ~ :not([hidden]) { margin-top: 3.5rem; }
     }
 
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: var(--border-strong);
-      border-radius: 3px;
-    }
+    *::-webkit-scrollbar{display:none}
 
     /* 主题面板与语言接线（实现委托公共件 site-common，本站只留样式接线） */
     html.ipc-lock,body.ipc-lock{overflow:hidden}
