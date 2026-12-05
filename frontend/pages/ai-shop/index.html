@@ -1724,7 +1724,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC"
     <div class="top-nav-bar">
       <h1 class="shop-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:24px;height:24px;flex:none;display:block"><path d="M12 1.6V3.2"/><rect x="5.5" y="3.2" width="13" height="7.2" rx="2.4"/><path d="M3.2 6V8M20.8 6V8"/><circle cx="9.6" cy="6.8" r="0.85" fill="currentColor" stroke="none"/><circle cx="14.4" cy="6.8" r="0.85" fill="currentColor" stroke="none"/><path d="M2.8 13.2L4.8 10.4H19.2L21.2 13.2H2.8Z"/><path d="M4.5 13.2V21.2H19.5V13.2"/><path d="M8.60 19.40 L10.95 15.20 L13.30 19.40" stroke-width="1.5"/><path d="M15.00 15.20 L15.00 19.40" stroke-width="1.5"/></svg><span>AI SHOP</span></h1>
       <div class="top-right-widgets">
-        <button class="lang-pill-btn" id="langBtn" type="button" aria-label="切换语言 / Switch language"></button>
+        <button class="lang-pill-btn" id="langBtn" type="button" aria-label="切换语言 / Switch language"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg><span id="langText">中文</span></button>
         <button class="theme-mode-btn" id="darkModeBtn" type="button" title="单击切换日夜 / 长按滑动选主题" aria-label="切换日夜或选择主题">
           <svg class="sun-moon-svg" id="sunMoonIcon" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="4"></circle>
@@ -1750,7 +1750,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC"
     </div>
     <p class="shop-subtitle">10 分组 · 有货最低价 · 详情页直达</p>
     <div class="status-row">
-      <span class="update-time"><span id="metaTime" class="skl skl-time"></span> 更新 · <span id="metaCount" class="skl skl-num"></span> 条</span>
+      <span class="update-time"><span id="metaTime" class="skl skl-time"></span> <span id="metaUpd">更新</span> · <span id="metaCount" class="skl skl-num"></span> <span id="metaItems">条</span></span>
       <button class="refresh-btn" id="refreshBtn" type="button">
         <svg class="refresh-svg" viewBox="0 0 24 24">
           <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
@@ -1784,7 +1784,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC"
         </svg>
       </button>
     </div>
-  </header>
+  <script>(function(){try{var a=window.SiteCommon.readA();if(a&&a.l==='1'){document.getElementById('langText').textContent='English';document.title='AI SHOP · Price comparison & shop directory';document.getElementById('metaUpd').textContent='Updated';document.getElementById('metaItems').textContent='items';}}catch(e){}})();</script>
+    </header>
 
   <nav class="category-bar" id="categoryBar" aria-label="分类筛选">
     <button class="cat-chip active" type="button" data-cat="all">全部 (10组)</button>
@@ -2731,7 +2732,7 @@ function applyLang(){
   window.__lang=LANG;
   document.documentElement.lang=LANG==='en'?'en':'zh-CN';
   document.title=LANG==='en'?'AI SHOP · Price comparison & shop directory':'AI SHOP · AI 账号比价与店铺目录';
-  const lb=document.getElementById('langBtn'); if(lb) lb.innerHTML=window.SiteCommon.langCapsuleInner(LANG);
+  const lt=document.getElementById('langText'); if(lt) lt.textContent=LANG==='en'?'English':'中文'; const mu=document.getElementById('metaUpd'); if(mu) mu.textContent=LANG==='en'?'Updated':'更新'; const mi=document.getElementById('metaItems'); if(mi) mi.textContent=LANG==='en'?'items':'条';
   document.querySelectorAll('body *').forEach(el=>{
     if(el.children.length) return;
     const k=(el.textContent||'').trim();
