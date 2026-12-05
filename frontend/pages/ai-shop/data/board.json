@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-05 08:34",
+ "updated_at": "2026-12-05 08:45",
  "source": "AI价网 + cardnav + PriceAI + aibijia + 16688/aicdks/catfk 直拉 按商家遍历合并",
  "groups": [
   {
@@ -241,7 +241,7 @@
      "price": 8.5,
      "shop": "985-Ai小铺-源头供货-招代理-分销码：9856666",
      "platform": "16688",
-     "stock": 19,
+     "stock": 17,
      "title": "G!P!T-Plus独享成品号，质保一小时内首登，支持登录网页，登录codex-需接🐴",
      "url": "https://www.16688.com.cn/goods/G13084033",
      "kind": "",
@@ -265,42 +265,42 @@
        "price": 11.0,
        "shop": "QX店铺 - 源头ai - 对接：QINXI",
        "platform": "16688",
-       "stock": 19,
+       "stock": 17,
        "url": "https://www.16688.com.cn/goods/G39667020"
       },
       {
        "price": 11.0,
        "shop": "源头ai",
        "platform": "16688",
-       "stock": 19,
+       "stock": 17,
        "url": "https://www.16688.com.cn/goods/G41401964"
       },
       {
        "price": 11.0,
        "shop": "梦泽Ai",
        "platform": "16688",
-       "stock": 19,
+       "stock": 17,
        "url": "https://www.16688.com.cn/goods/G81219365"
       },
       {
        "price": 11.0,
        "shop": "爱搜 AISO",
        "platform": "16688",
-       "stock": 19,
+       "stock": 17,
        "url": "https://www.16688.com.cn/goods/G47867491"
       },
       {
        "price": 12.0,
        "shop": "ai跑起来(开发票咨询客服)",
        "platform": "16688",
-       "stock": 19,
+       "stock": 17,
        "url": "https://www.16688.com.cn/goods/G30926216"
       },
       {
        "price": 12.0,
        "shop": "YUJI",
        "platform": "16688",
-       "stock": 19,
+       "stock": 17,
        "url": "https://www.16688.com.cn/goods/G43297811"
       },
       {
@@ -321,7 +321,7 @@
        "price": 12.5,
        "shop": "open-store",
        "platform": "16688",
-       "stock": 19,
+       "stock": 17,
        "url": "https://www.16688.com.cn/goods/G52415112"
       }
      ],
@@ -369,7 +369,7 @@
      "title": "自营- Plus 成品号 未接  张密2FA发货（upi渠道 12.4新开）",
      "url": "https://www.16688.com.cn/goods/G41758117",
      "kind": "",
-     "same_source": 44,
+     "same_source": 45,
      "sources": [
       {
        "price": 8.8,
@@ -3145,7 +3145,7 @@
      "price": 10.36,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 9,
+     "stock": 45,
      "title": "Plus独享账号 · 新注册的upi账号 · 未接马 · 账密+2FA ·购物30分钟内质保",
      "url": "https://aicdks.com/product/104014",
      "kind": "",
@@ -4531,7 +4531,7 @@
      "price": 10.36,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 21,
+     "stock": 24,
      "title": "【Upi渠道】Plus独享成品账号纯手工 已接马 质保首登 发货 · 账密+2FA",
      "url": "https://aicdks.com/product/114764",
      "kind": "",
@@ -7851,7 +7851,7 @@
        "price": 87.5,
        "shop": "AI源头代充",
        "platform": "16688",
-       "stock": 8,
+       "stock": 7,
        "url": "https://www.16688.com.cn/goods/G87699717"
       },
       {
@@ -8846,7 +8846,7 @@
      "price": 5.95,
      "shop": "GPT小店",
      "platform": "",
-     "stock": 1543,
+     "stock": 1542,
      "title": "反重力antigravity过验证  24小时自助代过  CDK激活 只能激活谷歌邮箱",
      "url": "https://shuka.cc/item/ydv2g3",
      "kind": "激活链接·免绑卡",
@@ -9622,7 +9622,7 @@
      "price": 25.0,
      "shop": "怪兽AI",
      "platform": "链动小铺",
-     "stock": 6,
+     "stock": 5,
      "title": "最新渠道 Gemini Pro 18个月成品 过验后可在反重力用 Gemini4 Carbon/Opus 5.5等模型",
      "url": "https://wzyp.cn/item/pxp1u2",
      "kind": "成品号",
@@ -9986,7 +9986,7 @@
      "price": 43.39,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 5103,
+     "stock": 5102,
      "title": "【反重力】混区 Antigravity 成品号（已过验证，可直接登录使用）",
      "url": "https://aicdks.com/product/102363",
      "kind": "成品号",
@@ -10073,7 +10073,23 @@
      "title": "（需要过人脸）Antigravity成品号带反重力 谷歌Gemini Pro三个月丨可用Pro4和opus5.5",
      "url": "https://wzyp.cn/item/7u9iri",
      "kind": "成品号",
-     "same_source": 1,
+     "same_source": 2,
+     "sources": [
+      {
+       "price": 50.0,
+       "shop": "蓝胖转售ai",
+       "platform": "链动小铺",
+       "stock": 1,
+       "url": "https://wzyp.cn/item/7u9iri"
+      },
+      {
+       "price": 55.0,
+       "shop": "源头ai",
+       "platform": "16688",
+       "stock": 1,
+       "url": "https://www.16688.com.cn/goods/G90678056"
+      }
+     ],
      "pc": "2026-12-05"
     },
     {
@@ -10286,7 +10302,7 @@
      "title": "Gemini 3个月Pro成品号｜已过验证可用反重力Gemini4模型（保首登）",
      "url": "https://wzyp.cn/item/9v3sf1",
      "kind": "成品号",
-     "same_source": 2,
+     "same_source": 3,
      "sources": [
       {
        "price": 74.8,
@@ -10294,6 +10310,13 @@
        "platform": "链动小铺",
        "stock": 1,
        "url": "https://wzyp.cn/item/9v3sf1"
+      },
+      {
+       "price": 74.8,
+       "shop": "aicdks",
+       "platform": "aicdks",
+       "stock": 2,
+       "url": "https://aicdks.com/product/109956"
       },
       {
        "price": 88.4,
@@ -10363,7 +10386,7 @@
      "price": 76.49,
      "shop": "aicdks",
      "platform": "aicdks",
-     "stock": 161,
+     "stock": 126,
      "title": "11.24老号【反重力成品】 Gemini Pro 带rt凭证 可用4和op5.5 已过Antigravity验证",
      "url": "https://aicdks.com/product/108786",
      "kind": "成品号",
@@ -11650,7 +11673,7 @@
     {
      "price": 0.6,
      "shop": "AI 超市",
-     "platform": "云猫寄售",
+     "platform": "catfk",
      "stock": 95,
      "title": "Codex Free-接马-Outlook-CDK",
      "url": "https://catfk.com/item/oylvgu",
@@ -11671,7 +11694,7 @@
     {
      "price": 0.7,
      "shop": "AI 超市",
-     "platform": "云猫寄售",
+     "platform": "catfk",
      "stock": 46,
      "title": "Codex Free-接马-iCloud-精品-CDK",
      "url": "https://catfk.com/item/qpjf5y",
@@ -15267,7 +15290,7 @@
      "title": "Muse成品号 |10亿token| 账号密码+2fa| icloud邮箱注册 |质保1小时内首登",
      "url": "https://www.16688.com.cn/goods/G25301985",
      "kind": "10亿·成品号",
-     "same_source": 5,
+     "same_source": 8,
      "sources": [
       {
        "price": 2.0,
@@ -15278,10 +15301,31 @@
       },
       {
        "price": 2.2,
+       "shop": "土豆AI小铺",
+       "platform": "16688",
+       "stock": 3,
+       "url": "https://www.16688.com.cn/goods/G70625242"
+      },
+      {
+       "price": 2.2,
        "shop": "MAXAI666",
        "platform": "16688",
        "stock": 3,
        "url": "https://www.16688.com.cn/goods/G41386986"
+      },
+      {
+       "price": 2.5,
+       "shop": "AI源头代充",
+       "platform": "16688",
+       "stock": 3,
+       "url": "https://www.16688.com.cn/goods/G38633783"
+      },
+      {
+       "price": 2.5,
+       "shop": "AI订阅源头-Cocos",
+       "platform": "16688",
+       "stock": 3,
+       "url": "https://www.16688.com.cn/goods/G36029686"
       },
       {
        "price": 2.5,
@@ -16637,7 +16681,7 @@
        "price": 3.0,
        "shop": "NikoCard",
        "platform": "",
-       "stock": 1444,
+       "stock": null,
        "url": "https://nikoers.com/item/2"
       },
       {
