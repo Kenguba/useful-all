@@ -48,7 +48,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
@@ -126,6 +125,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import asia.jpedu.mail.data.local.SavedAccount
+import asia.jpedu.mail.data.local.SessionData
 import asia.jpedu.mail.data.model.AddressItemDto
 import asia.jpedu.mail.data.model.AppPreferences
 import asia.jpedu.mail.data.model.AuthMode
@@ -168,6 +168,9 @@ fun MainScreen(
     var showCreateDialog by remember { mutableStateOf(false) }
     var showAccountPanel by remember { mutableStateOf(false) }
     var showManageAccounts by remember { mutableStateOf(false) }
+    var showAddAccount by remember { mutableStateOf(false) }
+    var addAccountWasLoading by remember { mutableStateOf(false) }
+    var addAccountAttempted by remember { mutableStateOf(false) }
     var pendingDeleteMailbox by remember { mutableStateOf<AddressItemDto?>(null) }
     var pendingClearInboxMailbox by remember { mutableStateOf<AddressItemDto?>(null) }
     var pendingClearSentMailbox by remember { mutableStateOf<AddressItemDto?>(null) }
@@ -176,6 +179,22 @@ fun MainScreen(
     val fabExpanded by remember {
         derivedStateOf {
             mailListState.firstVisibleItemIndex == 0 && mailListState.firstVisibleItemScrollOffset < 60
+        }
+    }
+
+    LaunchedEffect(showAddAccount, state.authLoading, state.authError) {
+        if (!showAddAccount) {
+            addAccountWasLoading = false
+            addAccountAttempted = false
+        } else if (state.authLoading) {
+            addAccountWasLoading = true
+        } else if (addAccountWasLoading) {
+            addAccountWasLoading = false
+            if (state.authError == null) {
+                showAddAccount = false
+                showManageAccounts = false
+                showAccountPanel = false
+            }
         }
     }
 
@@ -210,7 +229,8 @@ fun MainScreen(
     }
 
     BackHandler(
-        enabled = showManageAccounts ||
+        enabled = showAddAccount ||
+            showManageAccounts ||
             showAccountPanel ||
             activeOverlay != TopOverlayScreen.MAIN ||
             state.isSelectionMode ||
@@ -219,6 +239,7 @@ fun MainScreen(
             drawerState.isOpen
     ) {
         when {
+            showAddAccount -> showAddAccount = false
             showManageAccounts -> showManageAccounts = false
             showAccountPanel -> showAccountPanel = false
             state.showSettingsScreen -> viewModel.closeSettings()
@@ -517,16 +538,11 @@ fun MainScreen(
                     viewModel.switchAccount(acc)
                 },
                 onAddAccount = {
-                    showManageAccounts = false
-                    showAccountPanel = false
-                    viewModel.logout()
+                    addAccountAttempted = false
+                    addAccountWasLoading = false
+                    showAddAccount = true
                 },
                 onOpenManageAccounts = { showManageAccounts = true },
-                onLogout = {
-                    showManageAccounts = false
-                    showAccountPanel = false
-                    viewModel.logout()
-                },
                 onOpenSettings = {
                     showManageAccounts = false
                     showAccountPanel = false
@@ -547,19 +563,60 @@ fun MainScreen(
                 state = state,
                 onBack = { showManageAccounts = false },
                 onAddAccount = {
-                    showManageAccounts = false
-                    showAccountPanel = false
-                    viewModel.logout()
+                    addAccountAttempted = false
+                    addAccountWasLoading = false
+                    showAddAccount = true
                 },
                 onRemoveAccount = { acc, isCurrent ->
                     viewModel.removeSavedAccount(acc.id)
                     if (isCurrent) {
+                        showAddAccount = false
                         showManageAccounts = false
                         showAccountPanel = false
                         viewModel.logout()
                     }
                 }
             )
+        }
+
+        AnimatedVisibility(
+            visible = showAddAccount,
+            enter = fadeIn() + slideInHorizontally { it / 6 },
+            exit = fadeOut() + slideOutHorizontally { it / 6 }
+        ) {
+            val blankSession = remember(state.session.baseUrl, state.session.customAuth, state.session.authMode) {
+                SessionData(
+                    authMode = state.session.authMode,
+                    baseUrl = state.session.baseUrl.ifBlank { SessionData.DEFAULT_BASE_URL },
+                    customAuth = state.session.customAuth
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clickable(remember { MutableInteractionSource() }, null) {}
+            ) {
+                LoginScreen(
+                    initialSession = blankSession,
+                    openSettings = state.openSettings,
+                    availableDomains = state.availableDomains,
+                    loading = state.authLoading,
+                    error = if (addAccountAttempted) state.authError else null,
+                    onLoginAdmin = { baseUrl, password, customAuth ->
+                        addAccountAttempted = true
+                        viewModel.loginAdmin(baseUrl, password, customAuth)
+                    },
+                    onLoginJwt = { baseUrl, jwt, customAuth ->
+                        addAccountAttempted = true
+                        viewModel.loginAddressJwt(baseUrl, jwt, customAuth)
+                    },
+                    onCreatePublicAddress = { baseUrl, name, domain, customAuth ->
+                        addAccountAttempted = true
+                        viewModel.createPublicAddressAndLogin(baseUrl, name, domain, customAuth)
+                    },
+                    onBack = { showAddAccount = false }
+                )
+            }
         }
     }
 }
@@ -1735,7 +1792,6 @@ private fun AccountPanelDialog(
     onSwitchAccount: (SavedAccount) -> Unit,
     onAddAccount: () -> Unit,
     onOpenManageAccounts: () -> Unit,
-    onLogout: () -> Unit,
     onOpenSettings: () -> Unit,
     onRefreshStats: () -> Unit,
     onRequestSendAccess: () -> Unit,
@@ -1946,19 +2002,6 @@ private fun AccountPanelDialog(
                         }
                     }
 
-                    HorizontalDivider(thickness = 2.dp, color = gapColor)
-                    AccountPanelActionRow(
-                        label = "退出当前登录",
-                        onClick = onLogout,
-                        isDestructive = true
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.Logout,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
                 }
             }
 

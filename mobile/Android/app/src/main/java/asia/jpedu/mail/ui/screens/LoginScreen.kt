@@ -1,5 +1,6 @@
 package asia.jpedu.mail.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,6 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AddCircleOutline
 import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.ExpandLess
@@ -60,7 +62,8 @@ fun LoginScreen(
     error: String?,
     onLoginAdmin: (baseUrl: String, password: String, customAuth: String) -> Unit,
     onLoginJwt: (baseUrl: String, jwt: String, customAuth: String) -> Unit,
-    onCreatePublicAddress: (baseUrl: String, name: String, domain: String, customAuth: String) -> Unit
+    onCreatePublicAddress: (baseUrl: String, name: String, domain: String, customAuth: String) -> Unit,
+    onBack: (() -> Unit)? = null
 ) {
     var mode by remember { mutableStateOf(initialSession.authMode) }
     var baseUrl by remember { mutableStateOf(initialSession.baseUrl.ifBlank { SessionData.DEFAULT_BASE_URL }) }
@@ -77,6 +80,10 @@ fun LoginScreen(
 
     val allowPublicCreate = openSettings?.enableUserCreateEmail ?: true
 
+    if (onBack != null) {
+        BackHandler(onBack = onBack)
+    }
+
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
@@ -86,11 +93,39 @@ fun LoginScreen(
                 .fillMaxSize()
                 .statusBarsPadding()
                 .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 32.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(modifier = Modifier.height(24.dp))
+            if (onBack != null) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "返回",
+                            tint = MaterialTheme.colorScheme.onBackground
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = "添加账号",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                }
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 24.dp, vertical = if (onBack != null) 12.dp else 32.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+            Spacer(modifier = Modifier.height(if (onBack != null) 8.dp else 24.dp))
 
             Surface(
                 shape = RoundedCornerShape(20.dp),
@@ -336,6 +371,7 @@ fun LoginScreen(
                         style = MaterialTheme.typography.titleSmall
                     )
                 }
+            }
             }
         }
     }
