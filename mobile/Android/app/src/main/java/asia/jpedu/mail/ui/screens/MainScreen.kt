@@ -48,6 +48,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
@@ -168,7 +169,14 @@ fun MainScreen(
     var showCreateDialog by remember { mutableStateOf(false) }
     var showAccountPanel by remember { mutableStateOf(false) }
     var showManageAccounts by remember { mutableStateOf(false) }
+    var showAccountSettings by remember { mutableStateOf(false) }
     var showAddAccount by remember { mutableStateOf(false) }
+    val closeAccountOverlays = {
+        showAddAccount = false
+        showAccountSettings = false
+        showManageAccounts = false
+        showAccountPanel = false
+    }
     var addAccountWasLoading by remember { mutableStateOf(false) }
     var addAccountAttempted by remember { mutableStateOf(false) }
     var pendingDeleteMailbox by remember { mutableStateOf<AddressItemDto?>(null) }
@@ -191,9 +199,7 @@ fun MainScreen(
         } else if (addAccountWasLoading) {
             addAccountWasLoading = false
             if (state.authError == null) {
-                showAddAccount = false
-                showManageAccounts = false
-                showAccountPanel = false
+                closeAccountOverlays()
             }
         }
     }
@@ -230,6 +236,7 @@ fun MainScreen(
 
     BackHandler(
         enabled = showAddAccount ||
+            showAccountSettings ||
             showManageAccounts ||
             showAccountPanel ||
             activeOverlay != TopOverlayScreen.MAIN ||
@@ -240,6 +247,7 @@ fun MainScreen(
     ) {
         when {
             showAddAccount -> showAddAccount = false
+            showAccountSettings -> showAccountSettings = false
             showManageAccounts -> showManageAccounts = false
             showAccountPanel -> showAccountPanel = false
             state.showSettingsScreen -> viewModel.closeSettings()
@@ -437,7 +445,7 @@ fun MainScreen(
                 TextButton(
                     onClick = {
                         showDeleteCurrentAddressConfirm = false
-                        showAccountPanel = false
+                        closeAccountOverlays()
                         viewModel.deleteCurrentAddress()
                     }
                 ) {
@@ -528,13 +536,9 @@ fun MainScreen(
             AccountPanelDialog(
                 state = state,
                 avatarLabel = avatarLabel,
-                onDismiss = {
-                    showManageAccounts = false
-                    showAccountPanel = false
-                },
+                onDismiss = closeAccountOverlays,
                 onSwitchAccount = { acc ->
-                    showManageAccounts = false
-                    showAccountPanel = false
+                    closeAccountOverlays()
                     viewModel.switchAccount(acc)
                 },
                 onAddAccount = {
@@ -543,14 +547,13 @@ fun MainScreen(
                     showAddAccount = true
                 },
                 onOpenManageAccounts = { showManageAccounts = true },
+                onOpenAccountSettings = { showAccountSettings = true },
                 onOpenSettings = {
-                    showManageAccounts = false
-                    showAccountPanel = false
+                    closeAccountOverlays()
                     viewModel.openSettings()
                 },
                 onRefreshStats = { viewModel.refreshAdminStatistics() },
-                onRequestSendAccess = { viewModel.requestSendMailAccess() },
-                onDeleteCurrentAddress = { showDeleteCurrentAddressConfirm = true }
+                onRequestSendAccess = { viewModel.requestSendMailAccess() }
             )
         }
 
@@ -570,12 +573,27 @@ fun MainScreen(
                 onRemoveAccount = { acc, isCurrent ->
                     viewModel.removeSavedAccount(acc.id)
                     if (isCurrent) {
-                        showAddAccount = false
-                        showManageAccounts = false
-                        showAccountPanel = false
+                        closeAccountOverlays()
                         viewModel.logout()
                     }
                 }
+            )
+        }
+
+        AnimatedVisibility(
+            visible = showAccountSettings,
+            enter = fadeIn() + slideInHorizontally { it / 6 },
+            exit = fadeOut() + slideOutHorizontally { it / 6 }
+        ) {
+            AccountSettingsScreen(
+                state = state,
+                avatarLabel = avatarLabel,
+                onBack = { showAccountSettings = false },
+                onLogout = {
+                    closeAccountOverlays()
+                    viewModel.logout()
+                },
+                onDeleteCurrentAddress = { showDeleteCurrentAddressConfirm = true }
             )
         }
 
@@ -1785,6 +1803,135 @@ private fun AccountPanelActionRow(
 }
 
 @Composable
+private fun AccountIdentityColumn(
+    name: String,
+    email: String,
+    isAdmin: Boolean,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier) {
+        Text(
+            text = name,
+            fontSize = 20.sp,
+            lineHeight = 25.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Spacer(modifier = Modifier.height(2.dp))
+        Text(
+            text = email,
+            fontSize = 13.5.sp,
+            lineHeight = 18.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Spacer(modifier = Modifier.height(7.dp))
+        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
+            Text(
+                text = if (isAdmin) "Admin" else "JWT",
+                fontSize = 11.5.sp,
+                lineHeight = 15.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun AccountPanelLinkCard(
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit,
+    leading: @Composable () -> Unit
+) {
+    Surface(
+        shape = RoundedCornerShape(28.dp),
+        color = MaterialTheme.colorScheme.surface,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(28.dp))
+            .clickable(onClick = onClick)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = 58.dp)
+                .padding(horizontal = 16.dp, vertical = 13.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(modifier = Modifier.width(40.dp), contentAlignment = Alignment.Center) { leading() }
+            Spacer(modifier = Modifier.width(14.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = subtitle,
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AccountSubPage(
+    title: String,
+    onBack: () -> Unit,
+    content: @Composable () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .clickable(remember { MutableInteractionSource() }, null) {}
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = onBack) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "返回",
+                        tint = MaterialTheme.colorScheme.onBackground
+                    )
+                }
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = title,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+            }
+            content()
+        }
+    }
+}
+
+@Composable
 private fun AccountPanelDialog(
     state: JmailUiState,
     avatarLabel: String,
@@ -1792,10 +1939,10 @@ private fun AccountPanelDialog(
     onSwitchAccount: (SavedAccount) -> Unit,
     onAddAccount: () -> Unit,
     onOpenManageAccounts: () -> Unit,
+    onOpenAccountSettings: () -> Unit,
     onOpenSettings: () -> Unit,
     onRefreshStats: () -> Unit,
-    onRequestSendAccess: () -> Unit,
-    onDeleteCurrentAddress: () -> Unit
+    onRequestSendAccess: () -> Unit
 ) {
     val isAdmin = state.session.authMode == AuthMode.ADMIN
     val otherAccounts = state.savedAccounts.filterNot { isCurrentAccount(it, state) }
@@ -1872,40 +2019,7 @@ private fun AccountPanelDialog(
                             }
                         }
                         Spacer(modifier = Modifier.width(16.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = heroName,
-                                fontSize = 20.sp,
-                                lineHeight = 25.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Text(
-                                text = heroEmail,
-                                fontSize = 13.5.sp,
-                                lineHeight = 18.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Spacer(modifier = Modifier.height(7.dp))
-                            Surface(
-                                shape = CircleShape,
-                                color = MaterialTheme.colorScheme.primaryContainer
-                            ) {
-                                Text(
-                                    text = if (isAdmin) "Admin" else "JWT",
-                                    fontSize = 11.5.sp,
-                                    lineHeight = 15.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
-                                )
-                            }
-                        }
+                        AccountIdentityColumn(heroName, heroEmail, isAdmin, Modifier.weight(1f))
                         Spacer(modifier = Modifier.width(8.dp))
                         Surface(
                             shape = CircleShape,
@@ -1986,66 +2100,30 @@ private fun AccountPanelDialog(
                         )
                     }
 
-                    if (!isAdmin && state.openSettings?.enableUserDeleteEmail == true) {
-                        HorizontalDivider(thickness = 2.dp, color = gapColor)
-                        AccountPanelActionRow(
-                            label = "注销当前邮箱",
-                            onClick = onDeleteCurrentAddress,
-                            isDestructive = true
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.DeleteForever,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.size(21.dp)
-                            )
-                        }
-                    }
 
                 }
             }
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Card 2: Independent pill card (App settings & site info)
-            Surface(
-                shape = RoundedCornerShape(28.dp),
-                color = MaterialTheme.colorScheme.surface,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(28.dp))
-                    .clickable(onClick = onOpenSettings)
+            // Independent current account/mailbox card (both Admin & JWT; Gmail fig 2 style)
+            AccountPanelLinkCard(
+                title = if (isAdmin) "管理当前账号" else "管理当前邮箱",
+                subtitle = heroEmail,
+                onClick = onOpenAccountSettings
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .defaultMinSize(minHeight = 58.dp)
-                        .padding(horizontal = 16.dp, vertical = 13.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(modifier = Modifier.width(40.dp), contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Default.Settings,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(14.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "应用设置与站点信息",
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = "主题模式、默认视图、单页条数与缓存清理",
-                            fontSize = 12.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
+                Icon(Icons.Default.AccountCircle, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // App settings & site info card
+            AccountPanelLinkCard(
+                title = "应用设置与站点信息",
+                subtitle = "主题模式、默认视图、单页条数与缓存清理",
+                onClick = onOpenSettings
+            ) {
+                Icon(Icons.Default.Settings, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
             }
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -2173,39 +2251,7 @@ private fun ManageAccountsScreen(
         )
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(gapColor)
-            .clickable(remember { MutableInteractionSource() }, null) {}
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 8.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(onClick = onBack) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "返回",
-                        tint = MaterialTheme.colorScheme.onBackground
-                    )
-                }
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(
-                    text = "管理账号",
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-            }
+    AccountSubPage(title = "管理账号", onBack = onBack) {
 
             Text(
                 text = "本机已保存账号 (${sortedAccounts.size})",
@@ -2301,6 +2347,71 @@ private fun ManageAccountsScreen(
             ) {
                 AccountPanelActionRow(label = "添加账号", onClick = onAddAccount) {
                     AddAccountCircleIcon()
+                }
+            }
+    }
+}
+
+@Composable
+private fun AccountSettingsScreen(
+    state: JmailUiState,
+    avatarLabel: String,
+    onBack: () -> Unit,
+    onLogout: () -> Unit,
+    onDeleteCurrentAddress: () -> Unit
+) {
+    val isAdmin = state.session.authMode == AuthMode.ADMIN
+    val name = if (isAdmin) "管理员账号" else state.session.currentAddress.substringBefore("@").ifBlank { "单邮箱凭据" }
+    val email = if (isAdmin) formatAccountHost(state.session.baseUrl) else state.session.currentAddress.ifBlank { formatAccountHost(state.session.baseUrl) }
+    val gapColor = MaterialTheme.colorScheme.background
+
+    AccountSubPage(title = if (isAdmin) "账号设置" else "邮箱设置", onBack = onBack) {
+        Surface(
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.surface,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .defaultMinSize(minHeight = 96.dp)
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                SenderAvatar(label = avatarLabel, size = 64.dp, showRing = true)
+                Spacer(modifier = Modifier.width(16.dp))
+                AccountIdentityColumn(name, email, isAdmin, Modifier.weight(1f))
+            }
+        }
+        Spacer(modifier = Modifier.height(12.dp))
+        Surface(
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.surface,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                AccountPanelActionRow(label = "退出当前登录", onClick = onLogout) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.Logout,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+                if (!isAdmin && state.openSettings?.enableUserDeleteEmail == true) {
+                    HorizontalDivider(thickness = 2.dp, color = gapColor)
+                    AccountPanelActionRow(
+                        label = "注销当前邮箱",
+                        onClick = onDeleteCurrentAddress,
+                        isDestructive = true
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.DeleteForever,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.size(21.dp)
+                        )
+                    }
                 }
             }
         }
