@@ -29,7 +29,8 @@
   --mono:"SF Mono",ui-monospace,Menlo,Consolas,"Courier New",monospace;
   --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;scrollbar-width:none;-ms-overflow-style:none}
+*::-webkit-scrollbar{display:none}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--t100);font-family:var(--sans);line-height:1.65;-webkit-font-smoothing:antialiased;transition:background-color .45s ease,color .45s ease}
 a{color:inherit;text-decoration:none}
