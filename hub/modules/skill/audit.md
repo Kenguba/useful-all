@@ -46,3 +46,8 @@
 - localStorage 键（沿用原键、与独立页同源同值）：skill-open-groups, skill-prefs
 - 与管线注入名（document/window/navigator/fetch 等）无顶层声明冲突
 - ServiceWorker：原代码的注册在总汇模式下被 navigator 代理屏蔽（`'serviceWorker' in navigator` 为 false），独立入口文件未动、照常注册
+
+## 十二套同步（2026-12-05 手工同步，非生成器重跑）
+
+- 本模块包已按「十二套」口径与单站现行代码对齐：三态（浅/深/黑，黑态苹果阶梯）、SiteCommon.pressDrag 手势、Cookie A 经 SiteCommon 读/写、长按抑制（CSS 控件层 + contextmenu 委托拦截）、禁截断、色雾中性化、英文不溢出。
+- 维护规则：单站后续再改十二套相关项时，必须按同一手法把增量手工同步进本模块包（module.js / module.css / ui.html），两边同口径；`~/workspace/hub-spa-build/build-module.py` 是旧版生成器（作用域写法与现行模块不一致），禁止直接重跑重生成。
