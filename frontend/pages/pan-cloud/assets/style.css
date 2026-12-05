@@ -60,6 +60,7 @@ button{font-family:inherit;cursor:pointer}
 html[data-mode="black"] .theme-popover-panel{background:rgba(28,28,30,.97);border-color:#38383A}
 html[data-mode="black"] .theme-swatch-item{background:#2C2C2E}
 html[data-mode="black"] .theme-swatch-item.active{background:#2C2C2E}
+html[data-mode="black"] .floating-contact-dock{background:rgba(28,28,30,.97);box-shadow:-2px 6px 24px -2px rgba(0,0,0,.5),-2px 2px 12px rgba(0,0,0,.45)}
 /* 十二套：深/黑关大面积弥散晕染——顶栏与头卡的 42% orb 渐变层关闭 */
 [data-dark="true"] .topbar{background-image:none}
 [data-dark="true"] body.page-home .head-card{background-image:none}
