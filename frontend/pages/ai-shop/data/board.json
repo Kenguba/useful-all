@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-06 05:29",
+ "updated_at": "2026-12-06 05:48",
  "source": "AI价网 + cardnav + PriceAI + aibijia + 16688/aicdks/catfk 直拉 按商家遍历合并",
  "groups": [
   {
@@ -1176,7 +1176,7 @@
        "url": "https://www.16688.com.cn/goods/G98633124"
       },
       {
-       "price": 9.43,
+       "price": 9.2,
        "shop": "土豆AI小铺",
        "platform": "16688",
        "stock": 13,
@@ -2913,7 +2913,7 @@
        "price": 9.95,
        "shop": "aicdks",
        "platform": "aicdks",
-       "stock": 19,
+       "stock": 14,
        "url": "https://aicdks.com/product/104923"
       },
       {
@@ -5012,7 +5012,7 @@
        "price": 13.89,
        "shop": "aicdks",
        "platform": "aicdks",
-       "stock": 23,
+       "stock": 22,
        "url": "https://aicdks.com/product/106840"
       },
       {
@@ -7374,7 +7374,7 @@
        "price": 4.95,
        "shop": "aicdks",
        "platform": "aicdks",
-       "stock": 1945,
+       "stock": 1944,
        "url": "https://aicdks.com/product/101274"
       },
       {
@@ -8201,7 +8201,7 @@
      "title": "反重力antigravity 24小时自助代过  获取RT  1次卡",
      "url": "https://wzyp.cn/item/g907ff",
      "kind": "成品号",
-     "same_source": 17,
+     "same_source": 18,
      "sources": [
       {
        "price": 6.5,
@@ -8767,7 +8767,7 @@
        "price": 25.0,
        "shop": "源头Ai供应/招代理",
        "platform": "16688",
-       "stock": 12,
+       "stock": 10,
        "url": "https://www.16688.com.cn/goods/G73497319"
       },
       {
@@ -8795,7 +8795,7 @@
        "price": 26.4,
        "shop": "土豆AI小铺",
        "platform": "16688",
-       "stock": 18,
+       "stock": 10,
        "url": "https://www.16688.com.cn/goods/G15824902"
       },
       {
@@ -8858,7 +8858,7 @@
        "price": 30.0,
        "shop": "AI源头代充",
        "platform": "16688",
-       "stock": 18,
+       "stock": 10,
        "url": "https://www.16688.com.cn/goods/G70044555"
       },
       {
@@ -10954,7 +10954,7 @@
      "price": 150.0,
      "shop": "小久",
      "platform": "",
-     "stock": 162,
+     "stock": 159,
      "title": "【官方充值】Claude  pro",
      "url": "https://98-xj.com/products/claude pro",
      "kind": "代充",
@@ -13008,16 +13008,9 @@
       {
        "price": 1.39,
        "shop": "ai不源头",
-       "platform": "云猫寄售",
-       "stock": 3128,
+       "platform": "catfk",
+       "stock": 3124,
        "url": "https://catfk.com/item/8b494m"
-      },
-      {
-       "price": 1.99,
-       "shop": "QA小铺",
-       "platform": "云猫寄售",
-       "stock": 3126,
-       "url": "https://catfk.com/item/ot8t2y"
       },
       {
        "price": 1.99,
@@ -13027,9 +13020,16 @@
        "url": "https://catfk.com/item/75193z"
       },
       {
+       "price": 1.99,
+       "shop": "QA小铺",
+       "platform": "catfk",
+       "stock": 3124,
+       "url": "https://catfk.com/item/ot8t2y"
+      },
+      {
        "price": 2.97,
        "shop": "云边小铺",
-       "platform": "云猫寄售",
+       "platform": "catfk",
        "stock": 3124,
        "url": "https://catfk.com/item/s8272h"
       },
