@@ -116,7 +116,7 @@ h1, h2, h3, .sec-h, .f-h1, .pack-h h3, .d-head h2 { font-weight: 500; }
   cursor: pointer;
   transition: transform .18s ease, background-color .2s ease, border-color .2s ease, box-shadow .2s ease;
 }
-:root[data-theme="dark"] .theme-swatch-item { background: rgba(30, 41, 59, .75); }
+:root[data-theme="dark"] .theme-swatch-item { background: rgba(27, 39, 61, .75); }
 .theme-swatch-item.active, .theme-swatch-item.sliding-hover {
   background: var(--th-tag-bg);
   border-color: var(--accent);

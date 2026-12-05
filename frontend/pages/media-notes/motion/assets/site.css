@@ -17,13 +17,13 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #101012; --surface: #19191c; --ink: #ecebe6; --muted: #a29f97; --line: #2b2b30; --line-strong: #45454c;
+    --bg: #090D16; --surface: #151F32; --ink: #F8FAFC; --muted: #A1A1AA; --line: rgba(255,255,255,0.08); --line-strong: rgba(255,255,255,0.16);
     --accent: #ff7a5c; --accent-ink: #1c0d08; --stage: #0b1226; --shade: rgba(0, 0, 0, .7);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #101012; --surface: #19191c; --ink: #ecebe6; --muted: #a29f97; --line: #2b2b30; --line-strong: #45454c;
+  --bg: #090D16; --surface: #151F32; --ink: #F8FAFC; --muted: #A1A1AA; --line: rgba(255,255,255,0.08); --line-strong: rgba(255,255,255,0.16);
   --accent: #ff7a5c; --accent-ink: #1c0d08; --stage: #0b1226; --shade: rgba(0, 0, 0, .7);
   color-scheme: dark;
 }
