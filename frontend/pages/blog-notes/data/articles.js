@@ -306,6 +306,7 @@ window.BLOG_ARTICLES = {
           "url": "https://www.douyin.com/video/7707241132169710886"
         }
       ],
+      "backup": "https://drive.google.com/file/d/1t0k2nTTGB8hA7FC0OAyDHtC6OMrzDv8v/view?usp=drivesdk",
       "oilNote": "精选说明：本文是本站对这篇原创长文的摘要与借鉴点整理，不转载全文；完整内容见原文链接"
     },
     {
@@ -448,7 +449,8 @@ window.BLOG_ARTICLES = {
           "label": "原视频 ↗",
           "url": "https://www.douyin.com/video/7709374469269130538"
         }
-      ]
+      ],
+      "backup": "https://drive.google.com/file/d/14BYqdX0AOYre89qkBQwhX1tR4gbKAh6d/view?usp=drivesdk"
     }
   ]
 };
