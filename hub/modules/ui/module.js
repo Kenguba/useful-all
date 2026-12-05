@@ -189,69 +189,7 @@ function __boot() {
   /* ================= original scripts, verbatim ================= */
 /* ---- original script block #0 (source line 2177) ---- */
 
-var allThemes = [
-      {
-        name: "01 · 冰川晴空", nameEn: "01 · Glacier Sky",
-        orb1: "#BCE0FD", orb2: "#93C5FD", refreshBg: "#60A5FA", sendCircleBg: "#9CCAF9",
-        accent: "#2563EB", tagBg: "#EBF5FF", tagText: "#1D4ED8", pageBg: "#F4F8FC", glow: "rgba(147, 197, 253, 0.38)"
-      },
-      {
-        name: "02 · 薄荷微风", nameEn: "02 · Mint Breeze",
-        orb1: "#A7F3D0", orb2: "#6EE7B7", refreshBg: "#34D399", sendCircleBg: "#86EFAC",
-        accent: "#059669", tagBg: "#ECFDF5", tagText: "#047857", pageBg: "#F2FBF7", glow: "rgba(110, 231, 183, 0.36)"
-      },
-      {
-        name: "03 · 极光青蓝", nameEn: "03 · Aurora Cyan",
-        orb1: "#A5F3FC", orb2: "#818CF8", refreshBg: "#6366F1", sendCircleBg: "#A5B4FC",
-        accent: "#4F46E5", tagBg: "#EEF2FF", tagText: "#4338CA", pageBg: "#F4F6FC", glow: "rgba(129, 140, 248, 0.34)"
-      },
-      {
-        name: "04 · 抹茶森屿", nameEn: "04 · Matcha Isle",
-        orb1: "#D9F99D", orb2: "#86EFAC", refreshBg: "#4ADE80", sendCircleBg: "#BEF264",
-        accent: "#16A34A", tagBg: "#F0FDF4", tagText: "#15803D", pageBg: "#F6FAF5", glow: "rgba(134, 239, 172, 0.36)"
-      },
-      {
-        name: "05 · 碧海晴空", nameEn: "05 · Azure Lagoon",
-        orb1: "#99F6E4", orb2: "#7DD3FC", refreshBg: "#2DD4BF", sendCircleBg: "#67E8F9",
-        accent: "#0D9488", tagBg: "#F0FDFA", tagText: "#0F766E", pageBg: "#F2F9FA", glow: "rgba(125, 211, 252, 0.36)"
-      },
-      {
-        name: "06 · 深海星雾", nameEn: "06 · Mist Slate",
-        orb1: "#CBD5E1", orb2: "#93C5FD", refreshBg: "#64748B", sendCircleBg: "#CBD5E1",
-        accent: "#334155", tagBg: "#F1F5F9", tagText: "#1E293B", pageBg: "#F5F7FA", glow: "rgba(148, 163, 184, 0.32)"
-      },
-      {
-        name: "07 · 星云幻紫", nameEn: "07 · Nebula Violet",
-        orb1: "#E9D5FF", orb2: "#C4B5FD", refreshBg: "#8B5CF6", sendCircleBg: "#A396F8",
-        accent: "#6D28D9", tagBg: "#F3E8FF", tagText: "#6D28D9", pageBg: "#F8F5FD", glow: "rgba(167, 139, 250, 0.38)"
-      },
-      {
-        name: "08 · 蜜桃乌龙", nameEn: "08 · Peach Oolong",
-        orb1: "#FBCFE8", orb2: "#FDA4AF", refreshBg: "#F472B6", sendCircleBg: "#F9A8D4",
-        accent: "#DB2777", tagBg: "#FDF2F8", tagText: "#BE185D", pageBg: "#FDF6F9", glow: "rgba(244, 114, 182, 0.34)"
-      },
-      {
-        name: "09 · 晨曦微光", nameEn: "09 · Dawn Amber",
-        orb1: "#FDE68A", orb2: "#FDBA74", refreshBg: "#FB923C", sendCircleBg: "#FCD34D",
-        accent: "#EA580C", tagBg: "#FFF7ED", tagText: "#C2410C", pageBg: "#FCF9F4", glow: "rgba(251, 146, 60, 0.34)"
-      },
-      {
-        name: "10 · 落日粉紫", nameEn: "10 · Sunset Glow",
-        orb1: "#F5D0FE", orb2: "#FECDD3", refreshBg: "#C084FC", sendCircleBg: "#F0ABFC",
-        accent: "#9333EA", tagBg: "#FAF5FF", tagText: "#7E22CE", pageBg: "#FAF6FC", glow: "rgba(192, 132, 252, 0.35)"
-      },
-      {
-        name: "11 · 香槟流金", nameEn: "11 · Champagne Gold",
-        orb1: "#FEF08A", orb2: "#FDE047", refreshBg: "#EAB308", sendCircleBg: "#FDE047",
-        accent: "#CA8A04", tagBg: "#FEFCE8", tagText: "#A16207", pageBg: "#FAF9F2", glow: "rgba(234, 179, 8, 0.32)"
-      },
-      {
-        name: "12 · 幻彩全息", nameEn: "12 · Gemini Holo",
-        isHolo: true,
-        orb1: "#8FDBB8", orb2: "#9CC8F7", refreshBg: "#4FA8F6", sendCircleBg: "#9EE0C5",
-        accent: "#1A73E8", tagBg: "#E6F4EA", tagText: "#137333", pageBg: "#F3F8FA", glow: "rgba(143, 219, 184, 0.44)"
-      }
-    ];
+var allThemes = window.SiteCommon.THEMES;
 var CATALOG = { inspiration: null, resources: null, tools: null, portfolios: null };
 var ALL_CATS = ["Galleries", "Reading", "Type & Colour", "Components", "Motion & 3D", "Icons", "Development", "Capture & Media", "Design & Canvas", "Productivity & Desktop", "AI & Agents", "Founders & Makers", "Design", "Creative Development", "Design Engineering", "Studios"];
 var FINDS = null;
@@ -274,7 +212,7 @@ var SECTION_META = {
 var COLLECTIONS = ["inspiration", "resources", "tools", "portfolios"];
 var PAGE = 24;
 
-var state = { q: "", tag: "all", expanded: {}, themeIdx: 11, dark: false, lang: "zh" };
+var state = { q: "", tag: "all", expanded: {}, themeIdx: 11, dark: false, black: false, lang: "zh" };
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function pricingLabel(p){ return p === "free" ? "Free" : p === "freemium" ? "Freemium" : p === "paid" ? "Paid" : ""; }
@@ -284,22 +222,20 @@ function zh(){ return state.lang === "zh"; }
    Cookie A 格式：第 1 位语言（0 中文 / 1 英语）、第 2 位日夜（0 黑 / 1 浅）、其余主题号 1–12
    无 A 且无本站记录时只用默认值，不写任何种子 */
 function readCookieA(){
-  var m = document.cookie.match(/(?:^|;\s*)A=([0-9]+)/);
-  if (!m) return null;
-  var v = m[1];
-  var t = parseInt(v.slice(2), 10);
-  if (!(t >= 1 && t <= 12)) return null;
-  return { idx: t - 1, dark: v.charAt(1) === "0", lang: v.charAt(0) === "1" ? "en" : "zh" };
+  var a = window.SiteCommon.readA();
+  return a ? { idx: a.t - 1, dark: a.m === "0" || a.m === "2", black: a.m === "2", lang: a.l === "1" ? "en" : "zh" } : null;
 }
 function loadPrefs(){
   var a = readCookieA();
   if (a) return a;
-  var p = { idx: 11, dark: false, lang: "zh" };
+  var p = { idx: 11, dark: false, black: false, lang: "zh" };
   try {
     var ti = localStorage.getItem("ui-theme-idx");
     if (ti !== null) { var n = parseInt(ti, 10); if (n >= 0 && n < 12) p.idx = n; }
     var dk = localStorage.getItem("ui-dark");
     if (dk !== null) p.dark = dk === "1";
+    var bk = localStorage.getItem("ui-black");
+    if (bk !== null) p.black = bk === "1";
     var lg = localStorage.getItem("ui-lang");
     if (lg === "en" || lg === "zh") p.lang = lg;
   } catch (e) {}
@@ -309,10 +245,10 @@ function savePrefs(){
   try {
     localStorage.setItem("ui-theme-idx", String(state.themeIdx));
     localStorage.setItem("ui-dark", state.dark ? "1" : "0");
+    localStorage.setItem("ui-black", state.black ? "1" : "0");
     localStorage.setItem("ui-lang", state.lang);
   } catch (e) {}
-  var a = (state.lang === "en" ? "1" : "0") + (state.dark ? "0" : "1") + String(state.themeIdx + 1);
-  try { document.cookie = "A=" + a + "; Domain=jpedu.asia; Path=/; Max-Age=31536000; SameSite=Lax"; } catch (e) {}
+  window.SiteCommon.writeA({ lang: state.lang, mode: state.black ? "black" : (state.dark ? "dark" : "light"), themeIdx: state.themeIdx });
 }
 
 /* ================= Toast ================= */
@@ -342,16 +278,6 @@ function applyThemeByGlobalIndex(index){
   if (themeObj.isHolo) root.setAttribute("data-holo", "true");
   else root.removeAttribute("data-holo");
   if (!state.dark) root.style.setProperty("--page-bg", themeObj.pageBg);
-  var orbLeft = document.getElementById("orbLeft");
-  var orbRight = document.getElementById("orbRight");
-  if (!themeObj.isHolo) {
-    var shift = index % 2 === 0 ? 1 : -1;
-    orbLeft.style.transform = "translate(" + (shift * 12) + "px, " + (-shift * 6) + "px) scale(" + (1 + shift * 0.04) + ")";
-    orbRight.style.transform = "translate(" + (-shift * 12) + "px, " + (shift * 6) + "px) scale(" + (1 - shift * 0.04) + ")";
-  } else {
-    orbLeft.style.transform = "";
-    orbRight.style.transform = "";
-  }
   updateSwatchActiveState();
 }
 function renderThemeSwatches(){
@@ -398,77 +324,55 @@ var SUN_ICON = '<circle cx="12" cy="12" r="4"></circle>' +
   '<line x1="4.93" y1="4.93" x2="6.7" y2="6.7"></line><line x1="17.3" y1="17.3" x2="19.07" y2="19.07"></line>' +
   '<line x1="2" y1="12" x2="4.5" y2="12"></line><line x1="19.5" y1="12" x2="22" y2="12"></line>' +
   '<line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line><line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line>';
-var MOON_ICON = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+var HALF_ICON = '<circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"></path>';
+var MOON_ICON = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="currentColor" stroke="none"></path>';
+/* 三态 mode：light / dark / black（对应 Cookie A 日夜位 1 / 0 / 2），图标按 mode 三值切换：light 太阳、dark 半实心圆、black 全实心月亮；界面不显示状态名 */
+var ICON_PATHS = { light: SUN_ICON, dark: HALF_ICON, black: MOON_ICON };
+function modeOf(){ return state.black ? "black" : (state.dark ? "dark" : "light"); }
+var iconMode = null, iconTimer = null;
+function swapModeIcon(mode){
+  var icon = document.getElementById("sunMoonIcon"); if (!icon) return;
+  if (iconMode === null) { icon.innerHTML = ICON_PATHS[mode]; iconMode = mode; return; }
+  if (iconMode === mode) return; iconMode = mode;
+  icon.classList.add("icon-out");
+  clearTimeout(iconTimer);
+  iconTimer = setTimeout(function(){ icon.innerHTML = ICON_PATHS[mode]; icon.classList.remove("icon-out"); }, 210);
+}
+function syncTc(){var m=document.getElementById("tcMeta");if(m){var v=getComputedStyle(document.documentElement).getPropertyValue("--page-bg").trim();if(v)m.setAttribute("content",v)}}
 function setDark(on){
-  state.dark = on;
+  state.dark = on; if (!on) state.black = false;
   var root = document.documentElement;
-  var icon = document.getElementById("sunMoonIcon");
   if (on) {
     root.setAttribute("data-dark", "true");
-    root.style.setProperty("--page-bg", "#090D16");
-    icon.innerHTML = MOON_ICON;
+    if (state.black) root.style.removeProperty("--page-bg"); else root.style.setProperty("--page-bg", "#090D16");
   } else {
     root.removeAttribute("data-dark");
-    icon.innerHTML = SUN_ICON;
     applyThemeByGlobalIndex(state.themeIdx);
   }
+  root.setAttribute("data-mode", modeOf());
+  swapModeIcon(modeOf());
+  syncTc();
 }
 function toggleDarkMode(){
   var btn = document.getElementById("darkModeBtn");
   btn.classList.add("rotating");
   setTimeout(function(){ btn.classList.remove("rotating"); }, 450);
-  setDark(!state.dark);
+  if (!state.dark) { state.black = false; setDark(true); }
+  else if (!state.black) { state.black = true; setDark(true); }
+  else setDark(false);
   savePrefs();
 }
 
 /* 主题按钮手势：单击切日夜，长按开 12 色面板并可滑动预览 */
 (function initThemeButtonGestures(){
-  var btn = document.getElementById("darkModeBtn");
-  var pressTimer = null, isLongPressTriggered = false, isPointerDown = false, lastHoveredIdx = null;
-  btn.addEventListener("pointerdown", function(e){
-    if (e.button && e.button !== 0) return;
-    isPointerDown = true; isLongPressTriggered = false; lastHoveredIdx = null;
-    btn.classList.add("pressing");
-    try { btn.setPointerCapture(e.pointerId); } catch (err) {}
-    pressTimer = setTimeout(function(){
-      if (!isPointerDown) return;
-      isLongPressTriggered = true;
-      openThemePanel();
-    }, 320);
+  const btn=document.getElementById("darkModeBtn");
+  window.SiteCommon.pressDrag({el:btn,itemSelector:".theme-swatch-item",
+    onTap:()=>{const popover=document.getElementById("themePopover"); if(popover.classList.contains("open")) closeThemePanel(); else toggleDarkMode();},
+    onOpen:()=>{openThemePanel()},
+    onSlide:item=>{if(item){applyThemeByGlobalIndex(Number(item.getAttribute("data-theme-idx"))); if(navigator.vibrate)try{navigator.vibrate(8)}catch(e){}}},
+    onSelect:()=>{savePrefs(); closeThemePanel()},
+    onMiss:()=>{closeThemePanel()}
   });
-  btn.addEventListener("pointermove", function(e){
-    if (!isPointerDown || !isLongPressTriggered) return;
-    var targetEl = document.elementFromPoint(e.clientX, e.clientY);
-    var swatchItem = targetEl ? targetEl.closest(".theme-swatch-item") : null;
-    document.querySelectorAll(".theme-swatch-item").forEach(function(el){
-      el.classList.toggle("sliding-hover", el === swatchItem);
-    });
-    if (swatchItem) {
-      var idx = Number(swatchItem.getAttribute("data-theme-idx"));
-      if (idx !== lastHoveredIdx) {
-        lastHoveredIdx = idx;
-        applyThemeByGlobalIndex(idx);
-        if (navigator.vibrate) navigator.vibrate(8);
-      }
-    }
-  });
-  function finishGesture(){
-    if (!isPointerDown) return;
-    isPointerDown = false;
-    clearTimeout(pressTimer);
-    btn.classList.remove("pressing");
-    if (!isLongPressTriggered) {
-      var popover = document.getElementById("themePopover");
-      if (popover.classList.contains("open")) closeThemePanel();
-      else toggleDarkMode();
-    } else {
-      if (lastHoveredIdx !== null) savePrefs();
-      closeThemePanel();
-    }
-  }
-  btn.addEventListener("pointerup", finishGesture);
-  btn.addEventListener("pointercancel", finishGesture);
-  btn.addEventListener("contextmenu", function(e){ e.preventDefault(); });
 })();
 
 /* ================= 语言切换 ================= */
@@ -501,8 +405,8 @@ function applyLang(){
   document.getElementById("sidebarFooterNote").textContent = z
     ? "每条均经人工审阅；研究复刻版"
     : "Every entry reviewed by hand. Replica built for study.";
-  document.getElementById("panelTitle").textContent = z ? "12 色弥散主题" : "12 Aura Themes";
-  document.getElementById("panelHint").textContent = z ? "滑动或点选" : "Slide or tap";
+  document.getElementById("panelTitle").textContent = z ? "12色弥散主题" : "12 Diffuse Themes";
+  document.getElementById("panelHint").textContent = z ? "长按滑动或点击选择" : "Long-press, slide or tap to pick";
   var findsSec = document.getElementById("finds");
   findsSec.querySelector("[data-finds-meta]").textContent = z ? "原站 157 幅 — 最新 24 期海报精选" : "157 on the original — 27 posters from the latest 24 below";
   findsSec.querySelector("[data-finds-desc]").textContent = z ? "来自全网独立设计师与开发者的最新视觉界面佳作" : "The latest visual work picked from across the web.";
@@ -817,6 +721,7 @@ function bindPosterLazy(scope){
   }
   imgs.forEach(function(im){ __posterIO.observe(im); });
 }
+
 __rebindPosters = function(){
   var fg = document.getElementById("findsGrid");
   if (fg) bindPosterLazy(fg);
@@ -829,7 +734,7 @@ __disconnectPosterIO = function(){
 var PREFS = loadPrefs();
 state.themeIdx = PREFS.idx;
 state.lang = PREFS.lang;
-if (PREFS.dark) setDark(true); else state.dark = false;
+state.black = !!PREFS.black; if (PREFS.dark) setDark(true); else { state.dark = false; document.documentElement.setAttribute("data-mode", modeOf()); swapModeIcon(modeOf()); }
 applyThemeByGlobalIndex(state.themeIdx);
 applyLang();
 renderAll();
@@ -838,8 +743,9 @@ showView(initialView, initialView !== "home");
 if (initialView === "home" || initialView === "finds") loadFinds();
 loadCollection(COLLECTIONS.indexOf(initialView) !== -1 ? initialView : "inspiration");
 setTimeout(warmRemaining, 900);
+/* 长按禁原生菜单（ken 定版）：控件 contextmenu 全局委托拦截，输入区放行 */
+document.addEventListener("contextmenu",function(e){if(e.target.closest("input,textarea,[contenteditable]"))return;if(e.target.closest("button,a,[role='button']"))e.preventDefault()});
 
-  
   /* ================= end original scripts ================= */
   /* no inline handlers to bridge */
 }
