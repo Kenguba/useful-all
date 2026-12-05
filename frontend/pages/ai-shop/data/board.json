@@ -200,7 +200,7 @@
      "price": 6.0,
      "shop": "传统ai",
      "platform": "16688",
-     "stock": 60,
+     "stock": 50,
      "title": "upi,gopay渠道 手搓plus 带账密2FA 未接🐴  质保一小时内首登 5h 默认日抛。",
      "url": "https://www.16688.com.cn/goods/G43898635",
      "kind": "",
@@ -210,7 +210,7 @@
        "price": 6.0,
        "shop": "传统ai",
        "platform": "16688",
-       "stock": 60,
+       "stock": 50,
        "url": "https://www.16688.com.cn/goods/G43898635"
       },
       {
@@ -951,7 +951,7 @@
        "price": 7.78,
        "shop": "985-Ai小铺-源头供货-招代理-分销码：9856666",
        "platform": "16688",
-       "stock": 12,
+       "stock": 4,
        "url": "https://www.16688.com.cn/goods/G13084033"
       },
       {
@@ -1055,7 +1055,7 @@
        "price": 8.0,
        "shop": "欧一",
        "platform": "16688",
-       "stock": 26,
+       "stock": 16,
        "url": "https://www.16688.com.cn/goods/G48155955"
       },
       {
@@ -1388,7 +1388,7 @@
        "price": 8.5,
        "shop": "U7Y",
        "platform": "16688",
-       "stock": 10,
+       "stock": 9,
        "url": "https://www.16688.com.cn/goods/G48149132"
       },
       {
@@ -1488,7 +1488,7 @@
        "price": 8.68,
        "shop": "aicdks",
        "platform": "aicdks",
-       "stock": 1,
+       "stock": 2,
        "url": "https://aicdks.com/product/107258"
       },
       {
@@ -7876,7 +7876,7 @@
        "price": 5.2,
        "shop": "Y 的 AI 小铺",
        "platform": "16688",
-       "stock": 39,
+       "stock": 31,
        "url": "https://www.16688.com.cn/goods/G40343855"
       },
       {
@@ -8393,16 +8393,6 @@
      ]
     },
     {
-     "price": 6.6,
-     "shop": "土豆AI小铺",
-     "platform": "16688",
-     "stock": 4,
-     "title": "哈基米三个月 支持反重力",
-     "url": "https://www.16688.com.cn/goods/G80334831",
-     "kind": "成品号",
-     "same_source": 1
-    },
-    {
      "price": 6.95,
      "shop": "AI搬运工",
      "platform": "链动小铺",
@@ -8736,7 +8726,7 @@
        "price": 15.18,
        "shop": "土豆AI小铺",
        "platform": "16688",
-       "stock": 80,
+       "stock": 79,
        "url": "https://www.16688.com.cn/goods/G14659227"
       },
       {
@@ -9005,7 +8995,7 @@
        "price": 25.7,
        "shop": "AI源头供货商/招代理",
        "platform": "16688",
-       "stock": 13,
+       "stock": 20,
        "url": "https://www.16688.com.cn/goods/G42377913"
       },
       {
@@ -9616,7 +9606,7 @@
        "price": 47.0,
        "shop": "破圈工作室",
        "platform": "",
-       "stock": 27,
+       "stock": 26,
        "url": "https://154784687.xyz/item/24"
       },
       {
@@ -13591,7 +13581,7 @@
        "price": 1.01,
        "shop": "yzerder",
        "platform": "16688",
-       "stock": 216,
+       "stock": 215,
        "url": "https://www.16688.com.cn/goods/G56996646"
       },
       {
@@ -14844,7 +14834,7 @@
        "price": 2.0,
        "shop": "路飞AI-低价商品汇总",
        "platform": "16688",
-       "stock": 52,
+       "stock": 51,
        "url": "https://www.16688.com.cn/goods/G64393298"
       },
       {
@@ -24293,5 +24283,6 @@
    17.25,
    1
   ]
- }
+ },
+ "stock_checked_at": "2026-12-06 03:49"
 }
