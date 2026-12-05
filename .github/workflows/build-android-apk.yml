@@ -11,10 +11,14 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -26,6 +30,18 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
+
+      - name: Compute version
+        run: |
+          export TZ=Asia/Singapore
+          DATE=$(date +%y.%m.%d)
+          DCODE=$(date +%y%m%d)
+          COUNT=$(git tag -l "${DATE}-*" | wc -l)
+          SEQ=$((COUNT + 1))
+          SEQ5=$(printf "%05d" "$SEQ")
+          echo "VERSION_NAME=${DATE}-${SEQ5}R" >> "$GITHUB_ENV"
+          echo "VERSION_CODE=$((DCODE * 100 + SEQ))" >> "$GITHUB_ENV"
+          echo "Computed version: ${DATE}-${SEQ5}R"
 
       - name: Decode Release Keystore (if configured)
         env:
@@ -53,9 +69,9 @@ jobs:
       - name: Collect APKs
         run: |
           mkdir -p dist-apk
-          cp mobile/Android/app/build/outputs/apk/debug/*.apk dist-apk/Jmail-v1.0.0-debug.apk
+          cp mobile/Android/app/build/outputs/apk/debug/*.apk dist-apk/Jmail-${VERSION_NAME}-debug.apk
           if ls mobile/Android/app/build/outputs/apk/release/*.apk 1> /dev/null 2>&1; then
-            cp mobile/Android/app/build/outputs/apk/release/*.apk dist-apk/Jmail-v1.0.0-release.apk
+            cp mobile/Android/app/build/outputs/apk/release/*.apk dist-apk/Jmail-${VERSION_NAME}-release.apk
           fi
           ls -lh dist-apk/
 
@@ -65,3 +81,10 @@ jobs:
           name: Jmail-Android-APK
           path: dist-apk/*.apk
           retention-days: 30
+
+      - name: Tag version
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git tag "${VERSION_NAME}"
+          git push origin "${VERSION_NAME}"
