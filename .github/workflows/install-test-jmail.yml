@@ -1,0 +1,44 @@
+name: Install test Jmail APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to test
+        required: true
+        default: 26.12.06-00001R
+
+permissions:
+  contents: read
+
+jobs:
+  install-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download release APK
+        run: |
+          curl -sL -o jmail.apk "https://github.com/${{ github.repository }}/releases/download/${{ inputs.tag }}/Jmail-${{ inputs.tag }}-release.apk"
+          ls -l jmail.apk
+          md5sum jmail.apk
+      - name: Install and launch on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          script: |
+            adb install -r jmail.apk
+            adb shell monkey -p asia.jpedu.mail -c android.intent.category.LAUNCHER 1
+            sleep 8
+            adb exec-out screencap -p > screen.png
+            adb shell dumpsys package asia.jpedu.mail | grep -E 'versionName|versionCode' | head -3
+            adb logcat -d -t 300 > logcat.txt || true
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: install-test-jmail-${{ inputs.tag }}
+          path: |
+            screen.png
+            logcat.txt
+          if-no-files-found: warn
