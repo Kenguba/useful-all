@@ -98,10 +98,10 @@ button{font-family:inherit;cursor:pointer}
   gap:26px 20px;padding:22px 0 10px;
 }
 .book{
-  display:block;background:none;border:none;padding:0;text-align:left;width:100%;
+  display:flex;flex-direction:column;background:none;border:none;padding:0;text-align:left;width:100%;
 }
 .book-cover{
-  position:relative;min-height:250px;height:100%;border-radius:6px 12px 12px 6px;
+  position:relative;min-height:250px;flex:1;border-radius:6px 12px 12px 6px;
   padding:20px 16px 16px 22px;display:flex;flex-direction:column;
   box-shadow:6px 6px 0 -1px #2a2a2e, 7px 7px 0 -1px #3a3a3e, 0 18px 34px rgba(0,0,0,.55);
   transition:transform .25s ease, box-shadow .25s ease;
@@ -144,7 +144,7 @@ footer.site{border-top:1px solid var(--line2);margin-top:44px;padding:26px 0 40p
 footer.site .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
 
 /* ---------- 阅读页 ---------- */
-.doc-head{padding:44px 0 6px}
+.doc-head{padding:16px 0 6px}
 .backlink{
   display:inline-flex;align-items:center;gap:6px;color:var(--t60);font-size:14px;
   padding:8px 4px;min-height:38px;background:none;border:none;
@@ -311,6 +311,7 @@ code.inl{font-family:var(--mono);font-size:.88em;color:var(--orange);background:
 
 @media (max-width:640px){
   .topbar-in{padding:8px 14px;gap:8px;flex-wrap:wrap;height:auto;min-height:58px}
+  .theme-popover-panel{top:122px}
   .brand{flex:none}
   .topnav{order:10;flex:1 1 100%;margin-left:0}
   .topnav a{padding:8px 10px}
@@ -358,7 +359,7 @@ html.ipc-lock,body.ipc-lock{overflow:hidden}
 .topbar-in{position:relative}
 .ipc-backdrop{position:fixed;inset:0;z-index:98;background:rgba(15,23,42,.82);opacity:0;pointer-events:none}
 .ipc-backdrop.open{opacity:1;pointer-events:auto}
-.theme-popover-panel{position:absolute;top:calc(100% + 10px);right:0;width:min(360px,calc(100vw - 16px));background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:0 22px 44px rgba(0,0,0,.35);z-index:101;opacity:0;pointer-events:none;user-select:none;-webkit-touch-callout:none}
+.theme-popover-panel{position:fixed;top:70px;right:10px;max-height:calc(100dvh - 84px);overflow-y:auto;width:min(360px,calc(100vw - 16px));background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:0 22px 44px rgba(0,0,0,.35);z-index:101;opacity:0;pointer-events:none;user-select:none;-webkit-touch-callout:none}
 .theme-popover-panel.open{opacity:1;pointer-events:auto}
 .panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 4px}
 .panel-title{font-size:12px;font-weight:800}
@@ -916,7 +917,7 @@ var state = { cat: "全部", q: "" };
 /* ---------- 中英双语：界面文案走 L10N 与 applyLang，文档数据（DOCS）不译；语言存 Cookie A 语言位 ---------- */
 var LANG = "zh";
 try { var __am = document.cookie.match(/(?:^|;\s*)A=(\d+)(?:;|$)/); if (__am && __am[1].charAt(0) === "1") LANG = "en"; } catch (e) {}
-document.querySelector(".topbar-in").insertAdjacentHTML("beforeend", (window.SiteCommon && SiteCommon.themePanelHTML) ? SiteCommon.themePanelHTML(LANG) : "<div class='theme-popover-panel' id='themePopover'><div class='panel-header'><span class='panel-title' id='ptTitle'>12色弥散主题</span><span class='panel-hint' id='ptHint'>长按滑动或点击选择</span></div><div class='theme-swatch-grid' id='themeSwatchGrid'></div></div>");
+document.body.insertAdjacentHTML("beforeend", (window.SiteCommon && SiteCommon.themePanelHTML) ? SiteCommon.themePanelHTML(LANG) : "<div class='theme-popover-panel' id='themePopover'><div class='panel-header'><span class='panel-title' id='ptTitle'>12色弥散主题</span><span class='panel-hint' id='ptHint'>长按滑动或点击选择</span></div><div class='theme-swatch-grid' id='themeSwatchGrid'></div></div>");
 var L10N_ZH = { back: "返回书架", all: "全部", count: function(n){ return "共 " + n + " 篇"; }, shown: function(n){ return "已展示全部 " + n + " 篇"; } };
 var L10N_EN = { back: "Back to shelf", all: "All", count: function(n){ return n + (n === 1 ? " doc" : " docs"); }, shown: function(n){ return "All " + n + " shown"; } };
 var L10N = L10N_ZH;
