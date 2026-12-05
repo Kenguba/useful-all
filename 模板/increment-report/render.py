@@ -37,10 +37,15 @@ def render_tree(node, is_root=False):
     note = node.get("note", "")
     # wrong 字段（2026-12-05 ken 定）：节点有错才动态标出——名字旁加红色「不对」标、名字变红，
     # wrong 是字符串时另起一行红字写明不对在哪；没有 wrong 字段（或为空）时什么都不标，版面与原来一致。
+    # ok 字段（2026-12-05 ken 续定）：与 wrong 对称——节点经核验成功/正确时才标，ok 是字符串时
+    # 加绿色「成功」标、另起一行绿字写明成功在哪；没有 ok 时不标。wrong 与 ok 同时存在时以 wrong 为准。
     wrong = node.get("wrong", "")
+    ok = node.get("ok", "") if not wrong else ""
     wrong_badge = ('<span style="flex:none;font-size:10px;font-weight:700;color:#fff;background:#e5484d;'
-                   'border-radius:999px;padding:1px 7px;margin-left:6px">不对</span>') if wrong else ""
-    name_color = "#e5484d" if wrong else "var(--hatch-widget-text)"
+                   'border-radius:999px;padding:1px 7px;margin-left:6px">不对</span>') if wrong else (
+                   '<span style="flex:none;font-size:10px;font-weight:700;color:#fff;background:#30a46c;'
+                   'border-radius:999px;padding:1px 7px;margin-left:6px">成功</span>') if ok else ""
+    name_color = "#e5484d" if wrong else ("#30a46c" if ok else "var(--hatch-widget-text)")
     if is_root:
         row = f'''<div style="display:flex;align-items:baseline;gap:8px">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--hatch-widget-accent)" stroke-width="2" stroke-linecap="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
@@ -55,6 +60,8 @@ def render_tree(node, is_root=False):
     note_line = f'<div style="font-size:6px;color:var(--hatch-widget-muted);margin-top:1px">{esc(note)}</div>' if note else ""
     if isinstance(wrong, str) and wrong:
         note_line = f'<div style="font-size:10px;font-weight:600;color:#e5484d;margin-top:1px">不对: {esc(wrong)}</div>' + note_line
+    elif isinstance(ok, str) and ok:
+        note_line = f'<div style="font-size:10px;font-weight:600;color:#30a46c;margin-top:1px">成功: {esc(ok)}</div>' + note_line
     children = node.get("children", [])
     kids = ""
     if children:
