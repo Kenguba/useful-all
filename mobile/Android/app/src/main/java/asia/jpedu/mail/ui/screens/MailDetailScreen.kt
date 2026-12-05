@@ -1,5 +1,6 @@
 package asia.jpedu.mail.ui.screens
 
+import android.content.ClipData
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
@@ -12,7 +13,10 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.MediaController
+import android.widget.VideoView
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -27,6 +31,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -42,10 +47,12 @@ import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Photo
 import androidx.compose.material.icons.filled.MarkEmailRead
 import androidx.compose.material.icons.filled.MarkEmailUnread
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.filled.PlayCircleOutline
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
@@ -68,6 +75,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -124,6 +132,7 @@ fun MailDetailScreen(
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var moreMenuExpanded by remember { mutableStateOf(false) }
     var previewImageAttachment by remember { mutableStateOf<MailAttachment?>(null) }
+    var previewVideoAttachment by remember { mutableStateOf<MailAttachment?>(null) }
     var viewMode by remember(mail.id, defaultMailView) {
         mutableStateOf(
             when {
@@ -170,6 +179,27 @@ fun MailDetailScreen(
                 shareAttachment(context, imgAtt)
                     .onFailure { err -> onShowMessage("分享失败：${err.message}") }
             }
+        )
+    }
+
+    previewVideoAttachment?.let { vidAtt ->
+        VideoAttachmentPreviewDialog(
+            attachment = vidAtt,
+            onDismiss = { previewVideoAttachment = null },
+            onOpenExternal = {
+                openAttachment(context, vidAtt)
+                    .onFailure { err -> onShowMessage("打开附件失败：${err.message}") }
+            },
+            onDownload = {
+                saveAttachmentToDownloads(context, vidAtt)
+                    .onSuccess { msg -> onShowMessage(msg) }
+                    .onFailure { err -> onShowMessage("保存失败：${err.message}") }
+            },
+            onShare = {
+                shareAttachment(context, vidAtt)
+                    .onFailure { err -> onShowMessage("分享失败：${err.message}") }
+            },
+            onError = { msg -> onShowMessage(msg) }
         )
     }
 
@@ -438,6 +468,8 @@ fun MailDetailScreen(
                         <head>
                           <meta name="viewport" content="width=device-width, initial-scale=1.0" />
                           <style>
+                            html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
+                            ::-webkit-scrollbar { display: none; width: 0; height: 0; }
                             body { font-family: sans-serif; font-size: 15px; line-height: 1.55; color: #202124; margin: 0; padding: 4px 0; word-break: break-word; }
                             img { max-width: 100%; height: auto; }
                             table { max-width: 100%; }
@@ -451,6 +483,8 @@ fun MailDetailScreen(
                     AndroidView(
                         factory = { ctx ->
                             WebView(ctx).apply {
+                                isVerticalScrollBarEnabled = false
+                                isHorizontalScrollBarEnabled = false
                                 settings.javaScriptEnabled = false
                                 settings.allowFileAccess = false
                                 settings.allowContentAccess = false
@@ -522,6 +556,7 @@ fun MailDetailScreen(
                     AttachmentCard(
                         attachment = att,
                         onPreviewImage = { previewImageAttachment = att },
+                        onPreviewVideo = { previewVideoAttachment = att },
                         onOpen = {
                             openAttachment(context, att)
                                 .onFailure { err -> onShowMessage("打开附件失败：${err.message}") }
@@ -561,9 +596,13 @@ private fun openAttachment(context: Context, att: MailAttachment): Result<Unit> 
     val uri: Uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", outFile)
     val intent = Intent(Intent.ACTION_VIEW).apply {
         setDataAndType(uri, att.mimeType.ifBlank { "*/*" })
+        clipData = ClipData.newRawUri(att.filename, uri)
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
-    context.startActivity(Intent.createChooser(intent, "打开附件"))
+    val chooser = Intent.createChooser(intent, "打开附件").apply {
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    context.startActivity(chooser)
 }
 
 private fun shareAttachment(context: Context, att: MailAttachment): Result<Unit> = runCatching {
@@ -573,9 +612,13 @@ private fun shareAttachment(context: Context, att: MailAttachment): Result<Unit>
         type = att.mimeType.ifBlank { "*/*" }
         putExtra(Intent.EXTRA_STREAM, uri)
         putExtra(Intent.EXTRA_SUBJECT, att.filename)
+        clipData = ClipData.newRawUri(att.filename, uri)
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
-    context.startActivity(Intent.createChooser(intent, "分享附件"))
+    val chooser = Intent.createChooser(intent, "分享附件").apply {
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    context.startActivity(chooser)
 }
 
 private fun saveAttachmentToDownloads(context: Context, att: MailAttachment): Result<String> = runCatching {
@@ -628,6 +671,7 @@ private fun HeaderDetailLine(label: String, value: String) {
 private fun AttachmentCard(
     attachment: MailAttachment,
     onPreviewImage: () -> Unit,
+    onPreviewVideo: () -> Unit,
     onOpen: () -> Unit,
     onDownload: () -> Unit,
     onShare: () -> Unit
@@ -640,6 +684,7 @@ private fun AttachmentCard(
         }
     }
     val isImage = attachment.mimeType.startsWith("image/", ignoreCase = true)
+    val isVideo = attachment.mimeType.startsWith("video/", ignoreCase = true)
     val imageBitmap = remember(attachment.filename, attachment.sizeBytes) {
         if (isImage && attachment.data.isNotEmpty()) {
             runCatching { BitmapFactory.decodeByteArray(attachment.data, 0, attachment.data.size)?.asImageBitmap() }
@@ -651,31 +696,51 @@ private fun AttachmentCard(
 
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             if (imageBitmap != null) {
-                Image(
-                    bitmap = imageBitmap,
-                    contentDescription = attachment.filename,
-                    contentScale = ContentScale.Crop,
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(160.dp)
-                        .clip(RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp))
+                        .height(if (imageBitmap.height > imageBitmap.width) 220.dp else 180.dp)
+                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f))
                         .clickable { onPreviewImage() }
-                )
+                        .padding(10.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        bitmap = imageBitmap,
+                        contentDescription = attachment.filename,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(RoundedCornerShape(8.dp))
+                    )
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.8f))
             }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { if (imageBitmap != null) onPreviewImage() else onOpen() }
+                    .clickable {
+                        when {
+                            imageBitmap != null -> onPreviewImage()
+                            isVideo -> onPreviewVideo()
+                            else -> onOpen()
+                        }
+                    }
                     .padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
-                    imageVector = Icons.Default.AttachFile,
+                    imageVector = when {
+                        isImage -> Icons.Default.Photo
+                        isVideo -> Icons.Default.PlayCircleOutline
+                        else -> Icons.Default.AttachFile
+                    },
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary
                 )
@@ -757,7 +822,8 @@ private fun ImageAttachmentPreviewDialog(
                 modifier = Modifier
                     .fillMaxWidth()
                     .align(Alignment.TopCenter)
-                    .padding(horizontal = 12.dp, vertical = 16.dp),
+                    .statusBarsPadding()
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onDismiss) {
@@ -771,6 +837,118 @@ private fun ImageAttachmentPreviewDialog(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
                 )
+                IconButton(onClick = onDownload) {
+                    Icon(Icons.Default.Download, contentDescription = "保存到下载", tint = Color.White)
+                }
+                IconButton(onClick = onShare) {
+                    Icon(Icons.Default.Share, contentDescription = "分享", tint = Color.White)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun VideoAttachmentPreviewDialog(
+    attachment: MailAttachment,
+    onDismiss: () -> Unit,
+    onOpenExternal: () -> Unit,
+    onDownload: () -> Unit,
+    onShare: () -> Unit,
+    onError: (String) -> Unit
+) {
+    val context = LocalContext.current
+    val videoFile = remember(attachment.filename, attachment.sizeBytes) {
+        runCatching { writeAttachmentToCache(context, attachment) }.getOrNull()
+    }
+    var loadFailed by remember(videoFile) { mutableStateOf(videoFile == null) }
+    var videoViewRef by remember { mutableStateOf<VideoView?>(null) }
+
+    DisposableEffect(videoFile) {
+        onDispose {
+            runCatching { videoViewRef?.stopPlayback() }
+            videoViewRef = null
+        }
+    }
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black)
+        ) {
+            if (videoFile != null && !loadFailed) {
+                AndroidView(
+                    factory = { ctx ->
+                        VideoView(ctx).apply {
+                            isVerticalScrollBarEnabled = false
+                            isHorizontalScrollBarEnabled = false
+                            val controller = MediaController(ctx)
+                            controller.setAnchorView(this)
+                            setMediaController(controller)
+                            setOnPreparedListener { mp ->
+                                mp.isLooping = false
+                                start()
+                            }
+                            setOnErrorListener { _, _, _ ->
+                                loadFailed = true
+                                onError("内置播放器暂不支持此视频，可点右上角外部打开")
+                                true
+                            }
+                            setVideoPath(videoFile.absolutePath)
+                            videoViewRef = this
+                        }
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .align(Alignment.Center)
+                        .navigationBarsPadding()
+                        .padding(top = 64.dp, bottom = 16.dp)
+                )
+            } else {
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = "无法直接预览该视频",
+                        color = Color.White,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    OutlinedButton(onClick = onOpenExternal) {
+                        Text("使用外部播放器打开", color = Color.White)
+                    }
+                }
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.TopCenter)
+                    .background(Color.Black.copy(alpha = 0.55f))
+                    .statusBarsPadding()
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = onDismiss) {
+                    Icon(Icons.Default.Close, contentDescription = "关闭播放", tint = Color.White)
+                }
+                Text(
+                    text = attachment.filename,
+                    color = Color.White,
+                    style = MaterialTheme.typography.titleSmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(onClick = onOpenExternal) {
+                    Icon(Icons.Default.OpenInNew, contentDescription = "外部打开", tint = Color.White)
+                }
                 IconButton(onClick = onDownload) {
                     Icon(Icons.Default.Download, contentDescription = "保存到下载", tint = Color.White)
                 }

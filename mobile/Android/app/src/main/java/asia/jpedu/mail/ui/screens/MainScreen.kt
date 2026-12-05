@@ -502,9 +502,6 @@ fun MainScreen(
                     showAccountPanel = false
                     viewModel.switchAccount(acc)
                 },
-                onRemoveSavedAccount = { acc ->
-                    viewModel.removeSavedAccount(acc.id)
-                },
                 onAddAccount = {
                     showAccountPanel = false
                     viewModel.logout()
@@ -1425,11 +1422,13 @@ private fun SentMailDetailScreen(
                 }
                 item.isHtml && item.body.isNotBlank() -> {
                     val htmlDoc = remember(item.id, item.body) {
-                        "<!DOCTYPE html><html><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" /><style>body{font-family:sans-serif;font-size:15px;line-height:1.55;color:#202124;margin:0;padding:4px 0;word-break:break-word;}</style></head><body>${item.body}</body></html>"
+                        "<!DOCTYPE html><html><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" /><style>html,body,*{scrollbar-width:none;-ms-overflow-style:none;}::-webkit-scrollbar{display:none;width:0;height:0;}body{font-family:sans-serif;font-size:15px;line-height:1.55;color:#202124;margin:0;padding:4px 0;word-break:break-word;}</style></head><body>${item.body}</body></html>"
                     }
                     AndroidView(
                         factory = { ctx ->
                             WebView(ctx).apply {
+                                isVerticalScrollBarEnabled = false
+                                isHorizontalScrollBarEnabled = false
                                 settings.javaScriptEnabled = false
                                 settings.allowFileAccess = false
                                 settings.allowContentAccess = false
@@ -1625,7 +1624,6 @@ private fun AccountPanelDialog(
     avatarLabel: String,
     onDismiss: () -> Unit,
     onSwitchAccount: (SavedAccount) -> Unit,
-    onRemoveSavedAccount: (SavedAccount) -> Unit,
     onAddAccount: () -> Unit,
     onLogout: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -1725,7 +1723,7 @@ private fun AccountPanelDialog(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clickable { onSwitchAccount(acc) }
-                                    .padding(start = 16.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
+                                    .padding(horizontal = 16.dp, vertical = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 SenderAvatar(label = acc.label, size = 34.dp)
@@ -1742,14 +1740,6 @@ private fun AccountPanelDialog(
                                         text = if (acc.authMode == AuthMode.ADMIN) "管理员模式" else "单邮箱凭据",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                IconButton(onClick = { onRemoveSavedAccount(acc) }) {
-                                    Icon(
-                                        imageVector = Icons.Default.Close,
-                                        contentDescription = "移除已保存账号",
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(18.dp)
                                     )
                                 }
                             }
