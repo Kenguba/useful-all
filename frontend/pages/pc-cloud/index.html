@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta name="theme-color" content="#FFFFFF" />
+<meta name="theme-color" content="#F4F8FC" />
 <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 <title>云电脑</title>
 <script src="https://jpedu.asia/shared/site-common.js" onerror="document.write('<script src=\'site-common.js\'><\/script>')"></script>
@@ -33,7 +33,7 @@
       var r = document.documentElement;
       var black = window.__pcMode === 'black' || r.getAttribute('data-mode') === 'black';
       var dark = black || window.__pcMode === 'dark' || r.getAttribute('data-theme') === 'dark' || (window.__aiYunMainDark && window.__aiYunMainDark());
-      m.setAttribute('content', black ? '#000000' : dark ? '#090D16' : '#FFFFFF');
+      m.setAttribute('content', black ? '#000000' : dark ? '#090D16' : (function(){try{var a=window.SiteCommon.readA();var th=window.SiteCommon.THEMES[a.t-1];if(th&&th.pageBg)return th.pageBg;}catch(e){}return '#F4F8FC';})());
     };
     try{
       var A = (window.SiteCommon && SiteCommon.readA) ? SiteCommon.readA() : null;
@@ -291,7 +291,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
   .title-lockup{display:flex;align-items:flex-end;gap:8px;margin-top:6px;padding-right:158px}
   .lang-btn{appearance:none;-webkit-appearance:none;cursor:pointer;height:38px;padding:0 12px;border-radius:999px;background:var(--pill-surface);border:1px solid var(--card-border);color:var(--text-secondary);box-shadow:var(--pill-shadow);display:flex;align-items:center;gap:6px;font:inherit;font-size:12px;font-weight:600;white-space:nowrap;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
   .lang-btn:active{transform:scale(.95)}
-  .lang-btn svg{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .lang-btn svg{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
   @media(hover:hover){.lang-btn:hover{color:var(--text-primary)}}
   .title-lockup svg{width:24px;height:24px;flex:none;display:block}
 .title-lockup h1{transform:translateY(.5px)}
