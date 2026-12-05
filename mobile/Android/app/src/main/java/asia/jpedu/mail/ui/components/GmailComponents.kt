@@ -648,7 +648,7 @@ fun MailboxListRow(
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
     val (updatedShort, _) = remember(item.updatedAt, item.createdAt) {
-        MimeMailParser.formatDatePair(item.updatedAt ?: item.createdAt)
+        MimeMailParser.formatDatePair((item.updatedAt ?: item.createdAt).orEmpty())
     }
 
     Surface(

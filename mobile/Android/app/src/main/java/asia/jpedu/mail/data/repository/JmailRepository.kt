@@ -36,7 +36,7 @@ class JmailRepository(private val sessionStore: SessionStore) {
     private var cachedSession: SessionData = sessionStore.loadSession()
 
     @Volatile
-    private var api: JmailApiService = ApiClientFactory.create(cachedSession.baseUrl) { cachedSession }
+    private var api: JmailApiService = ApiClientFactory.create { cachedSession }
 
     fun getSession(): SessionData = cachedSession
 
@@ -44,7 +44,7 @@ class JmailRepository(private val sessionStore: SessionStore) {
         val normalized = newSession.copy(baseUrl = SessionStore.normalizeBaseUrl(newSession.baseUrl))
         cachedSession = normalized
         sessionStore.saveSession(normalized)
-        api = ApiClientFactory.create(normalized.baseUrl) { cachedSession }
+        api = ApiClientFactory.create { cachedSession }
     }
 
     suspend fun loginAdmin(baseUrl: String, adminPassword: String, customAuth: String): Result<OpenSettingsResponse?> =
@@ -57,7 +57,7 @@ class JmailRepository(private val sessionStore: SessionStore) {
                 customAuth = customAuth.trim(),
                 currentAddress = ""
             )
-            val tempApi = ApiClientFactory.create(candidate.baseUrl) { candidate }
+            val tempApi = ApiClientFactory.create { candidate }
             runCatching {
                 val res = tempApi.getAdminAddresses(limit = 1, offset = 0)
                 if (!res.isSuccessful) {
@@ -79,7 +79,7 @@ class JmailRepository(private val sessionStore: SessionStore) {
                 customAuth = customAuth.trim(),
                 currentAddress = ""
             )
-            val tempApi = ApiClientFactory.create(candidate.baseUrl) { candidate }
+            val tempApi = ApiClientFactory.create { candidate }
             runCatching {
                 val res = tempApi.getAddressSettings()
                 if (!res.isSuccessful) {
@@ -105,7 +105,7 @@ class JmailRepository(private val sessionStore: SessionStore) {
             baseUrl = normUrl,
             customAuth = customAuth.trim()
         )
-        val tempApi = ApiClientFactory.create(normUrl) { tempSession }
+        val tempApi = ApiClientFactory.create { tempSession }
         runCatching {
             val res = tempApi.createPublicAddress(
                 NewAddressPublicRequest(name = name.trim(), domain = domain.trim())
@@ -135,7 +135,7 @@ class JmailRepository(private val sessionStore: SessionStore) {
         withContext(Dispatchers.IO) {
             val normUrl = SessionStore.normalizeBaseUrl(baseUrl)
             val tempSession = SessionData(baseUrl = normUrl, customAuth = customAuth.trim())
-            val tempApi = ApiClientFactory.create(normUrl) { tempSession }
+            val tempApi = ApiClientFactory.create { tempSession }
             runCatching {
                 val res = tempApi.getOpenSettings()
                 if (!res.isSuccessful || res.body() == null) {
@@ -443,7 +443,7 @@ class JmailRepository(private val sessionStore: SessionStore) {
 
     private fun parseSendboxItem(dto: SendboxItemDto): SentMailItem {
         val raw = dto.raw.orEmpty().trim()
-        val (shortDate, fullDate) = MimeMailParser.formatDatePair(dto.createdAt)
+        val (shortDate, fullDate) = MimeMailParser.formatDatePair(dto.createdAt.orEmpty())
         val fromAddr = dto.address.orEmpty()
         if (raw.startsWith("{")) {
             val parsedJson = runCatching { JsonParser.parseString(raw).asJsonObject }.getOrNull()
