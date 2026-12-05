@@ -2629,8 +2629,9 @@ function loadShops(){ fetch('data/shops.json').then(r=>r.json()).then(s=>{
   if(!$('#viewShops').classList.contains('hide')) renderShops();
   if(board&&$('#q').value.trim()) renderBoard();
 }).catch(e=>{ if(shopsRetry<2){ shopsRetry++; setTimeout(loadShops,1500); } else { shopsFailed=true; if($('#q').value.trim()) renderBoard(); } }); }
-if('requestIdleCallback' in window) requestIdleCallback(()=>{ loadShops(); loadMaps(); },{timeout:1500});
-else setTimeout(()=>{ loadShops(); loadMaps(); },120);
+loadShops();
+if('requestIdleCallback' in window) requestIdleCallback(()=>{ loadMaps(); },{timeout:1500});
+else setTimeout(()=>{ loadMaps(); },120);
 </script>
 <script>
 
