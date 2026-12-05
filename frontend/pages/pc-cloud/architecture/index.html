@@ -1493,7 +1493,7 @@ function build(root){
     if(r.note)d.title=r.note;
     canvas.appendChild(d);
   });
-  indexRoot(root);
+  root.__nodes=null;indexRoot(root);
   /* 第二遍：实测高度重排 */
   allRecs.forEach(function(r){r.h=(root.__nodes[r.id]&&root.__nodes[r.id].offsetHeight)||32;r.cy=0;});
   var cursor=6;
@@ -1518,7 +1518,7 @@ function build(root){
     svg.appendChild(line);
   });
   canvas.insertBefore(svg,canvas.firstChild);
-  indexRoot(root);
+  root.__nodes=null;indexRoot(root);
   /* 手势：指针在 window 跟踪，作用域只限本视口 */
   var pointers=new Map(),downPos=null,gestureMoved=false,pinchDist=0,pinchMid=null,lastTapTime=0,lastTapPos=null;
   function resetPinch(){
@@ -2072,7 +2072,14 @@ moved=true;lastTap=0;
 schedulePaint();
 }else if(ids.length===1&&drag){
 var st=cfg.getState();
-if(st.s<=1.02&&!drag.fromPinch)return;
+if(st.s<=1.02&&!drag.fromPinch){
+if(!cfg.takeoverPan)return;
+var loc=toLocal(e.clientX,e.clientY);
+vp.scrollLeft-=loc.x-drag.lastX;vp.scrollTop-=loc.y-drag.lastY;
+drag.lastX=loc.x;drag.lastY=loc.y;
+if(Math.hypot(e.clientX-drag.cx,e.clientY-drag.cy)>6)moved=true;
+return;
+}
 if(!moved&&Math.hypot(e.clientX-drag.cx,e.clientY-drag.cy)>6)moved=true;
 if(moved){
 lastTap=0;
@@ -2130,7 +2137,7 @@ if(cfg.onUpdate)cfg.onUpdate(!!pinch);
 function onTouchGuard(e){
 if(cfg.isEnabled&&!cfg.isEnabled())return;
 var st=cfg.getState();
-if(e.touches.length>=2||st.s>1.02||animId||pinch||(cfg.isFitMode&&cfg.isFitMode())){
+if(e.touches.length>=2||st.s>1.02||animId||pinch||(cfg.isFitMode&&cfg.isFitMode())||cfg.takeoverPan){
 if(e.cancelable)e.preventDefault();
 }
 }
@@ -2176,7 +2183,7 @@ if(animate)animateTo(1,0,0,260);else{cfg.setState(1,0,0);rasterS=1;paintNow(true
 };
 var gzPinch=false;
 var topoEngine=window.__createPinchEngine({
-vp:topoVp,el:topoMain,
+vp:topoVp,el:topoMain,takeoverPan:true,
 isFitMode:function(){return !!(embRot||landActive);},
 getBase:function(){return gzBase;},
 getState:function(){return{s:gzScale,tx:gzTx,ty:gzTy};},
