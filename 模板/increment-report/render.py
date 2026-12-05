@@ -35,18 +35,26 @@ def render_tree(node, is_root=False):
     name = esc(node["name"])
     val = node.get("bytes", "")
     note = node.get("note", "")
+    # wrong 字段（2026-12-05 ken 定）：节点有错才动态标出——名字旁加红色「不对」标、名字变红，
+    # wrong 是字符串时另起一行红字写明不对在哪；没有 wrong 字段（或为空）时什么都不标，版面与原来一致。
+    wrong = node.get("wrong", "")
+    wrong_badge = ('<span style="flex:none;font-size:10px;font-weight:700;color:#fff;background:#e5484d;'
+                   'border-radius:999px;padding:1px 7px;margin-left:6px">不对</span>') if wrong else ""
+    name_color = "#e5484d" if wrong else "var(--hatch-widget-text)"
     if is_root:
         row = f'''<div style="display:flex;align-items:baseline;gap:8px">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--hatch-widget-accent)" stroke-width="2" stroke-linecap="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-      <span style="font-size:14px;font-weight:700;color:var(--hatch-widget-text)">{name}</span>
+      <span style="font-size:14px;font-weight:700;color:{name_color}">{name}</span>{wrong_badge}
       <span style="margin-left:auto;font-size:16px;font-weight:800;color:{fmt_color(val, node.get("cat"))};white-space:nowrap">{esc(val)}</span>
     </div>'''
     else:
         row = f'''<div style="display:flex;align-items:baseline;min-width:0">
-      <span style="font-size:12.5px;color:var(--hatch-widget-text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{name}</span>
+      <span style="font-size:12.5px;color:{name_color};min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{name}</span>{wrong_badge}
       <span style="margin-left:auto;font-size:12px;font-weight:700;color:{fmt_color(val, node.get("cat"))};white-space:nowrap;padding-left:8px">{esc(val)}</span>
     </div>'''
     note_line = f'<div style="font-size:6px;color:var(--hatch-widget-muted);margin-top:1px">{esc(note)}</div>' if note else ""
+    if isinstance(wrong, str) and wrong:
+        note_line = f'<div style="font-size:10px;font-weight:600;color:#e5484d;margin-top:1px">不对: {esc(wrong)}</div>' + note_line
     children = node.get("children", [])
     kids = ""
     if children:
