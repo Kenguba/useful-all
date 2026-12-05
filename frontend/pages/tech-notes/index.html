@@ -374,8 +374,7 @@ html.ipc-lock,body.ipc-lock{overflow:hidden}
 .lang-btn svg{width:18px;height:18px;fill:none;stroke:var(--orange);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .lang-btn #langText{font-size:13.5px;font-weight:600;white-space:nowrap}
 #themeBtn{touch-action:none;position:relative;width:38px;height:38px;flex:none;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--t60);display:inline-flex;align-items:center;justify-content:center;-webkit-touch-callout:none;user-select:none}
-#themeBtn .ti{position:absolute;inset:0;margin:auto;width:20px;height:20px;opacity:0;transform:rotate(-50deg) scale(.6);transition:opacity .45s ease,transform .45s ease;pointer-events:none}
-html[data-mode="light"] .ti-l,html[data-mode="dark"] .ti-d,html[data-mode="black"] .ti-b{opacity:1;transform:none}
+#themeBtn svg{width:20px;height:20px;display:block}
 /* 长按禁原生复制面板（ken 定版）：控件层全局——按钮/胶囊/药丸/页签/卡片一律，正文与输入框不列 */
 button,[role="button"],.brand,.topnav a,.toc a,.fbtn,.book,.chip{-webkit-touch-callout:none;user-select:none}
 </style>
@@ -394,8 +393,7 @@ button,[role="button"],.brand,.topnav a,.toc a,.fbtn,.book,.chip{-webkit-touch-c
     <span class="sp"></span>
     <span class="count-badge" id="countBadge">共 0 篇</span>
     <button type="button" class="lang-btn" id="langBtn" aria-label="切换语言 / Switch language"></button>
-    <button type="button" id="themeBtn" aria-label="切换三态模式，长按选择主题" title="单击切换三态，长按滑动选 12 色主题"><svg class="ti ti-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg><svg class="ti ti-d" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg><svg class="ti ti-b" viewBox="0 0 24 24" fill="none"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z" fill="currentColor"/></svg></button>
-    <div class="theme-popover-panel" id="themePopover"><div class="panel-header"><span class="panel-title" id="ptTitle">12色弥散主题</span><span class="panel-hint" id="ptHint">长按滑动或点击选择</span></div><div class="theme-swatch-grid" id="themeSwatchGrid"></div></div>
+    <button type="button" id="themeBtn" aria-label="切换三态模式，长按选择主题" title="单击切换三态，长按滑动选 12 色主题"></button>
   </div>
 </header>
 
@@ -918,6 +916,7 @@ var state = { cat: "全部", q: "" };
 /* ---------- 中英双语：界面文案走 L10N 与 applyLang，文档数据（DOCS）不译；语言存 Cookie A 语言位 ---------- */
 var LANG = "zh";
 try { var __am = document.cookie.match(/(?:^|;\s*)A=(\d+)(?:;|$)/); if (__am && __am[1].charAt(0) === "1") LANG = "en"; } catch (e) {}
+if (window.SiteCommon) document.querySelector(".topbar-in").insertAdjacentHTML("beforeend", SiteCommon.themePanelHTML(LANG));
 var L10N_ZH = { back: "返回书架", all: "全部", count: function(n){ return "共 " + n + " 篇"; }, shown: function(n){ return "已展示全部 " + n + " 篇"; } };
 var L10N_EN = { back: "Back to shelf", all: "All", count: function(n){ return n + (n === 1 ? " doc" : " docs"); }, shown: function(n){ return "All " + n + " shown"; } };
 var L10N = L10N_ZH;
@@ -1327,13 +1326,13 @@ document.getElementById("langBtn").addEventListener("click", function(){
 applyLang();
 </script>
 <script>
-/* 主题三态接线：委托公共件 SiteCommon；三态 light/dark/black 对应 Cookie A 日夜位 1/0/2，图标 0.45s 交叉过渡；浅色取主题 pageBg＋#FFFFFF 卡＋#1C1917 字＋达标语义色，深色用 DARK，纯黑用苹果阶梯表面套（卡 #1C1C1E/子面 #2C2C2E/边框 #38383A）；默认主题 09、无 A 默认纯黑；语言由视图脚本接线、saveP 写 A 时带语言位 */
+/* 主题三态接线：委托公共件 SiteCommon；三态 light/dark/black 对应 Cookie A 日夜位 1/0/2，图标走正本 modeIcon 单枚换芯；浅色取主题 pageBg＋#FFFFFF 卡＋#1C1917 字＋达标语义色，深色用 DARK，纯黑用苹果阶梯表面套（卡 #1C1C1E/子面 #2C2C2E/边框 #38383A）；默认主题 09、无 A 默认纯黑；语言由视图脚本接线、saveP 写 A 时带语言位 */
 if(window.SiteCommon){var SC=window.SiteCommon,MODE="black",THEME_IDX=8;
 var GB=function(id){return document.getElementById(id)};
 function saveP(){SC.writeA({mode:MODE,themeIdx:THEME_IDX,lang:LANG})}
 function syncTc(){var m=document.getElementById("tcMeta");if(m)m.setAttribute("content",MODE==="black"?"#000000":MODE==="dark"?"#090D16":SC.THEMES[THEME_IDX].pageBg)}
 function applyT(sv){var t=SC.THEMES[THEME_IDX],r=document.documentElement.style;if(MODE==="light")r.setProperty("--bg",t.pageBg);else r.removeProperty("--bg");document.querySelectorAll(".swatch-item").forEach(function(el){el.classList.toggle("active",Number(el.getAttribute("data-theme-idx"))===THEME_IDX)});syncTc();if(sv)saveP()}
-function applyM(sv){var root=document.documentElement;root.setAttribute("data-mode",MODE);root.style.colorScheme=MODE==="light"?"light":"dark";applyT(false);if(sv)saveP()}
+function applyM(sv){var root=document.documentElement;root.setAttribute("data-mode",MODE);GB("themeBtn").innerHTML=SC.modeIcon(MODE);root.style.colorScheme=MODE==="light"?"light":"dark";applyT(false);if(sv)saveP()}
 function renderS(){GB("themeSwatchGrid").innerHTML=SC.swatchHTML(LANG,THEME_IDX);document.querySelectorAll(".swatch-item").forEach(function(el){el.addEventListener("click",function(){THEME_IDX=Number(el.getAttribute("data-theme-idx"));applyT(true);stack.requestClose()})})}
 var stack=SC.createStack();stack.enableHistory();
 (function(){var a=SC.readA();if(a){MODE=a.m==="2"?"black":a.m==="0"?"dark":"light";THEME_IDX=a.t-1}})();
