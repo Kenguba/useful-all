@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-06 06:56",
+ "updated_at": "2026-12-06 07:08",
  "source": "AI价网 + cardnav + PriceAI + aibijia + 16688/aicdks/catfk 直拉 按商家遍历合并",
  "groups": [
   {
@@ -1049,7 +1049,7 @@
      "title": "PLUS仅反代无账密 部分带重置|401可刷新|格式可选 质保1h",
      "url": "https://www.16688.com.cn/goods/G48155955",
      "kind": "",
-     "same_source": 4,
+     "same_source": 3,
      "sources": [
       {
        "price": 8.0,
@@ -1073,7 +1073,7 @@
        "url": "https://www.16688.com.cn/goods/G59152653"
       }
      ],
-     "pc": "2026-12-05"
+     "pc": "2026-12-06"
     },
     {
      "price": 8.0,
@@ -1159,7 +1159,7 @@
      "title": "UPI PLUS新号| 可直登codex| 账密2fa| 质保10分钟订阅",
      "url": "https://www.16688.com.cn/goods/G54403289",
      "kind": "",
-     "same_source": 4,
+     "same_source": 5,
      "sources": [
       {
        "price": 8.0,
@@ -1340,14 +1340,13 @@
     },
     {
      "price": 8.03,
-     "shop": "风早AI",
+     "shop": "球音AI【代理码QYAI】",
      "platform": "链动小铺",
      "stock": 84,
      "title": "【UPI渠道源头产出】Plus独享成品账号纯手工|质保首登|未接马|账密+2fa",
-     "url": "https://wzyp.cn/item/yp2v6q",
+     "url": "https://wzyp.cn/item/gyc9kp",
      "kind": "",
-     "same_source": 2,
-     "pc": "2026-12-06"
+     "same_source": 2
     },
     {
      "price": 8.5,
@@ -8192,7 +8191,7 @@
        "price": 7.15,
        "shop": "优质AI科技",
        "platform": "链动小铺",
-       "stock": 973,
+       "stock": 972,
        "url": "https://wzyp.cn/item/gyn8dm"
       },
       {
@@ -12867,7 +12866,7 @@
       {
        "price": 1.13,
        "shop": "AI铺子",
-       "platform": "云猫寄售",
+       "platform": "catfk",
        "stock": 3124,
        "url": "https://catfk.com/item/avxa34"
       },
@@ -12889,20 +12888,20 @@
        "price": 1.19,
        "shop": "爱上ai",
        "platform": "云猫寄售",
-       "stock": 3126,
+       "stock": 3124,
        "url": "https://catfk.com/item/poos2m"
       },
       {
        "price": 1.19,
        "shop": "唛选ai",
-       "platform": "云猫寄售",
+       "platform": "catfk",
        "stock": 3124,
        "url": "https://catfk.com/item/jrknx4"
       },
       {
        "price": 1.29,
        "shop": "快到碗里来",
-       "platform": "云猫寄售",
+       "platform": "catfk",
        "stock": 3124,
        "url": "https://catfk.com/item/4r09s7"
       },
@@ -17712,6 +17711,9 @@
    1,
    25,
    8.22,
+   1,
+   440,
+   8.0,
    1
   ],
   "16688:G66995355": [
@@ -17800,6 +17802,9 @@
    1,
    22,
    8.0,
+   1,
+   11,
+   8.22,
    1
   ],
   "16688:G84084438": [
@@ -17924,11 +17929,8 @@
    8.02,
    1
   ],
-  "wzyp:yp2v6q": [
-   29941468,
-   8.24,
-   1,
-   279,
+  "wzyp:gyc9kp": [
+   29941584,
    8.03,
    1
   ],
