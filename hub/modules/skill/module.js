@@ -163,53 +163,25 @@ function fitCmds(){
 let _rzT;window.addEventListener("resize",()=>{clearTimeout(_rzT);_rzT=setTimeout(fitCmds,150)});
 
 /* ================= 12 套主题（全套搬入新稿，不缩水） ================= */
-const THEMES=[
- {name:"01 · 冰川晴空",nameEn:"01 · Glacier Sky",orb1:"#BCE0FD",orb2:"#93C5FD",refreshBg:"#60A5FA",sendCircleBg:"#9CCAF9",accent:"#2563EB",tagBg:"#EBF5FF",tagText:"#1D4ED8",pageBg:"#F4F8FC",glow:"rgba(147,197,253,0.38)"},
- {name:"02 · 薄荷微风",nameEn:"02 · Mint Breeze",orb1:"#A7F3D0",orb2:"#6EE7B7",refreshBg:"#34D399",sendCircleBg:"#86EFAC",accent:"#059669",tagBg:"#ECFDF5",tagText:"#047857",pageBg:"#F2FBF7",glow:"rgba(110,231,183,0.36)"},
- {name:"03 · 极光青蓝",nameEn:"03 · Aurora Cyan",orb1:"#A5F3FC",orb2:"#818CF8",refreshBg:"#6366F1",sendCircleBg:"#A5B4FC",accent:"#4F46E5",tagBg:"#EEF2FF",tagText:"#4338CA",pageBg:"#F4F6FC",glow:"rgba(129,140,248,0.34)"},
- {name:"04 · 抹茶森屿",nameEn:"04 · Matcha Isle",orb1:"#D9F99D",orb2:"#86EFAC",refreshBg:"#4ADE80",sendCircleBg:"#BEF264",accent:"#16A34A",tagBg:"#F0FDF4",tagText:"#15803D",pageBg:"#F6FAF5",glow:"rgba(134,239,172,0.36)"},
- {name:"05 · 碧海晴空",nameEn:"05 · Azure Lagoon",orb1:"#99F6E4",orb2:"#7DD3FC",refreshBg:"#2DD4BF",sendCircleBg:"#67E8F9",accent:"#0D9488",tagBg:"#F0FDFA",tagText:"#0F766E",pageBg:"#F2F9FA",glow:"rgba(125,211,252,0.36)"},
- {name:"06 · 深海星雾",nameEn:"06 · Mist Slate",orb1:"#CBD5E1",orb2:"#93C5FD",refreshBg:"#64748B",sendCircleBg:"#CBD5E1",accent:"#334155",tagBg:"#F1F5F9",tagText:"#1E293B",pageBg:"#F5F7FA",glow:"rgba(148,163,184,0.32)"},
- {name:"07 · 星云幻紫",nameEn:"07 · Nebula Violet",orb1:"#E9D5FF",orb2:"#C4B5FD",refreshBg:"#8B5CF6",sendCircleBg:"#A396F8",accent:"#6D28D9",tagBg:"#F3E8FF",tagText:"#6D28D9",pageBg:"#F8F5FD",glow:"rgba(167,139,250,0.38)"},
- {name:"08 · 蜜桃乌龙",nameEn:"08 · Peach Oolong",orb1:"#FBCFE8",orb2:"#FDA4AF",refreshBg:"#F472B6",sendCircleBg:"#F9A8D4",accent:"#DB2777",tagBg:"#FDF2F8",tagText:"#BE185D",pageBg:"#FDF6F9",glow:"rgba(244,114,182,0.34)"},
- {name:"09 · 晨曦微光",nameEn:"09 · Dawn Amber",orb1:"#FDE68A",orb2:"#FDBA74",refreshBg:"#FB923C",sendCircleBg:"#FCD34D",accent:"#EA580C",tagBg:"#FFF7ED",tagText:"#C2410C",pageBg:"#FCF9F4",glow:"rgba(251,146,60,0.46)"},
- {name:"10 · 落日粉紫",nameEn:"10 · Sunset Glow",orb1:"#F5D0FE",orb2:"#FECDD3",refreshBg:"#C084FC",sendCircleBg:"#F0ABFC",accent:"#9333EA",tagBg:"#FAF5FF",tagText:"#7E22CE",pageBg:"#FAF6FC",glow:"rgba(192,132,252,0.35)"},
- {name:"11 · 香槟流金",nameEn:"11 · Champagne Gold",orb1:"#FEF08A",orb2:"#FDE047",refreshBg:"#EAB308",sendCircleBg:"#FDE047",accent:"#CA8A04",tagBg:"#FEFCE8",tagText:"#A16207",pageBg:"#FAF9F2",glow:"rgba(234,179,8,0.32)"},
- {name:"12 · 幻彩全息",nameEn:"12 · Gemini Holo",isHolo:true,orb1:"#8FDBB8",orb2:"#9CC8F7",refreshBg:"#4FA8F6",sendCircleBg:"#9EE0C5",accent:"#1A73E8",tagBg:"#E6F4EA",tagText:"#137333",pageBg:"#F3F8FA",glow:"rgba(143,219,184,0.54)"}
-];
+const THEMES=window.SiteCommon.THEMES;
 
 /* ================= 偏好：Cookie A 优先（与 ai-shop / ip-check / 2fa 共享）+ localStorage 备份 ================= */
-let LANG="zh", DARK=false, THEME_IDX=11;
+let LANG="zh", DARK=false, BLACK=false, THEME_IDX=11;
 function readCookieA(){
-  try{
-    const m=document.cookie.match(/(?:^|;\s*)A=([0-9]+)/);
-    if(!m) return null;
-    const v=m[1];
-    if(v.length<3) return null;
-    const lang=v[0]==="1"?"en":"zh";
-    const dark=v[1]==="0";
-    const themeNum=parseInt(v.slice(2),10);
-    if(!(themeNum>=1&&themeNum<=12)) return null;
-    return {lang,dark,theme:themeNum-1};
-  }catch(e){return null}
+  const a=window.SiteCommon.readA();
+  return a?{lang:a.l==="1"?"en":"zh",dark:a.m==="0"||a.m==="2",black:a.m==="2",theme:a.t-1}:null;
 }
-function writeCookieA(){
-  try{
-    const v=(LANG==="en"?"1":"0")+(DARK?"0":"1")+String(THEME_IDX+1);
-    const onDomain=location.hostname.endsWith("jpedu.asia");
-    document.cookie="A="+v+"; Path=/; Max-Age=31536000; SameSite=Lax"+(onDomain?"; Domain=jpedu.asia":"");
-  }catch(e){}
-}
+function writeCookieA(){ window.SiteCommon.writeA({lang:LANG,mode:BLACK?"black":(DARK?"dark":"light"),themeIdx:THEME_IDX}); }
 function savePrefs(){
   writeCookieA();
-  try{localStorage.setItem("skill-prefs",JSON.stringify({lang:LANG,dark:DARK,theme:THEME_IDX}))}catch(e){}
+  try{localStorage.setItem("skill-prefs",JSON.stringify({lang:LANG,dark:DARK,black:BLACK,theme:THEME_IDX}))}catch(e){}
 }
 function loadPrefs(){
   const a=readCookieA();
-  if(a){LANG=a.lang;DARK=a.dark;THEME_IDX=a.theme;return}
+  if(a){LANG=a.lang;DARK=a.dark;BLACK=!!a.black;THEME_IDX=a.theme;return}
   try{
     const raw=localStorage.getItem("skill-prefs");
-    if(raw){const p=JSON.parse(raw);if(p){LANG=p.lang==="en"?"en":"zh";DARK=!!p.dark;if(Number.isInteger(p.theme)&&p.theme>=0&&p.theme<12)THEME_IDX=p.theme}}
+    if(raw){const p=JSON.parse(raw);if(p){LANG=p.lang==="en"?"en":"zh";DARK=!!p.dark;BLACK=!!p.black;if(Number.isInteger(p.theme)&&p.theme>=0&&p.theme<12)THEME_IDX=p.theme}}
   }catch(e){}
 }
 
@@ -218,7 +190,7 @@ const STR={
  zh:{
   title:'全球 <span class="skills-highlight">Skills</span> 使用量排行榜',
   subtitle:"两张榜：谁被装得最多（3 个注册中心）+ 谁的源码最值得信（GitHub）",
-  refresh:"刷新数据", panelTitle:"12色弥散主题", panelHint:"滑动或点击选择",
+  refresh:"刷新数据", panelTitle:"12色弥散主题", panelHint:"长按滑动或点击选择",
   searchPh:"搜技能名，过滤所有榜单（如 find-skills）",
   allSources:"全部数据源",
   nav:["安装量总榜","三平台分区榜","WIS 值得装","动能 · 声量","厂商榜","视频区"],
@@ -274,7 +246,7 @@ const STR={
  en:{
   title:'Global <span class="skills-highlight">Skills</span> Usage Ranking',
   subtitle:"Two Leaderboards: Most Installed (3 Registries) + Most Trusted Source (GitHub)",
-  refresh:"Refresh", panelTitle:"12-Color Aura Themes", panelHint:"Slide or tap to pick",
+  refresh:"Refresh", panelTitle:"12 Diffuse Themes", panelHint:"Long-press, slide or tap to pick",
   searchPh:"Search skills across all boards (e.g. find-skills)",
   allSources:"All Sources",
   nav:["Top Installed","Per-Platform","WIS Picks","Momentum · Buzz","Vendors","Video Zone"],
@@ -345,21 +317,13 @@ function applyTheme(idx,save=true){
   root.style.setProperty("--search-glow",th.glow);
   if(th.isHolo) root.setAttribute("data-holo","true"); else root.removeAttribute("data-holo");
   if(!DARK) root.style.setProperty("--page-bg",th.pageBg);
-  const orbLeft=document.getElementById("orbLeft"), orbRight=document.getElementById("orbRight");
-  if(orbLeft&&orbRight){
-    if(!th.isHolo){
-      const shift=idx%2===0?1:-1;
-      orbLeft.style.transform=`translate(${shift*14}px,${-shift*8}px) scale(${1+shift*0.05})`;
-      orbRight.style.transform=`translate(${-shift*14}px,${shift*8}px) scale(${1-shift*0.05})`;
-    }else{orbLeft.style.transform="";orbRight.style.transform=""}
-  }
   updateThemeColor();
   updateSwatchActiveState();
   if(save) savePrefs();
 }
 function updateThemeColor(){
   const meta=document.querySelector('meta[name="theme-color"]');
-  if(meta) meta.setAttribute("content",DARK?"#090D16":THEMES[THEME_IDX].pageBg);
+  if(meta) meta.setAttribute("content",BLACK?"#000000":(DARK?"#090D16":THEMES[THEME_IDX].pageBg));
 }
 function renderThemeSwatches(){
   const grid=document.getElementById("themeSwatchGrid");
@@ -380,58 +344,49 @@ function updateSwatchActiveState(){
 }
 function openThemePanel(){document.getElementById("themePopover").classList.add("open");document.getElementById("themeBackdrop").classList.add("open")}
 function closeThemePanel(){document.getElementById("themePopover").classList.remove("open");document.getElementById("themeBackdrop").classList.remove("open");document.querySelectorAll(".theme-swatch-item").forEach(el=>el.classList.remove("sliding-hover"))}
+/* 三态 mode：light / dark / black（对应 Cookie A 日夜位 1 / 0 / 2），图标按 mode 三值切换：light 太阳、dark 半实心圆、black 全实心月亮；界面不显示状态名 */
+const SUN_PATHS='<circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4.5"></line><line x1="12" y1="19.5" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="6.7" y2="6.7"></line><line x1="17.3" y1="17.3" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="4.5" y2="12"></line><line x1="19.5" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line><line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line>';
+const HALF_PATHS='<circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"></path>';
+const MOON_PATHS='<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="currentColor" stroke="none"></path>';
+const ICON_PATHS={light:SUN_PATHS,dark:HALF_PATHS,black:MOON_PATHS};
+function modeOf(){return BLACK?"black":(DARK?"dark":"light")}
+let iconMode=null,iconTimer=null;
+function swapModeIcon(mode){
+  const icon=document.getElementById("sunMoonIcon"); if(!icon)return;
+  if(iconMode===null){icon.innerHTML=ICON_PATHS[mode];iconMode=mode;return}
+  if(iconMode===mode)return; iconMode=mode;
+  icon.classList.add("icon-out");
+  clearTimeout(iconTimer);
+  iconTimer=setTimeout(()=>{icon.innerHTML=ICON_PATHS[mode];icon.classList.remove("icon-out")},210);
+}
 function setDark(dark,save=true){
-  DARK=dark;
+  DARK=dark; if(!dark)BLACK=false;
   const root=document.documentElement;
-  const icon=document.getElementById("sunMoonIcon");
   if(DARK){
     root.setAttribute("data-dark","true");
-    root.style.setProperty("--page-bg","#090D16");
-    icon.innerHTML='<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+    if(BLACK) root.style.removeProperty("--page-bg"); else root.style.setProperty("--page-bg","#090D16");
   }else{
     root.removeAttribute("data-dark");
     root.style.setProperty("--page-bg",THEMES[THEME_IDX].pageBg);
-    icon.innerHTML='<circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4.5"></line><line x1="12" y1="19.5" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="6.7" y2="6.7"></line><line x1="17.3" y1="17.3" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="4.5" y2="12"></line><line x1="19.5" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line><line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line>';
   }
+  root.setAttribute("data-mode",modeOf());
+  swapModeIcon(modeOf());
   updateThemeColor();
   if(save) savePrefs();
 }
 function toggleDarkMode(){
   const btn=document.getElementById("darkModeBtn");
   btn.classList.add("rotating"); setTimeout(()=>btn.classList.remove("rotating"),450);
-  setDark(!DARK);
+  if(!DARK){BLACK=false;setDark(true)}else if(!BLACK){BLACK=true;setDark(true)}else setDark(false);
 }
 (function initThemeButtonGestures(){
   const btn=document.getElementById("darkModeBtn");
-  let pressTimer=null,isLongPressTriggered=false,isPointerDown=false,lastHoveredIdx=null;
-  btn.addEventListener("pointerdown",e=>{
-    if(e.button&&e.button!==0) return;
-    isPointerDown=true; isLongPressTriggered=false; lastHoveredIdx=null;
-    btn.classList.add("pressing");
-    try{btn.setPointerCapture(e.pointerId)}catch(_){}
-    pressTimer=setTimeout(()=>{if(!isPointerDown) return; isLongPressTriggered=true; openThemePanel()},340);
+  window.SiteCommon.pressDrag({el:btn,itemSelector:".theme-swatch-item",
+    onTap:()=>{const popover=document.getElementById("themePopover"); if(popover.classList.contains("open")) closeThemePanel(); else toggleDarkMode();},
+    onOpen:()=>{openThemePanel()},
+    onSlide:item=>{if(item){applyTheme(Number(item.getAttribute("data-theme-idx")))}},
+    onSelect:()=>{closeThemePanel()}
   });
-  btn.addEventListener("pointermove",e=>{
-    if(!isPointerDown||!isLongPressTriggered) return;
-    const targetEl=document.elementFromPoint(e.clientX,e.clientY);
-    const swatchItem=targetEl?targetEl.closest(".theme-swatch-item"):null;
-    document.querySelectorAll(".theme-swatch-item").forEach(el=>el.classList.toggle("sliding-hover",el===swatchItem));
-    if(swatchItem){
-      const idx=Number(swatchItem.getAttribute("data-theme-idx"));
-      if(idx!==lastHoveredIdx){lastHoveredIdx=idx;applyTheme(idx)}
-    }
-  });
-  const finishGesture=()=>{
-    if(!isPointerDown) return;
-    isPointerDown=false; clearTimeout(pressTimer); btn.classList.remove("pressing");
-    if(!isLongPressTriggered){
-      const popover=document.getElementById("themePopover");
-      if(popover.classList.contains("open")) closeThemePanel(); else toggleDarkMode();
-    }else if(lastHoveredIdx!==null){closeThemePanel()}
-  };
-  btn.addEventListener("pointerup",finishGesture);
-  btn.addEventListener("pointercancel",finishGesture);
-  btn.addEventListener("contextmenu",e=>e.preventDefault());
 })();
 
 /* ================= 语言 ================= */
@@ -467,7 +422,6 @@ function applyLang(save=true){
 }
 document.getElementById("langBtn").addEventListener("click",()=>{LANG=LANG==="zh"?"en":"zh";applyLang()});
 document.getElementById("themeBackdrop").addEventListener("click",closeThemePanel);
-
 /* ---- original script block #1 (source line 796) ---- */
 
 /* ================= 状态 ================= */
@@ -746,7 +700,7 @@ function renderStatsViz(){
   if(repoGainTop) rows.push({dim:tt.dims[3],name:repoGainTop.repo,plat:"GitHub",sub:tt.totalStars(fmt(repoGainTop.stars)),main:`+${fmt(repoGainTop.starsDelta1d)} ${tt.perDay}`,series:HIST?HIST.series.repoGain:null,color:"#F59E0B",sec:"sec-01",grp:"g-repos"});
   const tableHtml=`<table class="stat-data-table"><thead><tr><th>${esc(tt.tableHeads[0])}</th><th>${esc(tt.tableHeads[1])}</th><th>${esc(tt.tableHeads[2])}</th></tr></thead><tbody>
     ${rows.map(r=>{const sp=r.series?sparkPoints(r.series,60,22,2):"";return `<tr data-jump-sec="${r.sec}" data-jump-group="${r.grp}">
-      <td><div style="display:flex;align-items:center;gap:5px;min-width:0;"><span style="font-weight:800;font-family:ui-monospace,monospace;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;">${esc(r.name)}</span><span class="dim-tag">${esc(r.dim)}</span></div><div style="font-size:10.5px;color:var(--text-muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;">${esc(r.sub)}</div></td>
+      <td><div style="display:flex;align-items:center;gap:5px;min-width:0;"><span style="font-weight:800;font-family:ui-monospace,monospace;color:var(--text-primary);">${esc(r.name)}</span><span class="dim-tag">${esc(r.dim)}</span></div><div style="font-size:10.5px;color:var(--text-muted);margin-top:2px;">${esc(r.sub)}</div></td>
       <td>${sp?`<svg class="mini-spark-svg" viewBox="0 0 60 22"><polyline fill="none" stroke="${r.color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${sp}"/></svg>`:""}</td>
       <td style="font-weight:800;color:var(--theme-accent);font-family:ui-monospace,monospace;">${esc(r.main)}</td>
     </tr>`;}).join("")}
@@ -1087,6 +1041,9 @@ document.getElementById("btnBackToTop").addEventListener("click",e=>{
 /* ---- original script block #2 (source line 1405) ---- */
 
 if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(()=>{})); }
+
+/* 长按禁原生菜单（ken 定版）：控件 contextmenu 全局委托拦截，输入区放行 */
+document.addEventListener("contextmenu",function(e){if(e.target.closest("input,textarea,[contenteditable]"))return;if(e.target.closest("button,a,[role='button']"))e.preventDefault()});
 
   /* ================= end original scripts ================= */
   /* no inline handlers to bridge */
