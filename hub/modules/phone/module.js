@@ -1543,7 +1543,8 @@ function __boot() {
 
     renderThemeSwatches();
     applyThemeByGlobalIndex(currentGlobalThemeIndex);
-    if (isDarkMode) { isDarkMode = false; toggleDarkMode(); }
+    if (isDarkMode) { const _wasBlack = isBlackMode; isDarkMode = false; isBlackMode = false; toggleDarkMode(); if (_wasBlack) toggleDarkMode(); }
+    document.documentElement.setAttribute('data-mode', modeOf());
     if (currentLang === 'en') { currentLang = 'zh'; toggleLanguage(); } else { renderAll(); }
   
   /* ================= end original scripts ================= */

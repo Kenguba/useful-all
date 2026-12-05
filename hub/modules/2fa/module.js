@@ -609,7 +609,7 @@ startOtpTimer();
 /* ================= Init ================= */
 renderThemeBtnIcon();
 applyTheme(currentThemeIdx);
-if (isDarkMode){ document.documentElement.style.setProperty('--page-bg', '#090D16'); const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.setAttribute('content', '#0B1120'); }
+if (isDarkMode){ if (isBlackMode){ document.documentElement.style.removeProperty('--page-bg'); const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.setAttribute('content', '#000000'); } else { document.documentElement.style.setProperty('--page-bg', '#090D16'); const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.setAttribute('content', '#0B1120'); } }
 applyLanguage(currentLang, true);
 otpList.innerHTML = emptyNoteHtml();
 updateMeta();
