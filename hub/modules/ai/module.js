@@ -927,29 +927,17 @@ else setTimeout(()=>{ loadShops(); loadMaps(); },120);
 
 /* ---- original script block #3 (source line 2608) ---- */
 
-
-/* ===== 12 色弥散主题 + 日夜模式（按新稿：报价单 6 色 / 店铺目录 6 色，页签联动） ===== */
-const THEMES12=[
-{name:"01 · 冰川晴空",orb1:"#BCE0FD",orb2:"#93C5FD",refreshBg:"#60A5FA",sendCircleBg:"#9CCAF9",accent:"#2563EB",tagBg:"#EBF5FF",tagText:"#1D4ED8",pageBg:"#F4F8FC",glow:"rgba(147, 197, 253, 0.38)"},
-{name:"02 · 薄荷微风",orb1:"#A7F3D0",orb2:"#6EE7B7",refreshBg:"#34D399",sendCircleBg:"#86EFAC",accent:"#059669",tagBg:"#ECFDF5",tagText:"#047857",pageBg:"#F2FBF7",glow:"rgba(110, 231, 183, 0.36)"},
-{name:"03 · 极光青蓝",orb1:"#A5F3FC",orb2:"#818CF8",refreshBg:"#6366F1",sendCircleBg:"#A5B4FC",accent:"#4F46E5",tagBg:"#EEF2FF",tagText:"#4338CA",pageBg:"#F4F6FC",glow:"rgba(129, 140, 248, 0.34)"},
-{name:"04 · 抹茶森屿",orb1:"#D9F99D",orb2:"#86EFAC",refreshBg:"#4ADE80",sendCircleBg:"#BEF264",accent:"#16A34A",tagBg:"#F0FDF4",tagText:"#15803D",pageBg:"#F6FAF5",glow:"rgba(134, 239, 172, 0.36)"},
-{name:"05 · 碧海晴空",orb1:"#99F6E4",orb2:"#7DD3FC",refreshBg:"#2DD4BF",sendCircleBg:"#67E8F9",accent:"#0D9488",tagBg:"#F0FDFA",tagText:"#0F766E",pageBg:"#F2F9FA",glow:"rgba(125, 211, 252, 0.36)"},
-{name:"06 · 深海星雾",orb1:"#CBD5E1",orb2:"#93C5FD",refreshBg:"#64748B",sendCircleBg:"#CBD5E1",accent:"#334155",tagBg:"#F1F5F9",tagText:"#1E293B",pageBg:"#F5F7FA",glow:"rgba(148, 163, 184, 0.32)"},
-{name:"07 · 星云幻紫",orb1:"#E9D5FF",orb2:"#C4B5FD",refreshBg:"#8B5CF6",sendCircleBg:"#A396F8",accent:"#6D28D9",tagBg:"#F3E8FF",tagText:"#6D28D9",pageBg:"#F8F5FD",glow:"rgba(167, 139, 250, 0.38)"},
-{name:"08 · 蜜桃乌龙",orb1:"#FBCFE8",orb2:"#FDA4AF",refreshBg:"#F472B6",sendCircleBg:"#F9A8D4",accent:"#DB2777",tagBg:"#FDF2F8",tagText:"#BE185D",pageBg:"#FDF6F9",glow:"rgba(244, 114, 182, 0.34)"},
-{name:"09 · 晨曦微光",orb1:"#FDE68A",orb2:"#FDBA74",refreshBg:"#FB923C",sendCircleBg:"#FCD34D",accent:"#EA580C",tagBg:"#FFF7ED",tagText:"#C2410C",pageBg:"#FCF9F4",glow:"rgba(251, 146, 60, 0.34)"},
-{name:"10 · 落日粉紫",orb1:"#F5D0FE",orb2:"#FECDD3",refreshBg:"#C084FC",sendCircleBg:"#F0ABFC",accent:"#9333EA",tagBg:"#FAF5FF",tagText:"#7E22CE",pageBg:"#FAF6FC",glow:"rgba(192, 132, 252, 0.35)"},
-{name:"11 · 香槟流金",orb1:"#FEF08A",orb2:"#FDE047",refreshBg:"#EAB308",sendCircleBg:"#FDE047",accent:"#CA8A04",tagBg:"#FEFCE8",tagText:"#A16207",pageBg:"#FAF9F2",glow:"rgba(234, 179, 8, 0.32)"},
-{name:"12 · 幻彩全息",isHolo:true,orb1:"#8FDBB8",orb2:"#9CC8F7",refreshBg:"#4FA8F6",sendCircleBg:"#9EE0C5",accent:"#1A73E8",tagBg:"#E6F4EA",tagText:"#137333",pageBg:"#F3F8FA",glow:"rgba(143, 219, 184, 0.44)"}];
+/* ===== 12色弥散主题 + 日夜模式（按新稿：报价单 6 色 / 店铺目录 6 色，页签联动） ===== */
+const THEMES12=window.SiteCommon.THEMES;
 const SUN_PATHS='<circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4.5"></line><line x1="12" y1="19.5" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="6.7" y2="6.7"></line><line x1="17.3" y1="17.3" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="4.5" y2="12"></line><line x1="19.5" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line><line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line>';
-const MOON_PATHS='<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
-let themeState={t:0,d:false};
-try{const saved=JSON.parse(localStorage.getItem('aishop.theme.v1')||'null');if(saved){if(Number.isInteger(saved.t)&&saved.t>=0&&saved.t<12)themeState.t=saved.t;else if(Number.isInteger(saved.q)&&saved.q>=0&&saved.q<6)themeState.t=saved.q;if(typeof saved.d==='boolean')themeState.d=saved.d;}}catch(e){}
+const HALF_PATHS='<circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"></path>';
+const MOON_PATHS='<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="currentColor" stroke="none"></path>';
+let themeState={t:0,d:false,b:false};
+let LANG='zh';
+try{const saved=JSON.parse(localStorage.getItem('aishop.theme.v1')||'null');if(saved){if(Number.isInteger(saved.t)&&saved.t>=0&&saved.t<12)themeState.t=saved.t;else if(Number.isInteger(saved.q)&&saved.q>=0&&saved.q<6)themeState.t=saved.q;if(typeof saved.d==='boolean')themeState.d=saved.d;if(typeof saved.b==='boolean')themeState.b=saved.b;}}catch(e){}
 let curThemeGlobal=0;
-function readSharedA(){try{var m=document.cookie.match(/(?:^|;\s*)A=(\d{3,4})(?:;|$)/);if(!m)return null;var v=m[1],t=parseInt(v.slice(2),10);if(v.charAt(1)!=='0'&&v.charAt(1)!=='1')return null;if(!(t>=1&&t<=12))return null;return{l:v.charAt(0),m:v.charAt(1),t:t};}catch(e){return null;}}
-function writeSharedA(){try{var a=readSharedA(),l=a?a.l:'0',h=location.hostname,s='A='+l+(themeState.d?'0':'1')+(curThemeGlobal+1)+';path=/;max-age=31536000;SameSite=Lax';if(h==='jpedu.asia'||h.slice(-11)==='.jpedu.asia')s+=';domain=jpedu.asia';if(location.protocol==='https:')s+=';Secure';document.cookie=s;}catch(e){}}
-(function(){var a=readSharedA();if(a){themeState.d=a.m==='0';themeState.t=a.t-1;}curThemeGlobal=themeState.t;if(!a){try{if(localStorage.getItem('aishop.theme.v1'))writeSharedA();}catch(e){}}})();
+function writeSharedA(){ window.SiteCommon.writeA({lang: LANG, mode: themeState.b?'black':(themeState.d?'dark':'light'), themeIdx: curThemeGlobal}); }
+(function(){var a=window.SiteCommon.readA();if(a){themeState.d=a.m==='0'||a.m==='2';themeState.b=a.m==='2';themeState.t=a.t-1;LANG=a.l==='1'?'en':'zh';}curThemeGlobal=themeState.t;if(!a){try{if(localStorage.getItem('aishop.theme.v1'))writeSharedA();}catch(e){}}})();
 function saveThemeState(){try{localStorage.setItem('aishop.theme.v1',JSON.stringify(themeState));}catch(e){}}
 function applyTheme(idx){
   const t=THEMES12[idx]; if(!t) return;
@@ -965,28 +953,40 @@ function applyTheme(idx){
   root.style.setProperty('--theme-tag-text',t.tagText);
   root.style.setProperty('--search-glow',t.glow);
   if(t.isHolo)root.setAttribute('data-holo','true'); else root.removeAttribute('data-holo');
-  if(themeState.d)root.style.removeProperty('--page-bg'); else root.style.setProperty('--page-bg',t.pageBg);
-  const mtc=document.querySelector('meta[name="theme-color"]');if(mtc)mtc.setAttribute('content',themeState.d?'#090D16':t.pageBg);
-  const ol=document.getElementById('orbLeft'),or=document.getElementById('orbRight');
-  if(ol&&or){
-    if(!t.isHolo){const shift=idx%2===0?1:-1;ol.style.transform='translate('+(shift*14)+'px,'+(-shift*8)+'px) scale('+(1+shift*0.05)+')';or.style.transform='translate('+(-shift*14)+'px,'+(shift*8)+'px) scale('+(1-shift*0.05)+')';}
-    else{ol.style.transform='';or.style.transform='';}
-  }
+  if(themeState.b)root.style.removeProperty('--page-bg'); else if(themeState.d)root.style.removeProperty('--page-bg'); else root.style.setProperty('--page-bg',t.pageBg);
+  const mtc=document.querySelector('meta[name="theme-color"]');if(mtc)mtc.setAttribute('content',themeState.b?'#000000':(themeState.d?'#090D16':t.pageBg));
   document.querySelectorAll('.theme-swatch-item').forEach(el=>{el.classList.toggle('active',Number(el.getAttribute('data-theme-idx'))===idx);});
   saveThemeState();
 }
+/* 三态 mode：light / dark / black（对应 Cookie A 日夜位 1 / 0 / 2），图标按 mode 三值切换：light 太阳、dark 半实心圆、black 全实心月亮；界面不显示状态名 */
+function modeOf(){return themeState.b?'black':(themeState.d?'dark':'light');}
+const ICON_PATHS={light:SUN_PATHS,dark:HALF_PATHS,black:MOON_PATHS};
+let iconMode=null,iconTimer=null;
+function swapModeIcon(mode){
+  const ic=document.getElementById('sunMoonIcon'); if(!ic)return;
+  if(iconMode===null){ic.innerHTML=ICON_PATHS[mode];iconMode=mode;return;}
+  if(iconMode===mode)return; iconMode=mode;
+  ic.classList.add('icon-out');
+  clearTimeout(iconTimer);
+  iconTimer=setTimeout(()=>{ic.innerHTML=ICON_PATHS[mode];ic.classList.remove('icon-out');},210);
+}
 function setDark(on){
-  themeState.d=on;
+  themeState.d=on; if(!on)themeState.b=false;
   const root=document.documentElement;
   if(on)root.setAttribute('data-dark','true'); else root.removeAttribute('data-dark');
-  const ic=document.getElementById('sunMoonIcon');
-  if(ic)ic.innerHTML=on?MOON_PATHS:SUN_PATHS;
+  root.setAttribute('data-mode',modeOf());
+  swapModeIcon(modeOf());
   applyTheme(curThemeGlobal);
+}
+function cycleMode(){
+  if(!themeState.d){themeState.b=false;setDark(true);}
+  else if(!themeState.b){themeState.b=true;setDark(true);}
+  else setDark(false);
 }
 function renderSwatches(){
   const grid=document.getElementById('themeSwatchGrid');
   if(!grid) return;
-  grid.innerHTML=THEMES12.map((t,idx)=>'<div class="theme-swatch-item'+(idx===curThemeGlobal?' active':'')+'" data-theme-idx="'+idx+'"><span class="swatch-orb-preview'+(t.isHolo?' holo-animated':'')+'" style="background: linear-gradient(135deg, '+t.orb1+' 0%, '+t.orb2+' 65%, '+t.refreshBg+' 100%);"></span><span class="swatch-label">'+t.name+'</span></div>').join('');
+  grid.innerHTML=THEMES12.map((t,idx)=>'<div class="theme-swatch-item'+(idx===curThemeGlobal?' active':'')+'" data-theme-idx="'+idx+'"><span class="swatch-orb-preview'+(t.isHolo?' holo-animated':'')+'" style="background: linear-gradient(135deg, '+t.orb1+' 0%, '+t.orb2+' 65%, '+t.refreshBg+' 100%);"></span><span class="swatch-label">'+(LANG==='en'&&t.nameEn?t.nameEn:t.name)+'</span></div>').join('');
   grid.querySelectorAll('.theme-swatch-item').forEach(el=>{
     el.addEventListener('click',()=>{applyTheme(Number(el.getAttribute('data-theme-idx')));writeSharedA();closeThemePanel();});
   });
@@ -1002,43 +1002,51 @@ function closeThemePanel(){
   document.querySelectorAll('.theme-swatch-item').forEach(el=>el.classList.remove('sliding-hover'));
 }
 window.__applyTabTheme=function(){}; /* 全站单槽：切页签不换主题 */
+
+/* ===== 中英双语（1.5 补：语言胶囊 + 字典；商品标题/店名/分组名是数据，不译） ===== */
+const I18N_EN={
+"12色弥散主题":"12 Diffuse Themes","长按滑动或点击选择":"Long-press, slide or tap to pick",
+"AI账号商铺":"AI Account Shops","10 分组 · 有货最低价 · 详情页直达":"10 groups · lowest in-stock prices · direct to product pages",
+"刷新数据":"Refresh data","报价单":"Price board","店铺目录":"Shop directory","全部 (10组)":"All (10 groups)",
+"收藏":"Saved","引流":"Bait review","引流待审 · 人工终审":"Bait review · manual check",
+"顶部 10 大分组最低价速览 · 点击卡片定位下方真实报价明细":"Top 10 groups at a glance · tap a card to jump to its quotes",
+"查看分组明细 ↓":"View group details ↓","10 大分组 · 真实报价明细":"10 groups · live quote details",
+"按有货价格从低到高 · 含发卡平台标签、属性胶囊与同源商铺":"Sorted by in-stock price, low to high · platform tags, attribute chips and same-source shops included",
+"加载中…":"Loading…","数据来自公开聚合比价源 · 每小时自动刷新 · 库存经详情页现核":"Data from public price aggregators · refreshed hourly · stock verified on product pages",
+"同源商铺 · 按价格从低到高 · 点任意一家直达它的商品页":"Same-source shops · sorted by price · tap any shop to open its product page",
+"关闭":"Close","已刷新":"Refreshed","有货":"In stock","库存 0":"Out of stock","全部":"All","删除":"Delete","价格变动":"Price changes","价格走势折线图":"Price history chart"
+};
+function applyLang(){
+  window.__lang=LANG;
+  document.documentElement.lang=LANG==='en'?'en':'zh-CN';
+  document.title=LANG==='en'?'AI Account Shops · Price comparison & shop directory':'AI账号商铺 · AI 账号比价与店铺目录';
+  const lb=document.getElementById('langBtn'); if(lb) lb.innerHTML=window.SiteCommon.langCapsuleInner(LANG);
+  document.querySelectorAll('*').forEach(el=>{
+    if(el.children.length) return;
+    const k=(el.textContent||'').trim();
+    if(!k) return;
+    if(LANG==='en'&&I18N_EN[k]) el.textContent=I18N_EN[k];
+    else if(LANG!=='en'){ for(const zh in I18N_EN){ if(I18N_EN[zh]===k){ el.textContent=zh; break; } } }
+  });
+  const q=document.getElementById('q'); if(q) q.placeholder=LANG==='en'?'Search products or shops, e.g. xai supermarket':'搜商品或店名，如 xai 超市';
+  const sq=document.getElementById('shopQ'); if(sq) sq.placeholder=LANG==='en'?'Search shop names, e.g. 985ai':'搜店名，如 985ai';
+}
+(function initLang(){
+  const lb=document.getElementById('langBtn'); if(!lb) return;
+  lb.addEventListener('click',()=>{ LANG=LANG==='en'?'zh':'en'; writeSharedA(); renderSwatches(); applyLang(); });
+})();
 (function initTheme(){
   renderSwatches();
   setDark(themeState.d);
+  applyLang();
   document.getElementById('themeBackdrop').addEventListener('click',closeThemePanel);
   const btn=document.getElementById('darkModeBtn');
-  let pressTimer=null,isLong=false,isDown=false,lastIdx=null;
-  btn.addEventListener('pointerdown',e=>{
-    if(e.button&&e.button!==0) return;
-    isDown=true;isLong=false;lastIdx=null;
-    btn.classList.add('pressing');
-    try{btn.setPointerCapture(e.pointerId);}catch(_){}
-    pressTimer=setTimeout(()=>{if(!isDown)return;isLong=true;openThemePanel();},340);
-  });
-  btn.addEventListener('pointermove',e=>{
-    if(!isDown||!isLong) return;
-    const targetEl=document.elementFromPoint(e.clientX,e.clientY);
-    const sw=targetEl?targetEl.closest('.theme-swatch-item'):null;
-    document.querySelectorAll('.theme-swatch-item').forEach(el=>el.classList.toggle('sliding-hover',el===sw));
-    if(sw){
-      const idx=Number(sw.getAttribute('data-theme-idx'));
-      if(idx!==lastIdx){lastIdx=idx;applyTheme(idx);if(navigator.vibrate)try{navigator.vibrate(8);}catch(_){}}
-    }
-  });
-  const finish=()=>{
-    if(!isDown) return;
-    isDown=false;clearTimeout(pressTimer);btn.classList.remove('pressing');
-    if(!isLong){
-      const pop=document.getElementById('themePopover');
-      if(pop.classList.contains('open'))closeThemePanel();
-      else{btn.classList.add('rotating');setTimeout(()=>btn.classList.remove('rotating'),520);setDark(!themeState.d);writeSharedA();}
-    }else if(lastIdx!==null){writeSharedA();closeThemePanel();}
-  };
-  btn.addEventListener('pointerup',finish);
-  btn.addEventListener('pointercancel',finish);
-  btn.addEventListener('contextmenu',e=>e.preventDefault());
-})();
-
+  window.SiteCommon.pressDrag({el:btn,itemSelector:".theme-swatch-item",
+    onTap:()=>{const pop=document.getElementById('themePopover'); if(pop.classList.contains('open'))closeThemePanel(); else{btn.classList.add('rotating');setTimeout(()=>btn.classList.remove('rotating'),520);cycleMode();writeSharedA();}},
+    onOpen:()=>{openThemePanel()},
+    onSlide:item=>{if(item){applyTheme(Number(item.getAttribute('data-theme-idx'))); if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}}},
+    onSelect:()=>{writeSharedA();closeThemePanel()}
+  });})();
 
   /* ================= end original scripts ================= */
   /* no inline handlers to bridge */
