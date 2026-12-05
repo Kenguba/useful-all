@@ -63,7 +63,6 @@ a{color:inherit;text-decoration:none}
 a:hover{color:var(--accent)}
 .wrap{max-width:1180px;margin:0 auto;padding:0 20px 72px}
 .page-head{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:4px 0 14px;position:relative;z-index:300;background:var(--bg)}
-.page-head h1{font-size:14px;line-height:1.5;font-weight:600;letter-spacing:.02em;margin:0;white-space:nowrap}
 .theme-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:28px;min-height:28px;padding:0 10px;background:var(--surface2);color:var(--text2);border:1px solid var(--border);border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;flex:none;white-space:nowrap;font-family:inherit}
 .theme-btn:hover{border-color:var(--faint);color:var(--text)}
 /* 三态三图标交叉淡入淡出：light 太阳、dark 半实心圆、black 全实心月亮，按 data-mode 三值显隐（与 data-theme 同值镜像），iOS 式缓入缓出 */
@@ -358,7 +357,6 @@ a.tag:hover{border-color:var(--accent);color:var(--accent)}
 .orient-bar .theme-btn{margin-left:auto}
 .topo-viewport{border-radius:18px}
 .topo-viewport.h-on{overflow-x:auto;-webkit-overflow-scrolling:touch;}
-.topo-viewport.h-on:not(.emb-rot):not(.land-fit){touch-action:pan-y}
 @media (max-width:900px){
 .topo-viewport.h-on{scrollbar-width:none}
 .topo-viewport.h-on::-webkit-scrollbar{display:none}
@@ -486,8 +484,8 @@ html,body{overflow-x:hidden;overflow-x:clip}
 .topo-viewport.emb-rot{overflow:hidden;position:relative}
 /* ===== gesture zoom: pinch / drag-pan / double-tap on the diagram stage ===== */
 .topo-shell{position:relative}
-.topo-viewport{touch-action:pan-x pan-y;cursor:grab}
-.topo-viewport.gz-on{overflow:hidden!important;cursor:grabbing}
+.topo-viewport{touch-action:none;cursor:grab}
+.topo-viewport.gz-on{overflow:hidden!important;cursor:grabbing;touch-action:none}
 /* ===== global orientation: every section after the topology follows the same 横向/竖向 setting ===== */
 .sec-shell{position:relative}
 .sec-viewport{border-radius:18px}
@@ -665,7 +663,6 @@ html.ipc-lock,body.ipc-lock{overflow:hidden !important}
 <body>
 <div class="wrap">
 <header class="page-head">
-<h1>我的架构 · 拓扑图</h1>
 <div class="orient-bar">
 <button type="button" class="rot-big" id="rotBigBtn" aria-label="旋转看图" aria-pressed="false" title="旋转看图">
 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
@@ -676,6 +673,7 @@ html.ipc-lock,body.ipc-lock{overflow:hidden !important}
 <svg class="icon-moon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
 <svg class="icon-half" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg>
 <svg class="icon-sun" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+<span id="themeModeLabel">深色</span>
 </button>
 </div>
 </header>
@@ -1643,9 +1641,11 @@ var tcMeta=ge('tcMeta');
 var SC=window.SiteCommon||null;
 function curMode(){var t=root.getAttribute('data-theme');return t==='black'?'black':t==='light'?'light':'dark';}
 function syncThemeColor(){if(tcMeta)tcMeta.setAttribute('content',curMode()==='light'?'#ffffff':curMode()==='black'?'#000000':'#090D16');}
+function syncArchThemeLabel(m){var lb=ge('themeModeLabel');if(lb)lb.textContent=m==='light'?'深色':m==='dark'?'纯黑':'浅色';}
 function applyArchMode(m){
 root.setAttribute('data-theme',m);
 root.setAttribute('data-mode',m);
+syncArchThemeLabel(m);
 if(window.__writeSharedTheme)window.__writeSharedTheme(m);
 if(SC&&SC.writeA)SC.writeA({mode:m});
 syncThemeColor();
@@ -1682,6 +1682,7 @@ themeBtnEl.addEventListener('click',function(){applyArchMode(curMode()==='light'
 themeBtnEl.addEventListener('contextmenu',function(e){e.preventDefault();});
 }
 syncThemeColor();
+syncArchThemeLabel(curMode());
 /* ===== topology orientation toggle (default: horizontal) ===== */
 var topoMain=ge('topoMain');
 var topoVp=ge('topoViewport');
