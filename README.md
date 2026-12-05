@@ -3,6 +3,8 @@
 ken 的个人站点仓库：GitHub Pages 发布，入口为根 `index.html`。
 - 仓库：`https://github.com/Kenguba/useful-budget` · 网站：`https://kenguba.github.io/useful-budget/`
 
+**Agent 入口**：根 [`AGENTS.md`](AGENTS.md)（Agent 先读此文件，再按本页分流）。
+
 **读取口径（先分流，严禁通读）**：先按任务所属端/场景从下表选**唯一入口**，沿链接只读一层到能办事为止，不逐个打开、不链式通读。
 
 ## 一、任务分流（先选一路）
