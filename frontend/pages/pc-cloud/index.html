@@ -243,7 +243,8 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
     :root[data-theme="dark"] .mx-root[data-mtheme="dark"] .machines-row,:root[data-theme="dark"] .mx-root[data-mtheme="dark"] .output-grid{gap:5px}
   }
 
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;scrollbar-width:none;-ms-overflow-style:none}
+*::-webkit-scrollbar{display:none}
   html{scroll-behavior:smooth}
   body{
     margin:0;color:var(--text-primary);
