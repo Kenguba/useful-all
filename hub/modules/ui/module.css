@@ -40,14 +40,14 @@
       --hero-bg-base: #0F172A;
       --page-bg: #090D16;
       --card-bg: #151F32;
-      --card-border: rgba(255, 255, 255, 0.09);
+      --card-border: rgba(255, 255, 255, 0.08);
       --card-hover-border: rgba(147, 197, 253, 0.35);
       --text-primary: #F8FAFC;
-      --text-secondary: #94A3B8;
-      --text-muted: #64748B;
+      --text-secondary: #A1A1AA;
+      --text-muted: #71717A;
       --badge-bg: rgba(255, 255, 255, 0.08);
       --badge-text: #CBD5E1;
-      --pill-surface: #1E293B;
+      --pill-surface: #1B273D;
       --pill-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
       --theme-tab-text: #F8FAFC;
     }
@@ -1446,7 +1446,7 @@
 [data-mod="ui"] .field-icon-btn.on{ color: var(--theme-accent); }
 /* ===== 十二套同步（与单站 ui-design 同口径） ===== */
 [data-mod="ui"][data-dark="true"]{background-image:none}
-[data-mod="ui"][data-mode="black"]{--page-bg:#000000;--hero-bg-base:#000000;--card-bg:#1C1C1E;--pill-surface:#2C2C2E;--card-border:#38383A;--text-primary:#FFFFFF;--text-secondary:#8D8D93;--text-muted:#737373;background-color:#000000;background-image:none}
+[data-mod="ui"][data-mode="black"]{--page-bg:#000000;--hero-bg-base:#000000;--card-bg:#1C1C1E;--pill-surface:#2C2C2E;--card-border:#38383A;--text-primary:#FFFFFF;--text-secondary:#8D8D93;--text-muted:#71717A;background-color:#000000;background-image:none}
 [data-mod="ui"][data-mode="black"] .theme-popover-panel{background:rgba(28,28,30,.97);border-color:#38383A}
 [data-mod="ui"][data-mode="black"] .theme-swatch-item{background:#2C2C2E}
 [data-mod="ui"][data-mode="black"] .theme-swatch-item.active{background:#2C2C2E}

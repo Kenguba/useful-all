@@ -38,11 +38,11 @@
       --card-bg: #151F32;
       --card-sub-bg: #1B273D;
       --card-border: transparent;
-      --divider-line: rgba(255, 255, 255, 0.09);
+      --divider-line: rgba(255, 255, 255, 0.08);
       --text-primary: #F8FAFC;
-      --text-secondary: #94A3B8;
-      --text-muted: #64748B;
-      --pill-surface: #1E293B;
+      --text-secondary: #A1A1AA;
+      --text-muted: #71717A;
+      --pill-surface: #1B273D;
       --pill-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
       --theme-tab-text: #F8FAFC;
     }
@@ -1550,7 +1550,7 @@
 [data-mod="ip"] .err-bar.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 [data-mod="ip"] .err-bar-msg{flex:1}
 [data-mod="ip"] .err-bar-close{background:none;border:none;color:#2563EB;font-size:15px;font-weight:600;cursor:pointer;padding:4px 2px;flex:none}
-[data-mod="ip"][data-dark="true"] .err-bar{background:#1E293B;color:#F1F5F9}
+[data-mod="ip"][data-dark="true"] .err-bar{background:#1B273D;color:#F1F5F9}
 [data-mod="ip"][data-dark="true"] .err-bar-close{color:#93C5FD}
 [data-mod="ip"] .flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:290}
 [data-mod="ip"] .flash.go{animation:ip-flashAnim .45s ease-out}
@@ -1661,12 +1661,12 @@
 [data-mod="ip"] .layer2-subcard, [data-mod="ip"] .scenario-layer2-panel, [data-mod="ip"] .llm-table{background-color:var(--card-bg);box-shadow:0 8px 26px -6px rgba(15,23,42,0.05),0 2px 6px rgba(15,23,42,0.02)}
 
 /* ===== 十二套同步（与单站 ip-check 同口径，黑态走 data-black） ===== */
-[data-mod="ip"][data-black="true"]{--page-bg:#000000;--hero-bg-base:#000000;--card-bg:#1C1C1E;--card-sub-bg:#2C2C2E;--pill-surface:#2C2C2E;--card-border:#38383A;--divider-line:#38383A;--text-primary:#FFFFFF;--text-secondary:#8D8D93;--text-muted:#737373;background-color:#000000;background-image:none}
+[data-mod="ip"][data-black="true"]{--page-bg:#000000;--hero-bg-base:#000000;--card-bg:#1C1C1E;--card-sub-bg:#2C2C2E;--pill-surface:#2C2C2E;--card-border:#38383A;--divider-line:#38383A;--text-primary:#FFFFFF;--text-secondary:#8D8D93;--text-muted:#71717A;background-color:#000000;background-image:none}
 [data-mod="ip"][data-black="true"] .theme-popover-panel{background:rgba(28,28,30,.97);border-color:#38383A}
 [data-mod="ip"][data-black="true"] .theme-swatch-item{background:#2C2C2E}
 [data-mod="ip"][data-black="true"] .theme-swatch-item.active{background:#2C2C2E}
-[data-mod="ip"][data-black="true"] .geo-skl,[data-mod="ip"][data-black="true"] .ippure-pill-badge.checking-anim,[data-mod="ip"][data-black="true"] .attr-pill-tag.checking-anim,[data-mod="ip"][data-black="true"] #badgeRiskScore.tag-gray{background:#1C1C1F}
-[data-mod="ip"][data-black="true"] .risk-bar-track.geo-skl{background:#1C1C1F}
+[data-mod="ip"][data-black="true"] .geo-skl,[data-mod="ip"][data-black="true"] .ippure-pill-badge.checking-anim,[data-mod="ip"][data-black="true"] .attr-pill-tag.checking-anim,[data-mod="ip"][data-black="true"] #badgeRiskScore.tag-gray{background:#2C2C2E}
+[data-mod="ip"][data-black="true"] .risk-bar-track.geo-skl{background:#2C2C2E}
 [data-mod="ip"][data-dark="true"] .hero-header{background-image:none}
 [data-mod="ip"] button,[data-mod="ip"] a,[data-mod="ip"] [role="button"]{-webkit-touch-callout:none;user-select:none}
 [data-mod="ip"] .sun-moon-svg{transition:transform .45s cubic-bezier(0.4,0,0.2,1),opacity .45s cubic-bezier(0.4,0,0.2,1)}

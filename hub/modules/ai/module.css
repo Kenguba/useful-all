@@ -38,9 +38,9 @@
       --card-bg: #151F32;
       --card-border: rgba(255, 255, 255, 0.08);
       --text-primary: #F8FAFC;
-      --text-secondary: #94A3B8;
-      --text-muted: #64748B;
-      --pill-surface: #1E293B;
+      --text-secondary: #A1A1AA;
+      --text-muted: #71717A;
+      --pill-surface: #1B273D;
       --pill-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
       --theme-tab-text: #F8FAFC;
     }
@@ -1422,7 +1422,7 @@
 [data-mod="ai"] .featured-list-hint{margin-left:26px;margin-right:26px}}
 /* ===== 十二套同步（与单站 ai-shop 同口径） ===== */
 [data-mod="ai"][data-dark="true"]{background-image:none}
-[data-mod="ai"][data-mode="black"]{--page-bg:#000000;--hero-bg-base:#000000;--card-bg:#1C1C1E;--pill-surface:#2C2C2E;--card-border:#38383A;--text-primary:#FFFFFF;--text-secondary:#8D8D93;--text-muted:#737373;--theme-tab-text:#FFFFFF;background-color:#000000;background-image:none}
+[data-mod="ai"][data-mode="black"]{--page-bg:#000000;--hero-bg-base:#000000;--card-bg:#1C1C1E;--pill-surface:#2C2C2E;--card-border:#38383A;--text-primary:#FFFFFF;--text-secondary:#8D8D93;--text-muted:#71717A;--theme-tab-text:#FFFFFF;background-color:#000000;background-image:none}
 [data-mod="ai"][data-mode="black"] .theme-popover-panel{background:rgba(28,28,30,.97);border-color:#38383A}
 [data-mod="ai"][data-mode="black"] .theme-swatch-item{background:#2C2C2E}
 [data-mod="ai"][data-mode="black"] .theme-swatch-item.active{background:#2C2C2E}
