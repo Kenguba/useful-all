@@ -813,9 +813,9 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
   @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto} *{transition-duration:.01ms !important}}
 
   /* ===== 视图二：云电脑矩阵框架图（原独立页整套搬入，样式以 .mx-root 为界、深浅自成一套） ===== */.mx-root[data-mtheme="dark"] {
-      --bg-page: #000000;
+      --bg-page: #090D16;
       --bg-dot: rgba(255, 255, 255, 0.085);
-      --toolbar-bg: rgba(12, 12, 16, 0.88);
+      --toolbar-bg: rgba(21, 31, 50, 0.88);
       --toolbar-border: rgba(255, 255, 255, 0.075);
       --text-primary: #f4f4f6;
       --text-secondary: #a1a1aa;
@@ -833,10 +833,10 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
       --head-desc: #dbeafe;
 
       
-      --machine-bg: #09090c;
+      --machine-bg: #151F32;
       --machine-border: rgba(255, 255, 255, 0.085);
       --machine-hover-border: rgba(255, 255, 255, 0.16);
-      --machine-icon-bg: #121218;
+      --machine-icon-bg: #1B273D;
       --machine-icon-color: #a1a1aa;
       --machine-divider: rgba(255, 255, 255, 0.075);
 
@@ -849,7 +849,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
       --tag-browser-text: #fbbf24;
 
       
-      --output-card-bg: #09090c;
+      --output-card-bg: #151F32;
       --output-card-border: rgba(255, 255, 255, 0.075);
       --output-title: #71717a;
       --output-desc: #a1a1aa;
@@ -861,11 +861,11 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
       
       --tree-line-primary: #3b82f6;
       --tree-line-secondary: #334155;
-      --tree-node-fill: #000000;
+      --tree-node-fill: #090D16;
       --pill-bg: rgba(59, 130, 246, 0.12);
       --pill-border: rgba(59, 130, 246, 0.26);
       --pill-text: #93c5fd;
-      --pill-sub-bg: #0f1015;
+      --pill-sub-bg: #1B273D;
       --pill-sub-border: rgba(255, 255, 255, 0.085);
       --pill-sub-text: #a1a1aa;
 
@@ -877,9 +877,9 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
       --marquee-border: #38bdf8;
       --marquee-fill: rgba(56, 189, 248, 0.12);
 
-      --btn-bg: #0f1015;
+      --btn-bg: #151F32;
       --btn-border: rgba(255, 255, 255, 0.085);
-      --btn-hover: #14151c;
+      --btn-hover: #1B273D;
       --btn-active-bg: rgba(59, 130, 246, 0.2);
       --btn-active-border: #3b82f6;
       --btn-active-text: #93c5fd;
@@ -949,9 +949,9 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
       --marquee-border: #38bdf8;
       --marquee-fill: rgba(56, 189, 248, 0.12);
 
-      --btn-bg: #0f1015;
+      --btn-bg: #2C2C2E;
       --btn-border: #38383A;
-      --btn-hover: #14151c;
+      --btn-hover: #2C2C2E;
       --btn-active-bg: rgba(59, 130, 246, 0.2);
       --btn-active-border: #3b82f6;
       --btn-active-text: #93c5fd;
@@ -1818,7 +1818,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
   /* 合并胶囊里的缩放百分比：只读小字，不再配加减钮，随捏合/双击由 JS 实时刷新（#ctZval 文本） */
   .ct-zval{
     display:inline-flex; align-items:center; justify-content:center;
-    min-width:22px; padding:0 0 0 6px;
+    min-width:22px; padding:0 6px;
     font-size:8px; font-weight:700; color:var(--ct-muted);
     font-variant-numeric:tabular-nums; white-space:nowrap;
     user-select:none; -webkit-user-select:none;
@@ -1971,11 +1971,10 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
     display:inline-flex; align-items:stretch;
     background-color:var(--ct-badge-bg);
     border:1px solid var(--ct-border); border-radius:999px;
-    box-shadow:var(--ct-shadow-sel);
     overflow:hidden;
   }
   .ct-badge-fit{
-    min-height:18px; padding:0 6px 0 4px;
+    min-height:18px; padding:0 6px;
     display:inline-flex; align-items:center;
     background-color:transparent; color:var(--ct-text);
     border:0; border-left:1px solid var(--ct-border); border-radius:0;
