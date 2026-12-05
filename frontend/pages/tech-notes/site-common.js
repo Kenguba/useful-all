@@ -201,11 +201,23 @@ window.SiteCommon = (function () {
       return "<div class='swatch-item" + (i === curIdx ? " active" : "") + "' data-theme-idx='" + i + "'><span class='swatch-orb' style='background:linear-gradient(135deg," + t.orb1 + " 0%," + t.orb2 + " 65%," + t.refreshBg + " 100%)'></span><span class='swatch-label'>" + (lang === "en" ? t.nameEn : t.name) + "</span></div>";
     }).join("");
   }
+  /* ---------- 主题按钮图标与面板：单枚流内 SVG（media 家族机制），JS 按当前模式换内容，不叠放、不靠选择器点亮 ---------- */
+  var MODE_ICONS = {
+    light: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    dark: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>',
+    black: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z" fill="currentColor"/></svg>'
+  };
+  function modeIcon(mode) { return MODE_ICONS[mode] || MODE_ICONS.black; }
+  function themePanelHTML(lang) {
+    var t = PANEL_TEXT;
+    return "<div class='theme-popover-panel' id='themePopover'><div class='panel-header'><span class='panel-title' id='ptTitle'>" + (lang === "en" ? t.title.en : t.title.zh) + "</span><span class='panel-hint' id='ptHint'>" + (lang === "en" ? t.hint.en : t.hint.zh) + "</span></div><div class='theme-swatch-grid' id='themeSwatchGrid'></div></div>";
+  }
   return {
     THEMES: THEMES, DARK: DARK, PANEL_TEXT: PANEL_TEXT,
     readA: readA, writeA: writeA,
     pressDrag: pressDrag, createStack: createStack, makeScrollLock: makeScrollLock,
     langCapsuleInner: langCapsuleInner, swatchHTML: swatchHTML,
+    modeIcon: modeIcon, themePanelHTML: themePanelHTML,
     PRESS_MS: 320, VIBRATE_OPEN: 18, VIBRATE_SLIDE: 8
   };
 })();
