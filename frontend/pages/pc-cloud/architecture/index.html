@@ -364,6 +364,7 @@ a.tag:hover{border-color:var(--accent);color:var(--accent)}
 .seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
 .topo-viewport{border-radius:18px}
 .topo-viewport.h-on{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.topo-viewport.h-on:not(.emb-rot):not(.land-fit){touch-action:pan-y}
 @media (max-width:900px){
 .topo-viewport.h-on{scrollbar-width:none}
 .topo-viewport.h-on::-webkit-scrollbar{display:none}
@@ -1710,7 +1711,7 @@ function updateGzUI(){
 var zoomed=gzScale>1.02||Math.abs(gzTx)>2||Math.abs(gzTy)>2;
 if(window.__syncResetBar)window.__syncResetBar();
 topoVp.classList.toggle('gz-on',gzScale>1.02);
-topoVp.style.touchAction=(gzScale>1.02||(typeof gzPinch!=='undefined'&&gzPinch))?'none':'pan-x pan-y';
+topoVp.style.touchAction=(gzScale>1.02||(typeof gzPinch!=='undefined'&&gzPinch))?'none':'';
 var zb=ge('zoomBtn');if(zb&&typeof landActive!=='undefined'&&landActive){zb.setAttribute('aria-label',gzScale>1.02?'看全图':'放大看');zb.title=gzScale>1.02?'看全图':'放大看';}
 }
 function resetGz(){gzScale=1;gzTx=0;gzTy=0;applyTopoTransform();topoVp.scrollLeft=0;topoVp.scrollTop=0;}
@@ -2137,7 +2138,7 @@ if(cfg.onUpdate)cfg.onUpdate(!!pinch);
 function onTouchGuard(e){
 if(cfg.isEnabled&&!cfg.isEnabled())return;
 var st=cfg.getState();
-if(e.touches.length>=2||st.s>1.02||animId||pinch||(cfg.isFitMode&&cfg.isFitMode())||cfg.takeoverPan){
+if(e.touches.length>=2||st.s>1.02||animId||pinch||(cfg.isFitMode&&cfg.isFitMode())){
 if(e.cancelable)e.preventDefault();
 }
 }
