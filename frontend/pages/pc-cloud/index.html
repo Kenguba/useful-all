@@ -1655,6 +1655,409 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
   html.matrix-active,body.matrix-active{overscroll-behavior:none !important}
   .mx-root{overscroll-behavior:none}
   .mx-root #matrix-content{touch-action:none;overscroll-behavior:none}
+  /* ---------- SPA 视图三（链式追溯网） ----------
+     结构与字号照链式模板定版冻结值；颜色一律经 --ct-* 映射到本页语义变量，
+     12 套 accent × 深/浅自动跟随，不带链式页原固定绿色、不借矩阵视图的作用域蓝 */
+  #viewChain[hidden]{display:none !important}
+  #viewChain section{margin-top:0}
+  .ct-root{
+    --ct-surface:var(--card-bg);
+    --ct-surface2:var(--specs-bg);
+    --ct-text:var(--text-primary);
+    --ct-muted:var(--text-secondary);
+    --ct-muted2:var(--text-muted);
+    --ct-border:var(--card-border);
+    --ct-border-subtle:var(--card-border);
+    --ct-border-strong:var(--line-strong);
+    --ct-accent:var(--theme-accent);
+    --ct-accent-strong:var(--theme-tag-text);
+    --ct-accent-text:var(--theme-tag-text);
+    --ct-accent-line:var(--line-strong);
+    --ct-btn-bg:var(--theme-accent);
+    --ct-accent-on:#ffffff;
+    --ct-row-hover:var(--specs-bg);
+    --ct-row-cur:var(--theme-tag-bg);
+    --ct-step-on-bg:var(--theme-tag-bg);
+    --ct-ptotal-bg:var(--theme-tag-bg);
+    --ct-edge:var(--line-strong);
+    --ct-edge-dim:var(--card-border);
+    --ct-edge-hl:var(--theme-accent);
+    --ct-node-bg:var(--card-bg);
+    --ct-node-bd:var(--card-border);
+    --ct-node-branch-bg:var(--specs-bg);
+    --ct-node-branch-bd:var(--line-strong);
+    --ct-node-pool-bg:var(--card-bg);
+    --ct-node-pool-bd:var(--line-strong);
+    --ct-node-dim-bg:var(--card-bg);
+    --ct-node-branch-dim-bg:var(--specs-bg);
+    --ct-node-pool-dim-bg:var(--card-bg);
+    --ct-node-dim-bd:var(--card-border);
+    --ct-node-dim-text:var(--text-muted);
+    --ct-node-dim-by:var(--text-muted);
+    --ct-node-hl-bg:var(--theme-tag-bg);
+    --ct-node-hl-bd:var(--theme-accent);
+    --ct-node-hl-by:var(--theme-tag-text);
+    --ct-node-sel-bg:var(--theme-tag-bg);
+    --ct-node-sel-bd:var(--theme-accent);
+    --ct-node-sel-text:var(--theme-tag-text);
+    --ct-root-bg:var(--theme-accent);
+    --ct-root-bd:var(--theme-accent);
+    --ct-root-text:#ffffff;
+    --ct-root-by:rgba(255,255,255,.85);
+    --ct-root-dim-bg:var(--theme-tag-bg);
+    --ct-root-dim-bd:var(--line-strong);
+    --ct-root-dim-text:var(--theme-tag-text);
+    --ct-badge-bg:var(--card-bg);
+    --ct-badge-fit-bd:var(--card-border);
+    --ct-badge-fit-text:var(--text-muted);
+    --ct-shadow:0 1px 3px color-mix(in srgb, var(--text-primary) 10%, transparent);
+    --ct-shadow-node:0 1px 2px color-mix(in srgb, var(--text-primary) 8%, transparent);
+    --ct-shadow-sel:0 2px 6px color-mix(in srgb, var(--text-primary) 14%, transparent);
+    height:100vh; height:100dvh;
+    display:flex; flex-direction:column;
+    background:var(--page-bg); color:var(--ct-text);
+    overflow:hidden; overscroll-behavior:none;
+  }
+  /* 布局改版：顶部工具栏整行撤掉——缩放百分比并入画布右下角与「回全图」的合并胶囊，
+     「看最贵的一条链」移入下方账表面板标题行之下；本站不设返回钮、标题字与独立「全图」钮 */
+  .ct-tbtn{
+    min-height:28px; padding:0 9px;
+    display:inline-flex; align-items:center; justify-content:center; gap:5px;
+    background:var(--ct-surface); color:var(--ct-text);
+    border:1px solid var(--ct-border); border-radius:8px;
+    font:inherit; font-size:11px; font-weight:600; cursor:pointer;
+    box-shadow:var(--ct-shadow);
+    transition:background-color .15s ease, border-color .15s ease;
+    -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none;
+    touch-action:manipulation;
+  }
+  .ct-tbtn svg{ width:14px; height:14px; flex:0 0 auto; }
+  .ct-tbtn:active{ background:var(--ct-surface2); }
+  .ct-tbtn:focus-visible{ outline:2px solid var(--ct-accent); outline-offset:2px; }
+  .ct-tbtn.primary{ background:var(--ct-btn-bg); border-color:var(--ct-btn-bg); color:var(--ct-accent-on); }
+  .ct-tbtn.primary:active{ background:var(--ct-btn-bg); border-color:var(--ct-btn-bg); }
+  /* 合并胶囊里的缩放百分比：只读小字，不再配加减钮，随捏合/双击由 JS 实时刷新（#ctZval 文本） */
+  .ct-zval{
+    display:inline-flex; align-items:center; justify-content:center;
+    min-width:22px; padding:0 0 0 6px;
+    font-size:8px; font-weight:700; color:var(--ct-muted);
+    font-variant-numeric:tabular-nums; white-space:nowrap;
+    user-select:none; -webkit-user-select:none;
+  }
+  @media (hover: hover){
+    .ct-tbtn:hover{ background:var(--ct-surface2); border-color:var(--ct-border-strong); }
+    .ct-tbtn.primary:hover{ background:var(--ct-btn-bg); border-color:var(--ct-btn-bg); }
+  }
+  .ct-content{
+    --split:50;
+    position:relative;
+    flex:1 1 auto; min-height:0; min-width:0;
+    display:flex; flex-direction:column;
+  }
+  .ct-stage{
+    flex:0 0 calc(var(--split) * 1%);
+    min-height:0; min-width:0;
+    padding:1px 12px 1px;
+    display:flex;
+  }
+  .ct-viewport{
+    position:relative; flex:1; min-height:0;
+    overflow:hidden;
+    isolation:isolate;
+    background-color:var(--ct-surface);
+    background-image:none;
+    border:1px solid var(--ct-border); border-radius:14px;
+    box-shadow:var(--ct-shadow);
+    touch-action:none;
+    cursor:grab;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .ct-viewport.grabbing{ cursor:grabbing; }
+  .ct-canvas{
+    position:absolute; left:0; top:0; z-index:1;
+    isolation:isolate;
+    transform-origin:0 0;
+  }
+  .ct-canvas.interacting{ will-change:transform; }
+  .ct-canvas.animating{ transition:transform .26s cubic-bezier(.22,1,.36,1); }
+  .ct-canvas svg{
+    position:absolute; left:0; top:0; z-index:1;
+    display:block; overflow:visible; pointer-events:none;
+  }
+  .ct-edge{
+    stroke:var(--ct-edge); stroke-width:1.5; stroke-linecap:round; fill:none;
+    transition:stroke .28s ease, stroke-width .28s ease;
+  }
+  .ct-edge.dim{ stroke:var(--ct-edge-dim); opacity:1; }
+  .ct-edge.hl{ stroke:var(--ct-edge-hl); stroke-width:2.4; }
+  .ct-node{
+    position:absolute; z-index:2;
+    width:148px; min-height:32px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:4px 8px 5px;
+    background-color:var(--ct-node-bg);
+    background-clip:border-box;
+    border:1.5px solid var(--ct-node-bd); border-radius:999px;
+    box-shadow:var(--ct-shadow-node);
+    opacity:1;
+    cursor:pointer; text-align:center;
+    transition:border-color .28s ease, background-color .28s ease, box-shadow .28s ease;
+    -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none;
+  }
+  .ct-node .nm{
+    display:block; font-size:10.5px; line-height:1.3;
+    word-break:normal; overflow-wrap:anywhere;
+    color:var(--ct-text);
+    transition:color .28s ease;
+  }
+  .ct-node .by{
+    font-size:9.5px; font-weight:700; color:var(--ct-muted);
+    white-space:nowrap; font-variant-numeric:tabular-nums;
+    transition:color .28s ease;
+  }
+  .ct-node.branch{ background-color:var(--ct-node-branch-bg); border-color:var(--ct-node-branch-bd); }
+  .ct-node.branch .nm{ font-size:12px; font-weight:800; }
+  .ct-node.pool{
+    background-color:var(--ct-node-pool-bg);
+    background-clip:border-box;
+    border-style:dashed; border-color:var(--ct-node-pool-bd);
+  }
+  .ct-node.dim{
+    z-index:2; opacity:1;
+    background-color:var(--ct-node-dim-bg);
+    border-color:var(--ct-node-dim-bd);
+    box-shadow:none;
+  }
+  .ct-node.dim .nm{ color:var(--ct-node-dim-text); }
+  .ct-node.dim .by{ color:var(--ct-node-dim-by); }
+  .ct-node.branch.dim{ background-color:var(--ct-node-branch-dim-bg); border-color:var(--ct-node-dim-bd); }
+  .ct-node.pool.dim{ background-color:var(--ct-node-pool-dim-bg); border-color:var(--ct-node-dim-bd); }
+  .ct-node.hl,
+  .ct-node.branch.hl,
+  .ct-node.pool.hl{
+    z-index:3; opacity:1;
+    border-style:solid; border-color:var(--ct-node-hl-bd);
+    background-color:var(--ct-node-hl-bg);
+    box-shadow:var(--ct-shadow-node);
+  }
+  .ct-node.hl .nm{ color:var(--ct-accent-strong); font-weight:700; }
+  .ct-node.hl .by{ color:var(--ct-node-hl-by); }
+  .ct-node.sel,
+  .ct-node.branch.sel,
+  .ct-node.pool.sel{
+    z-index:5; opacity:1;
+    border-style:solid; border-color:var(--ct-node-sel-bd);
+    background-color:var(--ct-node-sel-bg);
+    box-shadow:inset 0 0 0 0.5px var(--ct-node-sel-bd), var(--ct-shadow-sel);
+  }
+  .ct-node.sel .nm{ color:var(--ct-node-sel-text); font-weight:700; }
+  .ct-node.sel .by{ color:var(--ct-accent-text); }
+  .ct-node.root,
+  .ct-node.root.hl,
+  .ct-node.root.sel{
+    z-index:3; opacity:1;
+    background-color:var(--ct-root-bg);
+    border-color:var(--ct-root-bd);
+    box-shadow:var(--ct-shadow-node);
+  }
+  .ct-node.root.hl{ z-index:4; }
+  .ct-node.root.sel{
+    z-index:5;
+    box-shadow:0 0 0 1.5px var(--ct-surface), 0 0 0 3px var(--ct-accent), var(--ct-shadow-sel);
+  }
+  .ct-node.root .nm,
+  .ct-node.root.hl .nm,
+  .ct-node.root.sel .nm{ color:var(--ct-root-text); font-size:11px; font-weight:800; }
+  .ct-node.root .by,
+  .ct-node.root.hl .by,
+  .ct-node.root.sel .by{ color:var(--ct-root-by); }
+  .ct-node.root.dim{
+    z-index:2; opacity:1;
+    background-color:var(--ct-root-dim-bg);
+    border-color:var(--ct-root-dim-bd);
+    box-shadow:none;
+  }
+  .ct-node.root.dim .nm,
+  .ct-node.root.dim .by{ color:var(--ct-root-dim-text); }
+  .ct-node:focus-visible{ z-index:6; outline:2px solid var(--ct-accent); outline-offset:2px; }
+  @media (hover: hover){
+    .ct-node:not(.root):hover{ z-index:6; border-color:var(--ct-accent); }
+    .ct-node.dim:not(.root):hover{ background-color:var(--ct-node-bg); }
+    .ct-node.dim:not(.root):hover .nm{ color:var(--ct-text); }
+    .ct-node.dim:not(.root):hover .by{ color:var(--ct-muted); }
+  }
+  /* 画布右下角合并胶囊：左缩放百分比（只读小字）＋右「回全图」，一个控件、实底不透明，整体比旧徽章小一号 */
+  .ct-corner{
+    position:absolute; right:10px; bottom:10px; z-index:10;
+    display:inline-flex; align-items:stretch;
+    background-color:var(--ct-badge-bg);
+    border:1px solid var(--ct-border); border-radius:999px;
+    box-shadow:var(--ct-shadow-sel);
+    overflow:hidden;
+  }
+  .ct-badge-fit{
+    min-height:18px; padding:0 6px 0 4px;
+    display:inline-flex; align-items:center;
+    background-color:transparent; color:var(--ct-text);
+    border:0; border-left:1px solid var(--ct-border); border-radius:0;
+    font:inherit; font-size:8px; font-weight:700; cursor:pointer;
+    opacity:1;
+    transition:color .16s ease, background-color .16s ease;
+    -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+  }
+  .ct-badge-fit.at-fit{
+    color:var(--ct-badge-fit-text);
+  }
+  .ct-badge-fit:active{ background-color:var(--ct-surface2); color:var(--ct-text); }
+  .ct-badge-fit:focus-visible{ outline:2px solid var(--ct-accent); outline-offset:-2px; color:var(--ct-text); }
+  @media (hover: hover){
+    .ct-badge-fit:hover{ color:var(--ct-text); background-color:var(--ct-surface2); }
+  }
+  .ct-divider{
+    position:relative; z-index:8;
+    flex:0 0 auto; height:12px; margin:0 12px;
+    display:flex; align-items:center; justify-content:center;
+    cursor:row-resize;
+    touch-action:none;
+    overscroll-behavior:none;
+    border-radius:8px;
+    -webkit-tap-highlight-color:transparent;
+    -webkit-touch-callout:none;
+    user-select:none; -webkit-user-select:none;
+  }
+  .ct-divider::before{
+    content:"";
+    position:absolute;
+    left:0; right:0; top:-12px; bottom:-14px;
+    touch-action:none;
+    background:transparent;
+  }
+  .ct-divider .ct-grip{
+    pointer-events:none;
+    width:46px; height:4px; border-radius:999px;
+    background:var(--ct-border-strong);
+    transition:background-color .18s ease, width .18s ease, height .18s ease;
+  }
+  @media (hover: hover){
+    .ct-divider:hover .ct-grip{ width:52px; }
+  }
+  .ct-divider:active .ct-grip,
+  .ct-divider.dragging .ct-grip{ width:58px; background:var(--ct-accent); }
+  .ct-divider:focus-visible{ outline:2px solid var(--ct-accent); outline-offset:-2px; }
+  .ct-divider:focus-visible .ct-grip{ background:var(--ct-accent); }
+  body.ct-split-dragging{
+    user-select:none; -webkit-user-select:none;
+    overscroll-behavior:none;
+    cursor:row-resize;
+  }
+  body.ct-split-dragging.ct-split-dragging-h{ cursor:col-resize; }
+  body.ct-split-dragging .ct-viewport,
+  body.ct-split-dragging .ct-panel{
+    pointer-events:none;
+    touch-action:none;
+    overscroll-behavior:none;
+  }
+  .ct-panel{
+    flex:1 1 auto; min-height:0; min-width:0;
+    margin:0 12px 10px;
+    background:var(--ct-surface); border:1px solid var(--ct-border); border-radius:16px;
+    padding:0 16px 14px;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    touch-action:pan-y;
+    scrollbar-width:none; -ms-overflow-style:none;
+    box-shadow:var(--ct-shadow);
+  }
+  .ct-panel::-webkit-scrollbar{ display:none; }
+  .ct-panel .ct-empty{ font-size:13px; color:var(--ct-muted); line-height:1.65; padding:16px 2px 4px; }
+  .ct-panel .p-title{
+    font-size:13.5px; font-weight:700; line-height:1.55;
+    padding-top:14px; margin-bottom:6px; letter-spacing:.01em;
+  }
+  .ct-panel .p-title span{ color:var(--ct-accent-strong); }
+  /* 「看最贵的一条链」改版后落在面板里：标题行（空态为说明文字）下方、账表列头上方，左对齐 */
+  .ct-panel .p-actions{ display:flex; margin:0 0 6px; }
+  .ct-panel .p-actions .ct-tbtn{ min-height:20px; padding:0 8px; font-size:8px; border-radius:6px; }
+  .ct-panel .phead,.ct-panel .prow{
+    display:grid;
+    grid-template-columns:24px minmax(0,1fr) auto auto;
+    column-gap:12px; align-items:start;
+  }
+  .ct-panel .phead{
+    position:sticky; top:0; z-index:2;
+    background:var(--ct-surface);
+    padding:8px 8px 8px; margin:0 -8px 2px;
+    font-size:8px; font-weight:600; color:var(--ct-muted2);
+    border-bottom:1px solid var(--ct-border);
+  }
+  .ct-panel .phead .ph-num{ text-align:right; white-space:nowrap; }
+  .ct-panel .prows{ display:block; }
+  .ct-panel .prow{
+    position:relative; padding:8px 8px; margin:0 -8px;
+    border-radius:10px; font-size:12.5px; cursor:pointer;
+    transition:background-color .14s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .ct-panel .prow::after{
+    content:""; position:absolute; left:44px; right:8px; bottom:0; height:1px;
+    background:var(--ct-border-subtle); pointer-events:none;
+  }
+  .ct-panel .prow:last-child::after,
+  .ct-panel .prow.cur::after,
+  .ct-panel .prow.before-cur::after{ display:none; }
+  .ct-panel .prow.cur{ background:var(--ct-row-cur); }
+  .ct-panel .prow:active{ background:var(--ct-surface2); }
+  .ct-panel .prow:focus-visible{ outline:2px solid var(--ct-accent); outline-offset:-2px; }
+  @media (hover: hover){
+    .ct-panel .prow:hover{ background:var(--ct-row-hover); }
+    .ct-panel .prow.cur:hover{ background:var(--ct-row-cur); }
+  }
+  .ct-panel .prow .step{
+    width:20px; height:20px; border-radius:50%;
+    background:var(--ct-surface2); color:var(--ct-muted);
+    font-size:10.5px; font-weight:700; font-variant-numeric:tabular-nums;
+    display:inline-flex; align-items:center; justify-content:center;
+  }
+  .ct-panel .prow.on .step{ background:var(--ct-step-on-bg); color:var(--ct-accent-strong); }
+  .ct-panel .prow.cur .step{ background:var(--ct-btn-bg); color:var(--ct-accent-on); }
+  .ct-panel .pcell{ display:block; min-width:0; }
+  .ct-panel .pcell-num{ text-align:right; }
+  .ct-panel .pname{ display:block; line-height:1.35; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ct-panel .prow.cur .pname{ font-weight:700; color:var(--ct-accent-strong); }
+  .ct-panel .pnote{ display:block; font-size:11px; color:var(--ct-muted); line-height:1.45; min-height:16px; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ct-panel .pfig{ display:block; line-height:1.35; white-space:nowrap; font-weight:600; font-variant-numeric:tabular-nums; }
+  .ct-panel .pfig.dash{ color:var(--ct-muted2); font-weight:400; }
+  .ct-panel .pcum{ display:block; line-height:1.45; min-height:16px; white-space:nowrap; color:var(--ct-muted2); font-size:11px; font-variant-numeric:tabular-nums; }
+  .ct-panel .ptotal{
+    display:flex; align-items:center; gap:8px;
+    background:var(--ct-ptotal-bg);
+    border:1px solid var(--ct-accent-line);
+    border-radius:10px;
+    margin-top:12px; padding:11px 12px;
+    font-size:14px; font-weight:700; color:var(--ct-accent-strong);
+  }
+  .ct-panel .ptotal .tv{ margin-left:auto; text-align:right; font-variant-numeric:tabular-nums; }
+  .ct-panel .ptotal .tv small{ display:block; font-size:11.5px; font-weight:500; color:var(--ct-muted); margin-top:1px; }
+  .ct-panel .foot{ font-size:11px; color:var(--ct-muted2); margin-top:10px; line-height:1.55; }
+  @media (min-width: 920px){
+    .ct-content{ flex-direction:row; }
+    .ct-stage{ padding:1px 2px 10px 12px; }
+    .ct-divider{ width:14px; height:auto; margin:0; cursor:col-resize; }
+    .ct-divider::before{ top:0; bottom:0; left:-13px; right:-13px; }
+    .ct-divider .ct-grip{ width:4px; height:46px; }
+    .ct-panel{ flex:1 1 auto; margin:1px 12px 10px 1px; }
+  }
+  @media (min-width: 920px) and (hover: hover){
+    .ct-divider:hover .ct-grip{ width:4px; height:52px; }
+  }
+  @media (min-width: 920px){
+    .ct-divider:active .ct-grip,
+    .ct-divider.dragging .ct-grip{ width:4px; height:58px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .ct-edge,.ct-node,.ct-node .nm,.ct-node .by,.ct-canvas,.ct-tbtn,.ct-badge-fit,.ct-divider .ct-grip,.ct-panel .prow{ transition:none !important; }
+  }
+
 </style>
 </head>
 <body>
@@ -1721,6 +2124,16 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
         <span class="matrix-main">
           <span class="matrix-title">系统工程架构图</span>
           <span class="matrix-sub">七层拓扑、服务与部署关系总览</span>
+        </span>
+        <svg class="matrix-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+      </a>
+      <a class="matrix-link" href="#chain" id="chainLink" aria-label="打开链式追溯网">
+        <span class="matrix-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.2 16.9 10.4 8.6"/><path d="M13.7 8.4l3.1 8.5"/><circle cx="5.8" cy="18.8" r="2.2"/><circle cx="12" cy="6.2" r="2.2"/><circle cx="18.2" cy="18.8" r="2.2"/></svg>
+        </span>
+        <span class="matrix-main">
+          <span class="matrix-title">链式追溯网</span>
+          <span class="matrix-sub">四仓 README 调用链与逐节字节账</span>
         </span>
         <svg class="matrix-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
       </a>
@@ -2327,7 +2740,31 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
     <div class="pcd-scroll"></div>
     </template>
   </div>
-<script>
+
+  <!-- 视图三：链式追溯网（与前两视图同页切换，不跳外站；与云电脑空间同一份，首次进入才渲染） -->
+  <div class="ct-root" id="viewChain" hidden>
+    <!-- 顶部无工具栏：缩放百分比并入画布右下角合并胶囊，「最贵链」钮在下方账表面板里；
+         本站不设返回钮、标题字与独立「全图」钮（返回靠系统返回逐层回退） -->
+
+    <div class="ct-content" id="ctContent">
+      <main class="ct-stage">
+        <div class="ct-viewport" id="ctViewport" aria-label="链式追溯网画布，可拖动与捏合缩放">
+          <div class="ct-canvas" id="ctCanvas"></div>
+          <div class="ct-corner">
+            <span class="ct-zval" id="ctZval" aria-label="当前缩放百分比">100%</span>
+            <button type="button" class="ct-badge-fit at-fit" id="ctBtnFit2">回全图</button>
+          </div>
+        </div>
+      </main>
+
+      <div class="ct-divider" id="ctDivider" role="separator" tabindex="0" aria-orientation="horizontal" aria-valuemin="20" aria-valuemax="80" aria-valuenow="50" aria-label="拖动调节上下两个窗口的高度"><span class="ct-grip"></span></div>
+
+      <section class="ct-panel" id="ctPanel" aria-live="polite">
+        <div class="ct-empty">还没选 — 点网里任何一个节点，它从根一路过来的账就列在这里</div>
+        <div class="p-actions"><button type="button" class="ct-tbtn primary" data-maxchain="1">最贵链</button></div>
+      </section>
+    </div>
+  </div><script>
   (function(){
     /* ---------- 主题按钮：单击循环浅 → 深 → 纯黑，长按 320ms 弹 12 色面板滑动选（公共件 pressDrag） ---------- */
     var KEY = 'ai-yun-theme';
@@ -5134,15 +5571,1003 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
 </script>
 
 <script>
-  /* ---------- SPA 双视图路由：视图一机器列表 / 视图二矩阵框架图 ----------
+  /* ---------- 视图三链式追溯网引擎：与云电脑空间同一份（数据逐字节照录模板库 example-data.json）；
+     首次进入链式视图才初始化（__aiYunChainActivate），之后每次进入只刷新布局 ---------- */
+window.__aiYunChainActivate = function () {
+  var inited = false,
+    api = null;
+  function activate() {
+    if (!inited) {
+      inited = true;
+      api = initChain();
+    } else if (api && api.onShow) api.onShow();
+  }
+  function initChain() {
+    var DATA = {
+      "title": "四仓 README 链 · 链式追溯网",
+      "trees": [{
+        "name": "根 AGENTS.md (统一正本)",
+        "bytes": 1598,
+        "children": [{
+          "name": "jpcard",
+          "bytes": 0,
+          "children": [{
+            "bytes": 6633,
+            "children": [{
+              "bytes": 5579,
+              "children": [{
+                "bytes": 1976,
+                "children": [{
+                  "bytes": 316940,
+                  "name": "按需池 · h5/规范 23 份",
+                  "note": "盘点/验证类大文档, 一次任务只触发其中一份"
+                }],
+                "name": "h5/规范/README.md"
+              }],
+              "name": "h5/README.md"
+            }, {
+              "bytes": 5406,
+              "children": [{
+                "bytes": 4101,
+                "name": "mobile/docs/dev-rules.md",
+                "note": "收编自 mobile/AGENTS, 改 Flutter/Dart 时才读"
+              }, {
+                "bytes": 2475,
+                "children": [{
+                  "bytes": 6460,
+                  "name": "mobile/docs/concise-reference/README.md"
+                }, {
+                  "bytes": 104839,
+                  "name": "按需池 · mobile/docs 14 份"
+                }],
+                "name": "mobile/docs/README.md"
+              }],
+              "name": "mobile/README.md"
+            }, {
+              "bytes": 9777,
+              "children": [{
+                "bytes": 76272,
+                "name": "按需池 · eg (docs + 规范 10 份)"
+              }],
+              "name": "eg/README.md"
+            }, {
+              "bytes": 5658,
+              "children": [{
+                "bytes": 28044,
+                "name": "按需 · startup-validation"
+              }],
+              "name": "hybrid-app/README.md"
+            }, {
+              "bytes": 5474,
+              "children": [{
+                "bytes": 304,
+                "name": "脚本/keys/README.md"
+              }, {
+                "bytes": 20814,
+                "name": "按需池 · 脚本 (DOCKER_DEPLOY 等 4 份)"
+              }],
+              "name": "脚本/README.md"
+            }, {
+              "bytes": 1104,
+              "name": "测试/README.md"
+            }, {
+              "bytes": 4757,
+              "name": "规范/协作与效率.md (共用按需)",
+              "note": "多 Agent 协作时才读"
+            }, {
+              "bytes": 6829,
+              "name": "规范/仓库规矩.md (共用按需)",
+              "note": "本仓自有老规矩"
+            }],
+            "name": "根 README.md"
+          }]
+        }, {
+          "name": "jpdict",
+          "bytes": 0,
+          "children": [{
+            "bytes": 3114,
+            "children": [{
+              "bytes": 1149,
+              "name": "app/README.md"
+            }, {
+              "bytes": 1054,
+              "children": [{
+                "bytes": 72855,
+                "name": "按需池 · docs (细则 + style 6 份 + style.md)"
+              }],
+              "name": "docs/README.md"
+            }, {
+              "bytes": 876,
+              "name": "scripts/README.md"
+            }, {
+              "bytes": 809,
+              "children": [{
+                "bytes": 799,
+                "name": "tests/vectors/README.md"
+              }],
+              "name": "tests/README.md"
+            }, {
+              "bytes": 737,
+              "name": "signing/README.md"
+            }, {
+              "bytes": 4757,
+              "name": "规范/协作与效率.md (共用按需)"
+            }, {
+              "bytes": 5442,
+              "name": "规范/仓库规矩.md (共用按需)"
+            }],
+            "name": "根 README.md"
+          }]
+        }, {
+          "name": "useful-budget",
+          "bytes": 0,
+          "children": [{
+            "bytes": 6050,
+            "children": [{
+              "bytes": 3886,
+              "children": [{
+                "bytes": 11714,
+                "name": "frontend/pages/ip-check/README.md",
+                "note": "README 链全场最贵的项目链"
+              }, {
+                "bytes": 5321,
+                "name": "frontend/pages/blog-notes/README.md"
+              }, {
+                "bytes": 4891,
+                "name": "frontend/pages/skill-board/README.md"
+              }, {
+                "bytes": 4476,
+                "name": "frontend/pages/ai-shop/README.md"
+              }, {
+                "bytes": 2329,
+                "children": [{
+                  "bytes": 6926,
+                  "name": "packs/lp2/README.md"
+                }],
+                "name": "frontend/pages/motion/packs/README.md"
+              }, {
+                "bytes": 17319,
+                "name": "按需池 · frontend/规范 8 份"
+              }],
+              "name": "frontend/README.md"
+            }, {
+              "bytes": 7067,
+              "children": [{
+                "bytes": 2868,
+                "children": [{
+                  "bytes": 49334,
+                  "name": "按需池 · 微信桥 (架构 + 可行方案)"
+                }],
+                "name": "backend/wechat-bridge/README.md"
+              }],
+              "name": "backend/README.md"
+            }, {
+              "bytes": 9306,
+              "children": [{
+                "bytes": 33636,
+                "name": "按需池 · 脚本 6 份"
+              }],
+              "name": "脚本/README.md"
+            }, {
+              "bytes": 22325,
+              "name": "按需池 · hub 模块 audit 6 份",
+              "note": "hub 无下级 README, 直接挂根"
+            }, {
+              "bytes": 4757,
+              "name": "规范/协作与效率.md (共用按需)"
+            }],
+            "name": "根 README.md"
+          }]
+        }, {
+          "name": "draft",
+          "bytes": 0,
+          "children": [{
+            "bytes": 5790,
+            "children": [{
+              "bytes": 1329,
+              "name": "欧陆笔记/README.md"
+            }, {
+              "bytes": 958,
+              "name": "java/README.md"
+            }, {
+              "bytes": 693,
+              "name": "修改词根词典词源笔记/README.md"
+            }, {
+              "bytes": 653,
+              "name": "图片标记/README.md"
+            }, {
+              "bytes": 589,
+              "name": "获取mdx单词/README.md"
+            }, {
+              "bytes": 4757,
+              "name": "规范/协作与效率.md (共用按需)"
+            }],
+            "name": "根 README.md"
+          }]
+        }]
+      }]
+    };
+    var byId = {},
+      edges = [],
+      seq = 0;
+    function flatten(node, parent, depth, out) {
+      var id = "n" + seq++;
+      var rec = {
+        id: id,
+        name: String(node.name || ""),
+        bytes: Number(node.bytes) || 0,
+        note: node.note ? String(node.note) : "",
+        parent: parent,
+        depth: depth,
+        children: [],
+        x: 0,
+        y: 0,
+        h: 32,
+        cy: 0
+      };
+      byId[id] = rec;
+      out.push(rec);
+      if (parent) {
+        byId[parent].children.push(id);
+        edges.push([parent, id]);
+      }
+      (node.children || []).forEach(function (c) {
+        flatten(c, id, depth + 1, out);
+      });
+      return rec;
+    }
+    var NW = 148,
+      DX = 166,
+      DY = 37;
+    var allRecs = [];
+    (DATA.trees || []).forEach(function (t) {
+      flatten(t, null, 0, allRecs);
+    });
+    var L = {
+      w: 0,
+      h: 0
+    };
+    (function computeLayout() {
+      var slot = 0;
+      function place(rec) {
+        if (!rec.children.length) {
+          rec.y = slot * DY + 6;
+          slot++;
+        } else {
+          rec.children.forEach(function (cid) {
+            place(byId[cid]);
+          });
+          rec.y = (byId[rec.children[0]].y + byId[rec.children[rec.children.length - 1]].y) / 2;
+        }
+        rec.x = rec.depth * DX + 6;
+      }
+      var roots = allRecs.filter(function (r) {
+        return !r.parent;
+      });
+      roots.forEach(place);
+      var maxDepth = allRecs.length ? Math.max.apply(null, allRecs.map(function (r) {
+        return r.depth;
+      })) : 0;
+      L.h = Math.max(80, slot * DY + 12);
+      L.w = maxDepth * DX + NW + 12;
+    })();
+    function fmt(b) {
+      return b.toLocaleString("en-US") + " B";
+    }
+    function tok(b) {
+      return Math.round(b / 3).toLocaleString("en-US");
+    }
+    function esc(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+    function pathOf(id) {
+      var p = [],
+        cur = id;
+      while (cur && byId[cur]) {
+        p.unshift(cur);
+        cur = byId[cur].parent;
+      }
+      return p;
+    }
+    function pathSum(id) {
+      return pathOf(id).reduce(function (s, x) {
+        return s + byId[x].bytes;
+      }, 0);
+    }
+    var maxLeaf = null,
+      maxSum = -1;
+    allRecs.forEach(function (r) {
+      if (!r.children.length) {
+        var s = pathSum(r.id);
+        if (s > maxSum) {
+          maxSum = s;
+          maxLeaf = r;
+        }
+      }
+    });
+    var rootEl = document.getElementById("viewChain");
+    var viewport = document.getElementById("ctViewport");
+    var canvas = document.getElementById("ctCanvas");
+    var fitBadge = document.getElementById("ctBtnFit2");
+    canvas.style.width = L.w + "px";
+    canvas.style.height = L.h + "px";
+    var POOL_RE = /^按需(?:池|\s*·)/;
+    var nodeEls = {};
+    var suppressClickUntil = 0;
+    allRecs.forEach(function (r) {
+      var d = document.createElement("div");
+      var isPool = r.depth > 0 && r.bytes > 0 && POOL_RE.test(r.name);
+      d.className = "ct-node" + (r.depth === 0 ? " root" : r.bytes === 0 ? " branch" : isPool ? " pool" : "");
+      d.id = "ctw-" + r.id;
+      d.style.left = r.x + "px";
+      d.style.top = r.y + "px";
+      d.setAttribute("role", "button");
+      d.setAttribute("tabindex", "0");
+      d.setAttribute("aria-label", r.name + (r.bytes ? "，" + fmt(r.bytes) : ""));
+      var nm = document.createElement("span");
+      nm.className = "nm";
+      nm.textContent = r.name;
+      if (r.bytes) {
+        var by = document.createElement("span");
+        by.className = "by";
+        by.textContent = " · " + fmt(r.bytes);
+        nm.appendChild(by);
+      }
+      d.appendChild(nm);
+      if (r.note) d.title = r.note;
+      d.addEventListener("click", function () {
+        if (Date.now() < suppressClickUntil) return;
+        select(r.id, true);
+      });
+      d.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          select(r.id, true);
+        }
+      });
+      canvas.appendChild(d);
+      nodeEls[r.id] = d;
+    });
+    (function relayout() {
+      allRecs.forEach(function (r) {
+        r.h = nodeEls[r.id].offsetHeight || 32;
+        r.cy = 0;
+      });
+      var cursor = 6;
+      function place(rec) {
+        if (!rec.children.length) {
+          rec.cy = cursor + rec.h / 2;
+          cursor += Math.max(DY, rec.h + 7);
+        } else {
+          rec.children.forEach(function (cid) {
+            place(byId[cid]);
+          });
+          rec.cy = (byId[rec.children[0]].cy + byId[rec.children[rec.children.length - 1]].cy) / 2;
+        }
+      }
+      var roots = allRecs.filter(function (r) {
+        return !r.parent;
+      });
+      roots.forEach(function (root, idx) {
+        if (idx > 0) cursor += 16;
+        place(root);
+      });
+      L.h = Math.max(80, cursor + 4);
+      allRecs.forEach(function (r) {
+        nodeEls[r.id].style.top = r.cy - r.h / 2 + "px";
+      });
+      canvas.style.height = L.h + "px";
+    })();
+    var svgNS = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("width", L.w);
+    svg.setAttribute("height", L.h);
+    var edgeEls = {};
+    edges.forEach(function (e) {
+      var a = byId[e[0]],
+        b = byId[e[1]];
+      var x1 = a.x + NW,
+        y1 = a.cy,
+        x2 = b.x,
+        y2 = b.cy;
+      var mx = (x1 + x2) / 2;
+      var line = document.createElementNS(svgNS, "path");
+      line.setAttribute("d", "M" + x1 + " " + y1 + " C" + mx + " " + y1 + ", " + mx + " " + y2 + ", " + x2 + " " + y2);
+      line.setAttribute("class", "ct-edge");
+      var key = e[0] + "-" + e[1];
+      line.id = "cte-" + key;
+      svg.appendChild(line);
+      edgeEls[key] = line;
+    });
+    canvas.insertBefore(svg, canvas.firstChild);
+    var panel = document.getElementById("ctPanel");
+    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var selectedId = null;
+    function storeSel(id) {
+      try {
+        if (id) localStorage.setItem("ai-yun-chain-sel", id);else localStorage.removeItem("ai-yun-chain-sel");
+      } catch (err) {}
+    }
+    function select(id, save) {
+      if (!byId[id]) return;
+      selectedId = id;
+      var path = pathOf(id),
+        inPath = {};
+      path.forEach(function (x) {
+        inPath[x] = 1;
+      });
+      Object.keys(byId).forEach(function (x) {
+        var w = nodeEls[x];
+        if (!w) return;
+        var on = !!inPath[x];
+        w.classList.toggle("hl", on);
+        w.classList.toggle("sel", x === id);
+        w.classList.toggle("dim", !on);
+        w.style.transitionDelay = !reduced && on ? path.indexOf(x) * 90 + "ms" : "0ms";
+      });
+      edges.forEach(function (e) {
+        var line = edgeEls[e[0] + "-" + e[1]];
+        if (!line) return;
+        var on = !!(inPath[e[0]] && inPath[e[1]]);
+        line.classList.toggle("hl", on);
+        line.classList.toggle("dim", !on);
+        line.style.transitionDelay = !reduced && on ? path.indexOf(e[1]) * 90 + "ms" : "0ms";
+      });
+      var total = pathSum(id),
+        cum = 0,
+        html = "";
+      html += '<div class="p-title">追溯到 <span>' + esc(byId[id].name) + '</span> 的来路，共 ' + path.length + ' 节</div>';
+      html += '<div class="p-actions"><button type="button" class="ct-tbtn primary" data-maxchain="1">最贵链</button></div>';
+      html += '<div class="phead"><span></span><span>文件</span>' + '<span class="ph-num">字节·累计</span>' + '<span class="ph-num">token·累计</span></div>';
+      html += '<div class="prows">';
+      path.forEach(function (x, i) {
+        var r = byId[x];
+        cum += r.bytes;
+        var isCur = x === id;
+        var beforeCur = i + 1 < path.length && path[i + 1] === id;
+        var sub = r.note ? "注：" + esc(r.note) : r.bytes ? "" : "分仓节点，不占字节";
+        html += '<div class="prow on' + (isCur ? " cur" : "") + (beforeCur ? " before-cur" : "") + '" data-nid="' + x + '" role="button" tabindex="0" title="点这行，网上定位到这一节"><span class="step">' + (i + 1) + '</span>' + '<span class="pcell"><span class="pname" title="' + esc(r.name) + '">' + esc(r.name) + '</span>' + '<span class="pnote">' + (sub || "&nbsp;") + '</span></span>' + (r.bytes ? '<span class="pcell pcell-num"><span class="pfig">' + fmt(r.bytes) + '</span><span class="pcum">' + fmt(cum) + '</span></span>' + '<span class="pcell pcell-num"><span class="pfig">' + tok(r.bytes) + '</span><span class="pcum">' + tok(cum) + '</span></span>' : '<span class="pcell pcell-num"><span class="pfig dash">—</span><span class="pcum">&nbsp;</span></span>' + '<span class="pcell pcell-num"><span class="pfig dash">—</span><span class="pcum">&nbsp;</span></span>') + '</div>';
+      });
+      html += '</div>';
+      html += '<div class="ptotal"><span>这条链一共（按最大算）</span><span class="tv">' + fmt(total) + '<small>约 ' + tok(total) + ' token</small></span></div>';
+      html += '<div class="foot">token 按中文 Markdown 约 3 B ≈ 1 token 估算；路径走到被点节点为止，沿途文件全算上；点上面任意一行，网上会定位到那一节</div>';
+      panel.innerHTML = html;
+      panel.scrollTop = 0;
+      if (save) storeSel(id);
+    }
+    function locateFromPanel(id) {
+      select(id, true);
+      centerOn(id, true);
+    }
+    panel.addEventListener("click", function (e) {
+      var maxBtn = e.target && e.target.closest ? e.target.closest("[data-maxchain]") : null;
+      if (maxBtn) {
+        showMaxChain();
+        return;
+      }
+      var row = e.target && e.target.closest ? e.target.closest("[data-nid]") : null;
+      if (row) locateFromPanel(row.getAttribute("data-nid"));
+    });
+    panel.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      var row = e.target && e.target.closest ? e.target.closest("[data-nid]") : null;
+      if (row) {
+        e.preventDefault();
+        locateFromPanel(row.getAttribute("data-nid"));
+      }
+    });
+    var view = {
+      s: 1,
+      x: 0,
+      y: 0
+    };
+    var fitScale = 1,
+      fitX = 0,
+      fitY = 0,
+      interacted = false;
+    var zval = document.getElementById("ctZval");
+    var idleTimer = null,
+      animTimer = null;
+    function stopAnim() {
+      canvas.classList.remove("animating");
+      if (animTimer) {
+        clearTimeout(animTimer);
+        animTimer = null;
+      }
+    }
+    function markInteracting() {
+      stopAnim();
+      canvas.classList.add("interacting");
+      if (idleTimer) clearTimeout(idleTimer);
+      idleTimer = setTimeout(function () {
+        canvas.classList.remove("interacting");
+        idleTimer = null;
+      }, 180);
+    }
+    function runAnimated(fn) {
+      if (!reduced) {
+        canvas.classList.add("animating");
+        if (animTimer) clearTimeout(animTimer);
+        animTimer = setTimeout(function () {
+          canvas.classList.remove("animating");
+          animTimer = null;
+        }, 280);
+      }
+      fn();
+    }
+    function updateFitBadge() {
+      if (!fitBadge) return;
+      var atFit = Math.abs(view.s - fitScale) < 0.01 && Math.abs(view.x - fitX) < 3 && Math.abs(view.y - fitY) < 3;
+      fitBadge.classList.toggle("at-fit", atFit);
+    }
+    function clampAxis(t, size, vsize) {
+      var m = 140;
+      if (size > vsize) return Math.min(Math.max(t, vsize - size - m), m);
+      return Math.min(Math.max(t, -m), vsize - size + m);
+    }
+    function clampPan() {
+      view.x = clampAxis(view.x, L.w * view.s, viewport.clientWidth);
+      view.y = clampAxis(view.y, L.h * view.s, viewport.clientHeight);
+    }
+    function apply() {
+      clampPan();
+      canvas.style.transform = "translate(" + view.x + "px," + view.y + "px) scale(" + view.s + ")";
+      zval.textContent = Math.round(view.s * 100) + "%";
+      updateFitBadge();
+    }
+    function fit(animate) {
+      var doFit = function () {
+        var vw = viewport.clientWidth || 320,
+          vh = viewport.clientHeight || 320;
+        fitScale = Math.min((vw - 14) / L.w, (vh - 14) / L.h, 1);
+        fitX = (vw - L.w * fitScale) / 2;
+        fitY = (vh - L.h * fitScale) / 2;
+        view.s = fitScale;
+        view.x = fitX;
+        view.y = fitY;
+        apply();
+      };
+      if (animate) runAnimated(doFit);else {
+        stopAnim();
+        doFit();
+      }
+    }
+    function centerOn(id, animate) {
+      var r = byId[id];
+      if (!r) return;
+      interacted = true;
+      var doCenter = function () {
+        view.x = viewport.clientWidth / 2 - (r.x + NW / 2) * view.s;
+        view.y = viewport.clientHeight / 2 - r.cy * view.s;
+        apply();
+      };
+      if (animate) runAnimated(doCenter);else {
+        stopAnim();
+        doCenter();
+      }
+    }
+    function zoomAt(cx, cy, ns) {
+      ns = Math.min(3, Math.max(fitScale * 0.45, ns));
+      view.x = cx - (cx - view.x) * (ns / view.s);
+      view.y = cy - (cy - view.y) * (ns / view.s);
+      view.s = ns;
+      apply();
+    }
+    function viewPoint(clientX, clientY) {
+      var rect = viewport.getBoundingClientRect();
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top
+      };
+    }
+    var pointers = new Map();
+    var downPos = null,
+      gestureMoved = false;
+    var pinchDist = 0,
+      pinchMid = null;
+    var lastTapTime = 0,
+      lastTapPos = null;
+    function resetPinchBaseline() {
+      if (pointers.size === 2) {
+        var pts = Array.from(pointers.values());
+        pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        pinchMid = {
+          x: (pts[0].x + pts[1].x) / 2,
+          y: (pts[0].y + pts[1].y) / 2
+        };
+      } else {
+        pinchDist = 0;
+        pinchMid = null;
+      }
+    }
+    viewport.addEventListener("pointerdown", function (e) {
+      if (rootEl.hidden || dragSplit) return;
+      if (e.pointerType === "mouse" && typeof e.button === "number" && e.button > 0) return;
+      if (e.target && e.target.closest && e.target.closest("button")) return;
+      stopAnim();
+      pointers.set(e.pointerId, {
+        x: e.clientX,
+        y: e.clientY
+      });
+      if (pointers.size === 1) {
+        downPos = {
+          x: e.clientX,
+          y: e.clientY
+        };
+        gestureMoved = false;
+      }
+      if (pointers.size === 2) {
+        gestureMoved = true;
+        interacted = true;
+        resetPinchBaseline();
+        markInteracting();
+      }
+      viewport.classList.add("grabbing");
+    });
+    window.addEventListener("pointermove", function (e) {
+      if (rootEl.hidden || dragSplit || !pointers.has(e.pointerId)) return;
+      var prev = pointers.get(e.pointerId);
+      pointers.set(e.pointerId, {
+        x: e.clientX,
+        y: e.clientY
+      });
+      if (pointers.size === 1) {
+        var dx = e.clientX - prev.x,
+          dy = e.clientY - prev.y;
+        if (downPos && Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 7) {
+          gestureMoved = true;
+          interacted = true;
+        }
+        if (gestureMoved) {
+          markInteracting();
+          view.x += dx;
+          view.y += dy;
+          apply();
+        }
+      } else if (pointers.size === 2) {
+        gestureMoved = true;
+        interacted = true;
+        markInteracting();
+        var pts = Array.from(pointers.values());
+        var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        var mid = {
+          x: (pts[0].x + pts[1].x) / 2,
+          y: (pts[0].y + pts[1].y) / 2
+        };
+        if (pinchDist > 0 && pinchMid) {
+          view.x += mid.x - pinchMid.x;
+          view.y += mid.y - pinchMid.y;
+          var p = viewPoint(mid.x, mid.y);
+          zoomAt(p.x, p.y, view.s * (d / pinchDist));
+        }
+        pinchDist = d;
+        pinchMid = mid;
+      }
+    }, {
+      passive: true
+    });
+    function endPointer(e) {
+      if (rootEl.hidden || !pointers.has(e.pointerId)) return;
+      var wasPinch = pointers.size >= 2;
+      pointers.delete(e.pointerId);
+      resetPinchBaseline();
+      if (pointers.size === 1) {
+        var rest = Array.from(pointers.values())[0];
+        downPos = {
+          x: rest.x,
+          y: rest.y
+        };
+      }
+      if (pointers.size === 0) {
+        viewport.classList.remove("grabbing");
+        if (gestureMoved || wasPinch) {
+          suppressClickUntil = Date.now() + 250;
+        } else if (downPos && e.pointerType !== "mouse") {
+          var now = Date.now();
+          var onNode = e.target && e.target.closest && e.target.closest(".ct-node");
+          if (!onNode && lastTapPos && now - lastTapTime < 320 && Math.hypot(e.clientX - lastTapPos.x, e.clientY - lastTapPos.y) < 32) {
+            fit(true);
+            interacted = false;
+            lastTapTime = 0;
+            lastTapPos = null;
+          } else if (!onNode) {
+            lastTapTime = now;
+            lastTapPos = {
+              x: e.clientX,
+              y: e.clientY
+            };
+          }
+        }
+        downPos = null;
+        gestureMoved = false;
+      }
+    }
+    window.addEventListener("pointerup", endPointer);
+    window.addEventListener("pointercancel", endPointer);
+    viewport.addEventListener("wheel", function (e) {
+      if (rootEl.hidden || dragSplit) return;
+      e.preventDefault();
+      interacted = true;
+      markInteracting();
+      var p = viewPoint(e.clientX, e.clientY);
+      var f = Math.exp(-e.deltaY * 0.0016);
+      zoomAt(p.x, p.y, view.s * f);
+    }, {
+      passive: false
+    });
+    viewport.addEventListener("dblclick", function (e) {
+      if (e.target && e.target.closest && (e.target.closest(".ct-node") || e.target.closest("button"))) return;
+      fit(true);
+      interacted = false;
+    });
+    fitBadge.addEventListener("click", function () {
+      fit(true);
+      interacted = false;
+    });
+    function showMaxChain() {
+      if (!maxLeaf) return;
+      select(maxLeaf.id, true);
+      interacted = true;
+      runAnimated(function () {
+        var target = Math.max(view.s, Math.min(1.15, fitScale * 2.2));
+        view.s = target;
+        view.x = viewport.clientWidth / 2 - (maxLeaf.x + NW / 2) * view.s;
+        view.y = viewport.clientHeight / 2 - maxLeaf.cy * view.s;
+        apply();
+      });
+    }
+    var contentEl = document.getElementById("ctContent");
+    var stageEl = contentEl.querySelector(".ct-stage");
+    var divider = document.getElementById("ctDivider");
+    var SPLIT_BP = 920,
+      SPLIT_MIN = 20,
+      SPLIT_MAX = 80;
+    var splitVal = 50,
+      dragSplit = null,
+      lastTouchEndAt = 0;
+    try {
+      var savedSplit = parseFloat(localStorage.getItem("ai-yun-chain-split"));
+      if (isFinite(savedSplit)) splitVal = Math.min(SPLIT_MAX, Math.max(SPLIT_MIN, savedSplit));
+    } catch (err) {}
+    function isHoriz() {
+      return window.innerWidth >= SPLIT_BP;
+    }
+    function safePrevent(e) {
+      if (e && e.cancelable !== false) e.preventDefault();
+    }
+    function findTouchById(list, id) {
+      if (!list) return null;
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].identifier === id) return list[i];
+      }
+      return null;
+    }
+    function syncDividerA11y() {
+      var horiz = isHoriz();
+      divider.setAttribute("aria-orientation", horiz ? "vertical" : "horizontal");
+      divider.setAttribute("aria-valuemin", String(SPLIT_MIN));
+      divider.setAttribute("aria-valuemax", String(SPLIT_MAX));
+      divider.setAttribute("aria-valuenow", String(Math.round(splitVal)));
+      divider.setAttribute("aria-label", horiz ? "拖动调节左右两个窗口的宽度" : "拖动调节上下两个窗口的高度");
+    }
+    function syncViewportAfterSplit() {
+      if (rootEl.hidden) return;
+      stopAnim();
+      if (!interacted) fit(false);else apply();
+    }
+    function setSplit(v, skipViewportSync) {
+      var n = Number(v);
+      if (!isFinite(n)) return;
+      splitVal = Math.round(Math.min(SPLIT_MAX, Math.max(SPLIT_MIN, n)) * 100) / 100;
+      contentEl.style.setProperty("--split", String(splitVal));
+      if (stageEl) stageEl.style.flexBasis = splitVal + "%";
+      divider.setAttribute("aria-valuenow", String(Math.round(splitVal)));
+      try {
+        localStorage.setItem("ai-yun-chain-split", String(splitVal));
+      } catch (err) {}
+      if (!skipViewportSync) syncViewportAfterSplit();
+    }
+    function startSplitDrag(mode, id, clientX, clientY) {
+      var rect = contentEl.getBoundingClientRect();
+      var horiz = isHoriz();
+      var size = horiz ? rect.width : rect.height;
+      if (!size || !isFinite(size) || size <= 0) return false;
+      dragSplit = {
+        mode: mode,
+        pointerId: mode === "pointer" ? id : null,
+        touchId: mode === "touch" ? id : null,
+        movedByPointer: false,
+        x: clientX,
+        y: clientY,
+        size: size,
+        start: splitVal,
+        horiz: horiz
+      };
+      divider.classList.add("dragging");
+      if (document.body && document.body.classList) {
+        document.body.classList.add("ct-split-dragging");
+        document.body.classList.toggle("ct-split-dragging-h", horiz);
+      }
+      return true;
+    }
+    function moveSplitDrag(clientX, clientY) {
+      if (!dragSplit) return;
+      var delta = dragSplit.horiz ? clientX - dragSplit.x : clientY - dragSplit.y;
+      setSplit(dragSplit.start + delta / dragSplit.size * 100);
+    }
+    function endSplitDrag() {
+      if (!dragSplit) return;
+      var pid = dragSplit.pointerId;
+      dragSplit = null;
+      if (pid !== null && divider.releasePointerCapture) {
+        try {
+          divider.releasePointerCapture(pid);
+        } catch (err) {}
+      }
+      divider.classList.remove("dragging");
+      if (document.body && document.body.classList) {
+        document.body.classList.remove("ct-split-dragging", "ct-split-dragging-h");
+      }
+    }
+    divider.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse") {
+        if (typeof e.button === "number" && e.button > 0) return;
+        if (Date.now() - lastTouchEndAt < 500) return;
+      }
+      if (dragSplit) return;
+      safePrevent(e);
+      e.stopPropagation();
+      if (!startSplitDrag("pointer", e.pointerId, e.clientX, e.clientY)) return;
+      if (divider.setPointerCapture) {
+        try {
+          divider.setPointerCapture(e.pointerId);
+        } catch (err) {}
+      }
+    });
+    window.addEventListener("pointermove", function (e) {
+      if (!dragSplit || dragSplit.mode !== "pointer") return;
+      if (e.pointerId !== dragSplit.pointerId) return;
+      dragSplit.movedByPointer = true;
+      safePrevent(e);
+      moveSplitDrag(e.clientX, e.clientY);
+    }, {
+      passive: false
+    });
+    function onWindowPointerEnd(e) {
+      if (!dragSplit || dragSplit.mode !== "pointer") return;
+      if (e.pointerId !== dragSplit.pointerId) return;
+      endSplitDrag();
+    }
+    window.addEventListener("pointerup", onWindowPointerEnd);
+    window.addEventListener("pointercancel", onWindowPointerEnd);
+    divider.addEventListener("touchstart", function (e) {
+      var t = e.changedTouches && e.changedTouches[0];
+      if (!t) return;
+      safePrevent(e);
+      e.stopPropagation();
+      if (dragSplit) {
+        if (dragSplit.mode === "pointer" && dragSplit.touchId === null) {
+          dragSplit.touchId = t.identifier;
+        }
+        return;
+      }
+      startSplitDrag("touch", t.identifier, t.clientX, t.clientY);
+    }, {
+      passive: false
+    });
+    function onTouchMove(e) {
+      if (!dragSplit) return;
+      var tid = dragSplit.touchId;
+      var t = tid !== null ? findTouchById(e.touches, tid) || findTouchById(e.changedTouches, tid) : null;
+      if (!t) return;
+      safePrevent(e);
+      e.stopPropagation();
+      if (dragSplit.mode === "pointer") {
+        if (dragSplit.movedByPointer) return;
+        dragSplit.mode = "touch";
+        dragSplit.pointerId = null;
+      }
+      moveSplitDrag(t.clientX, t.clientY);
+    }
+    divider.addEventListener("touchmove", onTouchMove, {
+      passive: false
+    });
+    window.addEventListener("touchmove", onTouchMove, {
+      passive: false
+    });
+    function onTouchEnd(e) {
+      if (e.target === divider) lastTouchEndAt = Date.now();
+      if (!dragSplit || dragSplit.touchId === null) return;
+      var t = findTouchById(e.changedTouches, dragSplit.touchId);
+      if (!t) return;
+      lastTouchEndAt = Date.now();
+      e.stopPropagation();
+      endSplitDrag();
+    }
+    divider.addEventListener("touchend", onTouchEnd);
+    divider.addEventListener("touchcancel", onTouchEnd);
+    window.addEventListener("touchend", onTouchEnd);
+    window.addEventListener("touchcancel", onTouchEnd);
+    divider.addEventListener("keydown", function (e) {
+      var horiz = isHoriz();
+      var stepKey = horiz ? {
+        ArrowRight: 2,
+        ArrowLeft: -2
+      } : {
+        ArrowDown: 2,
+        ArrowUp: -2
+      };
+      if (stepKey[e.key]) {
+        e.preventDefault();
+        setSplit(splitVal + stepKey[e.key]);
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        setSplit(SPLIT_MIN);
+      } else if (e.key === "End") {
+        e.preventDefault();
+        setSplit(SPLIT_MAX);
+      }
+    });
+    function clearAllPointers() {
+      if (pointers.size) {
+        pointers.clear();
+        resetPinchBaseline();
+        downPos = null;
+        gestureMoved = false;
+        viewport.classList.remove("grabbing");
+      }
+      if (dragSplit) endSplitDrag();
+    }
+    window.addEventListener("blur", clearAllPointers);
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) clearAllPointers();
+    });
+    syncDividerA11y();
+    setSplit(splitVal, true);
+    fit(false);
+    window.addEventListener("resize", function () {
+      if (rootEl.hidden) return;
+      if (dragSplit && dragSplit.horiz !== isHoriz()) endSplitDrag();
+      syncDividerA11y();
+      syncViewportAfterSplit();
+    });
+    if (window.ResizeObserver) {
+      new ResizeObserver(function () {
+        syncViewportAfterSplit();
+      }).observe(viewport);
+    }
+    var restoredId = null;
+    try {
+      var savedSel = localStorage.getItem("ai-yun-chain-sel");
+      if (savedSel && byId[savedSel]) restoredId = savedSel;
+    } catch (err) {}
+    var initId = restoredId || maxLeaf && maxLeaf.id;
+    if (initId) setTimeout(function () {
+      select(initId, false);
+      if (restoredId) centerOn(restoredId, false);
+    }, 60);
+    return {
+      onShow: function () {
+        syncDividerA11y();
+        syncViewportAfterSplit();
+      }
+    };
+  }
+  return activate;
+}();
+</script>
+
+<script>
+  /* ---------- SPA 三视图路由：视图一机器列表 / 视图二矩阵框架图 / 视图三链式追溯网 ----------
      入口卡与首脑卡的「云电脑」按钮都走同页切换并写历史：在视图二按系统返回先回视图一、再按才退出；
      两视图滚动位置各自保存；popstate 路径不主动抢滚动，交给浏览器与视图一原有的分区跳转返回逻辑 */
   (function(){
     var viewList = document.getElementById('viewList');
     var viewMatrix = document.getElementById('viewMatrix');
+    var viewChain = document.getElementById('viewChain');
     if (!viewList || !viewMatrix) return;
     var current = 'list';
-    var savedY = { list: 0, matrix: 0 };
+    var savedY = { list: 0, matrix: 0, chain: 0 };
     function setMatrixScrollLock(on){
       document.documentElement.classList.toggle('matrix-active', !!on);
       if (document.body) document.body.classList.toggle('matrix-active', !!on);
@@ -5155,6 +6580,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
           if (typeof window.__aiYunMatrixSetTheme === 'function') window.__aiYunMatrixSetTheme(md0 ? 'dark' : 'light');
           if (typeof window.__aiYunThemeColor === 'function') window.__aiYunThemeColor(md0);
         }
+        if (name === 'chain' && typeof window.__aiYunChainActivate === 'function') window.__aiYunChainActivate();
         return;
       }
       savedY[current] = window.scrollY || window.pageYOffset || 0;
@@ -5166,14 +6592,25 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
         setMatrixScrollLock(true);
         viewList.hidden = true;
         viewMatrix.hidden = false;
+        if (viewChain) viewChain.hidden = true;
         if (typeof window.__aiYunSetMatrixGestures === 'function') window.__aiYunSetMatrixGestures(true);
         if (restoreScroll) window.scrollTo(0, savedY.matrix || 0);
         if (typeof refreshLayoutCacheAndDraw === 'function') refreshLayoutCacheAndDraw();
+      } else if (name === 'chain') {
+        if (typeof window.__aiYunThemeColor === 'function' && typeof window.__aiYunMainDark === 'function') window.__aiYunThemeColor(window.__aiYunMainDark());
+        if (typeof window.__aiYunSetMatrixGestures === 'function') window.__aiYunSetMatrixGestures(false);
+        setMatrixScrollLock(false);
+        viewList.hidden = true;
+        viewMatrix.hidden = true;
+        if (viewChain) viewChain.hidden = false;
+        if (restoreScroll) window.scrollTo(0, savedY.chain || 0);
+        if (typeof window.__aiYunChainActivate === 'function') window.__aiYunChainActivate();
       } else {
         if (typeof window.__aiYunThemeColor === 'function' && typeof window.__aiYunMainDark === 'function') window.__aiYunThemeColor(window.__aiYunMainDark());
         if (typeof window.__aiYunSetMatrixGestures === 'function') window.__aiYunSetMatrixGestures(false);
         setMatrixScrollLock(false);
         viewMatrix.hidden = true;
+        if (viewChain) viewChain.hidden = true;
         viewList.hidden = false;
         if (restoreScroll) window.scrollTo(0, savedY.list || 0);
       }
@@ -5185,6 +6622,20 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
       try { history.pushState({ aiYunView: 'matrix' }, '', '#matrix'); } catch(err) {}
       showView('matrix', true);
     });
+    var chainEntry = document.getElementById('chainLink');
+    if (chainEntry) chainEntry.addEventListener('click', function(e){
+      e.preventDefault();
+      if (current === 'chain') return;
+      try { history.pushState({ aiYunView: 'chain' }, '', '#chain'); } catch(err) {}
+      showView('chain', true);
+    });
+    window.__aiYunChainBack = function(){
+      if (current !== 'chain') return;
+      var st = null;
+      try { st = history.state; } catch(err) {}
+      if (st && st.aiYunView === 'chain') history.back();
+      else showView('list', true);
+    };
     window.__aiYunGoList = function(){
       if (current !== 'matrix') return;
       var st = null;
@@ -5197,11 +6648,16 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
       if (window.__aiYunModalPop) { window.__aiYunModalPop = false; return; }
       var st = e.state;
       if (st && st.aiYunView === 'matrix') showView('matrix', false);
-      else if (current === 'matrix') showView('list', false);
+      else if (st && st.aiYunView === 'chain') showView('chain', false);
+      else if (current === 'matrix' || current === 'chain') showView('list', false);
     });
     if (location.hash === '#matrix') {
       try { history.replaceState({ aiYunView: 'matrix' }, '', '#matrix'); } catch(err) {}
       showView('matrix', true);
+    }
+    if (location.hash === '#chain') {
+      try { history.replaceState({ aiYunView: 'chain' }, '', '#chain'); } catch(err) {}
+      showView('chain', true);
     }
   })();
 </script>
@@ -5216,6 +6672,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
       "复制账号":"Copy account","已复制":"Copied",
       "云电脑矩阵框架图":"Cloud PC Matrix Map","首脑调度、四台机器与产出关系总览":"Commander dispatch, four machines and outputs at a glance",
       "系统工程架构图":"System Architecture Map","七层拓扑、服务与部署关系总览":"Seven-layer topology, services and deployment at a glance",
+      "链式追溯网":"Chain Trace Net","四仓 README 调用链与逐节字节账":"README call chains of the four repos, with a per-node byte ledger",
       "点一台看详情 · 长按换位":"Tap one for details · long-press to reorder","点一台看详情":"Tap one for details",
       "内存":"Memory","磁盘":"Disk","无独立 GPU":"No discrete GPU","无":"None","任务":"Tasks","已部署":"Deployed",
       "命令行":"CLI","可以":"Yes","未到手":"Not yet","展开详情":"Show details","收起详情":"Hide details",
