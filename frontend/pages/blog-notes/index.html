@@ -1722,6 +1722,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
                           ${art.externalLinks.map(l => `<a href="${l.url}" target="_blank" rel="noopener noreferrer" class="font-semibold text-[var(--accent-gold)] hover:underline">${l.label}</a>`).join(" / ")}
                         </span>
                       ` : ""}
+                      ${art.backup ? `<a href="${art.backup}" style="display:none" aria-hidden="true"></a>` : ""}
                     </div>
 
                     <!-- 听文章 语音伴读条 -->
