@@ -7,10 +7,13 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -26,6 +29,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -114,8 +119,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import asia.jpedu.mail.data.local.SavedAccount
 import asia.jpedu.mail.data.model.AddressItemDto
 import asia.jpedu.mail.data.model.AppPreferences
@@ -220,7 +223,8 @@ fun MainScreen(
         }
     }
 
-    AnimatedContent(
+    Box(modifier = Modifier.fillMaxSize()) {
+        AnimatedContent(
         targetState = activeOverlay,
         transitionSpec = {
             if (targetState != TopOverlayScreen.MAIN && initialState == TopOverlayScreen.MAIN) {
@@ -486,34 +490,39 @@ fun MainScreen(
         )
     }
 
-    if (showAccountPanel) {
-        AccountPanelDialog(
-            state = state,
-            avatarLabel = avatarLabel,
-            onDismiss = { showAccountPanel = false },
-            onSwitchAccount = { acc ->
-                showAccountPanel = false
-                viewModel.switchAccount(acc)
-            },
-            onRemoveSavedAccount = { acc ->
-                viewModel.removeSavedAccount(acc.id)
-            },
-            onAddAccount = {
-                showAccountPanel = false
-                viewModel.logout()
-            },
-            onLogout = {
-                showAccountPanel = false
-                viewModel.logout()
-            },
-            onOpenSettings = {
-                showAccountPanel = false
-                viewModel.openSettings()
-            },
-            onRefreshStats = { viewModel.refreshAdminStatistics() },
-            onRequestSendAccess = { viewModel.requestSendMailAccess() },
-            onDeleteCurrentAddress = { showDeleteCurrentAddressConfirm = true }
-        )
+        AnimatedVisibility(
+            visible = showAccountPanel,
+            enter = fadeIn() + slideInVertically { it / 20 },
+            exit = fadeOut() + slideOutVertically { it / 20 }
+        ) {
+            AccountPanelDialog(
+                state = state,
+                avatarLabel = avatarLabel,
+                onDismiss = { showAccountPanel = false },
+                onSwitchAccount = { acc ->
+                    showAccountPanel = false
+                    viewModel.switchAccount(acc)
+                },
+                onRemoveSavedAccount = { acc ->
+                    viewModel.removeSavedAccount(acc.id)
+                },
+                onAddAccount = {
+                    showAccountPanel = false
+                    viewModel.logout()
+                },
+                onLogout = {
+                    showAccountPanel = false
+                    viewModel.logout()
+                },
+                onOpenSettings = {
+                    showAccountPanel = false
+                    viewModel.openSettings()
+                },
+                onRefreshStats = { viewModel.refreshAdminStatistics() },
+                onRequestSendAccess = { viewModel.requestSendMailAccess() },
+                onDeleteCurrentAddress = { showDeleteCurrentAddressConfirm = true }
+            )
+        }
     }
 }
 
@@ -1664,31 +1673,37 @@ private fun AccountPanelDialog(
     onDeleteCurrentAddress: () -> Unit
 ) {
     val isAdmin = state.session.authMode == AuthMode.ADMIN
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = {}
+            )
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
                 .statusBarsPadding()
+                .navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Box(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    text = "Jmail 账号",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.align(Alignment.Center)
-                )
                 IconButton(
                     onClick = onDismiss,
-                    modifier = Modifier.align(Alignment.CenterEnd)
+                    modifier = Modifier
+                        .align(Alignment.CenterEnd)
+                        .size(40.dp)
                 ) {
-                    Icon(Icons.Default.Close, contentDescription = "关闭")
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = "关闭",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
 
