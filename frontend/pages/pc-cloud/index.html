@@ -350,7 +350,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
   @media(prefers-reduced-motion:reduce){.ic-wrap,.theme-panel,.theme-item{transition:none}}
 
   h1{font-size:27px;line-height:1;margin:0;font-weight:800;letter-spacing:.01em;color:var(--text-primary)}
-  .stats{display:flex;gap:8px;flex-wrap:nowrap;margin-top:16px}
+  .stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
   .stat{display:inline-flex;align-items:baseline;gap:6px;padding:4px 12px;border-radius:999px;background:var(--theme-tag-bg);border:1.5px solid transparent;font-size:12.5px;color:var(--text-secondary);flex:0 0 auto;white-space:nowrap}
   .stat:active{border-radius:999px;transform:scale(.95)}
   .stat b{font-size:14px;line-height:1.2;font-weight:700;color:var(--theme-tag-text)}
@@ -6751,7 +6751,7 @@ window.__aiYunChainActivate = function () {
      机器任务 / 已部署 / 接入步骤等数据类长文不译（见工程回报漏译清单） ---------- */
   (function(){
     var DICT = {
-      "云电脑":"Cloud PCs","服务器":"Server","待办理":"Pending","4 台":"4 machines","1 台":"1 machine","1 项":"1 item",
+      "云电脑":"Cloud PCs","服务器":"Server","待办理":"To-do","4 台":"4","1 台":"1","1 项":"1",
       "共用谷歌账号":"Shared Google account","只显示谷歌账号，不显示密码、密钥等登录信息":"Shows the Google account only, never passwords or keys",
       "复制账号":"Copy account","已复制":"Copied",
       "云电脑矩阵框架图":"Cloud PC Matrix Map","首脑调度、四台机器与产出关系总览":"Commander dispatch, four machines and outputs at a glance",
