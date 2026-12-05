@@ -66,10 +66,13 @@
 [data-mod="ai"] .hero-header{
       position: relative;
       background-color: var(--hero-bg-base);
+      background-image:
+        radial-gradient(115% 185px at 26% calc(100% - 120px), color-mix(in srgb, var(--orb-color-1) 42%, transparent) 0%, transparent 88%),
+        radial-gradient(115% 185px at 74% calc(100% - 120px), color-mix(in srgb, var(--orb-color-2) 42%, transparent) 0%, transparent 88%);
       padding: 16px 18px 26px;
       border-bottom-left-radius: 32px;
       border-bottom-right-radius: 32px;
-      box-shadow: 0 14px 34px -12px var(--search-glow);
+      box-shadow: 0 10px 24px -12px rgba(15, 23, 42, 0.12);
       transition: background-color 0.55s ease, box-shadow 0.6s ease;
       z-index: 10;
     }
@@ -1415,7 +1418,6 @@
 [data-mod="ai"] .site-list-section{padding:4px 26px 42px}
 [data-mod="ai"] .category-bar, [data-mod="ai"] .content-grid{padding-left:26px;padding-right:26px}
 [data-mod="ai"] .featured-list-hint{margin-left:26px;margin-right:26px}}
-
 /* ===== 十二套同步（与单站 ai-shop 同口径） ===== */
 [data-mod="ai"][data-dark="true"]{background-image:none}
 [data-mod="ai"][data-mode="black"]{--page-bg:#000000;--hero-bg-base:#000000;--card-bg:#1C1C1E;--pill-surface:#2C2C2E;--card-border:#38383A;--text-primary:#FFFFFF;--text-secondary:#8D8D93;--text-muted:#737373;--theme-tab-text:#FFFFFF;background-color:#000000;background-image:none}

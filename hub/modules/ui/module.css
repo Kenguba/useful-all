@@ -301,10 +301,11 @@
 [data-mod="ui"] .hero-header{
       position: relative;
       background-color: var(--hero-bg-base);
+      background-image: radial-gradient(115% 180px at 26% calc(100% - 108px), color-mix(in srgb, var(--orb-color-1) 42%, transparent) 0%, transparent 88%), radial-gradient(115% 180px at 74% calc(100% - 108px), color-mix(in srgb, var(--orb-color-2) 42%, transparent) 0%, transparent 88%);
       padding: 16px 20px 24px;
       border-radius: 28px;
       border: 1px solid rgba(255, 255, 255, 0.85);
-      box-shadow: 0 14px 34px -12px var(--search-glow);
+      box-shadow: 0 14px 34px -12px rgba(15, 23, 42, 0.14);
       transition: background-color 0.55s ease, box-shadow 0.6s ease;
       z-index: 20;
     }
@@ -1441,7 +1442,6 @@
 [data-mod="ui"]{ scroll-behavior: auto; }}
 [data-mod="ui"] .sidebar-brand-title{ cursor: pointer; }
 [data-mod="ui"] .field-icon-btn.on{ color: var(--theme-accent); }
-
 /* ===== 十二套同步（与单站 ui-design 同口径） ===== */
 [data-mod="ui"][data-dark="true"]{background-image:none}
 [data-mod="ui"][data-mode="black"]{--page-bg:#000000;--hero-bg-base:#000000;--card-bg:#1C1C1E;--pill-surface:#2C2C2E;--card-border:#38383A;--text-primary:#FFFFFF;--text-secondary:#8D8D93;--text-muted:#737373;background-color:#000000;background-image:none}
