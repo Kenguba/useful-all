@@ -65,9 +65,9 @@ button{font-family:inherit;cursor:pointer}
 .hero p{margin:0;color:var(--t60);font-size:16px;max-width:640px}
 .hero-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 .chip{
-  font-family:var(--mono);font-size:12.5px;color:var(--orange);
+  font-family:var(--sans);font-size:12.5px;color:var(--orange);line-height:1.5;
   background:var(--card2);border:1px solid rgba(255,159,10,.45);
-  padding:4px 10px;border-radius:8px;white-space:nowrap;
+  padding:4px 8px;border-radius:8px;white-space:nowrap;
 }
 .chip.gray{color:var(--t60);border-color:var(--line)}
 
@@ -120,7 +120,7 @@ button{font-family:inherit;cursor:pointer}
   transform:translateY(-8px);
   box-shadow:6px 6px 0 -1px #2a2a2e, 7px 7px 0 -1px #3a3a3e, 0 30px 44px rgba(0,0,0,.65);
 }
-.book-cat{font-family:var(--mono);font-size:11px;letter-spacing:.14em;opacity:.75;text-transform:uppercase;flex:none}
+.book-cat{font-family:var(--mono);font-size:11px;letter-spacing:.09em;opacity:.75;text-transform:uppercase;flex:none}
 .book-title{font-size:19px;font-weight:800;line-height:1.35;margin-top:10px;flex:none}
 .book-sub{font-size:11.5px;line-height:1.45;opacity:.78;margin-top:8px;min-height:0}
 .book-foot{margin-top:auto;padding-top:10px;display:flex;align-items:center;gap:8px;flex:none}
@@ -155,13 +155,13 @@ footer.site .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
 .doc-sub .sep{color:var(--t30)}
 .doc-status{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--t60)}
 .doc-status.done{color:var(--green);border-color:rgba(48,209,88,.45)}
-.toc{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 6px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 6px}
 .toc a{
   border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:14px;
   color:var(--t100);background:var(--card);min-height:40px;display:inline-flex;align-items:center;
 }
 .toc a:active{background:var(--card3)}
-section.blk{padding-top:38px;scroll-margin-top:76px}
+section.blk{padding-top:32px;scroll-margin-top:76px}
 section.blk h2{
   font-size:clamp(21px,3.4vw,27px);font-weight:800;line-height:1.35;margin:0 0 16px;
   padding-left:14px;border-left:4px solid var(--blue);
@@ -318,7 +318,7 @@ code.inl{font-family:var(--mono);font-size:.88em;color:var(--orange);background:
   .hero{padding:36px 0 4px}
   .shelf{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 14px}
   .book-title{font-size:17px}
-  .toc a{font-size:13.5px;padding:8px 13px}
+  .toc a{font-size:13.5px;padding:8px 12px}
   /* 表格在手机上改为逐行堆叠卡，不横向滚动 */
   .tablecard table,.tablecard tbody,.tablecard tr,.tablecard td{display:block;width:100%}
   .tablecard thead{display:none}
