@@ -78,50 +78,6 @@
       transition: background-color 0.55s ease, box-shadow 0.6s ease;
       z-index: 20;
     }
-[data-mod="ip"] .aura-backdrop{
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: -1;
-      overflow: hidden;
-      border-bottom-left-radius: 32px;
-      border-bottom-right-radius: 32px;
-    }
-[data-mod="ip"] .aura-orb{
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(48px);
-      opacity: 0.84;
-      transition: background-color 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.85s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-[data-mod="ip"][data-dark="true"] .aura-orb{
-      opacity: 0.28;
-      filter: blur(56px);
-    }
-[data-mod="ip"] .aura-orb.orb-left{
-      width: 280px;
-      height: 220px;
-      bottom: -60px;
-      left: -40px;
-      background-color: var(--orb-color-1);
-    }
-[data-mod="ip"] .aura-orb.orb-right{
-      width: 300px;
-      height: 240px;
-      bottom: -75px;
-      right: -45px;
-      background-color: var(--orb-color-2);
-    }
-[data-mod="ip"] .aura-orb.orb-center{
-      width: 260px;
-      height: 190px;
-      bottom: -55px;
-      left: 24%;
-      background-color: #9EE0C5;
-      opacity: 0;
-      transition: opacity 0.6s ease, background-color 0.75s ease;
-    }
 @keyframes ip-videoHoloLeft{
       0%   { background-color: #B2E2B4; transform: translate(-8px, -4px) scale(1.04); }
       25%  { background-color: #8FDBB8; transform: translate(16px, -12px) scale(1.1); }
@@ -146,21 +102,6 @@
       0%   { background-position: 0% 50%; }
       50%  { background-position: 100% 50%; }
       100% { background-position: 0% 50%; }
-    }
-[data-mod="ip"][data-holo="true"] .aura-orb.orb-left{
-      filter: blur(42px);
-      opacity: 0.9;
-    }
-[data-mod="ip"][data-holo="true"] .aura-orb.orb-right{
-      filter: blur(42px);
-      opacity: 0.9;
-    }
-[data-mod="ip"][data-holo="true"] .aura-orb.orb-center{
-      opacity: 0.78;
-      filter: blur(44px);
-    }
-[data-mod="ip"][data-dark="true"][data-holo="true"] .aura-orb.orb-left, [data-mod="ip"][data-dark="true"][data-holo="true"] .aura-orb.orb-right, [data-mod="ip"][data-dark="true"][data-holo="true"] .aura-orb.orb-center{
-      opacity: 0.34;
     }
 [data-mod="ip"][data-holo="true"] .search-submit-pill{
       background: linear-gradient(135deg, #B2E2B4 0%, #98DBC5 45%, #9CC8F7 100%);
@@ -402,15 +343,7 @@
       background: linear-gradient(135deg, #B2E2B4 0%, #8FDBB8 35%, #92C6F2 72%, #B9CFF8 100%) !important;
       background-size: 220% 220% !important;
     }
-[data-mod="ip"] .swatch-label{
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-primary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      pointer-events: none;
-    }
+[data-mod="ip"] .swatch-label{font-size:11.5px;font-weight:600;color:var(--text-primary);white-space:nowrap;pointer-events:none}
 [data-mod="ip"] .nav-menu-list{
       display: flex;
       flex-direction: column;
@@ -1603,7 +1536,7 @@
 [data-mod="ip"] .hist-meta img{width:19px;border-radius:2px;vertical-align:-3px}
 [data-mod="ip"] .show-old-btn{margin-top:8px;background:none;border:none;color:var(--theme-accent);font-size:13px;font-weight:600;cursor:pointer;padding:4px 0}
 [data-mod="ip"] .nb-row{display:flex;align-items:center;gap:9px;padding:8px 0;border-top:1px dashed var(--divider-line);font-size:13.5px}
-[data-mod="ip"] .nb-row .nm{color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[data-mod="ip"] .nb-row .nm{color:var(--text-primary)}
 [data-mod="ip"] .nb-row .dm{margin-left:auto;color:var(--text-secondary);flex:none;font-size:12.5px}
 [data-mod="ip"] .tag-cc{display:inline-block;background:#e05252;color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:4px;flex:none}
 [data-mod="ip"] .isp-tag{display:inline-block;background:var(--theme-tag-bg);color:var(--theme-tag-text);font-size:11px;font-weight:700;padding:2px 7px;border-radius:4px;flex:none}
@@ -1676,7 +1609,7 @@
 [data-mod="ip"] .rpt-ip-val{ font-size: 21px; font-weight: 800; letter-spacing: .01em; cursor: pointer; word-break: break-all; line-height: 1.25; }
 [data-mod="ip"] .rpt-ip-val.masked{ letter-spacing: .05em; color: var(--text-secondary); }
 [data-mod="ip"] .rpt-ip-none{ font-size: 17px; font-weight: 700; color: var(--text-light); }
-[data-mod="ip"] .rpt-ip-loc{ font-size: 12.5px; color: var(--text-secondary); margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-mod="ip"] .rpt-ip-loc{font-size:12.5px;color:var(--text-secondary);margin-top:6px}
 [data-mod="ip"] #rptTrustBody{ text-align: center; }
 [data-mod="ip"] .rpt-muted{ font-size: 12px; font-weight: 600; color: var(--text-light); letter-spacing: .04em; }
 [data-mod="ip"] .rpt-trust-num{ text-align: center; }
@@ -1724,3 +1657,15 @@
 [data-mod="ip"] .llm-table{background-color:var(--card-sub-bg)}
 [data-mod="ip"] #localEnvCard .layer2-subcard{margin-top:0}
 [data-mod="ip"] .layer2-subcard, [data-mod="ip"] .scenario-layer2-panel, [data-mod="ip"] .llm-table{background-color:var(--card-bg);box-shadow:0 8px 26px -6px rgba(15,23,42,0.05),0 2px 6px rgba(15,23,42,0.02)}
+
+/* ===== 十二套同步（与单站 ip-check 同口径，黑态走 data-black） ===== */
+[data-mod="ip"][data-black="true"]{--page-bg:#000000;--hero-bg-base:#000000;--card-bg:#1C1C1E;--card-sub-bg:#2C2C2E;--pill-surface:#2C2C2E;--card-border:#38383A;--divider-line:#38383A;--text-primary:#FFFFFF;--text-secondary:#8D8D93;--text-muted:#737373;background-color:#000000;background-image:none}
+[data-mod="ip"][data-black="true"] .theme-popover-panel{background:rgba(28,28,30,.97);border-color:#38383A}
+[data-mod="ip"][data-black="true"] .theme-swatch-item{background:#2C2C2E}
+[data-mod="ip"][data-black="true"] .theme-swatch-item.active{background:#2C2C2E}
+[data-mod="ip"][data-black="true"] .geo-skl,[data-mod="ip"][data-black="true"] .ippure-pill-badge.checking-anim,[data-mod="ip"][data-black="true"] .attr-pill-tag.checking-anim,[data-mod="ip"][data-black="true"] #badgeRiskScore.tag-gray{background:#1C1C1F}
+[data-mod="ip"][data-black="true"] .risk-bar-track.geo-skl{background:#1C1C1F}
+[data-mod="ip"][data-dark="true"] .hero-header{background-image:none}
+[data-mod="ip"] button,[data-mod="ip"] a,[data-mod="ip"] [role="button"]{-webkit-touch-callout:none;user-select:none}
+[data-mod="ip"] .sun-moon-svg{transition:transform .45s cubic-bezier(0.4,0,0.2,1),opacity .45s cubic-bezier(0.4,0,0.2,1)}
+[data-mod="ip"] .sun-moon-svg.icon-out{opacity:0;transform:rotate(100deg) scale(.6)}
