@@ -26,10 +26,10 @@
   --ease-spring:cubic-bezier(.34,1.56,.64,1); --ease-smooth:cubic-bezier(.22,1,.36,1);
 }
 [data-dark="true"]{
-  --hero-bg-base:#0B1120; --page-bg:#070B14;
-  --card-bg:#111A2E; --card-bg-hover:#17233D; --sub-surface:#18243C;
-  --text-primary:#F8FAFC; --text-secondary:#94A3B8; --text-muted:#64748B;
-  --pill-surface:#1E293B;
+  --hero-bg-base:#0B1120; --page-bg:#090D16;
+  --card-bg:#151F32; --card-bg-hover:#1B273D; --sub-surface:#1B273D;
+  --text-primary:#F8FAFC; --text-secondary:#A1A1AA; --text-muted:#71717A;
+  --pill-surface:#1B273D;
   --pill-shadow:0 8px 24px -4px rgba(0,0,0,.45),0 4px 12px rgba(0,0,0,.4);
   --card-shadow:0 14px 34px -10px rgba(0,0,0,.5),0 4px 14px rgba(0,0,0,.45);
   --soft-aura-glow:0 8px 24px -4px rgba(0,0,0,.4),0 2px 8px rgba(0,0,0,.35);
@@ -55,7 +55,7 @@ button{font-family:inherit;cursor:pointer}
   transition:background-color .55s ease,box-shadow .6s ease}
 [data-dark="true"] body{background-image:none}
 /* 纯黑态 black：独立标记 data-mode="black"（同时带 data-dark 共用深色卡面），关掉 body 主题色弥散渐变罩，只剩 #000000 底 */
-[data-mode="black"]{--page-bg:#000000;--hero-bg-base:#000000;--card-bg:#1C1C1E;--card-bg-hover:#2C2C2E;--sub-surface:#2C2C2E;--pill-surface:#2C2C2E;--line:#38383A;--text-primary:#FFFFFF;--text-secondary:#8D8D93;--text-muted:#737373;--blue-soft2:#1C1C1F}
+[data-mode="black"]{--page-bg:#000000;--hero-bg-base:#000000;--card-bg:#1C1C1E;--card-bg-hover:#2C2C2E;--sub-surface:#2C2C2E;--pill-surface:#2C2C2E;--line:#38383A;--text-primary:#FFFFFF;--text-secondary:#8D8D93;--text-muted:#71717A;--blue-soft2:#2C2C2E}
 [data-mode="black"] body{background-color:#000000;background-image:none}
 /* 十二套：纯黑浮层按苹果 elevated——面板 #1C1C1E、行 #2C2C2E、边框 #38383A，选中描边保留主题色 */
 html[data-mode="black"] .theme-popover-panel{background:rgba(28,28,30,.97);border-color:#38383A}
