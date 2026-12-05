@@ -263,13 +263,15 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
     transition:background-color .5s ease,border-color .5s ease,color .5s ease,box-shadow .5s ease,transform .18s cubic-bezier(.22,.9,.28,1);
   }
 
-  /* 头部 — 与 ai-shop 同一做法：不用实心光斑，头部底色上叠两团 42% 淡色径向渐变，
-     锚点在底部上方 120px、向外消退到透明，底边不堆色；阴影为中性灰，不投彩色光晕。
+  /* 头部 — 与 ai-shop 同一做法：不用实心光斑，头部底色上叠两团淡色径向渐变，
+     方向自下而上：锚点在底部上方 120px，纵向半径 460px、横向 135%，衰减多段缓降
+     （42%→30%→20%→10%→5%→2%→透明），淡色从卡底升进眉题与标题行一带再淡尽；
+     峰值 42% 与原版持平不加深；阴影为中性灰，不投彩色光晕。
      深色无渐变、纯色平底（ai-shop 原规则）；页背景顶部同款 8% 极淡染，深色同样关掉 */
   .top{
     position:relative;overflow:hidden;isolation:isolate;
     background-color:var(--hero-bg);
-    background-image:radial-gradient(115% 185px at 26% calc(100% - 120px), color-mix(in srgb, var(--orb1) 42%, transparent) 0%, transparent 88%),radial-gradient(115% 185px at 74% calc(100% - 120px), color-mix(in srgb, var(--orb2) 42%, transparent) 0%, transparent 88%);
+    background-image:radial-gradient(135% 460px at 26% calc(100% - 120px), color-mix(in srgb, var(--orb1) 42%, transparent) 0%, color-mix(in srgb, var(--orb1) 30%, transparent) 10%, color-mix(in srgb, var(--orb1) 20%, transparent) 20%, color-mix(in srgb, var(--orb1) 10%, transparent) 30%, color-mix(in srgb, var(--orb1) 5%, transparent) 45%, color-mix(in srgb, var(--orb1) 2%, transparent) 65%, transparent 100%),radial-gradient(135% 460px at 74% calc(100% - 120px), color-mix(in srgb, var(--orb2) 42%, transparent) 0%, color-mix(in srgb, var(--orb2) 30%, transparent) 10%, color-mix(in srgb, var(--orb2) 20%, transparent) 20%, color-mix(in srgb, var(--orb2) 10%, transparent) 30%, color-mix(in srgb, var(--orb2) 5%, transparent) 45%, color-mix(in srgb, var(--orb2) 2%, transparent) 65%, transparent 100%);
     border:1px solid var(--card-border);
     border-radius:22px;
     padding:16px 18px 16px;
