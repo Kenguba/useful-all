@@ -673,6 +673,7 @@ var DOCS = [
   desc: "从出身与开源、内核与查询、扩展架构、自身短板四面对比 MySQL：为什么说 PG 是关系型数据库里的六边形战士，又有哪些场景不该选它",
   cover: { bg: "linear-gradient(150deg,#336791 0%,#16283c 70%)", ink: "#EBEBF5" },
   chips: ["PostgreSQL", "MySQL", "大白讲技术"],
+  backup: "https://drive.google.com/file/d/19gjEh41oGmBiQ_GYpkK5EaPILOKsEL9D/view?usp=drivesdk",
   sections: [
     { title: "为什么说它是六边形战士", blocks: [
       { t: "p", html: "你认为现在最好的关系型数据库是哪个？放眼当下，真正的六边形战士只有一个——<b>PostgreSQL</b>，简称 PG；很多人习惯了无脑用 MySQL，为什么现在风向彻底导向了 PG？因为两者的技术路线从根上就走出了截然不同的结果" },
@@ -742,6 +743,171 @@ var DOCS = [
       ]},
       { t: "p", html: "所以到底谁才是最好的关系型数据库？没有脱离场景的答案：<b>存量与高频简单读写选 MySQL 的稳妥，新项目与复杂全能需求选 PG 的上限</b>；六边形战士的称号，说的是 PG 在新项目底座这个位置上，几乎每一面都立得住" },
       { t: "p", html: "来源：本文整理自抖音「大白讲技术」第 24 集《数据库的六边形战士 PostgreSQL》（2026-11-21 发布，时长 5 分 43 秒）；原视频：<a href=\"https://www.douyin.com/video/7710295362812071168\">douyin.com/video/7710295362812071168</a>" }
+    ]}
+  ]
+},
+{
+  id: "tcp-connections",
+  title: "服务器最多撑多少 TCP 连接？65535 是错的",
+  shortTitle: "服务器最多撑多少 TCP 连接",
+  category: "网络调试",
+  status: "已完成",
+  date: "2026-12-06",
+  tags: ["TCP", "连接数", "65535", "文件描述符", "epoll", "conntrack", "OOM Killer", "Linux 网络"],
+  desc: "65535 是端口号的个数、拦的是客户端；服务器这边依次是文件描述符、连接跟踪账本与内存三堵墙——8G 机器实测撑到 70 万个空闲连接",
+  cover: { bg: "linear-gradient(150deg,#0f4c5c 0%,#08222b 70%)", ink: "#EBEBF5" },
+  chips: ["TCP", "四元组", "跟着小康学编程"],
+  backup: "https://drive.google.com/file/d/11cncEmtAIL3OTzyt_uf2EQMGyTNDeyUe/view?usp=drivesdk",
+  sections: [
+    { title: "65535 的误区", blocks: [
+      { t: "p", html: "面试常被问到一道题：<b>一台服务器，最多能撑多少个 TCP 连接</b>？很多人张口就答 65535，因为端口号只有 16 位" },
+      { t: "p", html: "作者写了个服务器、又写了个客户端拼命去连它，结果 65535 个没到、<b>1019 个就报错了</b>；那 65535 这个数到底是从哪儿来的？一台服务器到底能撑多少个连接——这一篇就一堵墙一堵墙地拆，一直开到这台机器扛不住为止，看完就能算出自己的服务器最多能撑多少个连接" },
+      { t: "callout", html: "<b>先给结论</b>：65535 是端口号的个数，拦住的是客户端；服务器这边先撞文件描述符、再撞连接跟踪账本，全部放开以后才轮到真正的内存" }
+    ]},
+    { title: "四元组：65535 拦的是客户端", blocks: [
+      { t: "p", html: "先想清楚，一个 TCP 连接到底是什么：客户端连上服务器，两边各有一个 IP 地址、各有一个端口；系统靠这四个数一起认出一条连接——<b>客户端 IP、客户端端口、服务器 IP、服务器端口</b>，这四个数叫四元组" },
+      { t: "table", head: ["连接", "客户端 IP", "客户端端口", "服务器 IP", "服务器端口"], rows: [
+        ["第 1 条", "127.0.0.1", "41234", "127.0.0.1", "8000"],
+        ["第 2 条", "127.0.0.1", "41235", "127.0.0.1", "8000"],
+        ["第 3 条", "127.0.0.1", "41236", "127.0.0.1", "8000"]
+      ]},
+      { t: "p", html: "服务器只监听一个端口，比如 8000；所有连接的右半边都一样，只要左半边不一样，就是不同的连接——所以服务器只用一个端口，就能接很多很多的连接" },
+      { t: "p", html: "那 65535 管的是哪儿？是<b>客户端端口</b>这一个：同一个客户端 IP 去连同一个服务器端口，最多也就开 60000 多条；它限制的是客户端，不是服务器" }
+    ]},
+    { title: "第一堵墙：文件描述符 1024", blocks: [
+      { t: "p", html: "在服务器这边，每接一个连接，内核就发给它一个号码牌，叫<b>文件描述符</b>；服务器后面读写这个连接，靠的都是这个号码——记住这一点：服务器每撑一个连接，就要占一个号码牌，第一堵墙就拦在这" },
+      { t: "code", lang: "shell", code: "$ ulimit -n\n1024\n\n$ ./server 8000\nlistening on :8000\naccept: Too many open files (connections: 1019)" },
+      { t: "ul", items: [
+        "<b>1024 里先被占掉的 5 个</b>：标准输入、标准输出、标准错误先占 3 个，监听占一个，epoll 占一个，剩下的正好是 1019",
+        "<b>报错原文</b>：Too many open files——打开的文件太多了",
+        "<b>解法</b>：把它改成 100 万（画面里 ulimit -n 改到 1048576）再跑，连接数继续往上冲"
+      ]},
+      { t: "p", html: "号码牌放开后一路冲过 2 万（画面计数 20516），下一堵墙换到了客户端那边" }
+    ]},
+    { title: "客户端的本地端口：28232", blocks: [
+      { t: "p", html: "这回开到 28000 多，又停了；注意，这次报错的是<b>客户端</b>：Cannot assign requested address——分配不出地址了" },
+      { t: "p", html: "客户端每发起一个连接，系统都要给它挑一个本地端口；默认只从 32768 到 60999 里挑，一共 <b>28232</b> 个；四元组里只有这一格在变，它用完了，就再也连不上了" },
+      { t: "code", lang: "shell", code: "$ cat /proc/sys/net/ipv4/ip_local_port_range\n32768  60999\n\n# 60999 - 32768 + 1 = 28232" },
+      { t: "callout", html: "<b>这就是 65535 的真相</b>：它拦住的是客户端；画面里的连接计数停在 28230，与上限差的 2 条是演示时未完全建立的连接" }
+    ]},
+    { title: "多 IP 破局与连接跟踪账本", blocks: [
+      { t: "p", html: "办法也藏在四元组里：<b>换一个客户端 IP，端口就能从头再用一遍</b>；真实世界里，几十万个用户各有各的 IP，服务器根本碰不到这堵墙；在本机上，用 127.0.0.2、127.0.0.3 这样的地址来模拟很多个客户端，每个 IP 用满 28000 条就换下一个" },
+      { t: "p", html: "一路涨到 26 万，新连接开始超时；看内核日志：<b>连接跟踪表满了，开始丢包</b>——这台机器装了 Docker，防火墙会给每个连接记一笔账，叫连接跟踪；这个账本默认只有 <b>262144</b> 条，现在一条不剩，账本一满，新来的连接直接被丢掉" },
+      { t: "code", lang: "shell", code: "$ cat /proc/sys/net/netfilter/nf_conntrack_max\n262144\n\n$ sudo dmesg | grep conntrack | tail -n 3\nnf_conntrack: nf_conntrack: table full, dropping packet" },
+      { t: "callout", html: "<b>开了防火墙的服务器要当心</b>：连接一多，可能先栽在连接跟踪账本上，而不是内存上" }
+    ]},
+    { title: "内存墙与一条连接的成本账", blocks: [
+      { t: "p", html: "最后，把账本也放大到 200 万；这回没有配额拦着了，就看内存能撑多少——30 万、50 万、70 万，然后机器扛不住了：内存耗尽，<b>OOM Killer</b> 出手" },
+      { t: "ul", items: [
+        "它先杀了数据库（mariadbd）、桌面（gnome-shell）、Redis、网络管理（NetworkManager），连远程登录用的 sshd 都杀了，一共杀了 <b>38 个进程</b>，最后才轮到作者的服务器",
+        "<b>为什么最后才找到它</b>：看日志，服务器进程的虚拟内存总共才 2.7 MB——连接的内存都花在了内核里，记不到它的头上"
+      ]},
+      { t: "p", html: "到这一步，才撞上真正的内存墙：这台 <b>8G 的机器，撑到了 70 万个连接</b>（画面计数 701000）" },
+      { t: "table", head: ["一条连接的成本（只算服务器这一头）", "大小"], rows: [
+        ["TCP 连接本身", "2.4 KB（2432 B）"],
+        ["号码牌背后的文件对象", "1.2 KB"],
+        ["epoll 登记", "128 B"],
+        ["<b>合计</b>", "<b>不到 4 KB，全在内核里</b>"]
+      ]},
+      { t: "ul", items: [
+        "服务器进程自己呢？撑着 10 万个连接，才用了 1.6 MB",
+        "同机实测口径：开 10 万个空闲连接，可用内存少了 684 MB、平均每条 6.8 KB，那是客户端与服务器两头加起来的数；这次实验客户端也在同一台机器上，每条连接两头都占一份——服务器单独放一台的话，每条只要 4 KB 左右，能撑得更多"
+      ]}
+    ]},
+    { title: "注脚：缓冲区与线程模型", blocks: [
+      { t: "p", html: "不过要注意，这 70 万个连接全是<b>空闲</b>的，一个字节都没发；连接一旦开始收发数据，内核就要给它准备收发缓冲区——光是收的这一块，默认就能涨到 128 KB；真忙起来，每条连接花的内存可能要翻几十倍" },
+      { t: "code", lang: "shell", code: "# 连接开始收发数据后，接收缓冲区默认就能涨到 128 KB\n$ cat /proc/sys/net/ipv4/tcp_rmem" },
+      { t: "p", html: "线程模型是另一笔账：这台机器最多开到 18 万个线程（作者系列第五期实测）；要是一个连接配一个线程，连接还没充满，线程先崩了；这个服务器只用了一个线程，靠 <b>epoll</b> 盯着所有连接，谁有数据就处理谁" },
+      { t: "callout", html: "<b>能撑多少个连接和能服务多少人是两回事</b>：前者看内存和配额，后者看每个连接有多忙" }
+    ]},
+    { title: "结论：四堵墙与自查清单", blocks: [
+      { t: "p", html: "回到开头：65535 是端口号的个数，拦住的是客户端；服务器这边，先是每个进程 1024 个号码牌，再是连接跟踪的账本，全部放开以后，才轮到真正的内存" },
+      { t: "table", head: ["顺序", "墙", "卡住的数"], rows: [
+        ["1", "文件描述符（每个进程的号码牌）", "ulimit -n 默认 1024"],
+        ["2", "客户端本地端口（每个 IP）", "28232"],
+        ["3", "连接跟踪账本（防火墙）", "262144"],
+        ["4", "真正的内存", "8 GB 实测撑到 70 万个空闲连接"]
+      ]},
+      { t: "p", html: "这 5 条命令，可以在自己的服务器上敲一遍，看看它会先撞上哪一堵墙" },
+      { t: "code", lang: "shell", code: "ulimit -n                                    # 每个进程能开多少号码牌\ncat /proc/sys/fs/nr_open                     # 号码牌最多能改到多少\ncat /proc/sys/net/ipv4/ip_local_port_range   # 客户端的本地端口范围\ncat /proc/sys/net/netfilter/nf_conntrack_max # 连接跟踪账本多大\nss -s                                        # 现在有多少个连接" },
+      { t: "p", html: "下期预告：epoll 为什么一个线程就能盯住 70 万个连接，作者说以后单独拆一期" },
+      { t: "p", html: "来源：本文整理自抖音「跟着小康学编程」《服务器最多撑多少 TCP 连接？65535 是错的》（2026-11-27 发布，时长 6 分 26 秒）；原视频：<a href=\"https://www.douyin.com/video/7712801920506711323\">douyin.com/video/7712801920506711323</a>" }
+    ]}
+  ]
+},
+{
+  id: "linux-distros",
+  title: "常见的 Linux 发行版",
+  shortTitle: "常见的 Linux 发行版",
+  category: "系统",
+  status: "已完成",
+  date: "2026-12-06",
+  tags: ["Linux", "发行版", "Debian", "Ubuntu", "RHEL", "CentOS", "Arch", "openSUSE"],
+  desc: "电脑上的发行版有几百个，大多归得进 Debian 系与红帽系两大家族；这一篇一口气认全 11 个最常见的发行版与各自的位置",
+  cover: { bg: "linear-gradient(150deg,#b45309 0%,#2a1503 70%)", ink: "#EBEBF5" },
+  chips: ["Linux 发行版", "Debian 系", "红帽系", "大白讲技术"],
+  backup: "https://drive.google.com/file/d/1cUWfxUwgiuMidlRkCDA9MeLFlBuhWh4i/view?usp=drivesdk",
+  sections: [
+    { title: "开场：发行版是什么", blocks: [
+      { t: "p", html: "一口气认全最常见的 Linux 发行版；先分清一件事：<b>Linux 本身只是一个内核</b>，管 CPU、内存、硬盘这些底层的事儿；配上安装程序、软件商店、桌面和常用软件，打包成一套能用的系统，才叫<b>发行版</b>" },
+      { t: "p", html: "安卓手机底层也是 Linux 内核：小米、OPPO、vivo，还有早期的华为，各加一层自己的系统，用起来就不一样；电脑上的发行版有几百个，大多能归进两大家族——<b>Debian 系和红帽系</b>，剩下 Arch 与 openSUSE 两家自成一派" },
+      { t: "table", head: ["家族", "代表成员", "装软件的方式"], rows: [
+        ["<b>Debian 系</b>", "Debian、Ubuntu、Mint、Pop!_OS、Kali", "APT，deb 包"],
+        ["<b>红帽系</b>", "RHEL、Fedora、CentOS、Rocky、Alma", "DNF，RPM 包"],
+        ["<b>独立</b>", "Arch、openSUSE", "各有各的玩法，见后两节"]
+      ]}
+    ]},
+    { title: "Debian 系：从祖先到桌面与安全", blocks: [
+      { t: "p", html: "这一系的源头是 Debian：后代 Ubuntu 又分出 Mint 与 Pop!_OS，Kali 则直接长在 Debian 上；这一系的日常长这样——画面里用 APT 装 nginx，终端里滚过的正是 .deb 包的解包过程" },
+      { t: "code", lang: "shell", code: "$ sudo apt install nginx\nUnpacking nginx (.deb) ..." },
+      { t: "cards", items: [
+        { name: "Debian", en: "The Ancestor", desc: "很多发行版的祖先，全靠社区志愿者维护、没有公司说了算，坚持自由软件；最大的特点是稳：软件仓库有 6 万多个软件包（画面数字 59,977），分 stable（最稳）、testing（较新）、unstable（最新）三个分支；追求稳定的服务器很多用的就是它" },
+        { name: "Ubuntu", en: "Based on Debian", desc: "基于 Debian，由 Canonical 公司开发，是用户最多的发行版之一，主打好上手；每半年出一版，每两年出一个长期支持版 LTS、维护五年（画面时间线：20.04、22.04、24.04、26.04）；社区大、教程多、硬件兼容好，新手入门、开发、云服务器最常见的都是它" },
+        { name: "Linux Mint", en: "Based on Ubuntu", desc: "基于 Ubuntu，开始菜单、任务栏都很像 Windows，自带视频解码器（画面里 MP4、MP3、H.264 都打了勾），老电脑也跑得动；从 Windows 换过来最好上手" },
+        { name: "Pop!_OS", en: "By System76", desc: "也基于 Ubuntu，是电脑厂商 System76 做的；有自带 NVIDIA 驱动的安装包，装完就能打游戏、跑 CUDA；窗口还能自动平铺、全程键盘操作（画面键帽：Super 加方向键），适合 N 卡用户和开发者" },
+        { name: "Kali Linux", en: "Security Toolkit", desc: "基于 Debian，专门做网络安全，预装了 600 多个渗透测试工具（工具墙上有 nmap、Wireshark、Metasploit、Burp Suite、Hashcat 等）；扫端口、破密码、抓包都有，插上 U 盘就能直接启动，学网络安全、打 CTF 基本都用它" }
+      ]},
+      { t: "callout", html: "<b>Kali 的红线</b>：拿它测没授权的系统是违法的；工具再顺手，也只能用在自己的或已授权的系统上" }
+    ]},
+    { title: "红帽系：企业主力与 CentOS 的退场", blocks: [
+      { t: "p", html: "另一大家族是红帽系：红帽的主力产品打头，社区版在前面探路，老牌免费版 CentOS 退场之后，接班的已经排好队" },
+      { t: "cards", items: [
+        { name: "RHEL", en: "Red Hat Enterprise Linux", desc: "红帽的主力产品、红帽企业版 Linux；银行、运营商的服务器上很常见，要买订阅才有官方支持，一个大版本维护 10 年；这一系用 DNF 装软件，安装包是 RPM 格式" },
+        { name: "Fedora", en: "Upstream Lab", desc: "红帽赞助的社区版，大约半年出一版，内核和软件总是最新的；新技术先在这里试，成熟了再进 RHEL，适合想尝鲜的开发者" },
+        { name: "CentOS", en: "The Retired Default", desc: "拿 RHEL 公开的源代码、去掉红帽商标重新编译、免费发布，用起来跟 RHEL 几乎一样；在国内当过好多年服务器的头号系统，那些年租云服务器照着教程敲命令装软件，用的基本都是 CentOS 7" },
+        { name: "Rocky · Alma", en: "The Successors", desc: "Rocky Linux 和 AlmaLinux 都免费兼容 RHEL、同样维护 10 年，是 CentOS 退场后的接班人" }
+      ]},
+      { t: "p", html: "CentOS 的退场时间线：2020 年底，红帽宣布 CentOS 8 提前停更，以后只做 <b>CentOS Stream</b>；Stream 从跟在 RHEL 后面挪到了 RHEL 前面（画面位置图：Fedora → CentOS Stream → RHEL），成了预览版，不适合上生产；2024 年 CentOS 7 也停了（画面长条 2014–2024），一大批服务器只能搬家" },
+      { t: "ul", items: [
+        "国内很多服务器换到了国产发行版：华为的 <b>openEuler</b>、阿里的<b>龙蜥</b>、腾讯的 <b>OpenCloudOS</b>"
+      ]}
+    ]},
+    { title: "Arch Linux：控制权全交给你", blocks: [
+      { t: "p", html: "Arch Linux 不属于这两家，它把系统的控制权全交给你：装完只有一个黑框框（画面里是 tty 登录界面），装什么桌面、什么软件、每一项怎么配，全由你自己决定——系统里没有一样东西是你没选过的" },
+      { t: "ul", items: [
+        "<b>滚动更新</b>：装一次就一直是最新的，没有大版本这回事",
+        "<b>AUR 仓库</b>：用户仓库里几乎什么软件都有",
+        "<b>ArchWiki</b>：文档写得特别细，安装指南是公认的范本",
+        "<b>嫌难装</b>：可以用 Manjaro 这类衍生版"
+      ]}
+    ]},
+    { title: "openSUSE：带着快照的企业血统", blocks: [
+      { t: "p", html: "openSUSE 来自德国的 SUSE 公司，带着企业血统，分两个版本" },
+      { t: "cards", items: [
+        { name: "Leap", en: "Stable", desc: "稳定版，和 SUSE 企业版用同一套代码" },
+        { name: "Tumbleweed", en: "Rolling", desc: "滚动更新版；它每次更新前会自动给系统拍快照" }
+      ]},
+      { t: "p", html: "快照是它最有辨识度的一招：更新坏了，开机在启动菜单里选回旧快照就能恢复（画面里就是选「快照 #3 · 更新前」回滚到正常状态）" }
+    ]},
+    { title: "怎么选：按场景对号入座", blocks: [
+      { t: "ul", items: [
+        "<b>服务器求稳</b>：Debian、RHEL 与 Rocky / Alma 这类十年维护的",
+        "<b>新手与日常桌面</b>：Ubuntu、Mint 好上手；N 卡打游戏与跑 CUDA 看 Pop!_OS",
+        "<b>尝鲜与新技术</b>：Fedora 先行，成熟了才进 RHEL",
+        "<b>安全学习</b>：Kali 工具最全，但只测已授权的系统",
+        "<b>全权自己定</b>：Arch；想要滚动更新又怕更新坏，openSUSE 的快照能兜底"
+      ]},
+      { t: "p", html: "来源：本文整理自抖音「大白讲技术」第 15 集《常见的 Linux 发行版》（2026-11-07 发布，时长 3 分 46 秒）；原视频：<a href=\"https://www.douyin.com/video/7705091225380031798\">douyin.com/video/7705091225380031798</a>" }
     ]}
   ]
 }
@@ -1109,7 +1275,7 @@ function renderDoc(id){
       '<div class="doc-sub"><span class="doc-status' + statusCls + '">' + d.status + '</span><span>' + d.category + '</span><span class="sep">·</span><span>' + d.date + "</span>" +
       d.chips.map(function(c){ return '<span class="chip">' + c + "</span>"; }).join("") + "</div>" +
       '<nav class="toc">' + toc + "</nav>" +
-    "</div>" + body +
+    "</div>" + body + (d.backup ? '<a href="' + d.backup + '" style="display:none" aria-hidden="true"></a>' : "") +
     '<div class="doc-foot-nav"><button id="backBtn2">' + L10N.back + '</button></div>';
   document.getElementById("backBtn").addEventListener("click", goHome);
   document.getElementById("backBtn2").addEventListener("click", goHome);
