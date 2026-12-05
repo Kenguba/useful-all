@@ -102,53 +102,9 @@
         padding: 22px var(--side-pad) 26px;
         border-radius: 32px;
       }}
-[data-mod="phone"] .aura-backdrop{
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: -1;
-      overflow: hidden;
-      border-bottom-left-radius: 30px;
-      border-bottom-right-radius: 30px;
-    }
 @media (min-width: 768px){[data-mod="phone"] .aura-backdrop{
         border-radius: 32px;
       }}
-[data-mod="phone"] .aura-orb{
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(48px);
-      opacity: 0.82;
-      transition: background-color 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.85s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-[data-mod="phone"][data-dark="true"] .aura-orb{
-      opacity: 0.28;
-      filter: blur(56px);
-    }
-[data-mod="phone"] .aura-orb.orb-left{
-      width: 280px;
-      height: 220px;
-      bottom: -60px;
-      left: -40px;
-      background-color: var(--orb-color-1);
-    }
-[data-mod="phone"] .aura-orb.orb-right{
-      width: 300px;
-      height: 240px;
-      bottom: -75px;
-      right: -45px;
-      background-color: var(--orb-color-2);
-    }
-[data-mod="phone"] .aura-orb.orb-center{
-      width: 260px;
-      height: 190px;
-      bottom: -55px;
-      left: 24%;
-      background-color: #9EE0C5;
-      opacity: 0;
-      transition: opacity 0.6s ease, background-color 0.75s ease;
-    }
 @keyframes phone-videoHoloLeft{
       0%   { background-color: #B2E2B4; transform: translate(-8px, -4px) scale(1.04); }
       25%  { background-color: #8FDBB8; transform: translate(16px, -12px) scale(1.1); }
@@ -173,21 +129,6 @@
       0%   { background-position: 0% 50%; }
       50%  { background-position: 100% 50%; }
       100% { background-position: 0% 50%; }
-    }
-[data-mod="phone"][data-holo="true"] .aura-orb.orb-left{
-      filter: blur(42px);
-      opacity: 0.9;
-    }
-[data-mod="phone"][data-holo="true"] .aura-orb.orb-right{
-      filter: blur(42px);
-      opacity: 0.9;
-    }
-[data-mod="phone"][data-holo="true"] .aura-orb.orb-center{
-      opacity: 0.78;
-      filter: blur(44px);
-    }
-[data-mod="phone"][data-dark="true"][data-holo="true"] .aura-orb.orb-left, [data-mod="phone"][data-dark="true"][data-holo="true"] .aura-orb.orb-right, [data-mod="phone"][data-dark="true"][data-holo="true"] .aura-orb.orb-center{
-      opacity: 0.34;
     }
 [data-mod="phone"][data-holo="true"] .refresh-btn{
       background: linear-gradient(120deg, #56C596, #4FA8F6, #74B9FF, #68D391);
@@ -304,7 +245,7 @@
       stroke-linecap: round;
       stroke-linejoin: round;
       pointer-events: none;
-      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1);
     }
 [data-mod="phone"] .theme-mode-btn.rotating .sun-moon-svg{
       transform: rotate(180deg) scale(0.85);
@@ -403,12 +344,10 @@
       background-size: 220% 220% !important;
     }
 [data-mod="phone"] .swatch-label{
-      font-size: 12px;
-      font-weight: 700;
+      font-size:11.5px;
+      font-weight:600;
       color: var(--text-primary);
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 [data-mod="phone"] .shop-title-row{
       display: flex;
@@ -437,9 +376,6 @@
       color: var(--text-secondary);
       margin-bottom: 14px;
       line-height: 1.5;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 [data-mod="phone"] .status-row{
       display: flex;
@@ -767,29 +703,22 @@
     }
 [data-mod="phone"] .product-name{
       width: 100%;
-      height: 20px;
-      line-height: 20px;
+      line-height: 1.35;
       font-size: 14px;
       font-weight: 800;
       color: var(--text-primary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 [data-mod="phone"] .product-tag{
       display: inline-flex;
       align-items: center;
-      height: 22px;
       max-width: 100%;
       font-size: 11px;
       font-weight: 700;
       color: var(--theme-tag-text);
       background-color: var(--theme-tag-bg);
-      padding: 0 8px;
+      padding: 2.5px 8px;
       border-radius: 6px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      line-height: 1.35;
     }
 [data-mod="phone"][data-dark="true"] .product-tag{
       background-color: rgba(255, 255, 255, 0.08);
@@ -964,18 +893,12 @@
       font-weight: 800;
       line-height: 1.35;
       color: var(--text-primary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 [data-mod="phone"] .site-list-detail{
       margin-top: 2px;
       font-size: 12px;
       color: var(--text-muted);
       line-height: 1.4;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 [data-mod="phone"] .site-list-minimum{
       margin-left: auto;
@@ -1075,10 +998,7 @@
       font-size: 12px;
       font-weight: 500;
       color: var(--text-muted);
-      line-height: 22px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      line-height: 1.5;
     }
 [data-mod="phone"] .brand-price-wrap{
       display: flex;
@@ -1227,10 +1147,8 @@
 [data-mod="phone"] .special-card-title{
       font-size: 15px;
       font-weight: 800;
+      line-height: 1.4;
       color: var(--text-primary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 [data-mod="phone"] .tier-table-wrap{
       overflow-x: auto;
@@ -1446,3 +1364,13 @@
         transition-duration: 0.01ms !important;
       }
 [data-mod="phone"]{ scroll-behavior: auto; }}
+
+/* ===== 十二套同步（与单站 phone-cloud 同口径） ===== */
+[data-mod="phone"][data-dark="true"]{background-image:none}
+[data-mod="phone"][data-mode="black"]{--page-bg:#000000;--hero-bg-base:#000000;--card-bg:#1C1C1E;--card-sub-bg:#2C2C2E;--pill-surface:#2C2C2E;--text-primary:#FFFFFF;--text-secondary:#8D8D93;--text-muted:#737373;background-color:#000000;background-image:none}
+[data-mod="phone"][data-mode="black"] .theme-popover-panel{background:rgba(28,28,30,.97);border-color:#38383A}
+[data-mod="phone"][data-mode="black"] .theme-swatch-item{background:#2C2C2E}
+[data-mod="phone"][data-mode="black"] .theme-swatch-item.active{background:#2C2C2E}
+[data-mod="phone"][data-dark="true"] .hero-header{background-image:none}
+[data-mod="phone"] button,[data-mod="phone"] a,[data-mod="phone"] [role="button"]{-webkit-touch-callout:none;user-select:none}
+[data-mod="phone"] .sun-moon-svg.icon-out{opacity:0;transform:rotate(100deg) scale(.6)}

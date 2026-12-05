@@ -143,174 +143,13 @@ function __boot() {
   function removeEventListener(type, fn, o) { __untrack(window, type, fn, o); }
   /* ================= original scripts, verbatim ================= */
 /* ---- original script block #0 (source line 8) ---- */
-
-    (function(){var T=[["#BCE0FD","#93C5FD","#60A5FA","#9CCAF9","#2563EB","#EBF5FF","#1D4ED8","#F4F8FC","rgba(147, 197, 253, 0.38)",0],["#A7F3D0","#6EE7B7","#34D399","#86EFAC","#059669","#ECFDF5","#047857","#F2FBF7","rgba(110, 231, 183, 0.36)",0],["#A5F3FC","#818CF8","#6366F1","#A5B4FC","#4F46E5","#EEF2FF","#4338CA","#F4F6FC","rgba(129, 140, 248, 0.34)",0],["#D9F99D","#86EFAC","#4ADE80","#BEF264","#16A34A","#F0FDF4","#15803D","#F6FAF5","rgba(134, 239, 172, 0.36)",0],["#99F6E4","#7DD3FC","#2DD4BF","#67E8F9","#0D9488","#F0FDFA","#0F766E","#F2F9FA","rgba(125, 211, 252, 0.36)",0],["#CBD5E1","#93C5FD","#64748B","#CBD5E1","#334155","#F1F5F9","#1E293B","#F5F7FA","rgba(148, 163, 184, 0.32)",0],["#E9D5FF","#C4B5FD","#8B5CF6","#A396F8","#6D28D9","#F3E8FF","#6D28D9","#F8F5FD","rgba(167, 139, 250, 0.38)",0],["#FBCFE8","#FDA4AF","#F472B6","#F9A8D4","#DB2777","#FDF2F8","#BE185D","#FDF6F9","rgba(244, 114, 182, 0.34)",0],["#FDE68A","#FDBA74","#FB923C","#FCD34D","#EA580C","#FFF7ED","#C2410C","#FCF9F4","rgba(251, 146, 60, 0.34)",0],["#F5D0FE","#FECDD3","#C084FC","#F0ABFC","#9333EA","#FAF5FF","#7E22CE","#FAF6FC","rgba(192, 132, 252, 0.35)",0],["#FEF08A","#FDE047","#EAB308","#FDE047","#CA8A04","#FEFCE8","#A16207","#FAF9F2","rgba(234, 179, 8, 0.32)",0],["#8FDBB8","#9CC8F7","#4FA8F6","#9EE0C5","#1A73E8","#E6F4EA","#137333","#F3F8FA","rgba(143, 219, 184, 0.44)",1]];var st={t:11,d:false};try{var tk=localStorage.getItem('phone-theme-idx'),dk=localStorage.getItem('phone-dark');if(tk!==null){var ti=parseInt(tk,10);if(ti>=0&&ti<12)st.t=ti;}if(dk!==null)st.d=dk==='1';}catch(e){}try{var cm=document.cookie.match(/(?:^|;\s*)A=(\d{3,4})(?:;|$)/);if(cm){var cv=cm[1],ct=parseInt(cv.slice(2),10);if((cv.charAt(1)==='0'||cv.charAt(1)==='1')&&ct>=1&&ct<=12){st.d=cv.charAt(1)==='0';st.t=ct-1;}}}catch(e){}var t=T[st.t],r=document.documentElement;if(st.d){r.setAttribute('data-dark','true');r.style.setProperty('--page-bg','#090D16');var mt=document.getElementById('themeColorMeta');if(mt)mt.setAttribute('content','#0B1120');}else{r.style.setProperty('--page-bg',t[7]);}if(t[9])r.setAttribute('data-holo','true');r.style.setProperty('--orb-color-1',t[0]);r.style.setProperty('--orb-color-2',t[1]);r.style.setProperty('--refresh-btn-bg',t[2]);r.style.setProperty('--send-circle-bg',t[3]);r.style.setProperty('--theme-accent',t[4]);r.style.setProperty('--theme-tag-bg',t[5]);r.style.setProperty('--theme-tag-text',t[6]);r.style.setProperty('--search-glow',t[8]);})();
-  
+(function(){var T=window.SiteCommon.THEMES.map(function(t){return [t.orb1,t.orb2,t.refreshBg,t.sendCircleBg,t.accent,t.tagBg,t.tagText,t.pageBg,t.glow,t.isHolo?1:0]});var st={t:11,d:false,b:false};try{var tk=localStorage.getItem('phone-theme-idx'),dk=localStorage.getItem('phone-dark'),bk=localStorage.getItem('phone-black');if(tk!==null){var ti=parseInt(tk,10);if(ti>=0&&ti<12)st.t=ti;}if(dk!==null)st.d=dk==='1';if(bk!==null)st.b=bk==='1';}catch(e){}try{var cm=document.cookie.match(/(?:^|;\s*)A=(\d{3,4})(?:;|$)/);if(cm){var cv=cm[1],ct=parseInt(cv.slice(2),10);if((cv.charAt(1)==='0'||cv.charAt(1)==='1'||cv.charAt(1)==='2')&&ct>=1&&ct<=12){st.d=cv.charAt(1)==='0'||cv.charAt(1)==='2';st.b=cv.charAt(1)==='2';st.t=ct-1;}}}catch(e){}var t=T[st.t],r=document.documentElement;if(st.d){r.setAttribute('data-dark','true');r.style.setProperty('--page-bg',st.b?'#000000':'#090D16');var mt=document.getElementById('themeColorMeta');if(mt)mt.setAttribute('content',st.b?'#000000':'#0B1120');}else{r.style.setProperty('--page-bg',t[7]);}if(t[9])r.setAttribute('data-holo','true');r.style.setProperty('--orb-color-1',t[0]);r.style.setProperty('--orb-color-2',t[1]);r.style.setProperty('--refresh-btn-bg',t[2]);r.style.setProperty('--send-circle-bg',t[3]);r.style.setProperty('--theme-accent',t[4]);r.style.setProperty('--theme-tag-bg',t[5]);r.style.setProperty('--theme-tag-text',t[6]);r.style.setProperty('--search-glow',t[8]);})();
 /* ---- original script block #1 (source line 1908) ---- */
 
     // ================= 1. 12套弥散光晕渐变与全链路配色方案 =================
     const themes = {
-      quote: [
-        {
-          name: "01 · 冰川晴空",
-          nameEn: "01 · Glacier Sky",
-          orb1: "#BCE0FD",
-          orb2: "#93C5FD",
-          refreshBg: "#60A5FA",
-          sendCircleBg: "#9CCAF9",
-          accent: "#2563EB",
-          tagBg: "#EBF5FF",
-          tagText: "#1D4ED8",
-          pageBg: "#F4F8FC",
-          glow: "rgba(147, 197, 253, 0.38)"
-        },
-        {
-          name: "02 · 薄荷微风",
-          nameEn: "02 · Mint Breeze",
-          orb1: "#A7F3D0",
-          orb2: "#6EE7B7",
-          refreshBg: "#34D399",
-          sendCircleBg: "#86EFAC",
-          accent: "#059669",
-          tagBg: "#ECFDF5",
-          tagText: "#047857",
-          pageBg: "#F2FBF7",
-          glow: "rgba(110, 231, 183, 0.36)"
-        },
-        {
-          name: "03 · 极光青蓝",
-          nameEn: "03 · Aurora Cyan",
-          orb1: "#A5F3FC",
-          orb2: "#818CF8",
-          refreshBg: "#6366F1",
-          sendCircleBg: "#A5B4FC",
-          accent: "#4F46E5",
-          tagBg: "#EEF2FF",
-          tagText: "#4338CA",
-          pageBg: "#F4F6FC",
-          glow: "rgba(129, 140, 248, 0.34)"
-        },
-        {
-          name: "04 · 抹茶森屿",
-          nameEn: "04 · Matcha Isle",
-          orb1: "#D9F99D",
-          orb2: "#86EFAC",
-          refreshBg: "#4ADE80",
-          sendCircleBg: "#BEF264",
-          accent: "#16A34A",
-          tagBg: "#F0FDF4",
-          tagText: "#15803D",
-          pageBg: "#F6FAF5",
-          glow: "rgba(134, 239, 172, 0.36)"
-        },
-        {
-          name: "05 · 碧海晴空",
-          nameEn: "05 · Azure Lagoon",
-          orb1: "#99F6E4",
-          orb2: "#7DD3FC",
-          refreshBg: "#2DD4BF",
-          sendCircleBg: "#67E8F9",
-          accent: "#0D9488",
-          tagBg: "#F0FDFA",
-          tagText: "#0F766E",
-          pageBg: "#F2F9FA",
-          glow: "rgba(125, 211, 252, 0.36)"
-        },
-        {
-          name: "06 · 深海星雾",
-          nameEn: "06 · Mist Slate",
-          orb1: "#CBD5E1",
-          orb2: "#93C5FD",
-          refreshBg: "#64748B",
-          sendCircleBg: "#CBD5E1",
-          accent: "#334155",
-          tagBg: "#F1F5F9",
-          tagText: "#1E293B",
-          pageBg: "#F5F7FA",
-          glow: "rgba(148, 163, 184, 0.32)"
-        }
-      ],
-      shop: [
-        {
-          name: "07 · 星云幻紫",
-          nameEn: "07 · Nebula Violet",
-          orb1: "#E9D5FF",
-          orb2: "#C4B5FD",
-          refreshBg: "#8B5CF6",
-          sendCircleBg: "#A396F8",
-          accent: "#6D28D9",
-          tagBg: "#F3E8FF",
-          tagText: "#6D28D9",
-          pageBg: "#F8F5FD",
-          glow: "rgba(167, 139, 250, 0.38)"
-        },
-        {
-          name: "08 · 蜜桃乌龙",
-          nameEn: "08 · Peach Oolong",
-          orb1: "#FBCFE8",
-          orb2: "#FDA4AF",
-          refreshBg: "#F472B6",
-          sendCircleBg: "#F9A8D4",
-          accent: "#DB2777",
-          tagBg: "#FDF2F8",
-          tagText: "#BE185D",
-          pageBg: "#FDF6F9",
-          glow: "rgba(244, 114, 182, 0.34)"
-        },
-        {
-          name: "09 · 晨曦微光",
-          nameEn: "09 · Dawn Amber",
-          orb1: "#FDE68A",
-          orb2: "#FDBA74",
-          refreshBg: "#FB923C",
-          sendCircleBg: "#FCD34D",
-          accent: "#EA580C",
-          tagBg: "#FFF7ED",
-          tagText: "#C2410C",
-          pageBg: "#FCF9F4",
-          glow: "rgba(251, 146, 60, 0.34)"
-        },
-        {
-          name: "10 · 落日粉紫",
-          nameEn: "10 · Sunset Glow",
-          orb1: "#F5D0FE",
-          orb2: "#FECDD3",
-          refreshBg: "#C084FC",
-          sendCircleBg: "#F0ABFC",
-          accent: "#9333EA",
-          tagBg: "#FAF5FF",
-          tagText: "#7E22CE",
-          pageBg: "#FAF6FC",
-          glow: "rgba(192, 132, 252, 0.35)"
-        },
-        {
-          name: "11 · 香槟流金",
-          nameEn: "11 · Champagne Gold",
-          orb1: "#FEF08A",
-          orb2: "#FDE047",
-          refreshBg: "#EAB308",
-          sendCircleBg: "#FDE047",
-          accent: "#CA8A04",
-          tagBg: "#FEFCE8",
-          tagText: "#A16207",
-          pageBg: "#FAF9F2",
-          glow: "rgba(234, 179, 8, 0.32)"
-        },
-        {
-          name: "12 · 幻彩全息",
-          nameEn: "12 · Gemini Holo",
-          isHolo: true,
-          orb1: "#8FDBB8",
-          orb2: "#9CC8F7",
-          refreshBg: "#4FA8F6",
-          sendCircleBg: "#9EE0C5",
-          accent: "#1A73E8",
-          tagBg: "#E6F4EA",
-          tagText: "#137333",
-          pageBg: "#F3F8FA",
-          glow: "rgba(143, 219, 184, 0.44)"
-        }
-      ]
+      quote: window.SiteCommon.THEMES.slice(0, 6),
+      shop: window.SiteCommon.THEMES.slice(6)
     };
 
     const allThemes = [...themes.quote, ...themes.shop];
@@ -1040,12 +879,13 @@ function __boot() {
     let currentGlobalThemeIndex = 11;
     let currentLang = 'zh';
     let isDarkMode = false;
+    let isBlackMode = false;
 
     // ================= 4b. 跨子域名共享偏好 Cookie A（与 ai-shop / ip-check / 2fa-auth / skill-board 同口径） =================
-    function readSharedA(){try{var m=document.cookie.match(/(?:^|;\s*)A=(\d{3,4})(?:;|$)/);if(!m)return null;var v=m[1],t=parseInt(v.slice(2),10);if(v.charAt(1)!=='0'&&v.charAt(1)!=='1')return null;if(!(t>=1&&t<=12))return null;return{l:v.charAt(0),m:v.charAt(1),t:t};}catch(e){return null;}}
-    function writeSharedA(){try{var h=location.hostname,s='A='+(currentLang==='en'?'1':'0')+(isDarkMode?'0':'1')+(currentGlobalThemeIndex+1)+';path=/;max-age=31536000;SameSite=Lax';if(h==='jpedu.asia'||h.slice(-11)==='.jpedu.asia')s+=';domain=jpedu.asia';if(location.protocol==='https:')s+=';Secure';document.cookie=s;}catch(e){}}
-    function savePhonePrefs(){try{localStorage.setItem('phone-theme-idx',String(currentGlobalThemeIndex));localStorage.setItem('phone-dark',isDarkMode?'1':'0');localStorage.setItem('phone-lang',currentLang);}catch(e){}}
-    (function(){var hasLocal=false;try{var tk=localStorage.getItem('phone-theme-idx'),dk=localStorage.getItem('phone-dark'),lk=localStorage.getItem('phone-lang');if(tk!==null){var ti=parseInt(tk,10);if(ti>=0&&ti<12)currentGlobalThemeIndex=ti;hasLocal=true;}if(dk!==null){isDarkMode=dk==='1';hasLocal=true;}if(lk==='en'||lk==='zh'){currentLang=lk;hasLocal=true;}}catch(e){}var a=readSharedA();if(a){currentGlobalThemeIndex=a.t-1;isDarkMode=a.m==='0';currentLang=a.l==='1'?'en':'zh';savePhonePrefs();}else if(hasLocal){writeSharedA();}if(currentGlobalThemeIndex<6)quoteIndex=currentGlobalThemeIndex;else shopIndex=currentGlobalThemeIndex-6;})();
+    function readSharedA(){ return window.SiteCommon.readA(); }
+    function writeSharedA(){ window.SiteCommon.writeA({lang: currentLang, mode: isBlackMode ? 'black' : (isDarkMode ? 'dark' : 'light'), themeIdx: currentGlobalThemeIndex}); }
+    function savePhonePrefs(){try{localStorage.setItem('phone-theme-idx',String(currentGlobalThemeIndex));localStorage.setItem('phone-dark',isDarkMode?'1':'0');localStorage.setItem('phone-black',isBlackMode?'1':'0');localStorage.setItem('phone-lang',currentLang);}catch(e){}}
+    (function(){var hasLocal=false;try{var tk=localStorage.getItem('phone-theme-idx'),dk=localStorage.getItem('phone-dark'),lk=localStorage.getItem('phone-lang');if(tk!==null){var ti=parseInt(tk,10);if(ti>=0&&ti<12)currentGlobalThemeIndex=ti;hasLocal=true;}if(dk!==null){isDarkMode=dk==='1';hasLocal=true;}var bk=localStorage.getItem('phone-black');if(bk!==null){isBlackMode=bk==='1';hasLocal=true;}if(lk==='en'||lk==='zh'){currentLang=lk;hasLocal=true;}}catch(e){}var a=readSharedA();if(a){currentGlobalThemeIndex=a.t-1;isDarkMode=a.m==='0'||a.m==='2';isBlackMode=a.m==='2';currentLang=a.l==='1'?'en':'zh';savePhonePrefs();}else if(hasLocal){writeSharedA();}if(currentGlobalThemeIndex<6)quoteIndex=currentGlobalThemeIndex;else shopIndex=currentGlobalThemeIndex-6;})();
     let currentCategory = 'all';
     let filterOfficialOnly = false;
     let filterModOnly = false;
@@ -1156,73 +996,15 @@ function __boot() {
       closeThemePanel();
     }
 
-    (function initThemeButtonGestures() {
-      const btn = document.getElementById('darkModeBtn');
-      let pressTimer = null;
-      let isLongPressTriggered = false;
-      let isPointerDown = false;
-      let lastHoveredIdx = null;
-
-      btn.addEventListener('pointerdown', (e) => {
-        if (e.button && e.button !== 0) return;
-        isPointerDown = true;
-        isLongPressTriggered = false;
-        lastHoveredIdx = null;
-        btn.classList.add('pressing');
-
-        try { btn.setPointerCapture(e.pointerId); } catch (_) {}
-
-        pressTimer = setTimeout(() => {
-          if (!isPointerDown) return;
-          isLongPressTriggered = true;
-          openThemePanel();
-        }, 340);
-      });
-
-      btn.addEventListener('pointermove', (e) => {
-        if (!isPointerDown || !isLongPressTriggered) return;
-
-        const targetEl = document.elementFromPoint(e.clientX, e.clientY);
-        const swatchItem = targetEl ? targetEl.closest('.theme-swatch-item') : null;
-
-        document.querySelectorAll('.theme-swatch-item').forEach(el => {
-          el.classList.toggle('sliding-hover', el === swatchItem);
-        });
-
-        if (swatchItem) {
-          const idx = Number(swatchItem.getAttribute('data-theme-idx'));
-          if (idx !== lastHoveredIdx) {
-            lastHoveredIdx = idx;
-            applyThemeByGlobalIndex(idx);
-            if (navigator.vibrate) navigator.vibrate(8);
-          }
-        }
-      });
-
-      const finishGesture = () => {
-        if (!isPointerDown) return;
-        isPointerDown = false;
-        clearTimeout(pressTimer);
-        btn.classList.remove('pressing');
-
-        if (!isLongPressTriggered) {
-          const popover = document.getElementById('themePopover');
-          if (popover.classList.contains('open')) {
-            closeThemePanel();
-          } else {
-            toggleDarkMode();
-          }
-        } else if (lastHoveredIdx !== null) {
-          savePhonePrefs();
-          writeSharedA();
-          closeThemePanel();
-        }
-      };
-
-      btn.addEventListener('pointerup', finishGesture);
-      btn.addEventListener('pointercancel', finishGesture);
-      btn.addEventListener('contextmenu', e => e.preventDefault());
-    })();
+    (function initThemeButtonGestures(){
+  const btn=document.getElementById('darkModeBtn');
+  window.SiteCommon.pressDrag({el:btn,itemSelector:".theme-swatch-item",
+    onTap:()=>{const popover=document.getElementById("themePopover"); if(popover.classList.contains("open")) closeThemePanel(); else toggleDarkMode();},
+    onOpen:()=>{openThemePanel()},
+    onSlide:item=>{if(item){applyThemeByGlobalIndex(Number(item.getAttribute('data-theme-idx'))); if(navigator.vibrate)try{navigator.vibrate(8)}catch(e){}}},
+    onSelect:()=>{savePhonePrefs(); writeSharedA(); closeThemePanel()}
+  });
+})();
 
     // ================= 6. Tab 切换 =================
     function switchTab(tabName) {
@@ -1282,37 +1064,40 @@ function __boot() {
       renderAll();
     }
 
+    /* 三态 mode：light / dark / black（对应 Cookie A 日夜位 1 / 0 / 2），图标按 mode 三值切换：light 太阳、dark 半实心圆、black 全实心月亮；界面不显示状态名 */
+    const SUN_PATHS = '<circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4.5"></line><line x1="12" y1="19.5" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="6.7" y2="6.7"></line><line x1="17.3" y1="17.3" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="4.5" y2="12"></line><line x1="19.5" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line><line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line>';
+    const HALF_PATHS = '<circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"></path>';
+    const MOON_PATHS = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="currentColor" stroke="none"></path>';
+    const ICON_PATHS = { light: SUN_PATHS, dark: HALF_PATHS, black: MOON_PATHS };
+    function modeOf() { return isBlackMode ? 'black' : (isDarkMode ? 'dark' : 'light'); }
+    let iconMode = null, iconTimer = null;
+    function swapModeIcon(mode) {
+      const icon = document.getElementById('sunMoonIcon'); if (!icon) return;
+      if (iconMode === null) { icon.innerHTML = ICON_PATHS[mode]; iconMode = mode; return; }
+      if (iconMode === mode) return; iconMode = mode;
+      icon.classList.add('icon-out');
+      clearTimeout(iconTimer);
+      iconTimer = setTimeout(() => { icon.innerHTML = ICON_PATHS[mode]; icon.classList.remove('icon-out'); }, 210);
+    }
     function toggleDarkMode() {
-      isDarkMode = !isDarkMode;
+      if (!isDarkMode) { isDarkMode = true; isBlackMode = false; }
+      else if (!isBlackMode) { isBlackMode = true; }
+      else { isDarkMode = false; isBlackMode = false; }
       const root = document.documentElement;
       const btn = document.getElementById('darkModeBtn');
-      const icon = document.getElementById('sunMoonIcon');
-
       btn.classList.add('rotating');
       setTimeout(() => btn.classList.remove('rotating'), 450);
-
       if (isDarkMode) {
         root.setAttribute('data-dark', 'true');
-        root.style.setProperty('--page-bg', '#090D16');
-        document.getElementById('themeColorMeta').setAttribute('content', '#0B1120');
-        icon.innerHTML = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>`;
+        if (isBlackMode) root.style.removeProperty('--page-bg'); else root.style.setProperty('--page-bg', '#090D16');
+        document.getElementById('themeColorMeta').setAttribute('content', isBlackMode ? '#000000' : '#0B1120');
       } else {
         root.removeAttribute('data-dark');
         document.getElementById('themeColorMeta').setAttribute('content', '#FFFFFF');
-        const activeTheme = allThemes[currentGlobalThemeIndex];
-        root.style.setProperty('--page-bg', activeTheme.pageBg);
-        icon.innerHTML = `
-          <circle cx="12" cy="12" r="4"></circle>
-          <line x1="12" y1="2" x2="12" y2="4.5"></line>
-          <line x1="12" y1="19.5" x2="12" y2="22"></line>
-          <line x1="4.93" y1="4.93" x2="6.7" y2="6.7"></line>
-          <line x1="17.3" y1="17.3" x2="19.07" y2="19.07"></line>
-          <line x1="2" y1="12" x2="4.5" y2="12"></line>
-          <line x1="19.5" y1="12" x2="22" y2="12"></line>
-          <line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line>
-          <line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line>
-        `;
+        root.style.setProperty('--page-bg', allThemes[currentGlobalThemeIndex].pageBg);
       }
+      root.setAttribute('data-mode', modeOf());
+      swapModeIcon(modeOf());
       savePhonePrefs();
       writeSharedA();
     }
@@ -1797,3 +1582,5 @@ export function unmount() {
   __restoreBridge();
 }
 export function init(root, api) { return mount(root, { api }); }
+/* 长按禁原生菜单（ken 定版）：控件 contextmenu 全局委托拦截，输入区放行 */
+document.addEventListener("contextmenu",function(e){if(e.target.closest("input,textarea,[contenteditable]"))return;if(e.target.closest("button,a,[role='button']"))e.preventDefault()});
