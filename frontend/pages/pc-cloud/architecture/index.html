@@ -39,7 +39,8 @@ else window.__writeSharedTheme(mode);}
 <script>window.SiteCommon||document.write('<script src="site-common.js"><\/script>');</script>
 <style>
 button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
-*{box-sizing:border-box}
+*{box-sizing:border-box;scrollbar-width:none;-ms-overflow-style:none}
+*::-webkit-scrollbar{display:none}
 html{scroll-behavior:smooth}
 :root[data-accent="0"]{--t-accent:#1989AC;--t-pagebg:#EEF6FA}
 :root[data-accent="1"]{--t-accent:#059669;--t-pagebg:#F2FBF7}
@@ -241,7 +242,7 @@ a.tag:hover{border-color:var(--accent);color:var(--accent)}
 /* case study: two doors, one room — follows the same orientation system as the main topology */
 .case-shell{position:relative;margin-top:2px}
 .case-viewport{border-radius:18px;touch-action:pan-x pan-y;cursor:grab}
-.case-viewport.h-on{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.case-viewport.h-on{overflow-x:auto;-webkit-overflow-scrolling:touch;}
 @media (max-width:900px){
 .case-viewport.h-on{scrollbar-width:none}
 .case-viewport.h-on::-webkit-scrollbar{display:none}
@@ -362,7 +363,7 @@ a.tag:hover{border-color:var(--accent);color:var(--accent)}
 .seg button{border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:650;padding:5px 10px;min-height:34px;border-radius:999px;cursor:pointer;font-family:inherit;white-space:nowrap}
 .seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
 .topo-viewport{border-radius:18px}
-.topo-viewport.h-on{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.topo-viewport.h-on{overflow-x:auto;-webkit-overflow-scrolling:touch;}
 @media (max-width:900px){
 .topo-viewport.h-on{scrollbar-width:none}
 .topo-viewport.h-on::-webkit-scrollbar{display:none}
@@ -495,7 +496,7 @@ html,body{overflow-x:hidden;overflow-x:clip}
 /* ===== global orientation: every section after the topology follows the same 横向/竖向 setting ===== */
 .sec-shell{position:relative}
 .sec-viewport{border-radius:18px}
-.sec-viewport.h-on{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.sec-viewport.h-on{overflow-x:auto;-webkit-overflow-scrolling:touch;}
 @media (max-width:900px){
 .sec-viewport.h-on{scrollbar-width:none}
 .sec-viewport.h-on::-webkit-scrollbar{display:none}
