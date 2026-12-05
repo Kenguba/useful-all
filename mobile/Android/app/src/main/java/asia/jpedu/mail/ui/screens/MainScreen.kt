@@ -224,7 +224,7 @@ fun MainScreen(
     val isAdmin = state.session.authMode == AuthMode.ADMIN
     val inSingleMailboxView = isAdmin && state.activeMailboxFilter != null
     val avatarLabel = if (isAdmin) "A" else state.session.currentAddress.ifBlank { "J" }
-    val canToggleRead = !isAdmin && state.openSettings?.enableMailReadStatus == true
+    val canToggleRead = state.openSettings?.enableMailReadStatus == true
 
     val activeOverlay = when {
         state.showSettingsScreen -> TopOverlayScreen.SETTINGS

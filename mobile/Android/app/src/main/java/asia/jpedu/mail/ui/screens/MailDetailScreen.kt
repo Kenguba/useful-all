@@ -228,7 +228,7 @@ fun MailDetailScreen(
                             strokeWidth = 2.dp
                         )
                     }
-                    if (authMode == AuthMode.ADDRESS_JWT && readStatusEnabled) {
+                    if (readStatusEnabled) {
                         IconButton(onClick = { onToggleRead(!mail.isUnread) }) {
                             Icon(
                                 imageVector = if (mail.isUnread) Icons.Default.MarkEmailRead else Icons.Default.MarkEmailUnread,

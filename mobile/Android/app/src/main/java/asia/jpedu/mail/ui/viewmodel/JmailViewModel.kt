@@ -729,11 +729,11 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     fun batchMarkReadSelected(markUnread: Boolean) {
         val ids = _uiState.value.selectedMailIds
         if (ids.isEmpty()) return
-        if (_uiState.value.session.authMode != AuthMode.ADDRESS_JWT || _uiState.value.openSettings?.enableMailReadStatus != true) {
+        if (_uiState.value.openSettings?.enableMailReadStatus != true) {
             _uiState.update {
                 it.copy(
                     selectedMailIds = emptySet(),
-                    snackbarMessage = "当前模式或后端未开启服务端已读状态同步",
+                    snackbarMessage = "后端未开启服务端已读状态同步",
                     snackbarActionLabel = null
                 )
             }
@@ -749,6 +749,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             _uiState.update { st ->
                 st.copy(
                     mails = st.mails.map { if (it.id in updatedIds) it.copy(isUnread = markUnread) else it },
+                    unknownMails = st.unknownMails.map { if (it.id in updatedIds) it.copy(isUnread = markUnread) else it },
                     selectedMailIds = emptySet(),
                     snackbarMessage = if (failed == 0) {
                         if (markUnread) "已将 ${ids.size} 封标为未读" else "已将 ${ids.size} 封标为已读"
@@ -1339,7 +1340,6 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         val state = _uiState.value
         if (
             mail.isUnread &&
-            state.session.authMode == AuthMode.ADDRESS_JWT &&
             state.openSettings?.enableMailReadStatus == true
         ) {
             toggleMailReadStatus(mail, markUnread = false, silent = true)
@@ -1406,10 +1406,10 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun toggleMailReadStatus(mail: ParsedMail, markUnread: Boolean, silent: Boolean = false) {
-        if (_uiState.value.session.authMode != AuthMode.ADDRESS_JWT) {
+        if (_uiState.value.openSettings?.enableMailReadStatus != true) {
             if (!silent) {
                 _uiState.update {
-                    it.copy(snackbarMessage = "已读状态同步仅在单邮箱凭据模式下支持", snackbarActionLabel = null)
+                    it.copy(snackbarMessage = "后端未开启服务端已读状态同步", snackbarActionLabel = null)
                 }
             }
             return
@@ -1419,17 +1419,10 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 .onSuccess {
                     mapCachedMails { if (it.id == mail.id) it.copy(isUnread = markUnread) else it }
                     _uiState.update { st ->
-                        val updatedList = st.mails.map {
-                            if (it.id == mail.id) it.copy(isUnread = markUnread) else it
-                        }
-                        val updatedSelected = if (st.selectedMail?.id == mail.id) {
-                            st.selectedMail.copy(isUnread = markUnread)
-                        } else {
-                            st.selectedMail
-                        }
                         st.copy(
-                            mails = updatedList,
-                            selectedMail = updatedSelected,
+                            mails = st.mails.map { if (it.id == mail.id) it.copy(isUnread = markUnread) else it },
+                            unknownMails = st.unknownMails.map { if (it.id == mail.id) it.copy(isUnread = markUnread) else it },
+                            selectedMail = st.selectedMail?.let { if (it.id == mail.id) it.copy(isUnread = markUnread) else it },
                             snackbarMessage = if (silent) st.snackbarMessage else if (markUnread) "已标为未读" else "已标为已读",
                             snackbarActionLabel = if (silent) st.snackbarActionLabel else null
                         )
