@@ -32,7 +32,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;scrollbar-width:none;-ms-overflow-style:none}
 *::-webkit-scrollbar{display:none}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--t100);font-family:var(--sans);line-height:1.65;-webkit-font-smoothing:antialiased;transition:background-color .45s ease,color .45s ease}
+body{margin:0;background:var(--bg);color:var(--t100);font-family:var(--sans);line-height:1.65;-webkit-font-smoothing:antialiased;transition:background-color .18s ease,color .18s ease}
 a{color:inherit;text-decoration:none}
 button{font-family:inherit;cursor:pointer}
 ::selection{background:rgba(255,159,10,.35)}
@@ -49,7 +49,7 @@ button{font-family:inherit;cursor:pointer}
 .topnav{display:flex;gap:4px;margin-left:8px;overflow-x:auto;scrollbar-width:none;min-width:0}
 .topnav::-webkit-scrollbar{display:none}
 .topnav a{padding:8px 14px;border-radius:999px;font-size:14px;color:var(--t60);min-height:36px;display:inline-flex;align-items:center;white-space:nowrap;flex:none}
-.topnav a.on{color:var(--t100);background:var(--card3)}
+.topnav a.on{color:var(--t100);background:color-mix(in srgb,var(--bg) 55%,var(--card3))}
 .topbar .sp{flex:1}
 .count-badge{
   font-family:var(--mono);font-size:12px;color:var(--orange);
@@ -101,7 +101,7 @@ button{font-family:inherit;cursor:pointer}
   display:flex;flex-direction:column;background:none;border:none;padding:0;text-align:left;width:100%;
 }
 .book-cover{
-  position:relative;min-height:250px;flex:1;border-radius:6px 12px 12px 6px;
+  position:relative;min-height:250px;flex:none;aspect-ratio:4/7;border-radius:6px 12px 12px 6px;
   padding:20px 16px 16px 22px;display:flex;flex-direction:column;
   box-shadow:6px 6px 0 -1px #2a2a2e, 7px 7px 0 -1px #3a3a3e, 0 18px 34px rgba(0,0,0,.55);
   transition:transform .25s ease, box-shadow .25s ease;
@@ -316,7 +316,7 @@ code.inl{font-family:var(--mono);font-size:.88em;color:var(--orange);background:
   .topnav{order:10;flex:1 1 100%;margin-left:0}
   .topnav a{padding:8px 10px}
   .wrap{padding:0 14px}
-  .hero{padding:36px 0 4px}
+  .hero{padding:16px 0 4px}
   .shelf{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 14px}
   .book-title{font-size:17px}
   .toc a{font-size:13.5px;padding:8px 12px}
