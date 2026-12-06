@@ -119,7 +119,7 @@ const __navProxy = new Proxy(navigator, {
 /* ---- inline-handler bridge: names referenced by on* attributes in the
  * module markup are exposed on window while the module is mounted and
  * restored on unmount (inline handlers resolve against the global scope) -- */
-const __bridgeNames = ["clearSearch", "closeBrandModal", "closeThemePanel", "handleRefresh", "handleScenarioCardClick", "handleSearchInput", "openBrandModal", "resetCategoryFilter", "selectCategory", "selectThemeFromPanel", "switchTab", "toggleCheckStep", "toggleLanguage", "toggleModFilter", "toggleOfficialFilter", "toggleSiteGroup", "triggerSearchFocus"];
+const __bridgeNames = ["clearSearch", "closeBrandModal", "closeThemePanel", "handleScenarioCardClick", "handleSearchInput", "openBrandModal", "resetCategoryFilter", "selectCategory", "selectThemeFromPanel", "switchTab", "toggleCheckStep", "toggleLanguage", "toggleModFilter", "toggleOfficialFilter", "toggleSiteGroup", "triggerSearchFocus"];
 const __bridgeSaved = {};
 function __applyBridge() {
   for (const n of __bridgeNames) {
@@ -1027,27 +1027,11 @@ function __boot() {
       }, 180);
     }
 
-    function handleRefresh() {
-      const btn = document.getElementById('refreshBtn');
-      btn.classList.add('spinning');
-      setTimeout(() => btn.classList.remove('spinning'), 520);
-
-      const nextIdx = (currentGlobalThemeIndex + 1) % allThemes.length;
-      applyThemeByGlobalIndex(nextIdx);
-      savePhonePrefs();
-      writeSharedA();
-
-    }
-
     function toggleLanguage() {
       currentLang = currentLang === 'zh' ? 'en' : 'zh';
       const zh = currentLang === 'zh';
       document.getElementById('langText').textContent = zh ? '中文' : 'EN';
       document.getElementById('brandNameText').textContent = zh ? '云手机' : 'Cloud Phones';
-      document.getElementById('subTitle').textContent = zh
-        ? '资费、底层真假与改机能力 · 0真机托管 · 14家ARM虚拟化 · 8步验机'
-        : 'Pricing, Architecture Truth & Modding · 0 Real Hosting · 14 ARM Virtualized';
-      document.getElementById('refreshBtnText').textContent = zh ? '刷新主题' : 'Next Aura';
       document.getElementById('tabMatrix').textContent = zh ? '横评总表 (30家)' : '30 Brands Matrix';
       document.getElementById('tabGuide').textContent = zh ? '甘甘云 · 8步验机' : 'Gangan · 8-Step Test';
       document.getElementById('searchInput').placeholder = zh
@@ -1551,7 +1535,6 @@ function __boot() {
   if (typeof clearSearch !== 'undefined' && typeof clearSearch === 'function') __bridgeFns['clearSearch'] = clearSearch;
   if (typeof closeBrandModal !== 'undefined' && typeof closeBrandModal === 'function') __bridgeFns['closeBrandModal'] = closeBrandModal;
   if (typeof closeThemePanel !== 'undefined' && typeof closeThemePanel === 'function') __bridgeFns['closeThemePanel'] = closeThemePanel;
-  if (typeof handleRefresh !== 'undefined' && typeof handleRefresh === 'function') __bridgeFns['handleRefresh'] = handleRefresh;
   if (typeof handleScenarioCardClick !== 'undefined' && typeof handleScenarioCardClick === 'function') __bridgeFns['handleScenarioCardClick'] = handleScenarioCardClick;
   if (typeof handleSearchInput !== 'undefined' && typeof handleSearchInput === 'function') __bridgeFns['handleSearchInput'] = handleSearchInput;
   if (typeof openBrandModal !== 'undefined' && typeof openBrandModal === 'function') __bridgeFns['openBrandModal'] = openBrandModal;

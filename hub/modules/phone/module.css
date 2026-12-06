@@ -9,7 +9,6 @@
       --orb-color-2: #9CC8F7;
 
       --refresh-btn-bg: #4FA8F6;
-      --refresh-btn-text: #FFFFFF;
       --send-circle-bg: #9EE0C5;
       --send-circle-icon: #0F172A;
 
@@ -131,10 +130,6 @@
       50%  { background-position: 100% 50%; }
       100% { background-position: 0% 50%; }
     }
-[data-mod="phone"][data-holo="true"] .refresh-btn{
-      background: linear-gradient(120deg, #56C596, #4FA8F6, #74B9FF, #68D391);
-      background-size: 240% 240%;
-    }
 [data-mod="phone"][data-holo="true"] .action-circle-btn{
       background: linear-gradient(135deg, #B2E2B4 0%, #98DBC5 45%, #9CC8F7 100%);
       background-size: 200% 200%;
@@ -148,12 +143,16 @@
     }
 [data-mod="phone"] .brand-tag{
       display: inline-flex;
-      align-items: center;
-      font-size: 12px;
+      align-items: flex-end;
+      font-size: 20px;
       font-weight: 800;
-      letter-spacing: 1.5px;
-      color: var(--text-secondary);
-      gap: 7px;
+      letter-spacing: -0.3px;
+      color: var(--text-primary);
+      line-height: 1;
+      gap: 8px;
+    }
+[data-mod="phone"] .brand-tag>span{
+      transform: translateY(.5px);
     }
 [data-mod="phone"] .brand-bar{
       width: 4px;
@@ -165,7 +164,7 @@
 [data-mod="phone"] .top-right-widgets{
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       position: relative;
     }
 [data-mod="phone"] .lang-pill-btn{
@@ -186,8 +185,8 @@
       transform: scale(0.93);
     }
 [data-mod="phone"] .globe-svg{
-      width: 17px;
-      height: 17px;
+      width: 18px;
+      height: 18px;
       stroke: var(--theme-accent);
       fill: none;
       stroke-width: 1.9;
@@ -195,13 +194,13 @@
       stroke-linejoin: round;
     }
 [data-mod="phone"] .lang-text{
-      font-size: 13px;
-      font-weight: 700;
+      font-size: 13.5px;
+      font-weight: 600;
       color: var(--text-primary);
     }
 [data-mod="phone"] .theme-mode-btn{
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       background-color: var(--pill-surface);
       border: none;
@@ -334,51 +333,6 @@
       font-weight:600;
       color: var(--text-primary);
       white-space: nowrap;
-    }
-[data-mod="phone"] .shop-subtitle{
-      font-size: 12.5px;
-      color: var(--text-secondary);
-      margin-bottom: 14px;
-      line-height: 1.5;
-    }
-[data-mod="phone"] .status-row{
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      margin-bottom: 16px;
-      gap: 10px;
-    }
-[data-mod="phone"] .refresh-btn{
-      background-color: var(--refresh-btn-bg);
-      color: var(--refresh-btn-text);
-      border: none;
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-      box-shadow: 0 5px 15px var(--search-glow);
-      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-[data-mod="phone"] .refresh-btn:active{
-      transform: scale(0.94);
-    }
-[data-mod="phone"] .refresh-svg{
-      width: 14px;
-      height: 14px;
-      stroke: currentColor;
-      stroke-width: 2.4;
-      fill: none;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-[data-mod="phone"] .refresh-btn.spinning .refresh-svg{
-      transform: rotate(360deg);
     }
 [data-mod="phone"] .gemini-tab-section{
       display: flex;

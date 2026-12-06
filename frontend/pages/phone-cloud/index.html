@@ -19,7 +19,6 @@
       --orb-color-2: #9CC8F7;
 
       --refresh-btn-bg: #4FA8F6;
-      --refresh-btn-text: #FFFFFF;
       --send-circle-bg: #9EE0C5;
       --send-circle-icon: #0F172A;
 
@@ -160,10 +159,6 @@ button,a,[role="button"],.brand-item-card{-webkit-touch-callout:none;user-select
       }
     }
 
-    [data-holo="true"] .refresh-btn {
-      background: linear-gradient(120deg, #56C596, #4FA8F6, #74B9FF, #68D391);
-    }
-
     [data-holo="true"] .action-circle-btn {
       background: linear-gradient(135deg, #B2E2B4 0%, #98DBC5 45%, #9CC8F7 100%);
     }
@@ -182,12 +177,17 @@ button,a,[role="button"],.brand-item-card{-webkit-touch-callout:none;user-select
 
     .brand-tag {
       display: inline-flex;
-      align-items: center;
-      font-size: 12px;
+      align-items: flex-end;
+      font-size: 20px;
       font-weight: 800;
-      letter-spacing: 1.5px;
-      color: var(--text-secondary);
-      gap: 7px;
+      letter-spacing: -0.3px;
+      color: var(--text-primary);
+      line-height: 1;
+      gap: 8px;
+    }
+
+    .brand-tag>span {
+      transform: translateY(.5px);
     }
 
     .brand-bar {
@@ -202,7 +202,7 @@ button,a,[role="button"],.brand-item-card{-webkit-touch-callout:none;user-select
     .top-right-widgets {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       position: relative;
     }
 
@@ -225,8 +225,8 @@ button,a,[role="button"],.brand-item-card{-webkit-touch-callout:none;user-select
     }
 
     .globe-svg {
-      width: 17px;
-      height: 17px;
+      width: 18px;
+      height: 18px;
       stroke: var(--theme-accent);
       fill: none;
       stroke-width: 1.9;
@@ -235,14 +235,14 @@ button,a,[role="button"],.brand-item-card{-webkit-touch-callout:none;user-select
     }
 
     .lang-text {
-      font-size: 13px;
-      font-weight: 700;
+      font-size: 13.5px;
+      font-weight: 600;
       color: var(--text-primary);
     }
 
     .theme-mode-btn{
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       background-color: var(--pill-surface);
       border: none;
@@ -390,58 +390,6 @@ button,a,[role="button"],.brand-item-card{-webkit-touch-callout:none;user-select
       font-weight:600;
       color: var(--text-primary);
       white-space: nowrap;
-    }
-
-    /* ================= 4. 副标题与刷新数据行 ================= */
-    .shop-subtitle {
-      font-size: 12.5px;
-      color: var(--text-secondary);
-      margin-bottom: 14px;
-      line-height: 1.5;
-    }
-
-    .status-row {
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      margin-bottom: 16px;
-      gap: 10px;
-    }
-
-    .refresh-btn {
-      background-color: var(--refresh-btn-bg);
-      color: var(--refresh-btn-text);
-      border: none;
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-      box-shadow: 0 5px 15px rgba(15, 23, 42, 0.12);
-      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    .refresh-btn:active {
-      transform: scale(.95);
-    }
-
-    .refresh-svg {
-      width: 14px;
-      height: 14px;
-      stroke: currentColor;
-      stroke-width: 2.4;
-      fill: none;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    .refresh-btn.spinning .refresh-svg {
-      transform: rotate(360deg);
     }
 
     /* ================= 5. 悬浮滑动胶囊 Tab ================= */
@@ -1561,7 +1509,6 @@ button,a,[role="button"],.brand-item-card{-webkit-touch-callout:none;user-select
     }
   /* 深/黑去发光（ken 2026-12-06）：彩色光晕在深色/纯黑下屏蔽，浅色不受影响 */
 [data-dark="true"]{--search-glow:rgba(0,0,0,0)!important}
-[data-dark="true"][data-holo="true"] .refresh-btn{background:var(--refresh-btn-bg)}
 [data-dark="true"][data-holo="true"] .action-circle-btn{background:var(--send-circle-bg)}
 </style>
 </head>
@@ -1574,7 +1521,7 @@ button,a,[role="button"],.brand-item-card{-webkit-touch-callout:none;user-select
       <!-- 第一行：左侧品牌 + 仓库标识 + 右上角组件 -->
       <div class="top-nav-bar">
         <div class="brand-tag">
-          <svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true" style="flex:none;margin-right:8px"><rect width="64" height="64" rx="14" fill="#2563eb"/><rect x="21" y="7" width="22" height="50" rx="6" fill="none" stroke="#fff" stroke-width="4"/><path d="M26 36a4.6 4.6 0 0 1 .8-9.1A5.5 5.5 0 0 1 37.5 29 4.2 4.2 0 0 1 36.5 36z" fill="#fff"/><circle cx="32" cy="50" r="2" fill="#fff"/></svg><span id="brandNameText">云手机</span>
+          <svg width="24" height="24" viewBox="0 0 64 64" aria-hidden="true" style="flex:none"><rect width="64" height="64" rx="14" fill="#2563eb"/><rect x="21" y="7" width="22" height="50" rx="6" fill="none" stroke="#fff" stroke-width="4"/><path d="M26 36a4.6 4.6 0 0 1 .8-9.1A5.5 5.5 0 0 1 37.5 29 4.2 4.2 0 0 1 36.5 36z" fill="#fff"/><circle cx="32" cy="50" r="2" fill="#fff"/></svg><span id="brandNameText">云手机</span>
         </div>
 
         <div class="top-right-widgets">
@@ -1611,21 +1558,6 @@ button,a,[role="button"],.brand-item-card{-webkit-touch-callout:none;user-select
             <div class="theme-swatch-grid" id="themeSwatchGrid"></div>
           </div>
         </div>
-      </div>
-
-      <p class="shop-subtitle" id="subTitle">资费、底层真假与改机能力 · 0真机托管 · 14家ARM虚拟化 · 8步验机</p>
-
-      <!-- 更新时间 与 刷新按钮 -->
-      <div class="status-row">
-        <button class="refresh-btn" id="refreshBtn" type="button" onclick="handleRefresh()">
-          <svg class="refresh-svg" viewBox="0 0 24 24">
-            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
-            <path d="M3 3v5h5"></path>
-            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
-            <path d="M16 16h5v5"></path>
-          </svg>
-          <span id="refreshBtnText">刷新主题</span>
-        </button>
       </div>
 
       <!-- 滑动胶囊切换栏 -->
@@ -2611,27 +2543,11 @@ button,a,[role="button"],.brand-item-card{-webkit-touch-callout:none;user-select
       }, 180);
     }
 
-    function handleRefresh() {
-      const btn = document.getElementById('refreshBtn');
-      btn.classList.add('spinning');
-      setTimeout(() => btn.classList.remove('spinning'), 520);
-
-      const nextIdx = (currentGlobalThemeIndex + 1) % allThemes.length;
-      applyThemeByGlobalIndex(nextIdx);
-      savePhonePrefs();
-      writeSharedA();
-
-    }
-
     function toggleLanguage() {
       currentLang = currentLang === 'zh' ? 'en' : 'zh';
       const zh = currentLang === 'zh';
       document.getElementById('langText').textContent = zh ? '中文' : 'EN';
       document.getElementById('brandNameText').textContent = zh ? '云手机' : 'Cloud Phones';
-      document.getElementById('subTitle').textContent = zh
-        ? '资费、底层真假与改机能力 · 0真机托管 · 14家ARM虚拟化 · 8步验机'
-        : 'Pricing, Architecture Truth & Modding · 0 Real Hosting · 14 ARM Virtualized';
-      document.getElementById('refreshBtnText').textContent = zh ? '刷新主题' : 'Next Aura';
       document.getElementById('tabMatrix').textContent = zh ? '横评总表 (30家)' : '30 Brands Matrix';
       document.getElementById('tabGuide').textContent = zh ? '甘甘云 · 8步验机' : 'Gangan · 8-Step Test';
       document.getElementById('searchInput').placeholder = zh
