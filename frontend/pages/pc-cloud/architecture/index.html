@@ -1294,9 +1294,9 @@ html.ipc-lock,body.ipc-lock{overflow:hidden !important}
 </div>
 </section>
 <script>
-/* ===== 链式追溯网：数据驱动渲染（数据为四仓 README 链实测快照），实例以 .chain-root 为作用域，分栏克隆里可点选、不可拖拽 ===== */
+/* ===== 链式追溯网：数据驱动渲染（数据在共享文件 ../chain-data.js，与 pc-cloud 首页同一份，进入本节视野才拉），实例以 .chain-root 为作用域，分栏克隆里可点选、不可拖拽 ===== */
 (function(){
-var CHAIN_DATA={"title":"四仓 README 链 · 链式追溯网","trees":[{"name":"根 AGENTS.md (统一正本)","bytes":1598,"children":[{"name":"jpcard","bytes":0,"children":[{"bytes":6633,"children":[{"bytes":5579,"children":[{"bytes":1976,"children":[{"bytes":316940,"name":"按需池 · h5/规范 23 份","note":"盘点/验证类大文档, 一次任务只触发其中一份"}],"name":"h5/规范/README.md"}],"name":"h5/README.md"},{"bytes":5406,"children":[{"bytes":4101,"name":"mobile/docs/dev-rules.md","note":"收编自 mobile/AGENTS, 改 Flutter/Dart 时才读"},{"bytes":2475,"children":[{"bytes":6460,"name":"mobile/docs/concise-reference/README.md"},{"bytes":104839,"name":"按需池 · mobile/docs 14 份"}],"name":"mobile/docs/README.md"}],"name":"mobile/README.md"},{"bytes":9777,"children":[{"bytes":76272,"name":"按需池 · eg (docs + 规范 10 份)"}],"name":"eg/README.md"},{"bytes":5658,"children":[{"bytes":28044,"name":"按需 · startup-validation"}],"name":"hybrid-app/README.md"},{"bytes":5474,"children":[{"bytes":304,"name":"脚本/keys/README.md"},{"bytes":20814,"name":"按需池 · 脚本 (DOCKER_DEPLOY 等 4 份)"}],"name":"脚本/README.md"},{"bytes":1104,"name":"测试/README.md"},{"bytes":4757,"name":"规范/协作与效率.md (共用按需)","note":"多 Agent 协作时才读"},{"bytes":6829,"name":"规范/仓库规矩.md (共用按需)","note":"本仓自有老规矩"}],"name":"根 README.md"}]},{"name":"jpdict","bytes":0,"children":[{"bytes":3114,"children":[{"bytes":1149,"name":"app/README.md"},{"bytes":1054,"children":[{"bytes":72855,"name":"按需池 · docs (细则 + style 6 份 + style.md)"}],"name":"docs/README.md"},{"bytes":876,"name":"scripts/README.md"},{"bytes":809,"children":[{"bytes":799,"name":"tests/vectors/README.md"}],"name":"tests/README.md"},{"bytes":737,"name":"signing/README.md"},{"bytes":4757,"name":"规范/协作与效率.md (共用按需)"},{"bytes":5442,"name":"规范/仓库规矩.md (共用按需)"}],"name":"根 README.md"}]},{"name":"useful-budget","bytes":0,"children":[{"bytes":6050,"children":[{"bytes":3886,"children":[{"bytes":11714,"name":"frontend/pages/ip-check/README.md","note":"README 链全场最贵的项目链"},{"bytes":5321,"name":"frontend/pages/blog-notes/README.md"},{"bytes":4891,"name":"frontend/pages/skill-board/README.md"},{"bytes":4476,"name":"frontend/pages/ai-shop/README.md"},{"bytes":2329,"children":[{"bytes":6926,"name":"packs/lp2/README.md"}],"name":"frontend/pages/motion/packs/README.md"},{"bytes":17319,"name":"按需池 · frontend/规范 8 份"}],"name":"frontend/README.md"},{"bytes":7067,"children":[{"bytes":2868,"children":[{"bytes":49334,"name":"按需池 · 微信桥 (架构 + 可行方案)"}],"name":"backend/wechat-bridge/README.md"}],"name":"backend/README.md"},{"bytes":9306,"children":[{"bytes":33636,"name":"按需池 · 脚本 6 份"}],"name":"脚本/README.md"},{"bytes":22325,"name":"按需池 · hub 模块 audit 6 份","note":"hub 无下级 README, 直接挂根"},{"bytes":4757,"name":"规范/协作与效率.md (共用按需)"}],"name":"根 README.md"}]},{"name":"draft","bytes":0,"children":[{"bytes":5790,"children":[{"bytes":1329,"name":"欧陆笔记/README.md"},{"bytes":958,"name":"java/README.md"},{"bytes":693,"name":"修改词根词典词源笔记/README.md"},{"bytes":653,"name":"图片标记/README.md"},{"bytes":589,"name":"获取mdx单词/README.md"},{"bytes":4757,"name":"规范/协作与效率.md (共用按需)"}],"name":"根 README.md"}]}]}]};
+var CHAIN_DATA=null;
 var byId={},edges=[],seq=0,allRecs=[];
 function flatten(node,parent,depth){
   var id="n"+(seq++);
@@ -1305,7 +1305,6 @@ function flatten(node,parent,depth){
   if(parent){byId[parent].children.push(id);edges.push([parent,id]);}
   (node.children||[]).forEach(function(c){flatten(c,id,depth+1);});
 }
-(CHAIN_DATA.trees||[]).forEach(function(t){flatten(t,null,0);});
 var NW=148,DX=166,DY=37;
 var L={w:0,h:0};
 (function computeLayout(){
@@ -1326,7 +1325,6 @@ function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").repl
 function pathOf(id){var p=[],cur=id;while(cur&&byId[cur]){p.unshift(cur);cur=byId[cur].parent;}return p;}
 function pathSum(id){return pathOf(id).reduce(function(s,x){return s+byId[x].bytes;},0);}
 var maxLeaf=null,maxSum=-1;
-allRecs.forEach(function(r){if(!r.children.length){var s=pathSum(r.id);if(s>maxSum){maxSum=s;maxLeaf=r;}}});
 var POOL_RE=/^按需(?:池|\s*·)/;
 var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 var svgNS="http://www.w3.org/2000/svg";
@@ -1620,11 +1618,46 @@ document.addEventListener("keydown",function(e){
   var nd=t.closest(".chain-node");
   if(nd){var r2=rootOf(nd);if(r2){e.preventDefault();select(r2,nd.getAttribute("data-cid"));}}
 });
-var mainRoot=document.querySelector(".chain-sec .chain-root");
-if(mainRoot){
-  build(mainRoot);
-  if(maxLeaf)setTimeout(function(){select(mainRoot,maxLeaf.id);if(!mainRoot.__cv.interacted)requestAnimationFrame(function(){fit(mainRoot,false);});},reduced?0:400);
+var chainStarted=false,chainReady=false,chainLoading=false,chainWaiters=[];
+function startChain(){
+  if(chainStarted||!window.__CHAIN_DATA__)return;
+  chainStarted=true;
+  CHAIN_DATA=window.__CHAIN_DATA__;
+  (CHAIN_DATA.trees||[]).forEach(function(t){flatten(t,null,0);});
+  allRecs.forEach(function(r){if(!r.children.length){var s=pathSum(r.id);if(s>maxSum){maxSum=s;maxLeaf=r;}}});
+  var mainRoot=document.querySelector(".chain-sec .chain-root");
+  /* "ready" for every consumer (the split-view clone above all) means the
+   * initial selection has been applied too, not just the build: release
+   * the waiters only then, so a clone snapshots the same state a visitor
+   * of the section itself sees */
+  var finish=function(){chainReady=true;var ws=chainWaiters;chainWaiters=[];for(var i=0;i<ws.length;i++)ws[i]();};
+  if(mainRoot){
+    build(mainRoot);
+    if(maxLeaf)setTimeout(function(){select(mainRoot,maxLeaf.id);if(!mainRoot.__cv.interacted)requestAnimationFrame(function(){fit(mainRoot,false);});finish();},reduced?0:400);
+    else finish();
+  }else finish();
 }
+/* the one entry every consumer uses (viewport trigger below, split-view
+ * clone in the next script): callbacks fire once the main chain is built */
+function ensureChain(cb){
+  if(cb){if(chainReady)cb();else chainWaiters.push(cb);}
+  if(chainReady||chainLoading)return;
+  if(window.__CHAIN_DATA__){startChain();return;}
+  chainLoading=true;
+  var sc=document.createElement("script");
+  sc.src="../chain-data.js?v=20261207a";
+  sc.onload=function(){chainLoading=false;startChain();};
+  sc.onerror=function(){chainLoading=false;};
+  document.head.appendChild(sc);
+}
+window.__chainEnsure=ensureChain;
+var chainSecEl=document.getElementById("chainSec");
+if(chainSecEl&&"IntersectionObserver" in window){
+  var chainIO=new IntersectionObserver(function(es){
+    for(var i=0;i<es.length;i++)if(es[i].isIntersecting){ensureChain();chainIO.disconnect();}
+  },{rootMargin:"1000px 0px"});
+  chainIO.observe(chainSecEl);
+}else ensureChain();
 })();
 </script>
 <p class="foot-note">以上为当前架构快照 · 整理于 2026-12-04</p>
@@ -2641,8 +2674,20 @@ var dh=dq('.detail-head');if(dh)dw.appendChild(spClone(dh));
 var secs=dqa('section.layer');
 for(var i=0;i<secs.length;i++){if(secs[i].querySelector('.case-diagram'))continue;dw.appendChild(spClone(secs[i]));}
 var sm2=dq('.summary');if(sm2)dw.appendChild(spClone(sm2));
-var lc=ge('chainSec');if(lc)dw.appendChild(spClone(lc));
-var fn2=dq('.foot-note');if(fn2)dw.appendChild(spClone(fn2));
+var fn2=dq('.foot-note');var fn2c=fn2?spClone(fn2):null;
+var lc=ge('chainSec');
+if(lc){
+  /* the clone is only meaningful once the main chain is built (it snapshots
+   * the built nodes); __chainEnsure fires this once that holds */
+  var putChain=function(){
+    var liveDw=document.getElementById('pvDetailWrap');if(liveDw&&liveDw!==dw)return;
+    var c=spClone(lc);if(!c)return;
+    if(fn2c&&fn2c.parentNode===dw)dw.insertBefore(c,fn2c);else dw.appendChild(c);
+  };
+  if(window.__chainEnsure)window.__chainEnsure(putChain);
+  else dw.appendChild(spClone(lc));
+}
+if(fn2c)dw.appendChild(fn2c);
 frag.appendChild(dw);
 }else if(id==='subs'){
 var ls=spLayerClone('三级域名详解');if(ls)frag.appendChild(ls);
@@ -2698,6 +2743,7 @@ var wantRot=isH&&rotated&&portraitPhone&&!genuine;
 var want=isH&&(genuine||wantRot);
 if(want&&!splitOn){
 splitOn=true;splitRot=wantRot;spBuildNav();document.body.classList.add('split-on');document.body.classList.toggle('split-rot',splitRot);
+if(window.__chainEnsure)window.__chainEnsure(); /* the detail preview clones the chain: start its data now, not at tap time */
 spApplyRotSize();
 spSelect(splitCurrent||'all');
 }else if(want&&splitOn){

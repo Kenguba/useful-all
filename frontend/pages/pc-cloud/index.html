@@ -5679,222 +5679,35 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
 </script>
 
 <script>
-  /* ---------- 视图三链式追溯网引擎：与云电脑空间同一份（数据逐字节照录模板库 example-data.json）；
+  /* ---------- 视图三链式追溯网引擎：与云电脑空间同一份（数据在共享文件 chain-data.js，与架构页同一份，进入本视图才拉）；
      首次进入链式视图才初始化（__aiYunChainActivate），之后每次进入只刷新布局 ---------- */
 window.__aiYunChainActivate = function () {
   var inited = false,
-    api = null;
+    api = null,
+    chainLoading = false;
   function activate() {
-    if (!inited) {
-      inited = true;
-      api = initChain();
-    } else if (api && api.onShow) api.onShow();
+    if (inited) { if (api && api.onShow) api.onShow(); return; }
+    if (window.__CHAIN_DATA__) { inited = true; api = initChain(); return; }
+    if (chainLoading) return;
+    chainLoading = true;
+    var sc = document.createElement('script');
+    sc.src = 'chain-data.js?v=20261207a';
+    sc.onload = function () {
+      chainLoading = false;
+      /* init only while the view is on screen: initChain measures the
+       * viewport, so completing against a hidden view would fit to 0 */
+      var vc = document.getElementById('viewChain');
+      if (window.__CHAIN_DATA__ && !inited && vc && !vc.hidden) { inited = true; api = initChain(); }
+    };
+    sc.onerror = function () {
+      chainLoading = false;
+      var empty = document.querySelector('#ctPanel .ct-empty');
+      if (empty) empty.textContent = '链式数据加载失败 — 离开再重新进入本视图重试';
+    };
+    document.head.appendChild(sc);
   }
   function initChain() {
-    var DATA = {
-      "title": "四仓 README 链 · 链式追溯网",
-      "trees": [{
-        "name": "根 AGENTS.md (统一正本)",
-        "bytes": 1598,
-        "children": [{
-          "name": "jpcard",
-          "bytes": 0,
-          "children": [{
-            "bytes": 6633,
-            "children": [{
-              "bytes": 5579,
-              "children": [{
-                "bytes": 1976,
-                "children": [{
-                  "bytes": 316940,
-                  "name": "按需池 · h5/规范 23 份",
-                  "note": "盘点/验证类大文档, 一次任务只触发其中一份"
-                }],
-                "name": "h5/规范/README.md"
-              }],
-              "name": "h5/README.md"
-            }, {
-              "bytes": 5406,
-              "children": [{
-                "bytes": 4101,
-                "name": "mobile/docs/dev-rules.md",
-                "note": "收编自 mobile/AGENTS, 改 Flutter/Dart 时才读"
-              }, {
-                "bytes": 2475,
-                "children": [{
-                  "bytes": 6460,
-                  "name": "mobile/docs/concise-reference/README.md"
-                }, {
-                  "bytes": 104839,
-                  "name": "按需池 · mobile/docs 14 份"
-                }],
-                "name": "mobile/docs/README.md"
-              }],
-              "name": "mobile/README.md"
-            }, {
-              "bytes": 9777,
-              "children": [{
-                "bytes": 76272,
-                "name": "按需池 · eg (docs + 规范 10 份)"
-              }],
-              "name": "eg/README.md"
-            }, {
-              "bytes": 5658,
-              "children": [{
-                "bytes": 28044,
-                "name": "按需 · startup-validation"
-              }],
-              "name": "hybrid-app/README.md"
-            }, {
-              "bytes": 5474,
-              "children": [{
-                "bytes": 304,
-                "name": "脚本/keys/README.md"
-              }, {
-                "bytes": 20814,
-                "name": "按需池 · 脚本 (DOCKER_DEPLOY 等 4 份)"
-              }],
-              "name": "脚本/README.md"
-            }, {
-              "bytes": 1104,
-              "name": "测试/README.md"
-            }, {
-              "bytes": 4757,
-              "name": "规范/协作与效率.md (共用按需)",
-              "note": "多 Agent 协作时才读"
-            }, {
-              "bytes": 6829,
-              "name": "规范/仓库规矩.md (共用按需)",
-              "note": "本仓自有老规矩"
-            }],
-            "name": "根 README.md"
-          }]
-        }, {
-          "name": "jpdict",
-          "bytes": 0,
-          "children": [{
-            "bytes": 3114,
-            "children": [{
-              "bytes": 1149,
-              "name": "app/README.md"
-            }, {
-              "bytes": 1054,
-              "children": [{
-                "bytes": 72855,
-                "name": "按需池 · docs (细则 + style 6 份 + style.md)"
-              }],
-              "name": "docs/README.md"
-            }, {
-              "bytes": 876,
-              "name": "scripts/README.md"
-            }, {
-              "bytes": 809,
-              "children": [{
-                "bytes": 799,
-                "name": "tests/vectors/README.md"
-              }],
-              "name": "tests/README.md"
-            }, {
-              "bytes": 737,
-              "name": "signing/README.md"
-            }, {
-              "bytes": 4757,
-              "name": "规范/协作与效率.md (共用按需)"
-            }, {
-              "bytes": 5442,
-              "name": "规范/仓库规矩.md (共用按需)"
-            }],
-            "name": "根 README.md"
-          }]
-        }, {
-          "name": "useful-budget",
-          "bytes": 0,
-          "children": [{
-            "bytes": 6050,
-            "children": [{
-              "bytes": 3886,
-              "children": [{
-                "bytes": 11714,
-                "name": "frontend/pages/ip-check/README.md",
-                "note": "README 链全场最贵的项目链"
-              }, {
-                "bytes": 5321,
-                "name": "frontend/pages/blog-notes/README.md"
-              }, {
-                "bytes": 4891,
-                "name": "frontend/pages/skill-board/README.md"
-              }, {
-                "bytes": 4476,
-                "name": "frontend/pages/ai-shop/README.md"
-              }, {
-                "bytes": 2329,
-                "children": [{
-                  "bytes": 6926,
-                  "name": "packs/lp2/README.md"
-                }],
-                "name": "frontend/pages/motion/packs/README.md"
-              }, {
-                "bytes": 17319,
-                "name": "按需池 · frontend/规范 8 份"
-              }],
-              "name": "frontend/README.md"
-            }, {
-              "bytes": 7067,
-              "children": [{
-                "bytes": 2868,
-                "children": [{
-                  "bytes": 49334,
-                  "name": "按需池 · 微信桥 (架构 + 可行方案)"
-                }],
-                "name": "backend/wechat-bridge/README.md"
-              }],
-              "name": "backend/README.md"
-            }, {
-              "bytes": 9306,
-              "children": [{
-                "bytes": 33636,
-                "name": "按需池 · 脚本 6 份"
-              }],
-              "name": "脚本/README.md"
-            }, {
-              "bytes": 22325,
-              "name": "按需池 · hub 模块 audit 6 份",
-              "note": "hub 无下级 README, 直接挂根"
-            }, {
-              "bytes": 4757,
-              "name": "规范/协作与效率.md (共用按需)"
-            }],
-            "name": "根 README.md"
-          }]
-        }, {
-          "name": "draft",
-          "bytes": 0,
-          "children": [{
-            "bytes": 5790,
-            "children": [{
-              "bytes": 1329,
-              "name": "欧陆笔记/README.md"
-            }, {
-              "bytes": 958,
-              "name": "java/README.md"
-            }, {
-              "bytes": 693,
-              "name": "修改词根词典词源笔记/README.md"
-            }, {
-              "bytes": 653,
-              "name": "图片标记/README.md"
-            }, {
-              "bytes": 589,
-              "name": "获取mdx单词/README.md"
-            }, {
-              "bytes": 4757,
-              "name": "规范/协作与效率.md (共用按需)"
-            }],
-            "name": "根 README.md"
-          }]
-        }]
-      }]
-    };
+    var DATA = window.__CHAIN_DATA__;
     var byId = {},
       edges = [],
       seq = 0;
