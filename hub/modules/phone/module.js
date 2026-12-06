@@ -1043,7 +1043,7 @@ function __boot() {
       currentLang = currentLang === 'zh' ? 'en' : 'zh';
       const zh = currentLang === 'zh';
       document.getElementById('langText').textContent = zh ? '中文' : 'EN';
-      document.getElementById('mainTitleText').textContent = zh ? '30家云手机横评' : '30 Cloud Phones Benchmark';
+      document.getElementById('brandNameText').textContent = zh ? '云手机' : 'Cloud Phones';
       document.getElementById('subTitle').textContent = zh
         ? '资费、底层真假与改机能力 · 0真机托管 · 14家ARM虚拟化 · 8步验机'
         : 'Pricing, Architecture Truth & Modding · 0 Real Hosting · 14 ARM Virtualized';

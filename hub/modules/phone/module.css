@@ -162,21 +162,6 @@
       border-radius: 3px;
       transition: background-color 0.45s ease;
     }
-[data-mod="phone"] .repo-pill-link{
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.2px;
-      color: var(--theme-tag-text);
-      background: var(--theme-tag-bg);
-      padding: 2.5px 9px;
-      border-radius: 999px;
-      text-decoration: none;
-      transition: opacity 0.2s ease;
-    }
-[data-mod="phone"][data-dark="true"] .repo-pill-link{
-      background: rgba(255, 255, 255, 0.09);
-      color: var(--orb-color-2);
-    }
 [data-mod="phone"] .top-right-widgets{
       display: flex;
       align-items: center;
@@ -350,28 +335,6 @@
       color: var(--text-primary);
       white-space: nowrap;
     }
-[data-mod="phone"] .shop-title-row{
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 4px;
-    }
-[data-mod="phone"] .shop-title{
-      font-size: 22px;
-      font-weight: 800;
-      color: var(--text-primary);
-      letter-spacing: -0.3px;
-      line-height: 1.25;
-    }
-[data-mod="phone"] .title-phone-icon{
-      height: 1.28em;
-      width: auto;
-      vertical-align: -0.24em;
-      margin-right: 6px;
-    }
-@media (min-width: 768px){[data-mod="phone"] .shop-title{
-        font-size: 26px;
-      }}
 [data-mod="phone"] .shop-subtitle{
       font-size: 12.5px;
       color: var(--text-secondary);
