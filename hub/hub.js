@@ -24,7 +24,7 @@
   var BASE = '/hub/modules/';
   /* 资源版本戳：改任何 hub/模块文件，必须同步 bump 这里的 MV 与根 index.html 里 hub.js/hub.css 的 ?v=，
      否则 CDN 对 .js 有 4 小时缓存，会出现新 ui.html 配旧 module.js 的混搭（2026-11-09 实测 ip 模块中招） */
-  var MV = '20261206g';
+  var MV = '20261206h';
   var MODULES = {
     phone: { proj: 'cloud-phone', dir: '/frontend/pages/phone-cloud/', tier: 'light', cssV: '20261206m2' },
     '2fa': { proj: '2fa-auth',    dir: '/frontend/pages/2fa-auth/',    tier: 'light', cssV: '20261206m3' },
@@ -308,6 +308,12 @@
     var pl = document.createElement('link');
     pl.rel = 'preload'; pl.as = 'style'; pl.href = BASE + name + '/module.css?v=' + MV;
     document.head.appendChild(pl);
+    var sv = MODULES[name].cssV;   /* the shared station sheet is what loadCssOnce actually waits on — warm it too */
+    if (sv) {
+      var ps = document.createElement('link');
+      ps.rel = 'preload'; ps.as = 'style'; ps.href = 'https://jpedu.asia/frontend/shared/' + name + '.css?v=' + sv;
+      document.head.appendChild(ps);
+    }
     var l = document.createElement('link');
     l.rel = 'modulepreload'; l.href = BASE + name + '/module.js?v=' + MV;
     document.head.appendChild(l);
