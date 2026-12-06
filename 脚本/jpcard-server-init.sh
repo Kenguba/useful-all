@@ -41,6 +41,7 @@ set -euo pipefail
 # Enter / 空格 / Y / n / yes 等都不执行。
 # 5. 已存在/已配置项目使用红色提示。
 # 6. GitHub 使用 SSH，不保存 GitHub PAT/API Key。
+# 7. deployer 的家固定在 /srv/deployer：默认 /home 落点各机随用户不同，/srv 每台机固定；项目、SSH 钥匙与 Git 配置都跟着这个家走。
 # ============================================================
 
 
@@ -50,6 +51,9 @@ set -euo pipefail
 
 # ---------- Linux 用户 ----------
 DEPLOY_USER="deployer"
+
+# deployer 的家目录（只有 deployer 用此家，其余用户仍用默认 /home）
+DEPLOY_HOME="/srv/deployer"
 
 # ---------- 主组 ----------
 # deployer 的主组
@@ -227,8 +231,8 @@ done
 
 section "2. 检查 deployer 用户"
 
-# 新建 deployer 时，直接把 grp_employees 设置为主组
-USER_CREATE_CMD="useradd -m -s /bin/bash -g ${EMPLOYEE_GROUP} ${DEPLOY_USER}"
+# 新建 deployer 时，直接把 grp_employees 设置为主组，家固定在 /srv/deployer
+USER_CREATE_CMD="useradd -m -d ${DEPLOY_HOME} -s /bin/bash -g ${EMPLOYEE_GROUP} ${DEPLOY_USER}"
 
 if id "$DEPLOY_USER" >/dev/null 2>&1; then
 
@@ -238,6 +242,48 @@ echo "新建用户时对应的命令："
 show_cmd "$USER_CREATE_CMD"
 echo
 warn "已经存在，不会重复执行 useradd，也不会自动修改密码。"
+
+echo
+CURRENT_DEPLOY_HOME="$(getent passwd "$DEPLOY_USER" | cut -d: -f6)"
+echo "检查 ${DEPLOY_USER} 当前家目录：${CURRENT_DEPLOY_HOME:-未取得}"
+echo "目标家目录：$DEPLOY_HOME"
+echo
+
+if [ "$CURRENT_DEPLOY_HOME" = "$DEPLOY_HOME" ]; then
+
+exists_red "${DEPLOY_USER} 的家已经是 ${DEPLOY_HOME}。"
+echo
+echo "对应命令："
+show_cmd "usermod -d ${DEPLOY_HOME} -m ${DEPLOY_USER}"
+echo
+warn "家目录已经正确，不会重复执行。"
+
+else
+
+not_configured_red "${DEPLOY_USER} 的家还不是 ${DEPLOY_HOME}。"
+echo
+echo "准备执行："
+show_cmd "usermod -d ${DEPLOY_HOME} -m ${DEPLOY_USER}"
+echo
+echo "说明：-m 会把旧家内容一起搬到新家，含 .ssh 与项目目录。"
+echo
+
+if [ "$IS_ROOT" = false ]; then
+
+warn "当前不是 root，跳过家目录搬移。"
+
+else
+
+if confirm_y "是否把 ${DEPLOY_USER} 的家搬到 ${DEPLOY_HOME}？只有输入 y 才执行 [y/N]: "; then
+usermod -d "$DEPLOY_HOME" -m "$DEPLOY_USER"
+ok "${DEPLOY_USER} 家目录已搬到 ${DEPLOY_HOME}。"
+else
+warn "没有输入 y，家目录保持不变。"
+fi
+
+fi
+
+fi
 
 else
 
@@ -264,6 +310,7 @@ if confirm_y "是否创建 ${DEPLOY_USER}？只有输入 y 才执行 [y/N]: "; t
 
 useradd \
 -m \
+-d "$DEPLOY_HOME" \
 -s /bin/bash \
 -g "$EMPLOYEE_GROUP" \
 "$DEPLOY_USER"
@@ -456,6 +503,11 @@ TARGET_HOME="$(getent passwd "$TARGET_USER" | cut -d: -f6)"
 if [ -z "$TARGET_HOME" ] || [ ! -d "$TARGET_HOME" ]; then
 fail "无法取得 ${TARGET_USER} 的 HOME 目录。"
 exit 1
+fi
+
+if [ "$TARGET_USER" = "$DEPLOY_USER" ] && [ "$TARGET_HOME" != "$DEPLOY_HOME" ]; then
+warn "${DEPLOY_USER} 的家与目标不一致：当前 HOME 是 ${TARGET_HOME}，目标家是 ${DEPLOY_HOME}。"
+echo "请先以 root 运行本脚本，在第 2 节把 ${DEPLOY_USER} 的家搬到 ${DEPLOY_HOME} 后再重新运行。"
 fi
 
 TARGET_PRIMARY_GROUP="$(id -gn "$TARGET_USER")"
@@ -1033,7 +1085,7 @@ useradd -m -s /bin/bash -g grp_employees ops
 
 创建 deployer 用户，并把 grp_employees 设置为主组：
 
-useradd -m -s /bin/bash -g grp_employees deployer
+useradd -m -d /srv/deployer -s /bin/bash -g grp_employees deployer
 
 
 参数说明：
@@ -1272,22 +1324,22 @@ chown 用户:组 文件或目录
 
 例如：
 
-chown deployer:grp_employees /home/deployer/jpcard
+chown deployer:grp_employees /srv/deployer/jpcard
 
 
 递归修改整个项目：
 
-chown -R deployer:grp_employees /home/deployer/jpcard
+chown -R deployer:grp_employees /srv/deployer/jpcard
 
 
 只修改所属组：
 
-chgrp grp_employees /home/deployer/jpcard
+chgrp grp_employees /srv/deployer/jpcard
 
 
 递归修改所属组：
 
-chgrp -R grp_employees /home/deployer/jpcard
+chgrp -R grp_employees /srv/deployer/jpcard
 
 
 ------------------------------------------------------------
@@ -1296,11 +1348,11 @@ chgrp -R grp_employees /home/deployer/jpcard
 
 查看目录：
 
-ls -ld /home/deployer/jpcard
+ls -ld /srv/deployer/jpcard
 
 查看目录里的文件：
 
-ls -l /home/deployer/jpcard
+ls -l /srv/deployer/jpcard
 
 
 例如：
@@ -1381,17 +1433,17 @@ chmod 640 文件
 
 先设置所有者和组：
 
-chown -R deployer:grp_employees /home/deployer/jpcard
+chown -R deployer:grp_employees /srv/deployer/jpcard
 
 
 目录：
 
-find /home/deployer/jpcard -type d -exec chmod 750 {} \;
+find /srv/deployer/jpcard -type d -exec chmod 750 {} \;
 
 
 文件：
 
-find /home/deployer/jpcard -type f -exec chmod 640 {} \;
+find /srv/deployer/jpcard -type f -exec chmod 640 {} \;
 
 
 这样通常得到：
@@ -1413,7 +1465,7 @@ grp_employees
 16. 使用一条 chmod 命令设置员工只读
 ------------------------------------------------------------
 
-chmod -R g+rX,g-w,o-rwx /home/deployer/jpcard
+chmod -R g+rX,g-w,o-rwx /srv/deployer/jpcard
 
 
 含义：
@@ -1438,7 +1490,7 @@ o-rwx
 
 给目录设置 setgid：
 
-find /home/deployer/jpcard -type d -exec chmod g+s {} \;
+find /srv/deployer/jpcard -type d -exec chmod g+s {} \;
 
 
 之后在这些目录里新建文件/目录时，
@@ -1449,7 +1501,7 @@ grp_employees
 
 查看：
 
-ls -ld /home/deployer/jpcard
+ls -ld /srv/deployer/jpcard
 
 
 权限中可能看到：
@@ -1462,32 +1514,32 @@ drwxr-s---
 
 
 ------------------------------------------------------------
-18. 允许员工进入 /home/deployer，但不允许读取 SSH 私钥
+18. 允许员工进入 /srv/deployer，但不允许读取 SSH 私钥
 ------------------------------------------------------------
 
 项目位于：
 
-/home/deployer/jpcard
+/srv/deployer/jpcard
 
 那么员工必须有权限“穿过”：
 
-/home/deployer
+/srv/deployer
 
 
 设置：
 
-chgrp grp_employees /home/deployer
+chgrp grp_employees /srv/deployer
 
-chmod 750 /home/deployer
+chmod 750 /srv/deployer
 
 
 但是 SSH 目录必须继续保护：
 
-chmod 700 /home/deployer/.ssh
+chmod 700 /srv/deployer/.ssh
 
-chmod 600 /home/deployer/.ssh/id_rsa
+chmod 600 /srv/deployer/.ssh/id_rsa
 
-chmod 644 /home/deployer/.ssh/id_rsa.pub
+chmod 644 /srv/deployer/.ssh/id_rsa.pub
 
 
 因此：
@@ -1495,11 +1547,11 @@ chmod 644 /home/deployer/.ssh/id_rsa.pub
 grp_employees
 可以访问：
 
-/home/deployer/jpcard
+/srv/deployer/jpcard
 
 但是不能进入：
 
-/home/deployer/.ssh
+/srv/deployer/.ssh
 
 
 ------------------------------------------------------------
@@ -1566,17 +1618,17 @@ getent group grp_deploy
 
 查看项目目录权限：
 
-ls -ld /home/deployer/jpcard
+ls -ld /srv/deployer/jpcard
 
 查看 deployer HOME：
 
-ls -ld /home/deployer
+ls -ld /srv/deployer
 
 查看 SSH 权限：
 
-ls -ld /home/deployer/.ssh
+ls -ld /srv/deployer/.ssh
 
-ls -l /home/deployer/.ssh
+ls -l /srv/deployer/.ssh
 
 
 ------------------------------------------------------------
@@ -1626,7 +1678,7 @@ groupadd grp_employees
 groupadd grp_deploy
 
 # 3. 创建 deployer，主组为 grp_employees
-useradd -m -s /bin/bash -g grp_employees deployer
+useradd -m -d /srv/deployer -s /bin/bash -g grp_employees deployer
 
 # 4. 设置密码
 passwd deployer
