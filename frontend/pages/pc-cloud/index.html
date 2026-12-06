@@ -3012,11 +3012,14 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
       paintAccent();
     }
     function placePanel(){
-      /* fixed 定位只认视口坐标：top 严格 = 按钮 rect.bottom + 10（与 ai 面板口径一致），不叠加 scrollY 或任何偏移 */
+      /* fixed 定位只认视口坐标：top 严格 = 按钮底边 + 10（与 ai 面板口径一致），不叠加 scrollY 或任何偏移；
+         按钮按下态有 scale(.93)，getBoundingClientRect 返回的是变形后视觉框（边会内缩约 1.3px），
+         故以视觉中心 + 布局尺寸（offsetWidth/Height）还原未按下时的真实边 */
       var r = btn.getBoundingClientRect();
-      var top = r.bottom + 10;
+      var right = (r.left + r.right) / 2 + btn.offsetWidth / 2;
+      var top = (r.top + r.bottom) / 2 + btn.offsetHeight / 2 + 10;
       panel.style.top = top + 'px';
-      panel.style.right = Math.max(8, window.innerWidth - r.right) + 'px';
+      panel.style.right = Math.max(8, window.innerWidth - right) + 'px';
       /* 高度上限 = 视口高 − top − 底部安全距，超出部分面板内部滚动，最后一行够得着 */
       panel.style.maxHeight = Math.max(180, window.innerHeight - top - 14) + 'px';
     }
