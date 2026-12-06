@@ -146,11 +146,11 @@ function __boot() {
    * standalone page loads. boot prefs first, then the app, then the hub
    * integration hooks (timer stop/resume for unmount) appended into the
    * app's own scope. ---- */
-  const V = '20261206m1';
+  const V = '20261206m2';
   const get = u => __realFetch(u, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('shared load ' + r.status + ' ' + u); return r.text(); });
   return Promise.all([
-    get('https://jpedu.asia/shared/2fa.boot.js?v=' + V),
-    get('https://jpedu.asia/shared/2fa.js?v=' + V)
+    get('https://jpedu.asia/frontend/shared/2fa.boot.js?v=' + V),
+    get('https://jpedu.asia/frontend/shared/2fa.js?v=' + V)
   ]).then(([bootCode, appCode]) => {
     eval(bootCode);
     eval(appCode + '\n;__modStopOtpTimer = (typeof stopOtpTimer === "function") ? stopOtpTimer : null;' +
