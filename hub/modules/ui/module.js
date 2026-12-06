@@ -194,7 +194,7 @@ function __boot() {
   function addEventListener(type, fn, o) { __track(window, type, fn, o); }
   function removeEventListener(type, fn, o) { __untrack(window, type, fn, o); }
   const __integration = '\n__rebindPosters = function(){\n  var fg = document.getElementById("findsGrid");\n  if (fg) bindPosterLazy(fg);\n};\n__disconnectPosterIO = function(){\n  if (__posterIO) { __posterIO.disconnect(); __posterIO = null; }\n};';
-  const V = '20261206m2';
+  const V = '20261206m3';
   const get = u => __realFetch(u, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('shared load ' + r.status + ' ' + u); return r.text(); });
   return get('https://jpedu.asia/frontend/shared/ui.js?v=' + V).then(appCode => {
     eval(appCode + __integration + __TRAILER);

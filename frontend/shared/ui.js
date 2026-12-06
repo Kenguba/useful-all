@@ -53,6 +53,11 @@ function loadPrefs(){
     var lg = localStorage.getItem("ui-lang");
     if (lg === "en" || lg === "zh") p.lang = lg;
   } catch (e) {}
+  /* black is a sub-state of dark (Cookie A maps m=2 to both): never accept
+   * black without dark — an inconsistent stored pair (ui-black=1, ui-dark=0)
+   * otherwise puts data-mode="black" on the root with light state, and the
+   * hub shell paints the root pure black while the app renders light. */
+  if (p.black) p.dark = true;
   return p;
 }
 function savePrefs(){
