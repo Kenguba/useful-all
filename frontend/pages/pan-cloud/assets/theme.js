@@ -61,7 +61,7 @@
     else if (state.d) root.style.removeProperty("--page-bg");
     else root.style.setProperty("--page-bg", t.pageBg);
     var mtc = document.querySelector('meta[name="theme-color"]');
-    if (mtc) mtc.setAttribute("content", state.b ? "#000000" : (state.d ? "#070B14" : t.pageBg));
+    if (mtc) mtc.setAttribute("content", state.b ? "#000000" : (state.d ? "#090D16" : t.pageBg));
     var items = document.querySelectorAll(".theme-swatch-item");
     Array.prototype.forEach.call(items, function (el) {
       el.classList.toggle("active", Number(el.getAttribute("data-theme-idx")) === idx);
