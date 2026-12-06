@@ -1,0 +1,68 @@
+// AI账号商铺 · 看板数据 board.pb 的 Protocol Buffers 结构定义（v1）
+//
+// 本文件是 board.pb 的唯一结构正本：Python 管线（scripts/board_pb.py 编码）
+// 与前端 ai.js（内嵌精简解码器）都以它为准。board.json 仍照常产出（管线内部、
+// Worker 与回退路径继续读 JSON），board.pb 只做前端传输。
+//
+// 版本管理口径：
+// - 字段编号一经发布永不复用、永不改号；删字段时编号与字段名一并 retired 备注在此，
+//   不许拿给新字段。
+// - 新字段只许往后加新编号；新字段必须 optional 或带安全默认值，旧解码器忽略未知字段。
+// - 改动本文件必须同步改 board_pb.py 编码器与 ai.js 解码器，三处一版一同上线。
+// - prices 的 PriceSeries 三个平行 packed 数组与 board.json 的三元交错差分数组
+//   [首时刻, 首价, 首来源, 间隔, 价, 来源, ...] 逐点等价：t[0] 为绝对分钟、
+//   其后为间隔；p 为价；s 为来源码（1=脚本抓 2=浏览器抓 3=人工补充）。
+// - 价格一律不用 double：现行数据价格最多 2 位小数，double 每值固定 8 B 且
+//   gzip 后反而比 JSON 文本大；价格字段统一用 ×1000 放大整数 varint 编码
+//   （price_scaled = round(price × 1000)，解码除以 1000），留到 3 位小数。
+//   编码器遇到 >3 位小数的价格直接报错中止产出 pb（回退 JSON），不许静默截断；
+//   真出现 4 位小数价格时先把本节放大倍数升到 ×10000 并三处同步改。
+// - stock 用 optional 表达三态：字段出现=现售库存数（0 为售罄），不出现=JSON 的 null（失效/未知）。
+
+syntax = "proto3";
+
+package aishop;
+
+message Board {
+  string updated_at = 1;        // 价格数据版本（北京时间 'YYYY-MM-DD HH:MM'）
+  string source = 2;            // 数据来源说明
+  repeated Group groups = 3;    // 看板分组（现行 10 组）
+  repeated PriceSeries prices = 4;  // 变价记录段（原 board.json 顶层 prices 对象，键为条目键）
+  string stock_checked_at = 5;  // 最近一次库存核对时间
+}
+
+message Group {
+  string id = 1;
+  string name = 2;
+  repeated Item items = 3;
+}
+
+message Item {
+  int64 price = 1;              // ×1000 放大整数（见头部价格编码口径）
+  string shop = 2;
+  string platform = 3;
+  optional int32 stock = 4;     // 不出现 = null
+  string title = 5;
+  string url = 6;               // 商品详情页链接（唯一键）
+  string kind = 7;              // 品类标签，可为空串
+  int32 same_source = 8;        // 同标题铺货合并数
+  repeated Source sources = 9;  // 同标题其他来源（超过 1 个才出现）
+  optional string pc = 10;      // 最近一次变价日期 'YYYY-MM-DD'
+  optional int32 minq = 11;     // 起购量（>1 才出现）
+  optional int32 b = 12;        // 引流标记（0=低价引流待审；1 为人工拉黑、不会进看板）
+}
+
+message Source {
+  int64 price = 1;              // ×1000 放大整数（同 Item.price）
+  string shop = 2;
+  string platform = 3;
+  optional int32 stock = 4;     // 不出现 = null
+  string url = 5;
+}
+
+message PriceSeries {
+  string key = 1;               // 平台短码:商品ID 或整链接（同 board.json prices 的键）
+  repeated sint64 t = 2 [packed = true];  // 首点绝对分钟 + 其后间隔（均 >= 0）
+  repeated int64 p = 3 [packed = true];   // 逐点价格，×1000 放大整数（同 Item.price）
+  repeated uint32 s = 4 [packed = true];  // 逐点来源码 1/2/3
+}
