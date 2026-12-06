@@ -233,6 +233,13 @@
 [data-mod="ai"] .shop-title>span{
       transform: translateY(.5px);
     }
+[data-mod="ai"] .shop-title>svg{
+      background: #2563eb;
+      border-radius: 5.25px;
+      color: #fff;
+      padding: 1px;
+      box-sizing: border-box;
+    }
 [data-mod="ai"] .shop-subtitle{
       font-size: 13px;
       color: var(--text-secondary);
