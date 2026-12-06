@@ -43,6 +43,7 @@ import androidx.compose.material.icons.automirrored.filled.Reply
 import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.ExpandLess
@@ -51,9 +52,12 @@ import androidx.compose.material.icons.filled.Photo
 import androidx.compose.material.icons.filled.MarkEmailRead
 import androidx.compose.material.icons.filled.MarkEmailUnread
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.MoveToInbox
 import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.PlayCircleOutline
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.ReportGmailerrorred
+import androidx.compose.material.icons.filled.RestoreFromTrash
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
@@ -126,7 +130,12 @@ fun MailDetailScreen(
     onReply: () -> Unit,
     onForward: () -> Unit,
     onReload: () -> Unit,
-    onShowMessage: (String) -> Unit
+    onShowMessage: (String) -> Unit,
+    isTrash: Boolean = false,
+    isSpam: Boolean = false,
+    isUnknown: Boolean = false,
+    onMoveToSpam: (() -> Unit)? = null,
+    onRestore: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     var headerExpanded by remember { mutableStateOf(false) }
@@ -145,10 +154,11 @@ fun MailDetailScreen(
     }
 
     if (showDeleteConfirm) {
+        val isPerm = isTrash || isSpam
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
-            title = { Text("删除这封邮件？") },
-            text = { Text("删除后将从服务器移除，无法恢复。") },
+            title = { Text(if (isPerm) "彻底删除这封邮件？" else "删除这封邮件？") },
+            text = { Text(if (isPerm) "彻底删除后将从服务器永久移除，无法恢复。" else "删除后将从服务器移除，无法恢复。") },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -156,7 +166,7 @@ fun MailDetailScreen(
                         onDelete()
                     }
                 ) {
-                    Text("删除", color = MaterialTheme.colorScheme.error)
+                    Text(if (isPerm) "彻底删除" else "删除", color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
@@ -237,10 +247,26 @@ fun MailDetailScreen(
                             )
                         }
                     }
-                    IconButton(onClick = { showDeleteConfirm = true }) {
+                    if ((isTrash || isSpam) && onRestore != null) {
+                        IconButton(onClick = onRestore) {
+                            Icon(
+                                imageVector = if (isSpam) Icons.Default.MoveToInbox else Icons.Default.RestoreFromTrash,
+                                contentDescription = if (isSpam) "不是垃圾邮件" else "还原邮件"
+                            )
+                        }
+                    }
+                    IconButton(
+                        onClick = {
+                            if (isTrash || isSpam || isUnknown) {
+                                showDeleteConfirm = true
+                            } else {
+                                onDelete()
+                            }
+                        }
+                    ) {
                         Icon(
-                            imageVector = Icons.Default.DeleteOutline,
-                            contentDescription = "删除邮件"
+                            imageVector = if (isTrash || isSpam) Icons.Default.DeleteForever else Icons.Default.DeleteOutline,
+                            contentDescription = if (isTrash || isSpam) "彻底删除" else "移入垃圾箱"
                         )
                     }
                     Box {
@@ -254,6 +280,29 @@ fun MailDetailScreen(
                             expanded = moreMenuExpanded,
                             onDismissRequest = { moreMenuExpanded = false }
                         ) {
+                            if (isTrash || isSpam) {
+                                if (onRestore != null) {
+                                    JmailDropdownMenuItem(
+                                        text = if (isSpam) "不是垃圾邮件" else "还原",
+                                        icon = if (isSpam) Icons.Default.MoveToInbox else Icons.Default.RestoreFromTrash,
+                                        onClick = {
+                                            moreMenuExpanded = false
+                                            onRestore()
+                                        }
+                                    )
+                                    JmailMenuDivider()
+                                }
+                            } else if (!isUnknown && onMoveToSpam != null) {
+                                JmailDropdownMenuItem(
+                                    text = "移入垃圾邮件",
+                                    icon = Icons.Default.ReportGmailerrorred,
+                                    onClick = {
+                                        moreMenuExpanded = false
+                                        onMoveToSpam()
+                                    }
+                                )
+                                JmailMenuDivider()
+                            }
                             JmailDropdownMenuItem(
                                 text = "从服务器重载完整邮件",
                                 icon = Icons.Default.Refresh,
@@ -275,6 +324,18 @@ fun MailDetailScreen(
                                     }
                                 }
                             )
+                            if (isTrash || isSpam) {
+                                JmailMenuDivider()
+                                JmailDropdownMenuItem(
+                                    text = "彻底删除",
+                                    icon = Icons.Default.DeleteForever,
+                                    destructive = true,
+                                    onClick = {
+                                        moreMenuExpanded = false
+                                        showDeleteConfirm = true
+                                    }
+                                )
+                            }
                         }
                     }
                 }

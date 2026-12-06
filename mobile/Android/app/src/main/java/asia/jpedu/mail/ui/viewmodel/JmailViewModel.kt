@@ -13,6 +13,9 @@ import asia.jpedu.mail.data.model.AdminStatisticsResponse
 import asia.jpedu.mail.data.model.AppPreferences
 import asia.jpedu.mail.data.model.AuthMode
 import asia.jpedu.mail.data.model.LocalDraft
+import asia.jpedu.mail.data.model.MAIL_STATE_NORMAL
+import asia.jpedu.mail.data.model.MAIL_STATE_SPAM
+import asia.jpedu.mail.data.model.MAIL_STATE_TRASH
 import asia.jpedu.mail.data.model.OpenSettingsResponse
 import asia.jpedu.mail.data.model.ParsedMail
 import asia.jpedu.mail.data.model.SendMailRequest
@@ -36,8 +39,20 @@ enum class DrawerFolder {
     ALL_MAIL,
     STARRED,
     SENT,
+    SPAM,
+    TRASH,
     UNKNOWN_MAILS
 }
+
+data class MailFolderState(
+    val mails: List<ParsedMail> = emptyList(),
+    val total: Int = 0,
+    val loading: Boolean = false,
+    val refreshing: Boolean = false,
+    val loadingMore: Boolean = false,
+    val hasMore: Boolean = false,
+    val error: String? = null
+)
 
 enum class MailQuickFilter {
     ALL,
@@ -49,6 +64,7 @@ private const val ALL_MAILBOX_KEY = ""
 private const val MAX_MAILBOX_CACHE_SIZE = 32
 private fun mailboxKeyOf(address: String?): String = address?.trim()?.lowercase().orEmpty()
 private data class MailboxMailCache(val mails: List<ParsedMail>, val total: Int, val hasMore: Boolean)
+private data class UndoMailStateAction(val ids: Set<Long>, val revertState: Int, val fromState: Int)
 
 data class JmailUiState(
     val session: SessionData = SessionData(),
@@ -88,6 +104,12 @@ data class JmailUiState(
     val unknownMailsHasMore: Boolean = false,
     val unknownMailsError: String? = null,
 
+    val trashState: MailFolderState = MailFolderState(),
+    val spamState: MailFolderState = MailFolderState(),
+    val trashBadgeCount: Int = 0,
+    val spamBadgeCount: Int = 0,
+    val emptyingTrash: Boolean = false,
+
     val sendboxMails: List<SentMailItem> = emptyList(),
     val sendboxTotal: Int = 0,
     val sendboxLoading: Boolean = false,
@@ -126,7 +148,8 @@ data class JmailUiState(
     val credentialDialogLoading: Boolean = false,
 
     val snackbarMessage: String? = null,
-    val snackbarActionLabel: String? = null
+    val snackbarActionLabel: String? = null,
+    val snackbarSeq: Long = 0L
 ) {
     val isSelectionMode: Boolean
         get() = selectedMailIds.isNotEmpty()
@@ -141,6 +164,8 @@ data class JmailUiState(
         get() {
             val sourceList = when {
                 drawerFolder == DrawerFolder.UNKNOWN_MAILS -> unknownMails
+                drawerFolder == DrawerFolder.TRASH -> trashState.mails
+                drawerFolder == DrawerFolder.SPAM -> spamState.mails
                 mailsOwnerKey == mailboxKeyOf(activeMailboxFilter) -> mails
                 else -> emptyList()
             }
@@ -191,9 +216,14 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     val uiState: StateFlow<JmailUiState> = _uiState.asStateFlow()
 
     private var pendingDeleteJob: Job? = null
+    private var lastUndoStateAction: UndoMailStateAction? = null
     private var mailsFetchJob: Job? = null
     private var mailsLoadMoreJob: Job? = null
+    private var stateFolderFetchJob: Job? = null
+    private var stateFolderLoadMoreJob: Job? = null
+    private var folderCountsJob: Job? = null
     private var mailsRequestSeq = 0L
+    private var stateFolderRequestSeq = 0L
     private var sessionEpoch = 0L
     private val mailboxCache = LinkedHashMap<String, MailboxMailCache>()
 
@@ -220,8 +250,30 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     private fun resetMailBuckets() {
         sessionEpoch++
         cancelMailRequests()
+        stateFolderFetchJob?.cancel(); stateFolderFetchJob = null
+        stateFolderLoadMoreJob?.cancel(); stateFolderLoadMoreJob = null
+        folderCountsJob?.cancel(); folderCountsJob = null
+        stateFolderRequestSeq++
+        lastUndoStateAction = null
         mailboxCache.clear()
     }
+
+    private fun folderApiState(folder: DrawerFolder): String? = when (folder) {
+        DrawerFolder.TRASH -> "trash"
+        DrawerFolder.SPAM -> "spam"
+        else -> null
+    }
+
+    private fun JmailUiState.withStateFolder(folder: DrawerFolder, fn: (MailFolderState) -> MailFolderState): JmailUiState =
+        if (folder == DrawerFolder.TRASH) copy(trashState = fn(trashState)) else copy(spamState = fn(spamState))
+
+    private fun MailFolderState.removeIds(ids: Set<Long>): MailFolderState {
+        val rem = mails.filterNot { it.id in ids }
+        return if (rem.size == mails.size) this else copy(mails = rem, total = (total - (mails.size - rem.size)).coerceAtLeast(0))
+    }
+
+    private fun MailFolderState.mapMails(fn: (ParsedMail) -> ParsedMail): MailFolderState =
+        if (mails.isEmpty()) this else copy(mails = mails.map(fn))
 
     private fun isStaleMailReq(epoch: Long, seq: Long, key: String? = null, st: JmailUiState? = null): Boolean =
         epoch != sessionEpoch || seq != mailsRequestSeq || (key != null && st != null && mailboxKeyOf(st.activeMailboxFilter) != key)
@@ -272,11 +324,17 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     private fun JmailUiState.withoutDeletedMails(deletedIds: Set<Long>, newStarred: Set<Long>): JmailUiState {
         val rem = mails.filterNot { it.id in deletedIds }
         val remUnk = unknownMails.filterNot { it.id in deletedIds }
+        val nt = trashState.removeIds(deletedIds)
+        val ns = spamState.removeIds(deletedIds)
         return copy(
             mails = rem,
             mailsTotal = (mailsTotal - (mails.size - rem.size)).coerceAtLeast(0),
             unknownMails = remUnk,
             unknownMailsTotal = (unknownMailsTotal - (unknownMails.size - remUnk.size)).coerceAtLeast(0),
+            trashState = nt,
+            spamState = ns,
+            trashBadgeCount = (trashBadgeCount - (trashState.mails.size - nt.mails.size)).coerceAtLeast(0),
+            spamBadgeCount = (spamBadgeCount - (spamState.mails.size - ns.mails.size)).coerceAtLeast(0),
             starredIds = newStarred
         )
     }
@@ -315,6 +373,11 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 showSettingsScreen = false,
                 unknownMails = emptyList(),
                 unknownMailsTotal = 0,
+                trashState = MailFolderState(),
+                spamState = MailFolderState(),
+                trashBadgeCount = 0,
+                spamBadgeCount = 0,
+                emptyingTrash = false,
                 sendboxMails = emptyList(),
                 sendboxTotal = 0,
                 addresses = emptyList(),
@@ -345,6 +408,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
         refreshMails()
+        refreshFolderCounts()
         if (currentSession.authMode == AuthMode.ADMIN) {
             refreshAddresses()
             refreshAdminStatistics()
@@ -575,7 +639,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
 
     fun selectTab(tab: MainTab) {
         val prev = _uiState.value
-        val nextFolder = if (tab == MainTab.ALL_MAILS && prev.drawerFolder == DrawerFolder.SENT) DrawerFolder.ALL_MAIL else prev.drawerFolder
+        val nextFolder = if (tab == MainTab.ALL_MAILS && prev.drawerFolder in setOf(DrawerFolder.SENT, DrawerFolder.TRASH, DrawerFolder.SPAM)) DrawerFolder.ALL_MAIL else prev.drawerFolder
         val fetchAll = tab == MainTab.ALL_MAILS
         if (prev.activeMailboxFilter != null || fetchAll) cancelMailRequests()
         _uiState.update {
@@ -610,6 +674,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             DrawerFolder.ALL_MAIL -> refreshMails()
             DrawerFolder.STARRED -> if (cached == null) refreshMails()
             DrawerFolder.SENT -> refreshSendbox()
+            DrawerFolder.TRASH, DrawerFolder.SPAM -> refreshStateFolder(folder)
             DrawerFolder.UNKNOWN_MAILS -> refreshUnknownMails()
         }
     }
@@ -617,6 +682,12 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     fun selectMailboxFilterFromChip(address: String?) {
         if (_uiState.value.session.authMode != AuthMode.ADMIN) return
         val target = address?.trim()?.takeIf { it.isNotBlank() }
+        val cur = _uiState.value.drawerFolder
+        if (cur == DrawerFolder.TRASH || cur == DrawerFolder.SPAM) {
+            _uiState.update { it.copy(activeMailboxFilter = target, selectedMailIds = emptySet()) }
+            refreshStateFolder(cur)
+            return
+        }
         cancelMailRequests()
         _uiState.update {
             it.withMailboxBucket(target, mailboxCache[mailboxKeyOf(target)], loadingIfUncached = true).copy(
@@ -667,13 +738,92 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun swipeDeleteMail(mail: ParsedMail) {
-        schedulePendingDelete(setOf(mail.id))
+        if (_uiState.value.drawerFolder == DrawerFolder.UNKNOWN_MAILS) schedulePendingDelete(setOf(mail.id))
+        else moveMailToTrash(mail)
     }
 
     fun batchDeleteSelected() {
         val ids = _uiState.value.selectedMailIds
         if (ids.isEmpty()) return
-        schedulePendingDelete(ids)
+        if (_uiState.value.drawerFolder == DrawerFolder.UNKNOWN_MAILS) schedulePendingDelete(ids)
+        else moveMailsToState(ids, MAIL_STATE_TRASH, MAIL_STATE_NORMAL, if (ids.size == 1) "已移入垃圾箱" else "已将 ${ids.size} 封邮件移入垃圾箱")
+    }
+
+    fun moveMailToTrash(mail: ParsedMail) =
+        moveMailsToState(setOf(mail.id), MAIL_STATE_TRASH, MAIL_STATE_NORMAL, "已移入垃圾箱")
+
+    fun moveMailToSpam(mail: ParsedMail) =
+        moveMailsToState(setOf(mail.id), MAIL_STATE_SPAM, if (_uiState.value.drawerFolder == DrawerFolder.TRASH) MAIL_STATE_TRASH else MAIL_STATE_NORMAL, "已移入垃圾邮件")
+
+    fun batchMoveSelectedToSpam() {
+        val ids = _uiState.value.selectedMailIds
+        if (ids.isEmpty()) return
+        val from = if (_uiState.value.drawerFolder == DrawerFolder.TRASH) MAIL_STATE_TRASH else MAIL_STATE_NORMAL
+        moveMailsToState(ids, MAIL_STATE_SPAM, from, if (ids.size == 1) "已移入垃圾邮件" else "已将 ${ids.size} 封邮件移入垃圾邮件")
+    }
+
+    fun restoreMail(mail: ParsedMail) {
+        val isSpam = _uiState.value.drawerFolder == DrawerFolder.SPAM
+        moveMailsToState(setOf(mail.id), MAIL_STATE_NORMAL, if (isSpam) MAIL_STATE_SPAM else MAIL_STATE_TRASH, if (isSpam) "已移回正常邮件" else "已还原邮件")
+    }
+
+    fun batchRestoreSelected() {
+        val ids = _uiState.value.selectedMailIds
+        if (ids.isEmpty()) return
+        val isSpam = _uiState.value.drawerFolder == DrawerFolder.SPAM
+        moveMailsToState(ids, MAIL_STATE_NORMAL, if (isSpam) MAIL_STATE_SPAM else MAIL_STATE_TRASH, if (isSpam) "已将 ${ids.size} 封移回正常邮件" else "已还原 ${ids.size} 封邮件")
+    }
+
+    private fun moveMailsToState(ids: Set<Long>, targetState: Int, revertState: Int, successMsg: String, allowUndo: Boolean = true) {
+        if (ids.isEmpty()) return
+        val epoch = sessionEpoch
+        viewModelScope.launch {
+            val ok = mutableSetOf<Long>()
+            var lastErr: String? = null
+            ids.forEach { id -> repository.updateMailState(id, targetState).onSuccess { ok.add(id) }.onFailure { lastErr = it.message } }
+            if (epoch != sessionEpoch) return@launch
+            if (ok.isEmpty()) {
+                _uiState.update { it.copy(snackbarMessage = lastErr ?: "更新邮件状态失败", snackbarActionLabel = null, snackbarSeq = it.snackbarSeq + 1) }
+                return@launch
+            }
+            if (targetState != MAIL_STATE_NORMAL) removeMailsFromCache(ok) else mailboxCache.clear()
+            lastUndoStateAction = if (allowUndo) UndoMailStateAction(ok.toSet(), revertState, targetState) else null
+            val failed = ids.size - ok.size
+            _uiState.update { st ->
+                val dropByAddr = if (targetState != MAIL_STATE_NORMAL) {
+                    st.mails.filter { it.id in ok && it.recipientAddress.isNotBlank() }.groupingBy { mailboxKeyOf(it.recipientAddress) }.eachCount()
+                } else emptyMap()
+                val remMails = if (targetState != MAIL_STATE_NORMAL) st.mails.filterNot { it.id in ok } else st.mails
+                val tDelta = (if (targetState == MAIL_STATE_TRASH) ok.size else 0) - (if (revertState == MAIL_STATE_TRASH) ok.size else 0)
+                val sDelta = (if (targetState == MAIL_STATE_SPAM) ok.size else 0) - (if (revertState == MAIL_STATE_SPAM) ok.size else 0)
+                st.copy(
+                    mails = remMails,
+                    mailsTotal = (st.mailsTotal - (st.mails.size - remMails.size)).coerceAtLeast(0),
+                    trashState = if (targetState != MAIL_STATE_TRASH) st.trashState.removeIds(ok) else st.trashState,
+                    spamState = if (targetState != MAIL_STATE_SPAM) st.spamState.removeIds(ok) else st.spamState,
+                    trashBadgeCount = (st.trashBadgeCount + tDelta).coerceAtLeast(0),
+                    spamBadgeCount = (st.spamBadgeCount + sDelta).coerceAtLeast(0),
+                    addresses = if (dropByAddr.isEmpty()) st.addresses else st.addresses.map { a ->
+                        val d = dropByAddr[mailboxKeyOf(a.name)] ?: 0
+                        if (d > 0) a.copy(mailCount = (a.mailCount - d).coerceAtLeast(0)) else a
+                    },
+                    selectedMailIds = st.selectedMailIds - ok,
+                    selectedMail = if (st.selectedMail?.id in ok) null else st.selectedMail,
+                    snackbarMessage = if (failed == 0) successMsg else "$successMsg（另有 $failed 封失败）",
+                    snackbarActionLabel = if (allowUndo) "撤销" else null,
+                    snackbarSeq = st.snackbarSeq + 1
+                )
+            }
+            val cur = _uiState.value.drawerFolder
+            if (targetState == MAIL_STATE_NORMAL) {
+                refreshMails()
+                if (_uiState.value.session.authMode == AuthMode.ADMIN) refreshAddresses()
+            } else if ((targetState == MAIL_STATE_TRASH && cur == DrawerFolder.TRASH) || (targetState == MAIL_STATE_SPAM && cur == DrawerFolder.SPAM)) {
+                refreshStateFolder(cur)
+            }
+            refreshFolderCounts()
+            if (_uiState.value.session.authMode == AuthMode.ADMIN) refreshAdminStatistics()
+        }
     }
 
     private fun schedulePendingDelete(ids: Set<Long>) {
@@ -695,14 +845,63 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun undoPendingDelete() {
-        pendingDeleteJob?.cancel()
-        pendingDeleteJob = null
-        _uiState.update {
-            it.copy(
-                pendingDeleteIds = emptySet(),
-                snackbarMessage = "已撤销删除",
-                snackbarActionLabel = null
-            )
+        if (_uiState.value.pendingDeleteIds.isNotEmpty()) {
+            pendingDeleteJob?.cancel()
+            pendingDeleteJob = null
+            _uiState.update { it.copy(pendingDeleteIds = emptySet(), snackbarMessage = "已撤销删除", snackbarActionLabel = null, snackbarSeq = it.snackbarSeq + 1) }
+            return
+        }
+        val act = lastUndoStateAction ?: return
+        lastUndoStateAction = null
+        _uiState.update { it.copy(snackbarMessage = null, snackbarActionLabel = null) }
+        moveMailsToState(act.ids, act.revertState, act.fromState, "已撤销", allowUndo = false)
+    }
+
+    fun permanentlyDeleteMail(mail: ParsedMail) = permanentlyDeleteIds(setOf(mail.id), "已彻底删除邮件")
+
+    fun permanentlyDeleteSelected() {
+        val ids = _uiState.value.selectedMailIds
+        if (ids.isEmpty()) return
+        permanentlyDeleteIds(ids, if (ids.size == 1) "已彻底删除邮件" else "已彻底删除 ${ids.size} 封邮件")
+    }
+
+    fun emptyTrash() {
+        val st = _uiState.value
+        if (st.emptyingTrash) return
+        val ids = st.trashState.mails.map { it.id }.toSet()
+        if (ids.isEmpty()) return
+        permanentlyDeleteIds(ids, "已彻底删除 ${ids.size} 封垃圾箱邮件", isEmptyTrash = true)
+    }
+
+    private fun permanentlyDeleteIds(ids: Set<Long>, successMsg: String, isEmptyTrash: Boolean = false) {
+        val epoch = sessionEpoch
+        viewModelScope.launch {
+            if (isEmptyTrash) _uiState.update { it.copy(emptyingTrash = true) }
+            val deleted = mutableSetOf<Long>()
+            var lastErr: String? = null
+            ids.forEach { id -> repository.deleteMail(id).onSuccess { deleted.add(id) }.onFailure { lastErr = it.message } }
+            if (epoch != sessionEpoch) return@launch
+            if (deleted.isNotEmpty()) {
+                removeMailsFromCache(deleted)
+                val newStarred = _uiState.value.starredIds - deleted
+                repository.saveStarredIds(newStarred)
+                _uiState.update { st ->
+                    st.withoutDeletedMails(deleted, newStarred).copy(
+                        selectedMailIds = st.selectedMailIds - deleted,
+                        selectedMail = if (st.selectedMail?.id in deleted) null else st.selectedMail
+                    )
+                }
+            }
+            val failed = ids.size - deleted.size
+            val msg = when {
+                deleted.isEmpty() -> lastErr ?: if (isEmptyTrash) "清空垃圾箱失败" else "彻底删除失败"
+                failed == 0 -> successMsg
+                else -> "已彻底删除 ${deleted.size} 封，$failed 封失败"
+            }
+            _uiState.update { it.copy(emptyingTrash = if (isEmptyTrash) false else it.emptyingTrash, snackbarMessage = msg, snackbarActionLabel = null, snackbarSeq = it.snackbarSeq + 1) }
+            if (isEmptyTrash) refreshStateFolder(DrawerFolder.TRASH)
+            refreshFolderCounts()
+            if (_uiState.value.session.authMode == AuthMode.ADMIN) refreshAdminStatistics()
         }
     }
 
@@ -750,6 +949,8 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 st.copy(
                     mails = st.mails.map { if (it.id in updatedIds) it.copy(isUnread = markUnread) else it },
                     unknownMails = st.unknownMails.map { if (it.id in updatedIds) it.copy(isUnread = markUnread) else it },
+                    trashState = st.trashState.mapMails { if (it.id in updatedIds) it.copy(isUnread = markUnread) else it },
+                    spamState = st.spamState.mapMails { if (it.id in updatedIds) it.copy(isUnread = markUnread) else it },
                     selectedMailIds = emptySet(),
                     snackbarMessage = if (failed == 0) {
                         if (markUnread) "已将 ${ids.size} 封标为未读" else "已将 ${ids.size} 封标为已读"
@@ -776,6 +977,12 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun closeMailbox() {
+        val cur = _uiState.value.drawerFolder
+        if (cur == DrawerFolder.TRASH || cur == DrawerFolder.SPAM) {
+            _uiState.update { it.copy(activeMailboxFilter = null, mailSearchQuery = "", selectedMailIds = emptySet()) }
+            refreshStateFolder(cur)
+            return
+        }
         val fetchAll = _uiState.value.currentTab == MainTab.ALL_MAILS
         cancelMailRequests()
         _uiState.update {
@@ -805,6 +1012,74 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             repository.fetchAdminStatistics().onSuccess { stats ->
                 _uiState.update { it.copy(adminStatistics = stats) }
             }
+        }
+    }
+
+    fun refreshFolderCounts() {
+        val epoch = sessionEpoch
+        folderCountsJob?.cancel()
+        folderCountsJob = viewModelScope.launch {
+            val t = repository.fetchMails(limit = 1, offset = 0, state = "trash").getOrNull()?.second
+            val s = repository.fetchMails(limit = 1, offset = 0, state = "spam").getOrNull()?.second
+            if (epoch != sessionEpoch) return@launch
+            _uiState.update { it.copy(trashBadgeCount = t ?: it.trashBadgeCount, spamBadgeCount = s ?: it.spamBadgeCount) }
+        }
+    }
+
+    fun refreshStateFolder(folder: DrawerFolder, isPullRefresh: Boolean = false) {
+        val apiState = folderApiState(folder) ?: return
+        val limit = pageSize
+        val addr = _uiState.value.activeMailboxFilter
+        val epoch = sessionEpoch
+        stateFolderFetchJob?.cancel(); stateFolderLoadMoreJob?.cancel()
+        val seq = ++stateFolderRequestSeq
+        _uiState.update { it.withStateFolder(folder) { f -> f.copy(loading = !isPullRefresh && f.mails.isEmpty(), refreshing = isPullRefresh, loadingMore = false, error = null) } }
+        stateFolderFetchJob = viewModelScope.launch {
+            repository.fetchMails(limit = limit, offset = 0, addressFilter = addr, state = apiState)
+                .onSuccess { (items, total) ->
+                    if (epoch != sessionEpoch || seq != stateFolderRequestSeq) return@onSuccess
+                    val entry = MailFolderState(mails = items, total = total, hasMore = items.size >= limit && items.size < total)
+                    _uiState.update { st ->
+                        val next = st.withStateFolder(folder) { entry }
+                        if (addr != null) next
+                        else if (folder == DrawerFolder.TRASH) next.copy(trashBadgeCount = total)
+                        else next.copy(spamBadgeCount = total)
+                    }
+                }
+                .onFailure { err ->
+                    if (epoch != sessionEpoch || seq != stateFolderRequestSeq) return@onFailure
+                    val fb = if (folder == DrawerFolder.TRASH) "加载垃圾箱失败" else "加载垃圾邮件失败"
+                    _uiState.update { it.withStateFolder(folder) { f -> f.copy(loading = false, refreshing = false, error = err.message ?: fb) } }
+                }
+        }
+    }
+
+    private fun loadMoreStateFolder(folder: DrawerFolder) {
+        val apiState = folderApiState(folder) ?: return
+        val st = _uiState.value
+        val cur = if (folder == DrawerFolder.TRASH) st.trashState else st.spamState
+        if (cur.loading || cur.loadingMore || !cur.hasMore) return
+        val limit = pageSize
+        val epoch = sessionEpoch
+        val seq = stateFolderRequestSeq
+        _uiState.update { it.withStateFolder(folder) { f -> f.copy(loadingMore = true) } }
+        stateFolderLoadMoreJob?.cancel()
+        stateFolderLoadMoreJob = viewModelScope.launch {
+            repository.fetchMails(limit = limit, offset = cur.mails.size, addressFilter = st.activeMailboxFilter, state = apiState)
+                .onSuccess { (more, srvTotal) ->
+                    if (epoch != sessionEpoch || seq != stateFolderRequestSeq) return@onSuccess
+                    _uiState.update { s ->
+                        s.withStateFolder(folder) { f ->
+                            val merged = (f.mails + more).distinctBy { it.id }
+                            val total = if (srvTotal > 0) srvTotal else f.total
+                            f.copy(mails = merged, total = total, hasMore = more.size >= limit && merged.size < total, loadingMore = false)
+                        }
+                    }
+                }
+                .onFailure { err ->
+                    if (epoch != sessionEpoch || seq != stateFolderRequestSeq) return@onFailure
+                    _uiState.update { s -> s.withStateFolder(folder) { f -> f.copy(loadingMore = false) }.copy(snackbarMessage = err.message ?: "加载更多失败", snackbarActionLabel = null, snackbarSeq = s.snackbarSeq + 1) }
+                }
         }
     }
 
@@ -864,6 +1139,10 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         val state = _uiState.value
         if (state.drawerFolder == DrawerFolder.UNKNOWN_MAILS) {
             loadMoreUnknownMails()
+            return
+        }
+        if (state.drawerFolder == DrawerFolder.TRASH || state.drawerFolder == DrawerFolder.SPAM) {
+            loadMoreStateFolder(state.drawerFolder)
             return
         }
         val addressFilter = state.activeMailboxFilter
@@ -1360,6 +1639,8 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                             selectedMail = fresh,
                             mails = st.mails.map { if (it.id == fresh.id) fresh else it },
                             unknownMails = st.unknownMails.map { if (it.id == fresh.id) fresh else it },
+                            trashState = st.trashState.mapMails { if (it.id == fresh.id) fresh else it },
+                            spamState = st.spamState.mapMails { if (it.id == fresh.id) fresh else it },
                             snackbarMessage = "已从服务器重新加载邮件",
                             snackbarActionLabel = null
                         )
@@ -1422,6 +1703,8 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                         st.copy(
                             mails = st.mails.map { if (it.id == mail.id) it.copy(isUnread = markUnread) else it },
                             unknownMails = st.unknownMails.map { if (it.id == mail.id) it.copy(isUnread = markUnread) else it },
+                            trashState = st.trashState.mapMails { if (it.id == mail.id) it.copy(isUnread = markUnread) else it },
+                            spamState = st.spamState.mapMails { if (it.id == mail.id) it.copy(isUnread = markUnread) else it },
                             selectedMail = st.selectedMail?.let { if (it.id == mail.id) it.copy(isUnread = markUnread) else it },
                             snackbarMessage = if (silent) st.snackbarMessage else if (markUnread) "已标为未读" else "已标为已读",
                             snackbarActionLabel = if (silent) st.snackbarActionLabel else null
@@ -1638,6 +1921,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun consumeSnackbar() {
+        lastUndoStateAction = null
         _uiState.update { it.copy(snackbarMessage = null, snackbarActionLabel = null) }
     }
 }

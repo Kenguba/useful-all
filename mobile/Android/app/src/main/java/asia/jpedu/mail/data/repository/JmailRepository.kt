@@ -12,6 +12,7 @@ import asia.jpedu.mail.data.model.AdminStatisticsResponse
 import asia.jpedu.mail.data.model.AppPreferences
 import asia.jpedu.mail.data.model.AuthMode
 import asia.jpedu.mail.data.model.LocalDraft
+import asia.jpedu.mail.data.model.MailStateRequest
 import asia.jpedu.mail.data.model.NewAddressPublicRequest
 import asia.jpedu.mail.data.model.NewAddressRequest
 import asia.jpedu.mail.data.model.NewAddressResponse
@@ -307,16 +308,22 @@ class JmailRepository(private val sessionStore: SessionStore) {
         }
     }
 
-    suspend fun fetchMails(limit: Int = 20, offset: Int = 0, addressFilter: String? = null): Result<Pair<List<ParsedMail>, Int>> =
+    suspend fun fetchMails(
+        limit: Int = 20,
+        offset: Int = 0,
+        addressFilter: String? = null,
+        state: String? = null
+    ): Result<Pair<List<ParsedMail>, Int>> =
         withContext(Dispatchers.IO) {
             runCatching {
                 val res = when (cachedSession.authMode) {
                     AuthMode.ADMIN -> api.getAdminMails(
                         limit = limit,
                         offset = offset,
-                        address = addressFilter?.trim()?.takeIf { it.isNotBlank() }
+                        address = addressFilter?.trim()?.takeIf { it.isNotBlank() },
+                        state = state
                     )
-                    AuthMode.ADDRESS_JWT -> api.getAddressMails(limit = limit, offset = offset)
+                    AuthMode.ADDRESS_JWT -> api.getAddressMails(limit = limit, offset = offset, state = state)
                 }
                 if (!res.isSuccessful || res.body() == null) {
                     throw IllegalStateException(parseError(res, "加载邮件失败"))
@@ -370,6 +377,15 @@ class JmailRepository(private val sessionStore: SessionStore) {
             val res = api.updateMailReadStatus(mailId, ReadStatusRequest(isUnread = isUnread))
             if (!res.isSuccessful) {
                 throw IllegalStateException(parseError(res, "更新已读状态失败"))
+            }
+        }
+    }
+
+    suspend fun updateMailState(mailId: Long, state: Int): Result<Unit> = withContext(Dispatchers.IO) {
+        runCatching {
+            val res = api.updateMailState(mailId, MailStateRequest(state = state))
+            if (!res.isSuccessful) {
+                throw IllegalStateException(parseError(res, "更新邮件状态失败"))
             }
         }
     }

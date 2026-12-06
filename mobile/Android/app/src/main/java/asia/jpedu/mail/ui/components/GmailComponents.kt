@@ -288,8 +288,11 @@ fun SelectionTopBar(
     hasUnreadSelected: Boolean,
     onClearSelection: () -> Unit,
     onDeleteSelected: () -> Unit,
-    onToggleReadSelected: () -> Unit
+    onToggleReadSelected: () -> Unit,
+    deleteContentDescription: String = "删除选中邮件",
+    menuContent: (@Composable (dismiss: () -> Unit) -> Unit)? = null
 ) {
+    var moreExpanded by remember { mutableStateOf(false) }
     Surface(
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = 2.dp,
@@ -330,9 +333,26 @@ fun SelectionTopBar(
             IconButton(onClick = onDeleteSelected) {
                 Icon(
                     imageVector = Icons.Default.DeleteOutline,
-                    contentDescription = "删除选中邮件",
+                    contentDescription = deleteContentDescription,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+            if (menuContent != null) {
+                Box {
+                    IconButton(onClick = { moreExpanded = true }) {
+                        Icon(
+                            imageVector = Icons.Default.MoreVert,
+                            contentDescription = "更多操作",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    JmailDropdownMenu(
+                        expanded = moreExpanded,
+                        onDismissRequest = { moreExpanded = false }
+                    ) {
+                        menuContent { moreExpanded = false }
+                    }
+                }
             }
         }
     }
@@ -352,7 +372,8 @@ fun SwipeableMailListRow(
     onAvatarClick: () -> Unit,
     onStarClick: () -> Unit,
     onSwipeDelete: () -> Unit,
-    onSwipeToggleRead: () -> Unit
+    onSwipeToggleRead: () -> Unit,
+    menuContent: (@Composable (dismiss: () -> Unit) -> Unit)? = null
 ) {
     val dismissState = rememberSwipeToDismissBoxState(
         confirmValueChange = { value ->
@@ -426,7 +447,8 @@ fun SwipeableMailListRow(
             onClick = onClick,
             onLongClick = onLongClick,
             onAvatarClick = onAvatarClick,
-            onStarClick = onStarClick
+            onStarClick = onStarClick,
+            menuContent = menuContent
         )
     }
 }
@@ -442,8 +464,10 @@ fun MailListRow(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     onAvatarClick: () -> Unit,
-    onStarClick: () -> Unit
+    onStarClick: () -> Unit,
+    menuContent: (@Composable (dismiss: () -> Unit) -> Unit)? = null
 ) {
+    var rowMenuExpanded by remember { mutableStateOf(false) }
     val cardBg = if (isSelected) {
         MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
     } else {
@@ -570,6 +594,27 @@ fun MailListRow(
                                 .clickable(onClick = onStarClick)
                                 .padding(1.dp)
                         )
+                        if (menuContent != null) {
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Box {
+                                Icon(
+                                    imageVector = Icons.Default.MoreVert,
+                                    contentDescription = "邮件操作",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+                                    modifier = Modifier
+                                        .size(22.dp)
+                                        .clip(CircleShape)
+                                        .clickable { rowMenuExpanded = true }
+                                        .padding(1.dp)
+                                )
+                                JmailDropdownMenu(
+                                    expanded = rowMenuExpanded,
+                                    onDismissRequest = { rowMenuExpanded = false }
+                                ) {
+                                    menuContent { rowMenuExpanded = false }
+                                }
+                            }
+                        }
                     }
                 }
 

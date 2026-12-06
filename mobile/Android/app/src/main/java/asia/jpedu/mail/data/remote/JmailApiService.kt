@@ -8,6 +8,7 @@ import asia.jpedu.mail.data.model.AdminStatisticsResponse
 import asia.jpedu.mail.data.model.GenericSuccessResponse
 import asia.jpedu.mail.data.model.MailItemDto
 import asia.jpedu.mail.data.model.MailListResponse
+import asia.jpedu.mail.data.model.MailStateRequest
 import asia.jpedu.mail.data.model.NewAddressPublicRequest
 import asia.jpedu.mail.data.model.NewAddressRequest
 import asia.jpedu.mail.data.model.NewAddressResponse
@@ -69,7 +70,8 @@ interface JmailApiService {
     suspend fun getAdminMails(
         @Query("limit") limit: Int = 20,
         @Query("offset") offset: Int = 0,
-        @Query("address") address: String? = null
+        @Query("address") address: String? = null,
+        @Query("state") state: String? = null
     ): Response<MailListResponse>
 
     @GET("admin/mails/{id}")
@@ -131,7 +133,8 @@ interface JmailApiService {
     @GET("api/mails")
     suspend fun getAddressMails(
         @Query("limit") limit: Int = 20,
-        @Query("offset") offset: Int = 0
+        @Query("offset") offset: Int = 0,
+        @Query("state") state: String? = null
     ): Response<MailListResponse>
 
     @GET("api/mail/{id}")
@@ -143,6 +146,12 @@ interface JmailApiService {
     suspend fun updateMailReadStatus(
         @Path("id") id: Long,
         @Body request: ReadStatusRequest
+    ): Response<GenericSuccessResponse>
+
+    @PATCH("api/mails/{id}/state")
+    suspend fun updateMailState(
+        @Path("id") id: Long,
+        @Body request: MailStateRequest
     ): Response<GenericSuccessResponse>
 
     @DELETE("api/mails/{id}")

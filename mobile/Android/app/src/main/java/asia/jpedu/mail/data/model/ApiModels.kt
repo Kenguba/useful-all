@@ -110,7 +110,9 @@ data class MailItemDto(
     @SerializedName("created_at")
     val createdAt: String? = null,
     @SerializedName("is_unread")
-    val isUnread: Int? = null
+    val isUnread: Int? = null,
+    @SerializedName("mail_state")
+    val mailState: Int? = null
 )
 
 data class SendboxListResponse(
@@ -176,8 +178,16 @@ data class AddressSenderUpdateRequest(
     val enabled: Int
 )
 
+const val MAIL_STATE_NORMAL = 0
+const val MAIL_STATE_TRASH = 1
+const val MAIL_STATE_SPAM = 2
+
 data class ReadStatusRequest(
     val isUnread: Boolean
+)
+
+data class MailStateRequest(
+    val state: Int
 )
 
 data class SendMailRequest(
@@ -235,7 +245,8 @@ data class ParsedMail(
     val createdAtRaw: String,
     val isUnread: Boolean,
     val rawMime: String,
-    val attachments: List<MailAttachment> = emptyList()
+    val attachments: List<MailAttachment> = emptyList(),
+    val mailState: Int = MAIL_STATE_NORMAL
 )
 
 data class LocalDraft(

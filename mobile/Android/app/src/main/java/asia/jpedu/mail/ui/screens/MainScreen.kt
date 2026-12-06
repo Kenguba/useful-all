@@ -67,7 +67,10 @@ import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.material.icons.filled.Inbox
 import androidx.compose.material.icons.filled.ManageAccounts
+import androidx.compose.material.icons.filled.MoveToInbox
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.ReportGmailerrorred
+import androidx.compose.material.icons.filled.RestoreFromTrash
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
@@ -129,6 +132,7 @@ import asia.jpedu.mail.data.model.AddressItemDto
 import asia.jpedu.mail.data.model.AppPreferences
 import asia.jpedu.mail.data.model.AuthMode
 import asia.jpedu.mail.data.model.DefaultMailView
+import asia.jpedu.mail.data.model.ParsedMail
 import asia.jpedu.mail.data.model.SentMailItem
 import asia.jpedu.mail.data.model.ThemeMode
 import asia.jpedu.mail.ui.components.GmailCompactFilterChip
@@ -143,6 +147,7 @@ import asia.jpedu.mail.ui.components.SwipeableMailListRow
 import asia.jpedu.mail.ui.viewmodel.DrawerFolder
 import asia.jpedu.mail.ui.viewmodel.JmailUiState
 import asia.jpedu.mail.ui.viewmodel.JmailViewModel
+import asia.jpedu.mail.ui.viewmodel.MailFolderState
 import asia.jpedu.mail.ui.viewmodel.MailQuickFilter
 import asia.jpedu.mail.ui.viewmodel.MainTab
 import kotlinx.coroutines.launch
@@ -184,6 +189,9 @@ fun MainScreen(
     var pendingClearInboxMailbox by remember { mutableStateOf<AddressItemDto?>(null) }
     var pendingClearSentMailbox by remember { mutableStateOf<AddressItemDto?>(null) }
     var showDeleteCurrentAddressConfirm by remember { mutableStateOf(false) }
+    var pendingPermDeleteMail by remember { mutableStateOf<ParsedMail?>(null) }
+    var showBatchPermDeleteConfirm by remember { mutableStateOf(false) }
+    var showEmptyTrashConfirm by remember { mutableStateOf(false) }
 
     val fabExpanded by remember {
         derivedStateOf {
@@ -205,14 +213,18 @@ fun MainScreen(
         }
     }
 
-    LaunchedEffect(state.snackbarMessage, state.snackbarActionLabel) {
+    LaunchedEffect(drawerState.isOpen) {
+        if (drawerState.isOpen) viewModel.refreshFolderCounts()
+    }
+
+    LaunchedEffect(state.snackbarMessage, state.snackbarActionLabel, state.snackbarSeq) {
         val msg = state.snackbarMessage
         val action = state.snackbarActionLabel
         if (!msg.isNullOrBlank()) {
             val res = snackbarHostState.showSnackbar(
                 message = msg,
                 actionLabel = action,
-                duration = SnackbarDuration.Short
+                duration = if (action == "撤销") SnackbarDuration.Long else SnackbarDuration.Short
             )
             if (res == SnackbarResult.ActionPerformed && action == "撤销") {
                 viewModel.undoPendingDelete()
@@ -315,6 +327,9 @@ fun MainScreen(
             TopOverlayScreen.MAIL_DETAIL -> {
                 val selected = state.selectedMail
                 if (selected != null) {
+                    val dTrash = state.drawerFolder == DrawerFolder.TRASH
+                    val dSpam = state.drawerFolder == DrawerFolder.SPAM
+                    val dUnknown = state.drawerFolder == DrawerFolder.UNKNOWN_MAILS
                     MailDetailScreen(
                         mail = selected,
                         authMode = state.session.authMode,
@@ -323,13 +338,24 @@ fun MainScreen(
                         defaultMailView = state.appPreferences.defaultMailView,
                         reloading = state.reloadingMailDetail,
                         onBack = { viewModel.closeMailDetail() },
-                        onDelete = { viewModel.deleteMail(selected) },
+                        onDelete = {
+                            when {
+                                dTrash || dSpam -> viewModel.permanentlyDeleteMail(selected)
+                                dUnknown -> viewModel.deleteMail(selected)
+                                else -> viewModel.moveMailToTrash(selected)
+                            }
+                        },
                         onToggleRead = { markUnread -> viewModel.toggleMailReadStatus(selected, markUnread) },
                         onToggleStar = { viewModel.toggleStar(selected.id) },
                         onReply = { viewModel.replyToMail(selected) },
                         onForward = { viewModel.forwardMail(selected) },
                         onReload = { viewModel.reloadSelectedMail() },
-                        onShowMessage = { viewModel.showMessage(it) }
+                        onShowMessage = { viewModel.showMessage(it) },
+                        isTrash = dTrash,
+                        isSpam = dSpam,
+                        isUnknown = dUnknown,
+                        onMoveToSpam = { viewModel.moveMailToSpam(selected) },
+                        onRestore = { viewModel.restoreMail(selected) }
                     )
                 }
             }
@@ -350,7 +376,10 @@ fun MainScreen(
                     onOpenAccountPanel = { showAccountPanel = true },
                     onRequestDeleteMailbox = { pendingDeleteMailbox = it },
                     onRequestClearInbox = { pendingClearInboxMailbox = it },
-                    onRequestClearSent = { pendingClearSentMailbox = it }
+                    onRequestClearSent = { pendingClearSentMailbox = it },
+                    onRequestPermDeleteMail = { pendingPermDeleteMail = it },
+                    onRequestBatchPermDelete = { showBatchPermDeleteConfirm = true },
+                    onRequestEmptyTrash = { showEmptyTrashConfirm = true }
                 )
             }
         }
@@ -435,6 +464,23 @@ fun MainScreen(
                 }
             }
         )
+    }
+
+    pendingPermDeleteMail?.let { target ->
+        ConfirmDangerDialog("彻底删除这封邮件？", "彻底删除后将从服务器永久移除，无法恢复。", "彻底删除", {
+            pendingPermDeleteMail = null; viewModel.permanentlyDeleteMail(target)
+        }, { pendingPermDeleteMail = null })
+    }
+    if (showBatchPermDeleteConfirm) {
+        ConfirmDangerDialog("彻底删除选中的 ${state.selectedMailIds.size} 封邮件？", "彻底删除后将从服务器永久移除，无法恢复。", "彻底删除", {
+            showBatchPermDeleteConfirm = false; viewModel.permanentlyDeleteSelected()
+        }, { showBatchPermDeleteConfirm = false })
+    }
+    if (showEmptyTrashConfirm) {
+        val hint = if (state.trashState.hasMore) "（仍有未加载邮件，清空后可刷新继续处理）" else ""
+        ConfirmDangerDialog("清空垃圾箱？", "确定彻底删除当前垃圾箱列表中的 ${state.trashState.mails.size} 封邮件？此操作不可恢复。$hint", "清空垃圾箱", {
+            showEmptyTrashConfirm = false; viewModel.emptyTrash()
+        }, { showEmptyTrashConfirm = false })
     }
 
     if (showDeleteCurrentAddressConfirm) {
@@ -658,7 +704,10 @@ private fun MainScaffoldContent(
     onOpenAccountPanel: () -> Unit,
     onRequestDeleteMailbox: (AddressItemDto) -> Unit,
     onRequestClearInbox: (AddressItemDto) -> Unit,
-    onRequestClearSent: (AddressItemDto) -> Unit
+    onRequestClearSent: (AddressItemDto) -> Unit,
+    onRequestPermDeleteMail: (ParsedMail) -> Unit,
+    onRequestBatchPermDelete: () -> Unit,
+    onRequestEmptyTrash: () -> Unit
 ) {
     val scope = rememberCoroutineScope()
     val isMailboxTab = isAdmin && state.currentTab == MainTab.MAILBOXES && !inSingleMailboxView
@@ -762,16 +811,25 @@ private fun MainScaffoldContent(
                     NavigationDrawerItem(
                         label = { Text("草稿箱") },
                         icon = { Icon(Icons.Default.Drafts, contentDescription = null) },
-                        badge = {
-                            if (state.hasDraft) {
-                                Text("1", style = MaterialTheme.typography.labelMedium)
-                            }
-                        },
+                        badge = { if (state.hasDraft) Text("1", style = MaterialTheme.typography.labelMedium) },
                         selected = false,
-                        onClick = {
-                            scope.launch { drawerState.close() }
-                            viewModel.openCompose()
-                        },
+                        onClick = { scope.launch { drawerState.close() }; viewModel.openCompose() },
+                        modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
+                    )
+                    NavigationDrawerItem(
+                        label = { Text("垃圾邮件") },
+                        icon = { Icon(Icons.Default.ReportGmailerrorred, contentDescription = null) },
+                        badge = { if (state.spamBadgeCount > 0) Text("${state.spamBadgeCount}", style = MaterialTheme.typography.labelMedium) },
+                        selected = !isMailboxTab && state.drawerFolder == DrawerFolder.SPAM,
+                        onClick = { scope.launch { drawerState.close() }; viewModel.selectDrawerFolder(DrawerFolder.SPAM) },
+                        modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
+                    )
+                    NavigationDrawerItem(
+                        label = { Text("垃圾箱") },
+                        icon = { Icon(Icons.Default.DeleteOutline, contentDescription = null) },
+                        badge = { if (state.trashBadgeCount > 0) Text("${state.trashBadgeCount}", style = MaterialTheme.typography.labelMedium) },
+                        selected = !isMailboxTab && state.drawerFolder == DrawerFolder.TRASH,
+                        onClick = { scope.launch { drawerState.close() }; viewModel.selectDrawerFolder(DrawerFolder.TRASH) },
                         modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
                     )
 
@@ -867,19 +925,33 @@ private fun MainScaffoldContent(
             topBar = {
                 if (state.isSelectionMode) {
                     val hasUnreadSelected = state.filteredMails.any { it.id in state.selectedMailIds && it.isUnread }
+                    val isTrash = state.drawerFolder == DrawerFolder.TRASH
+                    val isSpam = state.drawerFolder == DrawerFolder.SPAM
+                    val isUnknown = state.drawerFolder == DrawerFolder.UNKNOWN_MAILS
                     SelectionTopBar(
                         selectedCount = state.selectedMailIds.size,
                         canToggleRead = canToggleRead,
                         hasUnreadSelected = hasUnreadSelected,
                         onClearSelection = { viewModel.clearSelection() },
-                        onDeleteSelected = { viewModel.batchDeleteSelected() },
-                        onToggleReadSelected = { viewModel.batchMarkReadSelected(markUnread = !hasUnreadSelected) }
+                        onDeleteSelected = { if (isTrash || isSpam) onRequestBatchPermDelete() else viewModel.batchDeleteSelected() },
+                        onToggleReadSelected = { viewModel.batchMarkReadSelected(markUnread = !hasUnreadSelected) },
+                        deleteContentDescription = if (isTrash || isSpam) "彻底删除选中邮件" else if (isUnknown) "删除选中邮件" else "移入垃圾箱",
+                        menuContent = if (isUnknown) null else { dismiss: () -> Unit ->
+                            MailStateMenuItems(
+                                isTrash = isTrash, isSpam = isSpam, dismiss = dismiss,
+                                onRestore = { viewModel.batchRestoreSelected() },
+                                onMoveToSpam = { viewModel.batchMoveSelectedToSpam() },
+                                onPermDelete = onRequestBatchPermDelete
+                            )
+                        }
                     )
                 } else {
                     GmailSearchTopBar(
                         query = if (isMailboxTab) state.addressSearchQuery else state.mailSearchQuery,
                         placeholder = when {
                             isMailboxTab -> "按地址关键字搜索邮箱"
+                            state.drawerFolder == DrawerFolder.SPAM -> "搜索垃圾邮件"
+                            state.drawerFolder == DrawerFolder.TRASH -> "搜索垃圾箱"
                             inSingleMailboxView -> "在 ${state.activeMailboxFilter} 中搜索"
                             state.drawerFolder == DrawerFolder.STARRED -> "搜索星标邮件"
                             state.drawerFolder == DrawerFolder.SENT -> "搜索已发邮件"
@@ -1012,10 +1084,16 @@ private fun MainScaffoldContent(
                             isAdmin = isAdmin,
                             canToggleRead = canToggleRead,
                             onRefresh = {
-                                if (state.drawerFolder == DrawerFolder.UNKNOWN_MAILS) {
-                                    viewModel.refreshUnknownMails(isPullRefresh = true)
-                                } else {
-                                    viewModel.refreshMails(isPullRefresh = true)
+                                when (state.drawerFolder) {
+                                    DrawerFolder.UNKNOWN_MAILS -> viewModel.refreshUnknownMails(isPullRefresh = true)
+                                    DrawerFolder.TRASH, DrawerFolder.SPAM -> {
+                                        viewModel.refreshStateFolder(state.drawerFolder, isPullRefresh = true)
+                                        viewModel.refreshFolderCounts()
+                                    }
+                                    else -> {
+                                        viewModel.refreshMails(isPullRefresh = true)
+                                        viewModel.refreshFolderCounts()
+                                    }
                                 }
                             },
                             onLoadMore = { viewModel.loadMoreMails() },
@@ -1029,8 +1107,15 @@ private fun MainScaffoldContent(
                             onLongClickMail = { mail -> viewModel.toggleMailSelection(mail.id) },
                             onAvatarClickMail = { mail -> viewModel.toggleMailSelection(mail.id) },
                             onStarClick = { mail -> viewModel.toggleStar(mail.id) },
-                            onSwipeDelete = { mail -> viewModel.swipeDeleteMail(mail) },
+                            onSwipeDelete = { mail ->
+                                if (state.drawerFolder == DrawerFolder.TRASH || state.drawerFolder == DrawerFolder.SPAM) onRequestPermDeleteMail(mail)
+                                else viewModel.swipeDeleteMail(mail)
+                            },
                             onSwipeToggleRead = { mail -> viewModel.toggleMailReadStatus(mail, markUnread = !mail.isUnread) },
+                            onMoveToSpam = { viewModel.moveMailToSpam(it) },
+                            onRestoreMail = { viewModel.restoreMail(it) },
+                            onRequestPermDelete = onRequestPermDeleteMail,
+                            onRequestEmptyTrash = onRequestEmptyTrash,
                             onToggleSelectAll = { viewModel.toggleSelectAllFiltered() },
                             onToggleFilterBar = { viewModel.toggleFilterBar() },
                             onQuickFilterChange = { viewModel.setQuickFilter(it) },
@@ -1057,20 +1142,32 @@ private fun MailListPane(
     onAvatarClickMail: (asia.jpedu.mail.data.model.ParsedMail) -> Unit,
     onStarClick: (asia.jpedu.mail.data.model.ParsedMail) -> Unit,
     onSwipeDelete: (asia.jpedu.mail.data.model.ParsedMail) -> Unit,
-    onSwipeToggleRead: (asia.jpedu.mail.data.model.ParsedMail) -> Unit,
+    onSwipeToggleRead: (ParsedMail) -> Unit,
+    onMoveToSpam: (ParsedMail) -> Unit,
+    onRestoreMail: (ParsedMail) -> Unit,
+    onRequestPermDelete: (ParsedMail) -> Unit,
+    onRequestEmptyTrash: () -> Unit,
     onToggleSelectAll: () -> Unit,
     onToggleFilterBar: () -> Unit,
     onQuickFilterChange: (MailQuickFilter) -> Unit,
     onSelectMailboxFilter: (String?) -> Unit
 ) {
     val isUnknownFolder = state.drawerFolder == DrawerFolder.UNKNOWN_MAILS
-    val isRefreshing = if (isUnknownFolder) state.unknownMailsRefreshing else state.mailsRefreshing
-    val isLoading = if (isUnknownFolder) state.unknownMailsLoading else state.mailsLoading
-    val isLoadingMore = if (isUnknownFolder) state.unknownMailsLoadingMore else state.mailsLoadingMore
-    val hasMore = if (isUnknownFolder) state.unknownMailsHasMore else state.mailsHasMore
-    val errMsg = if (isUnknownFolder) state.unknownMailsError else state.mailError
-    val rawListEmpty = if (isUnknownFolder) state.unknownMails.isEmpty() else state.mails.isEmpty()
-    val totalCount = if (isUnknownFolder) state.unknownMailsTotal else state.mailsTotal
+    val isTrashFolder = state.drawerFolder == DrawerFolder.TRASH
+    val isSpamFolder = state.drawerFolder == DrawerFolder.SPAM
+    val fs = when (state.drawerFolder) {
+        DrawerFolder.UNKNOWN_MAILS -> MailFolderState(state.unknownMails, state.unknownMailsTotal, state.unknownMailsLoading, state.unknownMailsRefreshing, state.unknownMailsLoadingMore, state.unknownMailsHasMore, state.unknownMailsError)
+        DrawerFolder.TRASH -> state.trashState
+        DrawerFolder.SPAM -> state.spamState
+        else -> MailFolderState(state.mails, state.mailsTotal, state.mailsLoading, state.mailsRefreshing, state.mailsLoadingMore, state.mailsHasMore, state.mailError)
+    }
+    val isRefreshing = fs.refreshing
+    val isLoading = fs.loading
+    val isLoadingMore = fs.loadingMore
+    val hasMore = fs.hasMore
+    val errMsg = fs.error
+    val rawListEmpty = fs.mails.isEmpty()
+    val totalCount = fs.total
 
     val mails = state.filteredMails
     val allSelected = mails.isNotEmpty() && mails.all { it.id in state.selectedMailIds }
@@ -1187,6 +1284,8 @@ private fun MailListPane(
                             ) {
                                 val headerTitle = when (state.drawerFolder) {
                                     DrawerFolder.STARRED -> "星标邮件 · ${mails.size} 封"
+                                    DrawerFolder.SPAM -> "垃圾邮件 · 共 $totalCount 封"
+                                    DrawerFolder.TRASH -> "垃圾箱 · 共 $totalCount 封"
                                     DrawerFolder.UNKNOWN_MAILS -> "未知邮件 · 共 $totalCount 封"
                                     else -> "收件箱 · 共 $totalCount 封"
                                 }
@@ -1196,6 +1295,18 @@ private fun MailListPane(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.weight(1f)
                                 )
+                                if (isTrashFolder && state.trashState.mails.isNotEmpty() && !state.isSelectionMode) {
+                                    Text(
+                                        text = if (state.emptyingTrash) "清空中..." else "清空垃圾箱",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (state.emptyingTrash) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .clickable(enabled = !state.emptyingTrash) { onRequestEmptyTrash() }
+                                            .padding(horizontal = 8.dp, vertical = 2.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                }
                                 if (!state.isSelectionMode) {
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
@@ -1233,6 +1344,8 @@ private fun MailListPane(
                                     Text(
                                         text = when {
                                             state.drawerFolder == DrawerFolder.STARRED -> "暂无星标邮件，点击卡片右侧星标即可收藏"
+                                            state.drawerFolder == DrawerFolder.SPAM -> "暂无垃圾邮件"
+                                            state.drawerFolder == DrawerFolder.TRASH -> "垃圾箱为空"
                                             state.drawerFolder == DrawerFolder.UNKNOWN_MAILS -> "暂无未知收件人邮件"
                                             state.mailSearchQuery.isNotBlank() || state.quickFilter != MailQuickFilter.ALL ->
                                                 "当前已加载页中未找到匹配邮件"
@@ -1269,7 +1382,16 @@ private fun MailListPane(
                                     onAvatarClick = { onAvatarClickMail(mail) },
                                     onStarClick = { onStarClick(mail) },
                                     onSwipeDelete = { onSwipeDelete(mail) },
-                                    onSwipeToggleRead = { onSwipeToggleRead(mail) }
+                                    onSwipeToggleRead = { onSwipeToggleRead(mail) },
+                                    menuContent = if (isUnknownFolder) null else { dismiss: () -> Unit ->
+                                        MailStateMenuItems(
+                                            isTrash = isTrashFolder, isSpam = isSpamFolder, dismiss = dismiss,
+                                            onRestore = { onRestoreMail(mail) },
+                                            onMoveToSpam = { onMoveToSpam(mail) },
+                                            onMoveToTrash = { onSwipeDelete(mail) },
+                                            onPermDelete = { onRequestPermDelete(mail) }
+                                        )
+                                    }
                                 )
                             }
                         }
@@ -2665,4 +2787,62 @@ private fun CreateMailboxDialog(
 private fun copyToClipboard(context: Context, label: String, text: String) {
     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
     cm.setPrimaryClip(ClipData.newPlainText(label, text))
+}
+
+@Composable
+private fun ConfirmDangerDialog(
+    title: String,
+    message: String,
+    confirmText: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = { Text(message) },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(confirmText, color = MaterialTheme.colorScheme.error) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } }
+    )
+}
+
+@Composable
+private fun MailStateMenuItems(
+    isTrash: Boolean,
+    isSpam: Boolean,
+    dismiss: () -> Unit,
+    onRestore: () -> Unit,
+    onMoveToSpam: () -> Unit,
+    onMoveToTrash: (() -> Unit)? = null,
+    onPermDelete: () -> Unit
+) {
+    if (isTrash || isSpam) {
+        JmailDropdownMenuItem(
+            text = if (isSpam) "不是垃圾邮件" else "还原",
+            icon = if (isSpam) Icons.Default.MoveToInbox else Icons.Default.RestoreFromTrash,
+            onClick = { dismiss(); onRestore() }
+        )
+        JmailMenuDivider()
+        JmailDropdownMenuItem(
+            text = "彻底删除",
+            icon = Icons.Default.DeleteForever,
+            destructive = true,
+            onClick = { dismiss(); onPermDelete() }
+        )
+    } else {
+        JmailDropdownMenuItem(
+            text = "移入垃圾邮件",
+            icon = Icons.Default.ReportGmailerrorred,
+            onClick = { dismiss(); onMoveToSpam() }
+        )
+        if (onMoveToTrash != null) {
+            JmailMenuDivider()
+            JmailDropdownMenuItem(
+                text = "移入垃圾箱",
+                icon = Icons.Default.DeleteOutline,
+                destructive = true,
+                onClick = { dismiss(); onMoveToTrash() }
+            )
+        }
+    }
 }

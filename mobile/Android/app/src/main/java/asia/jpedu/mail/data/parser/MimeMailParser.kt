@@ -74,7 +74,8 @@ object MimeMailParser {
             createdAtRaw = createdRaw,
             isUnread = dto.isUnread == 1,
             rawMime = raw,
-            attachments = attachments
+            attachments = attachments,
+            mailState = dto.mailState ?: 0
         )
     }
 
