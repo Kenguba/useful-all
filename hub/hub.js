@@ -24,7 +24,7 @@
   var BASE = '/hub/modules/';
   /* 资源版本戳：改任何 hub/模块文件，必须同步 bump 这里的 MV 与根 index.html 里 hub.js/hub.css 的 ?v=，
      否则 CDN 对 .js 有 4 小时缓存，会出现新 ui.html 配旧 module.js 的混搭（2026-11-09 实测 ip 模块中招） */
-  var MV = '20261207p';
+  var MV = '20261207q';
   var COMMON_V = '20261207c4'; /* frontend/shared/common.css: rules shared by the five pipeline sheets, loaded first */
   var MODULES = {
     phone: { proj: 'cloud-phone', dir: '/frontend/pages/phone-cloud/', tier: 'light', cssV: '20261207m4' },
@@ -331,13 +331,26 @@
     l.rel = 'modulepreload'; l.href = BASE + name + '/module.js?v=' + MV;
     document.head.appendChild(l);
   }
-  /* light tier: idle SEQUENTIAL preload once the home page is interactive */
+  /* light tier: idle SEQUENTIAL preload once the home page is interactive.
+   * A deep-link entry holds this preload until the landed module is ready:
+   * warming other stations while the target module is still loading steals
+   * the bandwidth it needs (measured: a /ip deep link pulled ~42K of other
+   * stations first). Home entries schedule immediately, exactly as before;
+   * the deep boot below releases the hold via scheduleIdlePreload(). */
   function idlePreload() {
     PRELOAD_ORDER.forEach(function (n, i) { setTimeout(function () { warm(n); }, i * 1500); });
   }
-  if ('requestIdleCallback' in window) requestIdleCallback(idlePreload, { timeout: 3500 });
-  else setTimeout(idlePreload, 2500);
-  setTimeout(function () { PRELOAD_ORDER.forEach(function (n) { if (!warmed[n]) warm(n); }); }, 9000);
+  var idleScheduled = false;
+  function scheduleIdlePreload() {
+    if (idleScheduled) return;
+    idleScheduled = true;
+    if ('requestIdleCallback' in window) requestIdleCallback(idlePreload, { timeout: 3500 });
+    else setTimeout(idlePreload, 2500);
+    setTimeout(function () { PRELOAD_ORDER.forEach(function (n) { if (!warmed[n]) warm(n); }); }, 9000);
+  }
+  var deepMatch = /^\/(\w+)$/.exec(location.pathname || '');
+  var deepName = (deepMatch && MODULES[deepMatch[1]]) ? deepMatch[1] : null;
+  if (!deepName) scheduleIdlePreload();
 
   /* focus card = strong intent: warm that module (code+ui only, no data) */
   var stackVp = document.getElementById('stackViewport');
@@ -545,11 +558,22 @@
   }
 
   /* deep link: landed on /phone, /2fa, /skill, /ai (site-router serves the shell
-   * for those paths) — mount directly. Harmless on plain static hosting. */
-  var deep = /^\/(\w+)$/.exec(location.pathname || '');
-  if (deep && MODULES[deep[1]]) {
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { enterModule(deep[1], false); });
-    else enterModule(deep[1], false);
+   * for those paths) — mount directly. Harmless on plain static hosting.
+   * Once the landed module is ready, release the held idle preload; a plain
+   * outer timer bounds the wait so the preload still happens even if the
+   * module never settles (it is best-effort, never a dependency). */
+  if (deepName) {
+    var bootDeep = function () {
+      var p = enterModule(deepName, false);
+      var st = state[deepName];
+      if (MODULES[deepName].subapp) {
+        if (st && st.frame && st.status !== 'ready') st.frame.addEventListener('load', scheduleIdlePreload);
+        else scheduleIdlePreload();
+      } else if (p && p.then) p.then(scheduleIdlePreload);
+      setTimeout(scheduleIdlePreload, 12000);
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootDeep);
+    else bootDeep();
   }
 
   window.__hub = { enter: enterModule, exit: exitModule, warm: warm, state: state, api: api };
