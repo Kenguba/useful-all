@@ -19,7 +19,7 @@ grp 只是英文 group 的缩写前缀，一眼区分谁是组、谁是人；Lin
 
 ```mermaid
 flowchart LR
-    U["deployer 用户<br/>能登录 · 家目录 /home/deployer"]
+    U["deployer 用户<br/>能登录 · 家目录 /srv/deployer"]
     P["主组（只能 1 个）<br/>grp_employees"]
     S["附加组（可多个）<br/>grp_deploy"]
     R["角色：部署"]
@@ -38,7 +38,7 @@ flowchart LR
 ASCII 版：
 
 ```
-deployer            ← 用户，能登录，有家目录 /home/deployer
+deployer            ← 用户，能登录，有家目录 /srv/deployer
 ├ 主组（只能 1 个）：grp_employees
 └ 附加组（可多个）：grp_deploy
 ```
@@ -88,7 +88,7 @@ grp_employees ← 全员主组（共享地基）
 
 ```mermaid
 flowchart LR
-    D["deployer<br/>所有者"] -->|"读 + 写 + 进入"| PJ["/home/deployer/jpcard"]
+    D["deployer<br/>所有者"] -->|"读 + 写 + 进入"| PJ["/srv/deployer/jpcard"]
     G["grp_employees<br/>组员"] -->|"只读 + 进入"| PJ
     X["其他人"] -->|"全拒"| PJ
     D -.->|"私钥锁 700，组员摸不到"| K["~/.ssh 拉仓库的密钥"]
@@ -100,7 +100,7 @@ flowchart LR
     class PJ,K proj
 ```
 
-项目目录 `/home/deployer/jpcard`：
+项目目录 `/srv/deployer/jpcard`：
 
 | 对象 | 权限 |
 |---|---|
@@ -111,7 +111,7 @@ flowchart LR
 咬合细节：
 
 - 项目文件所属组统一刷成 grp_employees，目录带 setgid，新建文件自动继承这个组
-- `/home/deployer` 给组 750，组员只能「穿过」去项目，进不了别的目录
+- `/srv/deployer` 给组 750，组员只能「穿过」去项目，进不了别的目录
 - 例外隔离：deployer 的 `~/.ssh` 锁 700、私钥 600，组员能进项目，摸不到拉仓库的私钥
 
 ## 五、另一层：系统管理权（与上面的组无关）
