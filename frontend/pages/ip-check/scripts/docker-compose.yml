@@ -6,7 +6,7 @@ services:
     restart: unless-stopped
     environment:
       - DNSLEAK_ZONE=leak.jpedu.asia
-      - DNSLEAK_A=128.1.40.170
+      - DNSLEAK_A=128.1.*.*
       - DNS_PORT=53
       - DNS_BIND=10.35.9.27
       - HTTP_PORT=8053
