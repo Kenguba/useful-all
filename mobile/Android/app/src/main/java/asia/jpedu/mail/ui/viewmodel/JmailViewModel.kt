@@ -21,9 +21,7 @@ import asia.jpedu.mail.data.model.ParsedMail
 import asia.jpedu.mail.data.model.SendMailRequest
 import asia.jpedu.mail.data.model.SentMailItem
 import asia.jpedu.mail.data.repository.JmailRepository
-import asia.jpedu.mail.notification.MailNotificationDispatcher
-import asia.jpedu.mail.notification.MailPollScheduler
-import asia.jpedu.mail.notification.NotificationTapPayload
+import asia.jpedu.mail.notification.*
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -438,6 +436,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                     pendingNotifTap?.let(::handleNotificationTap)
                 }
             }
+            syncFcm()
         }
         syncPoll()
         pendingNotifTap?.let(::handleNotificationTap)
@@ -455,10 +454,11 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         viewModelScope.launch {
+            val prev = repository.getSession()
             _uiState.update { it.copy(authLoading = true, authError = null) }
             repository.loginAdmin(baseUrl, password, customAuth)
                 .onSuccess { settings ->
-                    stopNotifs(false)
+                    stopNotifs(false); onFcmSwap(prev)
                     val domains = settings?.domains?.ifEmpty {
                         settings.defaultDomains.ifEmpty { listOf("jpedu.asia") }
                     } ?: listOf("jpedu.asia")
@@ -489,10 +489,11 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         viewModelScope.launch {
+            val prev = repository.getSession()
             _uiState.update { it.copy(authLoading = true, authError = null) }
             repository.loginAddressJwt(baseUrl, jwt, customAuth)
                 .onSuccess {
-                    stopNotifs(false)
+                    stopNotifs(false); onFcmSwap(prev)
                     val saved = repository.upsertCurrentAccount()
                     _uiState.update {
                         it.copy(
@@ -518,10 +519,11 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         viewModelScope.launch {
+            val prev = repository.getSession()
             _uiState.update { it.copy(authLoading = true, authError = null) }
             repository.createPublicAddressAndLogin(baseUrl, name, domain, customAuth)
                 .onSuccess { addr ->
-                    stopNotifs(false)
+                    stopNotifs(false); onFcmSwap(prev)
                     val saved = repository.upsertCurrentAccount()
                     _uiState.update {
                         it.copy(
@@ -543,11 +545,11 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun logout() {
-        pendingDeleteJob?.cancel()
-        stopNotifs(true)
-        resetMailBuckets()
-        repository.logout()
+    fun logout() = logoutInternal(false)
+    private fun logoutInternal(deleted: Boolean) {
+        val prev = repository.getSession()
+        pendingDeleteJob?.cancel(); stopNotifs(true); resetMailBuckets(); repository.logout()
+        FcmDeviceSyncManager.onLogout(appCtx, prev, deleted)
         val session = repository.getSession()
         _uiState.value = JmailUiState(
             session = session,
@@ -574,7 +576,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                     if (currentSavedId != null) {
                         repository.removeSavedAccount(currentSavedId)
                     }
-                    logout()
+                    logoutInternal(true)
                     _uiState.update {
                         it.copy(snackbarMessage = "已注销邮箱 $currentAddr", snackbarActionLabel = null)
                     }
@@ -617,10 +619,8 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun switchAccount(account: SavedAccount) {
-        pendingDeleteJob?.cancel()
-        stopNotifs(false)
-        resetMailBuckets()
-        repository.switchToAccount(account)
+        val prev = repository.getSession()
+        pendingDeleteJob?.cancel(); stopNotifs(false); resetMailBuckets(); repository.switchToAccount(account); onFcmSwap(prev)
         val saved = repository.upsertCurrentAccount()
         _uiState.value = JmailUiState(
             session = repository.getSession(),
@@ -650,10 +650,9 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         repository.savePreferences(newPrefs)
         _uiState.update { it.copy(appPreferences = newPrefs) }
         if (newPrefs.newMailNotificationsEnabled != old.newMailNotificationsEnabled) {
-            canonicalKey()?.let { k ->
-                MailNotificationDispatcher.dismissAll(appCtx, k)
-                if (newPrefs.newMailNotificationsEnabled) { sessionStore.clearMailWatermark(k); alignWm(k) }
-            }
+            val k = canonicalKey()?.also { MailNotificationDispatcher.dismissAll(appCtx, it) }
+            if (newPrefs.newMailNotificationsEnabled && k != null) { sessionStore.clearMailWatermark(k); alignWm(k) { syncFcm() } }
+            else syncFcm()
             syncPoll()
         }
         if (newPrefs.pageSize != old.pageSize && _uiState.value.session.isLoggedIn) {
@@ -689,6 +688,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     private fun canonicalKey(s: SessionData = _uiState.value.session): String? =
         if (s.isLoggedIn && SessionStore.hasCanonicalAccountKey(s)) SessionStore.accountKey(s) else null
 
+    private fun syncFcm() = FcmDeviceSyncManager.syncCurrent(appCtx)
     private fun syncPoll() = _uiState.value.let { MailPollScheduler.sync(appCtx, it.session.isLoggedIn, it.appPreferences.newMailNotificationsEnabled) }
     private fun stopNotifs(clearTap: Boolean) { canonicalKey()?.let { MailNotificationDispatcher.dismissAll(appCtx, it) }; MailPollScheduler.cancel(appCtx); if (clearTap) pendingNotifTap = null }
     private fun dismissNotifs(ids: Set<Long>) { if (ids.isNotEmpty()) canonicalKey()?.let { MailNotificationDispatcher.dismissForReadMails(appCtx, it, ids) } }
@@ -697,12 +697,15 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         if (_uiState.value.activeMailboxFilter == null && _uiState.value.drawerFolder == DrawerFolder.ALL_MAIL) canonicalKey(s)?.let { k -> (items.maxOfOrNull { it.id } ?: if (zero) 0L else null)?.let { recordWm(k, it) } }
     }
 
-    private fun alignWm(key: String) {
+    private fun onFcmSwap(prev: SessionData) {
+        val cur = repository.getSession()
+        if (prev.isLoggedIn && SessionStore.hasCanonicalAccountKey(prev) && (!SessionStore.hasCanonicalAccountKey(cur) || SessionStore.accountKey(prev) != SessionStore.accountKey(cur))) FcmDeviceSyncManager.onAccountChanged(appCtx, prev)
+    }
+    private fun alignWm(key: String, onDone: (() -> Unit)? = null) {
         val ep = sessionEpoch
         viewModelScope.launch {
-            repository.fetchMails(limit = 1, offset = 0).onSuccess { (items, _) ->
-                if (ep == sessionEpoch && canonicalKey() == key) recordWm(key, items.maxOfOrNull { it.id } ?: 0L)
-            }
+            try { repository.fetchMails(limit = 1, offset = 0).onSuccess { (items, _) -> if (ep == sessionEpoch && canonicalKey() == key) recordWm(key, items.maxOfOrNull { it.id } ?: 0L) } }
+            finally { onDone?.invoke() }
         }
     }
 

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "368686715823",
+    "project_id": "jmail-df611",
+    "storage_bucket": "jmail-df611.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:368686715823:android:99ee86979fc9ddd284d55a",
+        "android_client_info": {
+          "package_name": "com.jpedu.mail"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAofeBRUYw2Kuq_yKgnQfuxjymY4eV37l8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

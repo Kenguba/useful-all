@@ -61,24 +61,22 @@ data class LocalSentMail(
     val sentAtMillis: Long
 )
 
+data class FcmMeta(val tok: String = "", val rSt: Int = 0, val rKey: String = "", val rTok: String = "", val rAt: Long = 0L, val gms: Long = 0L, val ep: Map<String, Long> = emptyMap(), val fp: Map<String, String> = emptyMap())
+data class FcmUnreg(val k: String = "", val t: String = "", val s: SessionData = SessionData(), val at: Long = 0L, val n: Int = 0, val nx: Long = 0L)
+
 class SessionStore(context: Context) {
 
+    private val app = context.applicationContext
     private val gson = Gson()
-    private val notifPrefs = context.applicationContext.getSharedPreferences(NOTIF_PREF_NAME, Context.MODE_PRIVATE)
+    private val notifPrefs = app.getSharedPreferences(NOTIF_PREF_NAME, Context.MODE_PRIVATE)
+    @Volatile private var enc = false
+    val isPrefsEncrypted get() = run { prefs; enc }
 
     private val prefs: SharedPreferences by lazy {
         runCatching {
-        val masterKey = MasterKey.Builder(context)
-            .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
-            .build()
-        EncryptedSharedPreferences.create(
-            context,
-            PREF_NAME,
-            masterKey,
-            EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-        )
-        }.getOrElse { context.getSharedPreferences(PREF_NAME_FALLBACK, Context.MODE_PRIVATE) }
+            val mk = MasterKey.Builder(app).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build()
+            EncryptedSharedPreferences.create(app, PREF_NAME, mk, EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV, EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM).also { enc = true }
+        }.getOrElse { enc = false; app.getSharedPreferences(PREF_NAME_FALLBACK, Context.MODE_PRIVATE) }
     }
 
     fun loadSession(): SessionData {
@@ -252,6 +250,10 @@ class SessionStore(context: Context) {
     fun saveActiveNotices(key: String, r: List<ActiveNoticeRecord>) {
         notifPrefs.edit().apply { if (r.isEmpty()) remove(KEY_ACTIVE + key) else putString(KEY_ACTIVE + key, gson.toJson(r)) }.commit()
     }
+    fun fcmMeta() = runCatching { gson.fromJson(notifPrefs.getString("fcm_m", null), FcmMeta::class.java)?.let { m -> FcmMeta(m.tok.orEmpty(), m.rSt, m.rKey.orEmpty(), m.rTok.orEmpty(), m.rAt, m.gms, m.ep.orEmpty(), m.fp.orEmpty()) } }.getOrNull() ?: FcmMeta()
+    fun putFcmMeta(m: FcmMeta) { notifPrefs.edit().putString("fcm_m", gson.toJson(m)).commit() }
+    fun fcmPend(): List<FcmUnreg> = if (!isPrefsEncrypted) emptyList() else runCatching { gson.fromJson(prefs.getString("fcm_u", null), Array<FcmUnreg?>::class.java)?.filterNotNull()?.filter { runCatching { it.k.isNotBlank() && it.t.isNotBlank() && it.s.isLoggedIn }.getOrDefault(false) } }.getOrNull().orEmpty()
+    fun putFcmPend(l: List<FcmUnreg>) { if (isPrefsEncrypted) prefs.edit().apply { if (l.isEmpty()) remove("fcm_u") else putString("fcm_u", gson.toJson(l)) }.commit() }
 
     companion object {
         private const val PREF_NAME = "jmail_secure_prefs"

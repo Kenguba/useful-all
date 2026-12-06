@@ -5,6 +5,8 @@ import asia.jpedu.mail.data.model.AddressSenderListResponse
 import asia.jpedu.mail.data.model.AddressSenderUpdateRequest
 import asia.jpedu.mail.data.model.AddressSettingsResponse
 import asia.jpedu.mail.data.model.AdminStatisticsResponse
+import asia.jpedu.mail.data.model.DeviceRegisterRequest
+import asia.jpedu.mail.data.model.DeviceUnregisterRequest
 import asia.jpedu.mail.data.model.GenericSuccessResponse
 import asia.jpedu.mail.data.model.MailItemDto
 import asia.jpedu.mail.data.model.MailListResponse
@@ -17,6 +19,7 @@ import asia.jpedu.mail.data.model.ReadStatusRequest
 import asia.jpedu.mail.data.model.SendMailRequest
 import asia.jpedu.mail.data.model.SendboxListResponse
 import asia.jpedu.mail.data.model.ShowPasswordResponse
+import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -180,4 +183,7 @@ interface JmailApiService {
         @Body request: SendMailRequest,
         @Header("Authorization") authorization: String? = null
     ): Response<GenericSuccessResponse>
+
+    @POST("api/devices/register") suspend fun registerDevice(@Body r: DeviceRegisterRequest): Response<ResponseBody>
+    @POST("api/devices/unregister") suspend fun unregisterDevice(@Body r: DeviceUnregisterRequest): Response<ResponseBody>
 }

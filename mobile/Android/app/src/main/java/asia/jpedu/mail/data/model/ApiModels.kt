@@ -204,6 +204,9 @@ data class SendMailRequest(
     val content: String
 )
 
+data class DeviceRegisterRequest(val token: String, val platform: String = "android")
+data class DeviceUnregisterRequest(val token: String)
+
 data class GenericSuccessResponse(
     val success: Boolean = true,
     val status: String? = null,
