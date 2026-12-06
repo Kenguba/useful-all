@@ -180,8 +180,8 @@
       transform: scale(0.93);
     }
 [data-mod="ip"] .globe-svg{
-      width: 16px;
-      height: 16px;
+      width: 18px;
+      height: 18px;
       stroke: var(--theme-accent);
       fill: none;
       stroke-width: 1.9;
@@ -193,14 +193,14 @@
       transform: rotate(15deg);
     }
 [data-mod="ip"] .lang-text{
-      font-size: 13px;
-      font-weight: 700;
+      font-size: 13.5px;
+      font-weight: 600;
       color: var(--text-primary);
       letter-spacing: 0.3px;
     }
 [data-mod="ip"] .theme-mode-btn, [data-mod="ip"] .hamburger-btn{
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       background-color: var(--pill-surface);
       border: 1px solid rgba(255, 255, 255, 0.85);
