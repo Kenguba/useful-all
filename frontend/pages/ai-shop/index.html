@@ -1716,6 +1716,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC"
     #baitUndo { position: fixed; left: 10px; right: 10px; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateY(16px); background: #1c1c1e; color: #f5f5f7; padding: 14px 18px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease; z-index: 1200; box-shadow: 0 8px 24px rgba(0,0,0,.28); }
     #baitUndo.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
     #baitUndoBtn { background: none; border: 0; color: #8ab4f8; font-size: 14px; font-weight: 600; cursor: pointer; padding: 2px 4px; }
+/* 深/黑去发光（ken 2026-12-06）：彩色光晕在深色/纯黑下屏蔽，浅色不受影响 */
+[data-dark="true"]{--search-glow:rgba(0,0,0,0)!important}
+[data-dark="true"][data-holo="true"] .refresh-btn{background:var(--refresh-btn-bg);animation:none}
+[data-dark="true"][data-holo="true"] .action-circle-btn{background:var(--send-circle-bg);animation:none}
 </style>
 </head>
 <body>
