@@ -928,6 +928,14 @@ private fun MainScaffoldContent(
                     val isTrash = state.drawerFolder == DrawerFolder.TRASH
                     val isSpam = state.drawerFolder == DrawerFolder.SPAM
                     val isUnknown = state.drawerFolder == DrawerFolder.UNKNOWN_MAILS
+                    val selectionMenuContent: (@Composable (dismiss: () -> Unit) -> Unit)? = if (isUnknown) null else { dismiss ->
+                        MailStateMenuItems(
+                            isTrash = isTrash, isSpam = isSpam, dismiss = dismiss,
+                            onRestore = { viewModel.batchRestoreSelected() },
+                            onMoveToSpam = { viewModel.batchMoveSelectedToSpam() },
+                            onPermDelete = onRequestBatchPermDelete
+                        )
+                    }
                     SelectionTopBar(
                         selectedCount = state.selectedMailIds.size,
                         canToggleRead = canToggleRead,
@@ -936,14 +944,7 @@ private fun MainScaffoldContent(
                         onDeleteSelected = { if (isTrash || isSpam) onRequestBatchPermDelete() else viewModel.batchDeleteSelected() },
                         onToggleReadSelected = { viewModel.batchMarkReadSelected(markUnread = !hasUnreadSelected) },
                         deleteContentDescription = if (isTrash || isSpam) "彻底删除选中邮件" else if (isUnknown) "删除选中邮件" else "移入垃圾箱",
-                        menuContent = if (isUnknown) null else { dismiss: () -> Unit ->
-                            MailStateMenuItems(
-                                isTrash = isTrash, isSpam = isSpam, dismiss = dismiss,
-                                onRestore = { viewModel.batchRestoreSelected() },
-                                onMoveToSpam = { viewModel.batchMoveSelectedToSpam() },
-                                onPermDelete = onRequestBatchPermDelete
-                            )
-                        }
+                        menuContent = selectionMenuContent
                     )
                 } else {
                     GmailSearchTopBar(
@@ -1370,6 +1371,15 @@ private fun MailListPane(
                             }
                         } else {
                             items(mails, key = { it.id }) { mail ->
+                                val rowMenuContent: (@Composable (dismiss: () -> Unit) -> Unit)? = if (isUnknownFolder) null else { dismiss ->
+                                    MailStateMenuItems(
+                                        isTrash = isTrashFolder, isSpam = isSpamFolder, dismiss = dismiss,
+                                        onRestore = { onRestoreMail(mail) },
+                                        onMoveToSpam = { onMoveToSpam(mail) },
+                                        onMoveToTrash = { onSwipeDelete(mail) },
+                                        onPermDelete = { onRequestPermDelete(mail) }
+                                    )
+                                }
                                 SwipeableMailListRow(
                                     mail = mail,
                                     showRecipientBadge = isAdmin && state.activeMailboxFilter == null,
@@ -1383,15 +1393,7 @@ private fun MailListPane(
                                     onStarClick = { onStarClick(mail) },
                                     onSwipeDelete = { onSwipeDelete(mail) },
                                     onSwipeToggleRead = { onSwipeToggleRead(mail) },
-                                    menuContent = if (isUnknownFolder) null else { dismiss: () -> Unit ->
-                                        MailStateMenuItems(
-                                            isTrash = isTrashFolder, isSpam = isSpamFolder, dismiss = dismiss,
-                                            onRestore = { onRestoreMail(mail) },
-                                            onMoveToSpam = { onMoveToSpam(mail) },
-                                            onMoveToTrash = { onSwipeDelete(mail) },
-                                            onPermDelete = { onRequestPermDelete(mail) }
-                                        )
-                                    }
+                                    menuContent = rowMenuContent
                                 )
                             }
                         }
