@@ -189,7 +189,7 @@ html[data-mode="black"] body{background:#000000}
 /* standalone shell adapter: shared app styles are scoped to [data-mod];
    mirror <html> state attributes onto the app root so one stylesheet
    serves both shells. */
-(function(){var r=document.getElementById('appRoot'),h=document.documentElement,V='--orb-color-1 --orb-color-2 --refresh-btn-bg --send-circle-bg --theme-accent --theme-tag-bg --theme-tag-text --search-glow --page-bg'.split(' ');function sync(){var as=h.attributes;for(var i=0;i<as.length;i++){if(as[i].name.indexOf('data-')===0)r.setAttribute(as[i].name,as[i].value);}var c=h.getAttribute('class');if(c)r.setAttribute('class',c);else r.removeAttribute('class');V.forEach(function(k){var v=h.style.getPropertyValue(k);if(v)r.style.setProperty(k,v);else r.style.removeProperty(k);});}new MutationObserver(sync).observe(h,{attributes:true});sync();})();
+(function(){var r=document.getElementById('appRoot'),h=document.documentElement,V='--orb-color-1 --orb-color-2 --refresh-btn-bg --send-circle-bg --theme-accent --theme-tag-bg --theme-tag-text --search-glow --page-bg'.split(' ');function sync(){var as=h.attributes;for(var i=0;i<as.length;i++){if(as[i].name.indexOf('data-')===0)r.setAttribute(as[i].name,as[i].value);}['data-dark','data-holo'].forEach(function(a){if(!h.hasAttribute(a))r.removeAttribute(a);});var c=h.getAttribute('class');if(c)r.setAttribute('class',c);else r.removeAttribute('class');V.forEach(function(k){var v=h.style.getPropertyValue(k);if(v)r.style.setProperty(k,v);else r.style.removeProperty(k);});}new MutationObserver(sync).observe(h,{attributes:true});sync();})();
 </script>
 <script src="https://jpedu.asia/frontend/shared/phone.js?v=20261206m2"></script>
 </body>

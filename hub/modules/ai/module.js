@@ -148,7 +148,7 @@ function __boot() {
   const fetch = __fetch;
   function addEventListener(type, fn, o) { __track(window, type, fn, o); }
   function removeEventListener(type, fn, o) { __untrack(window, type, fn, o); }
-  const V = '20261207m6';
+  const V = '20261207m8';
   const get = u => __realFetch(u, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('shared load ' + r.status + ' ' + u); return r.text(); });
   return Promise.all([get('https://jpedu.asia/frontend/shared/ai.boot.js?v=' + V), get('https://jpedu.asia/frontend/shared/ai.js?v=' + V)]).then(([bootCode, appCode]) => {
     eval(bootCode);

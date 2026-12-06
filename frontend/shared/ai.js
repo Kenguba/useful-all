@@ -7,6 +7,7 @@
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nmW=s=>{s=String(s??'');var i=s.indexOf(' — ');return i<0?esc(s):esc(s.slice(0,i+3))+'<span style="white-space:nowrap">'+esc(s.slice(i+3))+'</span>';};
 const fmtN=p=>(Number.isInteger(p)?String(p):p.toFixed(2).replace(/0$/,''));
 const fmtP=p=>'¥'+fmtN(p);
 let board=null, shops=null, shopFilter='全部', shopShown=300, shopListTotal=0, shopLoading=false;
@@ -182,7 +183,7 @@ function renderBoard(){if(drag){pendingSwipeRender=true;return;}
     if(!shown) return '';
     shownGroups++; shownItems+=shown;
     const first=firstShown; const open=searching||userOpen.has('grp-'+g.id);
-    return '<div class="site-list-group'+(open?' open':'')+'" id="grp-'+esc(g.id)+'"><button class="site-list-trigger" type="button" data-gtoggle aria-expanded="'+open+'"><span class="site-list-brand-icon">'+(GICON[g.id]||'✦')+'</span><span class="site-list-main"><span class="site-list-name">'+esc(g.name)+'</span><span class="site-list-detail" style="display:block">有货最低 '+shown+' 条'+(shown<30?'（不足 30 条，如实显示）':'')+'</span></span>'+(first?'<span class="site-list-minimum"><small>有货最低</small><strong>'+fmtP(first.price)+'</strong></span>':'')+'<span class="site-list-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button><div class="site-list-collapsible"><div class="site-list-inner"><div class="site-list-offers">'+rows+'</div></div></div></div>';
+    return '<div class="site-list-group'+(open?' open':'')+'" id="grp-'+esc(g.id)+'"><button class="site-list-trigger" type="button" data-gtoggle aria-expanded="'+open+'"><span class="site-list-brand-icon">'+(GICON[g.id]||'✦')+'</span><span class="site-list-main"><span class="site-list-name">'+nmW(g.name)+'</span><span class="site-list-detail" style="display:block">有货最低 '+shown+' 条'+(shown<30?'<span style="white-space:nowrap">（不足 30 条，如实显示）</span>':'')+'</span></span>'+(first?'<span class="site-list-minimum"><small>有货最低</small><strong>'+fmtP(first.price)+'</strong></span>':'')+'<span class="site-list-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button><div class="site-list-collapsible"><div class="site-list-inner"><div class="site-list-offers">'+rows+'</div></div></div></div>';
   }).join('')||'<p class="sub">'+(q?'没有匹配的报价。报价单只收录每组最低 30 条，找某家店请切到「店铺目录」搜。':'没有匹配的报价。')+'</p>';
   const lt=$('#listTitle'); if(lt) lt.textContent=searching?'搜索结果':'10 大分组 · 真实报价明细';
   const lc=$('#listCount'); if(lc&&$('#viewShops').classList.contains('hide')&&!window.selBait) lc.textContent=shownGroups+' 组 · '+shownItems+' 条报价';
