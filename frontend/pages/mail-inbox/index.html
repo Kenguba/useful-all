@@ -28,6 +28,8 @@
       else { r.style.setProperty("--page-bg", th[1]); }
       r.style.setProperty("--theme-accent", th[0]);
       r.style.backgroundColor = black ? "#000000" : dark ? "#090D16" : th[1];
+      var mts = document.querySelectorAll('meta[name="theme-color"]');
+      for (var i = 0; i < mts.length; i++) { mts[i].removeAttribute("media"); mts[i].setAttribute("content", black ? "#000000" : dark ? "#090D16" : th[1]); }
     })();
   </script>
   <meta name="apple-mobile-web-app-capable" content="yes">
