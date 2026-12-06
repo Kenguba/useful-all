@@ -439,8 +439,8 @@
       transform: scale(0.93);
     }
 [data-mod="2fa"] .globe-svg{
-      width: 17px;
-      height: 17px;
+      width: 18px;
+      height: 18px;
       stroke: var(--theme-accent);
       fill: none;
       stroke-width: 1.9;
@@ -451,15 +451,15 @@
     }
 [data-mod="2fa"] .lang-text{
       font-size: 13.5px;
-      font-weight: 700;
+      font-weight: 600;
       color: var(--text-primary);
       letter-spacing: 0.4px;
       white-space: nowrap;
       transition: color 0.3s ease;
     }
 [data-mod="2fa"] .theme-mode-btn{
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       background-color: var(--pill-surface);
       border: 1px solid rgba(255, 255, 255, 0.85);
@@ -914,26 +914,6 @@
       gap: 10px;
       align-items: center;
       flex-shrink: 0;
-    }
-[data-mod="2fa"] .primary-aura-btn{
-      flex: 1;
-      height: 46px;
-      border: none;
-      border-radius: var(--card-inner-radius);
-      background-color: var(--refresh-btn-bg);
-      color: #FFFFFF;
-      font-size: 15px;
-      font-weight: 800;
-      letter-spacing: 0.3px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      box-shadow: 0 10px 24px -6px var(--search-glow);
-      transition: transform 0.25s var(--ease-spring),
-                  box-shadow 0.35s ease,
-                  filter 0.25s ease;
     }
 [data-mod="2fa"] .totp-results-list{
       flex: 1;
@@ -1431,6 +1411,9 @@
       opacity: 0.85;
     }
 [data-mod="2fa"] .aura-card form{display:flex;flex-direction:column;flex:1;min-height:0}
+[data-mod="2fa"] .primary-aura-btn{
+      background: linear-gradient(120deg, #56C596, #4FA8F6, #74B9FF, #68D391);
+    }
 [data-mod="2fa"] .primary-aura-btn:active{
       transform: scale(0.96);
     }
