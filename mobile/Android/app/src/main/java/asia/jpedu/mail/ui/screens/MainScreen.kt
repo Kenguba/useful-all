@@ -1383,7 +1383,7 @@ private fun MailListPane(
                                 }
                                 SwipeableMailListRow(
                                     mail = mail,
-                                    showRecipientBadge = isAdmin && state.activeMailboxFilter == null,
+                                    showRecipientBadge = false,
                                     isStarred = mail.id in state.starredIds,
                                     isSelected = mail.id in state.selectedMailIds,
                                     isSelectionMode = state.isSelectionMode,
