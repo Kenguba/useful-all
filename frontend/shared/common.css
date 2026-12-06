@@ -68,8 +68,9 @@
 [data-mod="phone"] .site-list-main, [data-mod="ai"] .site-list-main{min-width: 0; flex: 1;}
 [data-mod="phone"] .site-list-arrow, [data-mod="ai"] .site-list-arrow{display: inline-flex; color: var(--text-muted); flex-shrink: 0; transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);}
 [data-mod="phone"] .site-list-group.open .site-list-arrow, [data-mod="ai"] .site-list-group.open .site-list-arrow{transform: rotate(180deg);}
-[data-mod="phone"] .site-list-collapsible, [data-mod="ai"] .site-list-collapsible{display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.34s cubic-bezier(0.22, 1, 0.36, 1);}
-[data-mod="phone"] .site-list-group.open .site-list-collapsible, [data-mod="ai"] .site-list-group.open .site-list-collapsible{grid-template-rows: 1fr;}
+@keyframes commonCvOff{to{content-visibility: hidden;}}
+[data-mod="phone"] .site-list-collapsible, [data-mod="ai"] .site-list-collapsible{display: block; height: 0; overflow: hidden; interpolate-size: allow-keywords; contain: layout paint; content-visibility: visible; animation: commonCvOff 0s linear 0.26s forwards; transition: height 0.24s cubic-bezier(0.22, 1, 0.36, 1);}
+[data-mod="phone"] .site-list-group.open .site-list-collapsible, [data-mod="ai"] .site-list-group.open .site-list-collapsible{height: auto; content-visibility: visible; animation: none; transition: height 0.34s cubic-bezier(0.22, 1, 0.36, 1);}
 [data-mod="phone"] .site-list-inner, [data-mod="ai"] .site-list-inner{min-height: 0; overflow: hidden;}
 [data-mod="phone"] .site-offer-link:active, [data-mod="ai"] .site-offer-link:active{transform: scale(0.94);}
 [data-mod="phone"] .same-source-modal-backdrop.open, [data-mod="ai"] .same-source-modal-backdrop.open{display: flex;}
