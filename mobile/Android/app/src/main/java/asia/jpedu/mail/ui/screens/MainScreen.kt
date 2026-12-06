@@ -634,6 +634,8 @@ fun MainScreen(
             AccountPanelDialog(
                 state = state,
                 avatarLabel = avatarLabel,
+                initialAccountsExpanded = viewModel.isAccountsExpanded(),
+                onAccountsExpandedChange = viewModel::setAccountsExpanded,
                 onDismiss = closeAccountOverlays,
                 onSwitchAccount = { acc ->
                     closeAccountOverlays()
@@ -668,13 +670,7 @@ fun MainScreen(
                     addAccountWasLoading = false
                     showAddAccount = true
                 },
-                onRemoveAccount = { acc, isCurrent ->
-                    viewModel.removeSavedAccount(acc.id)
-                    if (isCurrent) {
-                        closeAccountOverlays()
-                        viewModel.logout()
-                    }
-                }
+                onRemoveAccount = { acc, isCurrent -> if (isCurrent) closeAccountOverlays(); viewModel.removeSavedAccount(acc.id) }
             )
         }
 
@@ -687,7 +683,7 @@ fun MainScreen(
                 state = state,
                 avatarLabel = avatarLabel,
                 onBack = { showAccountSettings = false },
-                onToggleNotif = { viewModel.updatePreferences(state.appPreferences.copy(newMailNotificationsEnabled = it)) },
+                onToggleNotif = viewModel::setCurrentAccountNotifEnabled,
                 onLogout = {
                     closeAccountOverlays()
                     viewModel.logout()
@@ -1102,7 +1098,6 @@ private fun MainScaffoldContent(
                             state = state,
                             listState = mailListState,
                             isAdmin = isAdmin,
-                            canToggleRead = canToggleRead,
                             onRefresh = {
                                 when (state.drawerFolder) {
                                     DrawerFolder.UNKNOWN_MAILS -> viewModel.refreshUnknownMails(isPullRefresh = true)
@@ -1131,7 +1126,6 @@ private fun MainScaffoldContent(
                                 if (state.drawerFolder == DrawerFolder.TRASH || state.drawerFolder == DrawerFolder.SPAM) onRequestPermDeleteMail(mail)
                                 else viewModel.swipeDeleteMail(mail)
                             },
-                            onSwipeToggleRead = { mail -> viewModel.toggleMailReadStatus(mail, markUnread = !mail.isUnread) },
                             onMoveToSpam = { viewModel.moveMailToSpam(it) },
                             onRestoreMail = { viewModel.restoreMail(it) },
                             onRequestPermDelete = onRequestPermDeleteMail,
@@ -1192,7 +1186,6 @@ private fun MailListPane(
     state: JmailUiState,
     listState: LazyListState,
     isAdmin: Boolean,
-    canToggleRead: Boolean,
     onRefresh: () -> Unit,
     onLoadMore: () -> Unit,
     onSelectMail: (asia.jpedu.mail.data.model.ParsedMail) -> Unit,
@@ -1200,7 +1193,6 @@ private fun MailListPane(
     onAvatarClickMail: (asia.jpedu.mail.data.model.ParsedMail) -> Unit,
     onStarClick: (asia.jpedu.mail.data.model.ParsedMail) -> Unit,
     onSwipeDelete: (asia.jpedu.mail.data.model.ParsedMail) -> Unit,
-    onSwipeToggleRead: (ParsedMail) -> Unit,
     onMoveToSpam: (ParsedMail) -> Unit,
     onRestoreMail: (ParsedMail) -> Unit,
     onRequestPermDelete: (ParsedMail) -> Unit,
@@ -1444,13 +1436,11 @@ private fun MailListPane(
                                     isStarred = mail.id in state.starredIds,
                                     isSelected = mail.id in state.selectedMailIds,
                                     isSelectionMode = state.isSelectionMode,
-                                    canToggleRead = canToggleRead,
                                     onClick = { onSelectMail(mail) },
                                     onLongClick = { onLongClickMail(mail) },
                                     onAvatarClick = { onAvatarClickMail(mail) },
                                     onStarClick = { onStarClick(mail) },
                                     onSwipeDelete = { onSwipeDelete(mail) },
-                                    onSwipeToggleRead = { onSwipeToggleRead(mail) },
                                     menuContent = rowMenuContent,
                                     slideOutOnDelete = !isTrashFolder && !isSpamFolder,
                                     resetSignal = swipeResetSignal,
@@ -2114,6 +2104,8 @@ private fun AccountSubPage(
 private fun AccountPanelDialog(
     state: JmailUiState,
     avatarLabel: String,
+    initialAccountsExpanded: Boolean,
+    onAccountsExpandedChange: (Boolean) -> Unit,
     onDismiss: () -> Unit,
     onSwitchAccount: (SavedAccount) -> Unit,
     onAddAccount: () -> Unit,
@@ -2125,7 +2117,8 @@ private fun AccountPanelDialog(
 ) {
     val isAdmin = state.session.authMode == AuthMode.ADMIN
     val otherAccounts = state.savedAccounts.filterNot { isCurrentAccount(it, state) }
-    var accountsExpanded by remember { mutableStateOf(true) }
+    var accountsExpanded by remember { mutableStateOf(initialAccountsExpanded) }
+    val toggleExp = { val n = !accountsExpanded; accountsExpanded = n; onAccountsExpandedChange(n) }
     val heroName = if (isAdmin) "管理员账号" else state.session.currentAddress.substringBefore("@").ifBlank { "单邮箱凭据" }
     val heroEmail = if (isAdmin) formatAccountHost(state.session.baseUrl) else state.session.currentAddress.ifBlank { formatAccountHost(state.session.baseUrl) }
     val gapColor = MaterialTheme.colorScheme.background
@@ -2174,7 +2167,7 @@ private fun AccountPanelDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .defaultMinSize(minHeight = 100.dp)
-                            .clickable { accountsExpanded = !accountsExpanded }
+                            .clickable(onClick = toggleExp)
                             .padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -2207,7 +2200,7 @@ private fun AccountPanelDialog(
                                 .width(26.dp)
                                 .height(36.dp)
                                 .clip(CircleShape)
-                                .clickable { accountsExpanded = !accountsExpanded }
+                                .clickable(onClick = toggleExp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
@@ -2524,7 +2517,7 @@ private fun AccountSettingsScreen(
 ) {
     val ctx = LocalContext.current
     val owner = LocalLifecycleOwner.current
-    val notifOn = state.appPreferences.newMailNotificationsEnabled
+    val notifOn = state.currentAccountNotifEnabled
     var notifOk by remember { mutableStateOf(MailNotificationDispatcher.hasNotificationPermission(ctx)) }
     DisposableEffect(owner) {
         val o = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_RESUME) notifOk = MailNotificationDispatcher.hasNotificationPermission(ctx) }

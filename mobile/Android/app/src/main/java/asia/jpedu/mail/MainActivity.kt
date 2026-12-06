@@ -40,8 +40,8 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.LIGHT -> false
                 ThemeMode.DARK -> true
             }
-            LaunchedEffect(state.session.isLoggedIn, state.appPreferences.newMailNotificationsEnabled) {
-                if (state.session.isLoggedIn && state.appPreferences.newMailNotificationsEnabled &&
+            LaunchedEffect(state.session.isLoggedIn, state.currentAccountNotifEnabled) {
+                if (state.session.isLoggedIn && state.currentAccountNotifEnabled &&
                     Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                     !MailNotificationDispatcher.hasRuntimePostPermission(this@MainActivity) &&
                     vm.consumeNotifPermPrompt()

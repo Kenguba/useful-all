@@ -20,7 +20,7 @@ import java.security.MessageDigest
 object MailNotificationDispatcher {
     const val CHANNEL_ID = "jmail_new_mail"
     const val SUMMARY_ID = 1001
-    private val lock = Any()
+    private val lock = Any(); private val seenPush = LinkedHashSet<String>()
     private fun nmc(c: Context) = NotificationManagerCompat.from(c)
 
     fun ensureChannel(ctx: Context) {
@@ -41,21 +41,26 @@ object MailNotificationDispatcher {
 
     fun mailNotificationId(id: Long) = 2000 + ((((id xor (id ushr 31)) and 0x7FFF_FFFFL).toInt()) % (Int.MAX_VALUE - 2000))
 
+    private fun fgKey(st: SessionStore) = st.loadSession().takeIf { it.isLoggedIn && SessionStore.hasCanonicalAccountKey(it) }?.let(SessionStore::accountKey)
     fun dispatchFromPush(ctx: Context, data: Map<String, String>): DispatchResult {
         val p = IncomingMailPushPayload.parseFromDataMap(data) ?: return DispatchResult.NoNewMail
-        val app = ctx.applicationContext; val s = SessionStore(app).loadSession()
-        val okBase = p.baseUrl == null || SessionStore.normalizeBaseUrl(s.baseUrl).equals(SessionStore.normalizeBaseUrl(p.baseUrl), true)
-        val okAddr = s.authMode != AuthMode.ADDRESS_JWT || p.address.isBlank() || s.currentAddress.trim().equals(p.address, true)
-        if (!s.isLoggedIn || !SessionStore.hasCanonicalAccountKey(s) || !okBase || !okAddr) return DispatchResult.SkippedAccountMismatch
-        return dispatchIncoming(app, SessionStore.accountKey(s), listOf(p.toNotice()), NoticeSource.FCM)
+        val app = ctx.applicationContext; val st = SessionStore(app)
+        val hit = st.activeSessions().entries.filter { (_, s) -> (p.baseUrl == null || SessionStore.normalizeBaseUrl(s.baseUrl).equals(SessionStore.normalizeBaseUrl(p.baseUrl), true)) && (s.authMode == AuthMode.ADMIN || p.address.isBlank() || s.currentAddress.trim().equals(p.address, true)) }
+        if (hit.isEmpty()) return DispatchResult.SkippedAccountMismatch
+        val on = hit.filter { st.isAccountNotifEnabled(it.key) }.ifEmpty { return DispatchResult.SkippedDisabled }
+        val ck = fgKey(st)
+        val tgt = on.firstOrNull { it.key == ck } ?: on.firstOrNull { (_, s) -> p.address.isNotBlank() && s.authMode == AuthMode.ADDRESS_JWT } ?: on.first()
+        if (!hasNotificationPermission(app)) return DispatchResult.SkippedNoPermission
+        val dk = "${SessionStore.normalizeBaseUrl(p.baseUrl ?: tgt.value.baseUrl).lowercase()}|${p.mailId}"
+        synchronized(lock) { if (!seenPush.add(dk)) return DispatchResult.NoNewMail; if (seenPush.size > 64) seenPush.iterator().let { if (it.hasNext()) { it.next(); it.remove() } } }
+        return dispatchIncoming(app, tgt.key, listOf(p.toNotice()), NoticeSource.FCM)
     }
 
     fun dispatchIncoming(ctx: Context, key: String, items: List<IncomingMailNotice>, src: NoticeSource, maxId: Long? = null, ovf: Boolean = false): DispatchResult {
         val app = ctx.applicationContext; val store = SessionStore(app)
-        if (!store.loadPreferences().newMailNotificationsEnabled) return DispatchResult.SkippedDisabled
+        if (!store.isAccountNotifEnabled(key)) return DispatchResult.SkippedDisabled
         if (!hasNotificationPermission(app)) return DispatchResult.SkippedNoPermission
-        val s = store.loadSession()
-        if (!s.isLoggedIn || !SessionStore.hasCanonicalAccountKey(s) || SessionStore.accountKey(s) != key) return DispatchResult.SkippedAccountMismatch
+        val ck = fgKey(store); val s = (if (src == NoticeSource.FCM) store.activeSessions()[key] else store.loadSession().takeIf { ck == key }) ?: return DispatchResult.SkippedAccountMismatch
         val isAdmin = s.authMode == AuthMode.ADMIN
         val tag = tagForAccount(key)
         synchronized(lock) {
@@ -75,7 +80,7 @@ object MailNotificationDispatcher {
                 val target = (if (isAdmin) it.mailboxAddress else s.currentAddress).trim().ifBlank { null }
                 store.saveActiveNotices(key, (listOf(ActiveNoticeRecord(nid, false, target, setOf(it.mailId))) + recs.filterNot { r -> r.notificationId == nid }).take(50))
                 val b = builder(app, key, tag, target, it.mailId, false, nid, it.displaySender, it.displaySubject)
-                if (isAdmin && it.mailboxAddress.isNotBlank()) b.setSubText(it.mailboxAddress.trim())
+                (if (isAdmin) it.mailboxAddress else if (key != ck) s.currentAddress else "").trim().takeIf(String::isNotEmpty)?.let(b::setSubText)
                 it.receivedAtMillis?.takeIf { t -> t > 0L }?.let(b::setWhen)
                 notifySafe(app, tag, nid, b.build())
                 return DispatchResult.ShownSingle

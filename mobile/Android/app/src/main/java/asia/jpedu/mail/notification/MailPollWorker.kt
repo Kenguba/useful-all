@@ -15,7 +15,7 @@ class MailPollWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         return try {
         val store = SessionStore(applicationContext)
         var s = store.loadSession()
-        if (!s.isLoggedIn || !store.loadPreferences().newMailNotificationsEnabled) {
+        if (!s.isLoggedIn || (SessionStore.hasCanonicalAccountKey(s) && !store.isAccountNotifEnabled(SessionStore.accountKey(s)))) {
             MailPollScheduler.cancel(applicationContext)
             return Result.success()
         }
@@ -29,9 +29,10 @@ class MailPollWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
             val cur = store.loadSession()
             if (cur.authMode != AuthMode.ADDRESS_JWT || cur.addressJwt != origJwt) return Result.success()
             s = cur.copy(currentAddress = addr, addressJwt = cfg.body()?.newAddressToken?.trim()?.ifBlank { null } ?: cur.addressJwt)
-            store.saveSession(s)
+            store.saveSession(s); store.upsertSavedAccount(s)
         }
         val key = SessionStore.accountKey(s)
+        if (!store.isAccountNotifEnabled(key)) { MailPollScheduler.cancel(applicationContext); return Result.success() }
         val res = if (s.authMode == AuthMode.ADMIN) api.getAdminMails(20, 0) else api.getAddressMails(20, 0)
         if (res.code() in 401..403) return Result.success()
         val body = res.body()

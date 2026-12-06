@@ -61,7 +61,8 @@ data class LocalSentMail(
     val sentAtMillis: Long
 )
 
-data class FcmMeta(val tok: String = "", val rSt: Int = 0, val rKey: String = "", val rTok: String = "", val rAt: Long = 0L, val gms: Long = 0L, val ep: Map<String, Long> = emptyMap(), val fp: Map<String, String> = emptyMap())
+data class FcmAcct(val st: Int = 0, val t: String = "", val at: Long = 0L)
+data class FcmMeta(val tok: String = "", val reg: Map<String, FcmAcct> = emptyMap(), val lo: Set<String> = emptySet(), val gms: Long = 0L, val ep: Map<String, Long> = emptyMap(), val fp: Map<String, String> = emptyMap(), val rSt: Int? = null, val rKey: String? = null, val rTok: String? = null, val rAt: Long? = null)
 data class FcmUnreg(val k: String = "", val t: String = "", val s: SessionData = SessionData(), val at: Long = 0L, val n: Int = 0, val nx: Long = 0L)
 
 class SessionStore(context: Context) {
@@ -170,7 +171,6 @@ class SessionStore(context: Context) {
             .putString(KEY_PREF_THEME, preferences.themeMode.name)
             .putString(KEY_PREF_DEFAULT_VIEW, preferences.defaultMailView.name)
             .putInt(KEY_PREF_PAGE_SIZE, preferences.pageSize.coerceIn(10, 50))
-            .putBoolean(KEY_PREF_NOTIF_ENABLED, preferences.newMailNotificationsEnabled)
             .apply()
     }
 
@@ -208,9 +208,10 @@ class SessionStore(context: Context) {
         }.getOrDefault(emptyList())
     }
 
-    fun upsertSavedAccount(session: SessionData): List<SavedAccount> {
+    fun upsertSavedAccount(session: SessionData, onEvicted: ((List<SavedAccount>) -> Unit)? = null): List<SavedAccount> {
         if (!session.isLoggedIn) return loadSavedAccounts()
         val id = accountKey(session)
+        if (hasCanonicalAccountKey(session)) setLo(id, false)
         val label = when (session.authMode) {
             AuthMode.ADMIN -> "管理员 (${session.baseUrl.removePrefix("https://").removePrefix("http://").trimEnd('/')})"
             AuthMode.ADDRESS_JWT -> session.currentAddress.ifBlank { "单邮箱凭据" }
@@ -225,9 +226,10 @@ class SessionStore(context: Context) {
             currentAddress = session.currentAddress,
             label = label
         )
-        val existing = loadSavedAccounts().filterNot { it.id == id }
-        val updated = (listOf(entry) + existing).take(12)
+        val all = listOf(entry) + loadSavedAccounts().filterNot { it.id == id }
+        val updated = all.take(12)
         prefs.edit().putString(KEY_SAVED_ACCOUNTS, gson.toJson(updated)).apply()
+        if (all.size > 12) onEvicted?.invoke(all.drop(12))
         return updated
     }
 
@@ -250,8 +252,23 @@ class SessionStore(context: Context) {
     fun saveActiveNotices(key: String, r: List<ActiveNoticeRecord>) {
         notifPrefs.edit().apply { if (r.isEmpty()) remove(KEY_ACTIVE + key) else putString(KEY_ACTIVE + key, gson.toJson(r)) }.commit()
     }
-    fun fcmMeta() = runCatching { gson.fromJson(notifPrefs.getString("fcm_m", null), FcmMeta::class.java)?.let { m -> FcmMeta(m.tok.orEmpty(), m.rSt, m.rKey.orEmpty(), m.rTok.orEmpty(), m.rAt, m.gms, m.ep.orEmpty(), m.fp.orEmpty()) } }.getOrNull() ?: FcmMeta()
-    fun putFcmMeta(m: FcmMeta) { notifPrefs.edit().putString("fcm_m", gson.toJson(m)).commit() }
+    fun isAccountNotifEnabled(k: String) = if (notifPrefs.contains(KEY_NA + k)) notifPrefs.getBoolean(KEY_NA + k, true) else prefs.getBoolean(KEY_PREF_NOTIF_ENABLED, true)
+    fun setAccountNotifEnabled(k: String, v: Boolean) { notifPrefs.edit().putBoolean(KEY_NA + k, v).commit() }
+    fun clearAccountNotifPref(k: String) { notifPrefs.edit().remove(KEY_NA + k).commit() }
+    fun isAccountsExpanded() = notifPrefs.getBoolean(KEY_AE, true)
+    fun setAccountsExpanded(v: Boolean) { notifPrefs.edit().putBoolean(KEY_AE, v).apply() }
+    fun setLo(k: String, o: Boolean) { if (k.isNotBlank()) updMeta { if (o == (k in it.lo)) it else it.copy(lo = if (o) it.lo + k else it.lo - k) } }
+    fun updMeta(f: (FcmMeta) -> FcmMeta): FcmMeta = synchronized(ML) { f(fcmMeta()).also { notifPrefs.edit().putString("fcm_m", gson.toJson(it)).commit() } }
+    fun activeSessions(): LinkedHashMap<String, SessionData> = LinkedHashMap<String, SessionData>().apply {
+      val lo = fcmMeta().lo
+      (listOf(loadSession()) + loadSavedAccounts().map(SavedAccount::toSession)).forEachIndexed { i, s -> if (s.isLoggedIn && hasCanonicalAccountKey(s)) { val k = accountKey(s); if ((i == 0 || k !in lo) && k !in this) put(k, s.copy(baseUrl = normalizeBaseUrl(s.baseUrl))) } }
+    }
+    private fun ts(x: Any?) = (x as? String)?.trim()?.takeIf(String::isNotEmpty)
+    private fun <V : Any> cm(r: Any?, fv: (Any?) -> V?) = (r as? Map<*, *>)?.entries?.mapNotNull { (k, v) -> ts(k)?.let { s -> fv(v)?.let { s to it } } }?.toMap().orEmpty()
+    fun fcmMeta(): FcmMeta = runCatching { gson.fromJson(notifPrefs.getString("fcm_m", null), FcmMeta::class.java)?.let { m ->
+      val reg = cm(m.reg) { v -> (v as? FcmAcct)?.takeIf { a -> a.st != 0 }?.let { a -> ts(a.t)?.let { tk -> FcmAcct(a.st, tk, a.at) } } }.ifEmpty { val s = m.rSt ?: 0; val k = ts(m.rKey); val t = ts(m.rTok); if (s != 0 && k != null && t != null) mapOf(k to FcmAcct(s, t, m.rAt ?: 0L)) else emptyMap() }
+      FcmMeta((m.tok as? String).orEmpty(), reg, (m.lo as? Set<*>)?.mapNotNull(::ts)?.toSet().orEmpty(), m.gms, cm(m.ep) { (it as? Number)?.toLong() }, cm(m.fp, ::ts))
+    } }.getOrNull() ?: FcmMeta()
     fun fcmPend(): List<FcmUnreg> = if (!isPrefsEncrypted) emptyList() else runCatching { gson.fromJson(prefs.getString("fcm_u", null), Array<FcmUnreg?>::class.java)?.filterNotNull()?.filter { runCatching { it.k.isNotBlank() && it.t.isNotBlank() && it.s.isLoggedIn }.getOrDefault(false) } }.getOrNull().orEmpty()
     fun putFcmPend(l: List<FcmUnreg>) { if (isPrefsEncrypted) prefs.edit().apply { if (l.isEmpty()) remove("fcm_u") else putString("fcm_u", gson.toJson(l)) }.commit() }
 
@@ -262,6 +279,7 @@ class SessionStore(context: Context) {
         private const val KEY_NOTIF_PROMPTED = "notif_perm_prompted"
         private const val KEY_WM = "wm|"
         private const val KEY_ACTIVE = "active|"
+        private val ML = Any(); private const val KEY_NA = "notif|"; private const val KEY_AE = "accounts_panel_expanded"
         private const val KEY_PREF_NOTIF_ENABLED = "pref_new_mail_notif_enabled"
 
         fun hasCanonicalAccountKey(s: SessionData): Boolean =

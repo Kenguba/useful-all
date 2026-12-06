@@ -178,6 +178,7 @@ class JmailRepository(private val sessionStore: SessionStore) {
                 )
                 cachedSession = next
                 sessionStore.saveSession(next)
+                if (SessionStore.hasCanonicalAccountKey(next)) sessionStore.upsertSavedAccount(next)
             }
             body
         }
@@ -569,7 +570,7 @@ class JmailRepository(private val sessionStore: SessionStore) {
     fun loadSentMails(): List<LocalSentMail> = sessionStore.loadSentMails()
     fun addSentMail(item: LocalSentMail): List<LocalSentMail> = sessionStore.addSentMail(item)
     fun loadSavedAccounts(): List<SavedAccount> = sessionStore.loadSavedAccounts()
-    fun upsertCurrentAccount(): List<SavedAccount> = sessionStore.upsertSavedAccount(cachedSession)
+    fun upsertCurrentAccount(onEvicted: ((List<SavedAccount>) -> Unit)? = null): List<SavedAccount> = sessionStore.upsertSavedAccount(cachedSession, onEvicted)
     fun removeSavedAccount(accountId: String): List<SavedAccount> = sessionStore.removeSavedAccount(accountId)
     fun switchToAccount(account: SavedAccount) = rebuildClient(account.toSession())
 

@@ -405,22 +405,19 @@ fun SwipeableMailListRow(
     isStarred: Boolean,
     isSelected: Boolean,
     isSelectionMode: Boolean,
-    canToggleRead: Boolean,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     onAvatarClick: () -> Unit,
     onStarClick: () -> Unit,
     onSwipeDelete: () -> Unit,
-    onSwipeToggleRead: () -> Unit,
     menuContent: (@Composable (dismiss: () -> Unit) -> Unit)? = null,
     slideOutOnDelete: Boolean = true,
     resetSignal: Int = 0,
     modifier: Modifier = Modifier
 ) {
     val latestSlideOut by rememberUpdatedState(slideOutOnDelete)
-    val latestCanToggleRead by rememberUpdatedState(canToggleRead)
+    val latestOnStarClick by rememberUpdatedState(onStarClick)
     val latestOnDelete by rememberUpdatedState(onSwipeDelete)
-    val latestOnToggleRead by rememberUpdatedState(onSwipeToggleRead)
 
     var isDismissed by remember(mail.id) { mutableStateOf(false) }
     var deleteDispatched by remember(mail.id) { mutableStateOf(false) }
@@ -435,20 +432,8 @@ fun SwipeableMailListRow(
             density = density,
             confirmValueChange = { value ->
                 when (value) {
-                    SwipeToDismissBoxValue.StartToEnd -> {
-                        if (latestSlideOut) {
-                            true
-                        } else {
-                            latestOnDelete()
-                            false
-                        }
-                    }
-                    SwipeToDismissBoxValue.EndToStart -> {
-                        if (latestCanToggleRead) {
-                            latestOnToggleRead()
-                        }
-                        false
-                    }
+                    SwipeToDismissBoxValue.StartToEnd -> { latestOnStarClick(); false }
+                    SwipeToDismissBoxValue.EndToStart -> if (latestSlideOut) true else { latestOnDelete(); false }
                     SwipeToDismissBoxValue.Settled -> true
                 }
             },
@@ -482,7 +467,7 @@ fun SwipeableMailListRow(
     }
 
     LaunchedEffect(dismissState.currentValue) {
-        if (dismissState.currentValue == SwipeToDismissBoxValue.StartToEnd &&
+        if (dismissState.currentValue == SwipeToDismissBoxValue.EndToStart &&
             latestSlideOut &&
             !deleteDispatched
         ) {
@@ -513,8 +498,7 @@ fun SwipeableMailListRow(
     }
 
     val deleteBgColor = if (isDark) Color(0xFFB3261E) else Color(0xFFD93025)
-    val readBgColor = MaterialTheme.colorScheme.primary
-    val readIconTint = MaterialTheme.colorScheme.onPrimary
+    val starBgColor = if (isDark) Color(0xFF9A5B00) else Color(0xFFB06000)
     val padHPx = with(density) { 10.dp.roundToPx() }
     val padVPx = with(density) { 3.dp.roundToPx() }
     val gapPx = with(density) { 6.dp.roundToPx() }
@@ -529,18 +513,18 @@ fun SwipeableMailListRow(
         SwipeToDismissBox(
             state = dismissState,
             enableDismissFromStartToEnd = !isSelectionMode,
-            enableDismissFromEndToStart = canToggleRead && !isSelectionMode,
+            enableDismissFromEndToStart = !isSelectionMode,
             gesturesEnabled = !isSelectionMode,
             backgroundContent = {
-                val isDelete = swipeDirection == SwipeToDismissBoxValue.StartToEnd
-                val isToggleRead = swipeDirection == SwipeToDismissBoxValue.EndToStart
+                val isDelete = swipeDirection == SwipeToDismissBoxValue.EndToStart
+                val isStar = swipeDirection == SwipeToDismissBoxValue.StartToEnd
                 val pillColor = when {
                     isDelete -> deleteBgColor
-                    isToggleRead -> readBgColor
+                    isStar -> starBgColor
                     else -> Color.Transparent
                 }
                 Box(modifier = Modifier.fillMaxSize()) {
-                    if (isDelete || isToggleRead) {
+                    if (isDelete || isStar) {
                         Box(
                             modifier = Modifier
                                 .layout { measurable, constraints ->
@@ -567,15 +551,9 @@ fun SwipeableMailListRow(
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = if (isDelete) {
-                                    Icons.Default.DeleteOutline
-                                } else if (mail.isUnread) {
-                                    Icons.Default.MarkEmailRead
-                                } else {
-                                    Icons.Default.MarkEmailUnread
-                                },
-                                contentDescription = if (isDelete) "滑动删除" else "切换已读",
-                                tint = if (isDelete) Color.White else readIconTint,
+                                imageVector = if (isDelete) Icons.Default.DeleteOutline else if (isStarred) Icons.Default.StarBorder else Icons.Default.Star,
+                                contentDescription = if (isDelete) "滑动删除" else if (isStarred) "取消星标" else "添加星标",
+                                tint = Color.White,
                                 modifier = Modifier
                                     .requiredSize(22.dp)
                                     .graphicsLayer {

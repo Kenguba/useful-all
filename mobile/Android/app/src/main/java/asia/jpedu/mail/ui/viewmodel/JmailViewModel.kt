@@ -64,12 +64,15 @@ enum class MailQuickFilter {
 private const val ALL_MAILBOX_KEY = ""
 private const val MAX_MAILBOX_CACHE_SIZE = 32
 private fun mailboxKeyOf(address: String?): String = address?.trim()?.lowercase().orEmpty()
-private data class MailboxMailCache(val mails: List<ParsedMail>, val total: Int, val hasMore: Boolean)
-private data class UndoMailStateAction(val ids: Set<Long>, val revertState: Int, val fromState: Int)
+private data class MailboxMailCache(val mails: List<ParsedMail>, val total: Int, val hasMore: Boolean, val gen: Long = 0L)
+private data class IdxMail(val i: Int, val m: ParsedMail)
+private data class BSnap(val g: Long, val e: List<IdxMail>)
+private data class UndoMailStateAction(val ids: Set<Long>, val revertState: Int, val fromState: Int, val snaps: Map<String, BSnap>, val fEnt: List<IdxMail>, val fKey: String, val fSeq: Long, val mails: Map<Long, ParsedMail>, val fbAddr: String?)
 
 data class JmailUiState(
     val session: SessionData = SessionData(),
     val appPreferences: AppPreferences = AppPreferences(),
+    val currentAccountNotifEnabled: Boolean = true,
     val authLoading: Boolean = false,
     val authError: String? = null,
     val openSettings: OpenSettingsResponse? = null,
@@ -217,6 +220,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         JmailUiState(
             session = repository.getSession(),
             appPreferences = repository.loadPreferences(),
+            currentAccountNotifEnabled = acctNotifOn(repository.getSession()),
             draft = repository.loadDraft(),
             starredIds = repository.loadStarredIds(),
             sentMails = repository.loadSentMails(),
@@ -241,17 +245,18 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     private var senderConfigRequestSeq = 0L
     private var senderBalancesLoaded = false
     private var pendingNotifTap: NotificationTapPayload? = null
-    private var sessionEpoch = 0L
+    private var sessionEpoch = 0L; private var cacheGen = 0L; private var opSeq = 0L; private var activeOps = 0
+    private val mailOp = HashMap<Long, Long>()
     private val mailboxCache = LinkedHashMap<String, MailboxMailCache>()
 
     init {
         val session = repository.getSession()
         if (session.isLoggedIn) {
-            val saved = repository.upsertCurrentAccount()
+            val saved = upsertAcct()
             _uiState.update { it.copy(savedAccounts = saved) }
             bootstrapAfterLogin()
         } else {
-            MailPollScheduler.cancel(appCtx)
+            MailPollScheduler.cancel(appCtx); syncFcm()
             loadPublicOpenSettings(session.baseUrl, session.customAuth)
         }
     }
@@ -278,8 +283,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         senderBalancesRequestSeq++
         senderConfigRequestSeq++
         senderBalancesLoaded = false
-        lastUndoStateAction = null
-        mailboxCache.clear()
+        lastUndoStateAction = null; activeOps = 0; mailOp.clear(); mailboxCache.clear()
     }
 
     private fun folderApiState(folder: DrawerFolder): String? = when (folder) {
@@ -326,7 +330,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun clearAddressInCache(address: String, keepEmpty: Boolean) {
         val k = mailboxKeyOf(address)
-        if (keepEmpty) putMailboxCache(k, MailboxMailCache(emptyList(), 0, false)) else mailboxCache.remove(k)
+        if (keepEmpty) putMailboxCache(k, MailboxMailCache(emptyList(), 0, false, ++cacheGen)) else mailboxCache.remove(k)
         mailboxCache[ALL_MAILBOX_KEY]?.let { all ->
             val kept = all.mails.filterNot { it.recipientAddress.equals(address, ignoreCase = true) }
             if (kept.size != all.mails.size) mailboxCache[ALL_MAILBOX_KEY] = all.copy(mails = kept, total = (all.total - (all.mails.size - kept.size)).coerceAtLeast(0))
@@ -430,8 +434,8 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             if (currentSession.authMode == AuthMode.ADDRESS_JWT) {
                 repository.refreshAddressSettingsIfNeeded().onSuccess { cfg ->
                     val refreshed = repository.getSession()
-                    val saved = repository.upsertCurrentAccount()
-                    _uiState.update { it.copy(session = refreshed, sendBalance = cfg.sendBalance, savedAccounts = saved) }
+                    val saved = upsertAcct()
+                    _uiState.update { it.copy(session = refreshed, sendBalance = cfg.sendBalance, savedAccounts = saved, currentAccountNotifEnabled = acctNotifOn(refreshed)) }
                     recordInboxWm(refreshed, _uiState.value.mails)
                     pendingNotifTap?.let(::handleNotificationTap)
                 }
@@ -454,18 +458,17 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         viewModelScope.launch {
-            val prev = repository.getSession()
             _uiState.update { it.copy(authLoading = true, authError = null) }
             repository.loginAdmin(baseUrl, password, customAuth)
                 .onSuccess { settings ->
-                    stopNotifs(false); onFcmSwap(prev)
+                    stopNotifs(false)
                     val domains = settings?.domains?.ifEmpty {
                         settings.defaultDomains.ifEmpty { listOf("jpedu.asia") }
                     } ?: listOf("jpedu.asia")
-                    val saved = repository.upsertCurrentAccount()
+                    val cur = repository.getSession(); val saved = upsertAcct()
                     _uiState.update {
                         it.copy(
-                            session = repository.getSession(),
+                            session = cur, currentAccountNotifEnabled = acctNotifOn(cur),
                             authLoading = false,
                             authError = null,
                             openSettings = settings,
@@ -489,15 +492,14 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         viewModelScope.launch {
-            val prev = repository.getSession()
             _uiState.update { it.copy(authLoading = true, authError = null) }
             repository.loginAddressJwt(baseUrl, jwt, customAuth)
                 .onSuccess {
-                    stopNotifs(false); onFcmSwap(prev)
-                    val saved = repository.upsertCurrentAccount()
+                    stopNotifs(false)
+                    val cur = repository.getSession(); val saved = upsertAcct()
                     _uiState.update {
                         it.copy(
-                            session = repository.getSession(),
+                            session = cur, currentAccountNotifEnabled = acctNotifOn(cur),
                             authLoading = false,
                             authError = null,
                             savedAccounts = saved
@@ -519,15 +521,14 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         viewModelScope.launch {
-            val prev = repository.getSession()
             _uiState.update { it.copy(authLoading = true, authError = null) }
             repository.createPublicAddressAndLogin(baseUrl, name, domain, customAuth)
                 .onSuccess { addr ->
-                    stopNotifs(false); onFcmSwap(prev)
-                    val saved = repository.upsertCurrentAccount()
+                    stopNotifs(false)
+                    val cur = repository.getSession(); val saved = upsertAcct()
                     _uiState.update {
                         it.copy(
-                            session = repository.getSession(),
+                            session = cur, currentAccountNotifEnabled = acctNotifOn(cur),
                             authLoading = false,
                             authError = null,
                             savedAccounts = saved,
@@ -547,35 +548,27 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
 
     fun logout() = logoutInternal(false)
     private fun logoutInternal(deleted: Boolean) {
-        val prev = repository.getSession()
+        val prev = repository.getSession(); val pk = canonicalKey(prev); val saved = repository.loadSavedAccounts()
+        val keepLo = !deleted && pk != null && saved.any { canonicalKey(it.toSession()) == pk }
         pendingDeleteJob?.cancel(); stopNotifs(true); resetMailBuckets(); repository.logout()
-        FcmDeviceSyncManager.onLogout(appCtx, prev, deleted)
+        FcmDeviceSyncManager.onLogout(appCtx, prev, deleted, keepLo)
         val session = repository.getSession()
         _uiState.value = JmailUiState(
-            session = session,
-            appPreferences = repository.loadPreferences(),
-            draft = repository.loadDraft(),
-            starredIds = repository.loadStarredIds(),
-            sentMails = repository.loadSentMails(),
-            savedAccounts = repository.loadSavedAccounts()
+            session = session, appPreferences = repository.loadPreferences(), currentAccountNotifEnabled = acctNotifOn(session),
+            draft = repository.loadDraft(), starredIds = repository.loadStarredIds(), sentMails = repository.loadSentMails(), savedAccounts = saved
         )
         loadPublicOpenSettings(session.baseUrl, session.customAuth)
     }
 
     fun deleteCurrentAddress() {
         if (_uiState.value.session.authMode != AuthMode.ADDRESS_JWT) return
-        val currentAddr = _uiState.value.session.currentAddress
-        val currentSavedId = _uiState.value.savedAccounts.firstOrNull {
-            it.authMode == AuthMode.ADDRESS_JWT &&
-                it.baseUrl == _uiState.value.session.baseUrl &&
-                it.currentAddress == currentAddr
-        }?.id
+        val currentAddr = _uiState.value.session.currentAddress; val tk = canonicalKey()
+        val currentSavedId = _uiState.value.savedAccounts.firstOrNull { tk != null && (it.id == tk || canonicalKey(it.toSession()) == tk) }?.id
         viewModelScope.launch {
             repository.deleteCurrentAddress()
                 .onSuccess {
-                    if (currentSavedId != null) {
-                        repository.removeSavedAccount(currentSavedId)
-                    }
+                    currentSavedId?.let(repository::removeSavedAccount)
+                    tk?.let { sessionStore.setLo(it, false); sessionStore.clearAccountNotifPref(it) }
                     logoutInternal(true)
                     _uiState.update {
                         it.copy(snackbarMessage = "已注销邮箱 $currentAddr", snackbarActionLabel = null)
@@ -595,9 +588,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             _uiState.update { it.copy(requestingSendAccess = true) }
             repository.requestSendMailAccess()
                 .onSuccess {
-                    repository.refreshAddressSettingsIfNeeded().onSuccess { cfg ->
-                        _uiState.update { it.copy(sendBalance = cfg.sendBalance) }
-                    }
+                    syncAddrSettings()
                     _uiState.update {
                         it.copy(
                             requestingSendAccess = false,
@@ -619,48 +610,41 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun switchAccount(account: SavedAccount) {
-        val prev = repository.getSession()
-        pendingDeleteJob?.cancel(); stopNotifs(false); resetMailBuckets(); repository.switchToAccount(account); onFcmSwap(prev)
-        val saved = repository.upsertCurrentAccount()
+        pendingDeleteJob?.cancel(); stopNotifs(false); resetMailBuckets(); repository.switchToAccount(account)
+        val cur = repository.getSession(); val saved = upsertAcct()
         _uiState.value = JmailUiState(
-            session = repository.getSession(),
-            appPreferences = repository.loadPreferences(),
-            draft = repository.loadDraft(),
-            starredIds = repository.loadStarredIds(),
-            sentMails = repository.loadSentMails(),
-            savedAccounts = saved,
-            snackbarMessage = "已切换至 ${account.label}"
+            session = cur, appPreferences = repository.loadPreferences(), currentAccountNotifEnabled = acctNotifOn(cur),
+            draft = repository.loadDraft(), starredIds = repository.loadStarredIds(), sentMails = repository.loadSentMails(),
+            savedAccounts = saved, snackbarMessage = "已切换至 ${account.label}"
         )
         bootstrapAfterLogin()
     }
 
     fun removeSavedAccount(accountId: String) {
-        val updated = repository.removeSavedAccount(accountId)
-        _uiState.update {
-            it.copy(
-                savedAccounts = updated,
-                snackbarMessage = "已从本机移除该账号",
-                snackbarActionLabel = null
-            )
-        }
+        val rem = repository.loadSavedAccounts().firstOrNull { it.id == accountId }
+        val rk = rem?.let { canonicalKey(it.toSession()) }; val curMatch = rem != null && repository.getSession().let { it.isLoggedIn && SessionStore.accountKey(rem.toSession()) == SessionStore.accountKey(it) }
+        val upd = repository.removeSavedAccount(accountId)
+        rk?.let { sessionStore.setLo(it, false); sessionStore.clearAccountNotifPref(it) }
+        if (curMatch) logoutInternal(false)
+        else if (rem != null && rk != null) { MailNotificationDispatcher.dismissAll(appCtx, rk); FcmDeviceSyncManager.onLogout(appCtx, rem.toSession()) }
+        _uiState.update { it.copy(savedAccounts = upd, snackbarMessage = "已从本机移除该账号", snackbarActionLabel = null) }
+    }
+
+    fun setCurrentAccountNotifEnabled(enabled: Boolean) {
+        val k = canonicalKey() ?: return
+        sessionStore.setAccountNotifEnabled(k, enabled); _uiState.update { it.copy(currentAccountNotifEnabled = enabled) }
+        MailNotificationDispatcher.dismissAll(appCtx, k)
+        if (enabled) { sessionStore.clearMailWatermark(k); alignWm(k) { syncFcm() } } else syncFcm()
+        syncPoll()
     }
 
     fun updatePreferences(newPrefs: AppPreferences) {
-        val old = _uiState.value.appPreferences
-        repository.savePreferences(newPrefs)
-        _uiState.update { it.copy(appPreferences = newPrefs) }
-        if (newPrefs.newMailNotificationsEnabled != old.newMailNotificationsEnabled) {
-            val k = canonicalKey()?.also { MailNotificationDispatcher.dismissAll(appCtx, it) }
-            if (newPrefs.newMailNotificationsEnabled && k != null) { sessionStore.clearMailWatermark(k); alignWm(k) { syncFcm() } }
-            else syncFcm()
-            syncPoll()
-        }
-        if (newPrefs.pageSize != old.pageSize && _uiState.value.session.isLoggedIn) {
-            refreshMails()
-            if (_uiState.value.session.authMode == AuthMode.ADMIN) refreshAddresses()
-        }
+        val old = _uiState.value.appPreferences; repository.savePreferences(newPrefs); _uiState.update { it.copy(appPreferences = newPrefs) }
+        if (newPrefs.pageSize != old.pageSize && _uiState.value.session.isLoggedIn) { refreshMails(); if (_uiState.value.session.authMode == AuthMode.ADMIN) refreshAddresses() }
     }
 
+    fun isAccountsExpanded() = sessionStore.isAccountsExpanded()
+    fun setAccountsExpanded(v: Boolean) = sessionStore.setAccountsExpanded(v)
     fun consumeNotifPermPrompt(): Boolean = if (sessionStore.isNotifPermissionPrompted()) false else { sessionStore.setNotifPermissionPrompted(true); true }
 
     fun onNotificationPermissionGranted() {
@@ -669,12 +653,14 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun handleNotificationTap(p: NotificationTapPayload) {
-        val st = _uiState.value
-        val key = canonicalKey(st.session) ?: run { pendingNotifTap = p; return }
+        val st = _uiState.value; val key = canonicalKey(st.session)
+        if (key == null && st.session.isLoggedIn) { pendingNotifTap = p; return }
         pendingNotifTap = null
         if (key != p.accountKey) {
-            _uiState.update { it.copy(snackbarMessage = "该通知属于其他账号，请先切换", snackbarActionLabel = null, snackbarSeq = it.snackbarSeq + 1) }
-            return
+            val lo = sessionStore.fcmMeta().lo
+            val tgt = repository.loadSavedAccounts().firstOrNull { canonicalKey(it.toSession()) == p.accountKey && p.accountKey !in lo }
+            if (tgt != null) { if (st.composeOpen) repository.saveDraft(st.draft); pendingNotifTap = p; switchAccount(tgt); return }
+            _uiState.update { it.copy(snackbarMessage = "该通知属于其他账号，请先切换", snackbarActionLabel = null, snackbarSeq = it.snackbarSeq + 1) }; return
         }
         if (st.composeOpen) repository.saveDraft(st.draft)
         if (p.isSummary) MailNotificationDispatcher.dismissAll(appCtx, key)
@@ -688,19 +674,18 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     private fun canonicalKey(s: SessionData = _uiState.value.session): String? =
         if (s.isLoggedIn && SessionStore.hasCanonicalAccountKey(s)) SessionStore.accountKey(s) else null
 
+    private fun acctNotifOn(s: SessionData = repository.getSession()) = canonicalKey(s)?.let(sessionStore::isAccountNotifEnabled) ?: repository.loadPreferences().newMailNotificationsEnabled
+    private fun upsertAcct() = repository.upsertCurrentAccount { ev -> ev.forEach { FcmDeviceSyncManager.onLogout(appCtx, it.toSession()) } }
+    private suspend fun syncAddrSettings() { val oj = repository.getSession().addressJwt; repository.refreshAddressSettingsIfNeeded().onSuccess { c -> val r = repository.getSession(); _uiState.update { it.copy(session = r, sendBalance = c.sendBalance, savedAccounts = repository.loadSavedAccounts()) }; if (r.addressJwt != oj) syncFcm() } }
     private fun syncFcm() = FcmDeviceSyncManager.syncCurrent(appCtx)
-    private fun syncPoll() = _uiState.value.let { MailPollScheduler.sync(appCtx, it.session.isLoggedIn, it.appPreferences.newMailNotificationsEnabled) }
-    private fun stopNotifs(clearTap: Boolean) { canonicalKey()?.let { MailNotificationDispatcher.dismissAll(appCtx, it) }; MailPollScheduler.cancel(appCtx); if (clearTap) pendingNotifTap = null }
+    private fun syncPoll() = _uiState.value.let { MailPollScheduler.sync(appCtx, it.session.isLoggedIn, it.currentAccountNotifEnabled) }
+    private fun stopNotifs(clearTap: Boolean) { if (clearTap) { canonicalKey()?.let { MailNotificationDispatcher.dismissAll(appCtx, it) }; pendingNotifTap = null }; MailPollScheduler.cancel(appCtx) }
     private fun dismissNotifs(ids: Set<Long>) { if (ids.isNotEmpty()) canonicalKey()?.let { MailNotificationDispatcher.dismissForReadMails(appCtx, it, ids) } }
     private fun recordWm(k: String, id: Long) { if (sessionStore.getMailWatermark(k).let { it < 0L || id > it }) sessionStore.setMailWatermark(k, id) }
     private fun recordInboxWm(s: SessionData, items: List<ParsedMail>, zero: Boolean = false) {
         if (_uiState.value.activeMailboxFilter == null && _uiState.value.drawerFolder == DrawerFolder.ALL_MAIL) canonicalKey(s)?.let { k -> (items.maxOfOrNull { it.id } ?: if (zero) 0L else null)?.let { recordWm(k, it) } }
     }
 
-    private fun onFcmSwap(prev: SessionData) {
-        val cur = repository.getSession()
-        if (prev.isLoggedIn && SessionStore.hasCanonicalAccountKey(prev) && (!SessionStore.hasCanonicalAccountKey(cur) || SessionStore.accountKey(prev) != SessionStore.accountKey(cur))) FcmDeviceSyncManager.onAccountChanged(appCtx, prev)
-    }
     private fun alignWm(key: String, onDone: (() -> Unit)? = null) {
         val ep = sessionEpoch
         viewModelScope.launch {
@@ -946,57 +931,109 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         moveMailsToState(ids, MAIL_STATE_NORMAL, if (isSpam) MAIL_STATE_SPAM else MAIL_STATE_TRASH, if (isSpam) "已将 ${ids.size} 封移回正常邮件" else "已还原 ${ids.size} 封邮件")
     }
 
-    private fun moveMailsToState(ids: Set<Long>, targetState: Int, revertState: Int, successMsg: String, allowUndo: Boolean = true) {
-        if (ids.isEmpty()) return
-        val epoch = sessionEpoch
-        viewModelScope.launch {
-            val ok = mutableSetOf<Long>()
-            var lastErr: String? = null
-            ids.forEach { id -> repository.updateMailState(id, targetState).onSuccess { ok.add(id) }.onFailure { lastErr = it.message } }
-            if (epoch != sessionEpoch) return@launch
-            if (ok.isEmpty()) {
-                _uiState.update { it.copy(snackbarMessage = lastErr ?: "更新邮件状态失败", snackbarActionLabel = null, snackbarSeq = it.snackbarSeq + 1) }
-                return@launch
-            }
-            if (targetState != MAIL_STATE_NORMAL) { removeMailsFromCache(ok); dismissNotifs(ok) } else mailboxCache.clear()
-            lastUndoStateAction = if (allowUndo) UndoMailStateAction(ok.toSet(), revertState, targetState) else null
-            val failed = ids.size - ok.size
-            _uiState.update { st ->
-                val dropByAddr = if (targetState != MAIL_STATE_NORMAL) {
-                    st.mails.filter { it.id in ok && it.recipientAddress.isNotBlank() }.groupingBy { mailboxKeyOf(it.recipientAddress) }.eachCount()
-                } else emptyMap()
-                val remMails = if (targetState != MAIL_STATE_NORMAL) st.mails.filterNot { it.id in ok } else st.mails
-                val tDelta = (if (targetState == MAIL_STATE_TRASH) ok.size else 0) - (if (revertState == MAIL_STATE_TRASH) ok.size else 0)
-                val sDelta = (if (targetState == MAIL_STATE_SPAM) ok.size else 0) - (if (revertState == MAIL_STATE_SPAM) ok.size else 0)
-                st.copy(
-                    mails = remMails,
-                    mailsTotal = (st.mailsTotal - (st.mails.size - remMails.size)).coerceAtLeast(0),
-                    trashState = if (targetState != MAIL_STATE_TRASH) st.trashState.removeIds(ok) else st.trashState,
-                    spamState = if (targetState != MAIL_STATE_SPAM) st.spamState.removeIds(ok) else st.spamState,
-                    trashBadgeCount = (st.trashBadgeCount + tDelta).coerceAtLeast(0),
-                    spamBadgeCount = (st.spamBadgeCount + sDelta).coerceAtLeast(0),
-                    addresses = if (dropByAddr.isEmpty()) st.addresses else st.addresses.map { a ->
-                        val d = dropByAddr[mailboxKeyOf(a.name)] ?: 0
-                        if (d > 0) a.copy(mailCount = (a.mailCount - d).coerceAtLeast(0)) else a
-                    },
-                    selectedMailIds = st.selectedMailIds - ok,
-                    selectedMail = if (st.selectedMail?.id in ok) null else st.selectedMail,
-                    snackbarMessage = if (failed == 0) successMsg else "$successMsg（另有 $failed 封失败）",
-                    snackbarActionLabel = if (allowUndo) "撤销" else null,
-                    snackbarSeq = st.snackbarSeq + 1
-                )
-            }
-            val cur = _uiState.value.drawerFolder
-            if (targetState == MAIL_STATE_NORMAL) {
-                refreshMails()
-                if (_uiState.value.session.authMode == AuthMode.ADMIN) refreshAddresses()
-            } else if ((targetState == MAIL_STATE_TRASH && cur == DrawerFolder.TRASH) || (targetState == MAIL_STATE_SPAM && cur == DrawerFolder.SPAM)) {
-                refreshStateFolder(cur)
-            }
-            refreshFolderCounts()
-            if (_uiState.value.session.authMode == AuthMode.ADMIN) refreshAdminStatistics()
-        }
+  private fun mAddr(m: ParsedMail, fb: String?) = mailboxKeyOf(m.recipientAddress.ifBlank { fb.orEmpty() })
+  private fun inBkt(m: ParsedMail, bk: String, fb: String?) = bk == ALL_MAILBOX_KEY || mAddr(m, fb) == bk
+  private fun insIdx(b: List<ParsedMail>, e: List<IdxMail>, ts: Int): Pair<List<ParsedMail>, Int> {
+    val r = b.toMutableList(); val s = b.mapTo(HashSet()) { it.id }; var n = 0
+    e.sortedBy { it.i }.forEach { if (s.add(it.m.id)) { r.add(it.i.coerceIn(0, r.size), it.m.copy(mailState = ts)); n++ } }
+    return r to n
+  }
+  private fun insDesc(b: List<ParsedMail>, its: Collection<ParsedMail>, more: Boolean, ts: Int): Pair<List<ParsedMail>, Int> {
+    val lo = b.minOfOrNull { it.id }; val r = b.toMutableList(); val s = b.mapTo(HashSet()) { it.id }; var d = 0
+    its.sortedByDescending { it.id }.forEach { m -> if (s.add(m.id)) { d++; if (!more || lo == null || m.id >= lo) r.add(r.indexOfFirst { it.id < m.id }.let { if (it < 0) r.size else it }, m.copy(mailState = ts)) } }
+    return r to d
+  }
+  private fun insBkt(b: List<ParsedMail>, more: Boolean, ts: Int, ids: Set<Long>, its: List<ParsedMail>, bk: String, sp: BSnap?, gen: Long, fb: String?) =
+    if (sp != null && sp.g == gen) insIdx(b, sp.e.filter { it.m.id in ids }, ts)
+    else insDesc(b, its.filter { inBkt(it, bk, fb) }, more, ts)
+  private fun snapState(st: JmailUiState, ids: Set<Long>, src: Int, dst: Int): UndoMailStateAction {
+    val ms = LinkedHashMap<Long, ParsedMail>(); val sn = LinkedHashMap<String, BSnap>()
+    fun pk(l: List<ParsedMail>) = l.mapIndexedNotNull { i, m -> if (m.id in ids) IdxMail(i, m).also { ms.putIfAbsent(m.id, m) } else null }
+    mailboxCache.forEach { (k, e) -> pk(e.mails).takeIf { it.isNotEmpty() }?.let { sn[k] = BSnap(e.gen, it) } }
+    if (st.mailsOwnerKey !in sn) pk(st.mails).takeIf { it.isNotEmpty() }?.let { sn[st.mailsOwnerKey] = BSnap(-1L, it) }
+    val fe = pk(when (src) { MAIL_STATE_TRASH -> st.trashState.mails; MAIL_STATE_SPAM -> st.spamState.mails; else -> emptyList() })
+    st.selectedMail?.takeIf { it.id in ids }?.let { ms.putIfAbsent(it.id, it) }
+    return UndoMailStateAction(ids, src, dst, sn, fe, mailboxKeyOf(st.activeMailboxFilter), stateFolderRequestSeq, ms, st.activeMailboxFilter)
+  }
+  private fun applyLocalMove(ids: Set<Long>, ts: Int, ss: Int, a: UndoMailStateAction, msg: String?, al: String?) {
+    if (ids.isEmpty()) return
+    val its = ids.mapNotNull(a.mails::get); val cs = _uiState.value
+    val clrM = ts == MAIL_STATE_NORMAL && (cs.mailsOwnerKey in mailboxCache || !cs.mailsLoading)
+    if (ts == MAIL_STATE_NORMAL) {
+      if (clrM) cancelMailRequests()
+      for (k in mailboxCache.keys.toList()) {
+        val e = mailboxCache[k] ?: continue
+        val (nl, d) = insBkt(e.mails, e.hasMore, ts, ids, its, k, a.snaps[k], e.gen, a.fbAddr)
+        if (d > 0) mailboxCache[k] = e.copy(mails = nl, total = e.total + d)
+      }
+    } else if (ss == MAIL_STATE_NORMAL) {
+      for (k in mailboxCache.keys.toList()) {
+        val e = mailboxCache[k] ?: continue; val kp = e.mails.filterNot { it.id in ids }
+        val dp = maxOf(e.mails.size - kp.size, its.count { inBkt(it, k, a.fbAddr) })
+        if (kp.size != e.mails.size || dp > 0) mailboxCache[k] = e.copy(mails = kp, total = (e.total - dp).coerceAtLeast(kp.size))
+      }
+      dismissNotifs(ids)
     }
+    val fk = mailboxKeyOf(cs.activeMailboxFilter)
+    val exF = ts == a.revertState && a.fEnt.isNotEmpty() && a.fKey == fk && stateFolderRequestSeq == a.fSeq
+    val inT = ts == MAIL_STATE_TRASH && cs.drawerFolder == DrawerFolder.TRASH; val inS = ts == MAIL_STATE_SPAM && cs.drawerFolder == DrawerFolder.SPAM
+    if (inT || inS) { stateFolderFetchJob?.cancel(); stateFolderLoadMoreJob?.cancel(); stateFolderRequestSeq++ }
+    fun mf(f: MailFolderState, t: Boolean, s: Boolean, on: Boolean) = when {
+      s -> f.removeIds(ids)
+      t && (exF || on) -> (if (exF) insIdx(f.mails, a.fEnt.filter { it.m.id in ids }, ts) else insDesc(f.mails, its.filter { inBkt(it, fk, a.fbAddr) }, f.hasMore, ts)).let { (nl, d) -> f.copy(mails = nl, total = f.total + d, loading = false, refreshing = false, loadingMore = false) }
+      else -> f
+    }
+    val sg = (if (ts == MAIL_STATE_NORMAL) 1 else 0) - (if (ss == MAIL_STATE_NORMAL) 1 else 0)
+    val ac = if (sg != 0) its.map { mAddr(it, a.fbAddr) }.filter(String::isNotEmpty).groupingBy { it }.eachCount() else emptyMap()
+    fun dOf(x: Int) = ((if (ts == x) 1 else 0) - (if (ss == x) 1 else 0)) * ids.size
+    _uiState.update { st ->
+      val c = mailboxCache[st.mailsOwnerKey]
+      val (nm, nt, nh) = when {
+        c != null && (ts == MAIL_STATE_NORMAL || ss == MAIL_STATE_NORMAL) -> Triple(c.mails, c.total, c.hasMore)
+        clrM -> insBkt(st.mails, st.mailsHasMore, ts, ids, its, st.mailsOwnerKey, a.snaps[st.mailsOwnerKey], -1L, a.fbAddr).let { (nl, d) -> Triple(nl, st.mailsTotal + d, st.mailsHasMore) }
+        ss == MAIL_STATE_NORMAL -> st.mails.filterNot { it.id in ids }.let { rm -> Triple(rm, (st.mailsTotal - (st.mails.size - rm.size)).coerceAtLeast(rm.size), st.mailsHasMore) }
+        else -> Triple(st.mails, st.mailsTotal, st.mailsHasMore)
+      }
+      st.copy(
+        mails = nm, mailsTotal = nt, mailsHasMore = nh,
+        mailsLoading = !clrM && st.mailsLoading, mailsRefreshing = !clrM && st.mailsRefreshing, mailsLoadingMore = !clrM && st.mailsLoadingMore,
+        trashState = mf(st.trashState, ts == MAIL_STATE_TRASH, ss == MAIL_STATE_TRASH, inT),
+        spamState = mf(st.spamState, ts == MAIL_STATE_SPAM, ss == MAIL_STATE_SPAM, inS),
+        trashBadgeCount = (st.trashBadgeCount + dOf(MAIL_STATE_TRASH)).coerceAtLeast(0), spamBadgeCount = (st.spamBadgeCount + dOf(MAIL_STATE_SPAM)).coerceAtLeast(0),
+        addresses = if (ac.isEmpty()) st.addresses else st.addresses.map { x -> (ac[mailboxKeyOf(x.name)] ?: 0).let { d -> if (d > 0) x.copy(mailCount = (x.mailCount + sg * d).coerceAtLeast(0)) else x } },
+        selectedMailIds = st.selectedMailIds - ids, selectedMail = if (st.selectedMail?.id in ids) null else st.selectedMail,
+        snackbarMessage = msg ?: st.snackbarMessage, snackbarActionLabel = if (msg != null) al else st.snackbarActionLabel,
+        snackbarSeq = if (msg != null) st.snackbarSeq + 1 else st.snackbarSeq
+      )
+    }
+  }
+  private fun moveMailsToState(ids: Set<Long>, targetState: Int, revertState: Int, successMsg: String, allowUndo: Boolean = true, opt: Boolean = targetState == MAIL_STATE_NORMAL, preset: UndoMailStateAction? = null) {
+    if (ids.isEmpty()) return
+    val ep = sessionEpoch; val sn = preset ?: snapState(_uiState.value, ids, revertState, targetState)
+    val sq = ids.associateWith { id -> val v = ++opSeq; mailOp[id] = v; v }
+    activeOps++; val ur = if (allowUndo) sn else null
+    if (opt) { lastUndoStateAction = ur; applyLocalMove(ids, targetState, revertState, sn, successMsg, if (allowUndo) "撤销" else null) }
+    viewModelScope.launch {
+      try {
+        val ok = mutableSetOf<Long>(); var err: String? = null
+        ids.forEach { id -> repository.updateMailState(id, targetState).onSuccess { ok.add(id) }.onFailure { err = it.message } }
+        if (ep != sessionEpoch) return@launch
+        val bad = ids - ok
+        if (opt && bad.isNotEmpty()) {
+          if (ur != null && lastUndoStateAction === ur) lastUndoStateAction = if (ok.isEmpty()) null else ur.copy(ids = ok.toSet())
+          val mine = bad.filter { mailOp[it] == sq[it] }.toSet()
+          val lb = if (allowUndo) "还原" else "撤销"; val em = err ?: "${lb}失败"
+          val tip = if (bad.size == ids.size) em else "${lb}部分失败（${bad.size} 封）：$em"
+          if (mine.isNotEmpty()) applyLocalMove(mine, revertState, targetState, sn, tip, null)
+          else _uiState.update { it.copy(snackbarMessage = tip, snackbarActionLabel = null, snackbarSeq = it.snackbarSeq + 1) }
+        } else if (!opt) {
+          if (ok.isEmpty()) { _uiState.update { it.copy(snackbarMessage = err ?: "更新邮件状态失败", snackbarActionLabel = null, snackbarSeq = it.snackbarSeq + 1) }; return@launch }
+          val os = ok.toSet(); lastUndoStateAction = if (allowUndo) sn.copy(ids = os) else null
+          applyLocalMove(os, targetState, revertState, sn, if (bad.isEmpty()) successMsg else "$successMsg（另有 ${bad.size} 封失败）", if (allowUndo) "撤销" else null)
+        }
+      } finally { if (ep == sessionEpoch && --activeOps == 0) { refreshFolderCounts(); if (_uiState.value.session.authMode == AuthMode.ADMIN) refreshAdminStatistics() } }
+    }
+  }
 
     private fun schedulePendingDelete(ids: Set<Long>) {
         if (ids.isEmpty()) return
@@ -1025,8 +1062,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         }
         val act = lastUndoStateAction ?: return
         lastUndoStateAction = null
-        _uiState.update { it.copy(snackbarMessage = null, snackbarActionLabel = null) }
-        moveMailsToState(act.ids, act.revertState, act.fromState, "已撤销", allowUndo = false)
+        moveMailsToState(act.ids, act.revertState, act.fromState, "已撤销", allowUndo = false, opt = true, preset = act)
     }
 
     fun permanentlyDeleteMail(mail: ParsedMail) = permanentlyDeleteIds(setOf(mail.id), "已彻底删除邮件")
@@ -1279,7 +1315,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 .onSuccess { (items, total) ->
                     if (isStaleMailReq(epoch, seq)) return@onSuccess
                     val hasMore = items.size >= limit && items.size < total
-                    putMailboxCache(key, MailboxMailCache(items, total, hasMore))
+                    putMailboxCache(key, MailboxMailCache(items, total, hasMore, ++cacheGen))
                     if (_uiState.value.openSettings?.enableMailReadStatus == true) dismissNotifs(items.filterNot { it.isUnread }.map { it.id }.toSet())
                     if (key == ALL_MAILBOX_KEY) recordInboxWm(_uiState.value.session, items, true)
                     _uiState.update { st ->
@@ -1341,7 +1377,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                             val merged = (st.mails + moreItems).distinctBy { it.id }
                             val total = if (serverTotal > 0) serverTotal else st.mailsTotal
                             val hasMore = moreItems.size >= limit && merged.size < total
-                            updated = MailboxMailCache(merged, total, hasMore)
+                            updated = MailboxMailCache(merged, total, hasMore, mailboxCache[key]?.gen ?: ++cacheGen)
                             st.copy(mails = merged, mailsTotal = total, mailsHasMore = hasMore, mailsLoadingMore = false)
                         }
                     }
@@ -2118,11 +2154,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                             snackbarActionLabel = null
                         )
                     }
-                    if (st.session.authMode == AuthMode.ADDRESS_JWT) {
-                        repository.refreshAddressSettingsIfNeeded().onSuccess { cfg ->
-                            _uiState.update { it.copy(sendBalance = cfg.sendBalance) }
-                        }
-                    } else {
+                    if (st.session.authMode == AuthMode.ADDRESS_JWT) syncAddrSettings() else {
                         refreshAdminStatistics()
                     }
                     if (_uiState.value.drawerFolder == DrawerFolder.SENT) {
