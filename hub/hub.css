@@ -48,3 +48,6 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
 /* 十二套同步：模块根底色随三态（壳 .modRoot 原 background:inherit 恒浅色 #f4f8fc，深/黑态在此压过；浅态维持原样） */
 #hubView .modRoot[data-dark="true"]{background:#090D16}
 #hubView .modRoot[data-mode="black"],#hubView .modRoot[data-black="true"]{background:#000000}
+/* 壳视图底色随三态：模块未挂载的空白帧借 head 自举的 --page-bg（深），黑态纯黑；浅态维持原浅色 */
+html[data-dark="true"] #hubView,html[data-dark="true"] #hubView .subappFrame{background:var(--page-bg)}
+html[data-mode="black"] #hubView,html[data-mode="black"] #hubView .subappFrame{background:#000000}
