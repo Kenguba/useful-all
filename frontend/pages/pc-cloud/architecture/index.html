@@ -1640,7 +1640,7 @@ var root=document.documentElement;
 var tcMeta=ge('tcMeta');
 var SC=window.SiteCommon||null;
 function curMode(){var t=root.getAttribute('data-theme');return t==='black'?'black':t==='light'?'light':'dark';}
-function syncThemeColor(){if(tcMeta)tcMeta.setAttribute('content',curMode()==='light'?'#ffffff':curMode()==='black'?'#000000':'#090D16');}
+function syncThemeColor(){if(tcMeta)tcMeta.setAttribute('content',curMode()==='light'?((SC&&SC.THEMES&&SC.THEMES[curAccent()])?SC.THEMES[curAccent()].pageBg:'#F4F8FC'):curMode()==='black'?'#000000':'#090D16');}
 function syncArchThemeLabel(m){var lb=ge('themeModeLabel');if(lb)lb.textContent=m==='light'?'深色':m==='dark'?'纯黑':'浅色';}
 function applyArchMode(m){
 root.setAttribute('data-theme',m);
@@ -1667,6 +1667,7 @@ root.setAttribute('data-accent',String(idx));
 try{localStorage.setItem('ai-yun-accent',String(idx));}catch(e){}
 if(SC&&SC.writeA)SC.writeA({themeIdx:idx});
 if(themePanel)themePanel.querySelectorAll('.swatch-item').forEach(function(it){it.classList.toggle('active',parseInt(it.getAttribute('data-theme-idx'),10)===idx);});
+syncThemeColor();
 }
 function openArchPanel(){buildArchPanel();if(archStack)archStack.open(themePanel);}
 var themeBtnEl=ge('themeBtn');
