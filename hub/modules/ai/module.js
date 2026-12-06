@@ -119,7 +119,7 @@ const __navProxy = new Proxy(navigator, {
 /* ---- inline-handler bridge: names referenced by on* attributes in the
  * module markup are exposed on window while the module is mounted and
  * restored on unmount (inline handlers resolve against the global scope) -- */
-const __bridgeNames = [];
+const __bridgeNames = ["switchTab"];
 const __bridgeSaved = {};
 function __applyBridge() {
   for (const n of __bridgeNames) {
@@ -133,6 +133,12 @@ function __restoreBridge() {
   }
 }
 const __bridgeFns = {};
+/* harvest trailer: appended to the app source so it runs INSIDE the eval
+ * scope — in a strict ES module the eval'd function declarations never leak
+ * into the enclosing scope, so the bridge can only collect them from within
+ * (the same in-eval pattern 2fa's integration hooks already use). Driven by
+ * __bridgeNames; an empty list makes it a no-op. */
+const __TRAILER = '\n;__bridgeNames.forEach(function (n) { try { var f = eval(n); if (typeof f === "function") __bridgeFns[n] = f; } catch (e) {} });';
 
 function __boot() {
 
@@ -146,8 +152,7 @@ function __boot() {
   const get = u => __realFetch(u, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('shared load ' + r.status + ' ' + u); return r.text(); });
   return Promise.all([get('https://jpedu.asia/frontend/shared/ai.boot.js?v=' + V), get('https://jpedu.asia/frontend/shared/ai.js?v=' + V)]).then(([bootCode, appCode]) => {
     eval(bootCode);
-    eval(appCode);
-  /* no inline handlers to bridge */
+    eval(appCode + __TRAILER);
   }).catch(err => { console.error('[hub ai] shared source failed to load', err); });
 }
 
