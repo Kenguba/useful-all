@@ -98,6 +98,12 @@
       background: linear-gradient(120deg, #56C596, #4FA8F6, #74B9FF, #68D391);
       background-size: 240% 240%;
     }
+[data-mod="ui"][data-dark="true"][data-holo="true"] .refresh-btn, [data-mod="ui"][data-dark="true"][data-holo="true"] .submit-cta-btn{
+      background: var(--refresh-btn-bg);
+    }
+[data-mod="ui"][data-dark="true"][data-holo="true"] .action-circle-btn{
+      background: var(--send-circle-bg);
+    }
 [data-mod="ui"] .workspace-shell{
       max-width: 1280px;
       margin: 0 auto;

@@ -49,6 +49,8 @@
 @keyframes skill-videoHoloBtn{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 [data-mod="skill"][data-holo="true"] .refresh-btn{background:linear-gradient(120deg,#56C596,#4FA8F6,#74B9FF,#68D391);background-size:240% 240%}
 [data-mod="skill"][data-holo="true"] .action-circle-btn{background:linear-gradient(135deg,#B2E2B4 0%,#98DBC5 45%,#9CC8F7 100%);background-size:200% 200%}
+[data-mod="skill"][data-dark="true"][data-holo="true"] .refresh-btn{background:var(--refresh-btn-bg);animation:none}
+[data-mod="skill"][data-dark="true"][data-holo="true"] .action-circle-btn{background:var(--send-circle-bg);animation:none}
 [data-mod="skill"] .hero-header>*{position:relative;z-index:1}
 [data-mod="skill"] .hero-header>.top-nav-bar{z-index:40}
 [data-mod="skill"] .top-nav-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;position:relative}

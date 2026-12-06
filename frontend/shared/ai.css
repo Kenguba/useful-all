@@ -513,10 +513,7 @@
 [data-mod="ai"] .shop-name{
       font-size: 11.5px;
       color: var(--text-muted);
-      max-width: 106px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      min-width: 0;
       font-weight: 500;
       text-align: right;
     }

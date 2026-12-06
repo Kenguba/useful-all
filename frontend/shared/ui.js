@@ -190,8 +190,7 @@ function toggleDarkMode(){
     onTap:()=>{const popover=document.getElementById("themePopover"); if(popover.classList.contains("open")) closeThemePanel(); else toggleDarkMode();},
     onOpen:()=>{openThemePanel()},
     onSlide:item=>{if(item){applyThemeByGlobalIndex(Number(item.getAttribute("data-theme-idx"))); if(navigator.vibrate)try{navigator.vibrate(8)}catch(e){}}},
-    onSelect:()=>{savePrefs(); closeThemePanel()},
-    onMiss:()=>{closeThemePanel()}
+    onSelect:()=>{savePrefs(); closeThemePanel()}
   });
 })();
 

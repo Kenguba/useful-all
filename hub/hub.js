@@ -24,12 +24,12 @@
   var BASE = '/hub/modules/';
   /* 资源版本戳：改任何 hub/模块文件，必须同步 bump 这里的 MV 与根 index.html 里 hub.js/hub.css 的 ?v=，
      否则 CDN 对 .js 有 4 小时缓存，会出现新 ui.html 配旧 module.js 的混搭（2026-11-09 实测 ip 模块中招） */
-  var MV = '20261207o';
-  var COMMON_V = '20261207c3'; /* frontend/shared/common.css: rules shared by the five pipeline sheets, loaded first */
+  var MV = '20261207p';
+  var COMMON_V = '20261207c4'; /* frontend/shared/common.css: rules shared by the five pipeline sheets, loaded first */
   var MODULES = {
-    phone: { proj: 'cloud-phone', dir: '/frontend/pages/phone-cloud/', tier: 'light', cssV: '20261207m3' },
+    phone: { proj: 'cloud-phone', dir: '/frontend/pages/phone-cloud/', tier: 'light', cssV: '20261207m4' },
     '2fa': { proj: '2fa-auth',    dir: '/frontend/pages/2fa-auth/',    tier: 'light', cssV: '20261207m4' },
-    skill: { proj: 'skill-board', dir: '/frontend/pages/skill-board/', tier: 'light', cssV: '20261207m6' },
+    skill: { proj: 'skill-board', dir: '/frontend/pages/skill-board/', tier: 'light', cssV: '20261207m7' },
     /* ai is on-demand (heaviest): never in the idle preload order; the
      * focus-card warm path downloads ui/css/js only.
      * uiUrl (2026-12-07): the module UI is fetched from the pipeline-
@@ -39,7 +39,7 @@
      * lazyShops (ken decided 2026-12-07): true — shops.json defers to
      * first directory/search use; the behaviour lives in the shared ai.js
      * (loadShops is lazy in both entries), this flag records the switch. */
-    ai:    { proj: 'ai-shop',     dir: '/frontend/pages/ai-shop/',     tier: 'ondemand', lazyShops: true, uiUrl: '/frontend/pages/ai-shop/fragment.html', cssV: '20261207m7' },
+    ai:    { proj: 'ai-shop',     dir: '/frontend/pages/ai-shop/',     tier: 'ondemand', lazyShops: true, uiUrl: '/frontend/pages/ai-shop/fragment.html', cssV: '20261207m8' },
     /* ip (phase 4; single-sourced 2026-12-06): ip never took the
      * shared-source split the other five did — its hub package stayed a
      * verbatim extraction copy (module.js ~114KB + module.css ~65KB of
@@ -69,7 +69,7 @@
      * the strong intent signal here, exactly like ai/ip. Its runtime
      * poster paths ("assets/posters/..." inside finds.json) are rebased
      * by the pipeline's per-mount relative-URL watcher. */
-    ui:    { proj: 'ui-design',   dir: '/frontend/pages/ui-design/',   tier: 'ondemand', cssV: '20261207m4' },
+    ui:    { proj: 'ui-design',   dir: '/frontend/pages/ui-design/',   tier: 'ondemand', cssV: '20261207m5' },
     /* registry-only (ken, 2026-12-06): the six sites that stay OFF the
      * homepage — no portalProjects card, no fly-out entry, no preload.
      * They are registered so the shell can still reach each one as a
