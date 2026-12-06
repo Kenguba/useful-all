@@ -2907,6 +2907,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
         root.style.setProperty('--page-bg', themeObj.pageBg);
       }
 
+      var tcm = document.getElementById('tcMeta'); if (tcm) { var pv = getComputedStyle(root).getPropertyValue('--page-bg').trim(); if (pv) tcm.setAttribute('content', pv); }
       updateSwatchActiveState();
     }
 
