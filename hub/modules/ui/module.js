@@ -177,6 +177,12 @@ function __restoreBridge() {
   }
 }
 const __bridgeFns = {};
+/* harvest trailer: appended to the app source so it runs INSIDE the eval
+ * scope — in a strict ES module the eval'd function declarations never leak
+ * into the enclosing scope, so the bridge can only collect them from within
+ * (the same in-eval pattern 2fa's integration hooks already use). Driven by
+ * __bridgeNames; an empty list makes it a no-op. */
+const __TRAILER = '\n;__bridgeNames.forEach(function (n) { try { var f = eval(n); if (typeof f === "function") __bridgeFns[n] = f; } catch (e) {} });';
 let __rebindPosters = null, __disconnectPosterIO = null;
 
 function __boot() {
@@ -191,8 +197,7 @@ function __boot() {
   const V = '20261206m2';
   const get = u => __realFetch(u, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('shared load ' + r.status + ' ' + u); return r.text(); });
   return get('https://jpedu.asia/frontend/shared/ui.js?v=' + V).then(appCode => {
-    eval(appCode + __integration);
-  /* no inline handlers to bridge */
+    eval(appCode + __integration + __TRAILER);
   }).catch(err => { console.error('[hub ui] shared source failed to load', err); });
 }
 
@@ -200,7 +205,7 @@ export function mount(root, ctx) {
   __fetchSuspended = false;
   __root = root; __ctx = ctx || {};
   if (__ctx.standalone) __standalone = true;
-  if (!__booted) { __booted = true; return __boot().then(() => { __applyBridge(); return true; }); }
+  if (!__booted) { __booted = true; return __boot().then(() => { __applyBridge(); __startRelWatch(); return true; }); }
   else {
     __resumeAll();
     if (__rebindPosters) __rebindPosters();
