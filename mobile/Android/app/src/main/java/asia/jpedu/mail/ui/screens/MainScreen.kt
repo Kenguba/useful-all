@@ -1885,7 +1885,7 @@ private fun SettingsScreen(
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text("服务器与站点信息", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                    Text("应用版本：Jmail v1.1.0 (asia.jpedu.mail)", style = MaterialTheme.typography.bodySmall)
+                    Text("应用版本：Jmail v1.1.0 (com.jpedu.mail)", style = MaterialTheme.typography.bodySmall)
                     Text("接口地址：${state.session.baseUrl}", style = MaterialTheme.typography.bodySmall)
                     val domains = state.availableDomains.joinToString(", ")
                     Text("可用域名：$domains", style = MaterialTheme.typography.bodySmall)

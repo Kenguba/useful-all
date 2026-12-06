@@ -3,7 +3,7 @@
 `jpedu.asia` 专属安卓原生邮箱客户端（Kotlin + Jetpack Compose + Material 3），模仿 Google Gmail App 界面语言，直连现有 `cloudflare_temp_email v1.14.0` 后端（`https://mail-api.jpedu.asia`）。
 
 - **应用名称**：Jmail
-- **包名（applicationId）**：`asia.jpedu.mail`
+- **包名（applicationId）**：`com.jpedu.mail`
 - **最低系统版本**：Android 8.0 (API 26)
 - **目标系统版本**：Android 15 (API 35)
 
