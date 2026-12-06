@@ -438,3 +438,12 @@ if __name__ == '__main__':
 ```markdown
 - `data/board.pb` — 看板的 Protocol Buffers 传输版（结构正本 `scripts/board.proto`，`scripts/board_pb.py` 编码并回读深等价校验通过才落盘）；前端优先读它、拉不到/解坏回退 board.json；board.json 仍是管线内部与 Worker 的数据源
 ```
+
+## frontend/shared/ai.js
+
+### [D4] 烘焙进 ai.js 的看板快照（window.INLINE_BOARD 赋值）
+
+- 原位置锚点：frontend/shared/ai.js 第 7–8 行（删除前基线 f04c1392：第 7 行 `window.INLINE_BOARD={...}` 赋值、第 8 行其终止符 `;`，位于文件头注释与语言预读行之后、应用逻辑本体之前）
+- 删除原因：2026-12-06 单份合并（b10b823a）把当时（2026-12-06 11:54）的看板快照烘焙进共用 ai.js，此后无任何管线更新它、只会越来越旧。standalone 里 ai.js 后于页面内联看板执行，这行赋值把页面自带的新鲜 INLINE_BOARD 覆写成旧快照，先显旧数据再靠 board.json 拉取纠正；hub 里片段脚本被剥、它成唯一看板来源，同样先显旧快照。删除后 standalone 走页面自带 INLINE_BOARD（管线每轮随 index.html 刷新）即时渲染新鲜看板，hub 回退加载态等 board.json 到达再渲染（ken 2026-12-07 确认接受「没了就没了」）。消费块（删后第 764 行起 `if(window.INLINE_BOARD){...}`）是 INLINE_BOARD 的通用消费点、standalone 新鲜看板靠它即时渲染，非快照专属代码，不在删除之列
+- 删除字节：278,517 B（赋值行 278,516 B＋`;` 行 1 B，不含行尾换行；ai.js 文件总长 364,854 → 86,335 B）
+- 原文：体量过大不在此整段复制；删除前全文见提交 f04c1392 的 frontend/shared/ai.js 第 7–8 行（`git show f04c1392:frontend/shared/ai.js`），恢复时按锚点原位放回。快照数据本身（updated_at 2026-12-06 11:54）与当轮页面内联看板同源、历轮 board.json 均在 data/ 与服务端备份留档，删除不丢数据
