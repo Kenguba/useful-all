@@ -47,7 +47,7 @@
     root.setAttribute('data-tidx', String(idx));
     if (idx === 11) root.setAttribute('data-holo', 'true'); else root.removeAttribute('data-holo');
     var mt = document.querySelector('meta[name="theme-color"]');
-    if (mt) mt.setAttribute('content', state.black ? '#000000' : state.dark ? '#101012' : THEMES[idx].pageBg);
+    if (mt) mt.setAttribute('content', state.black ? '#000000' : state.dark ? '#090D16' : THEMES[idx].pageBg);
   }
 
   /* Day/night: site.js / found.js own the #theme button and flip data-theme
