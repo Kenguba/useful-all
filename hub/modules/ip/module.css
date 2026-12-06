@@ -1671,3 +1671,8 @@
 [data-mod="ip"] button,[data-mod="ip"] a,[data-mod="ip"] [role="button"]{-webkit-touch-callout:none;user-select:none}
 [data-mod="ip"] .sun-moon-svg{transition:transform .45s cubic-bezier(0.4,0,0.2,1),opacity .45s cubic-bezier(0.4,0,0.2,1)}
 [data-mod="ip"] .sun-moon-svg.icon-out{opacity:0;transform:rotate(100deg) scale(.6)}
+
+/* 深/黑去发光（ken 2026-12-06）：彩色光晕在深色/纯黑下屏蔽，浅色不受影响 */
+[data-mod="ip"][data-dark="true"]{--search-glow:rgba(0,0,0,0)!important}
+[data-mod="ip"][data-dark="true"] .ippure-pill-badge.badge-native,[data-mod="ip"][data-dark="true"] .ippure-pill-badge.badge-broadcast,[data-mod="ip"][data-dark="true"] .ippure-pill-badge.badge-isp-biz,[data-mod="ip"][data-dark="true"] .ippure-pill-badge.badge-residential{box-shadow:none}
+[data-mod="ip"][data-dark="true"] .rpt-spectrum-ptr{box-shadow:0 0 0 2px #fff,0 2px 8px rgba(0,0,0,.35),0 1px 3px rgba(0,0,0,.3)}

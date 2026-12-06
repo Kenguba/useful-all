@@ -1384,3 +1384,6 @@
 [data-mod="2fa"][data-mode="dark"] .theme-mode-btn .icon-half{opacity:1;transform:none}
 [data-mod="2fa"][data-mode="black"] .theme-mode-btn .icon-moon{opacity:1;transform:none}
 [data-mod="2fa"] button,[data-mod="2fa"] a,[data-mod="2fa"] [role="button"]{-webkit-touch-callout:none;user-select:none}
+
+/* 深/黑去发光（ken 2026-12-06）：彩色光晕在深色/纯黑下屏蔽，浅色不受影响 */
+[data-mod="2fa"][data-dark="true"]{--search-glow:rgba(0,0,0,0)!important}

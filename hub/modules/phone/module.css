@@ -1374,3 +1374,6 @@
 [data-mod="phone"][data-dark="true"] .hero-header{background-image:none}
 [data-mod="phone"] button,[data-mod="phone"] a,[data-mod="phone"] [role="button"]{-webkit-touch-callout:none;user-select:none}
 [data-mod="phone"] .sun-moon-svg.icon-out{opacity:0;transform:rotate(100deg) scale(.6)}
+
+/* 深/黑去发光（ken 2026-12-06）：彩色光晕在深色/纯黑下屏蔽，浅色不受影响 */
+[data-mod="phone"][data-dark="true"]{--search-glow:rgba(0,0,0,0)!important}

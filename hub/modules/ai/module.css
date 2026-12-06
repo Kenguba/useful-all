@@ -1432,3 +1432,6 @@
 [data-mod="ai"][data-dark="true"] .product-card:hover,[data-mod="ai"][data-dark="true"] .product-card.seen{box-shadow:0 10px 24px -6px rgba(0,0,0,.40)}
 [data-mod="ai"] button,[data-mod="ai"] a,[data-mod="ai"] [role="button"]{-webkit-touch-callout:none;user-select:none}
 [data-mod="ai"] .sun-moon-svg.icon-out{opacity:0;transform:rotate(100deg) scale(0.6)}
+
+/* 深/黑去发光（ken 2026-12-06）：彩色光晕在深色/纯黑下屏蔽，浅色不受影响 */
+[data-mod="ai"][data-dark="true"]{--search-glow:rgba(0,0,0,0)!important}
