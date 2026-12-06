@@ -143,7 +143,7 @@ function __boot() {
   function removeEventListener(type, fn, o) { __untrack(window, type, fn, o); }
   /* ================= original scripts, verbatim ================= */
 /* ---- original script block #0 (source line 8) ---- */
-(function(){var T=window.SiteCommon.THEMES.map(function(t){return [t.orb1,t.orb2,t.refreshBg,t.sendCircleBg,t.accent,t.tagBg,t.tagText,t.pageBg,t.glow,t.isHolo?1:0]});var st={t:11,d:false,b:false};try{var tk=localStorage.getItem('phone-theme-idx'),dk=localStorage.getItem('phone-dark'),bk=localStorage.getItem('phone-black');if(tk!==null){var ti=parseInt(tk,10);if(ti>=0&&ti<12)st.t=ti;}if(dk!==null)st.d=dk==='1';if(bk!==null)st.b=bk==='1';}catch(e){}try{var cm=document.cookie.match(/(?:^|;\s*)A=(\d{3,4})(?:;|$)/);if(cm){var cv=cm[1],ct=parseInt(cv.slice(2),10);if((cv.charAt(1)==='0'||cv.charAt(1)==='1'||cv.charAt(1)==='2')&&ct>=1&&ct<=12){st.d=cv.charAt(1)==='0'||cv.charAt(1)==='2';st.b=cv.charAt(1)==='2';st.t=ct-1;}}}catch(e){}var t=T[st.t],r=document.documentElement;if(st.d){r.setAttribute('data-dark','true');r.style.setProperty('--page-bg',st.b?'#000000':'#090D16');var mt=document.getElementById('themeColorMeta');if(mt)mt.setAttribute('content',st.b?'#000000':'#0B1120');}else{r.style.setProperty('--page-bg',t[7]);}if(t[9])r.setAttribute('data-holo','true');r.style.setProperty('--orb-color-1',t[0]);r.style.setProperty('--orb-color-2',t[1]);r.style.setProperty('--refresh-btn-bg',t[2]);r.style.setProperty('--send-circle-bg',t[3]);r.style.setProperty('--theme-accent',t[4]);r.style.setProperty('--theme-tag-bg',t[5]);r.style.setProperty('--theme-tag-text',t[6]);r.style.setProperty('--search-glow',t[8]);})();
+(function(){var T=window.SiteCommon.THEMES.map(function(t){return [t.orb1,t.orb2,t.refreshBg,t.sendCircleBg,t.accent,t.tagBg,t.tagText,t.pageBg,t.glow,t.isHolo?1:0]});var st={t:11,d:false,b:false};try{var tk=localStorage.getItem('phone-theme-idx'),dk=localStorage.getItem('phone-dark'),bk=localStorage.getItem('phone-black');if(tk!==null){var ti=parseInt(tk,10);if(ti>=0&&ti<12)st.t=ti;}if(dk!==null)st.d=dk==='1';if(bk!==null)st.b=bk==='1';}catch(e){}try{var cm=document.cookie.match(/(?:^|;\s*)A=(\d{3,4})(?:;|$)/);if(cm){var cv=cm[1],ct=parseInt(cv.slice(2),10);if((cv.charAt(1)==='0'||cv.charAt(1)==='1'||cv.charAt(1)==='2')&&ct>=1&&ct<=12){st.d=cv.charAt(1)==='0'||cv.charAt(1)==='2';st.b=cv.charAt(1)==='2';st.t=ct-1;}}}catch(e){}var t=T[st.t],r=document.documentElement;if(st.d){r.setAttribute('data-dark','true');r.style.setProperty('--page-bg',st.b?'#000000':'#090D16');var mt=document.getElementById('themeColorMeta');if(mt)mt.setAttribute('content',st.b?'#000000':'#090D16');}else{r.style.setProperty('--page-bg',t[7]);var mt=document.getElementById('themeColorMeta');if(mt)mt.setAttribute('content',t[7]);}if(t[9])r.setAttribute('data-holo','true');r.style.setProperty('--orb-color-1',t[0]);r.style.setProperty('--orb-color-2',t[1]);r.style.setProperty('--refresh-btn-bg',t[2]);r.style.setProperty('--send-circle-bg',t[3]);r.style.setProperty('--theme-accent',t[4]);r.style.setProperty('--theme-tag-bg',t[5]);r.style.setProperty('--theme-tag-text',t[6]);r.style.setProperty('--search-glow',t[8]);})();
 /* ---- original script block #1 (source line 1908) ---- */
 
     // ================= 1. 12套弥散光晕渐变与全链路配色方案 =================
@@ -940,6 +940,8 @@ function __boot() {
       if (!isDarkMode) {
         root.style.setProperty('--page-bg', themeObj.pageBg);
       }
+      var mtc = document.getElementById('themeColorMeta');
+      if (mtc) mtc.setAttribute('content', isBlackMode ? '#000000' : (isDarkMode ? '#090D16' : themeObj.pageBg));
 
       const orbLeft = document.getElementById('orbLeft');
       const orbRight = document.getElementById('orbRight');
@@ -1074,10 +1076,10 @@ function __boot() {
       if (isDarkMode) {
         root.setAttribute('data-dark', 'true');
         if (isBlackMode) root.style.removeProperty('--page-bg'); else root.style.setProperty('--page-bg', '#090D16');
-        document.getElementById('themeColorMeta').setAttribute('content', isBlackMode ? '#000000' : '#0B1120');
+        document.getElementById('themeColorMeta').setAttribute('content', isBlackMode ? '#000000' : '#090D16');
       } else {
         root.removeAttribute('data-dark');
-        document.getElementById('themeColorMeta').setAttribute('content', '#FFFFFF');
+        document.getElementById('themeColorMeta').setAttribute('content', allThemes[currentGlobalThemeIndex].pageBg);
         root.style.setProperty('--page-bg', allThemes[currentGlobalThemeIndex].pageBg);
       }
       root.setAttribute('data-mode', modeOf());
