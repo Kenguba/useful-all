@@ -23,7 +23,92 @@
   - 加新字段只用新编号往后加，不要的字段把编号封存
   - 改表后两边都要按新表重新生成代码
 
-## 三、测试方法
+## 三、使用方法
+
+按真实使用顺序共五步，前后端共用第一步定的同一份表。
+
+**第一步：定结构**。把数据结构写成一份 `.proto` 表，字段登记名字、类型与编号；编号是字段的身份证，传输时只发编号与值，不发字段名。
+
+```proto
+syntax = "proto3";
+
+// 一条商品记录：等号后面的数字就是字段编号
+message Item {
+  string title = 1;       // 标题
+  int32 price_milli = 2;  // 价格：不用 double，放大 1000 倍存整数
+  int32 stock = 3;        // 库存
+  string url = 4;         // 链接
+}
+
+// 整个看板：repeated 表示这个字段是一个数组
+message Board {
+  repeated Item items = 1;
+  string updated_at = 2;  // 更新时间
+}
+```
+
+**第二步：生成代码**。用工具按表生成两边的代码，生成物是与表一一对应的类，后面的编码、解码都调它们，不用自己手写编解码。
+
+```bash
+# 生成 Python 版：得到 board_pb2.py，里面有 Item、Board 两个类
+protoc --python_out=. board.proto
+
+# 生成 JavaScript 版：得到 board_pb.js，里面有带 encode / decode 的 Board
+npx -p protobufjs-cli pbjs -t static-module -w es6 -o board_pb.js board.proto
+```
+
+**第三步：服务端编码**。Python 侧构造对象、填值，调 `SerializeToString()` 得到二进制字节，写出文件下发。
+
+```python
+from board_pb2 import Board
+
+board = Board(updated_at="2026-12-07 00:25:00")
+item = board.items.add()  # repeated 字段用 add() 追加一条
+item.title = "ChatGPT Plus"
+item.price_milli = 2200  # 2.2 × 1000
+item.stock = 33
+item.url = "https://example.com/item/1"
+
+data = board.SerializeToString()  # 序列化成二进制
+with open("board.pb", "wb") as f:
+    f.write(data)
+```
+
+**第四步：前端解码**。浏览器先按二进制取回，再用生成代码的 `decode` 还原成对象；还原出的对象与 JSON.parse 的结果一样用，原 key 名不变。
+
+```js
+import { Board } from "./board_pb.js";
+
+const buf = await fetch("/data/board.pb").then((r) => r.arrayBuffer());
+const board = Board.decode(new Uint8Array(buf));
+
+console.log(board.items[0].title); // "ChatGPT Plus"
+console.log(board.items[0].stock); // 33
+```
+
+**第五步：改结构**。加字段只往后用新编号，老版本解新数据时碰到不认识的字段会自动跳过；删字段要把编号与字段名用 `reserved` 封存，防止日后复用造成错乱。改完表，两边重新跑第二步生成代码。
+
+```proto
+message Item {
+  string title = 1;
+  int32 price_milli = 2;
+  int32 stock = 3;
+  string url = 4;
+  string shop = 5;  // 新增字段：用没被用过的新编号 5
+}
+```
+
+```proto
+message Item {
+  reserved 3;         // stock 删除后，编号 3 封存
+  reserved "stock";   // 字段名也封存，两个都不许再用
+  string title = 1;
+  int32 price_milli = 2;
+  string url = 4;
+}
+```
+
+## 四、测试方法
 
 - 取同一份现行 board.json 为样本（原始 301,395 B）
 - 本地编码出三种格式：
@@ -33,7 +118,7 @@
 - 三种格式各再以 gzip-9 与 Brotli-11 压缩，量下发字节
 - 线上另以 identity、gzip、br 三种 Accept-Encoding 实测同一文件（原始 300,259 B，与本地样本为不同轮次生成，略有差异）
 
-## 四、实测数据
+## 五、实测数据
 
 本地测试（同一样本，单位 B）：
 
@@ -56,7 +141,7 @@
 - Brotli：55,799
 - 说明：Cloudflare 边缘的 Brotli 档位低于本地 Brotli-11（偏速度），故线上 Brotli 值高于本地值属正常
 
-## 五、为什么不用
+## 六、为什么不用
 
 - Protocol Buffers 省的与压缩器省的是同一份冗余：重复出现的字段名
   - 它只在完全不压缩时赢：原始列 191,554 对 301,395，小约 36%
@@ -65,14 +150,14 @@
 - 价格字段还要专门避开 double、改放大整数 varint 才不至于更大，属于额外的 schema 讲究
 - 另计引入成本：前端要多一份解码器、仓库要维护 `.proto` 表、管线要多一步编码；收益为负时不值得引入
 
-## 六、适用场景
+## 七、适用场景
 
 - 服务之间的内部调用（如 gRPC），且链路不做内容压缩，或压缩收益已另行算过
 - 数值型数据占比高、单批数据量大、调用频繁
 - 多个团队共用一份严格的结构契约，需要防止字段漂移
 - 二进制流式管道、大规模结构化数据落盘
 
-## 七、不适用场景
+## 八、不适用场景
 
 - 经 CDN 或浏览器下发、且已启用 gzip / Brotli 的网页数据（本例即是）
 - 字符串占比高的数据
@@ -81,7 +166,7 @@
 - 小文件：解码器本身体积可能超过省下的字节
 - 结构还在频繁变动的阶段
 
-## 八、本例最终做法
+## 九、本例最终做法
 
 - board.json 保持 JSON 格式，不改传输协议
 - 优化走压缩一侧：2026-12-07 已在 Cloudflare 建 Compression Rule「Prefer Brotli over Gzip」并全域生效
