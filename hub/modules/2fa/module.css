@@ -2,7 +2,7 @@
  * All app styles live in the single shared source, frontend/shared/2fa.css,
  * imported below; the standalone page links the same file. Rules here are
  * hub-container specifics that must not leak into the shared source. */
-@import url("https://jpedu.asia/frontend/shared/2fa.css?v=20261206m2");
+@import url("https://jpedu.asia/frontend/shared/2fa.css?v=20261206m3");
 
 /* drawer-open scroll lock: the shell scrolls .modRoot (overflow-y:auto under
    #hubView specificity), so the shared rule alone cannot hold the lock here */
