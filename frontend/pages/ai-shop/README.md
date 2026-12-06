@@ -5,7 +5,6 @@ AI 账号比价与店铺目录页：https://kenguba.github.io/useful-budget/fron
 - `index.html` — 页面（报价单 + 店铺目录，店名可点击进店铺主页）
 - `scripts/refresh.py` — 纯代码刷新脚本（零依赖）：抓 AI价网公开分类「全部渠道」页，按固定 7 分组（GPT 日抛未接马/已接马、GPT 周限、反重力最便宜/已过验证、Codex 接码单次、Grok Heavy）取有货最低 10 条，同标题铺货合并；并把 `data/shops.csv` 转成 `data/shops.json`
 - `data/board.json` — 报价数据（自动刷新提交）；顶层另含 `prices` 段：看板条目的变价记录（三元交错差分数组，逐点带来源码 1=脚本抓 2=浏览器抓 3=人工补充），变价弹窗直接读这一段
-- `data/board.pb` — 看板的 Protocol Buffers 传输版（结构正本 `scripts/board.proto`，`scripts/board_pb.py` 编码并回读深等价校验通过才落盘）；前端优先读它、拉不到/解坏回退 board.json；board.json 仍是管线内部与 Worker 的数据源
 - `data/history/` — 每轮生成的 board.json 原件备份（`board-<北京时间戳>.json`），管线自动保留最近 24 份
 - `data/price-log.json` — 全量变价池 v3：`items` 三元交错差分数组（每点：时刻/间隔、价、来源码）；键为「平台短码:商品ID」（仅 4 家聚合平台）或整链接（个人店铺/自建站，www 归一）
 - `data/maps.json` — 平台映射本体（只收聚合平台 4 家：wzyp 链动小铺 / 16688 / catfk 云猫寄售 / aicdks，各带 name、goods 商品前缀、shop 店铺入口前缀）；个人店铺不进表

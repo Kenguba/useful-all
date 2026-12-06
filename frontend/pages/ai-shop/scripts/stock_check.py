@@ -276,10 +276,10 @@ def main():
     with open(board_path, 'w', encoding='utf-8') as f:
         json.dump(base, f, ensure_ascii=False, separators=(',', ':'))
     try:
-        import board_pb
-        board_pb.write_board_sidecars(base, DATA)  # board.pb（前端传输，校验后落盘）+ history 每轮备份；失败不影响主产出
+        import board_backup
+        board_backup.backup_board(base, DATA)  # history 每轮 JSON 原件备份；失败不影响主产出
     except Exception as e:
-        print(f'board sidecars skipped: {e}', file=sys.stderr)
+        print(f'board backup skipped: {e}', file=sys.stderr)
     # 内嵌块同步（与 refresh.py 同一段逻辑）：首屏快照与 board.json 保持同版
     page_path = os.path.join(BASE, 'index.html')
     with open(page_path, encoding='utf-8') as f:
