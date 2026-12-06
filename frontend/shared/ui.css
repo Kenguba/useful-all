@@ -39,7 +39,7 @@
       --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     }
 [data-mod="ui"][data-dark="true"]{
-      --hero-bg-base: #0F172A;
+      --hero-bg-base: #0B1120;
       --page-bg: #090D16;
       --card-bg: #151F32;
       --card-border: rgba(255, 255, 255, 0.08);
@@ -305,7 +305,7 @@
 [data-mod="ui"] .hero-header{
       position: relative;
       background-color: var(--hero-bg-base);
-      background-image: radial-gradient(115% 180px at 26% calc(100% - 108px), color-mix(in srgb, var(--orb-color-1) 42%, transparent) 0%, transparent 88%), radial-gradient(115% 180px at 74% calc(100% - 108px), color-mix(in srgb, var(--orb-color-2) 42%, transparent) 0%, transparent 88%);
+      background-image: radial-gradient(115% 185px at 26% calc(100% - 120px), color-mix(in srgb, var(--orb-color-1) 42%, transparent) 0%, transparent 88%), radial-gradient(115% 185px at 74% calc(100% - 120px), color-mix(in srgb, var(--orb-color-2) 42%, transparent) 0%, transparent 88%);
       padding: 16px 20px 24px;
       border-radius: 28px;
       border: 1px solid rgba(255, 255, 255, 0.85);
@@ -315,6 +315,7 @@
     }
 [data-mod="ui"][data-dark="true"] .hero-header{
       border-color: rgba(255, 255, 255, 0.09);
+      background-image: none;
     }
 [data-mod="ui"] .top-nav-bar{
       display: flex;
