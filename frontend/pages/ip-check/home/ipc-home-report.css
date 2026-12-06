@@ -64,3 +64,6 @@
     .rpt-skl-line { height: 14px; width: 110px; display: inline-block; }
     .rpt-skl-block { display: block; height: 16px; margin: 8px auto; }
     .rpt-foot { text-align: center; font-size: 11px; color: var(--tl); margin-top: 16px; }
+
+/* 深/黑去发光（ken 2026-12-06）：彩色光晕在深色/纯黑下屏蔽，浅色不受影响 */
+[data-dark="true"] .rpt-spectrum-ptr{box-shadow:0 0 0 2px #fff,0 2px 8px rgba(0,0,0,.35),0 1px 3px rgba(0,0,0,.3)}

@@ -933,6 +933,8 @@
 
 /* 内层面板转正后改白底（ken 定：原第二层灰底改白） */
 .layer2-card {background-color:var(--cb);box-shadow:0 8px 26px -6px rgba(15,23,42,0.05),0 2px 6px rgba(15,23,42,0.02)}
+/* 深/黑去发光（ken 2026-12-06）：彩色光晕在深色/纯黑下屏蔽，浅色不受影响 */
+[data-dark="true"] .ippure-pill.badge-native,[data-dark="true"] .ippure-pill.badge-broadcast,[data-dark="true"] .ippure-pill.badge-isp-biz,[data-dark="true"] .ippure-pill.badge-residential{box-shadow:none}
 </style>
 </head>
 <body>
