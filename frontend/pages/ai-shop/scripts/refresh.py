@@ -1698,6 +1698,11 @@ def main():
             print('inline board injected into index.html', file=sys.stderr)
     except Exception as e:
         print(f'inline inject skipped: {e}', file=sys.stderr)
+    try:
+        import board_sidecars
+        board_sidecars.write_sidecars(board, BASE, DATA)  # 版本/价格史/总汇片段三件派生产物；失败不影响主产出
+    except Exception as e:
+        print(f'board sidecars skipped: {e}', file=sys.stderr)
     print('leaders:', [(g['name'][:12], g['items'][0]['price'] if g['items'] else None) for g in groups], file=sys.stderr)
 
     csv_path = os.path.join(DATA, 'shops.csv')

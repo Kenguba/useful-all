@@ -298,6 +298,11 @@ def main():
     else:
         print(f'WARN: inline block replace count={n}, index.html untouched',
               file=sys.stderr)
+    try:
+        import board_sidecars
+        board_sidecars.write_sidecars(base, BASE, DATA)  # 版本/价格史/总汇片段三件派生产物；失败不影响主产出
+    except Exception as e:
+        print(f'board sidecars skipped: {e}', file=sys.stderr)
     print(f'updated {changed[0]} stocks; board.json + inline synced')
 
 

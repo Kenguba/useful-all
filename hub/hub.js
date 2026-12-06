@@ -24,20 +24,22 @@
   var BASE = '/hub/modules/';
   /* 资源版本戳：改任何 hub/模块文件，必须同步 bump 这里的 MV 与根 index.html 里 hub.js/hub.css 的 ?v=，
      否则 CDN 对 .js 有 4 小时缓存，会出现新 ui.html 配旧 module.js 的混搭（2026-11-09 实测 ip 模块中招） */
-  var MV = '20261207j';
+  var MV = '20261207k';
   var COMMON_V = '20261207c2'; /* frontend/shared/common.css: rules shared by the five pipeline sheets, loaded first */
   var MODULES = {
     phone: { proj: 'cloud-phone', dir: '/frontend/pages/phone-cloud/', tier: 'light', cssV: '20261207m3' },
     '2fa': { proj: '2fa-auth',    dir: '/frontend/pages/2fa-auth/',    tier: 'light', cssV: '20261207m4' },
     skill: { proj: 'skill-board', dir: '/frontend/pages/skill-board/', tier: 'light', cssV: '20261207m3' },
-    /* ai is on-demand (heaviest: code 320KB + board ~424KB): never in the
-     * idle preload order; the focus-card warm path downloads ui/css/js only.
-     * lazyShops is a SWITCH POSITION ONLY (phase 3, not implemented):
-     * false = standalone-faithful — the module fetches shops.json at boot
-     * (its own 2026-11-06 anti-fake-zero search behaviour). Flipping it to
-     * true would defer shops.json to first directory/search use inside the
-     * hub; do not flip until ken decides. */
-    ai:    { proj: 'ai-shop',     dir: '/frontend/pages/ai-shop/',     tier: 'ondemand', lazyShops: false, cssV: '20261207m5' },
+    /* ai is on-demand (heaviest): never in the idle preload order; the
+     * focus-card warm path downloads ui/css/js only.
+     * uiUrl (2026-12-07): the module UI is fetched from the pipeline-
+     * generated fragment.html — the [data-mod] markup of the site's own
+     * index.html with the inline-board script removed — instead of the
+     * full page, whose ~264KB inline board rode along only to be stripped.
+     * lazyShops (ken decided 2026-12-07): true — shops.json defers to
+     * first directory/search use; the behaviour lives in the shared ai.js
+     * (loadShops is lazy in both entries), this flag records the switch. */
+    ai:    { proj: 'ai-shop',     dir: '/frontend/pages/ai-shop/',     tier: 'ondemand', lazyShops: true, uiUrl: '/frontend/pages/ai-shop/fragment.html', cssV: '20261207m5' },
     /* ip (phase 4; single-sourced 2026-12-06): ip never took the
      * shared-source split the other five did — its hub package stayed a
      * verbatim extraction copy (module.js ~114KB + module.css ~65KB of
@@ -110,10 +112,12 @@
    * — exactly what build-module.py used to copy into ui.html by hand.
    * The parsed document is inert (nothing in it executes); the fragment
    * is the same markup the subdomain entry serves. fetchText caches the
-   * page, so warm() and entry share the one request. */
+   * page, so warm() and entry share the one request. A module with
+   * cfg.uiUrl (ai) fetches that instead: the pipeline-generated fragment
+   * of the same page — same markup, same extraction, no inline data. */
   function fetchModuleUI(name) {
     var cfg = MODULES[name];
-    return fetchText(cfg.dir).then(function (html) {
+    return fetchText(cfg.uiUrl || cfg.dir).then(function (html) {
       var doc = new DOMParser().parseFromString(html, 'text/html');
       var src = doc.querySelector('[data-mod="' + name + '"]') || doc.querySelector('[data-mod]');
       if (!src) throw new Error('no [data-mod] fragment in ' + cfg.dir);
@@ -313,7 +317,7 @@
     }
     if (MODULES[name] && MODULES[name].subapp) return; /* pan: any warm boots the app and fires realtime API calls — entry only */
     if (warmed[name] || (state[name] && state[name].status !== 'idle')) return; warmed[name] = 1;
-    fetchText(MODULES[name].dir).catch(function () {}); /* primes the fetchModuleUI cache key */
+    fetchText(MODULES[name].uiUrl || MODULES[name].dir).catch(function () {}); /* primes the fetchModuleUI cache key */
     var pl = document.createElement('link');
     pl.rel = 'preload'; pl.as = 'style'; pl.href = BASE + name + '/module.css?v=' + MV;
     document.head.appendChild(pl);

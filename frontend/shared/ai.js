@@ -10,7 +10,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fmtN=p=>(Number.isInteger(p)?String(p):p.toFixed(2).replace(/0$/,''));
 const fmtP=p=>'¥'+fmtN(p);
 let board=null, shops=null, shopFilter='全部', shopShown=300, shopListTotal=0, shopLoading=false;
-let shopsFailed=false, shopsRetry=0;
+let shopsFailed=false, shopsRetry=0, shopsLoading=false;
 const SKEL_SHOPS='<div class="skrow"><div style="flex:1;min-width:0"><div class="skblock" style="width:34%;height:14px"></div><div class="skblock" style="width:22%;height:11px;margin-top:6px"></div></div></div><div class="skrow"><div style="flex:1;min-width:0"><div class="skblock" style="width:34%;height:14px"></div><div class="skblock" style="width:22%;height:11px;margin-top:6px"></div></div></div><div class="skrow"><div style="flex:1;min-width:0"><div class="skblock" style="width:34%;height:14px"></div><div class="skblock" style="width:22%;height:11px;margin-top:6px"></div></div></div><div class="skrow"><div style="flex:1;min-width:0"><div class="skblock" style="width:34%;height:14px"></div><div class="skblock" style="width:22%;height:11px;margin-top:6px"></div></div></div><div class="skrow"><div style="flex:1;min-width:0"><div class="skblock" style="width:34%;height:14px"></div><div class="skblock" style="width:22%;height:11px;margin-top:6px"></div></div></div><div class="skrow"><div style="flex:1;min-width:0"><div class="skblock" style="width:34%;height:14px"></div><div class="skblock" style="width:22%;height:11px;margin-top:6px"></div></div></div>';
 
 function stockTxt(it){
@@ -268,7 +268,7 @@ function switchTab(shopsView){
     else if(board) $('#listCount').textContent=board.groups.length+' 组 · '+board.groups.reduce((a,g)=>a+g.items.length,0)+' 条报价';
   }
   if(window.__applyTabTheme)window.__applyTabTheme(shopsView);
-  if(shopsView&&!shops)renderShops();
+  if(shopsView){ loadShops(); renderShops(); }
   if(!shopsView)fitLeaderShops();
 }
 /* 总览卡店名：先自动缩小字号尽量显全（11→9px，0.5 步进），缩到最小仍放不下才加渐隐 */
@@ -413,16 +413,19 @@ function loadMaps(){
   }
   return mapsPromise;
 }
-/* 变价记录随看板走：board 全局已加载就直接读它的 prices 段（不再 fetch 独立小表），
-   按看板版本缓存；board 全局不在时退回拉 board.json */
+/* 变价记录随看板走：board 全局带 prices 段就直接读（总汇的全量看板即此路），按看板
+   版本缓存、重复打开不重拉；内嵌看板不带 prices 段时，弹窗打开时才按需拉管线派生的
+   data/prices.json（只含该段），派生文件不可用时退回拉 board.json 取段（ken 2026-12-07） */
 function loadPcLog(){
   const ver=board?board.updated_at:'';
   if(pcLogCache&&pcLogVer===ver) return Promise.resolve(pcLogCache);
   return loadMaps().then(()=>{
     if(board&&board.prices){ pcLogCache=board.prices; pcLogVer=ver; return pcLogCache; }
-    return fetch('data/board.json?t='+Date.now()).then(r=>r.json()).then(b=>{
+    return fetch('data/prices.json?t='+Date.now()).then(r=>{ if(!r.ok) throw new Error('prices '+r.status); return r.json(); }).then(p=>{
+      pcLogCache=p||{}; pcLogVer=ver; return pcLogCache;
+    }).catch(()=>fetch('data/board.json?t='+Date.now()).then(r=>r.json()).then(b=>{
       pcLogCache=(b&&b.prices)||{}; pcLogVer=ver; return pcLogCache;
-    }).catch(()=>{ pcLogCache={}; pcLogVer=ver; return pcLogCache; });
+    }).catch(()=>{ pcLogCache={}; pcLogVer=ver; return pcLogCache; }));
   });
 }
 function renderPcChart(pts){
@@ -521,7 +524,7 @@ document.addEventListener('keydown',e=>{
 $('#tabBoard').onclick=()=>switchTab(false);
 $('#tabShops').onclick=()=>switchTab(true);
 let qTimer=0;
-$('#q').oninput=(immediate)=>{ $('#clearBtn').classList.toggle('visible',$('#q').value.length>0); const run=()=>{ if($('#viewShops').classList.contains('hide')) renderBoard(); else { shopShown=300; renderShops(); } }; if(immediate===true){ clearTimeout(qTimer); run(); } else { clearTimeout(qTimer); qTimer=setTimeout(run,160); } };
+$('#q').oninput=(immediate)=>{ $('#clearBtn').classList.toggle('visible',$('#q').value.length>0); if($('#q').value.trim()&&!shops) loadShops(); const run=()=>{ if($('#viewShops').classList.contains('hide')) renderBoard(); else { shopShown=300; renderShops(); } }; if(immediate===true){ clearTimeout(qTimer); run(); } else { clearTimeout(qTimer); qTimer=setTimeout(run,160); } };
 $('#q').onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); $('#q').oninput(true); } };
 $('#q').onchange=()=>{ $('#q').oninput(true); };
 document.querySelectorAll('#categoryBar .cat-chip').forEach(ch=>{ ch.onclick=()=>{ const c=ch.dataset.cat; if(c!=='__bait'&&window.selBait){ window.selBait=false; if(window.baitExit)window.baitExit(); } if(c==='all'){ selCats.clear(); selFav=false; } else if(c==='__fav'){ selFav=!selFav; } else if(c==='__bait'){ window.selBait=!window.selBait; if(window.selBait){ selCats.clear(); selFav=false; } else if(window.baitExit){ window.baitExit(); } } else if(selCats.has(c)){ selCats.delete(c); } else { selCats.add(c); } paintChips(); renderBoard(); }; });
@@ -739,7 +742,7 @@ async function verifyStocks(){
   }catch(e){}
 }
 function showToast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1800)}
-async function reloadData(){const [b,s,mp]=await Promise.all([fetch('data/board.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()),fetch('data/shops.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()),fetch('data/maps.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>null)]);board=b;shops=s;if(mp&&mp.platforms){mapsData=mp;pcPlat=mp.platforms;try{localStorage.setItem(MAPS_LS_KEY,JSON.stringify({platforms:pcPlat}));}catch(e){}}fillMeta(b);renderBoard();renderShops();verifyStocks();}
+async function reloadData(){const [b,s,mp]=await Promise.all([fetch('data/board.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()),(shops?fetch('data/shops.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()):Promise.resolve(null)),fetch('data/maps.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>null)]);board=b;if(s)shops=s;if(mp&&mp.platforms){mapsData=mp;pcPlat=mp.platforms;try{localStorage.setItem(MAPS_LS_KEY,JSON.stringify({platforms:pcPlat}));}catch(e){}}fillMeta(b);renderBoard();renderShops();verifyStocks();}
 $('#refreshBtn').onclick=async()=>{const btn=$('#refreshBtn');const oldMeta=board?board.updated_at:null;btn.disabled=true;btn.classList.add('loading');try{const r=await fetch(REFRESH_API,{method:'POST'});const j=await r.json().catch(()=>({}));if(j&&j.mode==='cooldown'){await reloadData();showToast(j.source==='auto'?'系统刚自动刷新过，数据更新中':'5 分钟内已刷新过，已加载最新快照');}else if(j&&j.ok){showToast('正在刷新，稍等片刻');let done=false;for(let i=0;i<20;i++){await new Promise(res=>setTimeout(res,8000));try{const nb=await fetch('data/board.json?t='+Date.now(),{cache:'no-store'}).then(x=>x.json());if(nb.updated_at&&nb.updated_at!==oldMeta){await reloadData();showToast('已刷新到最新数据');done=true;break;}}catch(e){}}if(!done)showToast('刷新超时，请稍后再点一次');}else{showToast('刷新服务暂不可用');}}catch(e){showToast('刷新服务暂不可用');}btn.disabled=false;btn.classList.remove('loading');};
 function fitStatusRow(){
   const row=document.querySelector('.status-row'),btn=$('#refreshBtn');
@@ -769,13 +772,19 @@ if(window.INLINE_BOARD){
 }else{
   $('#refreshBtn').classList.add('loading');
 }
-fetch('data/board.json',{cache:'no-store'}).then(r=>r.json()).then(b=>{
-  $('#refreshBtn').classList.remove('loading');
-  if(!board||b.updated_at!==board.updated_at){board=b;fillMeta(board);renderBoard();}
-  verifyStocks();
-}).catch(e=>{$('#refreshBtn').classList.remove('loading');if(board){verifyStocks();return;}const mt=$('#metaTime'),mc=$('#metaCount');mt.textContent='—';mt.className='';mc.textContent='—';mc.className='';const sr=document.querySelector('.status-row');if(sr)sr.classList.add('ready');$('#leaders').innerHTML='';$('#groups').innerHTML='<p class="sub">数据加载失败，请稍后刷新。</p>';});
-function loadShops(){ fetch('data/shops.json').then(r=>r.json()).then(s=>{
-  shops=s;
+/* 进站对版先走 board-ver.json 小文件（只含 updated_at，管线随 board.json 同轮派生）：
+   与内嵌看板同版就不整份拉 board.json；版本不一致、总汇无内嵌看板或小文件不可用时
+   才走原路径拉全量看板（ken 2026-12-07） */
+fetch('data/board-ver.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>null).then(v=>{
+  if(board&&v&&v.updated_at===board.updated_at){ $('#refreshBtn').classList.remove('loading'); verifyStocks(); return; }
+  fetch('data/board.json',{cache:'no-store'}).then(r=>r.json()).then(b=>{
+    $('#refreshBtn').classList.remove('loading');
+    if(!board||b.updated_at!==board.updated_at){board=b;fillMeta(board);renderBoard();}
+    verifyStocks();
+  }).catch(e=>{$('#refreshBtn').classList.remove('loading');if(board){verifyStocks();return;}const mt=$('#metaTime'),mc=$('#metaCount');mt.textContent='—';mt.className='';mc.textContent='—';mc.className='';const sr=document.querySelector('.status-row');if(sr)sr.classList.add('ready');$('#leaders').innerHTML='';$('#groups').innerHTML='<p class="sub">数据加载失败，请稍后刷新。</p>';});
+});
+function loadShops(){ if(shops||shopsLoading) return; shopsLoading=true; fetch('data/shops.json').then(r=>r.json()).then(s=>{
+  shops=s; shopsLoading=false;
   const counts=new Map();
   for(const item of s.shops) counts.set(item.platform,(counts.get(item.platform)||0)+1);
   const plats=['全部',...[...counts.keys()].sort((a,b)=>counts.get(b)-counts.get(a))];
@@ -783,8 +792,9 @@ function loadShops(){ fetch('data/shops.json').then(r=>r.json()).then(s=>{
   document.querySelectorAll('#chips button').forEach(btn=>btn.onclick=()=>{shopFilter=btn.dataset.p;shopShown=300;document.querySelectorAll('#chips button').forEach(x=>x.classList.toggle('active',x===btn));renderShops();});
   if(!$('#viewShops').classList.contains('hide')) renderShops();
   if(board&&$('#q').value.trim()) renderBoard();
-}).catch(e=>{ if(shopsRetry<2){ shopsRetry++; setTimeout(loadShops,1500); } else { shopsFailed=true; if($('#q').value.trim()) renderBoard(); } }); }
-loadShops();
+}).catch(e=>{ shopsLoading=false; if(shopsRetry<2){ shopsRetry++; setTimeout(loadShops,1500); } else { shopsFailed=true; if($('#q').value.trim()) renderBoard(); } }); }
+/* 店铺目录按需加载（ken 2026-12-07 放行）：进站不拉 shops.json，首次切到店铺页签
+   或首次搜索时才由 loadShops 拉取，拉到前页签显示骨架（renderShops 的 !shops 分支） */
 if('requestIdleCallback' in window) requestIdleCallback(()=>{ loadMaps(); },{timeout:1500});
 else setTimeout(()=>{ loadMaps(); },120);
 

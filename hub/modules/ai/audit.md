@@ -67,3 +67,11 @@
 - ui.html 标记副本已退役：总汇运行时直接抓单站本体 index.html、提取 [data-mod] 片段（剥 script，与原 build-module.py 生成口径一致），标记全仓只存单站目录一份。
 - 本目录只剩装载壳：module.js（管线：代理/桥/挂载）＋ module.css（薄适配层，只留 hub 专属规则；shared 样式由 hub.js 并排 link 加载、到位才装标记）；应用代码与样式只在 frontend/shared/ 一份，单站与总汇共用。
 - 维护规则变更：标记/结构改动只改单站 index.html，不再手工同步 ui.html；本清单上文关于 ui.html 的记载为退役前历史。
+
+## 轻量对版 / 按需数据 / 片段取数（2026-12-07 手工同步，非生成器重跑）
+
+- 进站对版改走 data/board-ver.json（只含 updated_at，管线随 board.json 同轮派生）：与内嵌看板同版时不再整份拉 board.json；总汇无内嵌看板（board 为空）时仍走原路径拉全量
+- shops.json 改按需（ken 2026-12-07 放行）：进站不拉，首次切店铺页签或首次搜索时才由 loadShops 拉取，拉到前页签显示骨架；standalone 与总汇共用同一份 ai.js 同一行为，hub.js 的 lazyShops 开关已置 true 记录此决定
+- 变价弹窗：board 不带 prices 段时按需拉 data/prices.json（prices 段的管线派生，按看板版本缓存），不可用时退回拉 board.json 取段
+- 总汇取标记改走管线派生的 fragment.html（[data-mod] 片段、已去内嵌看板脚本），不再抓整页 index.html；[data-mod] 约定不变，hub.js 以 MODULES.ai.uiUrl 指向它
+- fetch 字面相对地址随之新增 data/board-ver.json、data/prices.json 两处（仍经 __fetch 影子解析，基准不变）

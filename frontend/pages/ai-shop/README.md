@@ -5,6 +5,10 @@ AI 账号比价与店铺目录页：https://kenguba.github.io/useful-budget/fron
 - `index.html` — 页面（报价单 + 店铺目录，店名可点击进店铺主页）
 - `scripts/refresh.py` — 纯代码刷新脚本（零依赖）：抓 AI价网公开分类「全部渠道」页，按固定 7 分组（GPT 日抛未接马/已接马、GPT 周限、反重力最便宜/已过验证、Codex 接码单次、Grok Heavy）取有货最低 10 条，同标题铺货合并；并把 `data/shops.csv` 转成 `data/shops.json`
 - `data/board.json` — 报价数据（自动刷新提交）；顶层另含 `prices` 段：看板条目的变价记录（三元交错差分数组，逐点带来源码 1=脚本抓 2=浏览器抓 3=人工补充），变价弹窗直接读这一段
+- `data/board-ver.json` — 看板版本小文件（只含 `updated_at`，管线由 board 派生）：页面进站轻量对版用，同版不再整份拉 board.json
+- `data/prices.json` — board 的 `prices` 段单独成文（管线派生）：变价弹窗打开时按需拉取
+- `fragment.html` — 页面 `[data-mod]` 标记片段（管线派生，本体仍是 `index.html`）：总汇 hub 抓取装配用，免整页内嵌看板白传
+- `scripts/board_sidecars.py` — 上三件派生产物的生成器，refresh.py / stock_check.py 每轮落盘后调用
 - `data/history/` — 每轮生成的 board.json 原件备份（`board-<北京时间戳>.json`），管线自动保留最近 24 份
 - `data/price-log.json` — 全量变价池 v3：`items` 三元交错差分数组（每点：时刻/间隔、价、来源码）；键为「平台短码:商品ID」（仅 4 家聚合平台）或整链接（个人店铺/自建站，www 归一）
 - `data/maps.json` — 平台映射本体（只收聚合平台 4 家：wzyp 链动小铺 / 16688 / catfk 云猫寄售 / aicdks，各带 name、goods 商品前缀、shop 店铺入口前缀）；个人店铺不进表
@@ -14,6 +18,7 @@ AI 账号比价与店铺目录页：https://kenguba.github.io/useful-budget/fron
 ## 数据规范
 
 - 数据三件：price-log.json 全量池（价格史）、board.json 看板（自带 prices 价格史段）、maps.json 平台映射；shops.json 店铺目录独立；direct16688 / overrides / browser-pool 是缓存与输入，不算本体
+- 派生产物：board-ver.json / prices.json / fragment.html 由管线每轮从 board.json 与 index.html 派生，不算本体、随时可重建，不手工编辑；其中 board-ver / prices 随 refresh 的 data/ 提交每轮更新，fragment.html 内容只随标记变化、仅在标记改动的代码提交时一并更新（数据刷新轮次派生结果与仓内一致，不入提交）
 - 唯一键：商品链接唯一，标题不进键；聚合平台（wzyp / 16688 / catfk / aicdks）键为「短码:商品ID」，个人店铺键为整链接（www 归一）
 - 平台映射：maps.json 只收聚合平台，条目含 name、goods 商品前缀、shop 店铺入口；双向使用，encode 整链接→键、decode 键→整链接，取数据先查映射；个人店铺不进映射
 - 来源：差分数组每点三元（时刻/间隔、价、来源码）:1 脚本抓、2 浏览器抓、3 人工补充；同轮覆盖优先级 3>2>1；存量点回填 1，新点逐点精确
