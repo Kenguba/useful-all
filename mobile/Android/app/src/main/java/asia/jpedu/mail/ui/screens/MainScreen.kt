@@ -8,6 +8,8 @@ import android.webkit.WebView
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -65,7 +67,6 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.HelpOutline
-import androidx.compose.material.icons.filled.Inbox
 import androidx.compose.material.icons.filled.ManageAccounts
 import androidx.compose.material.icons.filled.MoveToInbox
 import androidx.compose.material.icons.filled.Refresh
@@ -74,8 +75,6 @@ import androidx.compose.material.icons.filled.RestoreFromTrash
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DrawerValue
@@ -88,8 +87,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.OutlinedButton
@@ -111,6 +108,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -137,9 +135,11 @@ import asia.jpedu.mail.data.model.SentMailItem
 import asia.jpedu.mail.data.model.ThemeMode
 import asia.jpedu.mail.ui.components.GmailCompactFilterChip
 import asia.jpedu.mail.ui.components.GmailSearchTopBar
+import asia.jpedu.mail.ui.components.JmailCompactBottomBar
 import asia.jpedu.mail.ui.components.JmailDropdownMenu
 import asia.jpedu.mail.ui.components.JmailDropdownMenuItem
 import asia.jpedu.mail.ui.components.JmailMenuDivider
+import asia.jpedu.mail.ui.components.JmailSnackbarHost
 import asia.jpedu.mail.ui.components.MailboxListRow
 import asia.jpedu.mail.ui.components.SelectionTopBar
 import asia.jpedu.mail.ui.components.SenderAvatar
@@ -170,6 +170,7 @@ fun MainScreen(
     val scope = rememberCoroutineScope()
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val snackbarHostState = remember { SnackbarHostState() }
+    var swipeResetSignal by remember { mutableIntStateOf(0) }
     val mailListState = rememberLazyListState()
 
     var showCreateDialog by remember { mutableStateOf(false) }
@@ -221,6 +222,10 @@ fun MainScreen(
         val msg = state.snackbarMessage
         val action = state.snackbarActionLabel
         if (!msg.isNullOrBlank()) {
+            if (action == null && msg !in setOf("已标为已读", "已标为未读", "已删除邮件")) {
+                swipeResetSignal++
+            }
+            snackbarHostState.currentSnackbarData?.dismiss()
             val res = snackbarHostState.showSnackbar(
                 message = msg,
                 actionLabel = action,
@@ -366,6 +371,7 @@ fun MainScreen(
                     viewModel = viewModel,
                     drawerState = drawerState,
                     snackbarHostState = snackbarHostState,
+                    swipeResetSignal = swipeResetSignal,
                     mailListState = mailListState,
                     fabExpanded = fabExpanded,
                     isAdmin = isAdmin,
@@ -694,6 +700,7 @@ private fun MainScaffoldContent(
     viewModel: JmailViewModel,
     drawerState: androidx.compose.material3.DrawerState,
     snackbarHostState: SnackbarHostState,
+    swipeResetSignal: Int,
     mailListState: LazyListState,
     fabExpanded: Boolean,
     isAdmin: Boolean,
@@ -921,7 +928,6 @@ private fun MainScaffoldContent(
     ) {
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
             topBar = {
                 if (state.isSelectionMode) {
                     val hasUnreadSelected = state.filteredMails.any { it.id in state.selectedMailIds && it.isUnread }
@@ -992,58 +998,14 @@ private fun MainScaffoldContent(
                     )
                 }
             },
-            floatingActionButton = {
-                if (!state.isSelectionMode) {
-                    if (isMailboxTab) {
-                        ExtendedFloatingActionButton(
-                            onClick = onOpenCreateDialog,
-                            icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                            text = { Text("新建邮箱") },
-                            containerColor = MaterialTheme.colorScheme.primaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            shape = RoundedCornerShape(16.dp)
-                        )
-                    } else {
-                        ExtendedFloatingActionButton(
-                            onClick = { viewModel.openCompose() },
-                            expanded = fabExpanded,
-                            icon = { Icon(Icons.Default.Edit, contentDescription = "写邮件") },
-                            text = { Text("写邮件") },
-                            containerColor = MaterialTheme.colorScheme.primaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            shape = RoundedCornerShape(16.dp)
-                        )
-                    }
-                }
-            },
             bottomBar = {
                 if (isAdmin && !inSingleMailboxView && !state.isSelectionMode) {
-                    NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                        NavigationBarItem(
-                            selected = state.currentTab == MainTab.ALL_MAILS,
-                            onClick = { viewModel.selectTab(MainTab.ALL_MAILS) },
-                            icon = {
-                                BadgedBox(
-                                    badge = {
-                                        if (state.unreadCount > 0) {
-                                            Badge {
-                                                Text(if (state.unreadCount > 99) "99+" else "${state.unreadCount}")
-                                            }
-                                        }
-                                    }
-                                ) {
-                                    Icon(Icons.Default.Inbox, contentDescription = "全部邮件")
-                                }
-                            },
-                            label = { Text("全部邮件") }
-                        )
-                        NavigationBarItem(
-                            selected = state.currentTab == MainTab.MAILBOXES,
-                            onClick = { viewModel.selectTab(MainTab.MAILBOXES) },
-                            icon = { Icon(Icons.Default.AlternateEmail, contentDescription = "邮箱列表") },
-                            label = { Text("邮箱列表") }
-                        )
-                    }
+                    JmailCompactBottomBar(
+                        isAllMails = state.currentTab == MainTab.ALL_MAILS,
+                        unreadCount = state.unreadCount,
+                        onSelectAllMails = { viewModel.selectTab(MainTab.ALL_MAILS) },
+                        onSelectMailboxes = { viewModel.selectTab(MainTab.MAILBOXES) }
+                    )
                 }
             }
         ) { innerPadding ->
@@ -1120,9 +1082,47 @@ private fun MainScaffoldContent(
                             onToggleSelectAll = { viewModel.toggleSelectAllFiltered() },
                             onToggleFilterBar = { viewModel.toggleFilterBar() },
                             onQuickFilterChange = { viewModel.setQuickFilter(it) },
-                            onSelectMailboxFilter = { addr -> viewModel.selectMailboxFilterFromChip(addr) }
+                            onSelectMailboxFilter = { addr -> viewModel.selectMailboxFilterFromChip(addr) },
+                            swipeResetSignal = swipeResetSignal
                         )
                     }
+                }
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .animateContentSize(animationSpec = tween(180))
+                ) {
+                    if (!state.isSelectionMode) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 14.dp, end = 16.dp, bottom = 18.dp),
+                            contentAlignment = Alignment.CenterEnd
+                        ) {
+                            if (isMailboxTab) {
+                                ExtendedFloatingActionButton(
+                                    onClick = onOpenCreateDialog,
+                                    icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                                    text = { Text("新建邮箱") },
+                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    shape = RoundedCornerShape(16.dp)
+                                )
+                            } else {
+                                ExtendedFloatingActionButton(
+                                    onClick = { viewModel.openCompose() },
+                                    expanded = fabExpanded,
+                                    icon = { Icon(Icons.Default.Edit, contentDescription = "写邮件") },
+                                    text = { Text("写邮件") },
+                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    shape = RoundedCornerShape(16.dp)
+                                )
+                            }
+                        }
+                    }
+                    JmailSnackbarHost(hostState = snackbarHostState)
                 }
             }
         }
@@ -1151,7 +1151,8 @@ private fun MailListPane(
     onToggleSelectAll: () -> Unit,
     onToggleFilterBar: () -> Unit,
     onQuickFilterChange: (MailQuickFilter) -> Unit,
-    onSelectMailboxFilter: (String?) -> Unit
+    onSelectMailboxFilter: (String?) -> Unit,
+    swipeResetSignal: Int = 0
 ) {
     val isUnknownFolder = state.drawerFolder == DrawerFolder.UNKNOWN_MAILS
     val isTrashFolder = state.drawerFolder == DrawerFolder.TRASH
@@ -1203,7 +1204,7 @@ private fun MailListPane(
                     modifier = Modifier
                         .fillMaxWidth()
                         .horizontalScroll(rememberScrollState())
-                        .padding(horizontal = 12.dp, vertical = 4.dp),
+                        .padding(horizontal = 12.dp, vertical = 2.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -1273,14 +1274,14 @@ private fun MailListPane(
                 else -> {
                     LazyColumn(
                         state = listState,
-                        contentPadding = PaddingValues(bottom = 88.dp, top = 2.dp),
+                        contentPadding = PaddingValues(bottom = 88.dp, top = 0.dp),
                         modifier = Modifier.fillMaxSize()
                     ) {
                         item(key = "section_header") {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 6.dp),
+                                    .padding(horizontal = 16.dp, vertical = 2.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 val headerTitle = when (state.drawerFolder) {
@@ -1393,7 +1394,10 @@ private fun MailListPane(
                                     onStarClick = { onStarClick(mail) },
                                     onSwipeDelete = { onSwipeDelete(mail) },
                                     onSwipeToggleRead = { onSwipeToggleRead(mail) },
-                                    menuContent = rowMenuContent
+                                    menuContent = rowMenuContent,
+                                    slideOutOnDelete = !isTrashFolder && !isSpamFolder,
+                                    resetSignal = swipeResetSignal,
+                                    modifier = Modifier.animateItem()
                                 )
                             }
                         }

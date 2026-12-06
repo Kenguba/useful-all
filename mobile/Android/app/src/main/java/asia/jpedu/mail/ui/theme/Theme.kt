@@ -32,7 +32,10 @@ private val LightColorScheme = lightColorScheme(
     onSurfaceVariant = Color(0xFF424946),
     outline = Color(0xFF727976),
     outlineVariant = Color(0xFFD5DFDC),
-    error = Color(0xFFB3261E)
+    error = Color(0xFFB3261E),
+    inverseSurface = Color(0xFF0B0F0E),
+    inverseOnSurface = Color(0xFFF1F4F2),
+    inversePrimary = Color(0xFFAAC7BF)
 )
 
 private val DarkColorScheme = darkColorScheme(
@@ -53,7 +56,10 @@ private val DarkColorScheme = darkColorScheme(
     onSurfaceVariant = Color(0xFFBFC9C5),
     outline = Color(0xFF89938F),
     outlineVariant = Color(0xFF333D3A),
-    error = Color(0xFFF2B8B5)
+    error = Color(0xFFF2B8B5),
+    inverseSurface = Color(0xFFE2E3E1),
+    inverseOnSurface = Color(0xFF191C1B),
+    inversePrimary = GmailBlue
 )
 
 val AvatarPalette = listOf(

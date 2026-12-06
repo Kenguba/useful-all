@@ -1,5 +1,14 @@
 package asia.jpedu.mail.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.ScrollState
@@ -11,18 +20,24 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -30,6 +45,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.AlternateEmail
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.Check
@@ -37,6 +53,7 @@ import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Inbox
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.MarkEmailRead
 import androidx.compose.material.icons.filled.MarkEmailUnread
@@ -46,37 +63,55 @@ import androidx.compose.material.icons.filled.Outbox
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxState
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberSwipeToDismissBoxState
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.sp
 import asia.jpedu.mail.data.model.AddressItemDto
@@ -152,7 +187,7 @@ fun GmailCompactFilterChip(
         color = bgColor,
         border = border,
         modifier = Modifier
-            .height(32.dp)
+            .height(28.dp)
             .clip(RoundedCornerShape(8.dp))
             .clickable(onClick = onClick)
     ) {
@@ -197,29 +232,33 @@ fun GmailSearchTopBar(
         modifier = Modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(horizontal = 12.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        IconButton(
-            onClick = onMenuOrBackClick,
-            modifier = Modifier.size(40.dp)
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(CircleShape)
+                .clickable(role = Role.Button, onClick = onMenuOrBackClick),
+            contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = if (showBackButton) Icons.AutoMirrored.Filled.ArrowBack else Icons.Default.Menu,
                 contentDescription = if (showBackButton) "返回" else "打开菜单",
-                tint = MaterialTheme.colorScheme.onSurface
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(22.dp)
             )
         }
 
         Surface(
-            shape = RoundedCornerShape(28.dp),
+            shape = RoundedCornerShape(20.dp),
             color = MaterialTheme.colorScheme.surface,
             shadowElevation = 0.5.dp,
             tonalElevation = 1.dp,
             modifier = Modifier
                 .weight(1f)
-                .height(48.dp)
+                .height(40.dp)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -276,7 +315,7 @@ fun GmailSearchTopBar(
                 .clickable(onClick = onAvatarClick)
                 .padding(2.dp)
         ) {
-            SenderAvatar(label = avatarLabel, size = 36.dp, showRing = true)
+            SenderAvatar(label = avatarLabel, size = 30.dp, showRing = true)
         }
     }
 }
@@ -302,7 +341,7 @@ fun SelectionTopBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .statusBarsPadding()
-                .height(64.dp)
+                .height(50.dp)
                 .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -373,83 +412,199 @@ fun SwipeableMailListRow(
     onStarClick: () -> Unit,
     onSwipeDelete: () -> Unit,
     onSwipeToggleRead: () -> Unit,
-    menuContent: (@Composable (dismiss: () -> Unit) -> Unit)? = null
+    menuContent: (@Composable (dismiss: () -> Unit) -> Unit)? = null,
+    slideOutOnDelete: Boolean = true,
+    resetSignal: Int = 0,
+    modifier: Modifier = Modifier
 ) {
-    val dismissState = rememberSwipeToDismissBoxState(
-        confirmValueChange = { value ->
-            when (value) {
-                SwipeToDismissBoxValue.EndToStart -> {
-                    onSwipeDelete()
-                    false
-                }
-                SwipeToDismissBoxValue.StartToEnd -> {
-                    if (canToggleRead) {
-                        onSwipeToggleRead()
+    val latestSlideOut by rememberUpdatedState(slideOutOnDelete)
+    val latestCanToggleRead by rememberUpdatedState(canToggleRead)
+    val latestOnDelete by rememberUpdatedState(onSwipeDelete)
+    val latestOnToggleRead by rememberUpdatedState(onSwipeToggleRead)
+
+    var isDismissed by remember(mail.id) { mutableStateOf(false) }
+    var deleteDispatched by remember(mail.id) { mutableStateOf(false) }
+    var lastResetSignal by remember(mail.id) { mutableStateOf(resetSignal) }
+
+    val haptic = LocalHapticFeedback.current
+    val density = LocalDensity.current
+
+    val dismissState = remember(mail.id, density) {
+        SwipeToDismissBoxState(
+            initialValue = SwipeToDismissBoxValue.Settled,
+            density = density,
+            confirmValueChange = { value ->
+                when (value) {
+                    SwipeToDismissBoxValue.StartToEnd -> {
+                        if (latestSlideOut) {
+                            true
+                        } else {
+                            latestOnDelete()
+                            false
+                        }
                     }
-                    false
+                    SwipeToDismissBoxValue.EndToStart -> {
+                        if (latestCanToggleRead) {
+                            latestOnToggleRead()
+                        }
+                        false
+                    }
+                    SwipeToDismissBoxValue.Settled -> true
                 }
-                SwipeToDismissBoxValue.Settled -> false
-            }
+            },
+            positionalThreshold = { totalDistance -> totalDistance * 0.35f }
+        )
+    }
+    val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+
+    val swipeDirection by remember(dismissState) {
+        derivedStateOf { dismissState.dismissDirection }
+    }
+    val thresholdCrossed by remember(dismissState) {
+        derivedStateOf {
+            dismissState.targetValue == SwipeToDismissBoxValue.StartToEnd ||
+                dismissState.targetValue == SwipeToDismissBoxValue.EndToStart
         }
+    }
+    val iconScaleState = animateFloatAsState(
+        targetValue = if (thresholdCrossed) 1.12f else 0.86f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMedium
+        ),
+        label = "swipeIconScale"
     )
 
-    SwipeToDismissBox(
-        state = dismissState,
-        enableDismissFromStartToEnd = canToggleRead && !isSelectionMode,
-        enableDismissFromEndToStart = !isSelectionMode,
-        gesturesEnabled = !isSelectionMode,
-        backgroundContent = {
-            val direction = dismissState.dismissDirection
-            val bgColor = when (direction) {
-                SwipeToDismissBoxValue.EndToStart -> MaterialTheme.colorScheme.errorContainer
-                SwipeToDismissBoxValue.StartToEnd -> MaterialTheme.colorScheme.primaryContainer
-                else -> Color.Transparent
-            }
-            val alignment = when (direction) {
-                SwipeToDismissBoxValue.EndToStart -> Alignment.CenterEnd
-                else -> Alignment.CenterStart
-            }
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 10.dp, vertical = 3.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(bgColor)
-                    .padding(horizontal = 20.dp),
-                contentAlignment = alignment
-            ) {
-                when (direction) {
-                    SwipeToDismissBoxValue.EndToStart -> {
-                        Icon(
-                            imageVector = Icons.Default.DeleteOutline,
-                            contentDescription = "滑动删除",
-                            tint = MaterialTheme.colorScheme.onErrorContainer
-                        )
-                    }
-                    SwipeToDismissBoxValue.StartToEnd -> {
-                        Icon(
-                            imageVector = if (mail.isUnread) Icons.Default.MarkEmailRead else Icons.Default.MarkEmailUnread,
-                            contentDescription = "切换已读",
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
-                    }
-                    else -> Unit
-                }
+    LaunchedEffect(thresholdCrossed) {
+        if (thresholdCrossed) {
+            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+        }
+    }
+
+    LaunchedEffect(dismissState.currentValue) {
+        if (dismissState.currentValue == SwipeToDismissBoxValue.StartToEnd &&
+            latestSlideOut &&
+            !deleteDispatched
+        ) {
+            deleteDispatched = true
+            isDismissed = true
+            latestOnDelete()
+        }
+    }
+
+    LaunchedEffect(resetSignal) {
+        if (resetSignal != lastResetSignal) {
+            lastResetSignal = resetSignal
+            if (isDismissed || deleteDispatched || dismissState.currentValue != SwipeToDismissBoxValue.Settled) {
+                dismissState.snapTo(SwipeToDismissBoxValue.Settled)
+                deleteDispatched = false
+                isDismissed = false
             }
         }
+    }
+
+    LaunchedEffect(isDismissed) {
+        if (isDismissed) {
+            delay(12000L)
+            dismissState.snapTo(SwipeToDismissBoxValue.Settled)
+            deleteDispatched = false
+            isDismissed = false
+        }
+    }
+
+    val deleteBgColor = if (isDark) Color(0xFFB3261E) else Color(0xFFD93025)
+    val readBgColor = MaterialTheme.colorScheme.primary
+    val readIconTint = MaterialTheme.colorScheme.onPrimary
+    val padHPx = with(density) { 10.dp.roundToPx() }
+    val padVPx = with(density) { 3.dp.roundToPx() }
+    val gapPx = with(density) { 6.dp.roundToPx() }
+    val fadeRangePx = with(density) { 24.dp.toPx() }.coerceAtLeast(1f)
+
+    AnimatedVisibility(
+        visible = !isDismissed,
+        enter = expandVertically(animationSpec = tween(200)) + fadeIn(animationSpec = tween(140)),
+        exit = shrinkVertically(animationSpec = tween(200)) + fadeOut(animationSpec = tween(140)),
+        modifier = modifier
     ) {
-        MailListRow(
-            mail = mail,
-            showRecipientBadge = showRecipientBadge,
-            isStarred = isStarred,
-            isSelected = isSelected,
-            isSelectionMode = isSelectionMode,
-            onClick = onClick,
-            onLongClick = onLongClick,
-            onAvatarClick = onAvatarClick,
-            onStarClick = onStarClick,
-            menuContent = menuContent
-        )
+        SwipeToDismissBox(
+            state = dismissState,
+            enableDismissFromStartToEnd = !isSelectionMode,
+            enableDismissFromEndToStart = canToggleRead && !isSelectionMode,
+            gesturesEnabled = !isSelectionMode,
+            backgroundContent = {
+                val isDelete = swipeDirection == SwipeToDismissBoxValue.StartToEnd
+                val isToggleRead = swipeDirection == SwipeToDismissBoxValue.EndToStart
+                val pillColor = when {
+                    isDelete -> deleteBgColor
+                    isToggleRead -> readBgColor
+                    else -> Color.Transparent
+                }
+                Box(modifier = Modifier.fillMaxSize()) {
+                    if (isDelete || isToggleRead) {
+                        Box(
+                            modifier = Modifier
+                                .layout { measurable, constraints ->
+                                    val raw = runCatching { dismissState.requireOffset() }.getOrDefault(0f)
+                                    val offsetPx = if (raw.isFinite()) raw else 0f
+                                    val maxPillW = (constraints.maxWidth - padHPx * 2).coerceAtLeast(0)
+                                    val pillH = (constraints.maxHeight - padVPx * 2).coerceAtLeast(0)
+                                    val pillW = (abs(offsetPx) - gapPx).roundToInt().coerceIn(0, maxPillW)
+                                    val placeable = measurable.measure(Constraints.fixed(pillW, pillH))
+                                    layout(constraints.maxWidth, constraints.maxHeight) {
+                                        if (pillW > 0) {
+                                            val x = if (offsetPx >= 0f) {
+                                                padHPx
+                                            } else {
+                                                constraints.maxWidth - padHPx - pillW
+                                            }
+                                            placeable.placeRelative(x, padVPx)
+                                        }
+                                    }
+                                }
+                                .clip(CircleShape)
+                                .clipToBounds()
+                                .background(pillColor),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = if (isDelete) {
+                                    Icons.Default.DeleteOutline
+                                } else if (mail.isUnread) {
+                                    Icons.Default.MarkEmailRead
+                                } else {
+                                    Icons.Default.MarkEmailUnread
+                                },
+                                contentDescription = if (isDelete) "滑动删除" else "切换已读",
+                                tint = if (isDelete) Color.White else readIconTint,
+                                modifier = Modifier
+                                    .requiredSize(22.dp)
+                                    .graphicsLayer {
+                                        val raw = runCatching { dismissState.requireOffset() }.getOrDefault(0f)
+                                        val revealed = if (raw.isFinite()) (abs(raw) - gapPx).coerceAtLeast(0f) else 0f
+                                        alpha = (revealed / fadeRangePx).coerceIn(0f, 1f)
+                                        val s = iconScaleState.value
+                                        scaleX = s
+                                        scaleY = s
+                                    }
+                            )
+                        }
+                    }
+                }
+            }
+        ) {
+            MailListRow(
+                mail = mail,
+                showRecipientBadge = showRecipientBadge,
+                isStarred = isStarred,
+                isSelected = isSelected,
+                isSelectionMode = isSelectionMode,
+                onClick = onClick,
+                onLongClick = onLongClick,
+                onAvatarClick = onAvatarClick,
+                onStarClick = onStarClick,
+                menuContent = menuContent
+            )
+        }
     }
 }
 
@@ -938,4 +1093,190 @@ fun JmailMenuDivider(modifier: Modifier = Modifier) {
         thickness = JmailMenuHairline,
         color = if (isDark) cs.outlineVariant else cs.outlineVariant.copy(alpha = 0.85f)
     )
+}
+
+@Composable
+fun JmailSnackbarHost(
+    hostState: SnackbarHostState,
+    modifier: Modifier = Modifier
+) {
+    SnackbarHost(
+        hostState = hostState,
+        modifier = modifier.fillMaxWidth()
+    ) { data ->
+        val actionLabel = data.visuals.actionLabel
+        val hasAction = !actionLabel.isNullOrBlank()
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = 48.dp),
+            shape = RoundedCornerShape(2.dp),
+            color = MaterialTheme.colorScheme.inverseSurface,
+            contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+            tonalElevation = 0.dp,
+            shadowElevation = 0.dp
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = if (hasAction) 4.dp else 16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = data.visuals.message,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.inverseOnSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(vertical = 12.dp)
+                )
+                if (!actionLabel.isNullOrBlank()) {
+                    TextButton(
+                        onClick = { data.performAction() },
+                        colors = ButtonDefaults.textButtonColors(
+                            contentColor = MaterialTheme.colorScheme.inversePrimary
+                        ),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                    ) {
+                        Text(
+                            text = actionLabel,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun JmailCompactBottomBar(
+    isAllMails: Boolean,
+    unreadCount: Int,
+    onSelectAllMails: () -> Unit,
+    onSelectMailboxes: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 1.dp
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            HorizontalDivider(
+                thickness = 0.5.dp,
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .defaultMinSize(minHeight = 50.dp)
+                    .selectableGroup(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                CompactBottomBarItem(
+                    label = "全部邮件",
+                    icon = Icons.Default.Inbox,
+                    selected = isAllMails,
+                    badgeCount = unreadCount,
+                    onClick = onSelectAllMails,
+                    modifier = Modifier.weight(1f)
+                )
+                CompactBottomBarItem(
+                    label = "邮箱列表",
+                    icon = Icons.Default.AlternateEmail,
+                    selected = !isAllMails,
+                    badgeCount = 0,
+                    onClick = onSelectMailboxes,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CompactBottomBarItem(
+    label: String,
+    icon: ImageVector,
+    selected: Boolean,
+    badgeCount: Int,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val indicatorColor = if (selected) {
+        MaterialTheme.colorScheme.secondaryContainer
+    } else {
+        Color.Transparent
+    }
+    val iconTint = if (selected) {
+        MaterialTheme.colorScheme.onSecondaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    val labelColor = if (selected) {
+        MaterialTheme.colorScheme.onSurface
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+
+    Column(
+        modifier = modifier
+            .defaultMinSize(minHeight = 50.dp)
+            .selectable(
+                selected = selected,
+                onClick = onClick,
+                role = Role.Tab
+            ),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .size(width = 52.dp, height = 24.dp)
+                .background(color = indicatorColor, shape = CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            BadgedBox(
+                badge = {
+                    if (badgeCount > 0) {
+                        Badge(
+                            containerColor = MaterialTheme.colorScheme.error,
+                            contentColor = MaterialTheme.colorScheme.onError
+                        ) {
+                            Text(
+                                text = if (badgeCount > 99) "99+" else badgeCount.toString(),
+                                fontSize = 9.sp,
+                                lineHeight = 10.sp,
+                                maxLines = 1
+                            )
+                        }
+                    }
+                }
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = iconTint,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(2.dp))
+        Text(
+            text = label,
+            fontSize = 11.sp,
+            lineHeight = 12.sp,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            color = labelColor,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
 }
