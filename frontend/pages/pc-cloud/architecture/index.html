@@ -42,18 +42,18 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
 *{box-sizing:border-box;scrollbar-width:none;-ms-overflow-style:none}
 *::-webkit-scrollbar{display:none}
 html{scroll-behavior:smooth}
-:root[data-accent="0"]{--t-accent:#1989AC;--t-pagebg:#EEF6FA}
-:root[data-accent="1"]{--t-accent:#059669;--t-pagebg:#F2FBF7}
-:root[data-accent="2"]{--t-accent:#4F46E5;--t-pagebg:#F4F6FC}
-:root[data-accent="3"]{--t-accent:#16A34A;--t-pagebg:#F6FAF5}
-:root[data-accent="4"]{--t-accent:#0D9488;--t-pagebg:#F2F9FA}
-:root[data-accent="5"]{--t-accent:#334155;--t-pagebg:#F5F7FA}
-:root[data-accent="6"]{--t-accent:#6D28D9;--t-pagebg:#F8F5FD}
-:root[data-accent="7"]{--t-accent:#DB2777;--t-pagebg:#FDF6F9}
-:root[data-accent="8"]{--t-accent:#EA580C;--t-pagebg:#FCF9F4}
-:root[data-accent="9"]{--t-accent:#9333EA;--t-pagebg:#FAF6FC}
-:root[data-accent="10"]{--t-accent:#CA8A04;--t-pagebg:#FAF9F2}
-:root[data-accent="11"]{--t-accent:#1989AC;--t-pagebg:#F2F8FA}
+:root[data-accent="0"]{--t-accent:#1989AC;--t-pagebg:#EEF6FA;--t-orb1:#BCE0FD;--t-orb2:#93C5FD}
+:root[data-accent="1"]{--t-accent:#059669;--t-pagebg:#F2FBF7;--t-orb1:#A7F3D0;--t-orb2:#6EE7B7}
+:root[data-accent="2"]{--t-accent:#4F46E5;--t-pagebg:#F4F6FC;--t-orb1:#A5F3FC;--t-orb2:#818CF8}
+:root[data-accent="3"]{--t-accent:#16A34A;--t-pagebg:#F6FAF5;--t-orb1:#D9F99D;--t-orb2:#86EFAC}
+:root[data-accent="4"]{--t-accent:#0D9488;--t-pagebg:#F2F9FA;--t-orb1:#99F6E4;--t-orb2:#7DD3FC}
+:root[data-accent="5"]{--t-accent:#334155;--t-pagebg:#F5F7FA;--t-orb1:#CBD5E1;--t-orb2:#93C5FD}
+:root[data-accent="6"]{--t-accent:#6D28D9;--t-pagebg:#F8F5FD;--t-orb1:#E9D5FF;--t-orb2:#C4B5FD}
+:root[data-accent="7"]{--t-accent:#DB2777;--t-pagebg:#FDF6F9;--t-orb1:#FBCFE8;--t-orb2:#FDA4AF}
+:root[data-accent="8"]{--t-accent:#EA580C;--t-pagebg:#FCF9F4;--t-orb1:#FDE68A;--t-orb2:#FDBA74}
+:root[data-accent="9"]{--t-accent:#9333EA;--t-pagebg:#FAF6FC;--t-orb1:#F5D0FE;--t-orb2:#FECDD3}
+:root[data-accent="10"]{--t-accent:#CA8A04;--t-pagebg:#FAF9F2;--t-orb1:#FEF08A;--t-orb2:#FDE047}
+:root[data-accent="11"]{--t-accent:#1989AC;--t-pagebg:#F2F8FA;--t-orb1:#8FDBB8;--t-orb2:#9CC8F7}
 :root,[data-theme="dark"],[data-theme="black"]{color-scheme:dark;--bg:#090D16;--bg2:#0D1422;--surface:#151F32;--surface2:#1B273D;--surface3:#223049;--border:#26262e;--border-soft:#1b1b21;--text:#F8FAFC;--text2:#c6c6cd;--muted:#8e8e97;--faint:#5f5f68;--accent:var(--t-accent,#1989AC);--accent-soft:color-mix(in srgb,var(--t-accent,#1989AC) 13%,transparent);--ok:#3fb97f;--ok-soft:rgba(63,185,127,.12);--warn:#e0a63f;--warn-soft:rgba(224,166,63,.12);--idle:#8e8e97;--idle-soft:rgba(142,142,150,.12);--edge:#3a3a44;--edge-soft:#2a2a33;--grid-dot:rgba(255,255,255,.055);--shadow:0 1px 2px rgba(0,0,0,.5)}
 [data-theme="black"]{--bg:#000000;--bg2:#000000;--surface:#1C1C1E;--surface2:#2C2C2E;--surface3:#3A3A3C;--border:#38383A;--border-soft:#2C2C2E;--text:#FFFFFF;--text2:#8D8D93}
 [data-theme="light"]{color-scheme:light;--bg:var(--t-pagebg,#F4F8FC);--bg2:#fafafa;--surface:#fff;--surface2:#f7f7f8;--surface3:#efeff1;--border:#dcdce1;--border-soft:#e7e7ea;--text:#101013;--text2:#3c3c43;--muted:#6d6d76;--faint:#9a9aa2;--accent:var(--t-accent,#1989AC);--accent-soft:color-mix(in srgb,var(--t-accent,#1989AC) 9%,transparent);--ok:#178a52;--ok-soft:rgba(23,138,82,.09);--warn:#a86e0d;--warn-soft:rgba(168,110,13,.1);--idle:#6d6d76;--idle-soft:rgba(109,109,118,.1);--edge:#b9b9c1;--edge-soft:#d5d5db;--grid-dot:rgba(16,16,19,.07);--shadow:0 1px 2px rgba(16,16,19,.05)}
@@ -63,6 +63,7 @@ a{color:inherit;text-decoration:none}
 a:hover{color:var(--accent)}
 .wrap{max-width:1180px;margin:0 auto;padding:0 20px 72px}
 .page-head{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:4px 0 14px;position:relative;z-index:300;background:var(--bg)}
+[data-theme="light"] .page-head{background-color:#FFFFFF;background-image:radial-gradient(115% 185px at 26% calc(100% - 120px),color-mix(in srgb,var(--t-orb1,#BCE0FD) 42%,transparent) 0%,transparent 88%),radial-gradient(115% 185px at 74% calc(100% - 120px),color-mix(in srgb,var(--t-orb2,#93C5FD) 42%,transparent) 0%,transparent 88%)}
 .theme-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:28px;min-height:28px;padding:0 10px;background:var(--surface2);color:var(--text2);border:1px solid var(--border);border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;flex:none;white-space:nowrap;font-family:inherit}
 .theme-btn:hover{border-color:var(--faint);color:var(--text)}
 /* 三态三图标交叉淡入淡出：light 太阳、dark 半实心圆、black 全实心月亮，按 data-mode 三值显隐（与 data-theme 同值镜像），iOS 式缓入缓出 */
