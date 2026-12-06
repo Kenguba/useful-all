@@ -541,3 +541,7 @@ details.about summary{cursor:pointer;color:var(--text-secondary);font-weight:600
 .skl::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 32%,rgba(255,255,255,.6) 50%,transparent 68%);transform:translateX(-100%);animation:sklFlow 1.35s ease-in-out infinite}
 [data-dark="true"] .skl::after{background:linear-gradient(100deg,transparent 32%,rgba(255,255,255,.09) 50%,transparent 68%)}
 @keyframes sklFlow{to{transform:translateX(100%)}}
+
+/* 深/黑去发光（ken 2026-12-06）：彩色光晕在深色/纯黑下屏蔽，浅色不受影响 */
+[data-dark="true"]{--search-glow:rgba(0,0,0,0)!important}
+[data-dark="true"] .today-tools .t-search input:focus,[data-dark="true"] .f-field input:focus,[data-dark="true"] .f-field textarea:focus,[data-dark="true"] .f-field select:focus{box-shadow:0 0 0 2px rgba(255,255,255,.35)}
