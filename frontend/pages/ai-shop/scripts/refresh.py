@@ -1662,6 +1662,11 @@ def main():
     with open(os.path.join(DATA, 'board.json'), 'w', encoding='utf-8') as f:
         json.dump(board, f, ensure_ascii=False, separators=(',', ':'))
     try:
+        import board_pb
+        board_pb.write_board_sidecars(board, DATA)  # board.pb（前端传输，校验后落盘）+ history 每轮备份；失败不影响主产出
+    except Exception as e:
+        print(f'board sidecars skipped: {e}', file=sys.stderr)
+    try:
         _seen = set(); _items = []
         for _d in _baitq:
             _k = _d['url'].split('?')[0]
