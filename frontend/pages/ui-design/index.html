@@ -1540,7 +1540,13 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
     .sidebar-brand-title { cursor: pointer; }
     .field-icon-btn.on { color: var(--theme-accent); }
 
-  </style>
+  /* 深/黑去发光（ken 2026-12-06）：彩色光晕在深色/纯黑下屏蔽，浅色不受影响 */
+[data-dark="true"]{--search-glow:rgba(0,0,0,0)!important}
+[data-dark="true"][data-holo="true"] .refresh-btn,[data-dark="true"][data-holo="true"] .submit-cta-btn{background:var(--refresh-btn-bg)}
+[data-dark="true"][data-holo="true"] .action-circle-btn{background:var(--send-circle-bg)}
+[data-dark="true"] .sidebar-brand-dot{box-shadow:none}
+[data-dark="true"] .floating-input:focus{box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+</style>
 </head>
 <body>
 
