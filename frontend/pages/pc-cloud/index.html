@@ -6172,14 +6172,21 @@ window.__aiYunChainActivate = function () {
         animTimer = null;
       }
     }
+    /* 手势期几何缓存：防读写交错逼回流 */
+    var vpCache = null, applyRaf = 0;
     function markInteracting() {
       stopAnim();
       canvas.classList.add("interacting");
+      if (!vpCache) { var r0 = viewport.getBoundingClientRect(); vpCache = { left: r0.left, top: r0.top, w: viewport.clientWidth, h: viewport.clientHeight }; }
       if (idleTimer) clearTimeout(idleTimer);
       idleTimer = setTimeout(function () {
         canvas.classList.remove("interacting");
         idleTimer = null;
+        vpCache = null;
       }, 180);
+    }
+    function scheduleApply() {
+      if (!applyRaf) applyRaf = requestAnimationFrame(function () { applyRaf = 0; apply(); });
     }
     function runAnimated(fn) {
       if (!reduced) {
@@ -6203,8 +6210,8 @@ window.__aiYunChainActivate = function () {
       return Math.min(Math.max(t, -m), vsize - size + m);
     }
     function clampPan() {
-      view.x = clampAxis(view.x, L.w * view.s, viewport.clientWidth);
-      view.y = clampAxis(view.y, L.h * view.s, viewport.clientHeight);
+      view.x = clampAxis(view.x, L.w * view.s, vpCache ? vpCache.w : viewport.clientWidth);
+      view.y = clampAxis(view.y, L.h * view.s, vpCache ? vpCache.h : viewport.clientHeight);
     }
     function apply() {
       clampPan();
@@ -6260,10 +6267,10 @@ window.__aiYunChainActivate = function () {
       view.x = cx - (cx - view.x) * (ns / view.s);
       view.y = cy - (cy - view.y) * (ns / view.s);
       view.s = ns;
-      apply();
+      scheduleApply();
     }
     function viewPoint(clientX, clientY) {
-      var rect = viewport.getBoundingClientRect();
+      var rect = vpCache || viewport.getBoundingClientRect();
       return {
         x: clientX - rect.left,
         y: clientY - rect.top
@@ -6331,7 +6338,7 @@ window.__aiYunChainActivate = function () {
           markInteracting();
           view.x += dx;
           view.y += dy;
-          apply();
+          scheduleApply();
         }
       } else if (pointers.size === 2) {
         gestureMoved = true;
