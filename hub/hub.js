@@ -5,6 +5,11 @@
  * scripts); the shell only loads, mounts and suspends them. Module DOM and
  * state are never unloaded; exit suspends the module's window/document
  * listeners (its own unmount), re-entry resumes them — zero new requests.
+ * Single-source markup (2026-12-06): pipeline modules keep NO ui.html copy
+ * any more — the shell fetches each site's own index.html from its real
+ * directory and extracts the [data-mod] fragment at runtime (see
+ * fetchModuleUI), so hub and subdomain serve literally the same markup;
+ * styles and app code were already single-sourced in frontend/shared/.
  */
 (function () {
   'use strict';
@@ -19,7 +24,7 @@
   var BASE = '/hub/modules/';
   /* 资源版本戳：改任何 hub/模块文件，必须同步 bump 这里的 MV 与根 index.html 里 hub.js/hub.css 的 ?v=，
      否则 CDN 对 .js 有 4 小时缓存，会出现新 ui.html 配旧 module.js 的混搭（2026-11-09 实测 ip 模块中招） */
-  var MV = '20261206d';
+  var MV = '20261206e';
   var MODULES = {
     phone: { proj: 'cloud-phone', dir: '/frontend/pages/phone-cloud/', tier: 'light' },
     '2fa': { proj: '2fa-auth',    dir: '/frontend/pages/2fa-auth/',    tier: 'light' },
@@ -32,11 +37,17 @@
      * true would defer shops.json to first directory/search use inside the
      * hub; do not flip until ken decides. */
     ai:    { proj: 'ai-shop',     dir: '/frontend/pages/ai-shop/',     tier: 'ondemand', lazyShops: false },
-    /* ip (phase 4): pipeline module like the others, but its code alone is
-     * ~187KB and it probes realtime APIs the moment it boots — ondemand
-     * tier, NOT in PRELOAD_ORDER; focus warm downloads ui/css/js only
-     * (modulepreload never evaluates, so warming cannot start a probe). */
-    ip:    { proj: 'ip-check',    dir: '/frontend/pages/ip-check/',    tier: 'ondemand' },
+    /* ip (phase 4; single-sourced 2026-12-06): ip never took the
+     * shared-source split the other five did — its hub package stayed a
+     * verbatim extraction copy (module.js ~114KB + module.css ~65KB of
+     * the site's own code, drifting on every site edit). It therefore
+     * joins pan as a sub-application: the frame loads its own index from
+     * its real directory, the one copy ip.xxxxx.asia serves. Its code
+     * (~187KB) probes realtime APIs the moment it boots, but a subapp
+     * frame is created only on first entry and warm() skips subapps, so
+     * nothing probes before the user actually enters — same guarantee
+     * the ondemand tier gave it. */
+    ip:    { proj: 'ip-check',    dir: '/frontend/pages/ip-check/',    tier: 'subapp', subapp: true },
     /* pan (phase 4): the only multi-file self-SPA. NOT extracted — mounted
      * as a sub-application: an iframe in the module root loads its own
      * index from its real directory and bootstraps in its own document
@@ -55,7 +66,21 @@
      * the strong intent signal here, exactly like ai/ip. Its runtime
      * poster paths ("assets/posters/..." inside finds.json) are rebased
      * by the pipeline's per-mount relative-URL watcher. */
-    ui:    { proj: 'ui-design',   dir: '/frontend/pages/ui-design/',   tier: 'ondemand' }
+    ui:    { proj: 'ui-design',   dir: '/frontend/pages/ui-design/',   tier: 'ondemand' },
+    /* registry-only (ken, 2026-12-06): the six sites that stay OFF the
+     * homepage — no portalProjects card, no fly-out entry, no preload.
+     * They are registered so the shell can still reach each one as a
+     * sub-application (deep link / programmatic entry only); the frame
+     * loads the site's own index from its real directory, the single
+     * copy its subdomain serves, and the standalone is untouched.
+     * pc's architecture page rides inside pc's own directory tree;
+     * media's motion sub-site inside media's. */
+    pc:     { proj: 'pc-cloud',      dir: '/frontend/pages/pc-cloud/',      tier: 'subapp', subapp: true },
+    wechat: { proj: 'wechat-bridge', dir: '/frontend/pages/wechat-bridge/', tier: 'subapp', subapp: true },
+    blog:   { proj: 'blog-notes',    dir: '/frontend/pages/blog-notes/',    tier: 'subapp', subapp: true },
+    media:  { proj: 'media-notes',   dir: '/frontend/pages/media-notes/',   tier: 'subapp', subapp: true },
+    tech:   { proj: 'tech-notes',    dir: '/frontend/pages/tech-notes/',    tier: 'subapp', subapp: true },
+    mail:   { proj: 'mail-inbox',    dir: '/frontend/pages/mail-inbox/',    tier: 'subapp', subapp: true }
   };
   var PRELOAD_ORDER = ['phone', '2fa', 'skill']; /* sequential, lightest first; code+ui only, never data */
   var byProj = {};
@@ -78,6 +103,24 @@
     return jsonCache[url];
   }
   var api = { fetchText: fetchText, fetchJSON: fetchJSON, modules: MODULES };
+
+  /* single-source module UI: fetch the site's OWN index.html from its
+   * real directory and extract its [data-mod] fragment, scripts stripped
+   * — exactly what build-module.py used to copy into ui.html by hand.
+   * The parsed document is inert (nothing in it executes); the fragment
+   * is the same markup the subdomain entry serves. fetchText caches the
+   * page, so warm() and entry share the one request. */
+  function fetchModuleUI(name) {
+    var cfg = MODULES[name];
+    return fetchText(cfg.dir).then(function (html) {
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      var src = doc.querySelector('[data-mod="' + name + '"]') || doc.querySelector('[data-mod]');
+      if (!src) throw new Error('no [data-mod] fragment in ' + cfg.dir);
+      var scripts = src.querySelectorAll('script');
+      for (var i = scripts.length - 1; i >= 0; i--) scripts[i].remove();
+      return src.innerHTML;
+    });
+  }
 
   /* ---------- view layer ---------- */
   var view = document.createElement('div'); view.id = 'hubView';
@@ -127,11 +170,11 @@
     st.status = 'loading';
     loadCssOnce(name);
     /* no placeholder skeleton (ken, 2026-11-09): the module's own
-     * ui.html is its real frame, header included — it paints the
+     * [data-mod] fragment is its real frame, header included — it paints the
      * moment it lands and the module's data fills in behind the
      * skeletons that page itself defines. A generic invented
      * skeleton here matched nothing and hid the header. */
-    st.promise = fetchText(BASE + name + '/ui.html?v=' + MV).then(function (html) {
+    st.promise = fetchModuleUI(name).then(function (html) {
       root.innerHTML = html;                       /* UI first: real frame up */
       return import(BASE + name + '/module.js?v=' + MV);  /* then the module's own code */
     }).then(function (mod) {
@@ -169,7 +212,7 @@
     f.className = 'subappFrame';
     f.title = name;
     f.src = MODULES[name].dir;
-    f.addEventListener('load', function () { attachPanPtr(f); st.status = 'ready'; });
+    f.addEventListener('load', function () { attachSubappPtr(f); st.status = 'ready'; });
     root.appendChild(f);
     st.frame = f;
     return Promise.resolve(true);
@@ -254,7 +297,7 @@
   function warm(name) {
     if (MODULES[name] && MODULES[name].subapp) return; /* pan: any warm boots the app and fires realtime API calls — entry only */
     if (warmed[name] || (state[name] && state[name].status !== 'idle')) return; warmed[name] = 1;
-    fetchText(BASE + name + '/ui.html?v=' + MV).catch(function () {});
+    fetchText(MODULES[name].dir).catch(function () {}); /* primes the fetchModuleUI cache key */
     var pl = document.createElement('link');
     pl.rel = 'preload'; pl.as = 'style'; pl.href = BASE + name + '/module.css?v=' + MV;
     document.head.appendChild(pl);
@@ -457,11 +500,12 @@
   trackPull(document, shellScrollTops, function () { return true; }, function (target) {
     return !current && onHomeCard(target);
   });
-  /* pan: touches land in the frame's own document, so the same tracker is
-   * attached there after every frame load (each reload swaps in a fresh
+  /* sub-application frames (pan, ip, the registry-only sites): touches
+   * land in the frame's own document, so the same tracker is attached
+   * there after every frame load (each reload swaps in a fresh
    * document). The frame is same-origin (its src is the site's own
    * directory on this host), and its scroll model is window-level. */
-  function attachPanPtr(frame) {
+  function attachSubappPtr(frame) {
     try {
       var doc = frame.contentDocument;
       if (!doc || doc.__hubPtrTracked) return;
@@ -470,7 +514,7 @@
       trackPull(doc, function () {
         var w = frame.contentWindow; if (!w) return null;
         return [w.scrollY || 0];
-      }, function () { return current === 'pan'; });
+      }, function () { return !!(current && MODULES[current] && MODULES[current].subapp); });
     } catch (e) {}
   }
 
