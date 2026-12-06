@@ -64,10 +64,12 @@
 [data-mod="skill"] .theme-mode-btn.pressing{transform:scale(.9);box-shadow:0 0 0 4px var(--search-glow)}
 [data-mod="skill"] .sun-moon-svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;transition:transform .45s cubic-bezier(0.4,0,0.2,1),opacity .45s cubic-bezier(0.4,0,0.2,1)}
 [data-mod="skill"] .theme-mode-btn.rotating .sun-moon-svg{transform:rotate(180deg) scale(.85)}
-[data-mod="skill"] .theme-panel-backdrop{position:fixed;inset:0;z-index:98;background:rgba(15,23,42,.18);opacity:0;pointer-events:none;transition:opacity .25s ease}
+[data-mod="skill"] .theme-panel-backdrop{position:fixed;inset:0;z-index:98;background:rgba(15,23,42,.82);opacity:0;pointer-events:none;transition:opacity .25s ease}
 [data-mod="skill"] .theme-panel-backdrop.open{opacity:1;pointer-events:auto}
-[data-mod="skill"] .theme-popover-panel{position:absolute;top:46px;right:0;width:292px;max-width:86vw;background:var(--card-bg);border:none;border-radius:24px;padding:14px;box-shadow:0 20px 40px -10px rgba(15,23,42,.18),0 4px 16px rgba(15,23,42,.06);z-index:101;opacity:0;transform:translateY(-10px) scale(.92);transform-origin:top right;pointer-events:none;user-select:none;transition:opacity .26s cubic-bezier(0.22,1,0.36,1),transform .3s cubic-bezier(0.34,1.56,0.64,1)}
+[data-mod="skill"][data-dark="true"] .theme-panel-backdrop{background:rgba(3,7,18,.9)}
+[data-mod="skill"] .theme-popover-panel{position:absolute;top:46px;right:0;background:var(--card-bg);border:none;padding:14px;box-shadow:0 20px 40px -10px rgba(15,23,42,.18),0 4px 16px rgba(15,23,42,.06);z-index:101;opacity:0;transform:translateY(-10px) scale(.92);transform-origin:top right;pointer-events:none;user-select:none;transition:opacity .26s cubic-bezier(0.22,1,0.36,1),transform .3s cubic-bezier(0.34,1.56,0.64,1)}
 [data-mod="skill"][data-dark="true"] .theme-popover-panel{background:var(--card-bg);box-shadow:0 22px 44px -8px rgba(0,0,0,.55)}
+[data-mod="skill"][data-mode="black"] .theme-popover-panel{background:rgba(28,28,30,.97);border-color:#38383A}
 [data-mod="skill"] .theme-popover-panel.open{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
 [data-mod="skill"] .panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 4px}
 [data-mod="skill"] .panel-title{font-size:12px;font-weight:800;color:var(--text-primary)}

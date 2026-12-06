@@ -194,23 +194,24 @@
       position: fixed;
       inset: 0;
       z-index: 98;
-      background: rgba(15, 23, 42, 0.06);
+      background: rgba(15, 23, 42, .82);
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s ease;
     }
+[data-mod="ai"][data-dark="true"] .theme-panel-backdrop{
+      background: rgba(3, 7, 18, .9);
+    }
 [data-mod="ai"] .theme-popover-panel{
       position: absolute;
       top: 48px;
       right: 0;
-      width: 292px;
       background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       border: 1px solid rgba(255, 255, 255, 0.9);
-      border-radius: 24px;
       padding: 14px;
       box-shadow: 0 20px 40px -10px rgba(15, 23, 42, 0.18),
                   0 4px 16px rgba(15, 23, 42, 0.06);
@@ -261,13 +262,17 @@
       box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.6), 0 2px 5px rgba(15, 23, 42, 0.1);
     }
 [data-mod="ai"] .shop-title{
-      font-size: 25px;
+      font-size: 20px;
       font-weight: 800;
       color: var(--text-primary);
       display: flex;
-      align-items: center;
+      align-items: flex-end;
+      line-height: 1;
       gap: 8px;
       letter-spacing: -0.3px;
+    }
+[data-mod="ai"] .shop-title>span{
+      transform: translateY(.5px);
     }
 [data-mod="ai"] .shop-subtitle{
       font-size: 13px;
