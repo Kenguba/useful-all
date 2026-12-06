@@ -9,6 +9,7 @@ import asia.jpedu.mail.data.model.AuthMode
 import asia.jpedu.mail.data.model.DefaultMailView
 import asia.jpedu.mail.data.model.LocalDraft
 import asia.jpedu.mail.data.model.ThemeMode
+import asia.jpedu.mail.notification.ActiveNoticeRecord
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 
@@ -63,8 +64,10 @@ data class LocalSentMail(
 class SessionStore(context: Context) {
 
     private val gson = Gson()
+    private val notifPrefs = context.applicationContext.getSharedPreferences(NOTIF_PREF_NAME, Context.MODE_PRIVATE)
 
-    private val prefs: SharedPreferences = runCatching {
+    private val prefs: SharedPreferences by lazy {
+        runCatching {
         val masterKey = MasterKey.Builder(context)
             .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
             .build()
@@ -75,8 +78,7 @@ class SessionStore(context: Context) {
             EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
             EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
         )
-    }.getOrElse {
-        context.getSharedPreferences(PREF_NAME_FALLBACK, Context.MODE_PRIVATE)
+        }.getOrElse { context.getSharedPreferences(PREF_NAME_FALLBACK, Context.MODE_PRIVATE) }
     }
 
     fun loadSession(): SessionData {
@@ -160,7 +162,8 @@ class SessionStore(context: Context) {
                 .getOrDefault(ThemeMode.SYSTEM),
             defaultMailView = runCatching { DefaultMailView.valueOf(viewName ?: DefaultMailView.HTML.name) }
                 .getOrDefault(DefaultMailView.HTML),
-            pageSize = pageSize
+            pageSize = pageSize,
+            newMailNotificationsEnabled = prefs.getBoolean(KEY_PREF_NOTIF_ENABLED, true)
         )
     }
 
@@ -169,6 +172,7 @@ class SessionStore(context: Context) {
             .putString(KEY_PREF_THEME, preferences.themeMode.name)
             .putString(KEY_PREF_DEFAULT_VIEW, preferences.defaultMailView.name)
             .putInt(KEY_PREF_PAGE_SIZE, preferences.pageSize.coerceIn(10, 50))
+            .putBoolean(KEY_PREF_NOTIF_ENABLED, preferences.newMailNotificationsEnabled)
             .apply()
     }
 
@@ -235,17 +239,37 @@ class SessionStore(context: Context) {
         return updated
     }
 
-    private fun accountKey(session: SessionData): String {
-        val host = normalizeBaseUrl(session.baseUrl)
-        return when (session.authMode) {
-            AuthMode.ADMIN -> "ADMIN|$host"
-            AuthMode.ADDRESS_JWT -> "JWT|$host|${session.currentAddress.lowercase().ifBlank { session.addressJwt.take(16) }}"
-        }
+    fun isNotifPermissionPrompted(): Boolean = notifPrefs.getBoolean(KEY_NOTIF_PROMPTED, false)
+    fun setNotifPermissionPrompted(v: Boolean) { notifPrefs.edit().putBoolean(KEY_NOTIF_PROMPTED, v).apply() }
+    fun getMailWatermark(key: String): Long = notifPrefs.getLong(KEY_WM + key, -1L)
+    fun setMailWatermark(key: String, id: Long) { notifPrefs.edit().putLong(KEY_WM + key, id).commit() }
+    fun clearMailWatermark(key: String) { notifPrefs.edit().remove(KEY_WM + key).commit() }
+
+    fun loadActiveNotices(key: String): List<ActiveNoticeRecord> = notifPrefs.getString(KEY_ACTIVE + key, null)?.let {
+        runCatching { gson.fromJson<List<ActiveNoticeRecord>>(it, object : TypeToken<List<ActiveNoticeRecord>>() {}.type) }.getOrNull()
+    } ?: emptyList()
+
+    fun saveActiveNotices(key: String, r: List<ActiveNoticeRecord>) {
+        notifPrefs.edit().apply { if (r.isEmpty()) remove(KEY_ACTIVE + key) else putString(KEY_ACTIVE + key, gson.toJson(r)) }.commit()
     }
 
     companion object {
         private const val PREF_NAME = "jmail_secure_prefs"
         private const val PREF_NAME_FALLBACK = "jmail_fallback_prefs"
+        private const val NOTIF_PREF_NAME = "jmail_notif_state"
+        private const val KEY_NOTIF_PROMPTED = "notif_perm_prompted"
+        private const val KEY_WM = "wm|"
+        private const val KEY_ACTIVE = "active|"
+        private const val KEY_PREF_NOTIF_ENABLED = "pref_new_mail_notif_enabled"
+
+        fun hasCanonicalAccountKey(s: SessionData): Boolean =
+            s.authMode == AuthMode.ADMIN || s.currentAddress.trim().isNotEmpty()
+
+        fun accountKey(s: SessionData): String {
+            val host = normalizeBaseUrl(s.baseUrl)
+            return if (s.authMode == AuthMode.ADMIN) "ADMIN|$host"
+            else "JWT|$host|${s.currentAddress.trim().lowercase().ifBlank { s.addressJwt.trim().takeLast(16) }}"
+        }
         private const val KEY_AUTH_MODE = "auth_mode"
         private const val KEY_BASE_URL = "base_url"
         private const val KEY_ADMIN_PASSWORD = "admin_password"

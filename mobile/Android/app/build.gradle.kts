@@ -107,9 +107,11 @@ dependencies {
     // WebView enhancements
     implementation("androidx.webkit:webkit:1.12.1")
 
+    // Background periodic mail polling
+    implementation("androidx.work:work-runtime-ktx:2.10.0")
+
     testImplementation("junit:junit:4.13.2")
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
-
 // CI rebuild marker 2026-12-06: repackage after ken reported install failure on previous download

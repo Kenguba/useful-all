@@ -70,6 +70,7 @@ import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.material.icons.filled.ManageAccounts
 import androidx.compose.material.icons.filled.MoveToInbox
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.ReportGmailerrorred
 import androidx.compose.material.icons.filled.RestoreFromTrash
@@ -107,6 +108,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -120,6 +122,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -138,6 +143,7 @@ import asia.jpedu.mail.data.model.DefaultMailView
 import asia.jpedu.mail.data.model.ParsedMail
 import asia.jpedu.mail.data.model.SentMailItem
 import asia.jpedu.mail.data.model.ThemeMode
+import asia.jpedu.mail.notification.MailNotificationDispatcher
 import asia.jpedu.mail.ui.components.GmailCompactFilterChip
 import asia.jpedu.mail.ui.components.GmailSearchTopBar
 import asia.jpedu.mail.ui.components.JmailCompactBottomBar
@@ -207,6 +213,7 @@ fun MainScreen(
         }
     }
 
+    LaunchedEffect(state.overlayDismissSeq) { if (state.overlayDismissSeq > 0L) { closeAccountOverlays(); showCreateDialog = false; pendingDeleteMailbox = null; pendingClearInboxMailbox = null; pendingClearSentMailbox = null; showDeleteCurrentAddressConfirm = false; pendingPermDeleteMail = null; showBatchPermDeleteConfirm = false; showEmptyTrashConfirm = false; drawerState.close() } }
     LaunchedEffect(showAddAccount, state.authLoading, state.authError) {
         if (!showAddAccount) {
             addAccountWasLoading = false
@@ -680,6 +687,7 @@ fun MainScreen(
                 state = state,
                 avatarLabel = avatarLabel,
                 onBack = { showAccountSettings = false },
+                onToggleNotif = { viewModel.updatePreferences(state.appPreferences.copy(newMailNotificationsEnabled = it)) },
                 onLogout = {
                     closeAccountOverlays()
                     viewModel.logout()
@@ -2510,9 +2518,18 @@ private fun AccountSettingsScreen(
     state: JmailUiState,
     avatarLabel: String,
     onBack: () -> Unit,
+    onToggleNotif: (Boolean) -> Unit,
     onLogout: () -> Unit,
     onDeleteCurrentAddress: () -> Unit
 ) {
+    val ctx = LocalContext.current
+    val owner = LocalLifecycleOwner.current
+    val notifOn = state.appPreferences.newMailNotificationsEnabled
+    var notifOk by remember { mutableStateOf(MailNotificationDispatcher.hasNotificationPermission(ctx)) }
+    DisposableEffect(owner) {
+        val o = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_RESUME) notifOk = MailNotificationDispatcher.hasNotificationPermission(ctx) }
+        owner.lifecycle.addObserver(o); onDispose { owner.lifecycle.removeObserver(o) }
+    }
     val isAdmin = state.session.authMode == AuthMode.ADMIN
     val name = if (isAdmin) "管理员账号" else state.session.currentAddress.substringBefore("@").ifBlank { "单邮箱凭据" }
     val email = if (isAdmin) formatAccountHost(state.session.baseUrl) else state.session.currentAddress.ifBlank { formatAccountHost(state.session.baseUrl) }
@@ -2543,6 +2560,22 @@ private fun AccountSettingsScreen(
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Notifications, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(16.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("新邮件通知", style = MaterialTheme.typography.bodyLarge)
+                        Text("每 15 分钟自查", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Switch(notifOn, onToggleNotif)
+                }
+                if (notifOn && !notifOk) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("系统通知权限未开启", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
+                        TextButton({ MailNotificationDispatcher.openSystemSettings(ctx) }) { Text("前往设置") }
+                    }
+                }
+                HorizontalDivider(thickness = 2.dp, color = gapColor)
                 AccountPanelActionRow(label = "退出当前登录", onClick = onLogout) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.Logout,

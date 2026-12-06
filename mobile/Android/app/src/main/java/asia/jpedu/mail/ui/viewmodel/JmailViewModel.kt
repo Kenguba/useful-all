@@ -21,6 +21,9 @@ import asia.jpedu.mail.data.model.ParsedMail
 import asia.jpedu.mail.data.model.SendMailRequest
 import asia.jpedu.mail.data.model.SentMailItem
 import asia.jpedu.mail.data.repository.JmailRepository
+import asia.jpedu.mail.notification.MailNotificationDispatcher
+import asia.jpedu.mail.notification.MailPollScheduler
+import asia.jpedu.mail.notification.NotificationTapPayload
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -155,7 +158,8 @@ data class JmailUiState(
 
     val snackbarMessage: String? = null,
     val snackbarActionLabel: String? = null,
-    val snackbarSeq: Long = 0L
+    val snackbarSeq: Long = 0L,
+    val overlayDismissSeq: Long = 0L
 ) {
     val isSelectionMode: Boolean
         get() = selectedMailIds.isNotEmpty()
@@ -208,7 +212,9 @@ data class JmailUiState(
 
 class JmailViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val repository = JmailRepository(SessionStore(application.applicationContext))
+    private val sessionStore = SessionStore(application.applicationContext)
+    private val repository = JmailRepository(sessionStore)
+    private val appCtx get() = getApplication<Application>().applicationContext
     private val _uiState = MutableStateFlow(
         JmailUiState(
             session = repository.getSession(),
@@ -236,6 +242,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     private var senderBalancesRequestSeq = 0L
     private var senderConfigRequestSeq = 0L
     private var senderBalancesLoaded = false
+    private var pendingNotifTap: NotificationTapPayload? = null
     private var sessionEpoch = 0L
     private val mailboxCache = LinkedHashMap<String, MailboxMailCache>()
 
@@ -246,6 +253,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             _uiState.update { it.copy(savedAccounts = saved) }
             bootstrapAfterLogin()
         } else {
+            MailPollScheduler.cancel(appCtx)
             loadPublicOpenSettings(session.baseUrl, session.customAuth)
         }
     }
@@ -425,16 +433,14 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 repository.refreshAddressSettingsIfNeeded().onSuccess { cfg ->
                     val refreshed = repository.getSession()
                     val saved = repository.upsertCurrentAccount()
-                    _uiState.update {
-                        it.copy(
-                            session = refreshed,
-                            sendBalance = cfg.sendBalance,
-                            savedAccounts = saved
-                        )
-                    }
+                    _uiState.update { it.copy(session = refreshed, sendBalance = cfg.sendBalance, savedAccounts = saved) }
+                    recordInboxWm(refreshed, _uiState.value.mails)
+                    pendingNotifTap?.let(::handleNotificationTap)
                 }
             }
         }
+        syncPoll()
+        pendingNotifTap?.let(::handleNotificationTap)
         refreshMails()
         refreshFolderCounts()
         if (currentSession.authMode == AuthMode.ADMIN) {
@@ -452,6 +458,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             _uiState.update { it.copy(authLoading = true, authError = null) }
             repository.loginAdmin(baseUrl, password, customAuth)
                 .onSuccess { settings ->
+                    stopNotifs(false)
                     val domains = settings?.domains?.ifEmpty {
                         settings.defaultDomains.ifEmpty { listOf("jpedu.asia") }
                     } ?: listOf("jpedu.asia")
@@ -485,6 +492,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             _uiState.update { it.copy(authLoading = true, authError = null) }
             repository.loginAddressJwt(baseUrl, jwt, customAuth)
                 .onSuccess {
+                    stopNotifs(false)
                     val saved = repository.upsertCurrentAccount()
                     _uiState.update {
                         it.copy(
@@ -513,6 +521,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             _uiState.update { it.copy(authLoading = true, authError = null) }
             repository.createPublicAddressAndLogin(baseUrl, name, domain, customAuth)
                 .onSuccess { addr ->
+                    stopNotifs(false)
                     val saved = repository.upsertCurrentAccount()
                     _uiState.update {
                         it.copy(
@@ -536,6 +545,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
 
     fun logout() {
         pendingDeleteJob?.cancel()
+        stopNotifs(true)
         resetMailBuckets()
         repository.logout()
         val session = repository.getSession()
@@ -608,6 +618,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
 
     fun switchAccount(account: SavedAccount) {
         pendingDeleteJob?.cancel()
+        stopNotifs(false)
         resetMailBuckets()
         repository.switchToAccount(account)
         val saved = repository.upsertCurrentAccount()
@@ -635,13 +646,62 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun updatePreferences(newPrefs: AppPreferences) {
-        val oldPageSize = _uiState.value.appPreferences.pageSize
+        val old = _uiState.value.appPreferences
         repository.savePreferences(newPrefs)
         _uiState.update { it.copy(appPreferences = newPrefs) }
-        if (newPrefs.pageSize != oldPageSize && _uiState.value.session.isLoggedIn) {
+        if (newPrefs.newMailNotificationsEnabled != old.newMailNotificationsEnabled) {
+            canonicalKey()?.let { k ->
+                MailNotificationDispatcher.dismissAll(appCtx, k)
+                if (newPrefs.newMailNotificationsEnabled) { sessionStore.clearMailWatermark(k); alignWm(k) }
+            }
+            syncPoll()
+        }
+        if (newPrefs.pageSize != old.pageSize && _uiState.value.session.isLoggedIn) {
             refreshMails()
-            if (_uiState.value.session.authMode == AuthMode.ADMIN) {
-                refreshAddresses()
+            if (_uiState.value.session.authMode == AuthMode.ADMIN) refreshAddresses()
+        }
+    }
+
+    fun consumeNotifPermPrompt(): Boolean = if (sessionStore.isNotifPermissionPrompted()) false else { sessionStore.setNotifPermissionPrompted(true); true }
+
+    fun onNotificationPermissionGranted() {
+        canonicalKey()?.let { if (sessionStore.getMailWatermark(it) < 0L) alignWm(it) }
+        syncPoll()
+    }
+
+    fun handleNotificationTap(p: NotificationTapPayload) {
+        val st = _uiState.value
+        val key = canonicalKey(st.session) ?: run { pendingNotifTap = p; return }
+        pendingNotifTap = null
+        if (key != p.accountKey) {
+            _uiState.update { it.copy(snackbarMessage = "该通知属于其他账号，请先切换", snackbarActionLabel = null, snackbarSeq = it.snackbarSeq + 1) }
+            return
+        }
+        if (st.composeOpen) repository.saveDraft(st.draft)
+        if (p.isSummary) MailNotificationDispatcher.dismissAll(appCtx, key)
+        else if (p.mailId > 0L) MailNotificationDispatcher.dismissForReadMails(appCtx, key, setOf(p.mailId))
+        senderConfigFetchJob?.cancel(); senderConfigFetchJob = null
+        _uiState.update { it.copy(currentTab = MainTab.ALL_MAILS, drawerFolder = DrawerFolder.ALL_MAIL, selectedMail = null, selectedSentMail = null, showSettingsScreen = false, showAdminCenterScreen = false, showSenderBalancesScreen = false, composeOpen = false, quickFilter = MailQuickFilter.ALL, credentialDialogAddress = null, senderConfigAddress = null, overlayDismissSeq = it.overlayDismissSeq + 1) }
+        val box = p.targetMailbox?.trim()?.takeIf { it.isNotEmpty() }
+        if (st.session.authMode == AuthMode.ADMIN && box != null) openMailbox(box) else closeMailbox()
+    }
+
+    private fun canonicalKey(s: SessionData = _uiState.value.session): String? =
+        if (s.isLoggedIn && SessionStore.hasCanonicalAccountKey(s)) SessionStore.accountKey(s) else null
+
+    private fun syncPoll() = _uiState.value.let { MailPollScheduler.sync(appCtx, it.session.isLoggedIn, it.appPreferences.newMailNotificationsEnabled) }
+    private fun stopNotifs(clearTap: Boolean) { canonicalKey()?.let { MailNotificationDispatcher.dismissAll(appCtx, it) }; MailPollScheduler.cancel(appCtx); if (clearTap) pendingNotifTap = null }
+    private fun dismissNotifs(ids: Set<Long>) { if (ids.isNotEmpty()) canonicalKey()?.let { MailNotificationDispatcher.dismissForReadMails(appCtx, it, ids) } }
+    private fun recordWm(k: String, id: Long) { if (sessionStore.getMailWatermark(k).let { it < 0L || id > it }) sessionStore.setMailWatermark(k, id) }
+    private fun recordInboxWm(s: SessionData, items: List<ParsedMail>, zero: Boolean = false) {
+        if (_uiState.value.activeMailboxFilter == null && _uiState.value.drawerFolder == DrawerFolder.ALL_MAIL) canonicalKey(s)?.let { k -> (items.maxOfOrNull { it.id } ?: if (zero) 0L else null)?.let { recordWm(k, it) } }
+    }
+
+    private fun alignWm(key: String) {
+        val ep = sessionEpoch
+        viewModelScope.launch {
+            repository.fetchMails(limit = 1, offset = 0).onSuccess { (items, _) ->
+                if (ep == sessionEpoch && canonicalKey() == key) recordWm(key, items.maxOfOrNull { it.id } ?: 0L)
             }
         }
     }
@@ -895,7 +955,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 _uiState.update { it.copy(snackbarMessage = lastErr ?: "更新邮件状态失败", snackbarActionLabel = null, snackbarSeq = it.snackbarSeq + 1) }
                 return@launch
             }
-            if (targetState != MAIL_STATE_NORMAL) removeMailsFromCache(ok) else mailboxCache.clear()
+            if (targetState != MAIL_STATE_NORMAL) { removeMailsFromCache(ok); dismissNotifs(ok) } else mailboxCache.clear()
             lastUndoStateAction = if (allowUndo) UndoMailStateAction(ok.toSet(), revertState, targetState) else null
             val failed = ids.size - ok.size
             _uiState.update { st ->
@@ -991,7 +1051,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             ids.forEach { id -> repository.deleteMail(id).onSuccess { deleted.add(id) }.onFailure { lastErr = it.message } }
             if (epoch != sessionEpoch) return@launch
             if (deleted.isNotEmpty()) {
-                removeMailsFromCache(deleted)
+                removeMailsFromCache(deleted); dismissNotifs(deleted)
                 val newStarred = _uiState.value.starredIds - deleted
                 repository.saveStarredIds(newStarred)
                 _uiState.update { st ->
@@ -1053,7 +1113,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             ids.forEach { id ->
                 repository.updateMailReadStatus(id, markUnread).onSuccess { updatedIds.add(id) }.onFailure { failed++ }
             }
-            if (updatedIds.isNotEmpty()) mapCachedMails { if (it.id in updatedIds) it.copy(isUnread = markUnread) else it }
+            if (updatedIds.isNotEmpty()) { mapCachedMails { if (it.id in updatedIds) it.copy(isUnread = markUnread) else it }; if (!markUnread) dismissNotifs(updatedIds) }
             _uiState.update { st ->
                 st.copy(
                     mails = st.mails.map { if (it.id in updatedIds) it.copy(isUnread = markUnread) else it },
@@ -1217,6 +1277,8 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                     if (isStaleMailReq(epoch, seq)) return@onSuccess
                     val hasMore = items.size >= limit && items.size < total
                     putMailboxCache(key, MailboxMailCache(items, total, hasMore))
+                    if (_uiState.value.openSettings?.enableMailReadStatus == true) dismissNotifs(items.filterNot { it.isUnread }.map { it.id }.toSet())
+                    if (key == ALL_MAILBOX_KEY) recordInboxWm(_uiState.value.session, items, true)
                     _uiState.update { st ->
                         if (isStaleMailReq(epoch, seq, key, st)) st else st.copy(
                             mailsOwnerKey = key,
@@ -1786,6 +1848,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun selectMail(mail: ParsedMail) {
+        dismissNotifs(setOf(mail.id))
         _uiState.update { it.copy(selectedMail = mail) }
         val state = _uiState.value
         if (
@@ -1838,7 +1901,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             repository.deleteMail(mail.id)
                 .onSuccess {
                     val deleted = setOf(mail.id)
-                    removeMailsFromCache(deleted)
+                    removeMailsFromCache(deleted); dismissNotifs(deleted)
                     val newStarred = _uiState.value.starredIds - mail.id
                     repository.saveStarredIds(newStarred)
                     _uiState.update { st ->
@@ -1870,6 +1933,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             repository.updateMailReadStatus(mail.id, markUnread)
                 .onSuccess {
                     mapCachedMails { if (it.id == mail.id) it.copy(isUnread = markUnread) else it }
+                    if (!markUnread) dismissNotifs(setOf(mail.id))
                     _uiState.update { st ->
                         st.copy(
                             mails = st.mails.map { if (it.id == mail.id) it.copy(isUnread = markUnread) else it },

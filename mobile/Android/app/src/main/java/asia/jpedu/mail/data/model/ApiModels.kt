@@ -21,7 +21,8 @@ enum class DefaultMailView {
 data class AppPreferences(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val defaultMailView: DefaultMailView = DefaultMailView.HTML,
-    val pageSize: Int = 20
+    val pageSize: Int = 20,
+    val newMailNotificationsEnabled: Boolean = true
 )
 
 data class OpenSettingsResponse(

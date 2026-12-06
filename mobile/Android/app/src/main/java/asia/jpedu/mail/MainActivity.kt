@@ -1,32 +1,52 @@
 package asia.jpedu.mail
 
+import android.Manifest
+import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import asia.jpedu.mail.data.model.ThemeMode
+import asia.jpedu.mail.notification.MailNotificationDispatcher
 import asia.jpedu.mail.ui.screens.LoginScreen
 import asia.jpedu.mail.ui.screens.MainScreen
 import asia.jpedu.mail.ui.theme.JmailTheme
 import asia.jpedu.mail.ui.viewmodel.JmailViewModel
 
 class MainActivity : ComponentActivity() {
+    private val vm: JmailViewModel by viewModels()
+    private val notifPermLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) vm.onNotificationPermissionGranted()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        MailNotificationDispatcher.ensureChannel(this)
+        if (savedInstanceState == null && ((intent?.flags ?: 0) and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) {
+            MailNotificationDispatcher.extractTapPayload(intent)?.let { vm.handleNotificationTap(it) }
+        }
         enableEdgeToEdge()
         setContent {
-            val vm: JmailViewModel = viewModel()
             val state by vm.uiState.collectAsStateWithLifecycle()
             val darkTheme = when (state.appPreferences.themeMode) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
                 ThemeMode.LIGHT -> false
                 ThemeMode.DARK -> true
             }
-
+            LaunchedEffect(state.session.isLoggedIn, state.appPreferences.newMailNotificationsEnabled) {
+                if (state.session.isLoggedIn && state.appPreferences.newMailNotificationsEnabled &&
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    !MailNotificationDispatcher.hasRuntimePostPermission(this@MainActivity) &&
+                    vm.consumeNotifPermPrompt()
+                ) notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
             JmailTheme(darkTheme = darkTheme) {
                 if (!state.session.isLoggedIn) {
                     LoginScreen(
@@ -35,23 +55,20 @@ class MainActivity : ComponentActivity() {
                         availableDomains = state.availableDomains,
                         loading = state.authLoading,
                         error = state.authError,
-                        onLoginAdmin = { baseUrl, password, customAuth ->
-                            vm.loginAdmin(baseUrl, password, customAuth)
-                        },
-                        onLoginJwt = { baseUrl, jwt, customAuth ->
-                            vm.loginAddressJwt(baseUrl, jwt, customAuth)
-                        },
-                        onCreatePublicAddress = { baseUrl, name, domain, customAuth ->
-                            vm.createPublicAddressAndLogin(baseUrl, name, domain, customAuth)
-                        }
+                        onLoginAdmin = { b, p, c -> vm.loginAdmin(b, p, c) },
+                        onLoginJwt = { b, j, c -> vm.loginAddressJwt(b, j, c) },
+                        onCreatePublicAddress = { b, n, d, c -> vm.createPublicAddressAndLogin(b, n, d, c) }
                     )
                 } else {
-                    MainScreen(
-                        state = state,
-                        viewModel = vm
-                    )
+                    MainScreen(state = state, viewModel = vm)
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        MailNotificationDispatcher.extractTapPayload(intent)?.let { vm.handleNotificationTap(it) }
     }
 }
