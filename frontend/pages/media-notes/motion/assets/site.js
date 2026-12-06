@@ -269,6 +269,24 @@
     function fail() { ready[p.pack] = 'failed'; tiles.forEach(function (tl) { if (tl.el.pack === p.pack) breakTile(tl); }); }
     document.head.appendChild(s);
   }
+  /* Packs load on demand: a pack's code is fetched when its section first
+   * approaches the viewport, or at once when a detail view needs it. Tile
+   * stages are aspect-ratio placeholders, so nothing shifts when code lands. */
+  var packWanted = {}; // pack -> load started
+  function ensurePack(id) {
+    if (packWanted[id]) return;
+    var p = packBy[id];
+    if (!p) return;
+    packWanted[id] = true;
+    loadPack(p);
+  }
+  var packIO = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      packIO.unobserve(en.target);
+      ensurePack(en.target.getAttribute('data-pack'));
+    });
+  }, { rootMargin: '800px 0px' }) : null;
 
   // ------------------------------------------------------------------ drawing
   var tiles = [];        // { el, a, box, pick, nameEl, subEl, canvas, ctx, visible, dirty, offset, broken }
@@ -348,6 +366,7 @@
   var grid = $('#grid');
   function buildGrid() {
     if (io) io.disconnect();
+    if (packIO) packIO.disconnect();
     tiles = [];
     packHeaders = [];
     grid.textContent = '';
@@ -395,6 +414,7 @@
         list,
       ]);
       grid.appendChild(sec);
+      if (packIO) packIO.observe(sec);
     });
     applyFilter();
     scheduleFrame();
@@ -579,6 +599,7 @@
   function openDetail(id) {
     var el = elBy[id];
     if (!el) return closeDetail(true);
+    ensurePack(el.pack); // the detail canvas needs this pack's code now, not at scroll time
     var first = !dlg.open;
     state.open = id;
     fillDetail(el);
@@ -902,7 +923,7 @@
   buildChips();
   buildGrid();
   renderTray();
-  CAT.packs.forEach(loadPack);
+  if (!packIO) CAT.packs.forEach(loadPack); // no IntersectionObserver: keep the old load-everything boot
   scheduleFrame();
   syncFromHash();
   if ((state.cb || state.pack !== 'all') && !hashId()) $('#gallery').scrollIntoView({ block: 'start' }); // opened by an agent: go straight to the samples
