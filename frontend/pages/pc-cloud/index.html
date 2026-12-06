@@ -288,16 +288,17 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
   /* 第 12 套幻彩全息：ai-shop 头部没有光斑流光动画，流光只保留在主题面板的色点预览上；
      头部渐变直接用第 12 套自己的两团淡色（#8FDBB8 / #9CC8F7）走同一条径向渐变 */
 
-  .title-lockup{display:flex;align-items:flex-end;gap:8px;margin-top:6px;padding-right:158px}
-  .lang-btn{appearance:none;-webkit-appearance:none;cursor:pointer;height:38px;padding:0 12px;border-radius:999px;background:var(--pill-surface);border:1px solid var(--card-border);color:var(--text-secondary);box-shadow:var(--pill-shadow);display:flex;align-items:center;gap:6px;font:inherit;font-size:12px;font-weight:600;white-space:nowrap;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+  .title-lockup{display:flex;align-items:flex-end;gap:8px;position:relative;z-index:102}
+  .lang-btn{appearance:none;-webkit-appearance:none;cursor:pointer;height:38px;padding:0 16px;border-radius:999px;background:var(--pill-surface);border:1px solid var(--card-border);color:var(--text-primary);box-shadow:var(--pill-shadow);display:flex;align-items:center;gap:7px;font:inherit;font-size:13.5px;position:relative;z-index:102;font-weight:600;white-space:nowrap;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
   .lang-btn:active{transform:scale(.95)}
-  .lang-btn svg{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .lang-btn svg{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:var(--theme-accent);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
   @media(hover:hover){.lang-btn:hover{color:var(--text-primary)}}
   .title-lockup svg{width:24px;height:24px;flex:none;display:block}
-.title-lockup h1{transform:translateY(.5px)}
-  .theme-anchor{position:absolute;top:16px;right:14px;z-index:50;display:flex;align-items:center;gap:8px}
+.title-lockup h1{font-size:20px;transform:translateY(.5px)}
+  .top-row{display:flex;justify-content:space-between;align-items:center;gap:12px;position:relative;z-index:102}
+  .theme-anchor{position:relative;display:flex;align-items:center;gap:10px;flex:none}
   .theme-btn{
-    appearance:none;-webkit-appearance:none;padding:0;cursor:pointer;
+    appearance:none;-webkit-appearance:none;padding:0;cursor:pointer;position:relative;z-index:102;
     width:38px;height:38px;border-radius:50%;
     background:var(--pill-surface);border:1px solid var(--card-border);color:var(--text-secondary);
     box-shadow:var(--pill-shadow);
@@ -2155,6 +2156,8 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
 
   <!-- 顶部标题区 -->
   <div class="top">
+    <div class="top-row">
+    <div class="title-lockup"><svg width="24" height="24" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="13" width="46" height="32" rx="5"/><path d="M21 36a5.5 5.5 0 0 1 .9-10.9A7 7 0 0 1 35 27a5 5 0 0 1-1 9z" fill="currentColor" stroke="none"/><path d="M32 45v6M22 54h20"/></svg><h1>云电脑</h1></div>
     <div class="theme-anchor">
       <button class="lang-btn" id="langBtn" type="button" aria-label="切换语言 / Switch language"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg><span id="langText">中文</span></button>
       <script>(function(){if(window.__pcLang==='en'){var lt=document.getElementById('langText');if(lt)lt.textContent='English';}})();</script>
@@ -2176,7 +2179,8 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
         </template></template>
       </div>
     </div>
-    <div class="title-lockup"><svg width="24" height="24" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2563eb"/><rect x="9" y="13" width="46" height="32" rx="5" fill="none" stroke="#fff" stroke-width="4"/><path d="M21 36a5.5 5.5 0 0 1 .9-10.9A7 7 0 0 1 35 27a5 5 0 0 1-1 9z" fill="#fff"/><path d="M32 45v6M22 54h20" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg><h1>云电脑</h1></div>
+    </div>
+
     <div class="stats" aria-label="汇总">
       <a class="stat" href="#sec-ai"><b class="num">4 台</b><span>云电脑</span></a>
       <a class="stat" href="#sec-server"><b class="num">1 台</b><span>服务器</span></a>
