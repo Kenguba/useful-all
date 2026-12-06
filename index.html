@@ -1260,13 +1260,14 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
     r.setAttribute('data-mode',st.b?'black':(st.d?'dark':'light'));
     if(st.d){r.setAttribute('data-dark','true');if(st.b)r.style.removeProperty('--page-bg');else r.style.setProperty('--page-bg','#0B111E');}
     else{r.style.setProperty('--page-bg',th[7]);}
+    var mtc=document.getElementById('themeColorMeta');if(mtc)mtc.setAttribute('content',st.b?'#000000':(st.d?'#090D16':th[7]));
     if(th[9])r.setAttribute('data-holo','true');
     r.style.setProperty('--orb-color-1',th[0]);r.style.setProperty('--orb-color-2',th[1]);
     r.style.setProperty('--refresh-btn-bg',th[2]);r.style.setProperty('--send-circle-bg',th[3]);
     r.style.setProperty('--theme-accent',th[4]);r.style.setProperty('--theme-tag-bg',th[5]);
     r.style.setProperty('--theme-tag-text',th[6]);r.style.setProperty('--search-glow',th[8]);})();
   </script>
-<link rel="stylesheet" href="hub/hub.css?v=20261206a">
+<link rel="stylesheet" href="hub/hub.css?v=20261206b">
   <style>html.hub-deep #masterPhoneChassis{visibility:hidden}</style>
   <script>
     /* 深链首帧防闪：直达 /pan、/ai 等短路径时，总汇外壳 hub.js 在 body 末尾才执行，
@@ -2529,6 +2530,7 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
         const el = swatchItemCache[i];
         el.classList.toggle('active', Number(el.getAttribute('data-theme-idx')) === currentGlobalThemeIndex);
       }
+      syncThemeColorMeta();
     }
 
     function renderThemeSwatches() {
@@ -2606,6 +2608,7 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
     /* 三态 mode：light / dark / black（对应 Cookie A 日夜位 1 / 0 / 2），图标按 mode 三值切换：light 太阳、dark 半实心圆、black 全实心月亮；界面不显示状态名 */
     const ICON_SVGS = { light: SUN_SVG, dark: HALF_SVG, black: MOON_SVG };
     function modeOf(){ return isBlackMode ? 'black' : (isDarkMode ? 'dark' : 'light'); }
+    function syncThemeColorMeta(){ var m=document.getElementById('themeColorMeta'); if(m) m.setAttribute('content', isBlackMode ? '#000000' : (isDarkMode ? '#090D16' : allThemes[currentGlobalThemeIndex].pageBg)); }
     let iconMode = null, iconTimer = null;
     function swapModeIcon(mode){
       const icon = document.getElementById('sunMoonIcon'); if (!icon) return;
@@ -2633,6 +2636,7 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
       }
       root.setAttribute('data-mode', modeOf());
       swapModeIcon(modeOf());
+      syncThemeColorMeta();
       saveHomePrefs();
       writeSharedA();
     }
@@ -2698,6 +2702,6 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
     swapModeIcon(modeOf());
     syncStaticUIText();
   </script>
-<script src="hub/hub.js?v=20261206a"></script>
+<script src="hub/hub.js?v=20261206b"></script>
 </body>
 </html>
