@@ -50,8 +50,8 @@
 :root[data-tidx]:not([data-theme="dark"]) .hero,
 :root[data-tidx]:not([data-theme="dark"]) .f-hero {
   background-image:
-    radial-gradient(115% 200px at 26% calc(100% - 4px), color-mix(in srgb, var(--orb-color-1) 42%, transparent) 0%, transparent 88%),
-    radial-gradient(115% 200px at 74% calc(100% - 4px), color-mix(in srgb, var(--orb-color-2) 42%, transparent) 0%, transparent 88%);
+    radial-gradient(115% 185px at 26% calc(100% - 120px), color-mix(in srgb, var(--orb-color-1) 42%, transparent) 0%, transparent 88%),
+    radial-gradient(115% 185px at 74% calc(100% - 120px), color-mix(in srgb, var(--orb-color-2) 42%, transparent) 0%, transparent 88%);
   background-repeat: no-repeat;
 }
 
