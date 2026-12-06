@@ -152,7 +152,7 @@ function __boot() {
   var lt=null; try{var s=localStorage.getItem('2fa-aura-theme'); if(s!==null){var n=parseInt(s,10); if(n>=0&&n<=11) lt=n;}}catch(e){}
   var idx=a?a.t-1:(lt!==null?lt:11);
   document.documentElement.setAttribute('data-theme-idx', idx);
-  if(a){document.documentElement.setAttribute('data-lang-init', a.l==='1'?'en':'zh'); if(a.m==='0'||a.m==='2'){document.documentElement.setAttribute('data-dark','true'); document.documentElement.setAttribute('data-mode', a.m==='2'?'black':'dark'); var mt=document.querySelector('meta[name="theme-color"]'); if(mt)mt.setAttribute('content',a.m==='2'?'#000000':'#0B1120');}}
+  if(a){document.documentElement.setAttribute('data-lang-init', a.l==='1'?'en':'zh'); if(a.m==='0'||a.m==='2'){document.documentElement.setAttribute('data-dark','true'); document.documentElement.setAttribute('data-mode', a.m==='2'?'black':'dark'); var mt=document.querySelector('meta[name="theme-color"]'); if(mt)mt.setAttribute('content',a.m==='2'?'#000000':'#090D16');}}
 }catch(e){}})();
 
 /* ---- original script block #1 (source line 1946) ---- */
@@ -340,7 +340,7 @@ function toggleDarkMode(){
   const mt = document.querySelector('meta[name="theme-color"]');
   /* 三态 mode：light / dark / black（对应 Cookie A 日夜位 1 / 0 / 2），界面不显示状态名 */
   root.setAttribute('data-mode', isBlackMode ? 'black' : (isDarkMode ? 'dark' : 'light'));
-  if (isDarkMode){ root.setAttribute('data-dark', 'true'); if (isBlackMode) root.style.removeProperty('--page-bg'); else root.style.setProperty('--page-bg', '#090D16'); if (mt) mt.setAttribute('content', isBlackMode ? '#000000' : '#0B1120'); }
+  if (isDarkMode){ root.setAttribute('data-dark', 'true'); if (isBlackMode) root.style.removeProperty('--page-bg'); else root.style.setProperty('--page-bg', '#090D16'); if (mt) mt.setAttribute('content', isBlackMode ? '#000000' : '#090D16'); }
   else { root.removeAttribute('data-dark'); const th = allThemes[currentThemeIdx]; root.style.setProperty('--page-bg', th.pageBg); if (mt) mt.setAttribute('content', th.pageBg); }
   writeSharedA();
 }
@@ -609,7 +609,7 @@ startOtpTimer();
 /* ================= Init ================= */
 renderThemeBtnIcon();
 applyTheme(currentThemeIdx);
-if (isDarkMode){ if (isBlackMode){ document.documentElement.style.removeProperty('--page-bg'); const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.setAttribute('content', '#000000'); } else { document.documentElement.style.setProperty('--page-bg', '#090D16'); const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.setAttribute('content', '#0B1120'); } }
+if (isDarkMode){ if (isBlackMode){ document.documentElement.style.removeProperty('--page-bg'); const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.setAttribute('content', '#000000'); } else { document.documentElement.style.setProperty('--page-bg', '#090D16'); const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.setAttribute('content', '#090D16'); } }
 applyLanguage(currentLang, true);
 otpList.innerHTML = emptyNoteHtml();
 updateMeta();
