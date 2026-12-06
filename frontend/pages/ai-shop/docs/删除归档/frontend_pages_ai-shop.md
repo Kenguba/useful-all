@@ -16,3 +16,11 @@
 <script src="https://jpedu.asia/frontend/shared/ai.boot.js?v=20261206m2"></script>
 <script src="https://jpedu.asia/frontend/shared/ai.boot.js?v=20261206m2"></script>
 ```
+
+## 文档搬家
+
+### [D2] Protocol Buffers 选用说明.md 移出至仓根 文档/
+
+- 原位置锚点：frontend/pages/ai-shop/docs/Protocol Buffers 选用说明.md（全文，4,078 B）
+- 删除原因：文档归位——移至仓根目录 `文档/` 下统一存放，ai-shop/docs 不再留此文档；属纯搬家、非内容废弃，原文不在此重复存放
+- 现位置：文档/Protocol Buffers 选用说明.md（完整副本，另加前置「说明」一节，其余八节逐字一致）
