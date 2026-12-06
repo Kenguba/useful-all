@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#0B0E14" />
   <link rel="icon" href="data:," />
   <title>云电脑矩阵框架图</title>
   <style>
@@ -1467,6 +1468,7 @@
     document.getElementById("btn-theme").addEventListener("click", () => {
       state.theme = state.theme === "dark" ? "light" : "dark";
       document.documentElement.setAttribute("data-theme", state.theme);
+      document.getElementById("themeColorMeta").setAttribute("content", state.theme === "dark" ? "#0B0E14" : "#F4F6F9");
       updateToolbarLabels();
     });
 
