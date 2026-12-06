@@ -24,12 +24,12 @@
   var BASE = '/hub/modules/';
   /* 资源版本戳：改任何 hub/模块文件，必须同步 bump 这里的 MV 与根 index.html 里 hub.js/hub.css 的 ?v=，
      否则 CDN 对 .js 有 4 小时缓存，会出现新 ui.html 配旧 module.js 的混搭（2026-11-09 实测 ip 模块中招） */
-  var MV = '20261207k';
+  var MV = '20261207l';
   var COMMON_V = '20261207c2'; /* frontend/shared/common.css: rules shared by the five pipeline sheets, loaded first */
   var MODULES = {
     phone: { proj: 'cloud-phone', dir: '/frontend/pages/phone-cloud/', tier: 'light', cssV: '20261207m3' },
     '2fa': { proj: '2fa-auth',    dir: '/frontend/pages/2fa-auth/',    tier: 'light', cssV: '20261207m4' },
-    skill: { proj: 'skill-board', dir: '/frontend/pages/skill-board/', tier: 'light', cssV: '20261207m3' },
+    skill: { proj: 'skill-board', dir: '/frontend/pages/skill-board/', tier: 'light', cssV: '20261207m6' },
     /* ai is on-demand (heaviest): never in the idle preload order; the
      * focus-card warm path downloads ui/css/js only.
      * uiUrl (2026-12-07): the module UI is fetched from the pipeline-

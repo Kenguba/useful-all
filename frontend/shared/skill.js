@@ -47,7 +47,7 @@ function loadPrefs(){
 /* ================= 界面文案（语言胶囊只翻框架，数据说明保持数据源原文） ================= */
 const STR={
  zh:{
-  title:'全球 <span class="skills-highlight">Skills</span> 使用量排行榜',
+  title:'全球 SKILL',
   subtitle:"两张榜：谁被装得最多（3 个注册中心）+ 谁的源码最值得信（GitHub）",
   refresh:"刷新数据", panelTitle:"12色弥散主题", panelHint:"长按滑动或点击选择",
   searchPh:"搜技能名，过滤所有榜单（如 find-skills）",
@@ -103,7 +103,7 @@ const STR={
   itemsUnit:" 条"
  },
  en:{
-  title:'Global <span class="skills-highlight">Skills</span> Usage Ranking',
+  title:'GLOBAL SKILL',
   subtitle:"Two Leaderboards: Most Installed (3 Registries) + Most Trusted Source (GitHub)",
   refresh:"Refresh", panelTitle:"12 Diffuse Themes", panelHint:"Long-press, slide or tap to pick",
   searchPh:"Search skills across all boards (e.g. find-skills)",
@@ -253,7 +253,7 @@ function applyLang(save=true){
   const s=T();
   document.documentElement.lang=LANG==="zh"?"zh-CN":"en";
   document.getElementById("langText").textContent=LANG==="zh"?"中文":"EN";
-  document.getElementById("mainTitle").innerHTML=s.title;
+  document.querySelector("#mainTitle>span").textContent=s.title;
   document.getElementById("subTitle").textContent=s.subtitle;
   document.getElementById("refreshBtnText").textContent=s.refresh;
   document.getElementById("panelTitle").textContent=s.panelTitle;
