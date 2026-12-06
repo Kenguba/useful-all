@@ -57,6 +57,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AllInbox
 import androidx.compose.material.icons.filled.AlternateEmail
 import androidx.compose.material.icons.filled.CleaningServices
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.DeleteForever
@@ -72,6 +73,7 @@ import androidx.compose.material.icons.filled.MoveToInbox
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.ReportGmailerrorred
 import androidx.compose.material.icons.filled.RestoreFromTrash
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
@@ -112,6 +114,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -127,6 +130,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import asia.jpedu.mail.data.local.SavedAccount
 import asia.jpedu.mail.data.local.SessionData
 import asia.jpedu.mail.data.model.AddressItemDto
+import asia.jpedu.mail.data.model.AddressSenderDto
+import asia.jpedu.mail.data.model.AdminStatisticsResponse
 import asia.jpedu.mail.data.model.AppPreferences
 import asia.jpedu.mail.data.model.AuthMode
 import asia.jpedu.mail.data.model.DefaultMailView
@@ -154,6 +159,8 @@ import kotlinx.coroutines.launch
 
 private enum class TopOverlayScreen {
     MAIN,
+    ADMIN_CENTER,
+    SENDER_BALANCES,
     SETTINGS,
     COMPOSE,
     MAIL_DETAIL,
@@ -249,6 +256,8 @@ fun MainScreen(
         state.composeOpen -> TopOverlayScreen.COMPOSE
         state.selectedSentMail != null -> TopOverlayScreen.SENT_DETAIL
         state.selectedMail != null -> TopOverlayScreen.MAIL_DETAIL
+        isAdmin && state.showSenderBalancesScreen -> TopOverlayScreen.SENDER_BALANCES
+        isAdmin && state.showAdminCenterScreen -> TopOverlayScreen.ADMIN_CENTER
         else -> TopOverlayScreen.MAIN
     }
 
@@ -272,6 +281,8 @@ fun MainScreen(
             state.composeOpen -> viewModel.closeCompose(saveCurrent = true)
             state.selectedSentMail != null -> viewModel.closeSentMail()
             state.selectedMail != null -> viewModel.closeMailDetail()
+            isAdmin && state.showSenderBalancesScreen -> viewModel.closeSenderBalances()
+            isAdmin && state.showAdminCenterScreen -> viewModel.closeAdminCenter()
             state.isSelectionMode -> viewModel.clearSelection()
             inSingleMailboxView -> viewModel.closeMailbox()
             state.drawerFolder != DrawerFolder.ALL_MAIL -> viewModel.selectDrawerFolder(DrawerFolder.ALL_MAIL)
@@ -283,9 +294,13 @@ fun MainScreen(
         AnimatedContent(
         targetState = activeOverlay,
         transitionSpec = {
-            if (targetState != TopOverlayScreen.MAIN && initialState == TopOverlayScreen.MAIN) {
+            val isForward = (targetState != TopOverlayScreen.MAIN && initialState == TopOverlayScreen.MAIN) ||
+                (initialState == TopOverlayScreen.ADMIN_CENTER && targetState == TopOverlayScreen.SENDER_BALANCES)
+            val isBackward = (targetState == TopOverlayScreen.MAIN && initialState != TopOverlayScreen.MAIN) ||
+                (initialState == TopOverlayScreen.SENDER_BALANCES && targetState == TopOverlayScreen.ADMIN_CENTER)
+            if (isForward) {
                 (slideInHorizontally { it / 6 } + fadeIn()) togetherWith fadeOut()
-            } else if (targetState == TopOverlayScreen.MAIN && initialState != TopOverlayScreen.MAIN) {
+            } else if (isBackward) {
                 fadeIn() togetherWith (slideOutHorizontally { it / 6 } + fadeOut())
             } else {
                 fadeIn() togetherWith fadeOut()
@@ -294,6 +309,29 @@ fun MainScreen(
         label = "jmail_overlay_transition"
     ) { screen ->
         when (screen) {
+            TopOverlayScreen.ADMIN_CENTER -> {
+                AdminCenterScreen(
+                    state = state,
+                    snackbarHostState = snackbarHostState,
+                    onBack = { viewModel.closeAdminCenter() },
+                    onRefreshStats = { viewModel.refreshAdminStatistics() },
+                    onOpenSenderBalances = { viewModel.openSenderBalances() },
+                    onOpenMailboxes = {
+                        viewModel.closeAdminCenter()
+                        viewModel.selectTab(MainTab.MAILBOXES)
+                    },
+                    onOpenCreateDialog = { showCreateDialog = true }
+                )
+            }
+            TopOverlayScreen.SENDER_BALANCES -> {
+                SenderBalanceListScreen(
+                    state = state,
+                    snackbarHostState = snackbarHostState,
+                    onBack = { viewModel.closeSenderBalances() },
+                    onRefresh = { viewModel.refreshSenderBalances(isRefresh = true) },
+                    onEditSender = { item -> viewModel.openSenderConfig(item.address, item) }
+                )
+            }
             TopOverlayScreen.SETTINGS -> {
                 SettingsScreen(
                     state = state,
@@ -892,6 +930,17 @@ private fun MainScaffoldContent(
                             onClick = {
                                 scope.launch { drawerState.close() }
                                 onOpenCreateDialog()
+                            },
+                            modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
+                        )
+
+                        NavigationDrawerItem(
+                            label = { Text("管理中心") },
+                            icon = { Icon(Icons.Default.ManageAccounts, contentDescription = null) },
+                            selected = false,
+                            onClick = {
+                                scope.launch { drawerState.close() }
+                                viewModel.openAdminCenter()
                             },
                             modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
                         )
@@ -2279,29 +2328,11 @@ private fun AccountPanelDialog(
                                 )
                             }
                         }
-                        if (stats != null) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                StatPill("邮箱数", "${stats.addressCount}")
-                                StatPill("收件数", "${stats.mailCount}")
-                                StatPill("发件数", "${stats.sendMailCount}")
-                            }
-                            if (stats.activeAddressCount7d != null || stats.activeAddressCount30d != null) {
-                                Text(
-                                    text = "近 7 天活跃邮箱：${stats.activeAddressCount7d ?: 0} · 近 30 天：${stats.activeAddressCount30d ?: 0}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        } else {
-                            Text(
-                                text = "已管邮箱 ${state.addressesTotal} 个 · 收件 ${state.mailsTotal} 封",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
+                        AdminStatsGrid(
+                            stats = stats,
+                            fallbackAddressCount = state.addressesTotal,
+                            fallbackMailCount = state.mailsTotal
+                        )
                     } else {
                         val bal = state.sendBalance
                         Text(
@@ -2541,17 +2572,487 @@ private fun AccountSettingsScreen(
 }
 
 @Composable
-private fun StatPill(label: String, value: String) {
+private fun AdminStatsGrid(
+    stats: AdminStatisticsResponse?,
+    fallbackAddressCount: Int,
+    fallbackMailCount: Int
+) {
+    if (stats != null) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                StatPill("邮箱数", "${stats.addressCount}", modifier = Modifier.weight(1f))
+                StatPill("用户数", "${stats.userCount}", modifier = Modifier.weight(1f))
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                StatPill("收件数", "${stats.mailCount}", modifier = Modifier.weight(1f))
+                StatPill("发件数", "${stats.sendMailCount}", modifier = Modifier.weight(1f))
+            }
+            if (stats.activeAddressCount7d != null || stats.activeAddressCount30d != null) {
+                Text(
+                    text = "近 7 天活跃邮箱：${stats.activeAddressCount7d ?: 0} · 近 30 天：${stats.activeAddressCount30d ?: 0}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    } else {
+        Text(
+            text = "已管邮箱 $fallbackAddressCount 个 · 收件 $fallbackMailCount 封",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun StatPill(label: String, value: String, modifier: Modifier = Modifier) {
     Surface(
+        modifier = modifier,
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                text = value,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AdminCenterScreen(
+    state: JmailUiState,
+    snackbarHostState: SnackbarHostState,
+    onBack: () -> Unit,
+    onRefreshStats: () -> Unit,
+    onOpenSenderBalances: () -> Unit,
+    onOpenMailboxes: () -> Unit,
+    onOpenCreateDialog: () -> Unit
+) {
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { JmailSnackbarHost(hostState = snackbarHostState) },
+        topBar = {
+            TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
+                title = { Text("管理中心") },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                    }
+                }
+            )
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Surface(
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.surface,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = "全站实时统计",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.weight(1f)
+                        )
+                        IconButton(onClick = onRefreshStats, modifier = Modifier.size(32.dp)) {
+                            Icon(
+                                imageVector = Icons.Default.Refresh,
+                                contentDescription = "刷新统计",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+                    AdminStatsGrid(
+                        stats = state.adminStatistics,
+                        fallbackAddressCount = state.addressesTotal,
+                        fallbackMailCount = state.mailsTotal
+                    )
+                }
+            }
+
+            Surface(
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.surface,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    AdminEntryRow(
+                        title = "发信余额总览",
+                        subtitle = "查看全部邮箱发信权限与剩余额度，支持本地搜索与状态筛选",
+                        badge = state.senderBalances.size.takeIf { it > 0 }?.toString(),
+                        onClick = onOpenSenderBalances
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.Send,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                    val mailboxCount = state.adminStatistics?.addressCount ?: state.addressesTotal
+                    AdminEntryRow(
+                        title = "邮箱列表",
+                        subtitle = "搜索邮箱、查看凭据、清空或删除地址",
+                        badge = mailboxCount.takeIf { it > 0 }?.toString(),
+                        onClick = onOpenMailboxes
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.AlternateEmail,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                    AdminEntryRow(
+                        title = "新建邮箱",
+                        subtitle = "创建新的托管邮箱地址",
+                        badge = null,
+                        onClick = onOpenCreateDialog
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AdminEntryRow(
+    title: String,
+    subtitle: String,
+    badge: String?,
+    onClick: () -> Unit,
+    icon: @Composable () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        icon()
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        if (!badge.isNullOrBlank()) {
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = MaterialTheme.colorScheme.secondaryContainer
+            ) {
+                Text(
+                    text = badge,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SenderBalanceListScreen(
+    state: JmailUiState,
+    snackbarHostState: SnackbarHostState,
+    onBack: () -> Unit,
+    onRefresh: () -> Unit,
+    onEditSender: (AddressSenderDto) -> Unit
+) {
+    var query by rememberSaveable { mutableStateOf("") }
+    var statusFilter by rememberSaveable { mutableStateOf(0) }
+    val trimmed = query.trim()
+    val queryMatched = remember(state.senderBalances, trimmed) {
+        if (trimmed.isEmpty()) state.senderBalances
+        else state.senderBalances.filter { it.address.contains(trimmed, ignoreCase = true) }
+    }
+    val enabledCount = remember(queryMatched) { queryMatched.count { it.enabled != 0 } }
+    val disabledCount = queryMatched.size - enabledCount
+    val filtered = remember(queryMatched, statusFilter) {
+        when (statusFilter) {
+            1 -> queryMatched.filter { it.enabled != 0 }
+            2 -> queryMatched.filter { it.enabled == 0 }
+            else -> queryMatched
+        }
+    }
+    val clearSearchIcon: (@Composable () -> Unit)? = if (query.isNotEmpty()) {
+        {
+            IconButton(onClick = { query = "" }) {
+                Icon(Icons.Default.Clear, contentDescription = "清空搜索")
+            }
+        }
+    } else {
+        null
+    }
+
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { JmailSnackbarHost(hostState = snackbarHostState) },
+        topBar = {
+            TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
+                title = { Text("发信余额总览") },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                    }
+                },
+                actions = {
+                    IconButton(
+                        onClick = onRefresh,
+                        enabled = !state.senderBalancesLoading && !state.senderBalancesRefreshing
+                    ) {
+                        Icon(Icons.Default.Refresh, contentDescription = "刷新")
+                    }
+                }
+            )
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.surface)
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = { Text("按邮箱地址本地搜索") },
+                    singleLine = true,
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                    trailingIcon = clearSearchIcon,
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    GmailCompactFilterChip(
+                        label = "全部 (${queryMatched.size})",
+                        selected = statusFilter == 0,
+                        onClick = { statusFilter = 0 }
+                    )
+                    GmailCompactFilterChip(
+                        label = "已启用 ($enabledCount)",
+                        selected = statusFilter == 1,
+                        onClick = { statusFilter = 1 }
+                    )
+                    GmailCompactFilterChip(
+                        label = "待审批·停用 ($disabledCount)",
+                        selected = statusFilter == 2,
+                        onClick = { statusFilter = 2 }
+                    )
+                }
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+
+            PullToRefreshBox(
+                isRefreshing = state.senderBalancesRefreshing,
+                onRefresh = onRefresh,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            ) {
+                when {
+                    (state.senderBalancesLoading || state.senderBalancesRefreshing) && state.senderBalances.isEmpty() -> {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator()
+                        }
+                    }
+                    !state.senderBalancesError.isNullOrBlank() && state.senderBalances.isEmpty() -> {
+                        ErrorEmptyState(message = state.senderBalancesError, onRetry = onRefresh)
+                    }
+                    state.senderBalances.isEmpty() -> {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .verticalScroll(rememberScrollState()),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "暂无发信权限记录",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    filtered.isEmpty() -> {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .verticalScroll(rememberScrollState())
+                                .padding(24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Text(
+                                text = "未找到匹配的发信记录",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            TextButton(onClick = { query = ""; statusFilter = 0 }) {
+                                Text("重置筛选")
+                            }
+                        }
+                    }
+                    else -> {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            items(
+                                items = filtered,
+                                key = { it.address.trim().lowercase() }
+                            ) { item ->
+                                val isEnabled = item.enabled != 0
+                                Surface(
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = MaterialTheme.colorScheme.surface,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .clickable { onEditSender(item) }
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        Column(
+                                            modifier = Modifier.weight(1f),
+                                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            Text(
+                                                text = item.address,
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                fontWeight = FontWeight.Medium,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                            Surface(
+                                                shape = RoundedCornerShape(6.dp),
+                                                color = if (isEnabled) {
+                                                    MaterialTheme.colorScheme.primaryContainer
+                                                } else {
+                                                    MaterialTheme.colorScheme.surfaceVariant
+                                                }
+                                            ) {
+                                                Text(
+                                                    text = if (isEnabled) "已启用" else "待审批·停用",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = if (isEnabled) {
+                                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                                    } else {
+                                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                                    },
+                                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                                                )
+                                            }
+                                        }
+                                        Column(horizontalAlignment = Alignment.End) {
+                                            Text(
+                                                text = "${item.balance}",
+                                                style = MaterialTheme.typography.titleMedium,
+                                                fontWeight = FontWeight.Bold,
+                                                color = if (isEnabled && item.balance > 0) {
+                                                    MaterialTheme.colorScheme.primary
+                                                } else {
+                                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                                },
+                                                maxLines = 1
+                                            )
+                                            Text(
+                                                text = "剩余额度",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                        Icon(
+                                            imageVector = Icons.Default.Edit,
+                                            contentDescription = "配置发信权限",
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -2570,7 +3071,7 @@ private fun SenderConfigDialog(
     var balanceText by remember(address, initialBalance, loading) { mutableStateOf(initialBalance.toString()) }
 
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { if (!saving) onDismiss() },
         title = { Text("发信权限与额度") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -2590,12 +3091,13 @@ private fun SenderConfigDialog(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text("允许发信", style = MaterialTheme.typography.bodyMedium)
-                        Switch(checked = enabled, onCheckedChange = { enabled = it })
+                        Switch(checked = enabled, onCheckedChange = { enabled = it }, enabled = !saving)
                     }
                     OutlinedTextField(
                         value = balanceText,
-                        onValueChange = { input -> balanceText = input.filter { it.isDigit() } },
+                        onValueChange = { input -> balanceText = input.filter { it in '0'..'9' }.take(9) },
                         label = { Text("剩余发信额度") },
+                        enabled = !saving,
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.fillMaxWidth()

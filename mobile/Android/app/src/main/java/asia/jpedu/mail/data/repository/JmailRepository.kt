@@ -26,6 +26,7 @@ import asia.jpedu.mail.data.parser.MimeMailParser
 import asia.jpedu.mail.data.remote.ApiClientFactory
 import asia.jpedu.mail.data.remote.JmailApiService
 import com.google.gson.JsonParser
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import retrofit2.Response
@@ -271,14 +272,50 @@ class JmailRepository(private val sessionStore: SessionStore) {
         }
     }
 
-    suspend fun fetchAddressSender(address: String): Result<AddressSenderDto?> = withContext(Dispatchers.IO) {
-        runCatching {
-            val res = api.getAdminAddressSenders(limit = 20, offset = 0, address = address.trim())
-            if (!res.isSuccessful || res.body() == null) {
-                throw IllegalStateException(parseError(res, "查询发信额度失败"))
+    suspend fun fetchAllAddressSenders(
+        pageSize: Int = 50,
+        maxPages: Int = 100
+    ): Result<List<AddressSenderDto>> = withContext(Dispatchers.IO) {
+        try {
+            val step = pageSize.coerceIn(1, 100)
+            val seen = LinkedHashMap<String, AddressSenderDto>()
+            var offset = 0
+            var total = 0
+            repeat(maxPages.coerceAtLeast(1)) {
+                val res = api.getAdminAddressSenders(limit = step, offset = offset, address = null)
+                if (!res.isSuccessful || res.body() == null) {
+                    throw IllegalStateException(parseError(res, "加载发信余额列表失败"))
+                }
+                val body = res.body()!!
+                if (body.count > total) total = body.count
+                val page = body.results
+                if (page.isEmpty()) return@withContext Result.success(seen.values.toList())
+                val before = seen.size
+                for (item in page) {
+                    val key = item.address.trim().lowercase()
+                    if (key.isNotEmpty()) seen[key] = item
+                }
+                if (seen.size == before) return@withContext Result.success(seen.values.toList())
+                offset += page.size
+                if (total > 0) {
+                    if (offset >= total) return@withContext Result.success(seen.values.toList())
+                } else if (page.size < step) {
+                    return@withContext Result.success(seen.values.toList())
+                }
             }
-            res.body()!!.results.firstOrNull { it.address.equals(address.trim(), ignoreCase = true) }
-                ?: res.body()!!.results.firstOrNull()
+            Result.success(seen.values.toList())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (t: Throwable) {
+            Result.failure(t)
+        }
+    }
+
+    suspend fun fetchAddressSender(address: String): Result<AddressSenderDto?> {
+        val target = address.trim()
+        if (target.isEmpty()) return Result.success(null)
+        return fetchAllAddressSenders().map { list ->
+            list.firstOrNull { it.address.trim().equals(target, ignoreCase = true) }
         }
     }
 

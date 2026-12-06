@@ -84,6 +84,8 @@ data class JmailUiState(
     val showFilterBar: Boolean = true,
     val quickFilter: MailQuickFilter = MailQuickFilter.ALL,
     val showSettingsScreen: Boolean = false,
+    val showAdminCenterScreen: Boolean = false,
+    val showSenderBalancesScreen: Boolean = false,
 
     val mails: List<ParsedMail> = emptyList(),
     val mailsTotal: Int = 0,
@@ -132,6 +134,10 @@ data class JmailUiState(
     val senderConfigLoading: Boolean = false,
     val senderConfigCurrent: AddressSenderDto? = null,
     val senderConfigSaving: Boolean = false,
+    val senderBalances: List<AddressSenderDto> = emptyList(),
+    val senderBalancesLoading: Boolean = false,
+    val senderBalancesRefreshing: Boolean = false,
+    val senderBalancesError: String? = null,
 
     val starredIds: Set<Long> = emptySet(),
     val selectedMailIds: Set<Long> = emptySet(),
@@ -222,8 +228,14 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     private var stateFolderFetchJob: Job? = null
     private var stateFolderLoadMoreJob: Job? = null
     private var folderCountsJob: Job? = null
+    private var adminStatsJob: Job? = null
+    private var senderBalancesJob: Job? = null
+    private var senderConfigFetchJob: Job? = null
     private var mailsRequestSeq = 0L
     private var stateFolderRequestSeq = 0L
+    private var senderBalancesRequestSeq = 0L
+    private var senderConfigRequestSeq = 0L
+    private var senderBalancesLoaded = false
     private var sessionEpoch = 0L
     private val mailboxCache = LinkedHashMap<String, MailboxMailCache>()
 
@@ -253,7 +265,13 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         stateFolderFetchJob?.cancel(); stateFolderFetchJob = null
         stateFolderLoadMoreJob?.cancel(); stateFolderLoadMoreJob = null
         folderCountsJob?.cancel(); folderCountsJob = null
+        adminStatsJob?.cancel(); adminStatsJob = null
+        senderBalancesJob?.cancel(); senderBalancesJob = null
+        senderConfigFetchJob?.cancel(); senderConfigFetchJob = null
         stateFolderRequestSeq++
+        senderBalancesRequestSeq++
+        senderConfigRequestSeq++
+        senderBalancesLoaded = false
         lastUndoStateAction = null
         mailboxCache.clear()
     }
@@ -371,6 +389,8 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 selectedMail = null,
                 selectedSentMail = null,
                 showSettingsScreen = false,
+                showAdminCenterScreen = false,
+                showSenderBalancesScreen = false,
                 unknownMails = emptyList(),
                 unknownMailsTotal = 0,
                 trashState = MailFolderState(),
@@ -383,6 +403,14 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 addresses = emptyList(),
                 addressesTotal = 0,
                 adminStatistics = null,
+                senderBalances = emptyList(),
+                senderBalancesLoading = false,
+                senderBalancesRefreshing = false,
+                senderBalancesError = null,
+                senderConfigAddress = null,
+                senderConfigLoading = false,
+                senderConfigCurrent = null,
+                senderConfigSaving = false,
                 sendBalance = null
             )
         }
@@ -624,6 +652,87 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
 
     fun closeSettings() {
         _uiState.update { it.copy(showSettingsScreen = false) }
+    }
+
+    fun openAdminCenter() {
+        if (_uiState.value.session.authMode != AuthMode.ADMIN) return
+        _uiState.update {
+            it.copy(
+                showSettingsScreen = false,
+                showAdminCenterScreen = true,
+                showSenderBalancesScreen = false
+            )
+        }
+        refreshAdminStatistics()
+    }
+
+    fun closeAdminCenter() {
+        _uiState.update {
+            it.copy(showAdminCenterScreen = false, showSenderBalancesScreen = false)
+        }
+    }
+
+    fun openSenderBalances(forceRefresh: Boolean = false) {
+        if (_uiState.value.session.authMode != AuthMode.ADMIN) return
+        _uiState.update { it.copy(showSettingsScreen = false, showSenderBalancesScreen = true) }
+        if (forceRefresh || (!senderBalancesLoaded && !_uiState.value.senderBalancesLoading && !_uiState.value.senderBalancesRefreshing)) {
+            refreshSenderBalances(isRefresh = false)
+        }
+    }
+
+    fun closeSenderBalances() {
+        _uiState.update { it.copy(showSenderBalancesScreen = false) }
+    }
+
+    fun refreshSenderBalances(isRefresh: Boolean = false) {
+        if (_uiState.value.session.authMode != AuthMode.ADMIN) return
+        val epoch = sessionEpoch
+        val seq = ++senderBalancesRequestSeq
+        senderBalancesJob?.cancel()
+        val showFullLoading = !isRefresh && _uiState.value.senderBalances.isEmpty()
+        _uiState.update {
+            it.copy(
+                senderBalancesLoading = showFullLoading,
+                senderBalancesRefreshing = !showFullLoading,
+                senderBalancesError = null
+            )
+        }
+        senderBalancesJob = viewModelScope.launch {
+            repository.fetchAllAddressSenders()
+                .onSuccess { list ->
+                    if (epoch != sessionEpoch || seq != senderBalancesRequestSeq) return@onSuccess
+                    senderBalancesLoaded = true
+                    _uiState.update {
+                        it.copy(
+                            senderBalances = list,
+                            senderBalancesLoading = false,
+                            senderBalancesRefreshing = false,
+                            senderBalancesError = null
+                        )
+                    }
+                }
+                .onFailure { err ->
+                    if (epoch != sessionEpoch || seq != senderBalancesRequestSeq) return@onFailure
+                    val msg = err.message ?: "加载发信余额列表失败"
+                    _uiState.update { st ->
+                        if (st.senderBalances.isEmpty()) {
+                            st.copy(
+                                senderBalancesLoading = false,
+                                senderBalancesRefreshing = false,
+                                senderBalancesError = msg
+                            )
+                        } else {
+                            st.copy(
+                                senderBalancesLoading = false,
+                                senderBalancesRefreshing = false,
+                                snackbarMessage = msg,
+                                snackbarActionLabel = null,
+                                snackbarSeq = st.snackbarSeq + 1
+                            )
+                        }
+                    }
+                }
+        }
     }
 
     fun clearAttachmentCache(cacheDir: File) {
@@ -1008,8 +1117,11 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
 
     fun refreshAdminStatistics() {
         if (_uiState.value.session.authMode != AuthMode.ADMIN) return
-        viewModelScope.launch {
+        val epoch = sessionEpoch
+        adminStatsJob?.cancel()
+        adminStatsJob = viewModelScope.launch {
             repository.fetchAdminStatistics().onSuccess { stats ->
+                if (epoch != sessionEpoch) return@onSuccess
                 _uiState.update { it.copy(adminStatistics = stats) }
             }
         }
@@ -1444,10 +1556,18 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                     val targetKey = mailboxKeyOf(item.name)
                     val wasViewing = mailboxKeyOf(_uiState.value.activeMailboxFilter) == targetKey
                     if (wasViewing) cancelMailRequests()
+                    senderBalancesJob?.cancel()
+                    senderBalancesJob = null
+                    senderBalancesRequestSeq++
                     _uiState.update { st ->
                         syncAfterAddressMutation(st, targetKey, deleted = true).copy(
                             addresses = st.addresses.filterNot { it.id == item.id },
                             addressesTotal = (st.addressesTotal - 1).coerceAtLeast(0),
+                            senderBalances = st.senderBalances.filterNot {
+                                it.address.trim().equals(item.name.trim(), ignoreCase = true)
+                            },
+                            senderBalancesLoading = false,
+                            senderBalancesRefreshing = false,
                             snackbarMessage = "已删除邮箱 ${item.name}",
                             snackbarActionLabel = null
                         )
@@ -1511,17 +1631,34 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun openSenderConfig(address: String) {
-        viewModelScope.launch {
+    fun openSenderConfig(address: String, preloaded: AddressSenderDto? = null) {
+        senderConfigFetchJob?.cancel()
+        senderConfigFetchJob = null
+        val seq = ++senderConfigRequestSeq
+        if (preloaded != null) {
             _uiState.update {
                 it.copy(
                     senderConfigAddress = address,
-                    senderConfigLoading = true,
-                    senderConfigCurrent = null
+                    senderConfigLoading = false,
+                    senderConfigSaving = false,
+                    senderConfigCurrent = preloaded
                 )
             }
+            return
+        }
+        val epoch = sessionEpoch
+        _uiState.update {
+            it.copy(
+                senderConfigAddress = address,
+                senderConfigLoading = true,
+                senderConfigSaving = false,
+                senderConfigCurrent = null
+            )
+        }
+        senderConfigFetchJob = viewModelScope.launch {
             repository.fetchAddressSender(address)
                 .onSuccess { dto ->
+                    if (epoch != sessionEpoch || seq != senderConfigRequestSeq) return@onSuccess
                     _uiState.update {
                         it.copy(
                             senderConfigLoading = false,
@@ -1530,12 +1667,14 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                     }
                 }
                 .onFailure { err ->
+                    if (epoch != sessionEpoch || seq != senderConfigRequestSeq) return@onFailure
                     _uiState.update {
                         it.copy(
                             senderConfigAddress = null,
                             senderConfigLoading = false,
                             snackbarMessage = err.message ?: "获取发信权限失败",
-                            snackbarActionLabel = null
+                            snackbarActionLabel = null,
+                            snackbarSeq = it.snackbarSeq + 1
                         )
                     }
                 }
@@ -1543,26 +1682,55 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun saveSenderConfig(address: String, balance: Int, enabled: Boolean) {
+        if (_uiState.value.senderConfigSaving) return
+        val epoch = sessionEpoch
+        val trimmed = address.trim()
+        val safeBalance = balance.coerceAtLeast(0)
+        val enabledInt = if (enabled) 1 else 0
         viewModelScope.launch {
             _uiState.update { it.copy(senderConfigSaving = true) }
-            repository.updateAddressSender(address, balance, enabled)
+            repository.updateAddressSender(trimmed, safeBalance, enabled)
                 .onSuccess {
-                    _uiState.update {
-                        it.copy(
+                    if (epoch != sessionEpoch) return@onSuccess
+                    senderBalancesJob?.cancel()
+                    senderBalancesJob = null
+                    senderBalancesRequestSeq++
+                    _uiState.update { st ->
+                        val exists = st.senderBalances.any {
+                            it.address.trim().equals(trimmed, ignoreCase = true)
+                        }
+                        val nextBalances = when {
+                            exists -> st.senderBalances.map { row ->
+                                if (row.address.trim().equals(trimmed, ignoreCase = true)) {
+                                    row.copy(balance = safeBalance, enabled = enabledInt)
+                                } else row
+                            }
+                            senderBalancesLoaded -> listOf(
+                                AddressSenderDto(id = 0L, address = trimmed, balance = safeBalance, enabled = enabledInt)
+                            ) + st.senderBalances
+                            else -> st.senderBalances
+                        }
+                        st.copy(
                             senderConfigSaving = false,
                             senderConfigAddress = null,
                             senderConfigCurrent = null,
-                            snackbarMessage = "已更新 $address 的发信权限（余额 $balance）",
-                            snackbarActionLabel = null
+                            senderBalances = nextBalances,
+                            senderBalancesLoading = false,
+                            senderBalancesRefreshing = false,
+                            snackbarMessage = "已更新 $trimmed 的发信权限（余额 $safeBalance）",
+                            snackbarActionLabel = null,
+                            snackbarSeq = st.snackbarSeq + 1
                         )
                     }
                 }
                 .onFailure { err ->
+                    if (epoch != sessionEpoch) return@onFailure
                     _uiState.update {
                         it.copy(
                             senderConfigSaving = false,
                             snackbarMessage = err.message ?: "更新发信权限失败",
-                            snackbarActionLabel = null
+                            snackbarActionLabel = null,
+                            snackbarSeq = it.snackbarSeq + 1
                         )
                     }
                 }
@@ -1570,6 +1738,9 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun dismissSenderConfig() {
+        senderConfigFetchJob?.cancel()
+        senderConfigFetchJob = null
+        senderConfigRequestSeq++
         _uiState.update {
             it.copy(
                 senderConfigAddress = null,
