@@ -274,7 +274,7 @@ def main():
         print(f'removed {removed} items (not found / out of stock)')
     base['stock_checked_at'] = datetime.now(BJ).strftime('%Y-%m-%d %H:%M')
     with open(board_path, 'w', encoding='utf-8') as f:
-        json.dump(base, f, ensure_ascii=False, indent=1)
+        json.dump(base, f, ensure_ascii=False, separators=(',', ':'))
     # 内嵌块同步（与 refresh.py 同一段逻辑）：首屏快照与 board.json 保持同版
     page_path = os.path.join(BASE, 'index.html')
     with open(page_path, encoding='utf-8') as f:

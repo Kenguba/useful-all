@@ -1655,12 +1655,12 @@ def main():
         print(f'board prices segment: {len(_prices)} keys', file=sys.stderr)
         # 映射本体落盘：maps.json 只装平台映射这一件事（店铺目录在 shops.json、照旧独立）
         with open(_maps_path, 'w', encoding='utf-8') as f:
-            json.dump(dict(v=1, platforms=_plat.platforms), f, ensure_ascii=False, indent=1)
+            json.dump(dict(v=1, platforms=_plat.platforms), f, ensure_ascii=False, separators=(',', ':'))
     except Exception as e:
         print(f'price-log skipped: {e}', file=sys.stderr)
     os.makedirs(DATA, exist_ok=True)
     with open(os.path.join(DATA, 'board.json'), 'w', encoding='utf-8') as f:
-        json.dump(board, f, ensure_ascii=False, indent=1)
+        json.dump(board, f, ensure_ascii=False, separators=(',', ':'))
     try:
         _seen = set(); _items = []
         for _d in _baitq:
@@ -1668,7 +1668,7 @@ def main():
             if _k in _seen: continue
             _seen.add(_k); _items.append(_d)
         with open(os.path.join(DATA, 'bait.json'), 'w', encoding='utf-8') as f:
-            json.dump(dict(updated_at=bj_now, items=_items), f, ensure_ascii=False, indent=1)
+            json.dump(dict(updated_at=bj_now, items=_items), f, ensure_ascii=False, separators=(',', ':'))
         print(f'bait queue: {len(_items)} items', file=sys.stderr)
     except Exception as e:
         print(f'bait.json skipped: {e}', file=sys.stderr)
@@ -1718,7 +1718,7 @@ def main():
                  + sorted((v[1] for v in dead.values()), key=lambda x: (x['platform'], x['name'])))
         with open(os.path.join(DATA, 'shops.json'), 'w', encoding='utf-8') as f:
             json.dump(dict(updated_at=board['updated_at'], total=len(shops), shops=shops),
-                      f, ensure_ascii=False, indent=1)
+                      f, ensure_ascii=False, separators=(',', ':'))
         print(f'shops: {len(shops)}', file=sys.stderr)
 
 if __name__ == '__main__':
