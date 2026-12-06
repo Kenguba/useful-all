@@ -179,8 +179,9 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
      统一圆角口径：头部卡 20、机器卡 16、内框/宫格卡 14、规格盒/子卡 12 */
   @media (prefers-color-scheme: dark){
     :root:not([data-theme="light"]) .wrap{padding:20px 16px 44px}
+    :root:not([data-theme="light"]) .top-row{margin-top:-4px}
     :root:not([data-theme="light"]) .top{border-radius:20px;padding:20px}
-    :root:not([data-theme="light"]) .stats{margin-top:14px}
+    :root:not([data-theme="light"]) .stats{margin-top:0}
     :root:not([data-theme="light"]) .stat{border-color:color-mix(in srgb, var(--theme-accent) 26%, transparent)}
     :root:not([data-theme="light"]) .sec-count{border-color:color-mix(in srgb, var(--theme-accent) 26%, transparent)}
     :root:not([data-theme="light"]) section{margin-top:22px}
@@ -201,8 +202,9 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
     :root:not([data-theme="light"]) .mx-root[data-mtheme="dark"] .machines-row,:root:not([data-theme="light"]) .mx-root[data-mtheme="dark"] .output-grid{gap:14px}
   }
   :root[data-theme="dark"] .wrap{padding:20px 16px 44px}
+  :root[data-theme="dark"] .top-row{margin-top:-4px}
   :root[data-theme="dark"] .top{border-radius:20px;padding:20px}
-  :root[data-theme="dark"] .stats{margin-top:14px}
+  :root[data-theme="dark"] .stats{margin-top:0}
   :root[data-theme="dark"] .stat{border-color:color-mix(in srgb, var(--theme-accent) 26%, transparent)}
   :root[data-theme="dark"] .sec-count{border-color:color-mix(in srgb, var(--theme-accent) 26%, transparent)}
   :root[data-theme="dark"] section{margin-top:22px}
@@ -223,12 +225,14 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
   :root[data-theme="dark"] .mx-root[data-mtheme="dark"] .machines-row,:root[data-theme="dark"] .mx-root[data-mtheme="dark"] .output-grid{gap:14px}
   @media(max-width:480px) and (prefers-color-scheme: dark){
     :root:not([data-theme="light"]) .wrap{padding:14px 12px 36px}
+    :root:not([data-theme="light"]) .top-row{margin-top:2px}
     :root:not([data-theme="light"]) .top{padding:16px;border-radius:20px}
     :root:not([data-theme="light"]) .card-head{padding:14px}
     :root:not([data-theme="light"]) .card-body{padding:2px 14px 16px}
   }
   @media(max-width:480px){
     :root[data-theme="dark"] .wrap{padding:14px 12px 36px}
+    :root[data-theme="dark"] .top-row{margin-top:2px}
     :root[data-theme="dark"] .top{padding:16px;border-radius:20px}
     :root[data-theme="dark"] .card-head{padding:14px}
     :root[data-theme="dark"] .card-body{padding:2px 14px 16px}
@@ -295,7 +299,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
   @media(hover:hover){.lang-btn:hover{color:var(--text-primary)}}
   .title-lockup svg{width:24px;height:24px;flex:none;display:block}
 .title-lockup h1{font-size:20px;transform:translateY(.5px)}
-  .top-row{display:flex;justify-content:space-between;align-items:center;gap:12px;position:relative;z-index:102}
+  .top-row{display:flex;justify-content:space-between;align-items:center;gap:12px;position:relative;z-index:102;margin:0 2px 12px}
   .theme-anchor{position:relative;display:flex;align-items:center;gap:10px;flex:none}
   .theme-btn{
     appearance:none;-webkit-appearance:none;padding:0;cursor:pointer;position:relative;z-index:102;
@@ -351,7 +355,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
   @media(prefers-reduced-motion:reduce){.ic-wrap,.theme-panel,.theme-item{transition:none}}
 
   h1{font-size:27px;line-height:1;margin:0;font-weight:800;letter-spacing:.01em;color:var(--text-primary)}
-  .stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:0}
   .stat{display:inline-flex;align-items:baseline;gap:6px;padding:4px 12px;border-radius:999px;background:var(--theme-tag-bg);border:1.5px solid transparent;font-size:12.5px;color:var(--text-secondary);flex:0 0 auto;white-space:nowrap}
   .stat:active{border-radius:999px;transform:scale(.95)}
   .stat b{font-size:14px;line-height:1.2;font-weight:700;color:var(--theme-tag-text)}
@@ -792,6 +796,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
   footer{margin-top:24px;padding-top:16px;border-top:1px solid var(--card-border);color:var(--text-muted);font-size:12px;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between}
   @media(max-width:480px){
     .wrap{padding:16px 12px 24px}
+    .top-row{margin-left:6px;margin-right:6px}
     .top{padding:16px 14px;border-radius:20px}
     h1{font-size:25px}
     .stats{gap:6px}
@@ -2155,9 +2160,8 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
 <main class="wrap" id="viewList">
 
   <!-- 顶部标题区 -->
-  <div class="top">
     <div class="top-row">
-    <div class="title-lockup"><svg width="24" height="24" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="13" width="46" height="32" rx="5"/><path d="M21 36a5.5 5.5 0 0 1 .9-10.9A7 7 0 0 1 35 27a5 5 0 0 1-1 9z" fill="currentColor" stroke="none"/><path d="M32 45v6M22 54h20"/></svg><h1>云电脑</h1></div>
+    <div class="title-lockup"><svg width="24" height="24" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2563eb"/><rect x="9" y="13" width="46" height="32" rx="5" fill="none" stroke="#fff" stroke-width="4"/><path d="M21 36a5.5 5.5 0 0 1 .9-10.9A7 7 0 0 1 35 27a5 5 0 0 1-1 9z" fill="#fff"/><path d="M32 45v6M22 54h20" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg><h1>云电脑</h1></div>
     <div class="theme-anchor">
       <button class="lang-btn" id="langBtn" type="button" aria-label="切换语言 / Switch language"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg><span id="langText">中文</span></button>
       <script>(function(){if(window.__pcLang==='en'){var lt=document.getElementById('langText');if(lt)lt.textContent='English';}})();</script>
@@ -2180,6 +2184,8 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
       </div>
     </div>
     </div>
+
+  <div class="top">
 
     <div class="stats" aria-label="汇总">
       <a class="stat" href="#sec-ai"><b class="num">4 台</b><span>云电脑</span></a>
@@ -3006,9 +3012,9 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
       paintAccent();
     }
     function placePanel(){
-      /* fixed 定位只认视口坐标：top 严格 = 按钮 rect.bottom + 8，不叠加 scrollY 或任何偏移 */
+      /* fixed 定位只认视口坐标：top 严格 = 按钮 rect.bottom + 10（与 ai 面板口径一致），不叠加 scrollY 或任何偏移 */
       var r = btn.getBoundingClientRect();
-      var top = r.bottom + 8;
+      var top = r.bottom + 10;
       panel.style.top = top + 'px';
       panel.style.right = Math.max(8, window.innerWidth - r.right) + 'px';
       /* 高度上限 = 视口高 − top − 底部安全距，超出部分面板内部滚动，最后一行够得着 */
