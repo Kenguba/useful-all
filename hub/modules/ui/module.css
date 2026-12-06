@@ -1,4 +1,4 @@
 /* Hub shell adapter for the ui module — THIN LAYER ONLY.
- * All app styles live in the single shared source, frontend/shared/ui.css,
- * imported below; the standalone page links the same file. */
-@import url("https://jpedu.asia/frontend/shared/ui.css?v=20261206m3");
+ * All app styles live in the single shared source, frontend/shared/ui.css;
+ * the shell links that file directly, in parallel with this one (hub.js
+ * loadCssOnce) — no @import chain. The standalone page links the same file. */

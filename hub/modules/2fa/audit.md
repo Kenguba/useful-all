@@ -42,5 +42,5 @@
 ## 单份化（2026-12-06，ken 定版）
 
 - ui.html 标记副本已退役：总汇运行时直接抓单站本体 index.html、提取 [data-mod] 片段（剥 script，与原 build-module.py 生成口径一致），标记全仓只存单站目录一份。
-- 本目录只剩装载壳：module.js（管线：代理/桥/挂载）＋ module.css（薄适配层，@import 单一源 frontend/shared/ 样式）；应用代码与样式只在 frontend/shared/ 一份，单站与总汇共用。
+- 本目录只剩装载壳：module.js（管线：代理/桥/挂载）＋ module.css（薄适配层，只留 hub 专属规则；shared 样式由 hub.js 并排 link 加载、到位才装标记）；应用代码与样式只在 frontend/shared/ 一份，单站与总汇共用。
 - 维护规则变更：标记/结构改动只改单站 index.html，不再手工同步 ui.html；本清单上文关于 ui.html 的记载为退役前历史。

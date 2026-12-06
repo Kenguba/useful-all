@@ -24,11 +24,11 @@
   var BASE = '/hub/modules/';
   /* 资源版本戳：改任何 hub/模块文件，必须同步 bump 这里的 MV 与根 index.html 里 hub.js/hub.css 的 ?v=，
      否则 CDN 对 .js 有 4 小时缓存，会出现新 ui.html 配旧 module.js 的混搭（2026-11-09 实测 ip 模块中招） */
-  var MV = '20261206e';
+  var MV = '20261206f';
   var MODULES = {
-    phone: { proj: 'cloud-phone', dir: '/frontend/pages/phone-cloud/', tier: 'light' },
-    '2fa': { proj: '2fa-auth',    dir: '/frontend/pages/2fa-auth/',    tier: 'light' },
-    skill: { proj: 'skill-board', dir: '/frontend/pages/skill-board/', tier: 'light' },
+    phone: { proj: 'cloud-phone', dir: '/frontend/pages/phone-cloud/', tier: 'light', cssV: '20261206m2' },
+    '2fa': { proj: '2fa-auth',    dir: '/frontend/pages/2fa-auth/',    tier: 'light', cssV: '20261206m3' },
+    skill: { proj: 'skill-board', dir: '/frontend/pages/skill-board/', tier: 'light', cssV: '20261206m2' },
     /* ai is on-demand (heaviest: code 320KB + board ~424KB): never in the
      * idle preload order; the focus-card warm path downloads ui/css/js only.
      * lazyShops is a SWITCH POSITION ONLY (phase 3, not implemented):
@@ -36,7 +36,7 @@
      * (its own 2026-11-06 anti-fake-zero search behaviour). Flipping it to
      * true would defer shops.json to first directory/search use inside the
      * hub; do not flip until ken decides. */
-    ai:    { proj: 'ai-shop',     dir: '/frontend/pages/ai-shop/',     tier: 'ondemand', lazyShops: false },
+    ai:    { proj: 'ai-shop',     dir: '/frontend/pages/ai-shop/',     tier: 'ondemand', lazyShops: false, cssV: '20261206m2' },
     /* ip (phase 4; single-sourced 2026-12-06): ip never took the
      * shared-source split the other five did — its hub package stayed a
      * verbatim extraction copy (module.js ~114KB + module.css ~65KB of
@@ -66,7 +66,7 @@
      * the strong intent signal here, exactly like ai/ip. Its runtime
      * poster paths ("assets/posters/..." inside finds.json) are rebased
      * by the pipeline's per-mount relative-URL watcher. */
-    ui:    { proj: 'ui-design',   dir: '/frontend/pages/ui-design/',   tier: 'ondemand' },
+    ui:    { proj: 'ui-design',   dir: '/frontend/pages/ui-design/',   tier: 'ondemand', cssV: '20261206m3' },
     /* registry-only (ken, 2026-12-06): the six sites that stay OFF the
      * homepage — no portalProjects card, no fly-out entry, no preload.
      * They are registered so the shell can still reach each one as a
@@ -137,12 +137,20 @@
     state[name] = { root: root, status: 'idle', mod: null };
     return root;
   }
+  var cssWait = {};
+  /* entry waits for this: markup mounts only after styles have landed. */
   function loadCssOnce(name) {
-    var id = 'hub-css-' + name;
-    if (document.getElementById(id)) return;
-    var l = document.createElement('link');
-    l.id = id; l.rel = 'stylesheet'; l.href = BASE + name + '/module.css?v=' + MV;
-    document.head.appendChild(l);
+    if (cssWait[name]) return cssWait[name];
+    var urls = [BASE + name + '/module.css?v=' + MV], sv = MODULES[name].cssV;
+    if (sv) urls.unshift('https://jpedu.asia/frontend/shared/' + name + '.css?v=' + sv);
+    return (cssWait[name] = Promise.all(urls.map(function (href) {
+      return new Promise(function (res) {
+        var l = document.createElement('link');
+        l.rel = 'stylesheet'; l.href = href;
+        l.onload = l.onerror = res;
+        document.head.appendChild(l);
+      });
+    })));
   }
   function showRoot(name) {
     Object.keys(state).forEach(function (k) {
@@ -168,14 +176,13 @@
     }
     if (st.status === 'loading') return st.promise || Promise.resolve(true);
     st.status = 'loading';
-    loadCssOnce(name);
     /* no placeholder skeleton (ken, 2026-11-09): the module's own
      * [data-mod] fragment is its real frame, header included — it paints the
      * moment it lands and the module's data fills in behind the
      * skeletons that page itself defines. A generic invented
      * skeleton here matched nothing and hid the header. */
-    st.promise = fetchModuleUI(name).then(function (html) {
-      root.innerHTML = html;                       /* UI first: real frame up */
+    st.promise = Promise.all([loadCssOnce(name), fetchModuleUI(name)]).then(function (r) {
+      root.innerHTML = r[1];                       /* frame + styles land together: no unstyled frame */
       return import(BASE + name + '/module.js?v=' + MV);  /* then the module's own code */
     }).then(function (mod) {
       st.mod = mod;

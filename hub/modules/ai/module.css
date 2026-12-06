@@ -1,4 +1,4 @@
 /* Hub shell adapter for the ai module — THIN LAYER ONLY.
- * All app styles live in the single shared source, frontend/shared/ai.css,
- * imported below; the standalone page links the same file. */
-@import url("https://jpedu.asia/frontend/shared/ai.css?v=20261206m2");
+ * All app styles live in the single shared source, frontend/shared/ai.css;
+ * the shell links that file directly, in parallel with this one (hub.js
+ * loadCssOnce) — no @import chain. The standalone page links the same file. */

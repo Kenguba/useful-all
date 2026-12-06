@@ -1,8 +1,9 @@
 /* Hub shell adapter for the 2fa module — THIN LAYER ONLY.
- * All app styles live in the single shared source, frontend/shared/2fa.css,
- * imported below; the standalone page links the same file. Rules here are
- * hub-container specifics that must not leak into the shared source. */
-@import url("https://jpedu.asia/frontend/shared/2fa.css?v=20261206m3");
+ * All app styles live in the single shared source, frontend/shared/2fa.css;
+ * the shell links that file directly, in parallel with this one (hub.js
+ * loadCssOnce) — no @import chain. The standalone page links the same file.
+ * Rules here are hub-container specifics that must not leak into the
+ * shared source. */
 
 /* drawer-open scroll lock: the shell scrolls .modRoot (overflow-y:auto under
    #hubView specificity), so the shared rule alone cannot hold the lock here */
