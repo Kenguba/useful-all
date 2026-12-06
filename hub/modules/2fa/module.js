@@ -133,6 +133,12 @@ function __restoreBridge() {
   }
 }
 const __bridgeFns = {};
+/* harvest trailer: appended to the app source so it runs INSIDE the eval
+ * scope — in a strict ES module the eval'd function declarations never leak
+ * into the enclosing scope, so the bridge can only collect them from within
+ * (the same in-eval pattern 2fa's integration hooks already use). Driven by
+ * __bridgeNames; an empty list makes it a no-op. */
+const __TRAILER = '\n;__bridgeNames.forEach(function (n) { try { var f = eval(n); if (typeof f === "function") __bridgeFns[n] = f; } catch (e) {} });';
 
 let __modStopOtpTimer = null, __modResumeOtpTimer = null;
 function __boot() {
@@ -154,7 +160,7 @@ function __boot() {
   ]).then(([bootCode, appCode]) => {
     eval(bootCode);
     eval(appCode + '\n;__modStopOtpTimer = (typeof stopOtpTimer === "function") ? stopOtpTimer : null;' +
-      '\n__modResumeOtpTimer = function () { if (!document.hidden) { renderOtpCodes(false); startOtpTimer(); } };');
+      '\n__modResumeOtpTimer = function () { if (!document.hidden) { renderOtpCodes(false); startOtpTimer(); } };' + __TRAILER);
   }).catch(err => { console.error('[hub 2fa] shared source failed to load', err); });
 }
 export function mount(root, ctx) {
