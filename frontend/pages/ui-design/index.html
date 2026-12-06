@@ -1988,6 +1988,7 @@ function applyThemeByGlobalIndex(index){
   else root.removeAttribute("data-holo");
   if (!state.dark) root.style.setProperty("--page-bg", themeObj.pageBg);
   updateSwatchActiveState();
+  syncTc();
 }
 function renderThemeSwatches(){
   var grid = document.getElementById("themeSwatchGrid");
