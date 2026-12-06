@@ -111,3 +111,5 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
+
+// CI rebuild marker 2026-12-06: repackage after ken reported install failure on previous download
