@@ -24,7 +24,8 @@
   var BASE = '/hub/modules/';
   /* 资源版本戳：改任何 hub/模块文件，必须同步 bump 这里的 MV 与根 index.html 里 hub.js/hub.css 的 ?v=，
      否则 CDN 对 .js 有 4 小时缓存，会出现新 ui.html 配旧 module.js 的混搭（2026-11-09 实测 ip 模块中招） */
-  var MV = '20261206h';
+  var MV = '20261206i';
+  var COMMON_V = '20261206c1'; /* frontend/shared/common.css: rules shared by the five pipeline sheets, loaded first */
   var MODULES = {
     phone: { proj: 'cloud-phone', dir: '/frontend/pages/phone-cloud/', tier: 'light', cssV: '20261206m2' },
     '2fa': { proj: '2fa-auth',    dir: '/frontend/pages/2fa-auth/',    tier: 'light', cssV: '20261206m3' },
@@ -143,6 +144,7 @@
     if (cssWait[name]) return cssWait[name];
     var urls = [BASE + name + '/module.css?v=' + MV], sv = MODULES[name].cssV;
     if (sv) urls.unshift('https://jpedu.asia/frontend/shared/' + name + '.css?v=' + sv);
+    urls.unshift('https://jpedu.asia/frontend/shared/common.css?v=' + COMMON_V);
     return (cssWait[name] = Promise.all(urls.map(function (href) {
       return new Promise(function (res) {
         var l = document.createElement('link');
@@ -301,7 +303,14 @@
    * warm + stylesheet apply double-downloads, phase-1 lesson); js via
    * modulepreload (download+parse, no evaluation). */
   var warmed = {};
+  var commonWarmed = false;
   function warm(name) {
+    if (!commonWarmed) {   /* the common sheet gates every pipeline entry — warm it with the first module */
+      commonWarmed = true;
+      var pc = document.createElement('link');
+      pc.rel = 'preload'; pc.as = 'style'; pc.href = 'https://jpedu.asia/frontend/shared/common.css?v=' + COMMON_V;
+      document.head.appendChild(pc);
+    }
     if (MODULES[name] && MODULES[name].subapp) return; /* pan: any warm boots the app and fires realtime API calls — entry only */
     if (warmed[name] || (state[name] && state[name].status !== 'idle')) return; warmed[name] = 1;
     fetchText(MODULES[name].dir).catch(function () {}); /* primes the fetchModuleUI cache key */

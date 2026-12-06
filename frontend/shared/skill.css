@@ -3,7 +3,6 @@
  * (hub/modules/skill/module.css @imports this file). Edit here only. */
 [data-mod="skill"]{font-variant-numeric:tabular-nums}
 [data-mod="skill"] *{scrollbar-width:none;-ms-overflow-style:none}
-[data-mod="skill"] *::-webkit-scrollbar{display:none}
 [data-mod="skill"] button{font-variant-numeric:inherit}
 [data-mod="skill"]{
   --hero-bg-base:#FFFFFF;
@@ -43,7 +42,6 @@
 [data-mod="skill"] .wrap{max-width:900px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:48px}
 [data-mod="skill"] .hidden{display:none!important}
 [data-mod="skill"] button{font-family:inherit}
-[data-mod="skill"] ::selection{background:var(--theme-tag-bg)}
 [data-mod="skill"] .hero-header{position:relative;background-color:var(--hero-bg-base);background-image:radial-gradient(115% 185px at 26% calc(100% - 120px),color-mix(in srgb,var(--orb-color-1) 42%,transparent) 0%,transparent 88%),radial-gradient(115% 185px at 74% calc(100% - 120px),color-mix(in srgb,var(--orb-color-2) 42%,transparent) 0%,transparent 88%);padding:16px 18px 22px;border-bottom-left-radius:32px;border-bottom-right-radius:32px;box-shadow:0 14px 34px -12px rgba(15,23,42,.14);transition:background-color .55s ease,box-shadow .6s ease;z-index:10}
 @keyframes skill-videoHoloLeft{0%{background-color:#B2E2B4;transform:translate(-8px,-4px) scale(1.04)}25%{background-color:#8FDBB8;transform:translate(16px,-12px) scale(1.1)}50%{background-color:#92C6F2;transform:translate(8px,6px) scale(1.06)}75%{background-color:#B9CFF8;transform:translate(-12px,-6px) scale(1.02)}100%{background-color:#B2E2B4;transform:translate(-8px,-4px) scale(1.04)}}
 @keyframes skill-videoHoloRight{0%{background-color:#98DBC5;transform:translate(10px,6px) scale(1.05)}25%{background-color:#9CC8F7;transform:translate(-16px,-8px) scale(1.1)}50%{background-color:#A7D0F7;transform:translate(-8px,8px) scale(1.04)}75%{background-color:#BDE7D5;transform:translate(14px,-6px) scale(1.08)}100%{background-color:#98DBC5;transform:translate(10px,6px) scale(1.05)}}
@@ -281,7 +279,6 @@
 [data-mod="skill"] .site-list-footer{padding:16px 2px 0;font-size:11.5px;line-height:1.7;color:var(--text-secondary)}
 [data-mod="skill"] .site-online-link{color:var(--theme-accent);font-weight:800;text-decoration:none}
 [data-mod="skill"] #toast{position:fixed;top:14px;left:50%;transform:translate(-50%,-10px);background:#0F172A;color:#fff;padding:9px 20px;border-radius:999px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:999;box-shadow:0 6px 20px rgba(0,0,0,.28)}
-[data-mod="skill"] #toast.show{opacity:1;transform:translate(-50%,0)}
 [data-mod="skill"] .skel{background:linear-gradient(90deg,#E9EEF6 25%,#F7FAFD 50%,#E9EEF6 75%);background-size:800px 100%;animation:skill-sksh 1.3s infinite linear;border-radius:6px}
 [data-mod="skill"][data-dark="true"] .skel{background:linear-gradient(90deg,#1E293B 25%,#273549 50%,#1E293B 75%);background-size:800px 100%}
 [data-mod="skill"] .skelbar{background-image:linear-gradient(90deg,#DFE7F5 25%,#F4F8FF 50%,#DFE7F5 75%)!important;background-size:800px 100%!important;animation:skill-sksh 1.3s infinite linear;color:transparent!important}
@@ -325,11 +322,7 @@
 [data-mod="skill"][data-mode="black"]{--page-bg:#000000;--hero-bg-base:#000000;--card-bg:#1C1C1E;--pill-surface:#2C2C2E;--text-primary:#FFFFFF;--text-secondary:#8D8D93;--text-muted:#71717A;--theme-tab-text:#FFFFFF;background-color:#000000;background-image:none}
 [data-mod="skill"][data-mode="black"] .theme-swatch-item{background:#2C2C2E}
 [data-mod="skill"][data-mode="black"] .theme-swatch-item.active{background:#2C2C2E}
-[data-mod="skill"][data-dark="true"] .hero-header{background-image:none}
-[data-mod="skill"][data-dark="true"] .theme-swatch-item.active{box-shadow:0 6px 16px -4px rgba(0,0,0,.40)}
 [data-mod="skill"][data-dark="true"] .skill-modal-copy-btn{box-shadow:0 6px 16px -4px rgba(0,0,0,.40)}
-[data-mod="skill"] button,[data-mod="skill"] a,[data-mod="skill"] [role="button"]{-webkit-touch-callout:none;user-select:none}
-[data-mod="skill"] .sun-moon-svg.icon-out{opacity:0;transform:rotate(100deg) scale(.6)}
 
 /* 深/黑去发光（ken 2026-12-06）：彩色光晕在深色/纯黑下屏蔽，浅色不受影响 */
 [data-mod="skill"][data-dark="true"]{--search-glow:rgba(0,0,0,0)!important}
