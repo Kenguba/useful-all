@@ -37,7 +37,7 @@
      * (its own 2026-11-06 anti-fake-zero search behaviour). Flipping it to
      * true would defer shops.json to first directory/search use inside the
      * hub; do not flip until ken decides. */
-    ai:    { proj: 'ai-shop',     dir: '/frontend/pages/ai-shop/',     tier: 'ondemand', lazyShops: false, cssV: '20261207m3' },
+    ai:    { proj: 'ai-shop',     dir: '/frontend/pages/ai-shop/',     tier: 'ondemand', lazyShops: false, cssV: '20261207m5' },
     /* ip (phase 4; single-sourced 2026-12-06): ip never took the
      * shared-source split the other five did — its hub package stayed a
      * verbatim extraction copy (module.js ~114KB + module.css ~65KB of

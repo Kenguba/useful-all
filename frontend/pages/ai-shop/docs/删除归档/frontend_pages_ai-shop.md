@@ -447,3 +447,226 @@ if __name__ == '__main__':
 - 删除原因：2026-12-06 单份合并（b10b823a）把当时（2026-12-06 11:54）的看板快照烘焙进共用 ai.js，此后无任何管线更新它、只会越来越旧。standalone 里 ai.js 后于页面内联看板执行，这行赋值把页面自带的新鲜 INLINE_BOARD 覆写成旧快照，先显旧数据再靠 board.json 拉取纠正；hub 里片段脚本被剥、它成唯一看板来源，同样先显旧快照。删除后 standalone 走页面自带 INLINE_BOARD（管线每轮随 index.html 刷新）即时渲染新鲜看板，hub 回退加载态等 board.json 到达再渲染（ken 2026-12-07 确认接受「没了就没了」）。消费块（删后第 764 行起 `if(window.INLINE_BOARD){...}`）是 INLINE_BOARD 的通用消费点、standalone 新鲜看板靠它即时渲染，非快照专属代码，不在删除之列
 - 删除字节：278,517 B（赋值行 278,516 B＋`;` 行 1 B，不含行尾换行；ai.js 文件总长 364,854 → 86,335 B）
 - 原文：体量过大不在此整段复制；删除前全文见提交 f04c1392 的 frontend/shared/ai.js 第 7–8 行（`git show f04c1392:frontend/shared/ai.js`），恢复时按锚点原位放回。快照数据本身（updated_at 2026-12-06 11:54）与当轮页面内联看板同源、历轮 board.json 均在 data/ 与服务端备份留档，删除不丢数据
+
+## frontend/shared/ai.css
+
+### [D5] 首屏遗留样式段清查删除（30 条无消费方规则）
+
+- 原位置锚点：frontend/shared/ai.css（删除前基线 66509bf3，各规则行号：@keyframes ai-videoHoloLeft/Right/Center/Btn 第 82/89/96/102 行；.brand-tag 111、.brand-bar 119、.empty-state 557、.offer-col-right 878、.stock-badge 887/893/897、.site-offer-link 900/914、.site-list-shop 918/932、.shop-dir-name 937、.shop-dir-code 945、.site-online-link 957、.same-source-modal-backdrop 964、.same-source-modal 976、.modal-title 988、.modal-close-btn 994、.modal-sub 1005、.modal-seller-item 1010/1022、.modal-seller-price 1025、.modal-seller-info 1031、.modal-seller-shop 1035、.modal-seller-meta 1040、.bait-row.bye 1207；选择器均带 [data-mod="ai"] 前缀，除 keyframes 与 .bait-row.bye 外通式如上）
+- 删除原因：2026-12-07 首屏遗留数据清查逐项核消费方：上述类名/动画名在 ai 页面标记、ai.js、ai.boot.js、hub ai module.js 中全量检索零命中（旧同源卖家弹窗 modal-* 体系已被 src/pc 浮层取代、site-list-shop/shop-dir-*/brand-* 为旧版式残段、ai-videoHolo* 四个 keyframes 无任何 animation 属性引用、.bait-row.bye 的 bye 类从无代码添加）；属已被新机制取代的废弃样式，进站必载 ai.css 时全程垫场。删除走安全边界：仅删确证无消费方的规则，同文件其余规则段外零改动
+- 删除字节：6,581 B（30 条规则，ai.css 50,921 → 44,340 B）
+- 配套：ai.css 版本戳 20261207m3 → 20261207m5（frontend/pages/ai-shop/index.html 第 14 行 link、hub/hub.js ai 模块 cssV），使删除对带缓存客户端即时生效
+- 原文：
+
+```css
+@keyframes ai-videoHoloLeft{
+      0%   { background-color: #B2E2B4; transform: translate(-8px, -4px) scale(1.04); }
+      25%  { background-color: #8FDBB8; transform: translate(16px, -12px) scale(1.1); }
+      50%  { background-color: #92C6F2; transform: translate(8px, 6px) scale(1.06); }
+      75%  { background-color: #B9CFF8; transform: translate(-12px, -6px) scale(1.02); }
+      100% { background-color: #B2E2B4; transform: translate(-8px, -4px) scale(1.04); }
+    }
+@keyframes ai-videoHoloRight{
+      0%   { background-color: #98DBC5; transform: translate(10px, 6px) scale(1.05); }
+      25%  { background-color: #9CC8F7; transform: translate(-16px, -8px) scale(1.1); }
+      50%  { background-color: #A7D0F7; transform: translate(-8px, 8px) scale(1.04); }
+      75%  { background-color: #BDE7D5; transform: translate(14px, -6px) scale(1.08); }
+      100% { background-color: #98DBC5; transform: translate(10px, 6px) scale(1.05); }
+    }
+@keyframes ai-videoHoloCenter{
+      0%   { background-color: #9EDDC5; transform: translateY(0px) scale(1.02); }
+      33%  { background-color: #9FCAF5; transform: translateY(-14px) scale(1.12); }
+      66%  { background-color: #CFE7FB; transform: translateY(6px) scale(0.98); }
+      100% { background-color: #9EDDC5; transform: translateY(0px) scale(1.02); }
+    }
+@keyframes ai-videoHoloBtn{
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+[data-mod="ai"] .brand-tag{
+      display: inline-flex;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1.6px;
+      color: var(--text-secondary);
+    }
+[data-mod="ai"] .brand-bar{
+      width: 4px;
+      height: 15px;
+      background-color: var(--theme-accent);
+      border-radius: 3px;
+      margin-right: 8px;
+      transition: background-color 0.45s ease;
+    }
+[data-mod="ai"] .empty-state{
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 42px 20px;
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+[data-mod="ai"] .offer-col-right{
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      text-align: right;
+      min-width: 62px;
+    }
+[data-mod="ai"] .stock-badge{
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+[data-mod="ai"] .stock-badge.low-stock{
+      color: #DC2626;
+      font-weight: 800;
+    }
+[data-mod="ai"][data-dark="true"] .stock-badge.low-stock{
+      color: #F87171;
+    }
+[data-mod="ai"] .site-offer-link{
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      padding: 5px 8.5px;
+      border-radius: 9px;
+      background: var(--theme-tag-bg);
+      color: var(--theme-tag-text);
+      text-decoration: none;
+      font-size: 10.5px;
+      font-weight: 800;
+      transition: transform 0.22s ease, filter 0.22s ease;
+      white-space: nowrap;
+    }
+[data-mod="ai"][data-dark="true"] .site-offer-link{
+      background: rgba(147, 197, 253, 0.12);
+      color: var(--orb-color-2);
+    }
+[data-mod="ai"] .site-list-shop{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      box-shadow: 0 4px 15px rgba(15, 23, 42, 0.03);
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+[data-mod="ai"] .site-list-shop:hover{
+      transform: translateY(-2px);
+      border-color: var(--orb-color-2);
+      box-shadow: 0 10px 22px -10px var(--search-glow);
+    }
+[data-mod="ai"] .shop-dir-name{
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+[data-mod="ai"] .shop-dir-code{
+      margin-top: 4px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+[data-mod="ai"] .site-online-link{
+      color: var(--theme-accent);
+      font-weight: 800;
+      text-decoration: none;
+      border-bottom: 1px solid currentColor;
+      padding-bottom: 1px;
+    }
+[data-mod="ai"] .same-source-modal-backdrop{
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+[data-mod="ai"] .same-source-modal{
+      width: 100%;
+      max-width: 460px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.28);
+      max-height: 80vh;
+      display: flex;
+      flex-direction: column;
+    }
+[data-mod="ai"] .modal-title{
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.4;
+    }
+[data-mod="ai"] .modal-close-btn{
+      border: none;
+      background: var(--page-bg);
+      color: var(--text-secondary);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 14px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+[data-mod="ai"] .modal-sub{
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+[data-mod="ai"] .modal-seller-item{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--page-bg);
+      border: 1px solid var(--card-border);
+      text-decoration: none;
+      color: inherit;
+    }
+[data-mod="ai"] .modal-seller-item:hover{
+      border-color: var(--theme-accent);
+    }
+[data-mod="ai"] .modal-seller-price{
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--theme-accent);
+      min-width: 56px;
+    }
+[data-mod="ai"] .modal-seller-info{
+      flex: 1;
+      min-width: 0;
+    }
+[data-mod="ai"] .modal-seller-shop{
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+[data-mod="ai"] .modal-seller-meta{
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+[data-mod="ai"] .bait-row.bye{ transition: height .28s ease, opacity .28s ease; opacity: 0; }
+```
