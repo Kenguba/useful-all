@@ -133,6 +133,12 @@ function __restoreBridge() {
   }
 }
 const __bridgeFns = {};
+/* harvest trailer: appended to the app source so it runs INSIDE the eval
+ * scope — in a strict ES module the eval'd function declarations never leak
+ * into the enclosing scope, so the bridge can only collect them from within
+ * (the same in-eval pattern 2fa's integration hooks already use). Driven by
+ * __bridgeNames; an empty list makes it a no-op. */
+const __TRAILER = '\n;__bridgeNames.forEach(function (n) { try { var f = eval(n); if (typeof f === "function") __bridgeFns[n] = f; } catch (e) {} });';
 
 function __boot() {
 
@@ -146,23 +152,7 @@ function __boot() {
   const get = u => __realFetch(u, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('shared load ' + r.status + ' ' + u); return r.text(); });
   return Promise.all([get('https://jpedu.asia/frontend/shared/phone.boot.js?v=' + V), get('https://jpedu.asia/frontend/shared/phone.js?v=' + V)]).then(([bootCode, appCode]) => {
     eval(bootCode);
-    eval(appCode);
-  if (typeof clearSearch !== 'undefined' && typeof clearSearch === 'function') __bridgeFns['clearSearch'] = clearSearch;
-  if (typeof closeBrandModal !== 'undefined' && typeof closeBrandModal === 'function') __bridgeFns['closeBrandModal'] = closeBrandModal;
-  if (typeof closeThemePanel !== 'undefined' && typeof closeThemePanel === 'function') __bridgeFns['closeThemePanel'] = closeThemePanel;
-  if (typeof handleScenarioCardClick !== 'undefined' && typeof handleScenarioCardClick === 'function') __bridgeFns['handleScenarioCardClick'] = handleScenarioCardClick;
-  if (typeof handleSearchInput !== 'undefined' && typeof handleSearchInput === 'function') __bridgeFns['handleSearchInput'] = handleSearchInput;
-  if (typeof openBrandModal !== 'undefined' && typeof openBrandModal === 'function') __bridgeFns['openBrandModal'] = openBrandModal;
-  if (typeof resetCategoryFilter !== 'undefined' && typeof resetCategoryFilter === 'function') __bridgeFns['resetCategoryFilter'] = resetCategoryFilter;
-  if (typeof selectCategory !== 'undefined' && typeof selectCategory === 'function') __bridgeFns['selectCategory'] = selectCategory;
-  if (typeof selectThemeFromPanel !== 'undefined' && typeof selectThemeFromPanel === 'function') __bridgeFns['selectThemeFromPanel'] = selectThemeFromPanel;
-  if (typeof switchTab !== 'undefined' && typeof switchTab === 'function') __bridgeFns['switchTab'] = switchTab;
-  if (typeof toggleCheckStep !== 'undefined' && typeof toggleCheckStep === 'function') __bridgeFns['toggleCheckStep'] = toggleCheckStep;
-  if (typeof toggleLanguage !== 'undefined' && typeof toggleLanguage === 'function') __bridgeFns['toggleLanguage'] = toggleLanguage;
-  if (typeof toggleModFilter !== 'undefined' && typeof toggleModFilter === 'function') __bridgeFns['toggleModFilter'] = toggleModFilter;
-  if (typeof toggleOfficialFilter !== 'undefined' && typeof toggleOfficialFilter === 'function') __bridgeFns['toggleOfficialFilter'] = toggleOfficialFilter;
-  if (typeof toggleSiteGroup !== 'undefined' && typeof toggleSiteGroup === 'function') __bridgeFns['toggleSiteGroup'] = toggleSiteGroup;
-  if (typeof triggerSearchFocus !== 'undefined' && typeof triggerSearchFocus === 'function') __bridgeFns['triggerSearchFocus'] = triggerSearchFocus;
+    eval(appCode + __TRAILER);
   }).catch(err => { console.error('[hub phone] shared source failed to load', err); });
 }
 
