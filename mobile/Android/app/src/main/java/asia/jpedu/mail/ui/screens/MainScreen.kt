@@ -165,6 +165,8 @@ import asia.jpedu.mail.data.model.ParsedMail
 import asia.jpedu.mail.data.model.SentMailItem
 import asia.jpedu.mail.data.model.ThemeMode
 import asia.jpedu.mail.notification.MailNotificationDispatcher
+import asia.jpedu.mail.ui.components.currentWordmarkIndex
+import asia.jpedu.mail.ui.components.drawWordmarkMark
 import asia.jpedu.mail.ui.components.FollowDrawerState
 import asia.jpedu.mail.ui.components.FollowDrawerMode
 import asia.jpedu.mail.ui.components.FollowNavigationDrawer
@@ -187,6 +189,7 @@ import asia.jpedu.mail.ui.viewmodel.MailFolderState
 import asia.jpedu.mail.ui.viewmodel.MailQuickFilter
 import asia.jpedu.mail.ui.viewmodel.MainTab
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.cos
@@ -893,8 +896,12 @@ private fun MainScaffoldContent(
                             .fillMaxWidth()
                             .padding(horizontal = 20.dp, vertical = 14.dp)
                     ) {
-                        // P6 字标:字形/字号/颜色不动,仅按文字布局实测在 m 上方覆一条品牌绿 V 折线(m 读成信封盖)
+                        // 字标:字形/字号/颜色不动,m 上方标记按时钟每 5 分钟轮换一款(开发彩虹版 DV 百款,数据/渲染在 WordmarkMarks)
                         var titleMBox by remember { mutableStateOf<Rect?>(null) }
+                        var markNow by remember { mutableStateOf(System.currentTimeMillis()) }
+                        LaunchedEffect(Unit) {
+                            while (true) { delay(20_000); markNow = System.currentTimeMillis() }
+                        }
                         Box {
                             Text(
                                 text = "Jmail",
@@ -906,13 +913,7 @@ private fun MainScaffoldContent(
                             )
                             Canvas(modifier = Modifier.matchParentSize()) {
                                 val mBox = titleMBox ?: return@Canvas
-                                // V 定版(ken B 档微压):横向跨度 0.70W 收进 m 身位,顶点压进 m 顶部 4dp(信封盖压字),V 高 0.29H 不变
-                                val xInset = mBox.width * 0.15f
-                                val yTop = mBox.top - mBox.height * 0.29f + 4.dp.toPx()
-                                val yApex = mBox.top + 4.dp.toPx()
-                                val vStroke = 2.3.dp.toPx()
-                                drawLine(brandGreen, Offset(mBox.left + xInset, yTop), Offset(mBox.center.x, yApex), vStroke, StrokeCap.Round)
-                                drawLine(brandGreen, Offset(mBox.center.x, yApex), Offset(mBox.right - xInset, yTop), vStroke, StrokeCap.Round)
+                                drawWordmarkMark(currentWordmarkIndex(markNow), mBox)
                             }
                         }
                         Spacer(modifier = Modifier.height(3.dp))
