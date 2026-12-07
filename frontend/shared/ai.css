@@ -846,11 +846,10 @@
 [data-mod="ai"]{scroll-behavior:smooth}
 [data-mod="ai"]{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif}
 [data-mod="ai"] .skl{display:inline-block;border-radius:6px;color:transparent;background:linear-gradient(100deg,rgba(148,163,184,.22) 40%,rgba(148,163,184,.38) 50%,rgba(148,163,184,.22) 60%);background-size:200% 100%;animation:ai-skshim 1.3s linear infinite;vertical-align:-2px}
-[data-mod="ai"] .skl-time{width:118px;height:12px}
-[data-mod="ai"] .skl-num{width:26px;height:12px}
-[data-mod="ai"] .skblock{border-radius:6px;background:linear-gradient(100deg,rgba(148,163,184,.16) 40%,rgba(148,163,184,.30) 50%,rgba(148,163,184,.16) 60%);background-size:200% 100%;animation:ai-skshim 1.3s linear infinite}
+[data-mod="ai"] .skl-time{width:74px;height:12px}
+[data-mod="ai"] .skl-num{width:21px;height:12px}
+[data-mod="ai"] .skblock{display:block;border-radius:6px;background:linear-gradient(100deg,rgba(148,163,184,.16) 40%,rgba(148,163,184,.30) 50%,rgba(148,163,184,.16) 60%);background-size:200% 100%;animation:ai-skshim 1.3s linear infinite}
 @keyframes ai-skshim{to{background-position:-200% 0}}
-[data-mod="ai"] .skrow{display:flex;gap:12px;padding:13px 2px;border-top:1px solid var(--card-border)}
 [data-mod="ai"] .refresh-btn{border:none;cursor:pointer}
 [data-mod="ai"] .refresh-btn[disabled]{opacity:.72;cursor:default}
 [data-mod="ai"] .refresh-btn.loading .refresh-svg{animation:ai-skspin 1s linear infinite}
