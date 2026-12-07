@@ -1,6 +1,6 @@
 {
  "date": "2026-12-06",
- "generatedAt": "2026-12-07T00:45:37.564801Z",
+ "generatedAt": "2026-12-07T00:57:36.744326Z",
  "stats": {
   "trackedSkills": "10,000+",
   "dataSources": 4,
@@ -124,8 +124,8 @@
   {
    "rank": 1,
    "repo": "morluto/rea",
-   "stars": 491429,
-   "starsDelta1d": 900,
+   "stars": 491444,
+   "starsDelta1d": 915,
    "blurb": "用 Agent 做软件逆向与二进制分析",
    "maintainer": "社区",
    "url": "https://github.com/morluto/rea"
@@ -133,7 +133,7 @@
   {
    "rank": 2,
    "repo": "mattpocock/skills",
-   "stars": 341254,
+   "stars": 341261,
    "starsDelta1d": 955,
    "blurb": "实战技能：作者 .agents 目录原样公开",
    "maintainer": "知名开发者",
@@ -142,7 +142,7 @@
   {
    "rank": 3,
    "repo": "obra/superpowers",
-   "stars": 333909,
+   "stars": 333915,
    "starsDelta1d": 491,
    "blurb": "技能框架 + 软件开发方法论",
    "maintainer": "知名开发者",
@@ -151,8 +151,8 @@
   {
    "rank": 4,
    "repo": "affaan-m/ECC",
-   "stars": 317721,
-   "starsDelta1d": 581,
+   "stars": 317729,
+   "starsDelta1d": 589,
    "blurb": "Agent 优化：技能、记忆、安全",
    "maintainer": "社区",
    "url": "https://github.com/affaan-m/ECC"
@@ -160,8 +160,8 @@
   {
    "rank": 5,
    "repo": "multica-ai/andrej-karpathy-skills",
-   "stars": 238999,
-   "starsDelta1d": 219,
+   "stars": 239000,
+   "starsDelta1d": 220,
    "blurb": "一个 CLAUDE.md 纠正编码坏习惯",
    "maintainer": "社区",
    "url": "https://github.com/multica-ai/andrej-karpathy-skills"
@@ -169,7 +169,7 @@
   {
    "rank": 6,
    "repo": "DietrichGebert/ponytail",
-   "stars": 205955,
+   "stars": 205959,
    "starsDelta1d": 541,
    "blurb": "让 Agent 像最懒的资深工程师",
    "maintainer": "社区",
@@ -178,7 +178,7 @@
   {
    "rank": 7,
    "repo": "anthropics/skills",
-   "stars": 205149,
+   "stars": 205154,
    "starsDelta1d": 367,
    "blurb": "官方 Agent Skills 公开仓库",
    "maintainer": "官方组织",
@@ -187,7 +187,7 @@
   {
    "rank": 8,
    "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
-   "stars": 159928,
+   "stars": 159934,
    "starsDelta1d": 649,
    "blurb": "专业 UI/UX 设计智能技能",
    "maintainer": "社区",
@@ -205,7 +205,7 @@
   {
    "rank": 10,
    "repo": "shadcn-ui/ui",
-   "stars": 130088,
+   "stars": 130089,
    "starsDelta1d": 56,
    "blurb": "可组合 React 组件库",
    "maintainer": "官方组织",
