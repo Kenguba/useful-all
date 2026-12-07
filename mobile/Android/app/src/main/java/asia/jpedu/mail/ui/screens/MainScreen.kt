@@ -433,6 +433,7 @@ fun MainScreen(
                     canToggleRead = canToggleRead,
                     onOpenCreateDialog = { showCreateDialog = true },
                     onOpenAccountPanel = { showAccountPanel = true },
+                    onDrawerPageOpen = { backToDrawer = true },
                     onRequestDeleteMailbox = { pendingDeleteMailbox = it },
                     onRequestClearInbox = { pendingClearInboxMailbox = it },
                     onRequestClearSent = { pendingClearSentMailbox = it },
@@ -755,6 +756,7 @@ private fun MainScaffoldContent(
     canToggleRead: Boolean,
     onOpenCreateDialog: () -> Unit,
     onOpenAccountPanel: () -> Unit,
+    onDrawerPageOpen: () -> Unit,
     onRequestDeleteMailbox: (AddressItemDto) -> Unit,
     onRequestClearInbox: (AddressItemDto) -> Unit,
     onRequestClearSent: (AddressItemDto) -> Unit,
@@ -866,7 +868,7 @@ private fun MainScaffoldContent(
                         icon = { Icon(Icons.Default.Drafts, contentDescription = null) },
                         badge = { if (state.hasDraft) Text("1", style = MaterialTheme.typography.labelMedium) },
                         selected = false,
-                        onClick = { scope.launch { drawerState.close() }; backToDrawer = true; viewModel.openCompose() },
+                        onClick = { scope.launch { drawerState.close() }; onDrawerPageOpen(); viewModel.openCompose() },
                         modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
                     )
                     NavigationDrawerItem(
@@ -904,7 +906,7 @@ private fun MainScaffoldContent(
                                 badge = null,
                                 selected = false,
                                 onClick = {
-                                    scope.launch { drawerState.close() }; backToDrawer = true
+                                    scope.launch { drawerState.close() }; onDrawerPageOpen()
                                     onOpenCreateDialog()
                                 }
                             ) {
@@ -937,7 +939,7 @@ private fun MainScaffoldContent(
                                 badge = state.senderBalances.size.takeIf { it > 0 }?.toString(),
                                 selected = false,
                                 onClick = {
-                                    scope.launch { drawerState.close() }; backToDrawer = true
+                                    scope.launch { drawerState.close() }; onDrawerPageOpen()
                                     viewModel.openSenderBalances()
                                 }
                             ) {
@@ -948,7 +950,7 @@ private fun MainScaffoldContent(
                                 badge = null,
                                 selected = false,
                                 onClick = {
-                                    scope.launch { drawerState.close() }; backToDrawer = true
+                                    scope.launch { drawerState.close() }; onDrawerPageOpen()
                                     viewModel.openAdminCenter()
                                 }
                             ) {
@@ -959,7 +961,7 @@ private fun MainScaffoldContent(
                                 badge = null,
                                 selected = false,
                                 onClick = {
-                                    scope.launch { drawerState.close() }; backToDrawer = true
+                                    scope.launch { drawerState.close() }; onDrawerPageOpen()
                                     viewModel.openAdminSystemSettings()
                                 }
                             ) {
@@ -997,7 +999,7 @@ private fun MainScaffoldContent(
                         icon = { Icon(Icons.Default.AccountCircle, contentDescription = null) },
                         selected = false,
                         onClick = {
-                            scope.launch { drawerState.close() }; backToDrawer = true
+                            scope.launch { drawerState.close() }; onDrawerPageOpen()
                             onOpenAccountPanel()
                         },
                         modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
@@ -1008,7 +1010,7 @@ private fun MainScaffoldContent(
                         icon = { Icon(Icons.Default.Settings, contentDescription = null) },
                         selected = false,
                         onClick = {
-                            scope.launch { drawerState.close() }; backToDrawer = true
+                            scope.launch { drawerState.close() }; onDrawerPageOpen()
                             viewModel.openSettings()
                         },
                         modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
