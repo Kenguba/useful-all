@@ -45,6 +45,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.invisibleToUser
@@ -173,7 +174,8 @@ fun rememberFollowDrawerState(): FollowDrawerState {
 private fun rememberScreenCornerDp(): Dp {
     val view = LocalView.current
     val density = LocalDensity.current
-    return remember(view, density) {
+    val configuration = LocalConfiguration.current
+    return remember(view, density, configuration) {
         val radiusPx = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val insets = view.rootWindowInsets
             listOf(
