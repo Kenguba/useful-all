@@ -165,7 +165,7 @@ import kotlinx.coroutines.launch
 
 private enum class TopOverlayScreen {
     MAIN,
-    ADMIN_CENTER,
+    DATA_PREVIEW,
     SENDER_BALANCES,
     ADMIN_SYSTEM_SETTINGS,
     SETTINGS,
@@ -266,7 +266,7 @@ fun MainScreen(
         state.selectedMail != null -> TopOverlayScreen.MAIL_DETAIL
         isAdmin && state.showAdminSystemSettingsScreen -> TopOverlayScreen.ADMIN_SYSTEM_SETTINGS
         isAdmin && state.showSenderBalancesScreen -> TopOverlayScreen.SENDER_BALANCES
-        isAdmin && state.showAdminCenterScreen -> TopOverlayScreen.ADMIN_CENTER
+        isAdmin && state.showAdminCenterScreen -> TopOverlayScreen.DATA_PREVIEW
         else -> TopOverlayScreen.MAIN
     }
 
@@ -305,9 +305,9 @@ fun MainScreen(
         targetState = activeOverlay,
         transitionSpec = {
             val isForward = (targetState != TopOverlayScreen.MAIN && initialState == TopOverlayScreen.MAIN) ||
-                (initialState == TopOverlayScreen.ADMIN_CENTER && (targetState == TopOverlayScreen.SENDER_BALANCES || targetState == TopOverlayScreen.ADMIN_SYSTEM_SETTINGS))
+                (initialState == TopOverlayScreen.DATA_PREVIEW && (targetState == TopOverlayScreen.SENDER_BALANCES || targetState == TopOverlayScreen.ADMIN_SYSTEM_SETTINGS))
             val isBackward = (targetState == TopOverlayScreen.MAIN && initialState != TopOverlayScreen.MAIN) ||
-                ((initialState == TopOverlayScreen.SENDER_BALANCES || initialState == TopOverlayScreen.ADMIN_SYSTEM_SETTINGS) && targetState == TopOverlayScreen.ADMIN_CENTER)
+                ((initialState == TopOverlayScreen.SENDER_BALANCES || initialState == TopOverlayScreen.ADMIN_SYSTEM_SETTINGS) && targetState == TopOverlayScreen.DATA_PREVIEW)
             if (isForward) {
                 (slideInHorizontally { it / 6 } + fadeIn()) togetherWith fadeOut()
             } else if (isBackward) {
@@ -319,19 +319,12 @@ fun MainScreen(
         label = "jmail_overlay_transition"
     ) { screen ->
         when (screen) {
-            TopOverlayScreen.ADMIN_CENTER -> {
-                AdminCenterScreen(
+            TopOverlayScreen.DATA_PREVIEW -> {
+                DataPreviewScreen(
                     state = state,
                     snackbarHostState = snackbarHostState,
                     onBack = { viewModel.closeAdminCenter() },
-                    onRefreshStats = { viewModel.refreshAdminStatistics() },
-                    onOpenSenderBalances = { viewModel.openSenderBalances() },
-                    onOpenSystemSettings = { viewModel.openAdminSystemSettings() },
-                    onOpenMailboxes = {
-                        viewModel.closeAdminCenter()
-                        viewModel.selectTab(MainTab.MAILBOXES)
-                    },
-                    onOpenCreateDialog = { showCreateDialog = true }
+                    onRefreshStats = { viewModel.refreshAdminStatistics() }
                 )
             }
             TopOverlayScreen.SENDER_BALANCES -> {
@@ -888,22 +881,6 @@ private fun MainScaffoldContent(
                     )
 
                     if (isAdmin) {
-                        NavigationDrawerItem(
-                            label = { Text("未知邮件") },
-                            icon = { Icon(Icons.Default.HelpOutline, contentDescription = null) },
-                            badge = {
-                                if (state.unknownMailsTotal > 0) {
-                                    Text("${state.unknownMailsTotal}", style = MaterialTheme.typography.labelMedium)
-                                }
-                            },
-                            selected = !isMailboxTab && state.drawerFolder == DrawerFolder.UNKNOWN_MAILS,
-                            onClick = {
-                                scope.launch { drawerState.close() }
-                                viewModel.selectDrawerFolder(DrawerFolder.UNKNOWN_MAILS)
-                            },
-                            modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
-                        )
-
                         Spacer(modifier = Modifier.height(8.dp))
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         Spacer(modifier = Modifier.height(8.dp))
@@ -915,44 +892,94 @@ private fun MainScaffoldContent(
                             modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp)
                         )
 
-                        NavigationDrawerItem(
-                            label = { Text("邮箱列表") },
-                            icon = { Icon(Icons.Default.AlternateEmail, contentDescription = null) },
-                            badge = {
-                                val count = state.adminStatistics?.addressCount ?: state.addressesTotal
-                                if (count > 0) {
-                                    Text("$count", style = MaterialTheme.typography.labelMedium)
+                        val adminTiles = listOf(
+                            DrawerGridTileData(
+                                label = "创建邮箱",
+                                badge = null,
+                                selected = false,
+                                onClick = {
+                                    scope.launch { drawerState.close() }
+                                    onOpenCreateDialog()
                                 }
+                            ) {
+                                Icon(Icons.Default.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
                             },
-                            selected = isMailboxTab,
-                            onClick = {
-                                scope.launch { drawerState.close() }
-                                viewModel.selectTab(MainTab.MAILBOXES)
+                            DrawerGridTileData(
+                                label = "邮箱列表",
+                                badge = (state.adminStatistics?.addressCount ?: state.addressesTotal).takeIf { it > 0 }?.toString(),
+                                selected = isMailboxTab,
+                                onClick = {
+                                    scope.launch { drawerState.close() }
+                                    viewModel.selectTab(MainTab.MAILBOXES)
+                                }
+                            ) {
+                                Icon(Icons.Default.AlternateEmail, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
                             },
-                            modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
+                            DrawerGridTileData(
+                                label = "未知邮件",
+                                badge = state.unknownMailsTotal.takeIf { it > 0 }?.toString(),
+                                selected = !isMailboxTab && state.drawerFolder == DrawerFolder.UNKNOWN_MAILS,
+                                onClick = {
+                                    scope.launch { drawerState.close() }
+                                    viewModel.selectDrawerFolder(DrawerFolder.UNKNOWN_MAILS)
+                                }
+                            ) {
+                                Icon(Icons.Default.HelpOutline, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+                            },
+                            DrawerGridTileData(
+                                label = "发信余额",
+                                badge = state.senderBalances.size.takeIf { it > 0 }?.toString(),
+                                selected = false,
+                                onClick = {
+                                    scope.launch { drawerState.close() }
+                                    viewModel.openSenderBalances()
+                                }
+                            ) {
+                                Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+                            },
+                            DrawerGridTileData(
+                                label = "数据预览",
+                                badge = null,
+                                selected = false,
+                                onClick = {
+                                    scope.launch { drawerState.close() }
+                                    viewModel.openAdminCenter()
+                                }
+                            ) {
+                                Icon(Icons.Default.BarChart, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+                            },
+                            DrawerGridTileData(
+                                label = "管理设置",
+                                badge = null,
+                                selected = false,
+                                onClick = {
+                                    scope.launch { drawerState.close() }
+                                    viewModel.openAdminSystemSettings()
+                                }
+                            ) {
+                                Icon(Icons.Default.Settings, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+                            }
                         )
-
-                        NavigationDrawerItem(
-                            label = { Text("新建邮箱") },
-                            icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                            selected = false,
-                            onClick = {
-                                scope.launch { drawerState.close() }
-                                onOpenCreateDialog()
-                            },
-                            modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
-                        )
-
-                        NavigationDrawerItem(
-                            label = { Text("管理中心") },
-                            icon = { Icon(Icons.Default.ManageAccounts, contentDescription = null) },
-                            selected = false,
-                            onClick = {
-                                scope.launch { drawerState.close() }
-                                viewModel.openAdminCenter()
-                            },
-                            modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
-                        )
+                        val tileColumns = when {
+                            adminTiles.size % 3 == 0 -> 3
+                            adminTiles.size % 2 == 0 -> 2
+                            else -> 3
+                        }
+                        Column(
+                            modifier = Modifier.padding(horizontal = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            adminTiles.chunked(tileColumns).forEach { rowTiles ->
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    rowTiles.forEach { tile ->
+                                        DrawerGridTile(tile = tile, modifier = Modifier.weight(1f))
+                                    }
+                                    repeat(tileColumns - rowTiles.size) {
+                                        Spacer(modifier = Modifier.weight(1f))
+                                    }
+                                }
+                            }
+                        }
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))
@@ -2661,17 +2688,69 @@ private fun StatPill(label: String, value: String, modifier: Modifier = Modifier
     }
 }
 
+private data class DrawerGridTileData(
+    val label: String,
+    val badge: String?,
+    val selected: Boolean,
+    val onClick: () -> Unit,
+    val icon: @Composable () -> Unit
+)
+
+@Composable
+private fun DrawerGridTile(tile: DrawerGridTileData, modifier: Modifier = Modifier) {
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = if (tile.selected) {
+            MaterialTheme.colorScheme.secondaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceVariant
+        },
+        modifier = modifier.clickable(onClick = tile.onClick)
+    ) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 6.dp, vertical = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                tile.icon()
+                Text(
+                    text = tile.label,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            if (!tile.badge.isNullOrBlank()) {
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(6.dp)
+                ) {
+                    Text(
+                        text = tile.badge,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AdminCenterScreen(
+private fun DataPreviewScreen(
     state: JmailUiState,
     snackbarHostState: SnackbarHostState,
     onBack: () -> Unit,
-    onRefreshStats: () -> Unit,
-    onOpenSenderBalances: () -> Unit,
-    onOpenSystemSettings: () -> Unit,
-    onOpenMailboxes: () -> Unit,
-    onOpenCreateDialog: () -> Unit
+    onRefreshStats: () -> Unit
 ) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -2679,7 +2758,7 @@ private fun AdminCenterScreen(
         topBar = {
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
-                title = { Text("管理中心") },
+                title = { Text("数据预览") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
@@ -2727,107 +2806,6 @@ private fun AdminCenterScreen(
                         fallbackMailCount = state.mailsTotal
                     )
                 }
-            }
-
-            Surface(
-                shape = RoundedCornerShape(18.dp),
-                color = MaterialTheme.colorScheme.surface,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    val mailboxCount = state.adminStatistics?.addressCount ?: state.addressesTotal
-                    AdminEntryRow(
-                        title = "邮箱列表",
-                        subtitle = "搜索邮箱、查看凭据、清空或删除地址",
-                        badge = mailboxCount.takeIf { it > 0 }?.toString(),
-                        onClick = onOpenMailboxes
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.AlternateEmail,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
-                    AdminEntryRow(
-                        title = "创建邮箱",
-                        subtitle = "创建新的托管邮箱地址",
-                        badge = null,
-                        onClick = onOpenCreateDialog
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Add,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
-                    AdminEntryRow(
-                        title = "发信余额总览",
-                        subtitle = "查看全部邮箱发信权限与剩余额度，支持本地搜索与状态筛选",
-                        badge = state.senderBalances.size.takeIf { it > 0 }?.toString(),
-                        onClick = onOpenSenderBalances
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.Send,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
-                    AdminEntryRow("管理员设置", "注册策略、验证发件人与收发拦截名单", null, onOpenSystemSettings) {
-                        Icon(Icons.Default.Settings, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun AdminEntryRow(
-    title: String,
-    subtitle: String,
-    badge: String?,
-    onClick: () -> Unit,
-    icon: @Composable () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        icon()
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        if (!badge.isNullOrBlank()) {
-            Surface(
-                shape = RoundedCornerShape(10.dp),
-                color = MaterialTheme.colorScheme.secondaryContainer
-            ) {
-                Text(
-                    text = badge,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                )
             }
         }
     }
