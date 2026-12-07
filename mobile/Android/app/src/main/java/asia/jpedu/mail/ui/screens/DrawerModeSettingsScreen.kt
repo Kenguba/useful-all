@@ -102,12 +102,6 @@ private val DrawerStageDark = Color(0xFF253148)
 private val DrawerCardDark = Color(0xFF2C3B52)
 private val DrawerCardSelDark = Color(0xFF35455B)
 
-internal fun drawerModeDisplayName(key: String): String = when (key) {
-    "full_page" -> "整页切换"
-    "push" -> "推动页面"
-    else -> "覆盖展开"
-}
-
 private data class DrawerModeInfo(
     val key: String,
     val title: String,

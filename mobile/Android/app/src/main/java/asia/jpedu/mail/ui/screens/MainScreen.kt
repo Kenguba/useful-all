@@ -129,6 +129,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
@@ -892,13 +893,27 @@ private fun MainScaffoldContent(
                             .fillMaxWidth()
                             .padding(horizontal = 20.dp, vertical = 14.dp)
                     ) {
-                        Text(
-                            text = "Jmail",
-                            fontSize = 22.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            letterSpacing = (-0.3).sp,
-                            color = titleInk
-                        )
+                        // P6 字标:字形/字号/颜色不动,仅按文字布局实测在 m 上方覆一条品牌绿 V 折线(m 读成信封盖)
+                        var titleMBox by remember { mutableStateOf<Rect?>(null) }
+                        Box {
+                            Text(
+                                text = "Jmail",
+                                fontSize = 22.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                letterSpacing = (-0.3).sp,
+                                color = titleInk,
+                                onTextLayout = { layout -> titleMBox = layout.getBoundingBox(1) }
+                            )
+                            Canvas(modifier = Modifier.matchParentSize()) {
+                                val mBox = titleMBox ?: return@Canvas
+                                val xPad = mBox.width * 0.05f
+                                val yTop = mBox.top - mBox.height * 0.34f
+                                val yApex = mBox.top + mBox.height * 0.24f
+                                val vStroke = 2.3.dp.toPx()
+                                drawLine(brandGreen, Offset(mBox.left - xPad, yTop), Offset(mBox.center.x, yApex), vStroke, StrokeCap.Round)
+                                drawLine(brandGreen, Offset(mBox.center.x, yApex), Offset(mBox.right + xPad, yTop), vStroke, StrokeCap.Round)
+                            }
+                        }
                         Spacer(modifier = Modifier.height(3.dp))
                         Text(
                             text = if (isAdmin) "管理员模式 · jpedu.asia" else state.session.currentAddress.ifBlank { "单邮箱模式" },
@@ -2951,11 +2966,9 @@ private fun DrawerLineIcon(kind: DrawerIconKind, tint: Color, size: Dp = 20.dp) 
             drawRoundRect(tint, pt(x, y), Size(w * u, h * u), CornerRadius(r * u, r * u), style = st)
         when (kind) {
             DrawerIconKind.INBOX -> {
-                rr(3.2f, 4.5f, 17.6f, 15f, 3f)
+                rr(3.2f, 5.2f, 17.6f, 13.6f, 3f)
                 drawPath(Path().apply {
-                    moveTo(3.5f * u, 13f * u); lineTo(8.2f * u, 13f * u)
-                    lineTo(9.8f * u, 15.4f * u); lineTo(14.2f * u, 15.4f * u)
-                    lineTo(15.8f * u, 13f * u); lineTo(20.5f * u, 13f * u)
+                    moveTo(6f * u, 8.2f * u); lineTo(12f * u, 12.6f * u); lineTo(18f * u, 8.2f * u)
                 }, tint, style = st)
             }
             DrawerIconKind.STAR -> {
@@ -3052,37 +3065,53 @@ private fun DrawerLineIcon(kind: DrawerIconKind, tint: Color, size: Dp = 20.dp) 
                 }
             }
             DrawerIconKind.SWIPE_LINE -> {
-                rr(3.2f, 4.8f, 17.6f, 14.4f, 3f)
-                line(10f, 3.6f, 10f, 9.9f); line(10f, 14.1f, 10f, 20.4f)
+                rr(3.5f, 5f, 17f, 14f, 3f)
+                line(10f, 3.4f, 10f, 9.9f); line(10f, 14.1f, 10f, 20.6f)
                 drawCircle(tint, 2.1f * u, pt(10f, 12f), style = st)
             }
             DrawerIconKind.MODE_FULL -> {
                 rr(3.2f, 4.8f, 17.6f, 14.4f, 3f)
-                line(16.4f, 5f, 16.4f, 19f)
-                line(6.6f, 9.8f, 12.8f, 9.8f); line(6.6f, 13.8f, 10.8f, 13.8f)
+                line(16f, 5f, 16f, 19f)
+                line(6.8f, 10.2f, 12.2f, 10.2f); line(6.8f, 13.8f, 12.2f, 13.8f)
             }
             DrawerIconKind.MODE_OVERLAY -> {
-                rr(3.2f, 4.8f, 11.8f, 14.4f, 2.6f)
-                line(6.2f, 9.8f, 11.2f, 9.8f); line(6.2f, 13.8f, 9.8f, 13.8f)
-                line(15.2f, 7.2f, 19f, 7.2f); arc(16.4f, 7.2f, 4.4f, 4.4f, 270f, 90f)
-                line(20.8f, 9.4f, 20.8f, 14.6f); arc(16.4f, 12.4f, 4.4f, 4.4f, 0f, 90f)
-                line(19f, 16.8f, 15.2f, 16.8f)
+                rr(3.2f, 4.8f, 12.2f, 14.4f, 2.8f)
+                line(6.4f, 10.2f, 11.8f, 10.2f); line(6.4f, 13.8f, 11.8f, 13.8f)
+                drawPath(Path().apply {
+                    moveTo(15.6f * u, 7.4f * u); lineTo(18.4f * u, 7.4f * u)
+                    arcTo(Rect(Offset(16f * u, 7.4f * u), Size(4.8f * u, 4.8f * u)), -90f, 90f, false)
+                    lineTo(20.8f * u, 14.2f * u)
+                    arcTo(Rect(Offset(16f * u, 11.8f * u), Size(4.8f * u, 4.8f * u)), 0f, 90f, false)
+                    lineTo(15.6f * u, 16.6f * u)
+                }, tint, style = st)
             }
             DrawerIconKind.MODE_PUSH -> {
-                line(10.2f, 6.2f, 5.4f, 6.2f); arc(3.2f, 6.2f, 4.4f, 4.4f, 180f, 90f)
-                line(3.2f, 8.4f, 3.2f, 15.6f); arc(3.2f, 13.4f, 4.4f, 4.4f, 90f, 90f)
-                line(5.4f, 17.8f, 10.2f, 17.8f)
-                line(5.8f, 10.4f, 8.2f, 10.4f); line(5.8f, 13.6f, 7.6f, 13.6f)
-                rr(10.6f, 4.6f, 10.2f, 14.8f, 2.8f)
+                drawPath(Path().apply {
+                    moveTo(10.4f * u, 6.6f * u); lineTo(5.6f * u, 6.6f * u)
+                    arcTo(Rect(Offset(3.2f * u, 6.6f * u), Size(4.8f * u, 4.8f * u)), -90f, -90f, false)
+                    lineTo(3.2f * u, 15f * u)
+                    arcTo(Rect(Offset(3.2f * u, 12.6f * u), Size(4.8f * u, 4.8f * u)), 180f, -90f, false)
+                    lineTo(10.4f * u, 17.4f * u)
+                }, tint, style = st)
+                line(5.8f, 10.4f, 8.2f, 10.4f); line(5.8f, 13.6f, 8.2f, 13.6f)
+                rr(10.6f, 4.8f, 10.2f, 14.4f, 2.8f)
             }
             DrawerIconKind.GEAR -> {
-                drawCircle(tint, 3f * u, pt(12f, 12f), style = st)
-                drawCircle(tint, 6.3f * u, pt(12f, 12f), style = st)
-                for (i in 0 until 8) {
-                    val ang = i * 45.0 * PI / 180.0
-                    val ca = cos(ang).toFloat(); val sa = sin(ang).toFloat()
-                    line(12f + 6.4f * ca, 12f + 6.4f * sa, 12f + 8.6f * ca, 12f + 8.6f * sa)
-                }
+                // S4(ken 挑定):八齿深齿根齿轮+大中心圆。轮廓按原图采样复刻:单齿 72 个半径值×8 齿(齿顶 9.25/齿根 7.15)
+                val gearR = floatArrayOf(
+                    9.25f, 9.25f, 9.25f, 9.25f, 9.25f, 9.25f, 9.25f, 9.25f, 9.25f, 9.25f, 9.26f, 9.25f, 9.19f, 9.05f, 8.85f, 8.61f, 8.36f, 8.08f, 7.81f, 7.57f, 7.38f, 7.23f, 7.15f, 7.15f, 7.15f, 7.16f, 7.15f, 7.15f, 7.15f, 7.15f, 7.15f, 7.15f, 7.15f, 7.15f, 7.15f, 7.15f, 7.16f, 7.15f, 7.15f, 7.15f, 7.15f, 7.15f, 7.15f, 7.15f, 7.15f, 7.15f, 7.15f, 7.15f, 7.15f, 7.15f, 7.16f, 7.23f, 7.37f, 7.57f, 7.82f, 8.08f, 8.35f, 8.61f, 8.86f, 9.05f, 9.19f, 9.25f, 9.25f, 9.25f, 9.26f, 9.25f, 9.25f, 9.25f, 9.25f, 9.25f, 9.25f, 9.25f
+                )
+                drawPath(Path().apply {
+                    for (i in 0 until 576) {
+                        val ang = i * (2.0 * PI / 576.0)
+                        val rad = gearR[i % 72]
+                        val x = (12f + rad * cos(ang).toFloat()) * u
+                        val y = (12f + rad * sin(ang).toFloat()) * u
+                        if (i == 0) moveTo(x, y) else lineTo(x, y)
+                    }
+                    close()
+                }, tint, style = st)
+                drawCircle(tint, 3.85f * u, pt(12f, 12f), style = st)
             }
             DrawerIconKind.REFRESH -> {
                 arc(4.2f, 4.2f, 15.6f, 15.6f, 35f, 290f)

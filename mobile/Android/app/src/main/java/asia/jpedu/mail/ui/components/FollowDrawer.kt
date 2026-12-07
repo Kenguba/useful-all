@@ -409,7 +409,7 @@ private fun FollowDrawerScrim(state: FollowDrawerState, onClose: () -> Unit) {
 
 /**
  * 接缝柔和阴影(16.dp×r,三档共用):用 clipRect 限定在接缝窄带内以 12 阶二次间距圆角矩形叠画,
- * 贴合 18.dp 圆角无方角探出、无全屏过绘,也不受 Android HWUI 顶光方向(Push 左缘背光)与系统 shadowAlpha 削弱。
+ * 贴合调用方传入的圆角半径(Overlay/FullPage 18.dp、Push 28.dp)无方角探出、无全屏过绘,也不受 Android HWUI 顶光方向(Push 左缘背光)与系统 shadowAlpha 削弱。
  */
 private fun DrawScope.drawSeamShadow(ratio: Float, cornerRadiusPx: Float, onLeft: Boolean, stepScale: Float = 1f) {
     val w = 16.dp.toPx() * ratio

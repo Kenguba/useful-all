@@ -1,111 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group>
-        <clip-path
-            android:pathData="M28.00,71.40 L28.00,39.70 A5.70,5.70 0 0,1 37.09,35.12 L52.71,46.66 Q54.00,47.61 55.29,46.66 L70.91,35.12 A5.70,5.70 0 0,1 80.00,39.70 L80.00,71.40 Q80.00,74.00 77.40,74.00 L71.20,74.00 Q68.60,74.00 68.60,71.40 L68.60,51.00 L55.61,60.60 Q54.00,61.79 52.39,60.60 L39.40,51.00 L39.40,71.40 Q39.40,74.00 36.80,74.00 L30.60,74.00 Q28.00,74.00 28.00,71.40 Z" />
-
-        <!-- Base continuous sweep: vivid red -> coral red -> warm orange -> golden yellow -->
-        <path android:pathData="M24,30h60v48h-60z">
-            <aapt:attr name="android:fillColor">
-                <gradient
-                    android:type="linear"
-                    android:startX="28"
-                    android:startY="54"
-                    android:endX="80"
-                    android:endY="36">
-                    <item android:offset="0.0" android:color="#FFF3362E" />
-                    <item android:offset="0.44" android:color="#FFFB3C2E" />
-                    <item android:offset="0.66" android:color="#FFFF671C" />
-                    <item android:offset="0.84" android:color="#FFFFA600" />
-                    <item android:offset="1.0" android:color="#FFFFCA00" />
-                </gradient>
-            </aapt:attr>
-        </path>
-
-        <!-- Right pillar: diagonal feathered fold transition (yellow-lime -> emerald green) -->
-        <path android:pathData="M48,60L84,33L84,78L48,78Z">
-            <aapt:attr name="android:fillColor">
-                <gradient
-                    android:type="linear"
-                    android:startX="72.6"
-                    android:startY="47.3"
-                    android:endX="77.65"
-                    android:endY="54.14">
-                    <item android:offset="0.0" android:color="#00FFCA00" />
-                    <item android:offset="0.28" android:color="#99A6D61E" />
-                    <item android:offset="0.62" android:color="#EE1AC754" />
-                    <item android:offset="1.0" android:color="#FF09C35F" />
-                </gradient>
-            </aapt:attr>
-        </path>
-
-        <!-- Right pillar lower transition: emerald green -> bright cyan-teal -> vibrant blue -->
-        <path android:pathData="M64,48h20v30h-20z">
-            <aapt:attr name="android:fillColor">
-                <gradient
-                    android:type="linear"
-                    android:startX="74.3"
-                    android:startY="52.0"
-                    android:endX="74.3"
-                    android:endY="73.6">
-                    <item android:offset="0.0" android:color="#0009C35F" />
-                    <item android:offset="0.42" android:color="#CC07A6C4" />
-                    <item android:offset="0.80" android:color="#FF1E84FA" />
-                    <item android:offset="1.0" android:color="#FF2575F6" />
-                </gradient>
-            </aapt:attr>
-        </path>
-
-        <!-- Top-left corner smooth hot-pink / magenta-rose glow -->
-        <path android:pathData="M24,30h34v30h-34z">
-            <aapt:attr name="android:fillColor">
-                <gradient
-                    android:type="radial"
-                    android:centerX="31.2"
-                    android:centerY="36.2"
-                    android:gradientRadius="18.5">
-                    <item android:offset="0.0" android:color="#FFFF4098" />
-                    <item android:offset="0.38" android:color="#EEFF4792" />
-                    <item android:offset="0.72" android:color="#5CF93D64" />
-                    <item android:offset="1.0" android:color="#00FA3B2F" />
-                </gradient>
-            </aapt:attr>
-        </path>
-
-        <!-- Soft diagonal left-pillar red transition under pink corner fold -->
-        <path android:pathData="M24,38L52,59L52,78L24,78Z">
-            <aapt:attr name="android:fillColor">
-                <gradient
-                    android:type="linear"
-                    android:startX="35.8"
-                    android:startY="45.2"
-                    android:endX="31.0"
-                    android:endY="51.7">
-                    <item android:offset="0.0" android:color="#00F3362E" />
-                    <item android:offset="0.52" android:color="#99EE362E" />
-                    <item android:offset="1.0" android:color="#FFF3362E" />
-                </gradient>
-            </aapt:attr>
-        </path>
-
-        <!-- Soft golden highlight on top-right rounded peak -->
-        <path android:pathData="M56,30h28v24h-28z">
-            <aapt:attr name="android:fillColor">
-                <gradient
-                    android:type="radial"
-                    android:centerX="76.4"
-                    android:centerY="36.0"
-                    android:gradientRadius="12.5">
-                    <item android:offset="0.0" android:color="#CCFFCE08" />
-                    <item android:offset="0.55" android:color="#4DFFA600" />
-                    <item android:offset="1.0" android:color="#00FFA600" />
-                </gradient>
-            </aapt:attr>
-        </path>
-    </group>
+    <!-- P6 App 图标:浅色 m 字形 + 品牌绿 V 折线覆于 m 上方(m 读成信封盖),与抽屉 P6 标题字标同源 -->
+    <path
+        android:pathData="M37,75 L37,47 Q37,40 44,40 Q51,40 51,47 L51,75 M51,47 Q51,40 58,40 Q65,40 65,47 L65,75"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFF3F4F6"
+        android:strokeWidth="6.4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M34.5,31 L51,41 L67.5,31"
+        android:fillColor="#00000000"
+        android:strokeColor="#FF35B558"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
 </vector>
