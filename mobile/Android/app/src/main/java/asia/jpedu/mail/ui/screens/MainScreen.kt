@@ -3097,9 +3097,9 @@ private fun DrawerLineIcon(kind: DrawerIconKind, tint: Color, size: Dp = 20.dp) 
                 rr(10.6f, 4.8f, 10.2f, 14.4f, 2.8f)
             }
             DrawerIconKind.GEAR -> {
-                // D-S5(ken 挑定):八齿整体转角 22.5° 对称(谷口对上下左右)+大中心圆 r3.8。轮廓按原图采样复刻:单齿 20 个半径值×8 齿(齿顶 9.25/齿根 6.90),表首即 0° 谷口中心,采样相位与原图对齐
+                // 设置图标定版:宽冠扁齿款(ken 确认)——八齿宽冠扁齿、齿顶对正向、中心圆 r3.7。轮廓按原图采样复刻:单齿 20 个半径值×8 齿(齿顶 9.20/齿根 7.10),表首即 0° 齿顶中心,采样相位与原图对齐
                 val gearR = floatArrayOf(
-                    6.90f, 6.90f, 6.90f, 6.90f, 6.91f, 6.95f, 8.63f, 9.25f, 9.25f, 9.25f, 9.25f, 9.25f, 9.25f, 9.24f, 8.63f, 6.94f, 6.90f, 6.90f, 6.90f, 6.90f
+                    9.20f, 9.20f, 9.20f, 9.20f, 9.19f, 8.15f, 7.11f, 7.10f, 7.10f, 7.10f, 7.10f, 7.10f, 7.10f, 7.10f, 7.11f, 8.15f, 9.19f, 9.20f, 9.20f, 9.20f
                 )
                 drawPath(Path().apply {
                     for (i in 0 until 160) {
@@ -3111,7 +3111,7 @@ private fun DrawerLineIcon(kind: DrawerIconKind, tint: Color, size: Dp = 20.dp) 
                     }
                     close()
                 }, tint, style = st)
-                drawCircle(tint, 3.8f * u, pt(12f, 12f), style = st)
+                drawCircle(tint, 3.7f * u, pt(12f, 12f), style = st)
             }
             DrawerIconKind.REFRESH -> {
                 arc(4.2f, 4.2f, 15.6f, 15.6f, 35f, 290f)
