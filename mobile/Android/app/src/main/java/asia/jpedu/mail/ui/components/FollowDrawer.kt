@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -101,7 +102,7 @@ class FollowDrawerState internal constructor(
         }
 
     /**
-     * 侧栏宽占屏宽比 r=当前已露侧栏宽/屏幕全宽(ken 定版:缩放/圆角/阴影的共同驱动量;Overlay/FullPage 的 mask 另按 progress 驱动、终值恒 0.46;Push 按图四定版不压暗)。
+     * 侧栏宽占屏宽比 r=当前已露侧栏宽/屏幕全宽(ken 定版:缩放/圆角/阴影的共同驱动量;mask 另按 progress 驱动、终值恒 0.46)。
      * 覆盖/推动档面板仅约屏宽 70%,全开 r 只到约 0.7;只有侧栏真全屏时 r 才恰好到 1。
      */
     val ratio: Float
@@ -179,7 +180,16 @@ fun FollowNavigationDrawer(
 ) {
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
-    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+    val pushBackdrop = MaterialTheme.colorScheme.surface
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxSize()
+            .drawWithContent {
+                // Push 档全幅纯净底衬:让主界面圆角外侧凹三角与下沉面板边缘露出与侧栏一致的干净底色(照 Muse 参照),不再画直角黑底。
+                if (mode == FollowDrawerMode.Push && state.offset > 0f) drawRect(pushBackdrop)
+                drawContent()
+            }
+    ) {
         // 面板宽一律由调用方按当前模式比例算好的 drawerWidth 决定(整页档默认比例 100 即全宽;比例改小按比例收窄,对位正本 ratio 驱动)。
         val effWidth = drawerWidth
         val widthPx = with(density) { effWidth.toPx() }
@@ -232,7 +242,7 @@ fun FollowNavigationDrawer(
                                 }
                         }
                     )
-                    // 同 Material3 Surface:空 pointerInput 节点即阻断 Box 下层兄弟命中,不在 Main 段 consume 以免 Final 段取消子项点击/滚动/横拖。
+                    // 同 Material3 Surface:空 pointerInput 节点即阻断 Box 下层兄弟命中,不在 Main 段 consume 以免 Final 段取消子项 clickable。
                     .pointerInput(Unit) {}
                     .anchoredDraggable(state = state.anchoredState, orientation = Orientation.Horizontal)
                     .semantics {
@@ -256,16 +266,14 @@ fun FollowNavigationDrawer(
                 .offset { IntOffset(pushHitShift(), 0) }
                 .drawWithContent {
                     val shift = pushHitShift().toFloat()
-                    // mask 单层构图(全开等效 alpha 恒 0.46):Overlay/FullPage 只由 scrim 单层承担;
-                    // Push 按 ken 图四定版不压暗:主界面保持干净本色,层级靠圆角卡+接缝自绘影+压住侧栏表达,此处不打底。
                     val tx = (if (mode == FollowDrawerMode.Overlay) 0f else state.offset) - shift
-                    // Push 对 ken 定版层级:主界面全尺寸(不缩放)右移压住侧栏,自身圆角+阴影落在侧栏之上、右缘出屏;
-                    // 缩放档只剩 Overlay 一档(1-0.14×r)。
+                    // Push 照 Muse 参照(图四):主界面全尺寸完整圆角卡(28.dp×r)盖在侧栏之上,不画直角暗底衬,露出干净圆角边界与轻盈柔影;
+                    // Overlay/FullPage 保持原口径不动(Overlay 缩放 1-0.14×r,mask 0.46×progress)。
                     val s = if (mode == FollowDrawerMode.Overlay) 1f - 0.14f * state.ratio else 1f
                     with(drawContext.canvas) {
                         save()
                         translate(tx, 0f)
-                        if (mode == FollowDrawerMode.Push) drawSeamShadow(state.ratio, 18.dp.toPx() * state.ratio, onLeft = true)
+                        if (mode == FollowDrawerMode.Push) drawSeamShadow(state.ratio, 28.dp.toPx() * state.ratio, onLeft = true, stepScale = 0.55f)
                         translate(size.width / 2f, size.height / 2f)
                         scale(s, s)
                         translate(-size.width / 2f, -size.height / 2f)
@@ -278,10 +286,22 @@ fun FollowNavigationDrawer(
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer {
-                        // 恒等变换图层:主场四角圆角(18.dp×r);推动档接缝影改由外层 drawSeamShadow 确定性绘制。
-                        shape = RoundedCornerShape(18.dp * state.ratio)
+                        // 恒等变换图层:Overlay/FullPage 保持 18.dp×r;Push 档 28.dp×r 饱满圆角卡(对位 Muse 参照,接缝影由外层 drawSeamShadow 绘制)。
+                        val cornerDp = if (mode == FollowDrawerMode.Push) 28.dp else 18.dp
+                        shape = RoundedCornerShape(cornerDp * state.ratio)
                         clip = state.progress > 0f
                     }
+                    .then(
+                        if (mode == FollowDrawerMode.Push) {
+                            // 推动档轻盈中性压暗(全开 0.18,白底 255→209 对位 Muse 图四 ~200,裁切在圆角卡内不发脏;若需零遮罩改 0f 即可)。
+                            Modifier.drawWithContent {
+                                drawContent()
+                                drawRect(color = Color.Black, alpha = 0.18f * state.progress)
+                            }
+                        } else {
+                            Modifier
+                        }
+                    )
             ) {
                 content()
             }
@@ -391,12 +411,12 @@ private fun FollowDrawerScrim(state: FollowDrawerState, onClose: () -> Unit) {
  * 接缝柔和阴影(16.dp×r,三档共用):用 clipRect 限定在接缝窄带内以 12 阶二次间距圆角矩形叠画,
  * 贴合 18.dp 圆角无方角探出、无全屏过绘,也不受 Android HWUI 顶光方向(Push 左缘背光)与系统 shadowAlpha 削弱。
  */
-private fun DrawScope.drawSeamShadow(ratio: Float, cornerRadiusPx: Float, onLeft: Boolean) {
+private fun DrawScope.drawSeamShadow(ratio: Float, cornerRadiusPx: Float, onLeft: Boolean, stepScale: Float = 1f) {
     val w = 16.dp.toPx() * ratio
     if (w <= 0.5f || size.height <= 0f) return
     val cr = cornerRadiusPx.coerceAtMost(size.height * 0.5f)
     val steps = 12
-    val stepAlpha = 0.022f * ratio
+    val stepAlpha = 0.022f * stepScale * ratio
     val clipL = if (onLeft) -w else size.width - cr
     val clipR = if (onLeft) cr else size.width + w
     clipRect(left = clipL, top = 0f, right = clipR, bottom = size.height) {

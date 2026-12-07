@@ -1,5 +1,7 @@
 package asia.jpedu.mail.ui.screens
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -11,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -26,6 +27,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -35,7 +37,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -44,14 +45,15 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import asia.jpedu.mail.data.model.ParsedMail
 import asia.jpedu.mail.ui.components.MailListRow
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 // 滑动分界线设置子页:邮件列表预览(真实列表行样本) + 可拖拽蓝线。
 // 蓝线自页面顶端起贯通全高(线与手柄画在整页覆盖层上,x 按预览区实测位置对齐);
-// 指示只留圆形拇指一处(圆心正中压线、圆内整数百分比),拖动时拇指带左区反馈同款淡亮鼓包光晕,松手立即保存;无滑杆、无气泡、无单独数值行。
+// 仅保留正中压线的圆形拇指显示整数百分比(已去重上方药丸气泡);拖动时直接复用主列表 T1 区域高亮反馈(drawSwipeZoneFeedback + 同色拇指光晕),松手 300ms 淡出并立即保存。
 // 手柄拇指与侧边栏展开方式页的比例滑块共用 drawDrawerSliderThumb 同一画法、同一正本蓝(DrawerAccentBlue)。
 // 拖动状态用浮点百分比:整数取整会把每事件不足 0.5% 的位移永久吞掉,线只能在约 1% 格点上跳、
-// 系统性落后手指(卡+飘的根因);取整只留给拇指显示与松手保存两处。
+// 系统性落后手指(卡+飘的根因);取整只留给气泡/拇指显示与松手保存两处。
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SwipeLineSettingsScreen(
@@ -60,7 +62,11 @@ fun SwipeLineSettingsScreen(
     onBack: () -> Unit
 ) {
     var dragPercent by remember { mutableStateOf<Float?>(null) }
+    var dragStartPercent by remember { mutableFloatStateOf(percent.toFloat()) }
     var previewRect by remember { mutableStateOf<Rect?>(null) }
+    val dragging = dragPercent != null
+    val glowFade by animateFloatAsState(if (dragging) 1f else 0f, tween(300), label = "swipeLineGlow")
+    val glowAlpha = if (dragging) 1f else glowFade
     val shown = dragPercent ?: percent.toFloat()
     val primary = DrawerAccentBlue
     val onPrimary = Color.White
@@ -99,46 +105,37 @@ fun SwipeLineSettingsScreen(
         if (rect != null && rect.width > 0f) {
             val lineX = rect.left + rect.width * shown / 100f
             val centerY = rect.top + rect.height / 2f
-            Box(
-                modifier = Modifier
-                    .offset { IntOffset((lineX - 1.dp.toPx()).roundToInt(), 0) }
-                    .width(2.dp)
-                    .fillMaxHeight()
-                    .background(primary)
-            )
-            Canvas(
-                modifier = Modifier
-                    .offset {
-                        IntOffset(
-                            (lineX - 48.dp.toPx()).roundToInt(),
-                            (centerY - 48.dp.toPx()).roundToInt().coerceAtLeast(0)
-                        )
-                    }
-                    .size(96.dp)
-            ) {
-                val c = Offset(size.width / 2f, size.height / 2f)
-                if (dragPercent != null) {
-                    // 左区反馈同款画法(SwipeZoneFeedbackLayer):青蓝(0,190,255)平匀淡亮 + 贝塞尔弧形鼓包 + 向外羽化淡出;
-                    // 此处绕拇指成竖向鼓包透镜,拖动期间亮起、松手即灭,与闸门认领反馈同色同语言,不另发明。
-                    val fb = Color(0f, 190f / 255f, 1f)
-                    val bulge = 13.dp.toPx()
-                    val halfH = 44.dp.toPx()
-                    drawPath(
-                        path = Path().apply {
-                            moveTo(c.x, c.y - halfH)
-                            cubicTo(c.x + bulge, c.y - halfH * 0.5f, c.x + bulge, c.y + halfH * 0.5f, c.x, c.y + halfH)
-                            cubicTo(c.x - bulge, c.y + halfH * 0.5f, c.x - bulge, c.y - halfH * 0.5f, c.x, c.y - halfH)
-                            close()
-                        },
+            // 单层全屏 Canvas 用同一浮点 lineX 画 T1 区域高亮、贯通蓝线与圆形拇指,消除 IntOffset 分别取整造成的亚像素偏心。
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                if (glowAlpha > 0f) {
+                    val pullPx = 24.dp.toPx() + abs(shown - dragStartPercent) / 100f * rect.width
+                    drawSwipeZoneFeedback(stripW = lineX, pullPx = pullPx, alpha = glowAlpha)
+                }
+                drawLine(
+                    color = primary,
+                    start = Offset(lineX, 0f),
+                    end = Offset(lineX, size.height),
+                    strokeWidth = 2.dp.toPx()
+                )
+                val thumbCenter = Offset(lineX, centerY.coerceIn(24.dp.toPx(), (size.height - 24.dp.toPx()).coerceAtLeast(24.dp.toPx())))
+                if (glowAlpha > 0f) {
+                    val haloR = 34.dp.toPx()
+                    drawCircle(
                         brush = Brush.radialGradient(
-                            colors = listOf(fb.copy(alpha = 0.20f), fb.copy(alpha = 0f)),
-                            center = c,
-                            radius = halfH
-                        )
+                            colorStops = arrayOf(
+                                0f to SwipeZoneGlowColor.copy(alpha = 0.42f * glowAlpha),
+                                0.52f to SwipeZoneGlowColor.copy(alpha = 0.16f * glowAlpha),
+                                1f to Color.Transparent
+                            ),
+                            center = thumbCenter,
+                            radius = haloR
+                        ),
+                        radius = haloR,
+                        center = thumbCenter
                     )
                 }
                 drawDrawerSliderThumb(
-                    center = c,
+                    center = thumbCenter,
                     label = "${shown.roundToInt()}",
                     primary = primary,
                     onPrimary = onPrimary,
@@ -152,7 +149,7 @@ fun SwipeLineSettingsScreen(
                     .fillMaxHeight()
                     .pointerInput(rect.width) {
                         detectHorizontalDragGestures(
-                            onDragStart = { dragPercent = percent.toFloat() },
+                            onDragStart = { dragStartPercent = percent.toFloat(); dragPercent = dragStartPercent },
                             onDragEnd = { dragPercent?.let { onPercentChange(it.roundToInt()) }; dragPercent = null },
                             onDragCancel = { dragPercent = null },
                             onHorizontalDrag = { change, dragAmount ->
