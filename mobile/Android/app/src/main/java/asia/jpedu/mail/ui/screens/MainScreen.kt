@@ -208,6 +208,7 @@ fun MainScreen(
     var pendingPermDeleteMail by remember { mutableStateOf<ParsedMail?>(null) }
     var showBatchPermDeleteConfirm by remember { mutableStateOf(false) }
     var showEmptyTrashConfirm by remember { mutableStateOf(false) }
+    var backToDrawer by remember { mutableStateOf(false) }
 
     val fabExpanded by remember {
         derivedStateOf {
@@ -215,7 +216,7 @@ fun MainScreen(
         }
     }
 
-    LaunchedEffect(state.overlayDismissSeq) { if (state.overlayDismissSeq > 0L) { closeAccountOverlays(); showCreateDialog = false; pendingDeleteMailbox = null; pendingClearInboxMailbox = null; pendingClearSentMailbox = null; showDeleteCurrentAddressConfirm = false; pendingPermDeleteMail = null; showBatchPermDeleteConfirm = false; showEmptyTrashConfirm = false; drawerState.close() } }
+    LaunchedEffect(state.overlayDismissSeq) { if (state.overlayDismissSeq > 0L) { closeAccountOverlays(); showCreateDialog = false; pendingDeleteMailbox = null; pendingClearInboxMailbox = null; pendingClearSentMailbox = null; showDeleteCurrentAddressConfirm = false; pendingPermDeleteMail = null; showBatchPermDeleteConfirm = false; showEmptyTrashConfirm = false; backToDrawer = false; drawerState.close() } }
     LaunchedEffect(showAddAccount, state.authLoading, state.authError) {
         if (!showAddAccount) {
             addAccountWasLoading = false
@@ -299,6 +300,10 @@ fun MainScreen(
             state.drawerFolder != DrawerFolder.ALL_MAIL -> viewModel.selectDrawerFolder(DrawerFolder.ALL_MAIL)
             drawerState.isOpen -> scope.launch { drawerState.close() }
         }
+    }
+
+    LaunchedEffect(activeOverlay, showAccountPanel, showCreateDialog) {
+        if (backToDrawer && activeOverlay == TopOverlayScreen.MAIN && !showAccountPanel && !showCreateDialog) { backToDrawer = false; drawerState.open() }
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -861,7 +866,7 @@ private fun MainScaffoldContent(
                         icon = { Icon(Icons.Default.Drafts, contentDescription = null) },
                         badge = { if (state.hasDraft) Text("1", style = MaterialTheme.typography.labelMedium) },
                         selected = false,
-                        onClick = { scope.launch { drawerState.close() }; viewModel.openCompose() },
+                        onClick = { scope.launch { drawerState.close() }; backToDrawer = true; viewModel.openCompose() },
                         modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
                     )
                     NavigationDrawerItem(
@@ -899,7 +904,7 @@ private fun MainScaffoldContent(
                                 badge = null,
                                 selected = false,
                                 onClick = {
-                                    scope.launch { drawerState.close() }
+                                    scope.launch { drawerState.close() }; backToDrawer = true
                                     onOpenCreateDialog()
                                 }
                             ) {
@@ -932,7 +937,7 @@ private fun MainScaffoldContent(
                                 badge = state.senderBalances.size.takeIf { it > 0 }?.toString(),
                                 selected = false,
                                 onClick = {
-                                    scope.launch { drawerState.close() }
+                                    scope.launch { drawerState.close() }; backToDrawer = true
                                     viewModel.openSenderBalances()
                                 }
                             ) {
@@ -943,7 +948,7 @@ private fun MainScaffoldContent(
                                 badge = null,
                                 selected = false,
                                 onClick = {
-                                    scope.launch { drawerState.close() }
+                                    scope.launch { drawerState.close() }; backToDrawer = true
                                     viewModel.openAdminCenter()
                                 }
                             ) {
@@ -954,7 +959,7 @@ private fun MainScaffoldContent(
                                 badge = null,
                                 selected = false,
                                 onClick = {
-                                    scope.launch { drawerState.close() }
+                                    scope.launch { drawerState.close() }; backToDrawer = true
                                     viewModel.openAdminSystemSettings()
                                 }
                             ) {
@@ -992,7 +997,7 @@ private fun MainScaffoldContent(
                         icon = { Icon(Icons.Default.AccountCircle, contentDescription = null) },
                         selected = false,
                         onClick = {
-                            scope.launch { drawerState.close() }
+                            scope.launch { drawerState.close() }; backToDrawer = true
                             onOpenAccountPanel()
                         },
                         modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
@@ -1003,7 +1008,7 @@ private fun MainScaffoldContent(
                         icon = { Icon(Icons.Default.Settings, contentDescription = null) },
                         selected = false,
                         onClick = {
-                            scope.launch { drawerState.close() }
+                            scope.launch { drawerState.close() }; backToDrawer = true
                             viewModel.openSettings()
                         },
                         modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
