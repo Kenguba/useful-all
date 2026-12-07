@@ -39,7 +39,7 @@ import kotlin.math.roundToInt
 // 自研抽屉宿主(修改 19.2):material3 1.3.1 的 DrawerState 不开放偏移驱动接口(anchoredDraggableState 为
 // internal),抽屉只能整段动画弹开、无法跟手;这里用 foundation 公开的 AnchoredDraggableState 自建宿主,
 // 对外语义与原 DrawerState 对齐(open/close 走动画、isOpen 看当前锚点值),闸门拖拽改走
-// dispatchDrag/settleDrag 直接驱动偏移,实现 1:1 跟手。预返回(predictive back)未接。
+// dispatchDrag/settleDrag 直接驱动偏移,实现 1:1 跟手(修改 19.5 起闸门先读位移、后 consume)。预返回(predictive back)未接。
 enum class FollowDrawerValue { Closed, Open }
 
 @OptIn(ExperimentalFoundationApi::class)
