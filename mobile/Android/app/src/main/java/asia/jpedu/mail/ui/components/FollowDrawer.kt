@@ -1,7 +1,8 @@
 package asia.jpedu.mail.ui.components
 
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.exponentialDecay
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.AnchoredDraggableState
@@ -26,6 +27,7 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.invisibleToUser
 import androidx.compose.ui.semantics.onClick
@@ -91,7 +93,8 @@ fun rememberFollowDrawerState(): FollowDrawerState {
                 initialValue = FollowDrawerValue.Closed,
                 positionalThreshold = { totalDistance -> totalDistance * 0.5f },
                 velocityThreshold = { velocityThresholdPx },
-                snapAnimationSpec = tween(durationMillis = 256),
+                // 开合/settle 走弹簧(弹性沉降);拖拽直驱不经此规格、仍 1:1。
+                snapAnimationSpec = spring(dampingRatio = 0.65f, stiffness = Spring.StiffnessMediumLow),
                 decayAnimationSpec = exponentialDecay()
             )
         )
@@ -99,7 +102,8 @@ fun rememberFollowDrawerState(): FollowDrawerState {
 }
 
 /**
- * 抽屉宿主:内容层在底,遮罩随进度变暗且点击关闭,抽屉面板按 state.offset 平移,
+ * 抽屉宿主:内容层在底(随进度下沉缩放、全开 0.78、正中锚、只动变换层),
+ * 遮罩随进度变暗且点击关闭,抽屉面板按 state.offset 平移,
  * 面板自身可横拖跟手关。锚点随面板宽度(默认与现行 ModalDrawerSheet 一致的 304.dp)更新。
  */
 @OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
@@ -124,7 +128,17 @@ fun FollowNavigationDrawer(
         )
     }
     Box(modifier = modifier.fillMaxSize()) {
-        content()
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    val s = 1f - 0.22f * state.progress
+                    scaleX = s
+                    scaleY = s
+                }
+        ) {
+            content()
+        }
         FollowDrawerScrim(state = state, onClose = { scope.launch { state.close() } })
         Box(
             modifier = Modifier
@@ -154,7 +168,7 @@ private fun FollowDrawerScrim(state: FollowDrawerState, onClose: () -> Unit) {
             }
             .clickable(interactionSource = interactionSource, indication = null) { onClose() }
             .drawWithContent {
-                drawRect(color = Color.Black, alpha = 0.32f * state.progress)
+                drawRect(color = Color.Black, alpha = 0.56f * state.progress)
             }
     )
 }
