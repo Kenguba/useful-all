@@ -1,5 +1,7 @@
 # jpcard 服务器初始化：用户、组与角色图文说明
 
+> 部署主规范：jpcard 仓库 `脚本/README.md` 与 `脚本/deploy.sh`（先查规范、逐项检测、一键部署、部署留名等通用部署流程以主规范为准）；本文件只记本仓事实与本仓说明，不重复通用流程本体。
+
 配套脚本：同目录 `jpcard-server-init.sh`
 用途：新服务器初始化——建组、建 deployer 用户、配 Git 与 GitHub SSH 密钥、拉取 Kenguba/jpcard 仓库、设置项目共享权限
 
