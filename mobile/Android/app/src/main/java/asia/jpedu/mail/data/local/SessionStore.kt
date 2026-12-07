@@ -61,6 +61,30 @@ data class LocalSentMail(
     val sentAtMillis: Long
 )
 
+data class MailListItemSnapshot(
+    val id: Long = 0L,
+    val address: String = "",
+    val senderName: String = "",
+    val senderEmail: String = "",
+    val subject: String = "",
+    val snippet: String = "",
+    val createdAtRaw: String = "",
+    val dateDisplay: String = "",
+    val fullDateDisplay: String = "",
+    val isUnread: Boolean = false,
+    val mailState: Int = 0,
+    val hasAttachment: Boolean = false,
+    val attNames: List<String> = emptyList()
+)
+
+data class MailListSnapshot(
+    val v: Int = 1,
+    val savedAt: Long = 0L,
+    val total: Int = 0,
+    val hasMore: Boolean = false,
+    val items: List<MailListItemSnapshot> = emptyList()
+)
+
 data class FcmAcct(val st: Int = 0, val t: String = "", val at: Long = 0L)
 data class FcmMeta(val tok: String = "", val reg: Map<String, FcmAcct> = emptyMap(), val lo: Set<String> = emptySet(), val gms: Long = 0L, val ep: Map<String, Long> = emptyMap(), val fp: Map<String, String> = emptyMap(), val rSt: Int? = null, val rKey: String? = null, val rTok: String? = null, val rAt: Long? = null)
 data class FcmUnreg(val k: String = "", val t: String = "", val s: SessionData = SessionData(), val at: Long = 0L, val n: Int = 0, val nx: Long = 0L)
@@ -200,6 +224,60 @@ class SessionStore(context: Context) {
         return updated
     }
 
+    fun saveMailListSnapshot(accountKey: String, bucketKey: String, snapshot: MailListSnapshot) {
+        if (accountKey.isBlank()) return
+        val merged = loadSnapshotIndex(accountKey).filterNot { it == bucketKey } + bucketKey
+        val kept = merged.takeLast(MAX_SNAPSHOT_BUCKETS)
+        val evicted = merged.dropLast(kept.size)
+        prefs.edit().apply {
+            putString(mailCacheEntryKey(accountKey, bucketKey), gson.toJson(snapshot))
+            evicted.forEach { remove(mailCacheEntryKey(accountKey, it)) }
+            putString(mailCacheIndexKey(accountKey), gson.toJson(kept))
+        }.apply()
+    }
+
+    fun loadMailListSnapshots(accountKey: String): Map<String, MailListSnapshot> {
+        if (accountKey.isBlank()) return emptyMap()
+        val idx = loadSnapshotIndex(accountKey)
+        if (idx.isEmpty()) return emptyMap()
+        val now = System.currentTimeMillis()
+        val out = LinkedHashMap<String, MailListSnapshot>()
+        val stale = mutableListOf<String>()
+        for (b in idx) {
+            val raw = prefs.getString(mailCacheEntryKey(accountKey, b), null)
+            val snap = raw?.let { runCatching { gson.fromJson(it, MailListSnapshot::class.java) }.getOrNull() }
+            if (snap == null || snap.v != MAIL_SNAPSHOT_VERSION || now - snap.savedAt > MAIL_SNAPSHOT_TTL_MS) stale += b else out[b] = snap
+        }
+        if (stale.isNotEmpty()) {
+            val remain = idx.filterNot { it in stale }
+            prefs.edit().apply {
+                stale.forEach { remove(mailCacheEntryKey(accountKey, it)) }
+                if (remain.isEmpty()) remove(mailCacheIndexKey(accountKey)) else putString(mailCacheIndexKey(accountKey), gson.toJson(remain))
+            }.apply()
+        }
+        return out
+    }
+
+    fun clearMailListSnapshots(accountKey: String) {
+        if (accountKey.isBlank()) return
+        val idx = loadSnapshotIndex(accountKey)
+        prefs.edit().apply {
+            idx.forEach { remove(mailCacheEntryKey(accountKey, it)) }
+            remove(mailCacheIndexKey(accountKey))
+        }.apply()
+    }
+
+    private fun loadSnapshotIndex(accountKey: String): List<String> {
+        val raw = prefs.getString(mailCacheIndexKey(accountKey), null) ?: return emptyList()
+        return runCatching {
+            val type = object : TypeToken<List<String>>() {}.type
+            gson.fromJson<List<String>>(raw, type) ?: emptyList()
+        }.getOrDefault(emptyList())
+    }
+
+    private fun mailCacheEntryKey(accountKey: String, bucketKey: String) = "$KEY_MAILCACHE$accountKey|$bucketKey"
+    private fun mailCacheIndexKey(accountKey: String) = "$KEY_MAILCACHE$accountKey|#idx"
+
     fun loadSavedAccounts(): List<SavedAccount> {
         val raw = prefs.getString(KEY_SAVED_ACCOUNTS, null) ?: return emptyList()
         return runCatching {
@@ -309,6 +387,10 @@ class SessionStore(context: Context) {
         private const val KEY_PREF_PAGE_SIZE = "pref_page_size"
         private const val KEY_STARRED_IDS = "starred_mail_ids"
         private const val KEY_SENT_MAILS = "local_sent_mails"
+        private const val KEY_MAILCACHE = "mailcache|"
+        private const val MAIL_SNAPSHOT_VERSION = 1
+        private const val MAX_SNAPSHOT_BUCKETS = 8
+        private const val MAIL_SNAPSHOT_TTL_MS = 7L * 24 * 60 * 60 * 1000
         private const val KEY_SAVED_ACCOUNTS = "saved_accounts"
 
         fun normalizeBaseUrl(raw: String?): String {

@@ -1,6 +1,7 @@
 package asia.jpedu.mail.data.repository
 
 import asia.jpedu.mail.data.local.LocalSentMail
+import asia.jpedu.mail.data.local.MailListSnapshot
 import asia.jpedu.mail.data.local.SavedAccount
 import asia.jpedu.mail.data.local.SessionData
 import asia.jpedu.mail.data.local.SessionStore
@@ -572,6 +573,9 @@ class JmailRepository(private val sessionStore: SessionStore) {
     fun loadSavedAccounts(): List<SavedAccount> = sessionStore.loadSavedAccounts()
     fun upsertCurrentAccount(onEvicted: ((List<SavedAccount>) -> Unit)? = null): List<SavedAccount> = sessionStore.upsertSavedAccount(cachedSession, onEvicted)
     fun removeSavedAccount(accountId: String): List<SavedAccount> = sessionStore.removeSavedAccount(accountId)
+    fun saveMailListSnapshot(accountKey: String, bucketKey: String, snapshot: MailListSnapshot) = sessionStore.saveMailListSnapshot(accountKey, bucketKey, snapshot)
+    fun loadMailListSnapshots(accountKey: String): Map<String, MailListSnapshot> = sessionStore.loadMailListSnapshots(accountKey)
+    fun clearMailListSnapshots(accountKey: String) = sessionStore.clearMailListSnapshots(accountKey)
     fun switchToAccount(account: SavedAccount) = rebuildClient(account.toSession())
 
     private fun parseError(response: Response<*>, fallback: String): String {

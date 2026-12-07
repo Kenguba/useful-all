@@ -555,6 +555,7 @@ fun MailDetailScreen(
                                 settings.displayZoomControls = false
                                 settings.loadWithOverviewMode = true
                                 settings.useWideViewPort = true
+                                settings.cacheMode = WebSettings.LOAD_CACHE_ELSE_NETWORK
                                 settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
                                 webViewClient = object : WebViewClient() {
                                     override fun shouldOverrideUrlLoading(

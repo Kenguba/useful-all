@@ -4,6 +4,8 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import asia.jpedu.mail.data.local.LocalSentMail
+import asia.jpedu.mail.data.local.MailListItemSnapshot
+import asia.jpedu.mail.data.local.MailListSnapshot
 import asia.jpedu.mail.data.local.SavedAccount
 import asia.jpedu.mail.data.local.SessionData
 import asia.jpedu.mail.data.local.SessionStore
@@ -14,6 +16,7 @@ import asia.jpedu.mail.data.model.AppPreferences
 import asia.jpedu.mail.data.model.AuthMode
 import asia.jpedu.mail.data.model.LocalDraft
 import asia.jpedu.mail.data.model.MAIL_STATE_NORMAL
+import asia.jpedu.mail.data.model.MailAttachment
 import asia.jpedu.mail.data.model.MAIL_STATE_SPAM
 import asia.jpedu.mail.data.model.MAIL_STATE_TRASH
 import asia.jpedu.mail.data.model.OpenSettingsResponse
@@ -65,6 +68,24 @@ private const val ALL_MAILBOX_KEY = ""
 private const val MAX_MAILBOX_CACHE_SIZE = 32
 private fun mailboxKeyOf(address: String?): String = address?.trim()?.lowercase().orEmpty()
 private data class MailboxMailCache(val mails: List<ParsedMail>, val total: Int, val hasMore: Boolean, val gen: Long = 0L)
+
+private fun ParsedMail.toListItemSnapshot() = MailListItemSnapshot(
+    id = id, address = recipientAddress, senderName = senderName, senderEmail = senderEmail,
+    subject = subject, snippet = snippet, createdAtRaw = createdAtRaw, dateDisplay = dateDisplay,
+    fullDateDisplay = fullDateDisplay, isUnread = isUnread, mailState = mailState,
+    hasAttachment = attachments.isNotEmpty(), attNames = attachments.map { it.filename }
+)
+
+private fun MailListItemSnapshot.toParsedMail() = ParsedMail(
+    id = id, recipientAddress = address, senderName = senderName, senderEmail = senderEmail,
+    toHeader = "", ccHeader = "", subject = subject, snippet = snippet, textBody = "", htmlBody = null,
+    dateDisplay = dateDisplay, fullDateDisplay = fullDateDisplay, createdAtRaw = createdAtRaw,
+    isUnread = isUnread, rawMime = "",
+    attachments = attNames.map { MailAttachment(it, "", 0, ByteArray(0)) },
+    mailState = mailState
+)
+
+private fun ParsedMail.isListStub() = rawMime.isEmpty() && textBody.isEmpty() && htmlBody.isNullOrEmpty()
 private data class IdxMail(val i: Int, val m: ParsedMail)
 private data class BSnap(val g: Long, val e: List<IdxMail>)
 private data class UndoMailStateAction(val ids: Set<Long>, val revertState: Int, val fromState: Int, val snaps: Map<String, BSnap>, val fEnt: List<IdxMail>, val fKey: String, val fSeq: Long, val mails: Map<Long, ParsedMail>, val fbAddr: String?)
@@ -312,6 +333,19 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         if (mailboxCache.size > MAX_MAILBOX_CACHE_SIZE) mailboxCache.keys.firstOrNull()?.let { mailboxCache.remove(it) }
     }
 
+    private fun persistMailSnapshot(bucketKey: String, items: List<ParsedMail>, total: Int, hasMore: Boolean) {
+        val acct = canonicalKey() ?: return
+        repository.saveMailListSnapshot(
+            acct, bucketKey,
+            MailListSnapshot(
+                savedAt = System.currentTimeMillis(),
+                total = total,
+                hasMore = hasMore,
+                items = items.map { it.toListItemSnapshot() }
+            )
+        )
+    }
+
     private fun removeMailsFromCache(ids: Set<Long>) {
         if (ids.isEmpty()) return
         for (k in mailboxCache.keys.toList()) {
@@ -390,8 +424,13 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     private fun bootstrapAfterLogin() {
         resetMailBuckets()
         val currentSession = repository.getSession()
+        canonicalKey(currentSession)?.let { acct ->
+            repository.loadMailListSnapshots(acct).forEach { (bucket, snap) ->
+                putMailboxCache(bucket, MailboxMailCache(snap.items.map { item -> item.toParsedMail() }, snap.total, snap.hasMore, ++cacheGen))
+            }
+        }
         _uiState.update {
-            it.withMailboxBucket(null, null, loadingIfUncached = true).copy(
+            it.withMailboxBucket(null, mailboxCache[ALL_MAILBOX_KEY], loadingIfUncached = true).copy(
                 session = currentSession,
                 currentTab = MainTab.ALL_MAILS,
                 drawerFolder = DrawerFolder.ALL_MAIL,
@@ -551,6 +590,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         val prev = repository.getSession(); val pk = canonicalKey(prev); val saved = repository.loadSavedAccounts()
         val keepLo = !deleted && pk != null && saved.any { canonicalKey(it.toSession()) == pk }
         pendingDeleteJob?.cancel(); stopNotifs(true); resetMailBuckets(); repository.logout()
+        pk?.let { repository.clearMailListSnapshots(it) }
         FcmDeviceSyncManager.onLogout(appCtx, prev, deleted, keepLo)
         val session = repository.getSession()
         _uiState.value = JmailUiState(
@@ -624,7 +664,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         val rem = repository.loadSavedAccounts().firstOrNull { it.id == accountId }
         val rk = rem?.let { canonicalKey(it.toSession()) }; val curMatch = rem != null && repository.getSession().let { it.isLoggedIn && SessionStore.accountKey(rem.toSession()) == SessionStore.accountKey(it) }
         val upd = repository.removeSavedAccount(accountId)
-        rk?.let { sessionStore.setLo(it, false); sessionStore.clearAccountNotifPref(it) }
+        rk?.let { sessionStore.setLo(it, false); sessionStore.clearAccountNotifPref(it); repository.clearMailListSnapshots(it) }
         if (curMatch) logoutInternal(false)
         else if (rem != null && rk != null) { MailNotificationDispatcher.dismissAll(appCtx, rk); FcmDeviceSyncManager.onLogout(appCtx, rem.toSession()) }
         _uiState.update { it.copy(savedAccounts = upd, snackbarMessage = "已从本机移除该账号", snackbarActionLabel = null) }
@@ -1316,6 +1356,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                     if (isStaleMailReq(epoch, seq)) return@onSuccess
                     val hasMore = items.size >= limit && items.size < total
                     putMailboxCache(key, MailboxMailCache(items, total, hasMore, ++cacheGen))
+                    persistMailSnapshot(key, items, total, hasMore)
                     if (_uiState.value.openSettings?.enableMailReadStatus == true) dismissNotifs(items.filterNot { it.isUnread }.map { it.id }.toSet())
                     if (key == ALL_MAILBOX_KEY) recordInboxWm(_uiState.value.session, items, true)
                     _uiState.update { st ->
@@ -1889,6 +1930,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     fun selectMail(mail: ParsedMail) {
         dismissNotifs(setOf(mail.id))
         _uiState.update { it.copy(selectedMail = mail) }
+        if (mail.isListStub()) reloadSelectedMail()
         val state = _uiState.value
         if (
             mail.isUnread &&
