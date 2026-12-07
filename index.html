@@ -9,7 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preload" as="script" href="https://jpedu.asia/frontend/shared/site-common.js">
   <link rel="preload" as="style" href="hub/hub.css?v=20261206i">
-  <link rel="preload" as="script" href="hub/hub.js?v=20261207t">
+  <link rel="preload" as="script" href="hub/hub.js?v=20261207u">
   <style>/* ================= 1. 核心动态 CSS 变量体系（12 色弥散光晕 + 深色模式） ================= */
     :root{
       --hero-bg-base: #F4F8FC;
@@ -1729,7 +1729,7 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
       const chipsHtml = proj.highlights.map(c => `<span class="card-tag-chip">${siteEscape(L(c))}</span>`).join('');
 
       const primaryBtnHtml = proj.url
-        ? `<a class="card-btn-primary" href="${siteEscape(proj.url)}" onclick="event.stopPropagation()">
+        ? `<a class="card-btn-primary" href="${siteEscape(proj.url)}" onclick="event.stopPropagation(); if (stackDragMoved) event.preventDefault()">
              <span>${L(UI_TEXT.launchBtn)}</span><span>↗</span>
            </a>`
         : `<span class="card-btn-primary is-disabled">${L(UI_TEXT.soonBtn)}</span>`;
@@ -1759,7 +1759,7 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
         </div>
 
         <div class="card-action-bar">
-          <button type="button" class="card-btn-secondary" onclick="event.stopPropagation(); openProjectPreview('${proj.id}')">
+          <button type="button" class="card-btn-secondary" onclick="event.stopPropagation(); if (!stackDragMoved) openProjectPreview('${proj.id}')">
             <span>${L(UI_TEXT.previewBtn)}</span>
           </button>
           ${primaryBtnHtml}
@@ -2704,6 +2704,6 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
     swapModeIcon(modeOf());
     syncStaticUIText();
   </script>
-<script src="hub/hub.js?v=20261207t"></script>
+<script src="hub/hub.js?v=20261207u"></script>
 </body>
 </html>
