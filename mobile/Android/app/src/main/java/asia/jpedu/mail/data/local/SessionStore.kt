@@ -325,6 +325,8 @@ class SessionStore(context: Context) {
     fun setAccountsExpanded(v: Boolean) { notifPrefs.edit().putBoolean(KEY_AE, v).apply() }
     fun swipeLinePercent() = notifPrefs.getInt(KEY_SL, 28).coerceIn(15, 75)
     fun setSwipeLinePercent(v: Int) { notifPrefs.edit().putInt(KEY_SL, v.coerceIn(15, 75)).apply() }
+    fun drawerMode() = notifPrefs.getString(KEY_DM, "overlay")?.takeIf { it == "full_page" || it == "push" } ?: "overlay"
+    fun setDrawerMode(v: String) { notifPrefs.edit().putString(KEY_DM, v).apply() }
     fun setLo(k: String, o: Boolean) { if (k.isNotBlank()) updMeta { if (o == (k in it.lo)) it else it.copy(lo = if (o) it.lo + k else it.lo - k) } }
     fun updMeta(f: (FcmMeta) -> FcmMeta): FcmMeta = synchronized(ML) { f(fcmMeta()).also { notifPrefs.edit().putString("fcm_m", gson.toJson(it)).commit() } }
     fun activeSessions(): LinkedHashMap<String, SessionData> = LinkedHashMap<String, SessionData>().apply {
@@ -346,6 +348,7 @@ class SessionStore(context: Context) {
         private const val NOTIF_PREF_NAME = "jmail_notif_state"
         private const val KEY_NOTIF_PROMPTED = "notif_perm_prompted"
         private const val KEY_SL = "swipe_line_percent"
+        private const val KEY_DM = "drawer_mode"
         private const val KEY_WM = "wm|"
         private const val KEY_ACTIVE = "active|"
         private val ML = Any(); private const val KEY_NA = "notif|"; private const val KEY_AE = "accounts_panel_expanded"

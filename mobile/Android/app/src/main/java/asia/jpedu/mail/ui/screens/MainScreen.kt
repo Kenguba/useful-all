@@ -158,6 +158,7 @@ import asia.jpedu.mail.data.model.SentMailItem
 import asia.jpedu.mail.data.model.ThemeMode
 import asia.jpedu.mail.notification.MailNotificationDispatcher
 import asia.jpedu.mail.ui.components.FollowDrawerState
+import asia.jpedu.mail.ui.components.FollowDrawerMode
 import asia.jpedu.mail.ui.components.FollowNavigationDrawer
 import asia.jpedu.mail.ui.components.GmailCompactFilterChip
 import asia.jpedu.mail.ui.components.GmailSearchTopBar
@@ -382,6 +383,7 @@ fun MainScreen(
                     onBack = { viewModel.closeSettings() },
                     onUpdatePreferences = { viewModel.updatePreferences(it) },
                     onSwipeLinePercentChange = { viewModel.setSwipeLinePercent(it) },
+                    onDrawerModeChange = { viewModel.setDrawerMode(it) },
                     onClearAttachmentCache = { viewModel.clearAttachmentCache(context.cacheDir) }
                 )
             }
@@ -802,10 +804,11 @@ private fun MainScaffoldContent(
 
     FollowNavigationDrawer(
         state = drawerState,
+        mode = FollowDrawerMode.fromKey(state.drawerMode),
         drawerContent = {
             ModalDrawerSheet(
                 drawerContainerColor = MaterialTheme.colorScheme.surface,
-                modifier = Modifier.width(304.dp)
+                modifier = if (state.drawerMode == "full_page") Modifier.fillMaxWidth() else Modifier.width(304.dp)
             ) {
                 Column(
                     modifier = Modifier
@@ -1007,14 +1010,6 @@ private fun MainScaffoldContent(
                     Spacer(modifier = Modifier.height(8.dp))
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Spacer(modifier = Modifier.height(8.dp))
-
-                    NavigationDrawerItem(
-                        label = { Text("账号与凭据") },
-                        icon = { Icon(Icons.Default.AccountCircle, contentDescription = null) },
-                        selected = false,
-                        onClick = { openFromDrawer { onOpenAccountPanel() } },
-                        modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
-                    )
 
                     NavigationDrawerItem(
                         label = { Text("设置") },
@@ -1908,6 +1903,7 @@ private fun SettingsScreen(
     onBack: () -> Unit,
     onUpdatePreferences: (AppPreferences) -> Unit,
     onSwipeLinePercentChange: (Int) -> Unit,
+    onDrawerModeChange: (String) -> Unit,
     onClearAttachmentCache: () -> Unit
 ) {
     val prefs = state.appPreferences
@@ -2033,6 +2029,29 @@ private fun SettingsScreen(
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                    }
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("侧边栏展开方式", style = MaterialTheme.typography.bodyMedium)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilterChip(
+                                selected = state.drawerMode == "full_page",
+                                onClick = { onDrawerModeChange("full_page") },
+                                label = { Text("整页切换") }
+                            )
+                            FilterChip(
+                                selected = state.drawerMode == "overlay",
+                                onClick = { onDrawerModeChange("overlay") },
+                                label = { Text("覆盖展开") }
+                            )
+                            FilterChip(
+                                selected = state.drawerMode == "push",
+                                onClick = { onDrawerModeChange("push") },
+                                label = { Text("推动页面") }
+                            )
+                        }
                     }
                 }
             }

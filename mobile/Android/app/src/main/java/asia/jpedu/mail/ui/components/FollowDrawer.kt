@@ -4,6 +4,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.exponentialDecay
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.AnchoredDraggableState
 import androidx.compose.foundation.gestures.DraggableAnchors
@@ -12,10 +13,13 @@ import androidx.compose.foundation.gestures.anchoredDraggable
 import androidx.compose.foundation.gestures.animateTo
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
@@ -27,6 +31,7 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.invisibleToUser
@@ -43,6 +48,21 @@ import kotlin.math.roundToInt
 // 对外语义与原 DrawerState 对齐(open/close 走动画、isOpen 看当前锚点值),闸门拖拽改走
 // dispatchDrag/settleDrag 直接驱动偏移,实现 1:1 跟手(修改 19.5 起闸门先读位移、后 consume)。预返回(predictive back)未接。
 enum class FollowDrawerValue { Closed, Open }
+
+/**
+ * 侧边栏展开方式,对位 jpdict 正本 DrawerStyleSettings.Mode 的键与命名:
+ * FullPage 整页切换(菜单整页滑入、主页同步右移如同翻页,无遮罩、不缩放);
+ * Overlay 覆盖展开(菜单覆盖主页、遮罩渐暗、主页下沉缩放,现行档);
+ * Push 推动页面(菜单在主页下层随沉降展开、推动主页右移,无遮罩、主页带圆角阴影)。
+ * Jmail 默认 Overlay(与正本默认 FullPage 不同,为保老用户行为不变)。
+ */
+enum class FollowDrawerMode(val key: String) {
+    FullPage("full_page"), Overlay("overlay"), Push("push");
+
+    companion object {
+        fun fromKey(key: String?): FollowDrawerMode = entries.firstOrNull { it.key == key } ?: Overlay
+    }
+}
 
 @OptIn(ExperimentalFoundationApi::class)
 @Stable
@@ -102,9 +122,13 @@ fun rememberFollowDrawerState(): FollowDrawerState {
 }
 
 /**
- * 抽屉宿主:内容层在底(随进度下沉缩放、全开 0.78、正中锚、只动变换层),
- * 遮罩随进度变暗且点击关闭,抽屉面板按 state.offset 平移,
- * 面板自身可横拖跟手关。锚点随面板宽度(默认与现行 ModalDrawerSheet 一致的 304.dp)更新。
+ * 抽屉宿主,三档展开方式共用同一 AnchoredDraggableState 与进度:
+ * Overlay 内容层静止下沉缩放、遮罩在内容之上、面板滑入覆盖;
+ * FullPage 面板占满全宽滑入、内容层与面板边缘同步右移(整页横滑);
+ * Push 面板在内容下层(左中锚沉降展开)、内容层右移并下沉缩放+圆角阴影,点内容区关闭。
+ * 锚点随生效面板宽度更新(FullPage 为全宽,其余为 drawerWidth,默认与现行 ModalDrawerSheet 一致的 304.dp)。
+ * FullPage 时面板盒以 surface 色兜底:material3 的 ModalDrawerSheet 内部 sizeIn 上限 360.dp,
+ * 更宽的屏幕上剩余条带由盒底色补齐成整页同色。
  */
 @OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
 @Composable
@@ -113,46 +137,96 @@ fun FollowNavigationDrawer(
     drawerContent: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     drawerWidth: Dp = 304.dp,
+    mode: FollowDrawerMode = FollowDrawerMode.Overlay,
     content: @Composable () -> Unit
 ) {
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
-    val widthPx = with(density) { drawerWidth.toPx() }
-    SideEffect {
-        state.openOffsetPx = widthPx
-        state.anchoredState.updateAnchors(
-            DraggableAnchors {
-                FollowDrawerValue.Closed at 0f
-                FollowDrawerValue.Open at widthPx
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        val effWidth = if (mode == FollowDrawerMode.FullPage) maxWidth else drawerWidth
+        val widthPx = with(density) { effWidth.toPx() }
+        SideEffect {
+            state.openOffsetPx = widthPx
+            state.anchoredState.updateAnchors(
+                DraggableAnchors {
+                    FollowDrawerValue.Closed at 0f
+                    FollowDrawerValue.Open at widthPx
+                }
+            )
+        }
+        val panel: @Composable () -> Unit = {
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .width(effWidth)
+                    .then(
+                        if (mode == FollowDrawerMode.Push) {
+                            // 下层面板沉降展开(正本 Push 几何):左中锚,自左偏 -12.dp、上偏 10.dp、缩放 0.958 随进度归位。
+                            Modifier.graphicsLayer {
+                                val rest = 1f - state.progress
+                                translationX = -12.dp.toPx() * rest
+                                translationY = 10.dp.toPx() * rest
+                                val sc = 1f - 0.042f * rest
+                                scaleX = sc
+                                scaleY = sc
+                                transformOrigin = TransformOrigin(0f, 0.5f)
+                            }
+                        } else {
+                            Modifier
+                                .then(if (mode == FollowDrawerMode.FullPage) Modifier.background(MaterialTheme.colorScheme.surface) else Modifier)
+                                .offset { IntOffset(state.offset.roundToInt() - widthPx.roundToInt(), 0) }
+                        }
+                    )
+                    .anchoredDraggable(state = state.anchoredState, orientation = Orientation.Horizontal)
+                    .semantics {
+                        if (state.offset <= 0f) invisibleToUser()
+                    }
+            ) {
+                drawerContent()
             }
-        )
-    }
-    Box(modifier = modifier.fillMaxSize()) {
+        }
+        if (mode == FollowDrawerMode.Push) panel()
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .graphicsLayer {
-                    val s = 1f - 0.22f * state.progress
-                    scaleX = s
-                    scaleY = s
+                    // 覆盖档内容层不位移;整页/推动档随偏移右移。覆盖/推动档下沉缩放至 0.78(正中锚),整页档不缩放。
+                    if (mode != FollowDrawerMode.Overlay) translationX = state.offset
+                    if (mode != FollowDrawerMode.FullPage) {
+                        val s = 1f - 0.22f * state.progress
+                        scaleX = s
+                        scaleY = s
+                    }
+                    if (mode == FollowDrawerMode.Push) {
+                        shadowElevation = 16.dp.toPx() * state.progress
+                        shape = RoundedCornerShape(18.dp * state.progress)
+                        clip = state.progress > 0f
+                    }
                 }
         ) {
             content()
         }
-        FollowDrawerScrim(state = state, onClose = { scope.launch { state.close() } })
-        Box(
-            modifier = Modifier
-                .fillMaxHeight()
-                .width(drawerWidth)
-                .offset { IntOffset(state.offset.roundToInt() - widthPx.roundToInt(), 0) }
-                .anchoredDraggable(state = state.anchoredState, orientation = Orientation.Horizontal)
-                .semantics {
-                    if (state.offset <= 0f) invisibleToUser()
-                }
-        ) {
-            drawerContent()
+        when (mode) {
+            FollowDrawerMode.Overlay -> FollowDrawerScrim(state = state, onClose = { scope.launch { state.close() } })
+            FollowDrawerMode.Push -> FollowDrawerPushDismiss(state = state, onClose = { scope.launch { state.close() } })
+            FollowDrawerMode.FullPage -> Unit
         }
+        if (mode != FollowDrawerMode.Push) panel()
     }
+}
+
+/** 推动档的点按关闭层:无遮罩,透明层随内容层右移同幅覆盖内容区(对位正本 dismiss 层跟随 pageX)。 */
+@Composable
+private fun FollowDrawerPushDismiss(state: FollowDrawerState, onClose: () -> Unit) {
+    val visible by remember { derivedStateOf { state.progress > 0f } }
+    if (!visible) return
+    val interactionSource = remember { MutableInteractionSource() }
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .offset { IntOffset(state.offset.roundToInt(), 0) }
+            .clickable(interactionSource = interactionSource, indication = null) { onClose() }
+    )
 }
 
 @Composable
