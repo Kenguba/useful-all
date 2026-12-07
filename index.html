@@ -9,7 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preload" as="script" href="https://jpedu.asia/frontend/shared/site-common.js">
   <link rel="preload" as="style" href="hub/hub.css?v=20261206i">
-  <link rel="preload" as="script" href="hub/hub.js?v=20261207x">
+  <link rel="preload" as="script" href="hub/hub.js?v=20261207y">
   <style>/* ================= 1. 核心动态 CSS 变量体系（12 色弥散光晕 + 深色模式） ================= */
     :root{
       --hero-bg-base: #F4F8FC;
@@ -1399,8 +1399,6 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
 
         <!-- 3. 模式一（默认）：手机内部的多任务层叠滑动卡片流 -->
         <section class="stack-stage-wrapper active-mode" id="stackStageWrapper" aria-label="手机内多任务层叠卡片视图">
-          <div id="stackTopIcons" style="display:none"></div>
-          <div id="stackActiveLabel" style="display:none"></div>
 
           <div class="stack-carousel-viewport" id="stackViewport"></div>
 
@@ -1909,6 +1907,8 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
     let flyShrinkK = 0;
     let flyShrinkDX = 0;
     let flyShrinkDY = 0;
+    let flyLabelBase = 0;
+    let flyLabelH = 25;
 
     function stopFlyAnimation() {
       if (flyAnimRaf) {
@@ -2199,7 +2199,13 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
           // 右侧边缘进入时的图标平滑渐显（避免静止时右侧边缘露半个图标）
           const rightEdgeFade = Math.max(0, Math.min(1, (vw - 10 - tx) / 22));
           const leftStackFade = rel >= -1.4 ? 1 : rel <= -2.05 ? 0 : (rel + 2.05) / 0.65;
-          headerOp = (rightEdgeFade * leftStackFade).toFixed(3);
+          // 标签过红线渐隐：线下恒 1，穿线段按比例淡出，逐卡独立
+          let lf = 1;
+          if (stackPos === flyIdx) {
+            const rt = flyLabelBase + scale * (flyOffsetY + flyShrinkDY * flyShrinkK);
+            if (rt < 0) lf = Math.max(0, (rt + flyLabelH) / flyLabelH);
+          }
+          headerOp = (rightEdgeFade * leftStackFade * lf).toFixed(3);
 
           // 计算当前卡片左边缘到右侧相邻卡片左边缘（或屏幕右界）的真实像素净空
           const rightBound = vw - 8;
@@ -2311,6 +2317,12 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
         stopFlyAnimation();
         flyShrinkK = 0;
         flyOffsetY = 0;
+        // 标签渐隐基线：按下量一次，逐帧不读布局
+        const lh = (stackCardRefs[stackDomOrder.indexOf(flyIdx)] || {}).header;
+        if (lh) {
+          flyLabelBase = lh.getBoundingClientRect().top - document.querySelector('.gemini-search-card').getBoundingClientRect().bottom;
+          flyLabelH = lh.offsetHeight || 25;
+        }
         document.getElementById('stackStageWrapper').style.zIndex = '';
         isStackDragging = true;
         downY = e.clientY;
@@ -2700,6 +2712,6 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
     swapModeIcon(modeOf());
     syncStaticUIText();
   </script>
-<script src="hub/hub.js?v=20261207x"></script>
+<script src="hub/hub.js?v=20261207y"></script>
 </body>
 </html>
