@@ -34,7 +34,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerId
-import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.invisibleToUser
@@ -202,9 +201,9 @@ fun FollowNavigationDrawer(
             modifier = Modifier
                 .fillMaxSize()
                 .drawWithContent {
-                    // mask 单层构图(全开等效 alpha 恒 0.5):Overlay/FullPage 只由 scrim 单层承担;
-                    // Push 露出区(面板右缘以外)在此打底 0.5×r,内容本体由其内 mask 同值承担,互不叠加。
-                    if (mode == FollowDrawerMode.Push) drawRect(color = Color.Black, alpha = 0.5f * state.ratio, topLeft = Offset(state.offset, 0f), size = Size(size.width - state.offset, size.height))
+                    // mask 单层构图(全开等效 alpha 恒 0.46):Overlay/FullPage 只由 scrim 单层承担;
+                    // Push 露出区(面板右缘以外)在此打底 0.46×r,内容本体由其内 mask 同值承担,互不叠加。
+                    if (mode == FollowDrawerMode.Push) drawRect(color = Color.Black, alpha = 0.46f * state.ratio, topLeft = Offset(state.offset, 0f), size = Size(size.width - state.offset, size.height))
                     val tx = if (mode == FollowDrawerMode.Overlay) 0f else state.offset
                     val s = if (mode == FollowDrawerMode.FullPage) 1f else 1f - 0.14f * state.ratio
                     with(drawContext.canvas) {
@@ -232,7 +231,7 @@ fun FollowNavigationDrawer(
                             // 推动档 mask:与 scrim 同值。
                             Modifier.drawWithContent {
                                 drawContent()
-                                drawRect(color = Color.Black, alpha = 0.5f * state.ratio)
+                                drawRect(color = Color.Black, alpha = 0.46f * state.ratio)
                             }
                         } else {
                             Modifier
@@ -296,7 +295,7 @@ private fun Modifier.maskGestures(
                     PointerEventType.Release -> {
                         if (change.id in blocked) {
                             change.consume()
-                            if (change.id == tapId && !tapMoved && !change.isCanceled) onClose()
+                            if (change.id == tapId && !tapMoved) onClose()
                         }
                         if (change.id == tapId) tapId = null
                         blocked -= change.id
@@ -336,7 +335,7 @@ private fun FollowDrawerScrim(state: FollowDrawerState, onClose: () -> Unit) {
             }
             .maskGestures(state = state, rightEdge = { state.offset }, onClose = onClose)
             .drawWithContent {
-                drawRect(color = Color.Black, alpha = 0.5f * state.ratio)
+                drawRect(color = Color.Black, alpha = 0.46f * state.ratio)
             }
     )
 }
