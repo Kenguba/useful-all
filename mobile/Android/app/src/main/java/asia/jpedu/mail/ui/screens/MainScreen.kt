@@ -1269,7 +1269,7 @@ private fun MainScaffoldContent(
 }
 
 // T1 区域反馈层(修改 19.3):闸门认领期间在内容区全高绘制左条淡亮——顶栏(普通态搜索栏/多选态计数栏)、
-// 全选行与列表一整片贯穿,宽度为分界线百分比,青蓝渐变自分界线处自然淡出、不带亮边线;仅绘制、无手势修饰,不拦截触摸。
+// 全选行与列表一整片贯穿,宽度为分界线百分比,青蓝平匀淡亮标出触控区范围、临近分界线羽化淡出、不带亮边线;仅绘制、无手势修饰,不拦截触摸。
 @Composable
 private fun SwipeZoneFeedbackLayer(zoneActive: MutableState<Boolean>, linePercent: Int, content: @Composable () -> Unit) {
     Box(modifier = Modifier.fillMaxSize()) {
@@ -1282,7 +1282,7 @@ private fun SwipeZoneFeedbackLayer(zoneActive: MutableState<Boolean>, linePercen
                         val stripW = size.width * linePercent / 100f
                         drawRect(
                             brush = Brush.horizontalGradient(
-                                colors = listOf(Color(0f, 190f / 255f, 1f, 0.05f), Color(0f, 190f / 255f, 1f, 0.28f)),
+                                colorStops = arrayOf(0f to Color(0f, 190f / 255f, 1f, 0.16f), 0.85f to Color(0f, 190f / 255f, 1f, 0.16f), 1f to Color(0f, 190f / 255f, 1f, 0f)),
                                 startX = 0f,
                                 endX = stripW
                             ),
