@@ -66,7 +66,6 @@ import androidx.compose.material.icons.filled.AllInbox
 import androidx.compose.material.icons.filled.AlternateEmail
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.CleaningServices
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Code
@@ -86,6 +85,8 @@ import androidx.compose.material.icons.filled.RestoreFromTrash
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.ViewSidebar
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
@@ -233,7 +234,8 @@ fun MainScreen(
     var showEmptyTrashConfirm by remember { mutableStateOf(false) }
     var backToDrawer by remember { mutableStateOf(false) }
     var unknownBackToDrawer by remember { mutableStateOf(false) }
-    var experienceDrawer by remember { mutableStateOf(false) }
+    var showSwipeLinePage by remember { mutableStateOf(false) }
+    var showDrawerStylePage by remember { mutableStateOf(false) }
 
     val fabExpanded by remember {
         derivedStateOf {
@@ -241,7 +243,7 @@ fun MainScreen(
         }
     }
 
-    LaunchedEffect(state.overlayDismissSeq) { if (state.overlayDismissSeq > 0L) { closeAccountOverlays(); showCreateDialog = false; pendingDeleteMailbox = null; pendingClearInboxMailbox = null; pendingClearSentMailbox = null; showDeleteCurrentAddressConfirm = false; pendingPermDeleteMail = null; showBatchPermDeleteConfirm = false; showEmptyTrashConfirm = false; backToDrawer = false; drawerState.close() } }
+    LaunchedEffect(state.overlayDismissSeq) { if (state.overlayDismissSeq > 0L) { closeAccountOverlays(); showCreateDialog = false; showSwipeLinePage = false; showDrawerStylePage = false; pendingDeleteMailbox = null; pendingClearInboxMailbox = null; pendingClearSentMailbox = null; showDeleteCurrentAddressConfirm = false; pendingPermDeleteMail = null; showBatchPermDeleteConfirm = false; showEmptyTrashConfirm = false; backToDrawer = false; drawerState.close() } }
     LaunchedEffect(showAddAccount, state.authLoading, state.authError) {
         if (!showAddAccount) {
             addAccountWasLoading = false
@@ -299,7 +301,9 @@ fun MainScreen(
     }
 
     BackHandler(
-        enabled = showAddAccount ||
+        enabled = showSwipeLinePage ||
+            showDrawerStylePage ||
+            showAddAccount ||
             showAccountSettings ||
             showManageAccounts ||
             showAccountPanel ||
@@ -310,6 +314,8 @@ fun MainScreen(
             drawerState.isOpen
     ) {
         when {
+            showSwipeLinePage -> showSwipeLinePage = false
+            showDrawerStylePage -> showDrawerStylePage = false
             showAddAccount -> showAddAccount = false
             showAccountSettings -> showAccountSettings = false
             showManageAccounts -> showManageAccounts = false
@@ -332,11 +338,8 @@ fun MainScreen(
         }
     }
 
-    LaunchedEffect(activeOverlay, showAccountPanel, showCreateDialog) {
-        if (backToDrawer && activeOverlay == TopOverlayScreen.MAIN && !showAccountPanel && !showCreateDialog) { backToDrawer = false; drawerState.open() }
-    }
-    LaunchedEffect(activeOverlay) {
-        if (experienceDrawer && activeOverlay == TopOverlayScreen.MAIN) { experienceDrawer = false; drawerState.open() }
+    LaunchedEffect(activeOverlay, showAccountPanel, showCreateDialog, showSwipeLinePage, showDrawerStylePage) {
+        if (backToDrawer && activeOverlay == TopOverlayScreen.MAIN && !showAccountPanel && !showCreateDialog && !showSwipeLinePage && !showDrawerStylePage) { backToDrawer = false; drawerState.open() }
     }
     LaunchedEffect(state.drawerFolder, state.currentTab) {
         if (state.drawerFolder != DrawerFolder.UNKNOWN_MAILS || state.currentTab != MainTab.ALL_MAILS) unknownBackToDrawer = false
@@ -391,10 +394,6 @@ fun MainScreen(
                     snackbarHostState = snackbarHostState,
                     onBack = { viewModel.closeSettings() },
                     onUpdatePreferences = { viewModel.updatePreferences(it) },
-                    onSwipeLinePercentChange = { viewModel.setSwipeLinePercent(it) },
-                    onDrawerModeChange = { viewModel.setDrawerMode(it) },
-                    onDrawerRatioChange = { k, v -> viewModel.setDrawerRatio(k, v) },
-                    onExperienceDrawer = { experienceDrawer = true; viewModel.closeSettings() },
                     onClearAttachmentCache = { viewModel.clearAttachmentCache(context.cacheDir) }
                 )
             }
@@ -475,6 +474,8 @@ fun MainScreen(
                     canToggleRead = canToggleRead,
                     onOpenCreateDialog = { showCreateDialog = true },
                     onOpenAccountPanel = { showAccountPanel = true },
+                    onOpenSwipeLinePage = { showSwipeLinePage = true },
+                    onOpenDrawerStylePage = { showDrawerStylePage = true },
                     onDrawerPageOpen = { backToDrawer = true },
                     onUnknownDrawerPageOpen = { unknownBackToDrawer = true },
                     onRequestDeleteMailbox = { pendingDeleteMailbox = it },
@@ -779,6 +780,25 @@ fun MainScreen(
                 )
             }
         }
+
+        if (showSwipeLinePage) {
+            SwipeLineSettingsScreen(
+                percent = state.swipeLinePercent,
+                onPercentChange = { viewModel.setSwipeLinePercent(it) },
+                onBack = { showSwipeLinePage = false }
+            )
+        }
+
+        if (showDrawerStylePage) {
+            DrawerModeSettingsScreen(
+                modeKey = state.drawerMode,
+                ratios = state.drawerRatios,
+                onModeChange = { viewModel.setDrawerMode(it) },
+                onRatioChange = { k, v -> viewModel.setDrawerRatio(k, v) },
+                onExperience = { showDrawerStylePage = false },
+                onBack = { showDrawerStylePage = false }
+            )
+        }
     }
 }
 
@@ -799,6 +819,8 @@ private fun MainScaffoldContent(
     canToggleRead: Boolean,
     onOpenCreateDialog: () -> Unit,
     onOpenAccountPanel: () -> Unit,
+    onOpenSwipeLinePage: () -> Unit,
+    onOpenDrawerStylePage: () -> Unit,
     onDrawerPageOpen: () -> Unit,
     onUnknownDrawerPageOpen: () -> Unit,
     onRequestDeleteMailbox: (AddressItemDto) -> Unit,
@@ -1031,6 +1053,31 @@ private fun MainScaffoldContent(
                     Spacer(modifier = Modifier.height(8.dp))
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Spacer(modifier = Modifier.height(8.dp))
+
+                    NavigationDrawerItem(
+                        label = { Text("滑动分界线") },
+                        icon = { Icon(Icons.Default.SwapHoriz, contentDescription = null) },
+                        selected = false,
+                        onClick = { openFromDrawer { onOpenSwipeLinePage() } },
+                        modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
+                    )
+
+                    NavigationDrawerItem(
+                        label = {
+                            Column {
+                                Text("侧边栏展开方式")
+                                Text(
+                                    text = "当前：${drawerModeDisplayName(state.drawerMode)}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        },
+                        icon = { Icon(Icons.Default.ViewSidebar, contentDescription = null) },
+                        selected = false,
+                        onClick = { openFromDrawer { onOpenDrawerStylePage() } },
+                        modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
+                    )
 
                     NavigationDrawerItem(
                         label = { Text("设置") },
@@ -1924,36 +1971,9 @@ private fun SettingsScreen(
     snackbarHostState: SnackbarHostState,
     onBack: () -> Unit,
     onUpdatePreferences: (AppPreferences) -> Unit,
-    onSwipeLinePercentChange: (Int) -> Unit,
-    onDrawerModeChange: (String) -> Unit,
-    onDrawerRatioChange: (String, Int) -> Unit,
-    onExperienceDrawer: () -> Unit,
     onClearAttachmentCache: () -> Unit
 ) {
     val prefs = state.appPreferences
-    var showSwipeLinePage by remember { mutableStateOf(false) }
-    BackHandler(enabled = showSwipeLinePage) { showSwipeLinePage = false }
-    if (showSwipeLinePage) {
-        SwipeLineSettingsScreen(
-            percent = state.swipeLinePercent,
-            onPercentChange = onSwipeLinePercentChange,
-            onBack = { showSwipeLinePage = false }
-        )
-        return
-    }
-    var showDrawerStylePage by remember { mutableStateOf(false) }
-    BackHandler(enabled = showDrawerStylePage) { showDrawerStylePage = false }
-    if (showDrawerStylePage) {
-        DrawerModeSettingsScreen(
-            modeKey = state.drawerMode,
-            ratios = state.drawerRatios,
-            onModeChange = onDrawerModeChange,
-            onRatioChange = onDrawerRatioChange,
-            onExperience = onExperienceDrawer,
-            onBack = { showDrawerStylePage = false }
-        )
-        return
-    }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -2041,56 +2061,6 @@ private fun SettingsScreen(
                                 )
                             }
                         }
-                    }
-
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
-
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
-                            .clickable { showSwipeLinePage = true }
-                            .padding(vertical = 4.dp)
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("滑动分界线", style = MaterialTheme.typography.bodyMedium)
-                            Text(
-                                text = "左侧起手右滑打开抽屉,右侧起手滑动删除/收藏",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Icon(
-                            imageVector = Icons.Default.ChevronRight,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
-
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
-                            .clickable { showDrawerStylePage = true }
-                            .padding(vertical = 4.dp)
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("侧边栏展开方式", style = MaterialTheme.typography.bodyMedium)
-                            Text(
-                                text = "当前：${drawerModeDisplayName(state.drawerMode)}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Icon(
-                            imageVector = Icons.Default.ChevronRight,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
                     }
                 }
             }

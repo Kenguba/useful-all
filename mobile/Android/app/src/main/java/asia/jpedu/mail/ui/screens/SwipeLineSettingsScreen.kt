@@ -1,5 +1,6 @@
 package asia.jpedu.mail.ui.screens
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Box
@@ -8,12 +9,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -31,19 +30,25 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import asia.jpedu.mail.data.model.ParsedMail
 import asia.jpedu.mail.ui.components.MailListRow
 import kotlin.math.roundToInt
 
-// 滑动分界线设置子页:邮件列表预览(真实列表行样本) + 可拖拽红线。
+// 滑动分界线设置子页:邮件列表预览(真实列表行样本) + 可拖拽蓝线。
+// 蓝线自页面顶端起贯通全高(线与手柄画在整页覆盖层上,x 按预览区实测位置对齐);
 // 拖动时把手上方气泡显示整数百分比,松手气泡消失并立即保存;无滑杆、无单独数值行。
+// 手柄拇指与侧边栏展开方式页的比例滑块共用 drawDrawerSliderThumb 同一画法。
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SwipeLineSettingsScreen(
@@ -51,33 +56,109 @@ fun SwipeLineSettingsScreen(
     onPercentChange: (Int) -> Unit,
     onBack: () -> Unit
 ) {
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
-                title = { Text("滑动分界线") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+    var dragPercent by remember { mutableStateOf<Int?>(null) }
+    var previewRect by remember { mutableStateOf<Rect?>(null) }
+    val shown = dragPercent ?: percent
+    val primary = MaterialTheme.colorScheme.primary
+    val onPrimary = MaterialTheme.colorScheme.onPrimary
+    val textMeasurer = rememberTextMeasurer()
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
+            containerColor = MaterialTheme.colorScheme.background,
+            topBar = {
+                TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
+                    title = { Text("滑动分界线") },
+                    navigationIcon = {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                        }
                     }
-                }
-            )
+                )
+            }
+        ) { innerPadding ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+            ) {
+                Text(
+                    text = "邮件列表上,分界线左侧起手右滑打开抽屉,右侧起手左滑删除、右滑收藏。拖动蓝线调整分界位置。",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 12.dp)
+                )
+                SwipeLinePreview(onBoundsChanged = { previewRect = it })
+            }
         }
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(horizontal = 16.dp, vertical = 12.dp)
-        ) {
-            Text(
-                text = "邮件列表上,分界线左侧起手右滑打开抽屉,右侧起手左滑删除、右滑收藏。拖动红线调整分界位置。",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(bottom = 12.dp)
+        val rect = previewRect
+        if (rect != null && rect.width > 0f) {
+            val lineX = rect.left + rect.width * shown / 100f
+            val centerY = rect.top + rect.height / 2f
+            Box(
+                modifier = Modifier
+                    .offset { IntOffset((lineX - 1.dp.toPx()).roundToInt(), 0) }
+                    .width(2.dp)
+                    .fillMaxHeight()
+                    .background(primary)
             )
-            SwipeLinePreview(percent = percent, onPercentChange = onPercentChange)
+            if (dragPercent != null) {
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = primary,
+                    modifier = Modifier.offset {
+                        IntOffset(
+                            (lineX - 20.dp.toPx()).roundToInt()
+                                .coerceIn(rect.left.roundToInt(), (rect.right - 40.dp.toPx()).roundToInt().coerceAtLeast(rect.left.roundToInt())),
+                            (centerY - 40.dp.toPx()).roundToInt().coerceAtLeast(0)
+                        )
+                    }
+                ) {
+                    Text(
+                        text = "$shown%",
+                        color = Color.White,
+                        style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                    )
+                }
+            }
+            Canvas(
+                modifier = Modifier
+                    .offset {
+                        IntOffset(
+                            (lineX - 24.dp.toPx()).roundToInt(),
+                            (centerY - 24.dp.toPx()).roundToInt().coerceAtLeast(0)
+                        )
+                    }
+                    .size(48.dp)
+            ) {
+                drawDrawerSliderThumb(
+                    center = Offset(size.width / 2f, size.height / 2f),
+                    label = "$shown",
+                    primary = primary,
+                    onPrimary = onPrimary,
+                    textMeasurer = textMeasurer
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .offset { IntOffset((lineX - 20.dp.toPx()).roundToInt().coerceAtLeast(0), 0) }
+                    .width(40.dp)
+                    .fillMaxHeight()
+                    .pointerInput(rect.width) {
+                        detectHorizontalDragGestures(
+                            onDragStart = { dragPercent = percent },
+                            onDragEnd = { dragPercent?.let(onPercentChange); dragPercent = null },
+                            onDragCancel = { dragPercent = null },
+                            onHorizontalDrag = { change, dragAmount ->
+                                change.consume()
+                                val cur = dragPercent ?: percent
+                                dragPercent = (cur + dragAmount / rect.width * 100).roundToInt().coerceIn(15, 75)
+                            }
+                        )
+                    }
+            )
         }
     }
 }
@@ -102,17 +183,14 @@ private val sampleMailC = ParsedMail(
 )
 
 @Composable
-private fun SwipeLinePreview(percent: Int, onPercentChange: (Int) -> Unit) {
-    var dragPercent by remember { mutableStateOf<Int?>(null) }
-    val shown = dragPercent ?: percent
+private fun SwipeLinePreview(onBoundsChanged: (Rect) -> Unit) {
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
+            .onGloballyPositioned { onBoundsChanged(it.boundsInWindow()) }
     ) {
-        val widthPx = constraints.maxWidth.toFloat()
-        val heightPx = constraints.maxHeight.toFloat()
         Column(modifier = Modifier.padding(vertical = 6.dp)) {
             MailListRow(
                 mail = sampleMailA, showRecipientBadge = false, isStarred = true, isSelected = false,
@@ -126,68 +204,6 @@ private fun SwipeLinePreview(percent: Int, onPercentChange: (Int) -> Unit) {
                 mail = sampleMailC, showRecipientBadge = false, isStarred = false, isSelected = false,
                 isSelectionMode = false, onClick = {}, onLongClick = {}, onAvatarClick = {}, onStarClick = {}
             )
-        }
-        val lineX = widthPx * shown / 100f
-        Box(
-            modifier = Modifier
-                .offset { IntOffset((lineX - 1.dp.toPx()).roundToInt(), 0) }
-                .width(2.dp)
-                .fillMaxHeight()
-                .background(Color.Red)
-        )
-        if (dragPercent != null) {
-            Surface(
-                shape = RoundedCornerShape(8.dp),
-                color = Color.Red,
-                modifier = Modifier.offset {
-                    IntOffset(
-                        (lineX - 20.dp.toPx()).roundToInt().coerceIn(0, (widthPx - 40.dp.toPx()).roundToInt().coerceAtLeast(0)),
-                        (heightPx / 2 - 40.dp.toPx()).roundToInt().coerceAtLeast(0)
-                    )
-                }
-            ) {
-                Text(
-                    text = "$shown%",
-                    color = Color.White,
-                    style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                )
-            }
-        }
-        Box(
-            modifier = Modifier
-                .offset { IntOffset((lineX - 14.dp.toPx()).roundToInt().coerceAtLeast(0), 0) }
-                .width(28.dp)
-                .fillMaxHeight()
-                .pointerInput(widthPx) {
-                    detectHorizontalDragGestures(
-                        onDragStart = { dragPercent = percent },
-                        onDragEnd = { dragPercent?.let(onPercentChange); dragPercent = null },
-                        onDragCancel = { dragPercent = null },
-                        onHorizontalDrag = { change, dragAmount ->
-                            change.consume()
-                            val cur = dragPercent ?: percent
-                            dragPercent = (cur + dragAmount / widthPx * 100).roundToInt().coerceIn(15, 75)
-                        }
-                    )
-                },
-            contentAlignment = Alignment.Center
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(24.dp)
-                    .clip(CircleShape)
-                    .background(Color.Red),
-                contentAlignment = Alignment.Center
-            ) {
-                Box(
-                    modifier = Modifier
-                        .width(4.dp)
-                        .height(14.dp)
-                        .clip(RoundedCornerShape(2.dp))
-                        .background(Color.White)
-                )
-            }
         }
     }
 }

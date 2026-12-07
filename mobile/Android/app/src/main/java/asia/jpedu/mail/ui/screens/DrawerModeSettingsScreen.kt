@@ -59,6 +59,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.changedToDown
@@ -68,6 +69,7 @@ import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.drawText
@@ -386,6 +388,26 @@ private fun DrawerPreviewStage(
     }
 }
 
+// 预览滑块拇指的统一画法(光晕 + 白环 + 主题色实心圆 + 圆内数值);
+// 侧边栏展开方式页的比例滑块与滑动分界线页的拖动手柄共用此一处来源,不另画近似。
+internal fun DrawScope.drawDrawerSliderThumb(
+    center: Offset,
+    label: String,
+    primary: Color,
+    onPrimary: Color,
+    textMeasurer: TextMeasurer
+) {
+    drawCircle(color = primary.copy(alpha = 0.09f), radius = 20.dp.toPx(), center = center)
+    drawCircle(color = Color.White, radius = 16.dp.toPx(), center = center)
+    drawCircle(color = primary, radius = 14.5.dp.toPx(), center = center)
+    val style = TextStyle(color = onPrimary, fontSize = 10.sp, textAlign = TextAlign.Center)
+    val measured = textMeasurer.measure(label, style)
+    drawText(
+        measured,
+        topLeft = Offset(center.x - measured.size.width / 2f, center.y - measured.size.height / 2f)
+    )
+}
+
 // 滑块:轨道填充与右侧百分比 = 预览进度(travel×比例,占舞台宽 %);
 // 轨道点按/拖动擦洗进度;拇指长按 700ms 后拖动改比例,松手保存(对正本 RatioSlider 语义)。
 @Composable
@@ -508,15 +530,12 @@ private fun DrawerRatioSlider(
                 strokeWidth = 5.dp.toPx(),
                 cap = androidx.compose.ui.graphics.StrokeCap.Round
             )
-            drawCircle(color = primary.copy(alpha = 0.09f), radius = 20.dp.toPx(), center = Offset(thumbX, cy))
-            drawCircle(color = Color.White, radius = 16.dp.toPx(), center = Offset(thumbX, cy))
-            drawCircle(color = primary, radius = 14.5.dp.toPx(), center = Offset(thumbX, cy))
-            val label = "$sliderRatio"
-            val style = TextStyle(color = onPrimary, fontSize = 10.sp, textAlign = TextAlign.Center)
-            val measured = textMeasurer.measure(label, style)
-            drawText(
-                measured,
-                topLeft = Offset(thumbX - measured.size.width / 2f, cy - measured.size.height / 2f)
+            drawDrawerSliderThumb(
+                center = Offset(thumbX, cy),
+                label = "$sliderRatio",
+                primary = primary,
+                onPrimary = onPrimary,
+                textMeasurer = textMeasurer
             )
         }
         Text(
