@@ -9,6 +9,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -66,7 +68,6 @@ import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Drafts
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.HelpOutline
@@ -131,6 +132,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -2223,51 +2225,6 @@ private fun AccountIdentityColumn(
 }
 
 @Composable
-private fun AccountPanelLinkCard(
-    title: String,
-    subtitle: String,
-    onClick: () -> Unit,
-    leading: @Composable () -> Unit
-) {
-    Surface(
-        shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surface,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(28.dp))
-            .clickable(onClick = onClick)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .defaultMinSize(minHeight = 58.dp)
-                .padding(horizontal = 16.dp, vertical = 13.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(modifier = Modifier.width(40.dp), contentAlignment = Alignment.Center) { leading() }
-            Spacer(modifier = Modifier.width(14.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = subtitle,
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
-    }
-}
-
-@Composable
 private fun AccountSubPage(
     title: String,
     onBack: () -> Unit,
@@ -2332,6 +2289,11 @@ private fun AccountPanelDialog(
     val heroName = if (isAdmin) "管理员账号" else state.session.currentAddress.substringBefore("@").ifBlank { "单邮箱凭据" }
     val heroEmail = if (isAdmin) formatAccountHost(state.session.baseUrl) else state.session.currentAddress.ifBlank { formatAccountHost(state.session.baseUrl) }
     val gapColor = MaterialTheme.colorScheme.background
+    val arrowRotation by animateFloatAsState(
+        targetValue = if (accountsExpanded) 180f else 0f,
+        animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing),
+        label = "accountsArrowRotation"
+    )
 
     Box(
         modifier = Modifier
@@ -2414,19 +2376,21 @@ private fun AccountPanelDialog(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    imageVector = if (accountsExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                    imageVector = Icons.Default.ExpandMore,
                                     contentDescription = if (accountsExpanded) "收起账号列表" else "展开账号列表",
                                     tint = MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.size(18.dp)
+                                    modifier = Modifier
+                                        .size(18.dp)
+                                        .graphicsLayer { rotationZ = arrowRotation }
                                 )
                             }
                         }
                     }
 
                     AnimatedVisibility(
-                        visible = accountsExpanded && otherAccounts.isNotEmpty(),
-                        enter = expandVertically() + fadeIn(),
-                        exit = shrinkVertically() + fadeOut()
+                        visible = accountsExpanded,
+                        enter = expandVertically(animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing)) + fadeIn(animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing)),
+                        exit = shrinkVertically(animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing)) + fadeOut(animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing))
                     ) {
                         Column(modifier = Modifier.fillMaxWidth()) {
                             otherAccounts.forEach { acc ->
@@ -2464,37 +2428,36 @@ private fun AccountPanelDialog(
                                     }
                                 }
                             }
+                            HorizontalDivider(thickness = 2.dp, color = gapColor)
+                            AccountPanelActionRow(label = "添加账号", onClick = onAddAccount) {
+                                AddAccountCircleIcon()
+                            }
+
+                            HorizontalDivider(thickness = 2.dp, color = gapColor)
+                            AccountPanelActionRow(label = "管理账号", onClick = onOpenManageAccounts) {
+                                Icon(
+                                    imageVector = Icons.Default.ManageAccounts,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            }
                         }
                     }
 
                     HorizontalDivider(thickness = 2.dp, color = gapColor)
-                    AccountPanelActionRow(label = "添加账号", onClick = onAddAccount) {
-                        AddAccountCircleIcon()
-                    }
-
-                    HorizontalDivider(thickness = 2.dp, color = gapColor)
-                    AccountPanelActionRow(label = "管理账号", onClick = onOpenManageAccounts) {
+                    AccountPanelActionRow(
+                        label = if (isAdmin) "管理当前账号" else "管理当前邮箱",
+                        onClick = onOpenAccountSettings
+                    ) {
                         Icon(
-                            imageVector = Icons.Default.ManageAccounts,
+                            imageVector = Icons.Default.AccountCircle,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(22.dp)
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(24.dp)
                         )
                     }
-
-
                 }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Independent current account/mailbox card (both Admin & JWT; Gmail fig 2 style)
-            AccountPanelLinkCard(
-                title = if (isAdmin) "管理当前账号" else "管理当前邮箱",
-                subtitle = heroEmail,
-                onClick = onOpenAccountSettings
-            ) {
-                Icon(Icons.Default.AccountCircle, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
             }
 
             Spacer(modifier = Modifier.height(12.dp))
