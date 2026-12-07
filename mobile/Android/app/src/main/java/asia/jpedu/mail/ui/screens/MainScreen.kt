@@ -132,6 +132,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
@@ -1059,7 +1060,7 @@ private fun MainScaffoldContent(
             }
         }
     ) {
-        SwipeZoneFeedbackLayer(zoneActive = zoneActive, linePercent = state.swipeLinePercent) {
+        SwipeZoneFeedbackLayer(zoneActive = zoneActive, linePercent = state.swipeLinePercent, drawerState = drawerState) {
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
             topBar = {
@@ -1271,22 +1272,34 @@ private fun MainScaffoldContent(
 // T1 区域反馈层(修改 19.3):闸门认领期间在内容区全高绘制左条淡亮——顶栏(普通态搜索栏/多选态计数栏)、
 // 全选行与列表一整片贯穿,宽度为分界线百分比,青蓝平匀淡亮标出触控区范围、临近分界线羽化淡出、不带亮边线;仅绘制、无手势修饰,不拦截触摸。
 @Composable
-private fun SwipeZoneFeedbackLayer(zoneActive: MutableState<Boolean>, linePercent: Int, content: @Composable () -> Unit) {
+private fun SwipeZoneFeedbackLayer(zoneActive: MutableState<Boolean>, linePercent: Int, drawerState: FollowDrawerState, content: @Composable () -> Unit) {
     Box(modifier = Modifier.fillMaxSize()) {
         content()
-        if (zoneActive.value) {
+        val fade by animateFloatAsState(if (zoneActive.value) 1f else 0f, tween(300))
+        val a = if (zoneActive.value) 1f else fade
+        if (zoneActive.value || fade > 0f) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .drawWithContent {
                         val stripW = size.width * linePercent / 100f
-                        drawRect(
+                        val cap = 56.dp.toPx()
+                        val off = drawerState.offset
+                        val bulge = if (off > 0f) cap * (1f - 1f / (0.55f * off / cap + 1f)) * a else 0f
+                        val edge = stripW + bulge
+                        drawPath(
+                            path = Path().apply {
+                                moveTo(0f, 0f)
+                                lineTo(stripW, 0f)
+                                if (bulge > 0f) cubicTo(edge, size.height * 0.3f, edge, size.height * 0.7f, stripW, size.height) else lineTo(stripW, size.height)
+                                lineTo(0f, size.height)
+                                close()
+                            },
                             brush = Brush.horizontalGradient(
-                                colorStops = arrayOf(0f to Color(0f, 190f / 255f, 1f, 0.16f), 0.85f to Color(0f, 190f / 255f, 1f, 0.16f), 1f to Color(0f, 190f / 255f, 1f, 0f)),
+                                colorStops = arrayOf(0f to Color(0f, 190f / 255f, 1f, 0.16f * a), 0.85f * stripW / edge to Color(0f, 190f / 255f, 1f, 0.16f * a), 1f to Color(0f, 190f / 255f, 1f, 0f)),
                                 startX = 0f,
-                                endX = stripW
-                            ),
-                            size = Size(stripW, size.height)
+                                endX = edge
+                            )
                         )
                     }
             )
