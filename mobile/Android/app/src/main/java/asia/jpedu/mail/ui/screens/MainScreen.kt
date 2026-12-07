@@ -906,10 +906,10 @@ private fun MainScaffoldContent(
                             )
                             Canvas(modifier = Modifier.matchParentSize()) {
                                 val mBox = titleMBox ?: return@Canvas
-                                // V 收窄定版(ken 红圈):横向收进 m 身位(跨度 0.70W),顶点抬回 mBox.top 上方,不再探头压字
+                                // V 定版(ken B 档微压):横向跨度 0.70W 收进 m 身位,顶点压进 m 顶部 4dp(信封盖压字),V 高 0.29H 不变
                                 val xInset = mBox.width * 0.15f
-                                val yTop = mBox.top - mBox.height * 0.34f
-                                val yApex = mBox.top - mBox.height * 0.05f
+                                val yTop = mBox.top - mBox.height * 0.29f + 4.dp.toPx()
+                                val yApex = mBox.top + 4.dp.toPx()
                                 val vStroke = 2.3.dp.toPx()
                                 drawLine(brandGreen, Offset(mBox.left + xInset, yTop), Offset(mBox.center.x, yApex), vStroke, StrokeCap.Round)
                                 drawLine(brandGreen, Offset(mBox.center.x, yApex), Offset(mBox.right - xInset, yTop), vStroke, StrokeCap.Round)
