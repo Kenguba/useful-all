@@ -1,5 +1,7 @@
 package asia.jpedu.mail.ui.components
 
+import android.os.Build
+import android.view.RoundedCorner
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.exponentialDecay
 import androidx.compose.animation.core.spring
@@ -44,6 +46,7 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.invisibleToUser
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
@@ -161,6 +164,32 @@ fun rememberFollowDrawerState(): FollowDrawerState {
 }
 
 /**
+ * 主页卡片圆角基值(Overlay/FullPage 用):优先读设备屏幕物理圆角(API 31+ 的
+ * WindowInsets.getRoundedCorner,四角取最大,px 换算 dp 并夹 [0,40]dp);
+ * 读不到(低版本、直角屏或厂商报 null/0)回退 25.dp(ken 参考图实测值)。
+ * 调用点仍按现行口径乘行程比例,圆角随抽屉展开长大,手感不变。
+ */
+@Composable
+private fun rememberScreenCornerDp(): Dp {
+    val view = LocalView.current
+    val density = LocalDensity.current
+    return remember(view, density) {
+        val radiusPx = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val insets = view.rootWindowInsets
+            listOf(
+                RoundedCorner.POSITION_TOP_LEFT,
+                RoundedCorner.POSITION_TOP_RIGHT,
+                RoundedCorner.POSITION_BOTTOM_RIGHT,
+                RoundedCorner.POSITION_BOTTOM_LEFT
+            ).maxOfOrNull { insets?.getRoundedCorner(it)?.radius ?: 0 } ?: 0
+        } else {
+            0
+        }
+        if (radiusPx > 0) with(density) { radiusPx.toDp() }.coerceIn(0.dp, 40.dp) else 25.dp
+    }
+}
+
+/**
  * 抽屉宿主,三档展开方式共用同一 AnchoredDraggableState 与进度:
  * Overlay 内容层静止下沉缩放、遮罩在内容之上、面板滑入覆盖;
  * FullPage 面板占满全宽滑入、内容层与面板边缘同步右移(整页横滑);
@@ -180,6 +209,7 @@ fun FollowNavigationDrawer(
 ) {
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
+    val screenCornerDp = rememberScreenCornerDp()
     val pushBackdrop = MaterialTheme.colorScheme.surface
     BoxWithConstraints(
         modifier = modifier
@@ -237,7 +267,7 @@ fun FollowNavigationDrawer(
                             // 面板右侧投 16.dp×r 柔和接缝影(自绘多阶圆角衰减,不受 HWUI 顶光/ROM shadowAlpha 压弱)。
                             Modifier.offset { IntOffset((state.offset.roundToInt() - widthPx.roundToInt()).coerceAtMost(0), 0) }
                                 .drawWithContent {
-                                    drawSeamShadow(state.ratio, 18.dp.toPx(), onLeft = false)
+                                    drawSeamShadow(state.ratio, screenCornerDp.toPx(), onLeft = false)
                                     drawContent()
                                 }
                         }
@@ -286,8 +316,8 @@ fun FollowNavigationDrawer(
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer {
-                        // 恒等变换图层:Overlay/FullPage 保持 18.dp×r;Push 档 28.dp×r 饱满圆角卡(对位 Muse 参照,接缝影由外层 drawSeamShadow 绘制)。
-                        val cornerDp = if (mode == FollowDrawerMode.Push) 28.dp else 18.dp
+                        // 恒等变换图层:Overlay/FullPage 圆角基值跟随屏幕物理圆角(读不到回退 25.dp)×r;Push 档 28.dp×r 饱满圆角卡(对位 Muse 参照,接缝影由外层 drawSeamShadow 绘制)。
+                        val cornerDp = if (mode == FollowDrawerMode.Push) 28.dp else screenCornerDp
                         shape = RoundedCornerShape(cornerDp * state.ratio)
                         clip = state.progress > 0f
                     }
@@ -409,7 +439,7 @@ private fun FollowDrawerScrim(state: FollowDrawerState, onClose: () -> Unit) {
 
 /**
  * 接缝柔和阴影(16.dp×r,三档共用):用 clipRect 限定在接缝窄带内以 12 阶二次间距圆角矩形叠画,
- * 贴合调用方传入的圆角半径(Overlay/FullPage 18.dp、Push 28.dp)无方角探出、无全屏过绘,也不受 Android HWUI 顶光方向(Push 左缘背光)与系统 shadowAlpha 削弱。
+ * 贴合调用方传入的圆角半径(Overlay/FullPage 为屏幕物理圆角基值、Push 28.dp)无方角探出、无全屏过绘,也不受 Android HWUI 顶光方向(Push 左缘背光)与系统 shadowAlpha 削弱。
  */
 private fun DrawScope.drawSeamShadow(ratio: Float, cornerRadiusPx: Float, onLeft: Boolean, stepScale: Float = 1f) {
     val w = 16.dp.toPx() * ratio
