@@ -22,6 +22,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
@@ -99,7 +100,7 @@ fun rememberFollowDrawerState(): FollowDrawerState {
  * 抽屉宿主:内容层在底,遮罩随进度变暗且点击关闭,抽屉面板按 state.offset 平移,
  * 面板自身可横拖跟手关。锚点随面板宽度(默认与现行 ModalDrawerSheet 一致的 304.dp)更新。
  */
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
 @Composable
 fun FollowNavigationDrawer(
     state: FollowDrawerState,
