@@ -9,7 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preload" as="script" href="https://jpedu.asia/frontend/shared/site-common.js">
   <link rel="preload" as="style" href="hub/hub.css?v=20261206i">
-  <link rel="preload" as="script" href="hub/hub.js?v=20261207u">
+  <link rel="preload" as="script" href="hub/hub.js?v=20261207v">
   <style>/* ================= 1. 核心动态 CSS 变量体系（12 色弥散光晕 + 深色模式） ================= */
     :root{
       --hero-bg-base: #F4F8FC;
@@ -1994,7 +1994,6 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
       const baseScale = el.offsetWidth ? (r.width / el.offsetWidth) : 1;
       flyShrinkDX = ((tr.left + tr.width / 2) - r.left) / baseScale;
       flyShrinkDY = ((tr.top + tr.height / 2) - (r.top + r.height / 2)) / baseScale;
-      if (stage) stage.style.zIndex = '60';
 
       stopFlyAnimation();
       const start = performance.now();
@@ -2144,10 +2143,9 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
           opacity = 1 - (rel - 1.03) / 0.12;
         }
 
-        // 层级口径：滑动时按原稿单调递增（右侧/前面的卡自然压住左侧卡）；
-        // 只有正在上滑飞出的那张卡置顶 999，压过所有邻卡（ken 定：飞出卡在最上层）
+        // 层级口径：全程按原稿单调递增（右侧/前面的卡自然压住左侧卡）；
+        // 上滑飞出的卡也不提层，跟手与收缩都保持原层级飞出（ken 定，覆盖旧口径「飞出卡在最上层」）
         let zIndex = 20 + idx;
-        if (stackPos === flyIdx && (flyShrinkK > 0 || flyOffsetY !== 0)) zIndex = 999;
         return { cardEl, idx, stackPos, rel, tx, scale, opacity, visible, zIndex };
       });
 
@@ -2221,7 +2219,7 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
         }
 
         // 状态签名未变的卡片整帧跳过写入（静止/隐藏卡不再逐帧刷样式）
-        const sig = [tx.toFixed(1), scale.toFixed(3), cardOp, flyTy.toFixed(1), flyShrinkK.toFixed(3), zIndex, shrinkRadius, visible ? 1 : 0, headerTf, headerOp, nameTf, nameOp].join('|');
+        const sig = [tx.toFixed(1), scale.toFixed(3), cardOp, flyTy.toFixed(1), (stackPos === flyIdx ? flyShrinkK : 0).toFixed(3), zIndex, shrinkRadius, visible ? 1 : 0, headerTf, headerOp, nameTf, nameOp].join('|');
         if (stackLastSig[idx] !== sig) {
           stackLastSig[idx] = sig;
           cardEl.style.display = '';
@@ -2346,9 +2344,6 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
           else if (ax > 8 && ax > ay * 1.15) dragAxis = 'h';
           else if (ax > 24 || ay > 24) dragAxis = ay > ax ? 'v' : 'h';
           if (!dragAxis) return;
-          if (dragAxis === 'v') {
-            document.getElementById('stackStageWrapper').style.zIndex = '60';
-          }
         }
         if (dragAxis === 'v') {
           stackDragMoved = true;
@@ -2460,7 +2455,7 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
         e.preventDefault();
 
         stopStackAnimation();
-        const vw = viewport.clientWidth || 376;
+        const vw = stackMetrics.vw || 376;
         const pxPerCard = Math.max(132, vw * 0.43);
         const maxIdx = Math.max(0, filtered.length - 1);
         stackScrollPos = applyRubberBand(stackScrollPos + dominantDelta / pxPerCard, maxIdx);
@@ -2470,7 +2465,7 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
           activeStackIdx = liveRounded;
           syncStackControlsUI(filtered);
         }
-        updateStackTransforms();
+        scheduleDragPaint();
 
         startStackFreeMomentum((dominantDelta / pxPerCard) * 5.2);
       }, { passive: false });
@@ -2704,6 +2699,6 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
     swapModeIcon(modeOf());
     syncStaticUIText();
   </script>
-<script src="hub/hub.js?v=20261207u"></script>
+<script src="hub/hub.js?v=20261207v"></script>
 </body>
 </html>
