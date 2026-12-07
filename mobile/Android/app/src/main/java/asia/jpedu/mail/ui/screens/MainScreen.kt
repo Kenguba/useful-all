@@ -109,6 +109,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -785,6 +786,7 @@ private fun MainScaffoldContent(
 ) {
     val scope = rememberCoroutineScope()
     val isMailboxTab = isAdmin && state.currentTab == MainTab.MAILBOXES && !inSingleMailboxView
+    val zoneActive = remember { mutableStateOf(false) }
 
     FollowNavigationDrawer(
         state = drawerState,
@@ -1049,6 +1051,7 @@ private fun MainScaffoldContent(
             }
         }
     ) {
+        SwipeZoneFeedbackLayer(zoneActive = zoneActive, linePercent = state.swipeLinePercent) {
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
             topBar = {
@@ -1153,7 +1156,8 @@ private fun MainScaffoldContent(
                             onClearInbox = onRequestClearInbox,
                             onClearSentItems = onRequestClearSent,
                             onDeleteMailbox = onRequestDeleteMailbox,
-                            drawerState = drawerState
+                            drawerState = drawerState,
+                            zoneActive = zoneActive
                         )
                     }
                     state.drawerFolder == DrawerFolder.SENT -> {
@@ -1162,7 +1166,8 @@ private fun MainScaffoldContent(
                             onRefresh = { viewModel.refreshSendbox(isPullRefresh = true) },
                             onLoadMore = { viewModel.loadMoreSendbox() },
                             onSelectSentMail = { viewModel.selectSentMail(it) },
-                            drawerState = drawerState
+                            drawerState = drawerState,
+                            zoneActive = zoneActive
                         )
                     }
                     else -> {
@@ -1199,6 +1204,7 @@ private fun MainScaffoldContent(
                                 else viewModel.swipeDeleteMail(mail)
                             },
                             drawerState = drawerState,
+                            zoneActive = zoneActive,
                             onMoveToSpam = { viewModel.moveMailToSpam(it) },
                             onRestoreMail = { viewModel.restoreMail(it) },
                             onRequestPermDelete = onRequestPermDeleteMail,
@@ -1250,6 +1256,33 @@ private fun MainScaffoldContent(
                 }
             }
         }
+        }
+    }
+}
+
+// T1 区域反馈层(修改 19.3):闸门认领期间在内容区全高绘制左条淡亮——顶栏(普通态搜索栏/多选态计数栏)、
+// 全选行与列表一整片贯穿,宽度为分界线百分比,青蓝渐变自分界线处自然淡出、不带亮边线;仅绘制、无手势修饰,不拦截触摸。
+@Composable
+private fun SwipeZoneFeedbackLayer(zoneActive: MutableState<Boolean>, linePercent: Int, content: @Composable () -> Unit) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        content()
+        if (zoneActive.value) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .drawWithContent {
+                        val stripW = size.width * linePercent / 100f
+                        drawRect(
+                            brush = Brush.horizontalGradient(
+                                colors = listOf(Color(0f, 190f / 255f, 1f, 0.28f), Color(0f, 190f / 255f, 1f, 0.05f)),
+                                startX = 0f,
+                                endX = stripW
+                            ),
+                            size = Size(stripW, size.height)
+                        )
+                    }
+            )
+        }
     }
 }
 
@@ -1258,10 +1291,9 @@ private fun MainScaffoldContent(
 // 自研抽屉宿主(FollowDrawerState.dispatchDrag)跟手呼出,松手按速度 settle 定去留,反向拖回跟随收回;
 // 多选模式 blockOnly 时只截断不驱动(防误呼抽屉);
 // 右区起手/纵滑/左滑/点击/长按一律不干预,行滑动与列表滚动保持现行仲裁;
-// 认领期间(含 blockOnly)左条亮 T1 区域反馈:青蓝水平渐变(左缘 28% -> 分界线处 5%)+分界线处 2dp 亮线(65%),手势结束即灭。
+// 认领期间(含 blockOnly)置位共享 zoneActive,由内容层 SwipeZoneFeedbackLayer 全高绘制 T1 区域反馈(顶栏到列表底整片淡亮),手势结束即灭。
 @Composable
-private fun Modifier.swipeDrawerZone(linePercent: Int, blockOnly: Boolean, drawerState: FollowDrawerState): Modifier {
-    val zoneActive = remember { mutableStateOf(false) }
+private fun Modifier.swipeDrawerZone(linePercent: Int, blockOnly: Boolean, drawerState: FollowDrawerState, zoneActive: MutableState<Boolean>): Modifier {
     val scope = rememberCoroutineScope()
     var settleJob by remember { mutableStateOf<Job?>(null) }
     return pointerInput(linePercent, blockOnly, drawerState) {
@@ -1312,25 +1344,6 @@ private fun Modifier.swipeDrawerZone(linePercent: Int, blockOnly: Boolean, drawe
                 }
             }
         }
-    }.drawWithContent {
-        drawContent()
-        if (zoneActive.value) {
-            val stripW = size.width * linePercent / 100f
-            val edge = 2.dp.toPx()
-            drawRect(
-                brush = Brush.horizontalGradient(
-                    colors = listOf(Color(0f, 190f / 255f, 1f, 0.28f), Color(0f, 190f / 255f, 1f, 0.05f)),
-                    startX = 0f,
-                    endX = stripW
-                ),
-                size = Size(stripW, size.height)
-            )
-            drawRect(
-                color = Color(0f, 190f / 255f, 1f, 0.65f),
-                topLeft = Offset(stripW - edge, 0f),
-                size = Size(edge, size.height)
-            )
-        }
     }
 }
 
@@ -1356,6 +1369,7 @@ private fun MailListPane(
     onQuickFilterChange: (MailQuickFilter) -> Unit,
     onSelectMailboxFilter: (String?) -> Unit,
     drawerState: FollowDrawerState,
+    zoneActive: MutableState<Boolean>,
     swipeResetSignal: Int = 0
 ) {
     val isUnknownFolder = state.drawerFolder == DrawerFolder.UNKNOWN_MAILS
@@ -1481,7 +1495,7 @@ private fun MailListPane(
                         contentPadding = PaddingValues(bottom = 88.dp, top = 0.dp),
                         modifier = Modifier
                             .fillMaxSize()
-                            .swipeDrawerZone(state.swipeLinePercent, state.isSelectionMode, drawerState)
+                            .swipeDrawerZone(state.swipeLinePercent, state.isSelectionMode, drawerState, zoneActive)
                     ) {
                         item(key = "section_header") {
                             Row(
@@ -1641,7 +1655,8 @@ private fun SendboxListPane(
     onRefresh: () -> Unit,
     onLoadMore: () -> Unit,
     onSelectSentMail: (SentMailItem) -> Unit,
-    drawerState: FollowDrawerState
+    drawerState: FollowDrawerState,
+    zoneActive: MutableState<Boolean>
 ) {
     val items = state.filteredSendboxMails
     PullToRefreshBox(
@@ -1672,7 +1687,7 @@ private fun SendboxListPane(
                     contentPadding = PaddingValues(bottom = 88.dp, top = 4.dp),
                     modifier = Modifier
                         .fillMaxSize()
-                        .swipeDrawerZone(state.swipeLinePercent, false, drawerState)
+                        .swipeDrawerZone(state.swipeLinePercent, false, drawerState, zoneActive)
                 ) {
                     item(key = "sent_header") {
                         Text(
@@ -3302,7 +3317,8 @@ private fun MailboxListPane(
     onClearInbox: (AddressItemDto) -> Unit,
     onClearSentItems: (AddressItemDto) -> Unit,
     onDeleteMailbox: (AddressItemDto) -> Unit,
-    drawerState: FollowDrawerState
+    drawerState: FollowDrawerState,
+    zoneActive: MutableState<Boolean>
 ) {
     PullToRefreshBox(
         isRefreshing = state.addressesRefreshing,
@@ -3332,7 +3348,7 @@ private fun MailboxListPane(
                     contentPadding = PaddingValues(bottom = 88.dp, top = 4.dp),
                     modifier = Modifier
                         .fillMaxSize()
-                        .swipeDrawerZone(state.swipeLinePercent, false, drawerState)
+                        .swipeDrawerZone(state.swipeLinePercent, false, drawerState, zoneActive)
                 ) {
                     item(key = "addr_header") {
                         Text(
