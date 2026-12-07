@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
+import asia.jpedu.mail.data.model.AddressItemDto
 import asia.jpedu.mail.data.model.AppPreferences
 import asia.jpedu.mail.data.model.AuthMode
 import asia.jpedu.mail.data.model.DefaultMailView
@@ -138,7 +139,9 @@ class SessionStore(context: Context) {
     }
 
     fun loadDraft(): LocalDraft {
-        return LocalDraft(
+        jLoad(KEY_DRAFT_JSON, LocalDraft::class.java, null as LocalDraft?)?.let { return it }
+        // 旧版分键草稿:读出后迁入 JSON 单键(旧键留待 clearDraft 一并清),不丢草稿
+        val legacy = LocalDraft(
             fromAddress = prefs.getString(KEY_DRAFT_FROM, "") ?: "",
             fromName = prefs.getString(KEY_DRAFT_FROM_NAME, "") ?: "",
             toAddress = prefs.getString(KEY_DRAFT_TO, "") ?: "",
@@ -148,32 +151,15 @@ class SessionStore(context: Context) {
             isHtml = prefs.getBoolean(KEY_DRAFT_IS_HTML, false),
             updatedAtMillis = prefs.getLong(KEY_DRAFT_UPDATED, 0L)
         )
+        if (legacy.updatedAtMillis > 0L) jSave(KEY_DRAFT_JSON, legacy)
+        return legacy
     }
 
-    fun saveDraft(draft: LocalDraft) {
-        prefs.edit()
-            .putString(KEY_DRAFT_FROM, draft.fromAddress)
-            .putString(KEY_DRAFT_FROM_NAME, draft.fromName)
-            .putString(KEY_DRAFT_TO, draft.toAddress)
-            .putString(KEY_DRAFT_TO_NAME, draft.toName)
-            .putString(KEY_DRAFT_SUBJECT, draft.subject)
-            .putString(KEY_DRAFT_BODY, draft.body)
-            .putBoolean(KEY_DRAFT_IS_HTML, draft.isHtml)
-            .putLong(KEY_DRAFT_UPDATED, System.currentTimeMillis())
-            .apply()
-    }
+    fun saveDraft(draft: LocalDraft) =
+        jSave(KEY_DRAFT_JSON, draft.copy(updatedAtMillis = System.currentTimeMillis()))
 
     fun clearDraft() {
-        prefs.edit()
-            .remove(KEY_DRAFT_FROM)
-            .remove(KEY_DRAFT_FROM_NAME)
-            .remove(KEY_DRAFT_TO)
-            .remove(KEY_DRAFT_TO_NAME)
-            .remove(KEY_DRAFT_SUBJECT)
-            .remove(KEY_DRAFT_BODY)
-            .remove(KEY_DRAFT_IS_HTML)
-            .remove(KEY_DRAFT_UPDATED)
-            .apply()
+        prefs.edit().apply { remove(KEY_DRAFT_JSON); DRAFT_KEYS.forEach { remove(it) } }.apply()
     }
 
     fun loadPreferences(): AppPreferences {
@@ -210,81 +196,83 @@ class SessionStore(context: Context) {
             .apply()
     }
 
-    fun loadSentMails(): List<LocalSentMail> {
-        val raw = prefs.getString(KEY_SENT_MAILS, null) ?: return emptyList()
-        return runCatching {
-            val type = object : TypeToken<List<LocalSentMail>>() {}.type
-            gson.fromJson<List<LocalSentMail>>(raw, type) ?: emptyList()
-        }.getOrDefault(emptyList())
+    // 共用落盘底层: 加密 prefs 的 JSON 存/取/按前缀清理/TTL 判定,新落盘一律走这里,不再各写一套
+    private fun <T> jLoad(key: String, type: java.lang.reflect.Type, def: T): T =
+        runCatching { gson.fromJson<T>(prefs.getString(key, null), type) }.getOrNull() ?: def
+
+    private fun jSave(key: String, v: Any?) {
+        prefs.edit().apply { if (v == null) remove(key) else putString(key, gson.toJson(v)) }.apply()
     }
+
+    private fun jClearPrefix(prefix: String) {
+        val ks = prefs.all.keys.filter { it.startsWith(prefix) }
+        if (ks.isNotEmpty()) prefs.edit().apply { ks.forEach { remove(it) } }.apply()
+    }
+
+    private fun isFresh(savedAt: Long, ttlMs: Long) = savedAt > 0 && System.currentTimeMillis() - savedAt <= ttlMs
+
+    fun loadSentMails(): List<LocalSentMail> =
+        jLoad(KEY_SENT_MAILS, object : TypeToken<List<LocalSentMail>>() {}.type, emptyList())
 
     fun addSentMail(item: LocalSentMail): List<LocalSentMail> {
         val updated = (listOf(item) + loadSentMails()).take(100)
-        prefs.edit().putString(KEY_SENT_MAILS, gson.toJson(updated)).apply()
+        jSave(KEY_SENT_MAILS, updated)
         return updated
     }
 
     fun saveMailListSnapshot(accountKey: String, bucketKey: String, snapshot: MailListSnapshot) {
         if (accountKey.isBlank()) return
-        val merged = loadSnapshotIndex(accountKey).filterNot { it == bucketKey } + bucketKey
-        val kept = merged.takeLast(MAX_SNAPSHOT_BUCKETS)
-        val evicted = merged.dropLast(kept.size)
-        prefs.edit().apply {
-            putString(mailCacheEntryKey(accountKey, bucketKey), gson.toJson(snapshot))
-            evicted.forEach { remove(mailCacheEntryKey(accountKey, it)) }
-            putString(mailCacheIndexKey(accountKey), gson.toJson(kept))
-        }.apply()
+        jSave(mailCacheEntryKey(accountKey, bucketKey), snapshot)
+        val entries = mailCacheEntries(accountKey)
+        if (entries.size > MAX_SNAPSHOT_BUCKETS) {
+            entries.entries.sortedBy { it.value.savedAt }
+                .take(entries.size - MAX_SNAPSHOT_BUCKETS)
+                .forEach { jSave(mailCacheEntryKey(accountKey, it.key), null) }
+        }
     }
 
     fun loadMailListSnapshots(accountKey: String): Map<String, MailListSnapshot> {
         if (accountKey.isBlank()) return emptyMap()
-        val idx = loadSnapshotIndex(accountKey)
-        if (idx.isEmpty()) return emptyMap()
-        val now = System.currentTimeMillis()
-        val out = LinkedHashMap<String, MailListSnapshot>()
-        val stale = mutableListOf<String>()
-        for (b in idx) {
-            val raw = prefs.getString(mailCacheEntryKey(accountKey, b), null)
-            val snap = raw?.let { runCatching { gson.fromJson(it, MailListSnapshot::class.java) }.getOrNull() }
-            if (snap == null || snap.v != MAIL_SNAPSHOT_VERSION || now - snap.savedAt > MAIL_SNAPSHOT_TTL_MS) stale += b else out[b] = snap
-        }
-        if (stale.isNotEmpty()) {
-            val remain = idx.filterNot { it in stale }
-            prefs.edit().apply {
-                stale.forEach { remove(mailCacheEntryKey(accountKey, it)) }
-                if (remain.isEmpty()) remove(mailCacheIndexKey(accountKey)) else putString(mailCacheIndexKey(accountKey), gson.toJson(remain))
-            }.apply()
-        }
+        val all = mailCacheEntries(accountKey)
+        val out = all.filterValues { it.v == MAIL_SNAPSHOT_VERSION && isFresh(it.savedAt, MAIL_SNAPSHOT_TTL_MS) }
+        (all.keys - out.keys).forEach { jSave(mailCacheEntryKey(accountKey, it), null) }
         return out
     }
 
     fun clearMailListSnapshots(accountKey: String) {
-        if (accountKey.isBlank()) return
-        val idx = loadSnapshotIndex(accountKey)
-        prefs.edit().apply {
-            idx.forEach { remove(mailCacheEntryKey(accountKey, it)) }
-            remove(mailCacheIndexKey(accountKey))
-        }.apply()
+        if (accountKey.isNotBlank()) jClearPrefix(mailCachePrefix(accountKey))
     }
 
-    private fun loadSnapshotIndex(accountKey: String): List<String> {
-        val raw = prefs.getString(mailCacheIndexKey(accountKey), null) ?: return emptyList()
-        return runCatching {
-            val type = object : TypeToken<List<String>>() {}.type
-            gson.fromJson<List<String>>(raw, type) ?: emptyList()
-        }.getOrDefault(emptyList())
+    fun removeMailListSnapshot(accountKey: String, bucketKey: String) {
+        if (accountKey.isNotBlank()) jSave(mailCacheEntryKey(accountKey, bucketKey), null)
     }
 
-    private fun mailCacheEntryKey(accountKey: String, bucketKey: String) = "$KEY_MAILCACHE$accountKey|$bucketKey"
-    private fun mailCacheIndexKey(accountKey: String) = "$KEY_MAILCACHE$accountKey|#idx"
-
-    fun loadSavedAccounts(): List<SavedAccount> {
-        val raw = prefs.getString(KEY_SAVED_ACCOUNTS, null) ?: return emptyList()
-        return runCatching {
-            val type = object : TypeToken<List<SavedAccount>>() {}.type
-            gson.fromJson<List<SavedAccount>>(raw, type) ?: emptyList()
-        }.getOrDefault(emptyList())
+    // 前缀枚举读全部快照条目;旧版索引条目(#idx)解析不成快照自动跳过,清理时随前缀一并删除
+    private fun mailCacheEntries(accountKey: String): Map<String, MailListSnapshot> {
+        val prefix = mailCachePrefix(accountKey)
+        val out = LinkedHashMap<String, MailListSnapshot>()
+        runCatching {
+            for ((k, v) in prefs.all) {
+                if (!k.startsWith(prefix) || v !is String) continue
+                runCatching { gson.fromJson(v, MailListSnapshot::class.java) }.getOrNull()?.let { out[k.removePrefix(prefix)] = it }
+            }
+        }
+        return out
     }
+
+    private fun mailCachePrefix(accountKey: String) = "$KEY_MAILCACHE$accountKey|"
+    private fun mailCacheEntryKey(accountKey: String, bucketKey: String) = "${mailCachePrefix(accountKey)}$bucketKey"
+
+    fun saveAddressBook(accountKey: String, items: List<AddressItemDto>) {
+        if (accountKey.isNotBlank()) jSave("$KEY_ADDRBOOK$accountKey", items)
+    }
+
+    fun loadAddressBook(accountKey: String): List<AddressItemDto> =
+        if (accountKey.isBlank()) emptyList()
+        else jLoad("$KEY_ADDRBOOK$accountKey", object : TypeToken<List<AddressItemDto>>() {}.type, emptyList())
+
+    fun loadSavedAccounts(): List<SavedAccount> =
+        jLoad(KEY_SAVED_ACCOUNTS, object : TypeToken<List<SavedAccount>>() {}.type, emptyList())
 
     fun upsertSavedAccount(session: SessionData, onEvicted: ((List<SavedAccount>) -> Unit)? = null): List<SavedAccount> {
         if (!session.isLoggedIn) return loadSavedAccounts()
@@ -306,14 +294,14 @@ class SessionStore(context: Context) {
         )
         val all = listOf(entry) + loadSavedAccounts().filterNot { it.id == id }
         val updated = all.take(12)
-        prefs.edit().putString(KEY_SAVED_ACCOUNTS, gson.toJson(updated)).apply()
+        jSave(KEY_SAVED_ACCOUNTS, updated)
         if (all.size > 12) onEvicted?.invoke(all.drop(12))
         return updated
     }
 
     fun removeSavedAccount(accountId: String): List<SavedAccount> {
         val updated = loadSavedAccounts().filterNot { it.id == accountId }
-        prefs.edit().putString(KEY_SAVED_ACCOUNTS, gson.toJson(updated)).apply()
+        jSave(KEY_SAVED_ACCOUNTS, updated)
         return updated
     }
 
@@ -382,12 +370,15 @@ class SessionStore(context: Context) {
         private const val KEY_DRAFT_BODY = "draft_body"
         private const val KEY_DRAFT_IS_HTML = "draft_is_html"
         private const val KEY_DRAFT_UPDATED = "draft_updated"
+        private const val KEY_DRAFT_JSON = "draft_json"
+        private val DRAFT_KEYS = listOf(KEY_DRAFT_FROM, KEY_DRAFT_FROM_NAME, KEY_DRAFT_TO, KEY_DRAFT_TO_NAME, KEY_DRAFT_SUBJECT, KEY_DRAFT_BODY, KEY_DRAFT_IS_HTML, KEY_DRAFT_UPDATED)
         private const val KEY_PREF_THEME = "pref_theme_mode"
         private const val KEY_PREF_DEFAULT_VIEW = "pref_default_mail_view"
         private const val KEY_PREF_PAGE_SIZE = "pref_page_size"
         private const val KEY_STARRED_IDS = "starred_mail_ids"
         private const val KEY_SENT_MAILS = "local_sent_mails"
         private const val KEY_MAILCACHE = "mailcache|"
+        private const val KEY_ADDRBOOK = "addrbook|"
         private const val MAIL_SNAPSHOT_VERSION = 1
         private const val MAX_SNAPSHOT_BUCKETS = 8
         private const val MAIL_SNAPSHOT_TTL_MS = 7L * 24 * 60 * 60 * 1000

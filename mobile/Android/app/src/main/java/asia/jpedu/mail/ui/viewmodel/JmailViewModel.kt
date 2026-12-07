@@ -70,7 +70,7 @@ enum class MailQuickFilter {
 private const val ALL_MAILBOX_KEY = ""
 private const val MAX_MAILBOX_CACHE_SIZE = 32
 private fun mailboxKeyOf(address: String?): String = address?.trim()?.lowercase().orEmpty()
-private data class MailboxMailCache(val mails: List<ParsedMail>, val total: Int, val hasMore: Boolean, val gen: Long = 0L)
+private data class MailboxMailCache(val mails: List<ParsedMail>, val total: Int, val hasMore: Boolean, val gen: Long = 0L, val fromDisk: Boolean = false)
 
 private fun ParsedMail.toListItemSnapshot() = MailListItemSnapshot(
     id = id, address = recipientAddress, senderName = senderName, senderEmail = senderEmail,
@@ -257,6 +257,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     val uiState: StateFlow<JmailUiState> = _uiState.asStateFlow()
 
     private var pendingDeleteJob: Job? = null
+    private var snapshotSyncJob: Job? = null
     private var lastUndoStateAction: UndoMailStateAction? = null
     private var mailsFetchJob: Job? = null
     private var mailsLoadMoreJob: Job? = null
@@ -346,7 +347,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun persistMailSnapshot(bucketKey: String, items: List<ParsedMail>, total: Int, hasMore: Boolean) {
         val acct = canonicalKey() ?: return
-        repository.saveMailListSnapshot(
+        sessionStore.saveMailListSnapshot(
             acct, bucketKey,
             MailListSnapshot(
                 savedAt = System.currentTimeMillis(),
@@ -357,20 +358,49 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         )
     }
 
-    private fun removeMailsFromCache(ids: Set<Long>) {
-        if (ids.isEmpty()) return
-        for (k in mailboxCache.keys.toList()) {
-            val e = mailboxCache[k] ?: continue
-            val kept = e.mails.filterNot { it.id in ids }
-            if (kept.size != e.mails.size) mailboxCache[k] = e.copy(mails = kept, total = (e.total - (e.mails.size - kept.size)).coerceAtLeast(0))
+    // 本地变更回写:变更落地后防抖 300ms 把内存缓存各桶同步回快照,防杀进程后已删/已读邮件凭旧快照死灰复燃
+    private fun syncSnapshotsSoon() {
+        snapshotSyncJob?.cancel()
+        snapshotSyncJob = viewModelScope.launch {
+            delay(300)
+            for ((k, e) in mailboxCache.toMap()) persistMailSnapshot(k, e.mails, e.total, e.hasMore)
         }
     }
 
-    private fun mapCachedMails(transform: (ParsedMail) -> ParsedMail) {
+    // 地址桶预热:已知地址逐个静默预拉第一页进内存缓存+快照,已有缓存/快照的桶跳过,失败静默
+    private fun preheatAddressBuckets(items: List<AddressItemDto>) {
+        viewModelScope.launch {
+            for (item in items) {
+                val key = mailboxKeyOf(item.name)
+                if (key.isEmpty() || key in mailboxCache) continue
+                repository.fetchMails(limit = pageSize, addressFilter = item.name).onSuccess { (mails, total) ->
+                    val hasMore = mails.size >= pageSize && mails.size < total
+                    putMailboxCache(key, MailboxMailCache(mails, total, hasMore, ++cacheGen))
+                    persistMailSnapshot(key, mails, total, hasMore)
+                }
+            }
+        }
+    }
+
+    private fun removeMailsFromCache(ids: Set<Long>) {
+        if (ids.isEmpty()) return
+        var changed = false
         for (k in mailboxCache.keys.toList()) {
             val e = mailboxCache[k] ?: continue
-            mailboxCache[k] = e.copy(mails = e.mails.map(transform))
+            val kept = e.mails.filterNot { it.id in ids }
+            if (kept.size != e.mails.size) { mailboxCache[k] = e.copy(mails = kept, total = (e.total - (e.mails.size - kept.size)).coerceAtLeast(0)); changed = true }
         }
+        if (changed) syncSnapshotsSoon()
+    }
+
+    private fun mapCachedMails(transform: (ParsedMail) -> ParsedMail) {
+        var changed = false
+        for (k in mailboxCache.keys.toList()) {
+            val e = mailboxCache[k] ?: continue
+            val mapped = e.mails.map(transform)
+            if (mapped != e.mails) { mailboxCache[k] = e.copy(mails = mapped); changed = true }
+        }
+        if (changed) syncSnapshotsSoon()
     }
 
     private fun clearAddressInCache(address: String, keepEmpty: Boolean) {
@@ -380,6 +410,8 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             val kept = all.mails.filterNot { it.recipientAddress.equals(address, ignoreCase = true) }
             if (kept.size != all.mails.size) mailboxCache[ALL_MAILBOX_KEY] = all.copy(mails = kept, total = (all.total - (all.mails.size - kept.size)).coerceAtLeast(0))
         }
+        if (!keepEmpty) canonicalKey()?.let { sessionStore.removeMailListSnapshot(it, k) }
+        syncSnapshotsSoon()
     }
 
     private fun JmailUiState.withMailboxBucket(target: String?, cached: MailboxMailCache?, loadingIfUncached: Boolean): JmailUiState = copy(
@@ -435,10 +467,12 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     private fun bootstrapAfterLogin() {
         resetMailBuckets()
         val currentSession = repository.getSession()
+        var savedAddrs = emptyList<AddressItemDto>()
         canonicalKey(currentSession)?.let { acct ->
-            repository.loadMailListSnapshots(acct).forEach { (bucket, snap) ->
-                putMailboxCache(bucket, MailboxMailCache(snap.items.map { item -> item.toParsedMail() }, snap.total, snap.hasMore, ++cacheGen))
+            sessionStore.loadMailListSnapshots(acct).forEach { (bucket, snap) ->
+                putMailboxCache(bucket, MailboxMailCache(snap.items.map { item -> item.toParsedMail() }, snap.total, snap.hasMore, ++cacheGen, fromDisk = true))
             }
+            if (currentSession.authMode == AuthMode.ADMIN) savedAddrs = sessionStore.loadAddressBook(acct)
         }
         _uiState.update {
             it.withMailboxBucket(null, mailboxCache[ALL_MAILBOX_KEY], loadingIfUncached = true).copy(
@@ -461,8 +495,8 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 emptyingTrash = false,
                 sendboxMails = emptyList(),
                 sendboxTotal = 0,
-                addresses = emptyList(),
-                addressesTotal = 0,
+                addresses = savedAddrs,
+                addressesTotal = savedAddrs.size,
                 adminStatistics = null,
                 senderBalances = emptyList(),
                 senderBalancesLoading = false,
@@ -489,7 +523,8 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                     val refreshed = repository.getSession()
                     val saved = upsertAcct()
                     _uiState.update { it.copy(session = refreshed, sendBalance = cfg.sendBalance, savedAccounts = saved, currentAccountNotifEnabled = acctNotifOn(refreshed)) }
-                    recordInboxWm(refreshed, _uiState.value.mails)
+                    // 水位守卫:当前列表若还是磁盘快照恢复的存根,不许拿过期数据推进通知水位(等静默刷新以服务器数据覆盖后由 refreshMails 推进)
+                    if (mailboxCache[ALL_MAILBOX_KEY]?.fromDisk != true) recordInboxWm(refreshed, _uiState.value.mails)
                     pendingNotifTap?.let(::handleNotificationTap)
                 }
             }
@@ -604,7 +639,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         val prev = repository.getSession(); val pk = canonicalKey(prev); val saved = repository.loadSavedAccounts()
         val keepLo = !deleted && pk != null && saved.any { canonicalKey(it.toSession()) == pk }
         pendingDeleteJob?.cancel(); stopNotifs(true); resetMailBuckets(); repository.logout()
-        pk?.let { repository.clearMailListSnapshots(it) }
+        pk?.let { sessionStore.clearMailListSnapshots(it) }
         FcmDeviceSyncManager.onLogout(appCtx, prev, deleted, keepLo)
         val session = repository.getSession()
         _uiState.value = JmailUiState(
@@ -678,7 +713,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         val rem = repository.loadSavedAccounts().firstOrNull { it.id == accountId }
         val rk = rem?.let { canonicalKey(it.toSession()) }; val curMatch = rem != null && repository.getSession().let { it.isLoggedIn && SessionStore.accountKey(rem.toSession()) == SessionStore.accountKey(it) }
         val upd = repository.removeSavedAccount(accountId)
-        rk?.let { sessionStore.setLo(it, false); sessionStore.clearAccountNotifPref(it); repository.clearMailListSnapshots(it) }
+        rk?.let { sessionStore.setLo(it, false); sessionStore.clearAccountNotifPref(it); sessionStore.clearMailListSnapshots(it) }
         if (curMatch) logoutInternal(false)
         else if (rem != null && rk != null) { MailNotificationDispatcher.dismissAll(appCtx, rk); FcmDeviceSyncManager.onLogout(appCtx, rem.toSession()) }
         _uiState.update { it.copy(savedAccounts = upd, snackbarMessage = "已从本机移除该账号", snackbarActionLabel = null) }
@@ -1130,6 +1165,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         snackbarSeq = if (msg != null) st.snackbarSeq + 1 else st.snackbarSeq
       )
     }
+    syncSnapshotsSoon()
   }
   private fun moveMailsToState(ids: Set<Long>, targetState: Int, revertState: Int, successMsg: String, allowUndo: Boolean = true, opt: Boolean = targetState == MAIL_STATE_NORMAL, preset: UndoMailStateAction? = null) {
     if (ids.isEmpty()) return
@@ -1706,6 +1742,10 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                             addressesRefreshing = false,
                             addressError = null
                         )
+                    }
+                    if (query.isBlank()) {
+                        canonicalKey()?.let { sessionStore.saveAddressBook(it, items) }
+                        preheatAddressBuckets(items)
                     }
                 }
                 .onFailure { err ->
