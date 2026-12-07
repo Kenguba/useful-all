@@ -316,13 +316,19 @@ fun MainScreen(
             isAdmin && state.showAdminCenterScreen -> viewModel.closeAdminCenter()
             state.isSelectionMode -> viewModel.clearSelection()
             inSingleMailboxView -> viewModel.closeMailbox()
-            state.drawerFolder != DrawerFolder.ALL_MAIL -> viewModel.selectDrawerFolder(DrawerFolder.ALL_MAIL)
+            state.drawerFolder != DrawerFolder.ALL_MAIL -> {
+                viewModel.selectDrawerFolder(DrawerFolder.ALL_MAIL)
+                if (backToDrawer) { backToDrawer = false; scope.launch { drawerState.open() } }
+            }
             drawerState.isOpen -> scope.launch { drawerState.close() }
         }
     }
 
     LaunchedEffect(activeOverlay, showAccountPanel, showCreateDialog) {
         if (backToDrawer && activeOverlay == TopOverlayScreen.MAIN && !showAccountPanel && !showCreateDialog) { backToDrawer = false; drawerState.open() }
+    }
+    LaunchedEffect(state.drawerFolder) {
+        if (state.drawerFolder != DrawerFolder.UNKNOWN_MAILS) backToDrawer = false
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -951,7 +957,7 @@ private fun MainScaffoldContent(
                                 badge = state.unknownMailsTotal.takeIf { it > 0 }?.toString(),
                                 selected = !isMailboxTab && state.drawerFolder == DrawerFolder.UNKNOWN_MAILS,
                                 onClick = {
-                                    scope.launch { drawerState.close() }
+                                    scope.launch { drawerState.close() }; onDrawerPageOpen()
                                     viewModel.selectDrawerFolder(DrawerFolder.UNKNOWN_MAILS)
                                 }
                             ) {
@@ -1276,7 +1282,7 @@ private fun SwipeZoneFeedbackLayer(zoneActive: MutableState<Boolean>, linePercen
                         val stripW = size.width * linePercent / 100f
                         drawRect(
                             brush = Brush.horizontalGradient(
-                                colors = listOf(Color(0f, 190f / 255f, 1f, 0.28f), Color(0f, 190f / 255f, 1f, 0.05f)),
+                                colors = listOf(Color(0f, 190f / 255f, 1f, 0.05f), Color(0f, 190f / 255f, 1f, 0.28f)),
                                 startX = 0f,
                                 endX = stripW
                             ),
