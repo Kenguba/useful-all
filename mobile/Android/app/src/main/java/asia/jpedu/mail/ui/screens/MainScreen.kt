@@ -794,6 +794,9 @@ private fun MainScaffoldContent(
     onRequestEmptyTrash: () -> Unit
 ) {
     val scope = rememberCoroutineScope()
+    // 抽屉呼出通用路:openFromDrawer 关抽屉+登记来源+打开目标一处完成(返回自动回抽屉);switchInDrawer 只关抽屉+切换、不登记来源
+    val openFromDrawer: (() -> Unit) -> Unit = { open -> scope.launch { drawerState.close() }; onDrawerPageOpen(); open() }
+    val switchInDrawer: (() -> Unit) -> Unit = { act -> scope.launch { drawerState.close() }; act() }
     val isMailboxTab = isAdmin && state.currentTab == MainTab.MAILBOXES && !inSingleMailboxView
     val zoneActive = remember { mutableStateOf(false) }
 
@@ -851,10 +854,7 @@ private fun MainScaffoldContent(
                             }
                         },
                         selected = !isMailboxTab && state.drawerFolder == DrawerFolder.ALL_MAIL && !inSingleMailboxView,
-                        onClick = {
-                            scope.launch { drawerState.close() }
-                            viewModel.selectDrawerFolder(DrawerFolder.ALL_MAIL)
-                        },
+                        onClick = { switchInDrawer { viewModel.selectDrawerFolder(DrawerFolder.ALL_MAIL) } },
                         modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
                     )
 
@@ -867,10 +867,7 @@ private fun MainScaffoldContent(
                             }
                         },
                         selected = !isMailboxTab && state.drawerFolder == DrawerFolder.STARRED,
-                        onClick = {
-                            scope.launch { drawerState.close() }
-                            viewModel.selectDrawerFolder(DrawerFolder.STARRED)
-                        },
+                        onClick = { switchInDrawer { viewModel.selectDrawerFolder(DrawerFolder.STARRED) } },
                         modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
                     )
 
@@ -886,10 +883,7 @@ private fun MainScaffoldContent(
                             }
                         },
                         selected = !isMailboxTab && state.drawerFolder == DrawerFolder.SENT,
-                        onClick = {
-                            scope.launch { drawerState.close() }
-                            viewModel.selectDrawerFolder(DrawerFolder.SENT)
-                        },
+                        onClick = { switchInDrawer { viewModel.selectDrawerFolder(DrawerFolder.SENT) } },
                         modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
                     )
 
@@ -898,7 +892,7 @@ private fun MainScaffoldContent(
                         icon = { Icon(Icons.Default.Drafts, contentDescription = null) },
                         badge = { if (state.hasDraft) Text("1", style = MaterialTheme.typography.labelMedium) },
                         selected = false,
-                        onClick = { scope.launch { drawerState.close() }; onDrawerPageOpen(); viewModel.openCompose() },
+                        onClick = { openFromDrawer { viewModel.openCompose() } },
                         modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
                     )
                     NavigationDrawerItem(
@@ -906,7 +900,7 @@ private fun MainScaffoldContent(
                         icon = { Icon(Icons.Default.ReportGmailerrorred, contentDescription = null) },
                         badge = { if (state.spamBadgeCount > 0) Text("${state.spamBadgeCount}", style = MaterialTheme.typography.labelMedium) },
                         selected = !isMailboxTab && state.drawerFolder == DrawerFolder.SPAM,
-                        onClick = { scope.launch { drawerState.close() }; viewModel.selectDrawerFolder(DrawerFolder.SPAM) },
+                        onClick = { switchInDrawer { viewModel.selectDrawerFolder(DrawerFolder.SPAM) } },
                         modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
                     )
                     NavigationDrawerItem(
@@ -914,7 +908,7 @@ private fun MainScaffoldContent(
                         icon = { Icon(Icons.Default.DeleteOutline, contentDescription = null) },
                         badge = { if (state.trashBadgeCount > 0) Text("${state.trashBadgeCount}", style = MaterialTheme.typography.labelMedium) },
                         selected = !isMailboxTab && state.drawerFolder == DrawerFolder.TRASH,
-                        onClick = { scope.launch { drawerState.close() }; viewModel.selectDrawerFolder(DrawerFolder.TRASH) },
+                        onClick = { switchInDrawer { viewModel.selectDrawerFolder(DrawerFolder.TRASH) } },
                         modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
                     )
 
@@ -935,10 +929,7 @@ private fun MainScaffoldContent(
                                 label = "创建邮箱",
                                 badge = null,
                                 selected = false,
-                                onClick = {
-                                    scope.launch { drawerState.close() }; onDrawerPageOpen()
-                                    onOpenCreateDialog()
-                                }
+                                onClick = { openFromDrawer { onOpenCreateDialog() } }
                             ) {
                                 Icon(Icons.Default.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
                             },
@@ -946,10 +937,7 @@ private fun MainScaffoldContent(
                                 label = "邮箱列表",
                                 badge = (state.adminStatistics?.addressCount ?: state.addressesTotal).takeIf { it > 0 }?.toString(),
                                 selected = isMailboxTab,
-                                onClick = {
-                                    scope.launch { drawerState.close() }
-                                    viewModel.selectTab(MainTab.MAILBOXES)
-                                }
+                                onClick = { switchInDrawer { viewModel.selectTab(MainTab.MAILBOXES) } }
                             ) {
                                 Icon(Icons.Default.AlternateEmail, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
                             },
@@ -957,10 +945,7 @@ private fun MainScaffoldContent(
                                 label = "未知邮件",
                                 badge = state.unknownMailsTotal.takeIf { it > 0 }?.toString(),
                                 selected = !isMailboxTab && state.drawerFolder == DrawerFolder.UNKNOWN_MAILS,
-                                onClick = {
-                                    scope.launch { drawerState.close() }; onDrawerPageOpen()
-                                    viewModel.selectDrawerFolder(DrawerFolder.UNKNOWN_MAILS)
-                                }
+                                onClick = { openFromDrawer { viewModel.selectDrawerFolder(DrawerFolder.UNKNOWN_MAILS) } }
                             ) {
                                 Icon(Icons.Default.HelpOutline, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
                             },
@@ -968,10 +953,7 @@ private fun MainScaffoldContent(
                                 label = "发信余额",
                                 badge = state.senderBalances.size.takeIf { it > 0 }?.toString(),
                                 selected = false,
-                                onClick = {
-                                    scope.launch { drawerState.close() }; onDrawerPageOpen()
-                                    viewModel.openSenderBalances()
-                                }
+                                onClick = { openFromDrawer { viewModel.openSenderBalances() } }
                             ) {
                                 Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
                             },
@@ -979,10 +961,7 @@ private fun MainScaffoldContent(
                                 label = "数据预览",
                                 badge = null,
                                 selected = false,
-                                onClick = {
-                                    scope.launch { drawerState.close() }; onDrawerPageOpen()
-                                    viewModel.openAdminCenter()
-                                }
+                                onClick = { openFromDrawer { viewModel.openAdminCenter() } }
                             ) {
                                 Icon(Icons.Default.BarChart, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
                             },
@@ -990,10 +969,7 @@ private fun MainScaffoldContent(
                                 label = "用户管理",
                                 badge = state.adminUsersTotal.takeIf { it > 0 }?.toString(),
                                 selected = false,
-                                onClick = {
-                                    scope.launch { drawerState.close() }; onDrawerPageOpen()
-                                    viewModel.openAdminUsers()
-                                }
+                                onClick = { openFromDrawer { viewModel.openAdminUsers() } }
                             ) {
                                 Icon(Icons.Default.ManageAccounts, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
                             },
@@ -1001,10 +977,7 @@ private fun MainScaffoldContent(
                                 label = "管理设置",
                                 badge = null,
                                 selected = false,
-                                onClick = {
-                                    scope.launch { drawerState.close() }; onDrawerPageOpen()
-                                    viewModel.openAdminSystemSettings()
-                                }
+                                onClick = { openFromDrawer { viewModel.openAdminSystemSettings() } }
                             ) {
                                 Icon(Icons.Default.Settings, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
                             }
@@ -1039,10 +1012,7 @@ private fun MainScaffoldContent(
                         label = { Text("账号与凭据") },
                         icon = { Icon(Icons.Default.AccountCircle, contentDescription = null) },
                         selected = false,
-                        onClick = {
-                            scope.launch { drawerState.close() }; onDrawerPageOpen()
-                            onOpenAccountPanel()
-                        },
+                        onClick = { openFromDrawer { onOpenAccountPanel() } },
                         modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
                     )
 
@@ -1050,10 +1020,7 @@ private fun MainScaffoldContent(
                         label = { Text("设置") },
                         icon = { Icon(Icons.Default.Settings, contentDescription = null) },
                         selected = false,
-                        onClick = {
-                            scope.launch { drawerState.close() }; onDrawerPageOpen()
-                            viewModel.openSettings()
-                        },
+                        onClick = { openFromDrawer { viewModel.openSettings() } },
                         modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
                     )
                 }
