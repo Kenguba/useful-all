@@ -286,3 +286,55 @@ data class AdminAccountSettingsForm(
     val noLimitSendAddressList: List<String> = emptyList(),
     val enableSubdomainMatch: Boolean = false, val passthroughKeys: List<String> = emptyList()
 )
+
+data class AdminIpBlacklistForm(
+    val enabled: Boolean = false,
+    val blacklist: List<String> = emptyList(),
+    val asnBlacklist: List<String> = emptyList(),
+    val fingerprintBlacklist: List<String> = emptyList(),
+    val enableWhitelist: Boolean = false,
+    val whitelist: List<String> = emptyList(),
+    val enableDailyLimit: Boolean = false,
+    val dailyRequestLimit: Int = 1000
+)
+
+data class AdminUserItemDto(
+    val id: Long = 0L,
+    val user_email: String? = null,
+    val created_at: String? = null,
+    val updated_at: String? = null,
+    val role_text: String? = null,
+    val address_count: Int = 0
+)
+
+data class AdminUsersPageResponse(
+    val results: List<AdminUserItemDto> = emptyList(),
+    val count: Int = 0
+)
+
+data class AdminCreateUserRequest(
+    val email: String,
+    val password: String
+)
+
+data class AdminResetUserPasswordRequest(
+    val password: String
+)
+
+data class AdminBindUserAddressRequest(
+    val user_id: Long,
+    val address: String
+)
+
+data class AdminUserBoundAddressDto(
+    val id: Long = 0L,
+    val name: String = "",
+    val mail_count: Int = 0,
+    val send_count: Int = 0,
+    val created_at: String? = null,
+    val updated_at: String? = null
+)
+
+data class AdminUserBoundAddressesResponse(
+    val results: List<AdminUserBoundAddressDto> = emptyList()
+)

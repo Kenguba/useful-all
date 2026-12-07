@@ -24,6 +24,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import asia.jpedu.mail.data.model.AdminAccountSettingsForm
+import asia.jpedu.mail.data.model.AdminIpBlacklistForm
 import asia.jpedu.mail.data.model.AdminSettingsSlot
 import asia.jpedu.mail.data.model.AdminUserSettingsForm
 import asia.jpedu.mail.ui.components.GmailCompactFilterChip
@@ -40,16 +41,23 @@ internal fun AdminSystemSettingsScreen(
   onRefreshUser: (Boolean) -> Unit,
   onSaveUser: (AdminUserSettingsForm) -> Unit,
   onRefreshAccount: (Boolean) -> Unit,
-  onSaveAccount: (AdminAccountSettingsForm) -> Unit
+  onSaveAccount: (AdminAccountSettingsForm) -> Unit,
+  onRefreshIp: (Boolean) -> Unit,
+  onSaveIp: (AdminIpBlacklistForm) -> Unit
 ) {
   var tab by rememberSaveable { mutableIntStateOf(0) }
   val uSlot = state.userSettings
   val aSlot = state.accountSettings
+  val ipSlot = state.ipBlacklistSettings
   var uDraft by remember { mutableStateOf(uSlot.form ?: AdminUserSettingsForm()) }
   var uMax by remember { mutableStateOf((uSlot.form ?: AdminUserSettingsForm()).maxAddressCount.toString()) }
   LaunchedEffect(uSlot.revision, uSlot.rawJson) { uSlot.form?.let { uDraft = it; uMax = it.maxAddressCount.toString() } }
   var aDraft by remember { mutableStateOf(aSlot.form ?: AdminAccountSettingsForm()) }
   LaunchedEffect(aSlot.revision, aSlot.rawJson) { aSlot.form?.let { aDraft = it } }
+  var ipDraft by remember { mutableStateOf(ipSlot.form ?: AdminIpBlacklistForm()) }
+  var ipLimit by remember { mutableStateOf((ipSlot.form ?: AdminIpBlacklistForm()).dailyRequestLimit.toString()) }
+  LaunchedEffect(ipSlot.revision, ipSlot.rawJson) { ipSlot.form?.let { ipDraft = it; ipLimit = it.dailyRequestLimit.toString() } }
+  val curBusy = when (tab) { 0 -> uSlot.busy; 1 -> aSlot.busy; else -> ipSlot.busy }
 
   Scaffold(
     containerColor = MaterialTheme.colorScheme.background,
@@ -61,8 +69,8 @@ internal fun AdminSystemSettingsScreen(
         navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回") } },
         actions = {
           IconButton(
-            enabled = !(if (tab == 0) uSlot.busy else aSlot.busy),
-            onClick = { if (tab == 0) onRefreshUser(uSlot.loaded) else onRefreshAccount(aSlot.loaded) }
+            enabled = !curBusy,
+            onClick = { when (tab) { 0 -> onRefreshUser(uSlot.loaded); 1 -> onRefreshAccount(aSlot.loaded); else -> onRefreshIp(ipSlot.loaded) } }
           ) { Icon(Icons.Default.Refresh, "刷新设置") }
         }
       )
@@ -72,11 +80,12 @@ internal fun AdminSystemSettingsScreen(
       Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         GmailCompactFilterChip("注册设置", tab == 0) { tab = 0 }
         GmailCompactFilterChip("账号设置", tab == 1) { tab = 1 }
+        GmailCompactFilterChip("IP 黑名单", tab == 2) { tab = 2 }
       }
-      if (tab == 0) {
-        UserSettingsTab(uSlot, if (state.openSettings != null) state.availableDomains else emptyList(), uDraft, uMax, { uDraft = it }, { uMax = it }, onRefreshUser, onSaveUser)
-      } else {
-        AccountSettingsTab(aSlot, aDraft, { aDraft = it }, onRefreshAccount, onSaveAccount)
+      when (tab) {
+        0 -> UserSettingsTab(uSlot, if (state.openSettings != null) state.availableDomains else emptyList(), uDraft, uMax, { uDraft = it }, { uMax = it }, onRefreshUser, onSaveUser)
+        1 -> AccountSettingsTab(aSlot, aDraft, { aDraft = it }, onRefreshAccount, onSaveAccount)
+        else -> IpBlacklistSettingsTab(ipSlot, ipDraft, ipLimit, { ipDraft = it }, { ipLimit = it }, onRefreshIp, onSaveIp)
       }
     }
   }
@@ -171,6 +180,50 @@ private fun AccountSettingsTab(
 }
 
 @Composable
+private fun IpBlacklistSettingsTab(
+  slot: AdminSettingsSlot<AdminIpBlacklistForm>,
+  d: AdminIpBlacklistForm,
+  limitText: String,
+  onDraft: (AdminIpBlacklistForm) -> Unit,
+  onLimit: (String) -> Unit,
+  onRefresh: (Boolean) -> Unit,
+  onSave: (AdminIpBlacklistForm) -> Unit
+) {
+  var rSeq by remember { mutableIntStateOf(0) }
+  val srv = slot.form ?: AdminIpBlacklistForm()
+  val pLim = limitText.toIntOrNull()
+  val limErr = if (limitText.isEmpty() || pLim == null || pLim !in 1..1_000_000) "请输入 1 至 1,000,000 的整数" else null
+  val norm = d.copy(dailyRequestLimit = pLim ?: srv.dailyRequestLimit)
+  val ed = slot.loaded && !slot.busy
+  val rk = slot.revision to rSeq
+
+  AdminSettingsTabHost(
+    slot, slot.loaded && (d != srv || limitText != srv.dailyRequestLimit.toString()),
+    limErr == null, "保存 IP 黑名单", onRefresh,
+    { onDraft(srv); onLimit(srv.dailyRequestLimit.toString()); rSeq++ }, { onSave(norm) }
+  ) {
+    AdminSettingsCard("开关与每日限流") {
+      AdminSwitchRow("启用 IP 黑名单", "拦截命中黑名单、ASN 或指纹的请求", d.enabled, ed) { onDraft(d.copy(enabled = it)) }
+      AdminDivider(0)
+      AdminSwitchRow("启用白名单优先放行", "命中白名单时跳过黑名单与限流", d.enableWhitelist, ed) { onDraft(d.copy(enableWhitelist = it)) }
+      AdminDivider(0)
+      AdminSwitchRow("启用单日请求上限", "限制单 IP 每日最大请求次数", d.enableDailyLimit, ed) { onDraft(d.copy(enableDailyLimit = it)) }
+      AdminTextField(limitText, { r -> onLimit(r.filter { it in '0'..'9' }.take(7)) }, "每日请求上限", "1000", ed, limErr, "取值范围 1–1,000,000（默认 1000）", KeyboardType.Number)
+    }
+    AdminSettingsCard("黑名单规则（每项最多 1000 条）") {
+      AdminStringListEditor("IP 黑名单（blacklist）", "IP 或正则（如 ^192\\.168\\.）", d.blacklist, ed, { onDraft(d.copy(blacklist = it)) }, "支持普通字符串或正则", maxItems = 1000, caseInsensitiveDedup = false, resetKey = rk)
+      AdminDivider(6)
+      AdminStringListEditor("ASN 黑名单（asnBlacklist）", "AS 编号或正则", d.asnBlacklist, ed, { onDraft(d.copy(asnBlacklist = it)) }, maxItems = 1000, caseInsensitiveDedup = false, resetKey = rk)
+      AdminDivider(6)
+      AdminStringListEditor("指纹黑名单（fingerprintBlacklist）", "浏览器或设备指纹", d.fingerprintBlacklist, ed, { onDraft(d.copy(fingerprintBlacklist = it)) }, maxItems = 1000, caseInsensitiveDedup = false, resetKey = rk)
+    }
+    AdminSettingsCard("白名单规则（最多 1000 条）") {
+      AdminStringListEditor("IP 白名单（whitelist）", "放行 IP 或正则", d.whitelist, ed, { onDraft(d.copy(whitelist = it)) }, maxItems = 1000, caseInsensitiveDedup = false, resetKey = rk)
+    }
+  }
+}
+
+@Composable
 private fun AdminDivider(vPad: Int) = HorizontalDivider(
   color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
   modifier = if (vPad > 0) Modifier.padding(vertical = vPad.dp) else Modifier
@@ -251,6 +304,7 @@ internal fun AdminStringListEditor(
 ) {
   var draft by remember(resetKey) { mutableStateOf("") }
   var err by remember(resetKey) { mutableStateOf<String?>(null) }
+  var visibleLimit by remember(resetKey) { mutableIntStateOf(30) }
   val full = maxItems != null && items.size >= maxItems
 
   fun tryAdd() {
@@ -295,8 +349,9 @@ internal fun AdminStringListEditor(
     if (items.isEmpty()) {
       Text(emptyText, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 2.dp))
     } else {
+      val shown = items.take(visibleLimit)
       Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        items.forEachIndexed { idx, entry ->
+        shown.forEachIndexed { idx, entry ->
           Surface(Modifier.fillMaxWidth(), RoundedCornerShape(10.dp), MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)) {
             Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 2.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
               Text(entry, Modifier.weight(1f), MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -304,6 +359,12 @@ internal fun AdminStringListEditor(
                 Icon(Icons.Default.Clear, "移除条目", Modifier.size(16.dp), MaterialTheme.colorScheme.onSurfaceVariant)
               }
             }
+          }
+        }
+        if (items.size > visibleLimit || visibleLimit > 30) {
+          Row(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (visibleLimit > 30) TextButton({ visibleLimit = 30 }) { Text("收起") }
+            if (items.size > visibleLimit) TextButton({ visibleLimit += 50 }) { Text("再展开 ${(items.size - visibleLimit).coerceAtMost(50)} 条（共 ${items.size} 条）") }
           }
         }
       }

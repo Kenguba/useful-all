@@ -3,6 +3,11 @@ package asia.jpedu.mail.data.remote
 import asia.jpedu.mail.data.model.AddressListResponse
 import asia.jpedu.mail.data.model.AddressSenderListResponse
 import asia.jpedu.mail.data.model.AddressSenderUpdateRequest
+import asia.jpedu.mail.data.model.AdminBindUserAddressRequest
+import asia.jpedu.mail.data.model.AdminCreateUserRequest
+import asia.jpedu.mail.data.model.AdminResetUserPasswordRequest
+import asia.jpedu.mail.data.model.AdminUserBoundAddressesResponse
+import asia.jpedu.mail.data.model.AdminUsersPageResponse
 import asia.jpedu.mail.data.model.AddressSettingsResponse
 import asia.jpedu.mail.data.model.AdminStatisticsResponse
 import asia.jpedu.mail.data.model.DeviceRegisterRequest
@@ -125,6 +130,33 @@ interface JmailApiService {
     @POST("admin/user_settings") suspend fun updateAdminUserSettings(@Body body: JsonObject): Response<GenericSuccessResponse>
     @GET("admin/account_settings") suspend fun getAdminAccountSettings(): Response<JsonObject>
     @POST("admin/account_settings") suspend fun updateAdminAccountSettings(@Body body: JsonObject): Response<GenericSuccessResponse>
+    @GET("admin/ip_blacklist/settings") suspend fun getAdminIpBlacklistSettings(): Response<JsonObject>
+    @POST("admin/ip_blacklist/settings") suspend fun updateAdminIpBlacklistSettings(@Body body: JsonObject): Response<GenericSuccessResponse>
+
+    @GET("admin/users")
+    suspend fun getAdminUsers(
+        @Query("limit") limit: Int = 20,
+        @Query("offset") offset: Int = 0,
+        @Query("query") query: String? = null
+    ): Response<AdminUsersPageResponse>
+
+    @POST("admin/users")
+    suspend fun createAdminUser(@Body body: AdminCreateUserRequest): Response<GenericSuccessResponse>
+
+    @POST("admin/users/{user_id}/reset_password")
+    suspend fun resetAdminUserPassword(
+        @Path("user_id") userId: Long,
+        @Body body: AdminResetUserPasswordRequest
+    ): Response<GenericSuccessResponse>
+
+    @GET("admin/users/bind_address/{user_id}")
+    suspend fun getAdminUserBoundAddresses(@Path("user_id") userId: Long): Response<AdminUserBoundAddressesResponse>
+
+    @POST("admin/users/bind_address")
+    suspend fun bindAdminUserAddress(@Body body: AdminBindUserAddressRequest): Response<GenericSuccessResponse>
+
+    @DELETE("admin/users/{user_id}")
+    suspend fun deleteAdminUser(@Path("user_id") userId: Long): Response<GenericSuccessResponse>
 
     // --- Address JWT / Public APIs (Authorization: Bearer <jwt>) ---
 

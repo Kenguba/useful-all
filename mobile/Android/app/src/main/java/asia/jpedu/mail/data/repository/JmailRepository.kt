@@ -9,6 +9,12 @@ import asia.jpedu.mail.data.model.AddressSenderDto
 import asia.jpedu.mail.data.model.AddressSenderUpdateRequest
 import asia.jpedu.mail.data.model.AddressSettingsResponse
 import asia.jpedu.mail.data.model.AdminAccountSettingsForm
+import asia.jpedu.mail.data.model.AdminBindUserAddressRequest
+import asia.jpedu.mail.data.model.AdminCreateUserRequest
+import asia.jpedu.mail.data.model.AdminIpBlacklistForm
+import asia.jpedu.mail.data.model.AdminResetUserPasswordRequest
+import asia.jpedu.mail.data.model.AdminUserBoundAddressDto
+import asia.jpedu.mail.data.model.AdminUsersPageResponse
 import asia.jpedu.mail.data.model.AdminStatisticsResponse
 import asia.jpedu.mail.data.model.AdminUserSettingsForm
 import asia.jpedu.mail.data.model.AppPreferences
@@ -599,6 +605,78 @@ class JmailRepository(private val sessionStore: SessionStore) {
             o.sl("fromBlockList"), o.sl("noLimitSendAddressList"),
             cr?.b("enableSubdomainMatch") ?: false, o.keySet().filterNot { it in ACCOUNT_KEYS }
         )
+    }
+
+    suspend fun fetchAdminIpBlacklistSettings() = fetchAdminJson("IP 黑名单", false, api::getAdminIpBlacklistSettings) { o ->
+        AdminIpBlacklistForm(
+            enabled = o.b("enabled"),
+            blacklist = o.sl("blacklist"),
+            asnBlacklist = o.sl("asnBlacklist"),
+            fingerprintBlacklist = o.sl("fingerprintBlacklist"),
+            enableWhitelist = o.b("enableWhitelist"),
+            whitelist = o.sl("whitelist"),
+            enableDailyLimit = o.b("enableDailyLimit"),
+            dailyRequestLimit = o.i("dailyRequestLimit", 1000).coerceIn(1, 1_000_000)
+        )
+    }
+
+    suspend fun saveAdminIpBlacklistSettings(raw: String, f: AdminIpBlacklistForm) = postAdminJson("IP 黑名单", raw, false, { p ->
+        p.addProperty("enabled", f.enabled)
+        p.add("blacklist", arr(f.blacklist.take(1000)))
+        p.add("asnBlacklist", arr(f.asnBlacklist.take(1000)))
+        p.add("fingerprintBlacklist", arr(f.fingerprintBlacklist.take(1000)))
+        p.addProperty("enableWhitelist", f.enableWhitelist)
+        p.add("whitelist", arr(f.whitelist.take(1000)))
+        p.addProperty("enableDailyLimit", f.enableDailyLimit)
+        p.addProperty("dailyRequestLimit", f.dailyRequestLimit.coerceIn(1, 1_000_000))
+    }, api::updateAdminIpBlacklistSettings)
+
+    suspend fun fetchAdminUsers(limit: Int = 20, offset: Int = 0, query: String? = null): Result<AdminUsersPageResponse> = withContext(Dispatchers.IO) {
+        try {
+            val res = api.getAdminUsers(limit, offset, query?.trim()?.takeIf { it.isNotEmpty() })
+            if (!res.isSuccessful) throw IllegalStateException(parseError(res, "加载用户列表失败（HTTP ${res.code()}）"))
+            Result.success(res.body() ?: AdminUsersPageResponse())
+        } catch (e: CancellationException) { throw e } catch (t: Throwable) { Result.failure(t) }
+    }
+
+    suspend fun createAdminUser(email: String, password: String): Result<Unit> = withContext(Dispatchers.IO) {
+        try {
+            val res = api.createAdminUser(AdminCreateUserRequest(email.trim(), password))
+            if (!res.isSuccessful) throw IllegalStateException(parseError(res, "新建用户失败（HTTP ${res.code()}）"))
+            Result.success(Unit)
+        } catch (e: CancellationException) { throw e } catch (t: Throwable) { Result.failure(t) }
+    }
+
+    suspend fun resetAdminUserPassword(userId: Long, password: String): Result<Unit> = withContext(Dispatchers.IO) {
+        try {
+            val res = api.resetAdminUserPassword(userId, AdminResetUserPasswordRequest(password))
+            if (!res.isSuccessful) throw IllegalStateException(parseError(res, "重置密码失败（HTTP ${res.code()}）"))
+            Result.success(Unit)
+        } catch (e: CancellationException) { throw e } catch (t: Throwable) { Result.failure(t) }
+    }
+
+    suspend fun fetchAdminUserBoundAddresses(userId: Long): Result<List<AdminUserBoundAddressDto>> = withContext(Dispatchers.IO) {
+        try {
+            val res = api.getAdminUserBoundAddresses(userId)
+            if (!res.isSuccessful) throw IllegalStateException(parseError(res, "获取绑定地址失败（HTTP ${res.code()}）"))
+            Result.success(res.body()?.results.orEmpty())
+        } catch (e: CancellationException) { throw e } catch (t: Throwable) { Result.failure(t) }
+    }
+
+    suspend fun bindAdminUserAddress(userId: Long, address: String): Result<Unit> = withContext(Dispatchers.IO) {
+        try {
+            val res = api.bindAdminUserAddress(AdminBindUserAddressRequest(userId, address.trim()))
+            if (!res.isSuccessful) throw IllegalStateException(parseError(res, "绑定邮箱地址失败（HTTP ${res.code()}）"))
+            Result.success(Unit)
+        } catch (e: CancellationException) { throw e } catch (t: Throwable) { Result.failure(t) }
+    }
+
+    suspend fun deleteAdminUser(userId: Long): Result<Unit> = withContext(Dispatchers.IO) {
+        try {
+            val res = api.deleteAdminUser(userId)
+            if (!res.isSuccessful) throw IllegalStateException(parseError(res, "删除用户失败（HTTP ${res.code()}）"))
+            Result.success(Unit)
+        } catch (e: CancellationException) { throw e } catch (t: Throwable) { Result.failure(t) }
     }
 
     suspend fun saveAdminAccountSettings(raw: String, f: AdminAccountSettingsForm) = postAdminJson("账号设置", raw, false, { p ->

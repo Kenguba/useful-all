@@ -12,6 +12,9 @@ import asia.jpedu.mail.data.local.SessionStore
 import asia.jpedu.mail.data.model.AddressItemDto
 import asia.jpedu.mail.data.model.AddressSenderDto
 import asia.jpedu.mail.data.model.AdminAccountSettingsForm
+import asia.jpedu.mail.data.model.AdminIpBlacklistForm
+import asia.jpedu.mail.data.model.AdminUserBoundAddressDto
+import asia.jpedu.mail.data.model.AdminUserItemDto
 import asia.jpedu.mail.data.model.AdminSettingsSlot
 import asia.jpedu.mail.data.model.AdminStatisticsResponse
 import asia.jpedu.mail.data.model.AdminUserSettingsForm
@@ -58,7 +61,9 @@ data class MailFolderState(
     val refreshing: Boolean = false,
     val loadingMore: Boolean = false,
     val hasMore: Boolean = false,
-    val error: String? = null
+    val error: String? = null,
+    val ownerKey: String = "",
+    val loaded: Boolean = false
 )
 
 enum class MailQuickFilter {
@@ -91,7 +96,7 @@ private fun MailListItemSnapshot.toParsedMail() = ParsedMail(
 private fun ParsedMail.isListStub() = rawMime.isEmpty() && textBody.isEmpty() && htmlBody.isNullOrEmpty()
 private data class IdxMail(val i: Int, val m: ParsedMail)
 private data class BSnap(val g: Long, val e: List<IdxMail>)
-private data class UndoMailStateAction(val ids: Set<Long>, val revertState: Int, val fromState: Int, val snaps: Map<String, BSnap>, val fEnt: List<IdxMail>, val fKey: String, val fSeq: Long, val mails: Map<Long, ParsedMail>, val fbAddr: String?)
+private data class UndoMailStateAction(val ids: Set<Long>, val revertState: Int, val fromState: Int, val snaps: Map<String, BSnap>, val mails: Map<Long, ParsedMail>, val fbAddr: String?)
 
 data class JmailUiState(
     val session: SessionData = SessionData(),
@@ -116,6 +121,7 @@ data class JmailUiState(
     val showAdminCenterScreen: Boolean = false,
     val showSenderBalancesScreen: Boolean = false,
     val showAdminSystemSettingsScreen: Boolean = false,
+    val showAdminUsersScreen: Boolean = false,
 
     val mails: List<ParsedMail> = emptyList(),
     val mailsTotal: Int = 0,
@@ -170,6 +176,21 @@ data class JmailUiState(
     val senderBalancesError: String? = null,
     val userSettings: AdminSettingsSlot<AdminUserSettingsForm> = AdminSettingsSlot(),
     val accountSettings: AdminSettingsSlot<AdminAccountSettingsForm> = AdminSettingsSlot(),
+    val ipBlacklistSettings: AdminSettingsSlot<AdminIpBlacklistForm> = AdminSettingsSlot(),
+    val adminUsers: List<AdminUserItemDto> = emptyList(),
+    val adminUsersTotal: Int = 0,
+    val adminUsersHasMore: Boolean = false,
+    val adminUsersQuery: String = "",
+    val adminUsersActiveQuery: String = "",
+    val adminUsersLoading: Boolean = false,
+    val adminUsersRefreshing: Boolean = false,
+    val adminUsersLoadingMore: Boolean = false,
+    val adminUsersError: String? = null,
+    val adminUsersSubmitting: Boolean = false,
+    val selectedAdminUser: AdminUserItemDto? = null,
+    val selectedUserAddresses: List<AdminUserBoundAddressDto> = emptyList(),
+    val selectedUserAddressesLoading: Boolean = false,
+    val selectedUserAddressesError: String? = null,
 
     val starredIds: Set<Long> = emptySet(),
     val selectedMailIds: Set<Long> = emptySet(),
@@ -203,8 +224,8 @@ data class JmailUiState(
         get() {
             val sourceList = when {
                 drawerFolder == DrawerFolder.UNKNOWN_MAILS -> unknownMails
-                drawerFolder == DrawerFolder.TRASH -> trashState.mails
-                drawerFolder == DrawerFolder.SPAM -> spamState.mails
+                drawerFolder == DrawerFolder.TRASH -> if (trashState.ownerKey == mailboxKeyOf(activeMailboxFilter)) trashState.mails else emptyList()
+                drawerFolder == DrawerFolder.SPAM -> if (spamState.ownerKey == mailboxKeyOf(activeMailboxFilter)) spamState.mails else emptyList()
                 mailsOwnerKey == mailboxKeyOf(activeMailboxFilter) -> mails
                 else -> emptyList()
             }
@@ -269,13 +290,15 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     private var adminStatsJob: Job? = null
     private var senderBalancesJob: Job? = null
     private var senderConfigFetchJob: Job? = null
-    private var userSettingsJob: Job? = null; private var accountSettingsJob: Job? = null
-    private var userSaveJob: Job? = null; private var accountSaveJob: Job? = null
+    private var userSettingsJob: Job? = null; private var accountSettingsJob: Job? = null; private var ipBlacklistJob: Job? = null
+    private var userSaveJob: Job? = null; private var accountSaveJob: Job? = null; private var ipBlacklistSaveJob: Job? = null
+    private var adminUsersJob: Job? = null; private var adminUsersLoadMoreJob: Job? = null; private var adminUserAddrsJob: Job? = null
     private var mailsRequestSeq = 0L
     private var stateFolderRequestSeq = 0L
     private var senderBalancesRequestSeq = 0L
     private var senderConfigRequestSeq = 0L
-    private var userSettingsSeq = 0L; private var accountSettingsSeq = 0L
+    private var userSettingsSeq = 0L; private var accountSettingsSeq = 0L; private var ipBlacklistSeq = 0L
+    private var adminUsersSeq = 0L; private var adminUserAddrsSeq = 0L
     private var senderBalancesLoaded = false
     private var pendingNotifTap: NotificationTapPayload? = null
     private var sessionEpoch = 0L; private var cacheGen = 0L; private var opSeq = 0L; private var activeOps = 0
@@ -303,6 +326,12 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         return ++mailsRequestSeq
     }
 
+    private fun cancelStateFolderRequests(): Long {
+        stateFolderFetchJob?.cancel(); stateFolderFetchJob = null
+        stateFolderLoadMoreJob?.cancel(); stateFolderLoadMoreJob = null
+        return ++stateFolderRequestSeq
+    }
+
     private fun resetMailBuckets() {
         sessionEpoch++
         cancelMailRequests()
@@ -314,6 +343,9 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         senderConfigFetchJob?.cancel(); senderConfigFetchJob = null
         userSettingsJob?.cancel(); userSettingsJob = null; userSaveJob?.cancel(); userSaveJob = null; userSettingsSeq++
         accountSettingsJob?.cancel(); accountSettingsJob = null; accountSaveJob?.cancel(); accountSaveJob = null; accountSettingsSeq++
+        ipBlacklistJob?.cancel(); ipBlacklistJob = null; ipBlacklistSaveJob?.cancel(); ipBlacklistSaveJob = null; ipBlacklistSeq++
+        adminUsersJob?.cancel(); adminUsersJob = null; adminUsersLoadMoreJob?.cancel(); adminUsersLoadMoreJob = null; adminUsersSeq++
+        adminUserAddrsJob?.cancel(); adminUserAddrsJob = null; adminUserAddrsSeq++
         stateFolderRequestSeq++
         senderBalancesRequestSeq++
         senderConfigRequestSeq++
@@ -338,8 +370,22 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     private fun MailFolderState.mapMails(fn: (ParsedMail) -> ParsedMail): MailFolderState =
         if (mails.isEmpty()) this else copy(mails = mails.map(fn))
 
+    private fun folderMailState(folder: DrawerFolder): Int? = when (folder) {
+        DrawerFolder.TRASH -> MAIL_STATE_TRASH
+        DrawerFolder.SPAM -> MAIL_STATE_SPAM
+        else -> null
+    }
+    private fun bucketKey(ms: Int, address: String?): String = mailboxKeyOf(address).let { if (ms == MAIL_STATE_NORMAL) it else "s:$ms:$it" }
+    private fun bucketState(key: String): Int = when {
+        key.startsWith("s:$MAIL_STATE_TRASH:") -> MAIL_STATE_TRASH
+        key.startsWith("s:$MAIL_STATE_SPAM:") -> MAIL_STATE_SPAM
+        else -> MAIL_STATE_NORMAL
+    }
+    private fun bucketAddrKey(key: String): String = if (key.startsWith("s:")) key.substringAfter(':').substringAfter(':') else key
     private fun isStaleMailReq(epoch: Long, seq: Long, key: String? = null, st: JmailUiState? = null): Boolean =
         epoch != sessionEpoch || seq != mailsRequestSeq || (key != null && st != null && mailboxKeyOf(st.activeMailboxFilter) != key)
+    private fun isStaleStateReq(epoch: Long, seq: Long, folder: DrawerFolder? = null, addrKey: String? = null, st: JmailUiState? = null): Boolean =
+        epoch != sessionEpoch || seq != stateFolderRequestSeq || (folder != null && addrKey != null && st != null && (st.drawerFolder != folder || mailboxKeyOf(st.activeMailboxFilter) != addrKey))
 
     private fun putMailboxCache(key: String, entry: MailboxMailCache) {
         mailboxCache.remove(key)
@@ -348,6 +394,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun persistMailSnapshot(bucketKey: String, items: List<ParsedMail>, total: Int, hasMore: Boolean) {
+        if (bucketKey.startsWith("s:")) return
         val acct = canonicalKey() ?: return
         sessionStore.saveMailListSnapshot(
             acct, bucketKey,
@@ -408,9 +455,16 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     private fun clearAddressInCache(address: String, keepEmpty: Boolean) {
         val k = mailboxKeyOf(address)
         if (keepEmpty) putMailboxCache(k, MailboxMailCache(emptyList(), 0, false, ++cacheGen)) else mailboxCache.remove(k)
-        mailboxCache[ALL_MAILBOX_KEY]?.let { all ->
-            val kept = all.mails.filterNot { it.recipientAddress.equals(address, ignoreCase = true) }
-            if (kept.size != all.mails.size) mailboxCache[ALL_MAILBOX_KEY] = all.copy(mails = kept, total = (all.total - (all.mails.size - kept.size)).coerceAtLeast(0))
+        if (!keepEmpty) {
+            for (ms in listOf(MAIL_STATE_TRASH, MAIL_STATE_SPAM)) mailboxCache.remove(bucketKey(ms, address))
+        }
+        val allStates = if (keepEmpty) listOf(MAIL_STATE_NORMAL) else listOf(MAIL_STATE_NORMAL, MAIL_STATE_TRASH, MAIL_STATE_SPAM)
+        for (ms in allStates) {
+            val ak = bucketKey(ms, null)
+            mailboxCache[ak]?.let { all ->
+                val kept = all.mails.filterNot { it.recipientAddress.equals(address, ignoreCase = true) }
+                if (kept.size != all.mails.size) mailboxCache[ak] = all.copy(mails = kept, total = (all.total - (all.mails.size - kept.size)).coerceAtLeast(0))
+            }
         }
         if (!keepEmpty) canonicalKey()?.let { sessionStore.removeMailListSnapshot(it, k) }
         syncSnapshotsSoon()
@@ -427,6 +481,18 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         mailsLoadingMore = false,
         mailError = null
     )
+
+    private fun JmailUiState.withStateFolderBucket(folder: DrawerFolder, target: String?, cached: MailboxMailCache?, loadingIfUncached: Boolean): JmailUiState {
+        val next = MailFolderState(
+            mails = cached?.mails ?: emptyList(),
+            total = cached?.total ?: 0,
+            loading = cached == null && loadingIfUncached,
+            hasMore = cached?.hasMore ?: false,
+            ownerKey = mailboxKeyOf(target),
+            loaded = cached != null
+        )
+        return copy(activeMailboxFilter = target).withStateFolder(folder) { next }
+    }
 
     private fun JmailUiState.withoutDeletedMails(deletedIds: Set<Long>, newStarred: Set<Long>): JmailUiState {
         val rem = mails.filterNot { it.id in deletedIds }
@@ -446,13 +512,27 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         )
     }
 
-    private fun syncAfterAddressMutation(st: JmailUiState, targetKey: String, deleted: Boolean): JmailUiState = when {
-        mailboxKeyOf(st.activeMailboxFilter) == targetKey ->
-            if (deleted) st.withMailboxBucket(null, mailboxCache[ALL_MAILBOX_KEY], loadingIfUncached = true)
-            else st.copy(mails = emptyList(), mailsTotal = 0, mailsHasMore = false, mailError = null)
-        st.activeMailboxFilter == null ->
-            mailboxCache[ALL_MAILBOX_KEY]?.let { st.copy(mails = it.mails, mailsTotal = it.total, mailsHasMore = it.hasMore) } ?: st
-        else -> st
+    private fun syncAfterAddressMutation(st: JmailUiState, targetKey: String, deleted: Boolean): JmailUiState {
+        val nextFilter = if (deleted && mailboxKeyOf(st.activeMailboxFilter) == targetKey) null else st.activeMailboxFilter
+        val nextOwner = mailboxKeyOf(nextFilter)
+        fun syncSt(f: MailFolderState, ms: Int): MailFolderState {
+            val c = mailboxCache[bucketKey(ms, nextFilter)]
+            return when {
+                c != null -> f.copy(mails = c.mails, total = c.total, hasMore = c.hasMore, ownerKey = nextOwner, loaded = true, loading = false)
+                nextOwner == targetKey -> MailFolderState(ownerKey = nextOwner, loaded = false)
+                deleted && nextFilter == null -> MailFolderState(ownerKey = ALL_MAILBOX_KEY, loaded = false)
+                else -> f
+            }
+        }
+        val base = when {
+            mailboxKeyOf(st.activeMailboxFilter) == targetKey ->
+                if (deleted) st.withMailboxBucket(null, mailboxCache[ALL_MAILBOX_KEY], loadingIfUncached = true)
+                else st.copy(mails = emptyList(), mailsTotal = 0, mailsHasMore = false, mailError = null)
+            st.activeMailboxFilter == null ->
+                mailboxCache[ALL_MAILBOX_KEY]?.let { st.copy(mails = it.mails, mailsTotal = it.total, mailsHasMore = it.hasMore) } ?: st
+            else -> st
+        }
+        return base.copy(trashState = syncSt(base.trashState, MAIL_STATE_TRASH), spamState = syncSt(base.spamState, MAIL_STATE_SPAM))
     }
 
     fun loadPublicOpenSettings(baseUrl: String, customAuth: String = "") {
@@ -488,6 +568,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 showAdminCenterScreen = false,
                 showSenderBalancesScreen = false,
                 showAdminSystemSettingsScreen = false,
+                showAdminUsersScreen = false,
                 unknownMails = emptyList(),
                 unknownMailsTotal = 0,
                 trashState = MailFolderState(),
@@ -506,6 +587,12 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 senderBalancesError = null,
                 userSettings = AdminSettingsSlot(revision = it.userSettings.revision + 1L),
                 accountSettings = AdminSettingsSlot(revision = it.accountSettings.revision + 1L),
+                ipBlacklistSettings = AdminSettingsSlot(revision = it.ipBlacklistSettings.revision + 1L),
+                adminUsers = emptyList(), adminUsersTotal = 0, adminUsersHasMore = false, adminUsersQuery = "", adminUsersActiveQuery = "",
+                adminUsersLoading = false, adminUsersRefreshing = false, adminUsersLoadingMore = false,
+                adminUsersError = null, adminUsersSubmitting = false,
+                selectedAdminUser = null, selectedUserAddresses = emptyList(),
+                selectedUserAddressesLoading = false, selectedUserAddressesError = null,
                 senderConfigAddress = null,
                 senderConfigLoading = false,
                 senderConfigCurrent = null,
@@ -760,7 +847,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         if (p.isSummary) MailNotificationDispatcher.dismissAll(appCtx, key)
         else if (p.mailId > 0L) MailNotificationDispatcher.dismissForReadMails(appCtx, key, setOf(p.mailId))
         senderConfigFetchJob?.cancel(); senderConfigFetchJob = null
-        _uiState.update { it.copy(currentTab = MainTab.ALL_MAILS, drawerFolder = DrawerFolder.ALL_MAIL, selectedMail = null, selectedSentMail = null, showSettingsScreen = false, showAdminCenterScreen = false, showSenderBalancesScreen = false, showAdminSystemSettingsScreen = false, composeOpen = false, quickFilter = MailQuickFilter.ALL, credentialDialogAddress = null, senderConfigAddress = null, overlayDismissSeq = it.overlayDismissSeq + 1) }
+        _uiState.update { it.copy(currentTab = MainTab.ALL_MAILS, drawerFolder = DrawerFolder.ALL_MAIL, selectedMail = null, selectedSentMail = null, showSettingsScreen = false, showAdminCenterScreen = false, showSenderBalancesScreen = false, showAdminSystemSettingsScreen = false, showAdminUsersScreen = false, composeOpen = false, quickFilter = MailQuickFilter.ALL, credentialDialogAddress = null, senderConfigAddress = null, overlayDismissSeq = it.overlayDismissSeq + 1) }
         val box = p.targetMailbox?.trim()?.takeIf { it.isNotEmpty() }
         if (st.session.authMode == AuthMode.ADMIN && box != null) openMailbox(box) else closeMailbox()
     }
@@ -803,7 +890,8 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 showSettingsScreen = false,
                 showAdminCenterScreen = true,
                 showSenderBalancesScreen = false,
-                showAdminSystemSettingsScreen = false
+                showAdminSystemSettingsScreen = false,
+                showAdminUsersScreen = false
             )
         }
         refreshAdminStatistics()
@@ -811,13 +899,13 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
 
     fun closeAdminCenter() {
         _uiState.update {
-            it.copy(showAdminCenterScreen = false, showSenderBalancesScreen = false, showAdminSystemSettingsScreen = false)
+            it.copy(showAdminCenterScreen = false, showSenderBalancesScreen = false, showAdminSystemSettingsScreen = false, showAdminUsersScreen = false)
         }
     }
 
     fun openSenderBalances(forceRefresh: Boolean = false) {
         if (_uiState.value.session.authMode != AuthMode.ADMIN) return
-        _uiState.update { it.copy(showSettingsScreen = false, showSenderBalancesScreen = true, showAdminSystemSettingsScreen = false) }
+        _uiState.update { it.copy(showSettingsScreen = false, showSenderBalancesScreen = true, showAdminSystemSettingsScreen = false, showAdminUsersScreen = false) }
         if (forceRefresh || (!senderBalancesLoaded && !_uiState.value.senderBalancesLoading && !_uiState.value.senderBalancesRefreshing)) {
             refreshSenderBalances(isRefresh = false)
         }
@@ -829,10 +917,23 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
 
     fun openAdminSystemSettings() {
         if (_uiState.value.session.authMode != AuthMode.ADMIN) return
-        _uiState.update { it.copy(showSettingsScreen = false, showSenderBalancesScreen = false, showAdminSystemSettingsScreen = true) }
+        _uiState.update { it.copy(showSettingsScreen = false, showSenderBalancesScreen = false, showAdminSystemSettingsScreen = true, showAdminUsersScreen = false) }
         val s = _uiState.value
         if (!s.userSettings.loaded && !s.userSettings.busy) refreshAdminUserSettings(false)
         if (!s.accountSettings.loaded && !s.accountSettings.busy) refreshAdminAccountSettings(false)
+        if (!s.ipBlacklistSettings.loaded && !s.ipBlacklistSettings.busy) refreshAdminIpBlacklistSettings(false)
+    }
+
+    fun openAdminUsers() {
+        if (_uiState.value.session.authMode != AuthMode.ADMIN) return
+        _uiState.update { it.copy(showSettingsScreen = false, showSenderBalancesScreen = false, showAdminSystemSettingsScreen = false, showAdminUsersScreen = true) }
+        val s = _uiState.value
+        if (s.adminUsers.isEmpty() && !s.adminUsersLoading && !s.adminUsersRefreshing) refreshAdminUsers(isRefresh = false)
+    }
+
+    fun closeAdminUsers() {
+        adminUserAddrsJob?.cancel(); adminUserAddrsSeq++
+        _uiState.update { it.copy(showAdminUsersScreen = false, selectedAdminUser = null, selectedUserAddresses = emptyList(), selectedUserAddressesLoading = false, selectedUserAddressesError = null) }
     }
     fun closeAdminSystemSettings() { _uiState.update { it.copy(showAdminSystemSettingsScreen = false) } }
 
@@ -854,6 +955,187 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         val seq = ++accountSettingsSeq; accountSettingsJob?.cancel()
         accountSettingsJob = fetchSlot("账号设置", postSave, { seq == accountSettingsSeq }, { it.accountSettings }, { s, v -> s.copy(accountSettings = v) }, repository::fetchAdminAccountSettings)
     }
+    fun refreshAdminIpBlacklistSettings(isRefresh: Boolean = false, postSave: Boolean = false) {
+        if (_uiState.value.session.authMode != AuthMode.ADMIN || _uiState.value.ipBlacklistSettings.saving) return
+        val seq = ++ipBlacklistSeq; ipBlacklistJob?.cancel()
+        ipBlacklistJob = fetchSlot("IP 黑名单", postSave, { seq == ipBlacklistSeq }, { it.ipBlacklistSettings }, { s, v -> s.copy(ipBlacklistSettings = v) }, repository::fetchAdminIpBlacklistSettings)
+    }
+
+    fun saveAdminIpBlacklistSettings(form: AdminIpBlacklistForm) {
+        val st = _uiState.value; val raw = st.ipBlacklistSettings.rawJson ?: return
+        if (st.session.authMode != AuthMode.ADMIN || st.ipBlacklistSettings.saving) return
+        if (form.dailyRequestLimit !in 1..1_000_000) { _uiState.update { it.toast("每日请求上限须在 1 至 1,000,000 之间") }; return }
+        ipBlacklistJob?.cancel(); ipBlacklistJob = null; ipBlacklistSeq++
+        ipBlacklistSaveJob = saveSlot("IP 黑名单", { it.ipBlacklistSettings }, { s, v -> s.copy(ipBlacklistSettings = v) }, { repository.saveAdminIpBlacklistSettings(raw, form) }) { refreshAdminIpBlacklistSettings(true, true) }
+    }
+
+    fun refreshAdminUsers(isRefresh: Boolean = false, query: String = _uiState.value.adminUsersQuery) {
+        if (_uiState.value.session.authMode != AuthMode.ADMIN) return
+        val q = query.trim()
+        val ep = sessionEpoch
+        val seq = ++adminUsersSeq
+        adminUsersJob?.cancel(); adminUsersLoadMoreJob?.cancel()
+        val showFull = !isRefresh && _uiState.value.adminUsers.isEmpty()
+        _uiState.update { it.copy(adminUsersQuery = query, adminUsersLoading = showFull, adminUsersRefreshing = !showFull, adminUsersLoadingMore = false, adminUsersError = null) }
+        adminUsersJob = viewModelScope.launch {
+            repository.fetchAdminUsers(limit = 20, offset = 0, query = q).onSuccess { page ->
+                if (ep != sessionEpoch || seq != adminUsersSeq) return@onSuccess
+                adminUsersLoadMoreJob?.cancel()
+                val hasMore = page.results.size >= 20 && page.results.size < page.count
+                _uiState.update { s ->
+                    val sel = s.selectedAdminUser?.let { cur -> page.results.firstOrNull { it.id == cur.id } ?: cur }
+                    s.copy(adminUsers = page.results, adminUsersTotal = page.count, adminUsersHasMore = hasMore, adminUsersActiveQuery = q, adminUsersLoading = false, adminUsersRefreshing = false, adminUsersError = null, selectedAdminUser = sel)
+                }
+            }.onFailure { e ->
+                if (ep != sessionEpoch || seq != adminUsersSeq) return@onFailure
+                val m = e.message ?: "加载用户列表失败"
+                _uiState.update { s ->
+                    if (s.adminUsers.isEmpty()) s.copy(adminUsersLoading = false, adminUsersRefreshing = false, adminUsersError = m)
+                    else s.copy(adminUsersLoading = false, adminUsersRefreshing = false).toast(m)
+                }
+            }
+        }
+    }
+
+    fun loadMoreAdminUsers() {
+        val st = _uiState.value
+        if (st.session.authMode != AuthMode.ADMIN || st.adminUsersLoading || st.adminUsersRefreshing || st.adminUsersLoadingMore || !st.adminUsersHasMore) return
+        val ep = sessionEpoch; val seq = adminUsersSeq; val offset = st.adminUsers.size; val q = st.adminUsersActiveQuery
+        _uiState.update { it.copy(adminUsersLoadingMore = true) }
+        adminUsersLoadMoreJob?.cancel()
+        adminUsersLoadMoreJob = viewModelScope.launch {
+            repository.fetchAdminUsers(limit = 20, offset = offset, query = q).onSuccess { page ->
+                if (ep != sessionEpoch || seq != adminUsersSeq) return@onSuccess
+                _uiState.update { s ->
+                    val merged = (s.adminUsers + page.results).distinctBy { it.id }
+                    val total = if (page.count > 0) page.count else s.adminUsersTotal
+                    s.copy(adminUsers = merged, adminUsersTotal = total, adminUsersHasMore = page.results.size >= 20 && merged.size < total, adminUsersLoadingMore = false)
+                }
+            }.onFailure { e ->
+                if (ep != sessionEpoch || seq != adminUsersSeq) return@onFailure
+                _uiState.update { it.copy(adminUsersLoadingMore = false).toast(e.message ?: "加载更多用户失败") }
+            }
+        }
+    }
+
+    fun openAdminUserActions(user: AdminUserItemDto) {
+        _uiState.update { it.copy(selectedAdminUser = user, selectedUserAddresses = emptyList(), selectedUserAddressesLoading = true, selectedUserAddressesError = null) }
+        refreshAdminUserBoundAddresses(user.id)
+    }
+
+    fun closeAdminUserActions() {
+        adminUserAddrsJob?.cancel(); adminUserAddrsSeq++
+        _uiState.update { it.copy(selectedAdminUser = null, selectedUserAddresses = emptyList(), selectedUserAddressesLoading = false, selectedUserAddressesError = null) }
+    }
+
+    fun refreshAdminUserBoundAddresses(userId: Long) {
+        if (_uiState.value.session.authMode != AuthMode.ADMIN) return
+        val ep = sessionEpoch; val seq = ++adminUserAddrsSeq
+        adminUserAddrsJob?.cancel()
+        _uiState.update { it.copy(selectedUserAddressesLoading = true, selectedUserAddressesError = null) }
+        adminUserAddrsJob = viewModelScope.launch {
+            repository.fetchAdminUserBoundAddresses(userId).onSuccess { list ->
+                if (ep != sessionEpoch || seq != adminUserAddrsSeq || _uiState.value.selectedAdminUser?.id != userId) return@onSuccess
+                _uiState.update { it.copy(selectedUserAddresses = list, selectedUserAddressesLoading = false, selectedUserAddressesError = null) }
+            }.onFailure { e ->
+                if (ep != sessionEpoch || seq != adminUserAddrsSeq || _uiState.value.selectedAdminUser?.id != userId) return@onFailure
+                _uiState.update { it.copy(selectedUserAddressesLoading = false, selectedUserAddressesError = e.message ?: "加载已绑定地址失败") }
+            }
+        }
+    }
+
+    fun createAdminUser(email: String, password: String, onError: (String) -> Unit, onDone: () -> Unit) {
+        val st = _uiState.value
+        if (st.session.authMode != AuthMode.ADMIN || st.adminUsersSubmitting) return
+        val em = email.trim()
+        if (em.isEmpty() || !em.contains('@') || password.isEmpty()) { onError("请输入有效的用户邮箱与密码"); return }
+        val ep = sessionEpoch
+        _uiState.update { it.copy(adminUsersSubmitting = true) }
+        viewModelScope.launch {
+            repository.createAdminUser(em, password).onSuccess {
+                if (ep != sessionEpoch) return@onSuccess
+                _uiState.update { it.copy(adminUsersSubmitting = false).toast("已创建用户 $em") }
+                onDone()
+                refreshAdminUsers(isRefresh = true)
+                refreshAdminStatistics()
+            }.onFailure { e ->
+                if (ep != sessionEpoch) return@onFailure
+                val msg = e.message ?: "创建用户失败"
+                _uiState.update { it.copy(adminUsersSubmitting = false) }
+                onError(msg)
+            }
+        }
+    }
+
+    fun resetAdminUserPassword(userId: Long, password: String, onError: (String) -> Unit, onDone: () -> Unit) {
+        val st = _uiState.value
+        if (st.session.authMode != AuthMode.ADMIN || st.adminUsersSubmitting) return
+        if (password.isEmpty()) { onError("请输入新密码"); return }
+        val ep = sessionEpoch
+        _uiState.update { it.copy(adminUsersSubmitting = true) }
+        viewModelScope.launch {
+            repository.resetAdminUserPassword(userId, password).onSuccess {
+                if (ep != sessionEpoch) return@onSuccess
+                _uiState.update { it.copy(adminUsersSubmitting = false).toast("已重置用户密码") }
+                onDone()
+            }.onFailure { e ->
+                if (ep != sessionEpoch) return@onFailure
+                val msg = e.message ?: "重置密码失败"
+                _uiState.update { it.copy(adminUsersSubmitting = false) }
+                onError(msg)
+            }
+        }
+    }
+
+    fun bindAdminUserAddress(userId: Long, address: String, onError: (String) -> Unit, onDone: () -> Unit) {
+        val st = _uiState.value
+        if (st.session.authMode != AuthMode.ADMIN || st.adminUsersSubmitting) return
+        val addr = address.trim()
+        if (addr.isEmpty() || !addr.contains('@')) { onError("请输入完整的邮箱地址"); return }
+        val ep = sessionEpoch
+        _uiState.update { it.copy(adminUsersSubmitting = true) }
+        viewModelScope.launch {
+            repository.bindAdminUserAddress(userId, addr).onSuccess {
+                if (ep != sessionEpoch) return@onSuccess
+                _uiState.update { it.copy(adminUsersSubmitting = false).toast("已绑定地址 $addr") }
+                onDone()
+                refreshAdminUserBoundAddresses(userId)
+                refreshAdminUsers(isRefresh = true)
+            }.onFailure { e ->
+                if (ep != sessionEpoch) return@onFailure
+                val msg = e.message ?: "绑定地址失败"
+                _uiState.update { it.copy(adminUsersSubmitting = false) }
+                onError(msg)
+            }
+        }
+    }
+
+    fun deleteAdminUser(userId: Long) {
+        val st = _uiState.value
+        if (st.session.authMode != AuthMode.ADMIN || st.adminUsersSubmitting) return
+        val ep = sessionEpoch
+        _uiState.update { it.copy(adminUsersSubmitting = true) }
+        viewModelScope.launch {
+            repository.deleteAdminUser(userId).onSuccess {
+                if (ep != sessionEpoch) return@onSuccess
+                _uiState.update { s ->
+                    val kept = s.adminUsers.filterNot { it.id == userId }
+                    s.copy(
+                        adminUsers = kept,
+                        adminUsersTotal = (s.adminUsersTotal - 1).coerceAtLeast(kept.size),
+                        adminUsersSubmitting = false,
+                        selectedAdminUser = if (s.selectedAdminUser?.id == userId) null else s.selectedAdminUser,
+                        selectedUserAddresses = if (s.selectedAdminUser?.id == userId) emptyList() else s.selectedUserAddresses
+                    ).toast("已删除用户")
+                }
+                refreshAdminStatistics()
+            }.onFailure { e ->
+                if (ep != sessionEpoch) return@onFailure
+                _uiState.update { it.copy(adminUsersSubmitting = false).toast(e.message ?: "删除用户失败") }
+            }
+        }
+    }
+
     fun saveAdminAccountSettings(form: AdminAccountSettingsForm) {
         val st = _uiState.value; val raw = st.accountSettings.rawJson ?: return
         if (st.session.authMode != AuthMode.ADMIN || st.accountSettings.saving) return
@@ -963,6 +1245,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         val nextFolder = if (tab == MainTab.ALL_MAILS && prev.drawerFolder in setOf(DrawerFolder.SENT, DrawerFolder.TRASH, DrawerFolder.SPAM)) DrawerFolder.ALL_MAIL else prev.drawerFolder
         val fetchAll = tab == MainTab.ALL_MAILS
         if (prev.activeMailboxFilter != null || fetchAll) cancelMailRequests()
+        if (prev.drawerFolder == DrawerFolder.TRASH || prev.drawerFolder == DrawerFolder.SPAM) cancelStateFolderRequests()
         _uiState.update {
             it.withMailboxBucket(null, mailboxCache[ALL_MAILBOX_KEY], fetchAll && nextFolder != DrawerFolder.UNKNOWN_MAILS).copy(
                 currentTab = tab,
@@ -981,15 +1264,19 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     fun selectDrawerFolder(folder: DrawerFolder) {
         val cached = mailboxCache[ALL_MAILBOX_KEY]
         val fetchAll = folder == DrawerFolder.ALL_MAIL || (folder == DrawerFolder.STARRED && cached == null)
+        val stMs = folderMailState(folder)
+        val sc = stMs?.let { mailboxCache[bucketKey(it, null)] }
         cancelMailRequests()
-        _uiState.update {
-            it.withMailboxBucket(null, cached, fetchAll).copy(
+        cancelStateFolderRequests()
+        _uiState.update { st ->
+            val base = st.withMailboxBucket(null, cached, fetchAll).copy(
                 currentTab = MainTab.ALL_MAILS,
                 drawerFolder = folder,
                 selectedMailIds = emptySet(),
                 selectedMail = null,
                 selectedSentMail = null
             )
+            if (stMs != null) base.withStateFolderBucket(folder, null, sc, loadingIfUncached = true) else base
         }
         when (folder) {
             DrawerFolder.ALL_MAIL -> refreshMails()
@@ -1004,8 +1291,11 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         if (_uiState.value.session.authMode != AuthMode.ADMIN) return
         val target = address?.trim()?.takeIf { it.isNotBlank() }
         val cur = _uiState.value.drawerFolder
-        if (cur == DrawerFolder.TRASH || cur == DrawerFolder.SPAM) {
-            _uiState.update { it.copy(activeMailboxFilter = target, selectedMailIds = emptySet()) }
+        val stMs = folderMailState(cur)
+        if (stMs != null) {
+            cancelStateFolderRequests()
+            val sc = mailboxCache[bucketKey(stMs, target)]
+            _uiState.update { it.withStateFolderBucket(cur, target, sc, loadingIfUncached = true).copy(selectedMailIds = emptySet()) }
             refreshStateFolder(cur)
             return
         }
@@ -1113,39 +1403,43 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
   private fun snapState(st: JmailUiState, ids: Set<Long>, src: Int, dst: Int): UndoMailStateAction {
     val ms = LinkedHashMap<Long, ParsedMail>(); val sn = LinkedHashMap<String, BSnap>()
     fun pk(l: List<ParsedMail>) = l.mapIndexedNotNull { i, m -> if (m.id in ids) IdxMail(i, m).also { ms.putIfAbsent(m.id, m) } else null }
-    mailboxCache.forEach { (k, e) -> pk(e.mails).takeIf { it.isNotEmpty() }?.let { sn[k] = BSnap(e.gen, it) } }
-    if (st.mailsOwnerKey !in sn) pk(st.mails).takeIf { it.isNotEmpty() }?.let { sn[st.mailsOwnerKey] = BSnap(-1L, it) }
-    val fe = pk(when (src) { MAIL_STATE_TRASH -> st.trashState.mails; MAIL_STATE_SPAM -> st.spamState.mails; else -> emptyList() })
+    mailboxCache.forEach { (k, e) -> if (bucketState(k) == src) pk(e.mails).takeIf { it.isNotEmpty() }?.let { sn[k] = BSnap(e.gen, it) } }
+    val curKey = bucketKey(src, st.activeMailboxFilter)
+    if (curKey !in sn) {
+      val fallback = when (src) { MAIL_STATE_TRASH -> st.trashState.mails; MAIL_STATE_SPAM -> st.spamState.mails; else -> st.mails }
+      pk(fallback).takeIf { it.isNotEmpty() }?.let { sn[curKey] = BSnap(-1L, it) }
+    }
     st.selectedMail?.takeIf { it.id in ids }?.let { ms.putIfAbsent(it.id, it) }
-    return UndoMailStateAction(ids, src, dst, sn, fe, mailboxKeyOf(st.activeMailboxFilter), stateFolderRequestSeq, ms, st.activeMailboxFilter)
+    return UndoMailStateAction(ids, src, dst, sn, ms, st.activeMailboxFilter)
   }
   private fun applyLocalMove(ids: Set<Long>, ts: Int, ss: Int, a: UndoMailStateAction, msg: String?, al: String?) {
     if (ids.isEmpty()) return
     val its = ids.mapNotNull(a.mails::get); val cs = _uiState.value
     val clrM = ts == MAIL_STATE_NORMAL && (cs.mailsOwnerKey in mailboxCache || !cs.mailsLoading)
-    if (ts == MAIL_STATE_NORMAL) {
-      if (clrM) cancelMailRequests()
-      for (k in mailboxCache.keys.toList()) {
-        val e = mailboxCache[k] ?: continue
-        val (nl, d) = insBkt(e.mails, e.hasMore, ts, ids, its, k, a.snaps[k], e.gen, a.fbAddr)
+    if (clrM) cancelMailRequests()
+    for (k in mailboxCache.keys.toList()) {
+      val e = mailboxCache[k] ?: continue; val ks = bucketState(k); val ak = bucketAddrKey(k)
+      if (ks == ts) {
+        val (nl, d) = insBkt(e.mails, e.hasMore, ts, ids, its, ak, a.snaps[k], e.gen, a.fbAddr)
         if (d > 0) mailboxCache[k] = e.copy(mails = nl, total = e.total + d)
-      }
-    } else if (ss == MAIL_STATE_NORMAL) {
-      for (k in mailboxCache.keys.toList()) {
-        val e = mailboxCache[k] ?: continue; val kp = e.mails.filterNot { it.id in ids }
-        val dp = maxOf(e.mails.size - kp.size, its.count { inBkt(it, k, a.fbAddr) })
+      } else if (ks == ss) {
+        val kp = e.mails.filterNot { it.id in ids }
+        val dp = maxOf(e.mails.size - kp.size, its.count { inBkt(it, ak, a.fbAddr) })
         if (kp.size != e.mails.size || dp > 0) mailboxCache[k] = e.copy(mails = kp, total = (e.total - dp).coerceAtLeast(kp.size))
       }
-      dismissNotifs(ids)
     }
-    val fk = mailboxKeyOf(cs.activeMailboxFilter)
-    val exF = ts == a.revertState && a.fEnt.isNotEmpty() && a.fKey == fk && stateFolderRequestSeq == a.fSeq
-    val inT = ts == MAIL_STATE_TRASH && cs.drawerFolder == DrawerFolder.TRASH; val inS = ts == MAIL_STATE_SPAM && cs.drawerFolder == DrawerFolder.SPAM
-    if (inT || inS) { stateFolderFetchJob?.cancel(); stateFolderLoadMoreJob?.cancel(); stateFolderRequestSeq++ }
-    fun mf(f: MailFolderState, t: Boolean, s: Boolean, on: Boolean) = when {
-      s -> f.removeIds(ids)
-      t && (exF || on) -> (if (exF) insIdx(f.mails, a.fEnt.filter { it.m.id in ids }, ts) else insDesc(f.mails, its.filter { inBkt(it, fk, a.fbAddr) }, f.hasMore, ts)).let { (nl, d) -> f.copy(mails = nl, total = f.total + d, loading = false, refreshing = false, loadingMore = false) }
-      else -> f
+    if (ss == MAIL_STATE_NORMAL) dismissNotifs(ids)
+    val inT = cs.drawerFolder == DrawerFolder.TRASH && (ts == MAIL_STATE_TRASH || ss == MAIL_STATE_TRASH) && (bucketKey(MAIL_STATE_TRASH, cs.activeMailboxFilter) in mailboxCache || cs.trashState.loaded)
+    val inS = cs.drawerFolder == DrawerFolder.SPAM && (ts == MAIL_STATE_SPAM || ss == MAIL_STATE_SPAM) && (bucketKey(MAIL_STATE_SPAM, cs.activeMailboxFilter) in mailboxCache || cs.spamState.loaded)
+    if (inT || inS) cancelStateFolderRequests()
+    fun mf(f: MailFolderState, ms: Int, on: Boolean): MailFolderState {
+      val bKey = bucketKey(ms, f.ownerKey); val c = mailboxCache[bKey]
+      return when {
+        c != null && (ts == ms || ss == ms) -> f.copy(mails = c.mails, total = c.total, hasMore = c.hasMore, loaded = true, loading = if (on) false else f.loading, refreshing = if (on) false else f.refreshing, loadingMore = if (on) false else f.loadingMore)
+        ss == ms -> f.removeIds(ids).let { if (on) it.copy(loading = false, refreshing = false, loadingMore = false) else it }
+        ts == ms && on && f.loaded -> insBkt(f.mails, f.hasMore, ts, ids, its, f.ownerKey, a.snaps[bKey], -1L, a.fbAddr).let { (nl, d) -> f.copy(mails = nl, total = f.total + d, loading = false, refreshing = false, loadingMore = false) }
+        else -> f
+      }
     }
     val sg = (if (ts == MAIL_STATE_NORMAL) 1 else 0) - (if (ss == MAIL_STATE_NORMAL) 1 else 0)
     val ac = if (sg != 0) its.map { mAddr(it, a.fbAddr) }.filter(String::isNotEmpty).groupingBy { it }.eachCount() else emptyMap()
@@ -1161,8 +1455,8 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
       st.copy(
         mails = nm, mailsTotal = nt, mailsHasMore = nh,
         mailsLoading = !clrM && st.mailsLoading, mailsRefreshing = !clrM && st.mailsRefreshing, mailsLoadingMore = !clrM && st.mailsLoadingMore,
-        trashState = mf(st.trashState, ts == MAIL_STATE_TRASH, ss == MAIL_STATE_TRASH, inT),
-        spamState = mf(st.spamState, ts == MAIL_STATE_SPAM, ss == MAIL_STATE_SPAM, inS),
+        trashState = mf(st.trashState, MAIL_STATE_TRASH, inT),
+        spamState = mf(st.spamState, MAIL_STATE_SPAM, inS),
         trashBadgeCount = (st.trashBadgeCount + dOf(MAIL_STATE_TRASH)).coerceAtLeast(0), spamBadgeCount = (st.spamBadgeCount + dOf(MAIL_STATE_SPAM)).coerceAtLeast(0),
         addresses = if (ac.isEmpty()) st.addresses else st.addresses.map { x -> (ac[mailboxKeyOf(x.name)] ?: 0).let { d -> if (d > 0) x.copy(mailCount = (x.mailCount + sg * d).coerceAtLeast(0)) else x } },
         selectedMailIds = st.selectedMailIds - ids, selectedMail = if (st.selectedMail?.id in ids) null else st.selectedMail,
@@ -1240,7 +1534,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
 
     fun emptyTrash() {
         val st = _uiState.value
-        if (st.emptyingTrash) return
+        if (st.emptyingTrash || st.trashState.loading || st.trashState.ownerKey != mailboxKeyOf(st.activeMailboxFilter)) return
         val ids = st.trashState.mails.map { it.id }.toSet()
         if (ids.isEmpty()) return
         permanentlyDeleteIds(ids, "已彻底删除 ${ids.size} 封垃圾箱邮件", isEmptyTrash = true)
@@ -1272,7 +1566,8 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 else -> "已彻底删除 ${deleted.size} 封，$failed 封失败"
             }
             _uiState.update { it.copy(emptyingTrash = if (isEmptyTrash) false else it.emptyingTrash, snackbarMessage = msg, snackbarActionLabel = null, snackbarSeq = it.snackbarSeq + 1) }
-            if (isEmptyTrash) refreshStateFolder(DrawerFolder.TRASH)
+            if (isEmptyTrash && _uiState.value.drawerFolder == DrawerFolder.TRASH) refreshStateFolder(DrawerFolder.TRASH)
+            else if (deleted.isNotEmpty() && (_uiState.value.drawerFolder == DrawerFolder.TRASH || _uiState.value.drawerFolder == DrawerFolder.SPAM)) cancelStateFolderRequests()
             refreshFolderCounts()
             if (_uiState.value.session.authMode == AuthMode.ADMIN) refreshAdminStatistics()
         }
@@ -1339,6 +1634,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     fun openMailbox(address: String) {
         val target = address.trim().takeIf { it.isNotBlank() } ?: return
         cancelMailRequests()
+        cancelStateFolderRequests()
         _uiState.update {
             it.withMailboxBucket(target, mailboxCache[mailboxKeyOf(target)], loadingIfUncached = true).copy(
                 drawerFolder = DrawerFolder.ALL_MAIL,
@@ -1351,8 +1647,11 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
 
     fun closeMailbox() {
         val cur = _uiState.value.drawerFolder
-        if (cur == DrawerFolder.TRASH || cur == DrawerFolder.SPAM) {
-            _uiState.update { it.copy(activeMailboxFilter = null, mailSearchQuery = "", selectedMailIds = emptySet()) }
+        val stMs = folderMailState(cur)
+        if (stMs != null) {
+            cancelStateFolderRequests()
+            val sc = mailboxCache[bucketKey(stMs, null)]
+            _uiState.update { it.withStateFolderBucket(cur, null, sc, loadingIfUncached = true).copy(mailSearchQuery = "", selectedMailIds = emptySet()) }
             refreshStateFolder(cur)
             return
         }
@@ -1404,57 +1703,84 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
 
     fun refreshStateFolder(folder: DrawerFolder, isPullRefresh: Boolean = false) {
         val apiState = folderApiState(folder) ?: return
+        val ms = folderMailState(folder) ?: return
         val limit = pageSize
         val addr = _uiState.value.activeMailboxFilter
+        val addrKey = mailboxKeyOf(addr)
+        val bKey = bucketKey(ms, addr)
+        val hasCache = mailboxCache.containsKey(bKey)
         val epoch = sessionEpoch
-        stateFolderFetchJob?.cancel(); stateFolderLoadMoreJob?.cancel()
-        val seq = ++stateFolderRequestSeq
-        _uiState.update { it.withStateFolder(folder) { f -> f.copy(loading = !isPullRefresh && f.mails.isEmpty(), refreshing = isPullRefresh, loadingMore = false, error = null) } }
+        val seq = cancelStateFolderRequests()
+        _uiState.update { st ->
+            if (st.drawerFolder != folder || mailboxKeyOf(st.activeMailboxFilter) != addrKey) st
+            else st.withStateFolder(folder) { f -> f.copy(loading = !isPullRefresh && !hasCache, refreshing = isPullRefresh, loadingMore = false, error = null, ownerKey = addrKey, loaded = hasCache) }
+        }
         stateFolderFetchJob = viewModelScope.launch {
             repository.fetchMails(limit = limit, offset = 0, addressFilter = addr, state = apiState)
                 .onSuccess { (items, total) ->
-                    if (epoch != sessionEpoch || seq != stateFolderRequestSeq) return@onSuccess
-                    val entry = MailFolderState(mails = items, total = total, hasMore = items.size >= limit && items.size < total)
+                    if (isStaleStateReq(epoch, seq)) return@onSuccess
+                    stateFolderLoadMoreJob?.cancel()
+                    val hasMore = items.size >= limit && items.size < total
+                    putMailboxCache(bKey, MailboxMailCache(items, total, hasMore, ++cacheGen))
+                    persistMailSnapshot(bKey, items, total, hasMore)
+                    val entry = MailFolderState(mails = items, total = total, hasMore = hasMore, ownerKey = addrKey, loaded = true)
                     _uiState.update { st ->
-                        val next = st.withStateFolder(folder) { entry }
-                        if (addr != null) next
-                        else if (folder == DrawerFolder.TRASH) next.copy(trashBadgeCount = total)
-                        else next.copy(spamBadgeCount = total)
+                        if (isStaleStateReq(epoch, seq, folder, addrKey, st)) st else {
+                            val next = st.withStateFolder(folder) { entry }
+                            if (addr != null) next
+                            else if (folder == DrawerFolder.TRASH) next.copy(trashBadgeCount = total)
+                            else next.copy(spamBadgeCount = total)
+                        }
                     }
                 }
                 .onFailure { err ->
-                    if (epoch != sessionEpoch || seq != stateFolderRequestSeq) return@onFailure
+                    if (isStaleStateReq(epoch, seq)) return@onFailure
                     val fb = if (folder == DrawerFolder.TRASH) "加载垃圾箱失败" else "加载垃圾邮件失败"
-                    _uiState.update { it.withStateFolder(folder) { f -> f.copy(loading = false, refreshing = false, error = err.message ?: fb) } }
+                    _uiState.update { st ->
+                        if (isStaleStateReq(epoch, seq, folder, addrKey, st)) st
+                        else st.withStateFolder(folder) { f -> f.copy(loading = false, refreshing = false, error = if (!hasCache || isPullRefresh) (err.message ?: fb) else f.error) }
+                    }
                 }
         }
     }
 
     private fun loadMoreStateFolder(folder: DrawerFolder) {
         val apiState = folderApiState(folder) ?: return
+        val ms = folderMailState(folder) ?: return
         val st = _uiState.value
+        val addr = st.activeMailboxFilter
+        val addrKey = mailboxKeyOf(addr)
+        val bKey = bucketKey(ms, addr)
         val cur = if (folder == DrawerFolder.TRASH) st.trashState else st.spamState
-        if (cur.loading || cur.loadingMore || !cur.hasMore) return
+        if (cur.loading || cur.refreshing || cur.loadingMore || !cur.hasMore || cur.ownerKey != addrKey) return
         val limit = pageSize
         val epoch = sessionEpoch
         val seq = stateFolderRequestSeq
         _uiState.update { it.withStateFolder(folder) { f -> f.copy(loadingMore = true) } }
         stateFolderLoadMoreJob?.cancel()
         stateFolderLoadMoreJob = viewModelScope.launch {
-            repository.fetchMails(limit = limit, offset = cur.mails.size, addressFilter = st.activeMailboxFilter, state = apiState)
+            repository.fetchMails(limit = limit, offset = cur.mails.size, addressFilter = addr, state = apiState)
                 .onSuccess { (more, srvTotal) ->
-                    if (epoch != sessionEpoch || seq != stateFolderRequestSeq) return@onSuccess
+                    if (isStaleStateReq(epoch, seq)) return@onSuccess
+                    var updatedCache: MailboxMailCache? = null
                     _uiState.update { s ->
-                        s.withStateFolder(folder) { f ->
+                        if (isStaleStateReq(epoch, seq, folder, addrKey, s)) s else s.withStateFolder(folder) { f ->
                             val merged = (f.mails + more).distinctBy { it.id }
                             val total = if (srvTotal > 0) srvTotal else f.total
-                            f.copy(mails = merged, total = total, hasMore = more.size >= limit && merged.size < total, loadingMore = false)
+                            val hasMore = more.size >= limit && merged.size < total
+                            val gen = mailboxCache[bKey]?.gen ?: ++cacheGen
+                            updatedCache = MailboxMailCache(merged, total, hasMore, gen)
+                            f.copy(mails = merged, total = total, hasMore = hasMore, loadingMore = false, loaded = true)
                         }
                     }
+                    updatedCache?.let { putMailboxCache(bKey, it) }
                 }
                 .onFailure { err ->
-                    if (epoch != sessionEpoch || seq != stateFolderRequestSeq) return@onFailure
-                    _uiState.update { s -> s.withStateFolder(folder) { f -> f.copy(loadingMore = false) }.copy(snackbarMessage = err.message ?: "加载更多失败", snackbarActionLabel = null, snackbarSeq = s.snackbarSeq + 1) }
+                    if (isStaleStateReq(epoch, seq)) return@onFailure
+                    _uiState.update { s ->
+                        if (isStaleStateReq(epoch, seq, folder, addrKey, s)) s
+                        else s.withStateFolder(folder) { f -> f.copy(loadingMore = false) }.copy(snackbarMessage = err.message ?: "加载更多失败", snackbarActionLabel = null, snackbarSeq = s.snackbarSeq + 1)
+                    }
                 }
         }
     }
@@ -1826,7 +2152,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                     clearAddressInCache(item.name, keepEmpty = false)
                     val targetKey = mailboxKeyOf(item.name)
                     val wasViewing = mailboxKeyOf(_uiState.value.activeMailboxFilter) == targetKey
-                    if (wasViewing) cancelMailRequests()
+                    if (wasViewing) { cancelMailRequests(); cancelStateFolderRequests() }
                     senderBalancesJob?.cancel()
                     senderBalancesJob = null
                     senderBalancesRequestSeq++
@@ -1843,7 +2169,11 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                             snackbarActionLabel = null
                         )
                     }
-                    if (wasViewing) refreshMails()
+                    if (wasViewing) {
+                        val cf = _uiState.value.drawerFolder
+                        if (cf == DrawerFolder.TRASH || cf == DrawerFolder.SPAM) refreshStateFolder(cf) else refreshMails()
+                    }
+                    refreshFolderCounts()
                     refreshAdminStatistics()
                 }
                 .onFailure { err ->

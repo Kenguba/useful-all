@@ -180,6 +180,7 @@ private enum class TopOverlayScreen {
     DATA_PREVIEW,
     SENDER_BALANCES,
     ADMIN_SYSTEM_SETTINGS,
+    ADMIN_USERS,
     SETTINGS,
     COMPOSE,
     MAIL_DETAIL,
@@ -277,6 +278,7 @@ fun MainScreen(
         state.composeOpen -> TopOverlayScreen.COMPOSE
         state.selectedSentMail != null -> TopOverlayScreen.SENT_DETAIL
         state.selectedMail != null -> TopOverlayScreen.MAIL_DETAIL
+        isAdmin && state.showAdminUsersScreen -> TopOverlayScreen.ADMIN_USERS
         isAdmin && state.showAdminSystemSettingsScreen -> TopOverlayScreen.ADMIN_SYSTEM_SETTINGS
         isAdmin && state.showSenderBalancesScreen -> TopOverlayScreen.SENDER_BALANCES
         isAdmin && state.showAdminCenterScreen -> TopOverlayScreen.DATA_PREVIEW
@@ -303,6 +305,7 @@ fun MainScreen(
             state.composeOpen -> viewModel.closeCompose(saveCurrent = true)
             state.selectedSentMail != null -> viewModel.closeSentMail()
             state.selectedMail != null -> viewModel.closeMailDetail()
+            isAdmin && state.showAdminUsersScreen -> viewModel.closeAdminUsers()
             isAdmin && state.showAdminSystemSettingsScreen -> viewModel.closeAdminSystemSettings()
             isAdmin && state.showSenderBalancesScreen -> viewModel.closeSenderBalances()
             isAdmin && state.showAdminCenterScreen -> viewModel.closeAdminCenter()
@@ -322,9 +325,9 @@ fun MainScreen(
         targetState = activeOverlay,
         transitionSpec = {
             val isForward = (targetState != TopOverlayScreen.MAIN && initialState == TopOverlayScreen.MAIN) ||
-                (initialState == TopOverlayScreen.DATA_PREVIEW && (targetState == TopOverlayScreen.SENDER_BALANCES || targetState == TopOverlayScreen.ADMIN_SYSTEM_SETTINGS))
+                (initialState == TopOverlayScreen.DATA_PREVIEW && (targetState == TopOverlayScreen.SENDER_BALANCES || targetState == TopOverlayScreen.ADMIN_SYSTEM_SETTINGS || targetState == TopOverlayScreen.ADMIN_USERS))
             val isBackward = (targetState == TopOverlayScreen.MAIN && initialState != TopOverlayScreen.MAIN) ||
-                ((initialState == TopOverlayScreen.SENDER_BALANCES || initialState == TopOverlayScreen.ADMIN_SYSTEM_SETTINGS) && targetState == TopOverlayScreen.DATA_PREVIEW)
+                ((initialState == TopOverlayScreen.SENDER_BALANCES || initialState == TopOverlayScreen.ADMIN_SYSTEM_SETTINGS || initialState == TopOverlayScreen.ADMIN_USERS) && targetState == TopOverlayScreen.DATA_PREVIEW)
             if (isForward) {
                 (slideInHorizontally { it / 6 } + fadeIn()) togetherWith fadeOut()
             } else if (isBackward) {
@@ -356,8 +359,10 @@ fun MainScreen(
             TopOverlayScreen.ADMIN_SYSTEM_SETTINGS -> AdminSystemSettingsScreen(
                 state, snackbarHostState, { viewModel.closeAdminSystemSettings() },
                 { viewModel.refreshAdminUserSettings(it) }, { viewModel.saveAdminUserSettings(it) },
-                { viewModel.refreshAdminAccountSettings(it) }, { viewModel.saveAdminAccountSettings(it) }
+                { viewModel.refreshAdminAccountSettings(it) }, { viewModel.saveAdminAccountSettings(it) },
+                { viewModel.refreshAdminIpBlacklistSettings(it) }, { viewModel.saveAdminIpBlacklistSettings(it) }
             )
+            TopOverlayScreen.ADMIN_USERS -> AdminUsersScreen(state, snackbarHostState, viewModel)
             TopOverlayScreen.SETTINGS -> {
                 SettingsScreen(
                     state = state,
@@ -967,6 +972,17 @@ private fun MainScaffoldContent(
                                 }
                             ) {
                                 Icon(Icons.Default.BarChart, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+                            },
+                            DrawerGridTileData(
+                                label = "用户管理",
+                                badge = state.adminUsersTotal.takeIf { it > 0 }?.toString(),
+                                selected = false,
+                                onClick = {
+                                    scope.launch { drawerState.close() }; onDrawerPageOpen()
+                                    viewModel.openAdminUsers()
+                                }
+                            ) {
+                                Icon(Icons.Default.ManageAccounts, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
                             },
                             DrawerGridTileData(
                                 label = "管理设置",
