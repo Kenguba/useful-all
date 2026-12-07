@@ -21,6 +21,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -87,6 +88,18 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.ViewSidebar
+import androidx.compose.material.icons.automirrored.outlined.Send
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.AllInbox
+import androidx.compose.material.icons.outlined.AlternateEmail
+import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Drafts
+import androidx.compose.material.icons.outlined.HelpOutline
+import androidx.compose.material.icons.outlined.ManageAccounts
+import androidx.compose.material.icons.outlined.Report
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
@@ -95,6 +108,7 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationDrawerItem
@@ -137,6 +151,12 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -868,7 +888,7 @@ private fun MainScaffoldContent(
                             text = "Jmail",
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
@@ -892,7 +912,7 @@ private fun MainScaffoldContent(
 
                     NavigationDrawerItem(
                         label = { Text("全部邮件") },
-                        icon = { Icon(Icons.Default.AllInbox, contentDescription = null) },
+                        icon = { Icon(Icons.Outlined.AllInbox, contentDescription = null) },
                         badge = {
                             val total = state.adminStatistics?.mailCount ?: state.mailsTotal
                             if (total > 0) {
@@ -906,7 +926,7 @@ private fun MainScaffoldContent(
 
                     NavigationDrawerItem(
                         label = { Text("星标邮件") },
-                        icon = { Icon(Icons.Default.Star, contentDescription = null) },
+                        icon = { Icon(Icons.Outlined.Star, contentDescription = null) },
                         badge = {
                             if (state.starredIds.isNotEmpty()) {
                                 Text("${state.starredIds.size}", style = MaterialTheme.typography.labelMedium)
@@ -919,7 +939,7 @@ private fun MainScaffoldContent(
 
                     NavigationDrawerItem(
                         label = { Text("已发送") },
-                        icon = { Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null) },
+                        icon = { Icon(Icons.AutoMirrored.Outlined.Send, contentDescription = null) },
                         badge = {
                             val count = state.sendboxTotal.takeIf { it > 0 }
                                 ?: state.adminStatistics?.sendMailCount?.takeIf { it > 0 }
@@ -935,7 +955,7 @@ private fun MainScaffoldContent(
 
                     NavigationDrawerItem(
                         label = { Text("草稿箱") },
-                        icon = { Icon(Icons.Default.Drafts, contentDescription = null) },
+                        icon = { Icon(Icons.Outlined.Drafts, contentDescription = null) },
                         badge = { if (state.hasDraft) Text("1", style = MaterialTheme.typography.labelMedium) },
                         selected = false,
                         onClick = { openFromDrawer { viewModel.openCompose() } },
@@ -943,7 +963,7 @@ private fun MainScaffoldContent(
                     )
                     NavigationDrawerItem(
                         label = { Text("垃圾邮件") },
-                        icon = { Icon(Icons.Default.ReportGmailerrorred, contentDescription = null) },
+                        icon = { Icon(Icons.Outlined.Report, contentDescription = null) },
                         badge = { if (state.spamBadgeCount > 0) Text("${state.spamBadgeCount}", style = MaterialTheme.typography.labelMedium) },
                         selected = !isMailboxTab && state.drawerFolder == DrawerFolder.SPAM,
                         onClick = { switchInDrawer { viewModel.selectDrawerFolder(DrawerFolder.SPAM) } },
@@ -951,7 +971,7 @@ private fun MainScaffoldContent(
                     )
                     NavigationDrawerItem(
                         label = { Text("垃圾箱") },
-                        icon = { Icon(Icons.Default.DeleteOutline, contentDescription = null) },
+                        icon = { Icon(Icons.Outlined.Delete, contentDescription = null) },
                         badge = { if (state.trashBadgeCount > 0) Text("${state.trashBadgeCount}", style = MaterialTheme.typography.labelMedium) },
                         selected = !isMailboxTab && state.drawerFolder == DrawerFolder.TRASH,
                         onClick = { switchInDrawer { viewModel.selectDrawerFolder(DrawerFolder.TRASH) } },
@@ -977,7 +997,7 @@ private fun MainScaffoldContent(
                                 selected = false,
                                 onClick = { openFromDrawer { onOpenCreateDialog() } }
                             ) {
-                                Icon(Icons.Default.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+                                Icon(Icons.Outlined.Add, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
                             },
                             DrawerGridTileData(
                                 label = "邮箱列表",
@@ -985,7 +1005,7 @@ private fun MainScaffoldContent(
                                 selected = isMailboxTab,
                                 onClick = { switchInDrawer { viewModel.selectTab(MainTab.MAILBOXES) } }
                             ) {
-                                Icon(Icons.Default.AlternateEmail, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+                                Icon(Icons.Outlined.AlternateEmail, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
                             },
                             DrawerGridTileData(
                                 label = "未知邮件",
@@ -993,7 +1013,7 @@ private fun MainScaffoldContent(
                                 selected = !isMailboxTab && state.drawerFolder == DrawerFolder.UNKNOWN_MAILS,
                                 onClick = { openUnknownFromDrawer { viewModel.selectDrawerFolder(DrawerFolder.UNKNOWN_MAILS) } }
                             ) {
-                                Icon(Icons.Default.HelpOutline, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+                                Icon(Icons.Outlined.HelpOutline, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
                             },
                             DrawerGridTileData(
                                 label = "发信余额",
@@ -1001,7 +1021,7 @@ private fun MainScaffoldContent(
                                 selected = false,
                                 onClick = { openFromDrawer { viewModel.openSenderBalances() } }
                             ) {
-                                Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+                                Icon(Icons.AutoMirrored.Outlined.Send, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
                             },
                             DrawerGridTileData(
                                 label = "数据预览",
@@ -1009,7 +1029,7 @@ private fun MainScaffoldContent(
                                 selected = false,
                                 onClick = { openFromDrawer { viewModel.openAdminCenter() } }
                             ) {
-                                Icon(Icons.Default.BarChart, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+                                Icon(Icons.Outlined.BarChart, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
                             },
                             DrawerGridTileData(
                                 label = "用户管理",
@@ -1017,7 +1037,7 @@ private fun MainScaffoldContent(
                                 selected = false,
                                 onClick = { openFromDrawer { viewModel.openAdminUsers() } }
                             ) {
-                                Icon(Icons.Default.ManageAccounts, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+                                Icon(Icons.Outlined.ManageAccounts, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
                             },
                             DrawerGridTileData(
                                 label = "管理设置",
@@ -1025,7 +1045,7 @@ private fun MainScaffoldContent(
                                 selected = false,
                                 onClick = { openFromDrawer { viewModel.openAdminSystemSettings() } }
                             ) {
-                                Icon(Icons.Default.Settings, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+                                Icon(Icons.Outlined.Settings, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
                             }
                         )
                         val tileColumns = when {
@@ -1056,24 +1076,15 @@ private fun MainScaffoldContent(
 
                     NavigationDrawerItem(
                         label = { Text("滑动分界线") },
-                        icon = { Icon(Icons.Default.SwapHoriz, contentDescription = null) },
+                        icon = { DrawerSwipeLineIcon() },
                         selected = false,
                         onClick = { openFromDrawer { onOpenSwipeLinePage() } },
                         modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
                     )
 
                     NavigationDrawerItem(
-                        label = {
-                            Column {
-                                Text("侧边栏展开方式")
-                                Text(
-                                    text = "当前：${drawerModeDisplayName(state.drawerMode)}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        },
-                        icon = { Icon(Icons.Default.ViewSidebar, contentDescription = null) },
+                        label = { Text("侧边栏展开方式") },
+                        icon = { DrawerModeIcon(modeKey = state.drawerMode) },
                         selected = false,
                         onClick = { openFromDrawer { onOpenDrawerStylePage() } },
                         modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
@@ -1081,7 +1092,7 @@ private fun MainScaffoldContent(
 
                     NavigationDrawerItem(
                         label = { Text("设置") },
-                        icon = { Icon(Icons.Default.Settings, contentDescription = null) },
+                        icon = { Icon(Icons.Outlined.Settings, contentDescription = null) },
                         selected = false,
                         onClick = { openFromDrawer { viewModel.openSettings() } },
                         modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
@@ -2840,6 +2851,52 @@ private fun StatPill(label: String, value: String, modifier: Modifier = Modifier
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
+        }
+    }
+}
+
+
+// 抽屉自绘线性图标两枚(material 图标库无同语义现成款):与本轮 Outlined 图标同语言——24dp 画布、1.8dp 圆头描边、色随行内容色。
+// 滑动分界线:中央竖线 + 左右双向箭头(线左呼抽屉、线右行操作)。
+@Composable
+private fun DrawerSwipeLineIcon(modifier: Modifier = Modifier) {
+    val color = LocalContentColor.current
+    Canvas(modifier = modifier.size(24.dp)) {
+        val sw = 1.8.dp.toPx()
+        val cx = size.width / 2f
+        val ay = size.height / 2f
+        drawLine(color, Offset(cx, 3.dp.toPx()), Offset(cx, 21.dp.toPx()), sw, StrokeCap.Round)
+        drawLine(color, Offset(4.dp.toPx(), ay), Offset(9.5.dp.toPx(), ay), sw, StrokeCap.Round)
+        drawLine(color, Offset(9.5.dp.toPx(), ay), Offset(6.8.dp.toPx(), ay - 2.7.dp.toPx()), sw, StrokeCap.Round)
+        drawLine(color, Offset(9.5.dp.toPx(), ay), Offset(6.8.dp.toPx(), ay + 2.7.dp.toPx()), sw, StrokeCap.Round)
+        drawLine(color, Offset(14.5.dp.toPx(), ay), Offset(20.dp.toPx(), ay), sw, StrokeCap.Round)
+        drawLine(color, Offset(14.5.dp.toPx(), ay), Offset(17.2.dp.toPx(), ay - 2.7.dp.toPx()), sw, StrokeCap.Round)
+        drawLine(color, Offset(14.5.dp.toPx(), ay), Offset(17.2.dp.toPx(), ay + 2.7.dp.toPx()), sw, StrokeCap.Round)
+    }
+}
+
+// 侧边栏展开方式行图标(随现行模式变,当前模式只由此图标表达、行内不写文字):
+// 整页=全幅单卡带侧栏界线;覆盖=侧栏在前压住露边的页面;推动=侧栏与页面同高并排。
+@Composable
+private fun DrawerModeIcon(modeKey: String, modifier: Modifier = Modifier) {
+    val color = LocalContentColor.current
+    Canvas(modifier = modifier.size(24.dp)) {
+        val sw = 1.8.dp.toPx()
+        val stroke = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        val r = CornerRadius(2.5.dp.toPx(), 2.5.dp.toPx())
+        when (modeKey) {
+            "full_page" -> {
+                drawRoundRect(color, Offset(3.dp.toPx(), 4.dp.toPx()), Size(18.dp.toPx(), 16.dp.toPx()), r, style = stroke)
+                drawLine(color, Offset(9.dp.toPx(), 4.dp.toPx()), Offset(9.dp.toPx(), 20.dp.toPx()), sw, StrokeCap.Round)
+            }
+            "push" -> {
+                drawRoundRect(color, Offset(2.5.dp.toPx(), 4.dp.toPx()), Size(7.dp.toPx(), 16.dp.toPx()), r, style = stroke)
+                drawRoundRect(color, Offset(12.5.dp.toPx(), 4.dp.toPx()), Size(9.dp.toPx(), 16.dp.toPx()), r, style = stroke)
+            }
+            else -> {
+                drawRoundRect(color, Offset(8.dp.toPx(), 3.dp.toPx()), Size(13.dp.toPx(), 15.dp.toPx()), r, style = stroke)
+                drawRoundRect(color, Offset(3.dp.toPx(), 6.dp.toPx()), Size(12.dp.toPx(), 15.dp.toPx()), r, style = stroke)
+            }
         }
     }
 }

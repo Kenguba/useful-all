@@ -101,7 +101,7 @@ class FollowDrawerState internal constructor(
         }
 
     /**
-     * 侧栏宽占屏宽比 r=当前已露侧栏宽/屏幕全宽(ken 定版:缩放/圆角/阴影的共同驱动量;mask 另按 progress 驱动、终值恒 0.46)。
+     * 侧栏宽占屏宽比 r=当前已露侧栏宽/屏幕全宽(ken 定版:缩放/圆角/阴影的共同驱动量;Overlay/FullPage 的 mask 另按 progress 驱动、终值恒 0.46;Push 按图四定版不压暗)。
      * 覆盖/推动档面板仅约屏宽 70%,全开 r 只到约 0.7;只有侧栏真全屏时 r 才恰好到 1。
      */
     val ratio: Float
@@ -257,10 +257,7 @@ fun FollowNavigationDrawer(
                 .drawWithContent {
                     val shift = pushHitShift().toFloat()
                     // mask 单层构图(全开等效 alpha 恒 0.46):Overlay/FullPage 只由 scrim 单层承担;
-                    // Push 露出区(面板右缘以外)在此打底 0.46×progress,内容本体由其内 mask 同值承担,互不叠加。
-                    if (mode == FollowDrawerMode.Push && state.progress > 0f) {
-                        drawRect(color = Color.Black, alpha = 0.46f * state.progress, topLeft = Offset(state.offset - shift, 0f), size = Size((size.width - state.offset).coerceAtLeast(0f), size.height))
-                    }
+                    // Push 按 ken 图四定版不压暗:主界面保持干净本色,层级靠圆角卡+接缝自绘影+压住侧栏表达,此处不打底。
                     val tx = (if (mode == FollowDrawerMode.Overlay) 0f else state.offset) - shift
                     // Push 对 ken 定版层级:主界面全尺寸(不缩放)右移压住侧栏,自身圆角+阴影落在侧栏之上、右缘出屏;
                     // 缩放档只剩 Overlay 一档(1-0.14×r)。
@@ -285,17 +282,6 @@ fun FollowNavigationDrawer(
                         shape = RoundedCornerShape(18.dp * state.ratio)
                         clip = state.progress > 0f
                     }
-                    .then(
-                        if (mode == FollowDrawerMode.Push) {
-                            // 推动档 mask:与 scrim 同值。
-                            Modifier.drawWithContent {
-                                drawContent()
-                                drawRect(color = Color.Black, alpha = 0.46f * state.progress)
-                            }
-                        } else {
-                            Modifier
-                        }
-                    )
             ) {
                 content()
             }

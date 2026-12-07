@@ -21,7 +21,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -34,7 +33,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -47,10 +48,10 @@ import kotlin.math.roundToInt
 
 // 滑动分界线设置子页:邮件列表预览(真实列表行样本) + 可拖拽蓝线。
 // 蓝线自页面顶端起贯通全高(线与手柄画在整页覆盖层上,x 按预览区实测位置对齐);
-// 拖动时把手上方气泡显示整数百分比,松手气泡消失并立即保存;无滑杆、无单独数值行。
+// 指示只留圆形拇指一处(圆心正中压线、圆内整数百分比),拖动时拇指带左区反馈同款淡亮鼓包光晕,松手立即保存;无滑杆、无气泡、无单独数值行。
 // 手柄拇指与侧边栏展开方式页的比例滑块共用 drawDrawerSliderThumb 同一画法、同一正本蓝(DrawerAccentBlue)。
 // 拖动状态用浮点百分比:整数取整会把每事件不足 0.5% 的位移永久吞掉,线只能在约 1% 格点上跳、
-// 系统性落后手指(卡+飘的根因);取整只留给气泡/拇指显示与松手保存两处。
+// 系统性落后手指(卡+飘的根因);取整只留给拇指显示与松手保存两处。
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SwipeLineSettingsScreen(
@@ -105,38 +106,39 @@ fun SwipeLineSettingsScreen(
                     .fillMaxHeight()
                     .background(primary)
             )
-            if (dragPercent != null) {
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = primary,
-                    modifier = Modifier.offset {
-                        IntOffset(
-                            (lineX - 20.dp.toPx()).roundToInt()
-                                .coerceIn(rect.left.roundToInt(), (rect.right - 40.dp.toPx()).roundToInt().coerceAtLeast(rect.left.roundToInt())),
-                            (centerY - 40.dp.toPx()).roundToInt().coerceAtLeast(0)
-                        )
-                    }
-                ) {
-                    Text(
-                        text = "${shown.roundToInt()}%",
-                        color = Color.White,
-                        style = MaterialTheme.typography.labelMedium,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                    )
-                }
-            }
             Canvas(
                 modifier = Modifier
                     .offset {
                         IntOffset(
-                            (lineX - 24.dp.toPx()).roundToInt(),
-                            (centerY - 24.dp.toPx()).roundToInt().coerceAtLeast(0)
+                            (lineX - 48.dp.toPx()).roundToInt(),
+                            (centerY - 48.dp.toPx()).roundToInt().coerceAtLeast(0)
                         )
                     }
-                    .size(48.dp)
+                    .size(96.dp)
             ) {
+                val c = Offset(size.width / 2f, size.height / 2f)
+                if (dragPercent != null) {
+                    // 左区反馈同款画法(SwipeZoneFeedbackLayer):青蓝(0,190,255)平匀淡亮 + 贝塞尔弧形鼓包 + 向外羽化淡出;
+                    // 此处绕拇指成竖向鼓包透镜,拖动期间亮起、松手即灭,与闸门认领反馈同色同语言,不另发明。
+                    val fb = Color(0f, 190f / 255f, 1f)
+                    val bulge = 13.dp.toPx()
+                    val halfH = 44.dp.toPx()
+                    drawPath(
+                        path = Path().apply {
+                            moveTo(c.x, c.y - halfH)
+                            cubicTo(c.x + bulge, c.y - halfH * 0.5f, c.x + bulge, c.y + halfH * 0.5f, c.x, c.y + halfH)
+                            cubicTo(c.x - bulge, c.y + halfH * 0.5f, c.x - bulge, c.y - halfH * 0.5f, c.x, c.y - halfH)
+                            close()
+                        },
+                        brush = Brush.radialGradient(
+                            colors = listOf(fb.copy(alpha = 0.20f), fb.copy(alpha = 0f)),
+                            center = c,
+                            radius = halfH
+                        )
+                    )
+                }
                 drawDrawerSliderThumb(
-                    center = Offset(size.width / 2f, size.height / 2f),
+                    center = c,
                     label = "${shown.roundToInt()}",
                     primary = primary,
                     onPrimary = onPrimary,
