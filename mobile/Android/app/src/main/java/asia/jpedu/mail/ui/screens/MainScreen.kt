@@ -82,7 +82,6 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
@@ -91,7 +90,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
-import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.OutlinedButton
@@ -108,7 +106,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -126,6 +123,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
@@ -155,6 +153,8 @@ import asia.jpedu.mail.data.model.ParsedMail
 import asia.jpedu.mail.data.model.SentMailItem
 import asia.jpedu.mail.data.model.ThemeMode
 import asia.jpedu.mail.notification.MailNotificationDispatcher
+import asia.jpedu.mail.ui.components.FollowDrawerState
+import asia.jpedu.mail.ui.components.FollowNavigationDrawer
 import asia.jpedu.mail.ui.components.GmailCompactFilterChip
 import asia.jpedu.mail.ui.components.GmailSearchTopBar
 import asia.jpedu.mail.ui.components.JmailCompactBottomBar
@@ -166,12 +166,14 @@ import asia.jpedu.mail.ui.components.MailboxListRow
 import asia.jpedu.mail.ui.components.SelectionTopBar
 import asia.jpedu.mail.ui.components.SenderAvatar
 import asia.jpedu.mail.ui.components.SwipeableMailListRow
+import asia.jpedu.mail.ui.components.rememberFollowDrawerState
 import asia.jpedu.mail.ui.viewmodel.DrawerFolder
 import asia.jpedu.mail.ui.viewmodel.JmailUiState
 import asia.jpedu.mail.ui.viewmodel.JmailViewModel
 import asia.jpedu.mail.ui.viewmodel.MailFolderState
 import asia.jpedu.mail.ui.viewmodel.MailQuickFilter
 import asia.jpedu.mail.ui.viewmodel.MainTab
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
@@ -195,7 +197,7 @@ fun MainScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+    val drawerState = rememberFollowDrawerState()
     val snackbarHostState = remember { SnackbarHostState() }
     var swipeResetSignal by remember { mutableIntStateOf(0) }
     val mailListState = rememberLazyListState()
@@ -762,7 +764,7 @@ private fun MainScaffoldContent(
     context: Context,
     state: JmailUiState,
     viewModel: JmailViewModel,
-    drawerState: androidx.compose.material3.DrawerState,
+    drawerState: FollowDrawerState,
     snackbarHostState: SnackbarHostState,
     swipeResetSignal: Int,
     mailListState: LazyListState,
@@ -784,8 +786,8 @@ private fun MainScaffoldContent(
     val scope = rememberCoroutineScope()
     val isMailboxTab = isAdmin && state.currentTab == MainTab.MAILBOXES && !inSingleMailboxView
 
-    ModalNavigationDrawer(
-        drawerState = drawerState,
+    FollowNavigationDrawer(
+        state = drawerState,
         drawerContent = {
             ModalDrawerSheet(
                 drawerContainerColor = MaterialTheme.colorScheme.surface,
@@ -1151,7 +1153,7 @@ private fun MainScaffoldContent(
                             onClearInbox = onRequestClearInbox,
                             onClearSentItems = onRequestClearSent,
                             onDeleteMailbox = onRequestDeleteMailbox,
-                            onOpenDrawer = { scope.launch { drawerState.open() } }
+                            drawerState = drawerState
                         )
                     }
                     state.drawerFolder == DrawerFolder.SENT -> {
@@ -1160,7 +1162,7 @@ private fun MainScaffoldContent(
                             onRefresh = { viewModel.refreshSendbox(isPullRefresh = true) },
                             onLoadMore = { viewModel.loadMoreSendbox() },
                             onSelectSentMail = { viewModel.selectSentMail(it) },
-                            onOpenDrawer = { scope.launch { drawerState.open() } }
+                            drawerState = drawerState
                         )
                     }
                     else -> {
@@ -1196,7 +1198,7 @@ private fun MainScaffoldContent(
                                 if (state.drawerFolder == DrawerFolder.TRASH || state.drawerFolder == DrawerFolder.SPAM) onRequestPermDeleteMail(mail)
                                 else viewModel.swipeDeleteMail(mail)
                             },
-                            onOpenDrawer = { scope.launch { drawerState.open() } },
+                            drawerState = drawerState,
                             onMoveToSpam = { viewModel.moveMailToSpam(it) },
                             onRestoreMail = { viewModel.restoreMail(it) },
                             onRequestPermDelete = onRequestPermDeleteMail,
@@ -1251,15 +1253,18 @@ private fun MainScaffoldContent(
     }
 }
 
-// 滑动分区闸门(各列表唯一判定点,挂 LazyColumn,Initial pass 先于行手势与抽屉自带整屏拖拽层):
-// 起手落点在分界线左侧且右向横滑过系统阈值 -> 呼出抽屉并截断本手势(行不再收到滑动);
-// 多选模式 blockOnly 时只截断不呼出(防抽屉自带拖拽层在无子节点消费时误呼抽屉);
+// 滑动分区闸门(各列表唯一判定点,挂 LazyColumn,Initial pass 先于行手势):
+// 起手落点在分界线左侧且右向横滑过系统阈值 -> 认领并截断本手势(行不再收到滑动),之后每笔位移直接喂
+// 自研抽屉宿主(FollowDrawerState.dispatchDrag)跟手呼出,松手按速度 settle 定去留,反向拖回跟随收回;
+// 多选模式 blockOnly 时只截断不驱动(防误呼抽屉);
 // 右区起手/纵滑/左滑/点击/长按一律不干预,行滑动与列表滚动保持现行仲裁;
 // 认领期间(含 blockOnly)左条亮 T1 区域反馈:青蓝水平渐变(左缘 28% -> 分界线处 5%)+分界线处 2dp 亮线(65%),手势结束即灭。
 @Composable
-private fun Modifier.swipeDrawerZone(linePercent: Int, blockOnly: Boolean, onOpenDrawer: () -> Unit): Modifier {
+private fun Modifier.swipeDrawerZone(linePercent: Int, blockOnly: Boolean, drawerState: FollowDrawerState): Modifier {
     val zoneActive = remember { mutableStateOf(false) }
-    return pointerInput(linePercent, blockOnly) {
+    val scope = rememberCoroutineScope()
+    var settleJob by remember { mutableStateOf<Job?>(null) }
+    return pointerInput(linePercent, blockOnly, drawerState) {
         awaitPointerEventScope {
             while (true) {
                 val down = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.changedToDown() } ?: continue
@@ -1269,11 +1274,15 @@ private fun Modifier.swipeDrawerZone(linePercent: Int, blockOnly: Boolean, onOpe
                 var dy = 0f
                 var fired = false
                 var done = false
+                val tracker = VelocityTracker()
+                tracker.addPosition(down.uptimeMillis, down.position)
                 try {
                     while (!done) {
                         val ch = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == pid } ?: break
+                        tracker.addPosition(ch.uptimeMillis, ch.position)
                         if (fired) {
                             ch.consume()
+                            if (!blockOnly) drawerState.dispatchDrag(ch.positionChange().x)
                         } else {
                             val d = ch.positionChange()
                             dx += d.x
@@ -1284,12 +1293,19 @@ private fun Modifier.swipeDrawerZone(linePercent: Int, blockOnly: Boolean, onOpe
                                 if (dx > 0 && adx > ady) {
                                     fired = true
                                     zoneActive.value = true
-                                    if (!blockOnly) onOpenDrawer()
+                                    if (!blockOnly) {
+                                        settleJob?.cancel()
+                                        drawerState.dispatchDrag(dx - viewConfiguration.touchSlop)
+                                    }
                                     ch.consume()
                                 } else break
                             }
                         }
                         if (!ch.pressed) done = true
+                    }
+                    if (fired && !blockOnly) {
+                        val velocityX = tracker.calculateVelocity().x
+                        settleJob = scope.launch { drawerState.settleDrag(velocityX) }
                     }
                 } finally {
                     zoneActive.value = false
@@ -1339,7 +1355,7 @@ private fun MailListPane(
     onToggleFilterBar: () -> Unit,
     onQuickFilterChange: (MailQuickFilter) -> Unit,
     onSelectMailboxFilter: (String?) -> Unit,
-    onOpenDrawer: () -> Unit,
+    drawerState: FollowDrawerState,
     swipeResetSignal: Int = 0
 ) {
     val isUnknownFolder = state.drawerFolder == DrawerFolder.UNKNOWN_MAILS
@@ -1465,7 +1481,7 @@ private fun MailListPane(
                         contentPadding = PaddingValues(bottom = 88.dp, top = 0.dp),
                         modifier = Modifier
                             .fillMaxSize()
-                            .swipeDrawerZone(state.swipeLinePercent, state.isSelectionMode, onOpenDrawer)
+                            .swipeDrawerZone(state.swipeLinePercent, state.isSelectionMode, drawerState)
                     ) {
                         item(key = "section_header") {
                             Row(
@@ -1625,7 +1641,7 @@ private fun SendboxListPane(
     onRefresh: () -> Unit,
     onLoadMore: () -> Unit,
     onSelectSentMail: (SentMailItem) -> Unit,
-    onOpenDrawer: () -> Unit
+    drawerState: FollowDrawerState
 ) {
     val items = state.filteredSendboxMails
     PullToRefreshBox(
@@ -1656,7 +1672,7 @@ private fun SendboxListPane(
                     contentPadding = PaddingValues(bottom = 88.dp, top = 4.dp),
                     modifier = Modifier
                         .fillMaxSize()
-                        .swipeDrawerZone(state.swipeLinePercent, false, onOpenDrawer)
+                        .swipeDrawerZone(state.swipeLinePercent, false, drawerState)
                 ) {
                     item(key = "sent_header") {
                         Text(
@@ -3286,7 +3302,7 @@ private fun MailboxListPane(
     onClearInbox: (AddressItemDto) -> Unit,
     onClearSentItems: (AddressItemDto) -> Unit,
     onDeleteMailbox: (AddressItemDto) -> Unit,
-    onOpenDrawer: () -> Unit
+    drawerState: FollowDrawerState
 ) {
     PullToRefreshBox(
         isRefreshing = state.addressesRefreshing,
@@ -3316,7 +3332,7 @@ private fun MailboxListPane(
                     contentPadding = PaddingValues(bottom = 88.dp, top = 4.dp),
                     modifier = Modifier
                         .fillMaxSize()
-                        .swipeDrawerZone(state.swipeLinePercent, false, onOpenDrawer)
+                        .swipeDrawerZone(state.swipeLinePercent, false, drawerState)
                 ) {
                     item(key = "addr_header") {
                         Text(
