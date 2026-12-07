@@ -182,7 +182,13 @@ fun FollowNavigationDrawer(
                                 transformOrigin = TransformOrigin(0f, 0.5f)
                             }
                         } else {
+                            // 面板在页面上投柔和阴影卖深度(与 Push 内容影同口径 16.dp×r;形状对位面板圆角、clip 关,影落在页面一侧不画硬边)。
                             Modifier.offset { IntOffset((state.offset.roundToInt() - widthPx.roundToInt()).coerceAtMost(0), 0) }
+                                .graphicsLayer {
+                                    shadowElevation = 16.dp.toPx() * state.ratio
+                                    shape = RoundedCornerShape(topEnd = 18.dp, bottomEnd = 18.dp)
+                                    clip = false
+                                }
                         }
                     )
                     .anchoredDraggable(state = state.anchoredState, orientation = Orientation.Horizontal)
@@ -221,8 +227,8 @@ fun FollowNavigationDrawer(
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer {
-                        // 恒等变换图层:主场四角圆角(18.dp×r)+推动档阴影。
-                        if (mode == FollowDrawerMode.Push) shadowElevation = 16.dp.toPx() * state.progress
+                        // 恒等变换图层:主场四角圆角(18.dp×r)+推动档阴影(16.dp×r)。
+                        if (mode == FollowDrawerMode.Push) shadowElevation = 16.dp.toPx() * state.ratio
                         shape = RoundedCornerShape(18.dp * state.ratio)
                         clip = state.progress > 0f
                     }
