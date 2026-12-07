@@ -1235,8 +1235,6 @@ private fun MainScaffoldContent(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-
 // 滑动分区闸门(全列表唯一判定点,挂在 LazyColumn 上,Initial pass 先于行手势):
 // 起手落点在分界线左侧且右向横滑过系统阈值 -> 呼出抽屉并截断本手势(行不再收到滑动);
 // 右区起手/纵滑/左滑/点击/长按一律不干预,行滑动与列表滚动保持现行仲裁。
@@ -1378,6 +1376,7 @@ private fun SwipeLinePreview(percent: Int, onPercentChange: (Int) -> Unit) {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MailListPane(
     state: JmailUiState,
