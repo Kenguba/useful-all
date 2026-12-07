@@ -43,7 +43,7 @@ private val markCache = arrayOfNulls<WMark>(WORDMARK_MARKS.size)
 
 private fun parseMark(index: Int): WMark {
     markCache[index]?.let { return it }
-    val lines = WORDMARK_MARKS[index].split('\n')
+    val lines = WORDMARK_MARKS[index].trim().split('\n')
     val grads = mutableListOf<WGrad>()
     val gLine = lines.first()
     if (gLine.isNotBlank()) {
