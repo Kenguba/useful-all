@@ -4,13 +4,11 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.exponentialDecay
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.AnchoredDraggableState
 import androidx.compose.foundation.gestures.DraggableAnchors
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.anchoredDraggable
 import androidx.compose.foundation.gestures.animateTo
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -28,9 +26,15 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerId
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.invisibleToUser
 import androidx.compose.ui.semantics.onClick
@@ -188,7 +192,9 @@ fun FollowNavigationDrawer(
             modifier = Modifier
                 .fillMaxSize()
                 .drawWithContent {
-                    if (mode != FollowDrawerMode.Push) drawRect(color = Color.Black, alpha = state.progress)
+                    // mask 单层构图(全开等效 alpha 恒 0.5):Overlay/FullPage 只由 scrim 单层承担;
+                    // Push 露出区(面板右缘以外)在此打底 0.5×进度,内容本体由其内 mask 同值承担,互不叠加。
+                    if (mode == FollowDrawerMode.Push) drawRect(color = Color.Black, alpha = 0.5f * state.progress, topLeft = Offset(state.offset, 0f), size = Size(size.width - state.offset, size.height))
                     val tx = if (mode == FollowDrawerMode.Overlay) 0f else state.offset
                     val s = if (mode == FollowDrawerMode.FullPage) 1f else 1f - 0.14f * state.progress
                     with(drawContext.canvas) {
@@ -216,7 +222,7 @@ fun FollowNavigationDrawer(
                             // 推动档 mask:与 scrim 同值。
                             Modifier.drawWithContent {
                                 drawContent()
-                                drawRect(color = Color.Black, alpha = 0.56f * state.progress)
+                                drawRect(color = Color.Black, alpha = 0.5f * state.progress)
                             }
                         } else {
                             Modifier
@@ -235,17 +241,80 @@ fun FollowNavigationDrawer(
     }
 }
 
+/**
+ * mask 层手势(Overlay/FullPage 的 scrim 与 Push 的点按关闭层共用):抽屉打开(进度>0)时,
+ * 面板右缘以外的内容区触摸在 Initial 段全量消费——行滑动/列表滚动/行点击都只认未被消费的
+ * 按下,消费即全灭;未越触摸阈值的点按仍按既有行为关抽屉。面板区不拦,面板自身拖拽关不受
+ * 影响;本层出现前已按下的指针不进拦截集,闸门拖拽不被中途截断;抽屉关闭时本层不组合、零影响。
+ */
+private fun Modifier.maskGestures(
+    state: FollowDrawerState,
+    rightEdge: () -> Float,
+    onClose: () -> Unit
+): Modifier = pointerInput(state) {
+    awaitPointerEventScope {
+        val blocked = mutableSetOf<PointerId>()
+        var tapId: PointerId? = null
+        var tapStart = Offset.Zero
+        var tapMoved = false
+        while (true) {
+            val event = awaitPointerEvent(PointerEventPass.Initial)
+            for (change in event.changes) {
+                when (change.type) {
+                    PointerEventType.Press -> {
+                        if (tapId != null) tapMoved = true
+                        if (state.progress > 0f && change.position.x > rightEdge()) {
+                            blocked += change.id
+                            change.consume()
+                            if (tapId == null) {
+                                tapId = change.id
+                                tapStart = change.position
+                                tapMoved = false
+                            }
+                        }
+                    }
+                    PointerEventType.Move -> {
+                        if (change.id in blocked) {
+                            change.consume()
+                            if (change.id == tapId &&
+                                (change.position - tapStart).getDistance() > viewConfiguration.touchSlop
+                            ) {
+                                tapMoved = true
+                            }
+                        }
+                    }
+                    PointerEventType.Release -> {
+                        if (change.id in blocked) {
+                            change.consume()
+                            if (change.id == tapId && !tapMoved) onClose()
+                        }
+                        if (change.id == tapId) tapId = null
+                        blocked -= change.id
+                    }
+                    PointerEventType.Cancel -> {
+                        if (change.id == tapId) tapId = null
+                        blocked -= change.id
+                    }
+                    PointerEventType.Scroll -> {
+                        if (state.progress > 0f && change.position.x > rightEdge()) change.consume()
+                    }
+                    else -> Unit
+                }
+            }
+        }
+    }
+}
+
 /** 推动档的点按关闭层:透明层随内容层右移同幅覆盖内容区(对位正本 dismiss 层跟随 pageX)。 */
 @Composable
 private fun FollowDrawerPushDismiss(state: FollowDrawerState, onClose: () -> Unit) {
     val visible by remember { derivedStateOf { state.progress > 0f } }
     if (!visible) return
-    val interactionSource = remember { MutableInteractionSource() }
     Box(
         modifier = Modifier
             .fillMaxSize()
             .offset { IntOffset(state.offset.roundToInt(), 0) }
-            .clickable(interactionSource = interactionSource, indication = null) { onClose() }
+            .maskGestures(state = state, rightEdge = { 0f }, onClose = onClose)
     )
 }
 
@@ -253,16 +322,15 @@ private fun FollowDrawerPushDismiss(state: FollowDrawerState, onClose: () -> Uni
 private fun FollowDrawerScrim(state: FollowDrawerState, onClose: () -> Unit) {
     val visible by remember { derivedStateOf { state.progress > 0f } }
     if (!visible) return
-    val interactionSource = remember { MutableInteractionSource() }
     Box(
         modifier = Modifier
             .fillMaxSize()
             .semantics {
                 onClick(label = "关闭导航菜单") { onClose(); true }
             }
-            .clickable(interactionSource = interactionSource, indication = null) { onClose() }
+            .maskGestures(state = state, rightEdge = { state.offset }, onClose = onClose)
             .drawWithContent {
-                drawRect(color = Color.Black, alpha = 0.56f * state.progress)
+                drawRect(color = Color.Black, alpha = 0.5f * state.progress)
             }
     )
 }
