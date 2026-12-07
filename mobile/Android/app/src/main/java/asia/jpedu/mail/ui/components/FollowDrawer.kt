@@ -19,7 +19,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -319,8 +318,10 @@ private fun Modifier.maskGestures(
 /** 推动档的点按关闭层:透明层随内容层右移同幅覆盖内容区(对位正本 dismiss 层跟随 pageX)。 */
 @Composable
 private fun FollowDrawerPushDismiss(state: FollowDrawerState, onClose: () -> Unit) {
-    val visible by remember { derivedStateOf { state.progress > 0f } }
-    if (!visible) return
+    // 可见性直读 progress(组合期读快照即订阅 offset),不经 derivedStateOf:其记录只订阅首算时
+    // 读到的状态,progress 被 openOffsetPx 守卫(SideEffect 前为 0)短路漏读 offset 时,记录空
+    // 依赖便永不重算、整层永不进组合树——遮罩不画、触摸不拦的根因。
+    if (state.progress <= 0f) return
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -331,8 +332,8 @@ private fun FollowDrawerPushDismiss(state: FollowDrawerState, onClose: () -> Uni
 
 @Composable
 private fun FollowDrawerScrim(state: FollowDrawerState, onClose: () -> Unit) {
-    val visible by remember { derivedStateOf { state.progress > 0f } }
-    if (!visible) return
+    // 可见性直读 progress(理由见 FollowDrawerPushDismiss 注),不经 derivedStateOf。
+    if (state.progress <= 0f) return
     Box(
         modifier = Modifier
             .fillMaxSize()
