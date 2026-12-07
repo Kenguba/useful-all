@@ -96,6 +96,7 @@ private data class UndoMailStateAction(val ids: Set<Long>, val revertState: Int,
 data class JmailUiState(
     val session: SessionData = SessionData(),
     val appPreferences: AppPreferences = AppPreferences(),
+    val swipeLinePercent: Int = 28,
     val currentAccountNotifEnabled: Boolean = true,
     val authLoading: Boolean = false,
     val authError: String? = null,
@@ -247,6 +248,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         JmailUiState(
             session = repository.getSession(),
             appPreferences = repository.loadPreferences(),
+            swipeLinePercent = sessionStore.swipeLinePercent(),
             currentAccountNotifEnabled = acctNotifOn(repository.getSession()),
             draft = repository.loadDraft(),
             starredIds = repository.loadStarredIds(),
@@ -734,6 +736,9 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
 
     fun isAccountsExpanded() = sessionStore.isAccountsExpanded()
     fun setAccountsExpanded(v: Boolean) = sessionStore.setAccountsExpanded(v)
+    fun setSwipeLinePercent(v: Int) {
+        val c = v.coerceIn(10, 60); sessionStore.setSwipeLinePercent(c); _uiState.update { it.copy(swipeLinePercent = c) }
+    }
     fun consumeNotifPermPrompt(): Boolean = if (sessionStore.isNotifPermissionPrompted()) false else { sessionStore.setNotifPermissionPrompted(true); true }
 
     fun onNotificationPermissionGranted() {

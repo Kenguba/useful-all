@@ -323,6 +323,8 @@ class SessionStore(context: Context) {
     fun clearAccountNotifPref(k: String) { notifPrefs.edit().remove(KEY_NA + k).commit() }
     fun isAccountsExpanded() = notifPrefs.getBoolean(KEY_AE, true)
     fun setAccountsExpanded(v: Boolean) { notifPrefs.edit().putBoolean(KEY_AE, v).apply() }
+    fun swipeLinePercent() = notifPrefs.getInt(KEY_SL, 28).coerceIn(10, 60)
+    fun setSwipeLinePercent(v: Int) { notifPrefs.edit().putInt(KEY_SL, v.coerceIn(10, 60)).apply() }
     fun setLo(k: String, o: Boolean) { if (k.isNotBlank()) updMeta { if (o == (k in it.lo)) it else it.copy(lo = if (o) it.lo + k else it.lo - k) } }
     fun updMeta(f: (FcmMeta) -> FcmMeta): FcmMeta = synchronized(ML) { f(fcmMeta()).also { notifPrefs.edit().putString("fcm_m", gson.toJson(it)).commit() } }
     fun activeSessions(): LinkedHashMap<String, SessionData> = LinkedHashMap<String, SessionData>().apply {
@@ -343,6 +345,7 @@ class SessionStore(context: Context) {
         private const val PREF_NAME_FALLBACK = "jmail_fallback_prefs"
         private const val NOTIF_PREF_NAME = "jmail_notif_state"
         private const val KEY_NOTIF_PROMPTED = "notif_perm_prompted"
+        private const val KEY_SL = "swipe_line_percent"
         private const val KEY_WM = "wm|"
         private const val KEY_ACTIVE = "active|"
         private val ML = Any(); private const val KEY_NA = "notif|"; private const val KEY_AE = "accounts_panel_expanded"
