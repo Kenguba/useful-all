@@ -82,7 +82,9 @@ class FollowDrawerState internal constructor(
 @Composable
 fun rememberFollowDrawerState(): FollowDrawerState {
     val density = LocalDensity.current
-    val velocityThresholdPx = with(density) { 125.dp.toPx() }
+    // 与 material3 抽屉同值(DrawerVelocityThreshold = 400.dp)。原 125.dp 过低:慢拉松手速度即越阈,
+    // settle 的 computeTarget 便不再看位置、直接取速度方向锚点全开(修改 19.4 根因修正)。
+    val velocityThresholdPx = with(density) { 400.dp.toPx() }
     return remember {
         FollowDrawerState(
             AnchoredDraggableState(
