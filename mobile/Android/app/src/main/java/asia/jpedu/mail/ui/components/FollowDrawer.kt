@@ -138,7 +138,7 @@ fun rememberFollowDrawerState(): FollowDrawerState {
  * 抽屉宿主,三档展开方式共用同一 AnchoredDraggableState 与进度:
  * Overlay 内容层静止下沉缩放、遮罩在内容之上、面板滑入覆盖;
  * FullPage 面板占满全宽滑入、内容层与面板边缘同步右移(整页横滑);
- * Push 面板在内容下层(左中锚沉降展开)、内容层右移并下沉缩放+圆角阴影,点内容区关闭。
+ * Push 面板在内容下层(左中锚沉降展开)、内容层全尺寸右移压住面板(圆角+阴影在内容层),点内容区关闭。
  * 锚点随生效面板宽度更新(FullPage 为全宽,其余为 drawerWidth,默认 304.dp)。
  * 面板内容由调用方自有 Surface 承载(脱离 ModalDrawerSheet 的 360.dp 上限),整页档真全宽。
  */
@@ -195,6 +195,17 @@ fun FollowNavigationDrawer(
                                 }
                         }
                     )
+                    .pointerInput(Unit) {
+                        // 面板触摸兜底消费:Main 段在本节点修饰链里晚于 anchoredDraggable、且晚于面板子节点
+                        // (行/格子点击、抽屉自身竖滚都在 Main 段先处理),剩下的未消费事件(如面板处竖拖——
+                        // 抽屉竖滚滚不动时不消费、Surface 与行本身不消费拖动)在此全量吃掉,不许穿透到
+                        // 背后主界面列表(scrim 只守面板右缘以外,面板区此前无总消费口,即穿透根因)。
+                        awaitPointerEventScope {
+                            while (true) {
+                                awaitPointerEvent(PointerEventPass.Main).changes.forEach { it.consume() }
+                            }
+                        }
+                    }
                     .anchoredDraggable(state = state.anchoredState, orientation = Orientation.Horizontal)
                     .semantics {
                         if (state.offset <= 0f) invisibleToUser()
@@ -215,7 +226,9 @@ fun FollowNavigationDrawer(
                     // Push 露出区(面板右缘以外)在此打底 0.46×progress,内容本体由其内 mask 同值承担,互不叠加。
                     if (mode == FollowDrawerMode.Push) drawRect(color = Color.Black, alpha = 0.46f * state.progress, topLeft = Offset(state.offset, 0f), size = Size(size.width - state.offset, size.height))
                     val tx = if (mode == FollowDrawerMode.Overlay) 0f else state.offset
-                    val s = if (mode == FollowDrawerMode.FullPage) 1f else 1f - 0.14f * state.ratio
+                    // Push 对 ken 定版层级:主界面全尺寸(不缩放)右移压住侧栏,自身圆角+阴影落在侧栏之上、右缘出屏;
+                    // 缩放档只剩 Overlay 一档(1-0.14×r)。
+                    val s = if (mode == FollowDrawerMode.Overlay) 1f - 0.14f * state.ratio else 1f
                     with(drawContext.canvas) {
                         save()
                         translate(tx, 0f)

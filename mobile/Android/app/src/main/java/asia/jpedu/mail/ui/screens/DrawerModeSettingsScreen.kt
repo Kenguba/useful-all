@@ -642,7 +642,7 @@ private fun DrawerPreviewScene(
                     }
                     .graphicsLayer {
                         val r = if (sceneWpx > 0f) (travel.value * panelWpx / sceneWpx).coerceIn(0f, 1f) else 0f
-                        val s = if (modeKey == "full_page") 1f else 1f - 0.14f * r
+                        val s = if (modeKey == "overlay") 1f - 0.14f * r else 1f
                         scaleX = s
                         scaleY = s
                         transformOrigin = TransformOrigin(0.5f, 0.5f)
