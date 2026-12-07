@@ -9,7 +9,9 @@ import asia.jpedu.mail.data.model.AddressItemDto
 import asia.jpedu.mail.data.model.AddressSenderDto
 import asia.jpedu.mail.data.model.AddressSenderUpdateRequest
 import asia.jpedu.mail.data.model.AddressSettingsResponse
+import asia.jpedu.mail.data.model.AdminAccountSettingsForm
 import asia.jpedu.mail.data.model.AdminStatisticsResponse
+import asia.jpedu.mail.data.model.AdminUserSettingsForm
 import asia.jpedu.mail.data.model.AppPreferences
 import asia.jpedu.mail.data.model.AuthMode
 import asia.jpedu.mail.data.model.LocalDraft
@@ -26,6 +28,8 @@ import asia.jpedu.mail.data.model.SentMailItem
 import asia.jpedu.mail.data.parser.MimeMailParser
 import asia.jpedu.mail.data.remote.ApiClientFactory
 import asia.jpedu.mail.data.remote.JmailApiService
+import com.google.gson.JsonArray
+import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -578,9 +582,87 @@ class JmailRepository(private val sessionStore: SessionStore) {
     fun clearMailListSnapshots(accountKey: String) = sessionStore.clearMailListSnapshots(accountKey)
     fun switchToAccount(account: SavedAccount) = rebuildClient(account.toSession())
 
+    suspend fun fetchAdminUserSettings() = fetchAdminJson("注册设置", true, api::getAdminUserSettings) { o ->
+        AdminUserSettingsForm(
+            o.b("enable"), o.b("enableMailVerify"), o.s("verifyMailSender"), o.b("enableMailAllowList"),
+            o.sl("mailAllowList"), o.i("maxAddressCount", 5), o.b("enableEmailCheckRegex"), o.s("emailCheckRegex")
+        )
+    }
+
+    suspend fun saveAdminUserSettings(raw: String, f: AdminUserSettingsForm) = postAdminJson("注册设置", raw, true, { p ->
+        p.addProperty("enable", f.enable); p.addProperty("enableMailVerify", f.enableMailVerify)
+        p.addProperty("verifyMailSender", f.verifyMailSender.trim()); p.addProperty("enableMailAllowList", f.enableMailAllowList)
+        p.add("mailAllowList", arr(f.mailAllowList)); p.addProperty("maxAddressCount", f.maxAddressCount)
+        p.addProperty("enableEmailCheckRegex", f.enableEmailCheckRegex); p.addProperty("emailCheckRegex", f.emailCheckRegex.trim())
+    }, api::updateAdminUserSettings)
+
+    suspend fun fetchAdminAccountSettings() = fetchAdminJson("账号设置", false, api::getAdminAccountSettings) { o ->
+        val cr = o.get("addressCreationSettings")?.takeIf { it.isJsonObject }?.asJsonObject
+        AdminAccountSettingsForm(
+            o.sl("blockList"), o.sl("sendBlockList"), o.sl("verifiedAddressList"),
+            o.sl("fromBlockList"), o.sl("noLimitSendAddressList"),
+            cr?.b("enableSubdomainMatch") ?: false, o.keySet().filterNot { it in ACCOUNT_KEYS }
+        )
+    }
+
+    suspend fun saveAdminAccountSettings(raw: String, f: AdminAccountSettingsForm) = postAdminJson("账号设置", raw, false, { p ->
+        p.add("blockList", arr(f.blockList)); p.add("sendBlockList", arr(f.sendBlockList))
+        p.add("verifiedAddressList", arr(f.verifiedAddressList))
+        if (p.has("fromBlockList") || f.fromBlockList.isNotEmpty()) p.add("fromBlockList", arr(f.fromBlockList))
+        p.add("noLimitSendAddressList", arr(f.noLimitSendAddressList))
+        val cr = p.get("addressCreationSettings")?.takeIf { it.isJsonObject }?.asJsonObject ?: JsonObject()
+        cr.addProperty("enableSubdomainMatch", f.enableSubdomainMatch); p.add("addressCreationSettings", cr)
+    }, api::updateAdminAccountSettings)
+
+    private suspend fun <T> fetchAdminJson(
+        label: String, kv403: Boolean, call: suspend () -> Response<JsonObject>, parse: (JsonObject) -> T
+    ): Result<Pair<T, String>> = withContext(Dispatchers.IO) {
+        try {
+            val r = call()
+            if (!r.isSuccessful) throw IllegalStateException(adminErr(r, "获取${label}失败（HTTP ${r.code()}）", kv403))
+            val obj = r.body() ?: throw IllegalStateException("服务器未返回有效的$label")
+            Result.success(parse(obj) to obj.toString())
+        } catch (e: CancellationException) { throw e } catch (t: Throwable) { Result.failure(t) }
+    }
+
+    private suspend fun postAdminJson(
+        label: String, raw: String, kv403: Boolean, mutate: (JsonObject) -> Unit, call: suspend (JsonObject) -> Response<*>
+    ): Result<Unit> = withContext(Dispatchers.IO) {
+        try {
+            val el = JsonParser.parseString(raw)
+            if (!el.isJsonObject) throw IllegalStateException("${label}原始配置异常，请刷新重试")
+            val r = call(el.asJsonObject.also(mutate))
+            if (!r.isSuccessful) throw IllegalStateException(adminErr(r, "保存${label}失败（HTTP ${r.code()}）", kv403))
+            Result.success(Unit)
+        } catch (e: CancellationException) { throw e } catch (t: Throwable) { Result.failure(t) }
+    }
+
+    private fun JsonObject.b(k: String) = get(k)?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isBoolean }?.asBoolean ?: false
+    private fun JsonObject.s(k: String) = get(k)?.takeIf { it.isJsonPrimitive && !it.isJsonNull }?.let { runCatching { it.asString }.getOrDefault("") } ?: ""
+    private fun JsonObject.i(k: String, d: Int): Int {
+        val p = get(k)?.takeIf { it.isJsonPrimitive }?.asJsonPrimitive ?: return d
+        return if (p.isNumber) runCatching { p.asInt }.getOrDefault(d) else if (p.isString) p.asString.trim().toIntOrNull() ?: d else d
+    }
+    private fun JsonObject.sl(k: String) = get(k)?.takeIf { it.isJsonArray }?.asJsonArray?.mapNotNull { e ->
+        e?.takeIf { it.isJsonPrimitive && !it.isJsonNull }?.let { runCatching { it.asString.trim() }.getOrNull() }?.takeIf { it.isNotEmpty() }
+    } ?: emptyList()
+    private fun arr(items: List<String>) = JsonArray().apply { items.map { it.trim() }.filter { it.isNotEmpty() }.forEach(::add) }
+
+    private fun adminErr(r: Response<*>, fb: String, kv403: Boolean): String {
+        val m = parseError(r, fb)
+        if (kv403 && r.code() == 403 && !m.contains("KV", true)) return if (m == fb) "后端未绑定 KV 或无权限（HTTP 403）" else "$m（可能未绑定 KV 或无权限）"
+        return m
+    }
+
     private fun parseError(response: Response<*>, fallback: String): String {
         val raw = runCatching { response.errorBody()?.string() }.getOrNull()?.trim()
         if (raw.isNullOrBlank()) return fallback
-        return if (raw.length > 200) raw.take(200) else raw
+        val low = raw.trimStart('\uFEFF').take(64).lowercase()
+        if (low.startsWith("<!doctype") || low.startsWith("<html")) return fallback
+        return if (raw.length > 200) "${raw.take(200)}…" else raw
+    }
+
+    companion object {
+        private val ACCOUNT_KEYS = setOf("blockList", "sendBlockList", "verifiedAddressList", "fromBlockList", "noLimitSendAddressList", "addressCreationSettings")
     }
 }

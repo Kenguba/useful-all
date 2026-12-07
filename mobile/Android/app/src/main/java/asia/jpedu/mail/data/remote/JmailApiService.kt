@@ -19,6 +19,7 @@ import asia.jpedu.mail.data.model.ReadStatusRequest
 import asia.jpedu.mail.data.model.SendMailRequest
 import asia.jpedu.mail.data.model.SendboxListResponse
 import asia.jpedu.mail.data.model.ShowPasswordResponse
+import com.google.gson.JsonObject
 import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.Body
@@ -119,6 +120,11 @@ interface JmailApiService {
     suspend fun updateAdminAddressSender(
         @Body request: AddressSenderUpdateRequest
     ): Response<GenericSuccessResponse>
+
+    @GET("admin/user_settings") suspend fun getAdminUserSettings(): Response<JsonObject>
+    @POST("admin/user_settings") suspend fun updateAdminUserSettings(@Body body: JsonObject): Response<GenericSuccessResponse>
+    @GET("admin/account_settings") suspend fun getAdminAccountSettings(): Response<JsonObject>
+    @POST("admin/account_settings") suspend fun updateAdminAccountSettings(@Body body: JsonObject): Response<GenericSuccessResponse>
 
     // --- Address JWT / Public APIs (Authorization: Bearer <jwt>) ---
 

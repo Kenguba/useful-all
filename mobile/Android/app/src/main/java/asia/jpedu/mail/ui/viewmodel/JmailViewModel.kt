@@ -11,7 +11,10 @@ import asia.jpedu.mail.data.local.SessionData
 import asia.jpedu.mail.data.local.SessionStore
 import asia.jpedu.mail.data.model.AddressItemDto
 import asia.jpedu.mail.data.model.AddressSenderDto
+import asia.jpedu.mail.data.model.AdminAccountSettingsForm
+import asia.jpedu.mail.data.model.AdminSettingsSlot
 import asia.jpedu.mail.data.model.AdminStatisticsResponse
+import asia.jpedu.mail.data.model.AdminUserSettingsForm
 import asia.jpedu.mail.data.model.AppPreferences
 import asia.jpedu.mail.data.model.AuthMode
 import asia.jpedu.mail.data.model.LocalDraft
@@ -111,6 +114,7 @@ data class JmailUiState(
     val showSettingsScreen: Boolean = false,
     val showAdminCenterScreen: Boolean = false,
     val showSenderBalancesScreen: Boolean = false,
+    val showAdminSystemSettingsScreen: Boolean = false,
 
     val mails: List<ParsedMail> = emptyList(),
     val mailsTotal: Int = 0,
@@ -163,6 +167,8 @@ data class JmailUiState(
     val senderBalancesLoading: Boolean = false,
     val senderBalancesRefreshing: Boolean = false,
     val senderBalancesError: String? = null,
+    val userSettings: AdminSettingsSlot<AdminUserSettingsForm> = AdminSettingsSlot(),
+    val accountSettings: AdminSettingsSlot<AdminAccountSettingsForm> = AdminSettingsSlot(),
 
     val starredIds: Set<Long> = emptySet(),
     val selectedMailIds: Set<Long> = emptySet(),
@@ -260,10 +266,13 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     private var adminStatsJob: Job? = null
     private var senderBalancesJob: Job? = null
     private var senderConfigFetchJob: Job? = null
+    private var userSettingsJob: Job? = null; private var accountSettingsJob: Job? = null
+    private var userSaveJob: Job? = null; private var accountSaveJob: Job? = null
     private var mailsRequestSeq = 0L
     private var stateFolderRequestSeq = 0L
     private var senderBalancesRequestSeq = 0L
     private var senderConfigRequestSeq = 0L
+    private var userSettingsSeq = 0L; private var accountSettingsSeq = 0L
     private var senderBalancesLoaded = false
     private var pendingNotifTap: NotificationTapPayload? = null
     private var sessionEpoch = 0L; private var cacheGen = 0L; private var opSeq = 0L; private var activeOps = 0
@@ -300,6 +309,8 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         adminStatsJob?.cancel(); adminStatsJob = null
         senderBalancesJob?.cancel(); senderBalancesJob = null
         senderConfigFetchJob?.cancel(); senderConfigFetchJob = null
+        userSettingsJob?.cancel(); userSettingsJob = null; userSaveJob?.cancel(); userSaveJob = null; userSettingsSeq++
+        accountSettingsJob?.cancel(); accountSettingsJob = null; accountSaveJob?.cancel(); accountSaveJob = null; accountSettingsSeq++
         stateFolderRequestSeq++
         senderBalancesRequestSeq++
         senderConfigRequestSeq++
@@ -440,6 +451,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 showSettingsScreen = false,
                 showAdminCenterScreen = false,
                 showSenderBalancesScreen = false,
+                showAdminSystemSettingsScreen = false,
                 unknownMails = emptyList(),
                 unknownMailsTotal = 0,
                 trashState = MailFolderState(),
@@ -456,6 +468,8 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 senderBalancesLoading = false,
                 senderBalancesRefreshing = false,
                 senderBalancesError = null,
+                userSettings = AdminSettingsSlot(revision = it.userSettings.revision + 1L),
+                accountSettings = AdminSettingsSlot(revision = it.accountSettings.revision + 1L),
                 senderConfigAddress = null,
                 senderConfigLoading = false,
                 senderConfigCurrent = null,
@@ -706,7 +720,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         if (p.isSummary) MailNotificationDispatcher.dismissAll(appCtx, key)
         else if (p.mailId > 0L) MailNotificationDispatcher.dismissForReadMails(appCtx, key, setOf(p.mailId))
         senderConfigFetchJob?.cancel(); senderConfigFetchJob = null
-        _uiState.update { it.copy(currentTab = MainTab.ALL_MAILS, drawerFolder = DrawerFolder.ALL_MAIL, selectedMail = null, selectedSentMail = null, showSettingsScreen = false, showAdminCenterScreen = false, showSenderBalancesScreen = false, composeOpen = false, quickFilter = MailQuickFilter.ALL, credentialDialogAddress = null, senderConfigAddress = null, overlayDismissSeq = it.overlayDismissSeq + 1) }
+        _uiState.update { it.copy(currentTab = MainTab.ALL_MAILS, drawerFolder = DrawerFolder.ALL_MAIL, selectedMail = null, selectedSentMail = null, showSettingsScreen = false, showAdminCenterScreen = false, showSenderBalancesScreen = false, showAdminSystemSettingsScreen = false, composeOpen = false, quickFilter = MailQuickFilter.ALL, credentialDialogAddress = null, senderConfigAddress = null, overlayDismissSeq = it.overlayDismissSeq + 1) }
         val box = p.targetMailbox?.trim()?.takeIf { it.isNotEmpty() }
         if (st.session.authMode == AuthMode.ADMIN && box != null) openMailbox(box) else closeMailbox()
     }
@@ -748,7 +762,8 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             it.copy(
                 showSettingsScreen = false,
                 showAdminCenterScreen = true,
-                showSenderBalancesScreen = false
+                showSenderBalancesScreen = false,
+                showAdminSystemSettingsScreen = false
             )
         }
         refreshAdminStatistics()
@@ -756,13 +771,13 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
 
     fun closeAdminCenter() {
         _uiState.update {
-            it.copy(showAdminCenterScreen = false, showSenderBalancesScreen = false)
+            it.copy(showAdminCenterScreen = false, showSenderBalancesScreen = false, showAdminSystemSettingsScreen = false)
         }
     }
 
     fun openSenderBalances(forceRefresh: Boolean = false) {
         if (_uiState.value.session.authMode != AuthMode.ADMIN) return
-        _uiState.update { it.copy(showSettingsScreen = false, showSenderBalancesScreen = true) }
+        _uiState.update { it.copy(showSettingsScreen = false, showSenderBalancesScreen = true, showAdminSystemSettingsScreen = false) }
         if (forceRefresh || (!senderBalancesLoaded && !_uiState.value.senderBalancesLoading && !_uiState.value.senderBalancesRefreshing)) {
             refreshSenderBalances(isRefresh = false)
         }
@@ -770,6 +785,75 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
 
     fun closeSenderBalances() {
         _uiState.update { it.copy(showSenderBalancesScreen = false) }
+    }
+
+    fun openAdminSystemSettings() {
+        if (_uiState.value.session.authMode != AuthMode.ADMIN) return
+        _uiState.update { it.copy(showSettingsScreen = false, showSenderBalancesScreen = false, showAdminSystemSettingsScreen = true) }
+        val s = _uiState.value
+        if (!s.userSettings.loaded && !s.userSettings.busy) refreshAdminUserSettings(false)
+        if (!s.accountSettings.loaded && !s.accountSettings.busy) refreshAdminAccountSettings(false)
+    }
+    fun closeAdminSystemSettings() { _uiState.update { it.copy(showAdminSystemSettingsScreen = false) } }
+
+    fun refreshAdminUserSettings(isRefresh: Boolean = false, postSave: Boolean = false) {
+        if (_uiState.value.session.authMode != AuthMode.ADMIN || _uiState.value.userSettings.saving) return
+        val seq = ++userSettingsSeq; userSettingsJob?.cancel()
+        userSettingsJob = fetchSlot("注册设置", postSave, { seq == userSettingsSeq }, { it.userSettings }, { s, v -> s.copy(userSettings = v) }, repository::fetchAdminUserSettings)
+    }
+    fun saveAdminUserSettings(form: AdminUserSettingsForm) {
+        val st = _uiState.value; val raw = st.userSettings.rawJson ?: return
+        if (st.session.authMode != AuthMode.ADMIN || st.userSettings.saving) return
+        val err = validateVerifyMailSender(form.enableMailVerify, form.verifyMailSender, if (st.openSettings != null) st.availableDomains else emptyList()) ?: if (form.maxAddressCount < 0) "单用户最大邮箱数不能为负数" else null
+        if (err != null) { _uiState.update { it.toast(err) }; return }
+        userSettingsJob?.cancel(); userSettingsJob = null; userSettingsSeq++
+        userSaveJob = saveSlot("注册设置", { it.userSettings }, { s, v -> s.copy(userSettings = v) }, { repository.saveAdminUserSettings(raw, form) }) { refreshAdminUserSettings(true, true) }
+    }
+    fun refreshAdminAccountSettings(isRefresh: Boolean = false, postSave: Boolean = false) {
+        if (_uiState.value.session.authMode != AuthMode.ADMIN || _uiState.value.accountSettings.saving) return
+        val seq = ++accountSettingsSeq; accountSettingsJob?.cancel()
+        accountSettingsJob = fetchSlot("账号设置", postSave, { seq == accountSettingsSeq }, { it.accountSettings }, { s, v -> s.copy(accountSettings = v) }, repository::fetchAdminAccountSettings)
+    }
+    fun saveAdminAccountSettings(form: AdminAccountSettingsForm) {
+        val st = _uiState.value; val raw = st.accountSettings.rawJson ?: return
+        if (st.session.authMode != AuthMode.ADMIN || st.accountSettings.saving) return
+        accountSettingsJob?.cancel(); accountSettingsJob = null; accountSettingsSeq++
+        accountSaveJob = saveSlot("账号设置", { it.accountSettings }, { s, v -> s.copy(accountSettings = v) }, { repository.saveAdminAccountSettings(raw, form) }) { refreshAdminAccountSettings(true, true) }
+    }
+    private fun JmailUiState.toast(m: String) = copy(snackbarMessage = m, snackbarActionLabel = null, snackbarSeq = snackbarSeq + 1L)
+    private fun <T> fetchSlot(
+        lbl: String, postSave: Boolean, cur: () -> Boolean,
+        get: (JmailUiState) -> AdminSettingsSlot<T>, set: (JmailUiState, AdminSettingsSlot<T>) -> JmailUiState,
+        call: suspend () -> Result<Pair<T, String>>
+    ): Job {
+        val ep = sessionEpoch; val full = !get(_uiState.value).loaded
+        _uiState.update { s -> set(s, get(s).copy(loading = full, refreshing = !full, error = null)) }
+        return viewModelScope.launch {
+            call().onSuccess { (f, raw) ->
+                if (ep != sessionEpoch || !cur()) return@onSuccess
+                _uiState.update { s -> val c = get(s); set(s, c.copy(form = f, rawJson = raw, revision = c.revision + 1L, loading = false, refreshing = false, error = null)) }
+            }.onFailure { e ->
+                if (ep != sessionEpoch || !cur()) return@onFailure
+                val b = e.message ?: "获取${lbl}失败"; val m = if (postSave) "已保存${lbl}，但重拉失败：$b" else b
+                _uiState.update { s -> val c = get(s); val n = set(s, c.copy(loading = false, refreshing = false, error = if (c.loaded) null else b)); if (c.loaded) n.toast(m) else n }
+            }
+        }
+    }
+    private fun <T> saveSlot(
+        lbl: String, get: (JmailUiState) -> AdminSettingsSlot<T>, set: (JmailUiState, AdminSettingsSlot<T>) -> JmailUiState,
+        call: suspend () -> Result<Unit>, onSaved: () -> Unit
+    ): Job {
+        val ep = sessionEpoch
+        _uiState.update { s -> set(s, get(s).copy(saving = true, loading = false, refreshing = false)) }
+        return viewModelScope.launch {
+            call().onSuccess {
+                if (ep != sessionEpoch) return@onSuccess
+                _uiState.update { s -> set(s, get(s).copy(saving = false)).toast("已保存$lbl") }; onSaved()
+            }.onFailure { e ->
+                if (ep != sessionEpoch) return@onFailure
+                _uiState.update { s -> set(s, get(s).copy(saving = false)).toast(e.message ?: "保存${lbl}失败") }
+            }
+        }
     }
 
     fun refreshSenderBalances(isRefresh: Boolean = false) {
@@ -2236,4 +2320,15 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         lastUndoStateAction = null
         _uiState.update { it.copy(snackbarMessage = null, snackbarActionLabel = null) }
     }
+}
+
+internal fun validateVerifyMailSender(enabled: Boolean, raw: String, domains: List<String>): String? {
+    if (!enabled) return null
+    val s = raw.trim(); val al = domains.map { it.trim().lowercase() }.filter { it.isNotEmpty() }
+    if (s.isEmpty()) return "启用邮箱验证时必填"
+    val at = s.indexOf('@')
+    val ok = s.count { it == '@' } == 1 && !s.any { it.isWhitespace() } && at in 1 until s.lastIndex
+    val dom = if (ok) s.substring(at + 1).lowercase() else ""
+    if (!dom.contains('.') || dom.startsWith('.') || dom.endsWith('.')) return "请输入完整地址（如 noreply@${al.firstOrNull() ?: "jpedu.asia"}）"
+    return if (al.isNotEmpty() && dom !in al) "发件人域名须在本域列表内：${al.joinToString("、")}" else null
 }

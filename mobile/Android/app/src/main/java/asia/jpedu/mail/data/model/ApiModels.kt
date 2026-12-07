@@ -263,3 +263,26 @@ data class LocalDraft(
     val isHtml: Boolean = false,
     val updatedAtMillis: Long = 0L
 )
+
+data class AdminSettingsSlot<T>(
+    val form: T? = null, val rawJson: String? = null, val revision: Long = 0L,
+    val loading: Boolean = false, val refreshing: Boolean = false,
+    val saving: Boolean = false, val error: String? = null
+) {
+    val loaded: Boolean get() = form != null && rawJson != null
+    val busy: Boolean get() = loading || refreshing || saving
+}
+
+data class AdminUserSettingsForm(
+    val enable: Boolean = false, val enableMailVerify: Boolean = false,
+    val verifyMailSender: String = "", val enableMailAllowList: Boolean = false,
+    val mailAllowList: List<String> = emptyList(), val maxAddressCount: Int = 5,
+    val enableEmailCheckRegex: Boolean = false, val emailCheckRegex: String = ""
+)
+
+data class AdminAccountSettingsForm(
+    val blockList: List<String> = emptyList(), val sendBlockList: List<String> = emptyList(),
+    val verifiedAddressList: List<String> = emptyList(), val fromBlockList: List<String> = emptyList(),
+    val noLimitSendAddressList: List<String> = emptyList(),
+    val enableSubdomainMatch: Boolean = false, val passthroughKeys: List<String> = emptyList()
+)

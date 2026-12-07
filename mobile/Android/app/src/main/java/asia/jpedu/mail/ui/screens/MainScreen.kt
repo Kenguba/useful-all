@@ -167,6 +167,7 @@ private enum class TopOverlayScreen {
     MAIN,
     ADMIN_CENTER,
     SENDER_BALANCES,
+    ADMIN_SYSTEM_SETTINGS,
     SETTINGS,
     COMPOSE,
     MAIL_DETAIL,
@@ -263,6 +264,7 @@ fun MainScreen(
         state.composeOpen -> TopOverlayScreen.COMPOSE
         state.selectedSentMail != null -> TopOverlayScreen.SENT_DETAIL
         state.selectedMail != null -> TopOverlayScreen.MAIL_DETAIL
+        isAdmin && state.showAdminSystemSettingsScreen -> TopOverlayScreen.ADMIN_SYSTEM_SETTINGS
         isAdmin && state.showSenderBalancesScreen -> TopOverlayScreen.SENDER_BALANCES
         isAdmin && state.showAdminCenterScreen -> TopOverlayScreen.ADMIN_CENTER
         else -> TopOverlayScreen.MAIN
@@ -288,6 +290,7 @@ fun MainScreen(
             state.composeOpen -> viewModel.closeCompose(saveCurrent = true)
             state.selectedSentMail != null -> viewModel.closeSentMail()
             state.selectedMail != null -> viewModel.closeMailDetail()
+            isAdmin && state.showAdminSystemSettingsScreen -> viewModel.closeAdminSystemSettings()
             isAdmin && state.showSenderBalancesScreen -> viewModel.closeSenderBalances()
             isAdmin && state.showAdminCenterScreen -> viewModel.closeAdminCenter()
             state.isSelectionMode -> viewModel.clearSelection()
@@ -302,9 +305,9 @@ fun MainScreen(
         targetState = activeOverlay,
         transitionSpec = {
             val isForward = (targetState != TopOverlayScreen.MAIN && initialState == TopOverlayScreen.MAIN) ||
-                (initialState == TopOverlayScreen.ADMIN_CENTER && targetState == TopOverlayScreen.SENDER_BALANCES)
+                (initialState == TopOverlayScreen.ADMIN_CENTER && (targetState == TopOverlayScreen.SENDER_BALANCES || targetState == TopOverlayScreen.ADMIN_SYSTEM_SETTINGS))
             val isBackward = (targetState == TopOverlayScreen.MAIN && initialState != TopOverlayScreen.MAIN) ||
-                (initialState == TopOverlayScreen.SENDER_BALANCES && targetState == TopOverlayScreen.ADMIN_CENTER)
+                ((initialState == TopOverlayScreen.SENDER_BALANCES || initialState == TopOverlayScreen.ADMIN_SYSTEM_SETTINGS) && targetState == TopOverlayScreen.ADMIN_CENTER)
             if (isForward) {
                 (slideInHorizontally { it / 6 } + fadeIn()) togetherWith fadeOut()
             } else if (isBackward) {
@@ -323,6 +326,7 @@ fun MainScreen(
                     onBack = { viewModel.closeAdminCenter() },
                     onRefreshStats = { viewModel.refreshAdminStatistics() },
                     onOpenSenderBalances = { viewModel.openSenderBalances() },
+                    onOpenSystemSettings = { viewModel.openAdminSystemSettings() },
                     onOpenMailboxes = {
                         viewModel.closeAdminCenter()
                         viewModel.selectTab(MainTab.MAILBOXES)
@@ -339,6 +343,11 @@ fun MainScreen(
                     onEditSender = { item -> viewModel.openSenderConfig(item.address, item) }
                 )
             }
+            TopOverlayScreen.ADMIN_SYSTEM_SETTINGS -> AdminSystemSettingsScreen(
+                state, snackbarHostState, { viewModel.closeAdminSystemSettings() },
+                { viewModel.refreshAdminUserSettings(it) }, { viewModel.saveAdminUserSettings(it) },
+                { viewModel.refreshAdminAccountSettings(it) }, { viewModel.saveAdminAccountSettings(it) }
+            )
             TopOverlayScreen.SETTINGS -> {
                 SettingsScreen(
                     state = state,
@@ -2676,6 +2685,7 @@ private fun AdminCenterScreen(
     onBack: () -> Unit,
     onRefreshStats: () -> Unit,
     onOpenSenderBalances: () -> Unit,
+    onOpenSystemSettings: () -> Unit,
     onOpenMailboxes: () -> Unit,
     onOpenCreateDialog: () -> Unit
 ) {
@@ -2753,6 +2763,10 @@ private fun AdminCenterScreen(
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(22.dp)
                         )
+                    }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                    AdminEntryRow("系统设置", "注册策略、验证发件人与收发拦截名单", null, onOpenSystemSettings) {
+                        Icon(Icons.Default.Settings, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
                     }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
                     val mailboxCount = state.adminStatistics?.addressCount ?: state.addressesTotal
@@ -3236,7 +3250,7 @@ private fun MailboxListPane(
 }
 
 @Composable
-private fun ErrorEmptyState(message: String, onRetry: () -> Unit) {
+internal fun ErrorEmptyState(message: String, onRetry: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
