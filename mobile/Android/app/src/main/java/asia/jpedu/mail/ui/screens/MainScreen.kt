@@ -128,8 +128,6 @@ import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -228,6 +226,7 @@ fun MainScreen(
     var showBatchPermDeleteConfirm by remember { mutableStateOf(false) }
     var showEmptyTrashConfirm by remember { mutableStateOf(false) }
     var backToDrawer by remember { mutableStateOf(false) }
+    var unknownBackToDrawer by remember { mutableStateOf(false) }
 
     val fabExpanded by remember {
         derivedStateOf {
@@ -320,7 +319,7 @@ fun MainScreen(
             inSingleMailboxView -> viewModel.closeMailbox()
             state.drawerFolder != DrawerFolder.ALL_MAIL -> {
                 viewModel.selectDrawerFolder(DrawerFolder.ALL_MAIL)
-                if (backToDrawer) { backToDrawer = false; scope.launch { drawerState.open() } }
+                if (unknownBackToDrawer) { unknownBackToDrawer = false; scope.launch { drawerState.open() } }
             }
             drawerState.isOpen -> scope.launch { drawerState.close() }
         }
@@ -329,8 +328,8 @@ fun MainScreen(
     LaunchedEffect(activeOverlay, showAccountPanel, showCreateDialog) {
         if (backToDrawer && activeOverlay == TopOverlayScreen.MAIN && !showAccountPanel && !showCreateDialog) { backToDrawer = false; drawerState.open() }
     }
-    LaunchedEffect(state.drawerFolder) {
-        if (state.drawerFolder != DrawerFolder.UNKNOWN_MAILS) backToDrawer = false
+    LaunchedEffect(state.drawerFolder, state.currentTab) {
+        if (state.drawerFolder != DrawerFolder.UNKNOWN_MAILS || state.currentTab != MainTab.ALL_MAILS) unknownBackToDrawer = false
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -465,6 +464,7 @@ fun MainScreen(
                     onOpenCreateDialog = { showCreateDialog = true },
                     onOpenAccountPanel = { showAccountPanel = true },
                     onDrawerPageOpen = { backToDrawer = true },
+                    onUnknownDrawerPageOpen = { unknownBackToDrawer = true },
                     onRequestDeleteMailbox = { pendingDeleteMailbox = it },
                     onRequestClearInbox = { pendingClearInboxMailbox = it },
                     onRequestClearSent = { pendingClearSentMailbox = it },
@@ -788,6 +788,7 @@ private fun MainScaffoldContent(
     onOpenCreateDialog: () -> Unit,
     onOpenAccountPanel: () -> Unit,
     onDrawerPageOpen: () -> Unit,
+    onUnknownDrawerPageOpen: () -> Unit,
     onRequestDeleteMailbox: (AddressItemDto) -> Unit,
     onRequestClearInbox: (AddressItemDto) -> Unit,
     onRequestClearSent: (AddressItemDto) -> Unit,
@@ -798,6 +799,7 @@ private fun MainScaffoldContent(
     val scope = rememberCoroutineScope()
     // 抽屉呼出通用路:openFromDrawer 关抽屉+登记来源+打开目标一处完成(返回自动回抽屉);switchInDrawer 只关抽屉+切换、不登记来源
     val openFromDrawer: (() -> Unit) -> Unit = { open -> scope.launch { drawerState.close() }; onDrawerPageOpen(); open() }
+    val openUnknownFromDrawer: (() -> Unit) -> Unit = { open -> scope.launch { drawerState.close() }; onUnknownDrawerPageOpen(); open() }
     val switchInDrawer: (() -> Unit) -> Unit = { act -> scope.launch { drawerState.close() }; act() }
     val isMailboxTab = isAdmin && state.currentTab == MainTab.MAILBOXES && !inSingleMailboxView
     val zoneActive = remember { mutableStateOf(false) }
@@ -948,7 +950,7 @@ private fun MainScaffoldContent(
                                 label = "未知邮件",
                                 badge = state.unknownMailsTotal.takeIf { it > 0 }?.toString(),
                                 selected = !isMailboxTab && state.drawerFolder == DrawerFolder.UNKNOWN_MAILS,
-                                onClick = { openFromDrawer { viewModel.selectDrawerFolder(DrawerFolder.UNKNOWN_MAILS) } }
+                                onClick = { openUnknownFromDrawer { viewModel.selectDrawerFolder(DrawerFolder.UNKNOWN_MAILS) } }
                             ) {
                                 Icon(Icons.Default.HelpOutline, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
                             },
@@ -1249,6 +1251,7 @@ private fun SwipeZoneFeedbackLayer(zoneActive: MutableState<Boolean>, linePercen
                         val off = drawerState.offset
                         val bulge = if (off > 0f) cap * (1f - 1f / (0.55f * off / cap + 1f)) * a else 0f
                         val edge = stripW + bulge
+                        if (edge <= 0f) return@drawWithContent
                         drawPath(
                             path = Path().apply {
                                 moveTo(0f, 0f)
