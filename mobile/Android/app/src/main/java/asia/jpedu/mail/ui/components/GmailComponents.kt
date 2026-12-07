@@ -81,6 +81,7 @@ import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -102,6 +103,8 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -498,11 +501,19 @@ fun SwipeableMailListRow(
     }
 
     val deleteBgColor = if (isDark) Color(0xFFB3261E) else Color(0xFFD93025)
-    val starBgColor = if (isDark) Color(0xFF9A5B00) else Color(0xFFB06000)
+    val starBgColor = Color(0xFF316A35)
     val padHPx = with(density) { 10.dp.roundToPx() }
     val padVPx = with(density) { 3.dp.roundToPx() }
     val gapPx = with(density) { 6.dp.roundToPx() }
     val fadeRangePx = with(density) { 24.dp.toPx() }.coerceAtLeast(1f)
+
+    val baseViewConfiguration = LocalViewConfiguration.current
+    val swipeViewConfiguration = remember(baseViewConfiguration) {
+        object : ViewConfiguration by baseViewConfiguration {
+            override val touchSlop: Float
+                get() = baseViewConfiguration.touchSlop * 3f
+        }
+    }
 
     AnimatedVisibility(
         visible = !isDismissed,
@@ -510,78 +521,80 @@ fun SwipeableMailListRow(
         exit = shrinkVertically(animationSpec = tween(200)) + fadeOut(animationSpec = tween(140)),
         modifier = modifier
     ) {
-        SwipeToDismissBox(
-            state = dismissState,
-            enableDismissFromStartToEnd = !isSelectionMode,
-            enableDismissFromEndToStart = !isSelectionMode,
-            gesturesEnabled = !isSelectionMode,
-            backgroundContent = {
-                val isDelete = swipeDirection == SwipeToDismissBoxValue.EndToStart
-                val isStar = swipeDirection == SwipeToDismissBoxValue.StartToEnd
-                val pillColor = when {
-                    isDelete -> deleteBgColor
-                    isStar -> starBgColor
-                    else -> Color.Transparent
-                }
-                Box(modifier = Modifier.fillMaxSize()) {
-                    if (isDelete || isStar) {
-                        Box(
-                            modifier = Modifier
-                                .layout { measurable, constraints ->
-                                    val raw = runCatching { dismissState.requireOffset() }.getOrDefault(0f)
-                                    val offsetPx = if (raw.isFinite()) raw else 0f
-                                    val maxPillW = (constraints.maxWidth - padHPx * 2).coerceAtLeast(0)
-                                    val pillH = (constraints.maxHeight - padVPx * 2).coerceAtLeast(0)
-                                    val pillW = (abs(offsetPx) - gapPx).roundToInt().coerceIn(0, maxPillW)
-                                    val placeable = measurable.measure(Constraints.fixed(pillW, pillH))
-                                    layout(constraints.maxWidth, constraints.maxHeight) {
-                                        if (pillW > 0) {
-                                            val x = if (offsetPx >= 0f) {
-                                                padHPx
-                                            } else {
-                                                constraints.maxWidth - padHPx - pillW
+        CompositionLocalProvider(LocalViewConfiguration provides swipeViewConfiguration) {
+            SwipeToDismissBox(
+                state = dismissState,
+                enableDismissFromStartToEnd = !isSelectionMode,
+                enableDismissFromEndToStart = !isSelectionMode,
+                gesturesEnabled = !isSelectionMode,
+                backgroundContent = {
+                    val isDelete = swipeDirection == SwipeToDismissBoxValue.EndToStart
+                    val isStar = swipeDirection == SwipeToDismissBoxValue.StartToEnd
+                    val pillColor = when {
+                        isDelete -> deleteBgColor
+                        isStar -> starBgColor
+                        else -> Color.Transparent
+                    }
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        if (isDelete || isStar) {
+                            Box(
+                                modifier = Modifier
+                                    .layout { measurable, constraints ->
+                                        val raw = runCatching { dismissState.requireOffset() }.getOrDefault(0f)
+                                        val offsetPx = if (raw.isFinite()) raw else 0f
+                                        val maxPillW = (constraints.maxWidth - padHPx * 2).coerceAtLeast(0)
+                                        val pillH = (constraints.maxHeight - padVPx * 2).coerceAtLeast(0)
+                                        val pillW = (abs(offsetPx) - gapPx).roundToInt().coerceIn(0, maxPillW)
+                                        val placeable = measurable.measure(Constraints.fixed(pillW, pillH))
+                                        layout(constraints.maxWidth, constraints.maxHeight) {
+                                            if (pillW > 0) {
+                                                val x = if (offsetPx >= 0f) {
+                                                    padHPx
+                                                } else {
+                                                    constraints.maxWidth - padHPx - pillW
+                                                }
+                                                placeable.placeRelative(x, padVPx)
                                             }
-                                            placeable.placeRelative(x, padVPx)
                                         }
                                     }
-                                }
-                                .clip(CircleShape)
-                                .clipToBounds()
-                                .background(pillColor),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = if (isDelete) Icons.Default.DeleteOutline else if (isStarred) Icons.Default.StarBorder else Icons.Default.Star,
-                                contentDescription = if (isDelete) "滑动删除" else if (isStarred) "取消星标" else "添加星标",
-                                tint = Color.White,
-                                modifier = Modifier
-                                    .requiredSize(22.dp)
-                                    .graphicsLayer {
-                                        val raw = runCatching { dismissState.requireOffset() }.getOrDefault(0f)
-                                        val revealed = if (raw.isFinite()) (abs(raw) - gapPx).coerceAtLeast(0f) else 0f
-                                        alpha = (revealed / fadeRangePx).coerceIn(0f, 1f)
-                                        val s = iconScaleState.value
-                                        scaleX = s
-                                        scaleY = s
-                                    }
-                            )
+                                    .clip(CircleShape)
+                                    .clipToBounds()
+                                    .background(pillColor),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = if (isDelete) Icons.Default.DeleteOutline else if (isStarred) Icons.Default.StarBorder else Icons.Default.Star,
+                                    contentDescription = if (isDelete) "滑动删除" else if (isStarred) "取消星标" else "添加星标",
+                                    tint = Color.White,
+                                    modifier = Modifier
+                                        .requiredSize(22.dp)
+                                        .graphicsLayer {
+                                            val raw = runCatching { dismissState.requireOffset() }.getOrDefault(0f)
+                                            val revealed = if (raw.isFinite()) (abs(raw) - gapPx).coerceAtLeast(0f) else 0f
+                                            alpha = (revealed / fadeRangePx).coerceIn(0f, 1f)
+                                            val s = iconScaleState.value
+                                            scaleX = s
+                                            scaleY = s
+                                        }
+                                )
+                            }
                         }
                     }
                 }
+            ) {
+                MailListRow(
+                    mail = mail,
+                    showRecipientBadge = showRecipientBadge,
+                    isStarred = isStarred,
+                    isSelected = isSelected,
+                    isSelectionMode = isSelectionMode,
+                    onClick = onClick,
+                    onLongClick = onLongClick,
+                    onAvatarClick = onAvatarClick,
+                    onStarClick = onStarClick,
+                    menuContent = menuContent
+                )
             }
-        ) {
-            MailListRow(
-                mail = mail,
-                showRecipientBadge = showRecipientBadge,
-                isStarred = isStarred,
-                isSelected = isSelected,
-                isSelectionMode = isSelectionMode,
-                onClick = onClick,
-                onLongClick = onLongClick,
-                onAvatarClick = onAvatarClick,
-                onStarClick = onStarClick,
-                menuContent = menuContent
-            )
         }
     }
 }
