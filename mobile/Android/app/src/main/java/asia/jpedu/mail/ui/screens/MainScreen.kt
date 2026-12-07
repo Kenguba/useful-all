@@ -1380,24 +1380,27 @@ private fun SwipeZoneFeedbackLayer(zoneActive: MutableState<Boolean>, linePercen
 // 右区起手/纵滑/左滑/点击/长按一律不干预,行滑动与列表滚动保持现行仲裁;
 // 认领期间(含 blockOnly)置位共享 zoneActive,由内容层 SwipeZoneFeedbackLayer 全高绘制 T1 区域反馈(顶栏到列表底整片淡亮),手势结束即灭。
 @Composable
-private fun Modifier.swipeDrawerZone(linePercent: Int, blockOnly: Boolean, drawerState: FollowDrawerState, zoneActive: MutableState<Boolean>): Modifier {
+private fun Modifier.swipeDrawerZone(linePercent: Int, blockOnly: Boolean, drawerState: FollowDrawerState, zoneActive: MutableState<Boolean>, scrolling: () -> Boolean = { false }): Modifier {
     val scope = rememberCoroutineScope()
     var settleJob by remember { mutableStateOf<Job?>(null) }
     return pointerInput(linePercent, blockOnly, drawerState) {
         awaitPointerEventScope {
             while (true) {
                 val down = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.changedToDown() } ?: continue
-                if (down.position.x >= size.width * linePercent / 100f) continue
+                if (scrolling() || down.position.x >= size.width * linePercent / 100f) continue
                 val pid = down.id
                 var dx = 0f
                 var dy = 0f
                 var fired = false
                 var done = false
+                var settled = false
                 val tracker = VelocityTracker()
                 tracker.addPosition(down.uptimeMillis, down.position)
                 try {
                     while (!done) {
-                        val ch = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == pid } ?: break
+                        val ev = awaitPointerEvent(PointerEventPass.Initial)
+                        val ch = ev.changes.firstOrNull { it.id == pid } ?: break
+                        if (fired) ev.changes.forEach { if (it.id != pid) it.consume() }
                         tracker.addPosition(ch.uptimeMillis, ch.position)
                         if (fired) {
                             if (!blockOnly) drawerState.dispatchDrag(ch.positionChange().x)
@@ -1423,10 +1426,12 @@ private fun Modifier.swipeDrawerZone(linePercent: Int, blockOnly: Boolean, drawe
                         if (!ch.pressed) done = true
                     }
                     if (fired && !blockOnly) {
+                        settled = true
                         val velocityX = tracker.calculateVelocity().x
                         settleJob = scope.launch { drawerState.settleDrag(velocityX) }
                     }
                 } finally {
+                    if (fired && !blockOnly && !settled) settleJob = scope.launch { drawerState.settleDrag(0f) }
                     zoneActive.value = false
                 }
             }
@@ -1582,7 +1587,7 @@ private fun MailListPane(
                         contentPadding = PaddingValues(bottom = 88.dp, top = 0.dp),
                         modifier = Modifier
                             .fillMaxSize()
-                            .swipeDrawerZone(state.swipeLinePercent, state.isSelectionMode, drawerState, zoneActive)
+                            .swipeDrawerZone(state.swipeLinePercent, state.isSelectionMode, drawerState, zoneActive) { listState.isScrollInProgress }
                     ) {
                         item(key = "section_header") {
                             Row(
@@ -1770,11 +1775,10 @@ private fun SendboxListPane(
                 }
             }
             else -> {
+                val sentSt = rememberLazyListState()
                 LazyColumn(
-                    contentPadding = PaddingValues(bottom = 88.dp, top = 4.dp),
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .swipeDrawerZone(state.swipeLinePercent, false, drawerState, zoneActive)
+                    state = sentSt, contentPadding = PaddingValues(bottom = 88.dp, top = 4.dp),
+                    modifier = Modifier.fillMaxSize().swipeDrawerZone(state.swipeLinePercent, false, drawerState, zoneActive) { sentSt.isScrollInProgress }
                 ) {
                     item(key = "sent_header") {
                         Text(
@@ -3572,11 +3576,10 @@ private fun MailboxListPane(
                 }
             }
             else -> {
+                val addrSt = rememberLazyListState()
                 LazyColumn(
-                    contentPadding = PaddingValues(bottom = 88.dp, top = 4.dp),
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .swipeDrawerZone(state.swipeLinePercent, false, drawerState, zoneActive)
+                    state = addrSt, contentPadding = PaddingValues(bottom = 88.dp, top = 4.dp),
+                    modifier = Modifier.fillMaxSize().swipeDrawerZone(state.swipeLinePercent, false, drawerState, zoneActive) { addrSt.isScrollInProgress }
                 ) {
                     item(key = "addr_header") {
                         Text(

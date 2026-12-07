@@ -25,6 +25,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -225,15 +226,16 @@ fun FollowNavigationDrawer(
         // 面板宽一律由调用方按当前模式比例算好的 drawerWidth 决定(整页档默认比例 100 即全宽;比例改小按比例收窄,对位正本 ratio 驱动)。
         val effWidth = drawerWidth
         val widthPx = with(density) { effWidth.toPx() }
+        var anchorW by remember { mutableFloatStateOf(Float.NaN) }
         SideEffect {
             state.openOffsetPx = widthPx
             state.screenWidthPx = with(density) { maxWidth.toPx() }
-            state.anchoredState.updateAnchors(
-                DraggableAnchors {
-                    FollowDrawerValue.Closed at 0f
-                    FollowDrawerValue.Open at widthPx
-                }
-            )
+            if (widthPx > 0f && widthPx != anchorW) {
+                anchorW = widthPx
+                state.anchoredState.updateAnchors(DraggableAnchors {
+                    FollowDrawerValue.Closed at 0f; FollowDrawerValue.Open at widthPx
+                })
+            }
         }
         // gateDragging 卡死兜底:手势取消漏走 settleDrag 时滞留 true 令 Push 命中框永不右移、穿透复现;
         // 偏移静止于任一锚点且喂入静默满 500ms 即自动复位(拖拽中喂入持续刷新,兜底不触发、shift 恒 0)。
