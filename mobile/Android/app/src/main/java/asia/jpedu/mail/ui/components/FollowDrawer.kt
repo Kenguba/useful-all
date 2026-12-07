@@ -17,17 +17,25 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -41,6 +49,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -72,6 +81,9 @@ class FollowDrawerState internal constructor(
 ) {
     internal var openOffsetPx: Float = 0f
     internal var screenWidthPx: Float = 0f
+    internal var gateDragging: Boolean by mutableStateOf(false)
+    /** 最近一次闸门喂入时刻(兜底静默判据,非快照量)。 */
+    internal var lastGateDragMs: Long = 0L
 
     /** 与原 DrawerState.isOpen 对齐:当前锚点值是否为 Open(拖拽过半即翻转)。 */
     val isOpen: Boolean
@@ -83,25 +95,37 @@ class FollowDrawerState internal constructor(
 
     /** 打开进度 0..1(面板几何、手势门与 mask 用;缩放/圆角驱动量见 ratio)。 */
     val progress: Float
-        get() = if (openOffsetPx > 0f) (offset / openOffsetPx).coerceIn(0f, 1f) else 0f
+        get() {
+            val o = offset
+            return if (openOffsetPx > 0f) (o / openOffsetPx).coerceIn(0f, 1f) else 0f
+        }
 
     /**
      * 侧栏宽占屏宽比 r=当前已露侧栏宽/屏幕全宽(ken 定版:缩放/圆角/阴影的共同驱动量;mask 另按 progress 驱动、终值恒 0.46)。
      * 覆盖/推动档面板仅约屏宽 70%,全开 r 只到约 0.7;只有侧栏真全屏时 r 才恰好到 1。
      */
     val ratio: Float
-        get() = if (screenWidthPx > 0f) (offset / screenWidthPx).coerceIn(0f, 1f) else 0f
+        get() {
+            val o = offset
+            return if (screenWidthPx > 0f) (o / screenWidthPx).coerceIn(0f, 1f) else 0f
+        }
 
     suspend fun open() {
+        gateDragging = false
         anchoredState.animateTo(FollowDrawerValue.Open)
     }
 
     suspend fun close() {
+        gateDragging = false
         anchoredState.animateTo(FollowDrawerValue.Closed)
     }
 
     /** 闸门拖拽:直接喂位移增量,抽屉跟随手指移动。 */
-    fun dispatchDrag(delta: Float): Float = anchoredState.dispatchRawDelta(delta)
+    fun dispatchDrag(delta: Float): Float {
+        gateDragging = true
+        lastGateDragMs = System.currentTimeMillis()
+        return anchoredState.dispatchRawDelta(delta)
+    }
 
     /**
      * 闸门松手:按当前速度 settle 到最近锚点(抽屉自身的位置/速度阈值判定去留)。
@@ -109,6 +133,7 @@ class FollowDrawerState internal constructor(
      * 超过封顶不再更快——快拉时弹簧接住的能量过大正是回弹晃动过重的主因;400.dp/s 判定阈值不动。
      */
     suspend fun settleDrag(velocity: Float) {
+        gateDragging = false
         anchoredState.settle(velocity.coerceIn(-1500f, 1500f))
     }
 }
@@ -168,6 +193,19 @@ fun FollowNavigationDrawer(
                 }
             )
         }
+        // gateDragging 卡死兜底:手势取消漏走 settleDrag 时滞留 true 令 Push 命中框永不右移、穿透复现;
+        // 偏移静止于任一锚点且喂入静默满 500ms 即自动复位(拖拽中喂入持续刷新,兜底不触发、shift 恒 0)。
+        LaunchedEffect(state) {
+            snapshotFlow { state.gateDragging }.collect { dragging ->
+                if (!dragging) return@collect
+                while (state.gateDragging) {
+                    delay(100)
+                    val o = state.offset
+                    val atAnchor = o <= 0f || (state.openOffsetPx > 0f && o >= state.openOffsetPx)
+                    if (atAnchor && System.currentTimeMillis() - state.lastGateDragMs >= 500L) state.gateDragging = false
+                }
+            }
+        }
         val panel: @Composable () -> Unit = {
             Box(
                 modifier = Modifier
@@ -186,26 +224,16 @@ fun FollowNavigationDrawer(
                                 transformOrigin = TransformOrigin(0f, 0.5f)
                             }
                         } else {
-                            // 面板在页面上投柔和阴影卖深度(与 Push 内容影同口径 16.dp×r;形状对位面板圆角、clip 关,影落在页面一侧不画硬边)。
+                            // 面板右侧投 16.dp×r 柔和接缝影(自绘多阶圆角衰减,不受 HWUI 顶光/ROM shadowAlpha 压弱)。
                             Modifier.offset { IntOffset((state.offset.roundToInt() - widthPx.roundToInt()).coerceAtMost(0), 0) }
-                                .graphicsLayer {
-                                    shadowElevation = 16.dp.toPx() * state.ratio
-                                    shape = RoundedCornerShape(topEnd = 18.dp, bottomEnd = 18.dp)
-                                    clip = false
+                                .drawWithContent {
+                                    drawSeamShadow(state.ratio, 18.dp.toPx(), onLeft = false)
+                                    drawContent()
                                 }
                         }
                     )
-                    .pointerInput(Unit) {
-                        // 面板触摸兜底消费:Main 段在本节点修饰链里晚于 anchoredDraggable、且晚于面板子节点
-                        // (行/格子点击、抽屉自身竖滚都在 Main 段先处理),剩下的未消费事件(如面板处竖拖——
-                        // 抽屉竖滚滚不动时不消费、Surface 与行本身不消费拖动)在此全量吃掉,不许穿透到
-                        // 背后主界面列表(scrim 只守面板右缘以外,面板区此前无总消费口,即穿透根因)。
-                        awaitPointerEventScope {
-                            while (true) {
-                                awaitPointerEvent(PointerEventPass.Main).changes.forEach { it.consume() }
-                            }
-                        }
-                    }
+                    // 同 Material3 Surface:空 pointerInput 节点即阻断 Box 下层兄弟命中,不在 Main 段 consume 以免 Final 段取消子项点击/滚动/横拖。
+                    .pointerInput(Unit) {}
                     .anchoredDraggable(state = state.anchoredState, orientation = Orientation.Horizontal)
                     .semantics {
                         if (state.offset <= 0f) invisibleToUser()
@@ -218,20 +246,29 @@ fun FollowNavigationDrawer(
         // 位移/下沉缩放只走绘制变换、不进 graphicsLayer:图层变换会经坐标逆映射污染手势
         // 坐标(缩放放大 1/s、位移令速度采样≈0);绘制变换不动坐标系。缩放严格 1-0.14×r
         // (r=侧栏宽/屏宽,见 state.ratio,钳 [0,1];侧栏全屏才到 0.86),正中锚、无额外缓动。
+        // Push 非闸门拖拽期间同步右移布局命中框,释放 [0, offset) 给下层 panel;闸门拖拽中保持 0 防手势坐标畸变(保 00032R 不变量)。
+        val pushHitShift: () -> Int = {
+            if (mode == FollowDrawerMode.Push && state.offset > 0f && !state.gateDragging) state.offset.roundToInt() else 0
+        }
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .offset { IntOffset(pushHitShift(), 0) }
                 .drawWithContent {
+                    val shift = pushHitShift().toFloat()
                     // mask 单层构图(全开等效 alpha 恒 0.46):Overlay/FullPage 只由 scrim 单层承担;
                     // Push 露出区(面板右缘以外)在此打底 0.46×progress,内容本体由其内 mask 同值承担,互不叠加。
-                    if (mode == FollowDrawerMode.Push) drawRect(color = Color.Black, alpha = 0.46f * state.progress, topLeft = Offset(state.offset, 0f), size = Size(size.width - state.offset, size.height))
-                    val tx = if (mode == FollowDrawerMode.Overlay) 0f else state.offset
+                    if (mode == FollowDrawerMode.Push && state.progress > 0f) {
+                        drawRect(color = Color.Black, alpha = 0.46f * state.progress, topLeft = Offset(state.offset - shift, 0f), size = Size((size.width - state.offset).coerceAtLeast(0f), size.height))
+                    }
+                    val tx = (if (mode == FollowDrawerMode.Overlay) 0f else state.offset) - shift
                     // Push 对 ken 定版层级:主界面全尺寸(不缩放)右移压住侧栏,自身圆角+阴影落在侧栏之上、右缘出屏;
                     // 缩放档只剩 Overlay 一档(1-0.14×r)。
                     val s = if (mode == FollowDrawerMode.Overlay) 1f - 0.14f * state.ratio else 1f
                     with(drawContext.canvas) {
                         save()
                         translate(tx, 0f)
+                        if (mode == FollowDrawerMode.Push) drawSeamShadow(state.ratio, 18.dp.toPx() * state.ratio, onLeft = true)
                         translate(size.width / 2f, size.height / 2f)
                         scale(s, s)
                         translate(-size.width / 2f, -size.height / 2f)
@@ -244,8 +281,7 @@ fun FollowNavigationDrawer(
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer {
-                        // 恒等变换图层:主场四角圆角(18.dp×r)+推动档阴影(16.dp×r)。
-                        if (mode == FollowDrawerMode.Push) shadowElevation = 16.dp.toPx() * state.ratio
+                        // 恒等变换图层:主场四角圆角(18.dp×r);推动档接缝影改由外层 drawSeamShadow 确定性绘制。
                         shape = RoundedCornerShape(18.dp * state.ratio)
                         clip = state.progress > 0f
                     }
@@ -295,7 +331,7 @@ private fun Modifier.maskGestures(
                 when (event.type) {
                     PointerEventType.Press -> {
                         if (tapId != null) tapMoved = true
-                        if (state.progress > 0f && change.position.x > rightEdge()) {
+                        if (state.progress > 0f && change.position.x >= rightEdge()) {
                             blocked += change.id
                             change.consume()
                             if (tapId == null) {
@@ -324,7 +360,7 @@ private fun Modifier.maskGestures(
                         blocked -= change.id
                     }
                     PointerEventType.Scroll -> {
-                        if (state.progress > 0f && change.position.x > rightEdge()) change.consume()
+                        if (state.progress > 0f && change.position.x >= rightEdge()) change.consume()
                     }
                     else -> Unit
                 }
@@ -336,10 +372,9 @@ private fun Modifier.maskGestures(
 /** 推动档的点按关闭层:透明层随内容层右移同幅覆盖内容区(对位正本 dismiss 层跟随 pageX)。 */
 @Composable
 private fun FollowDrawerPushDismiss(state: FollowDrawerState, onClose: () -> Unit) {
-    // 可见性直读 progress(组合期读快照即订阅 offset),不经 derivedStateOf:其记录只订阅首算时
-    // 读到的状态,progress 被 openOffsetPx 守卫(SideEffect 前为 0)短路漏读 offset 时,记录空
-    // 依赖便永不重算、整层永不进组合树——遮罩不画、触摸不拦的根因。
-    if (state.progress <= 0f) return
+    // 直判 offset > 0f(无非快照宽度守卫短路),首帧必订阅 anchoredState.offset 且仅在 0↔>0 边界重组。
+    val visible by remember(state) { derivedStateOf { state.offset > 0f } }
+    if (!visible) return
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -350,8 +385,9 @@ private fun FollowDrawerPushDismiss(state: FollowDrawerState, onClose: () -> Uni
 
 @Composable
 private fun FollowDrawerScrim(state: FollowDrawerState, onClose: () -> Unit) {
-    // 可见性直读 progress(理由见 FollowDrawerPushDismiss 注),不经 derivedStateOf。
-    if (state.progress <= 0f) return
+    // 同 FollowDrawerPushDismiss:无短路守卫,首帧必订阅 offset 且避免拖拽逐帧重组。
+    val visible by remember(state) { derivedStateOf { state.offset > 0f } }
+    if (!visible) return
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -363,4 +399,33 @@ private fun FollowDrawerScrim(state: FollowDrawerState, onClose: () -> Unit) {
                 drawRect(color = Color.Black, alpha = 0.46f * state.progress)
             }
     )
+}
+
+/**
+ * 接缝柔和阴影(16.dp×r,三档共用):用 clipRect 限定在接缝窄带内以 12 阶二次间距圆角矩形叠画,
+ * 贴合 18.dp 圆角无方角探出、无全屏过绘,也不受 Android HWUI 顶光方向(Push 左缘背光)与系统 shadowAlpha 削弱。
+ */
+private fun DrawScope.drawSeamShadow(ratio: Float, cornerRadiusPx: Float, onLeft: Boolean) {
+    val w = 16.dp.toPx() * ratio
+    if (w <= 0.5f || size.height <= 0f) return
+    val cr = cornerRadiusPx.coerceAtMost(size.height * 0.5f)
+    val steps = 12
+    val stepAlpha = 0.022f * ratio
+    val clipL = if (onLeft) -w else size.width - cr
+    val clipR = if (onLeft) cr else size.width + w
+    clipRect(left = clipL, top = 0f, right = clipR, bottom = size.height) {
+        for (k in steps downTo 1) {
+            val t = k / steps.toFloat()
+            val d = w * t * t
+            val rx = cr + d
+            val left = if (onLeft) -d else size.width + d - rx * 2f
+            drawRoundRect(
+                color = Color.Black,
+                alpha = stepAlpha,
+                topLeft = Offset(left, 0f),
+                size = Size(rx * 2f, size.height),
+                cornerRadius = CornerRadius(rx, cr)
+            )
+        }
+    }
 }

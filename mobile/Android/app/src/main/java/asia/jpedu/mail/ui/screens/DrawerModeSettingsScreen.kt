@@ -81,6 +81,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -477,7 +478,17 @@ private fun DrawerRatioSlider(
                             var lastChange = down
                             var done = false
                             while (!done) {
-                                val event = awaitPointerEvent()
+                                // 拇指长按静止唤醒:未激活时等待包剩余时长超时,满 700ms 无事件也到点激活。
+                                val waitMs = if (isThumb && !ratioActive && !cancelled) (700L - (lastChange.uptimeMillis - down.uptimeMillis)).coerceAtLeast(0L) else -1L
+                                val event = if (waitMs < 0L) awaitPointerEvent() else withTimeoutOrNull(waitMs) { awaitPointerEvent() }
+                                if (event == null) {
+                                    if (lastChange.pressed) {
+                                        ratioActive = true
+                                        onScrubStart()
+                                        onScrubTo(1f)
+                                    } else done = true
+                                    continue
+                                }
                                 val change = event.changes.firstOrNull { it.id == down.id } ?: break
                                 lastChange = change
                                 when {
