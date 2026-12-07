@@ -9,7 +9,9 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -125,6 +127,7 @@ import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -139,6 +142,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -2516,14 +2521,7 @@ private fun AccountPanelDialog(
                                 color = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.weight(1f)
                             )
-                            IconButton(onClick = onRefreshStats, modifier = Modifier.size(32.dp)) {
-                                Icon(
-                                    imageVector = Icons.Default.Refresh,
-                                    contentDescription = "刷新统计",
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
+                            StatsRefreshButton(loading = state.adminStatisticsLoading, onClick = onRefreshStats)
                         }
                         AdminStatsGrid(
                             stats = stats,
@@ -2794,6 +2792,40 @@ private fun AccountSettingsScreen(
 }
 
 @Composable
+private fun StatsRefreshButton(loading: Boolean, onClick: () -> Unit) {
+    val spin = remember { Animatable(0f) }
+    LaunchedEffect(loading) {
+        if (loading) {
+            // 刷新进行中:700ms/圈线性匀速自转,直到加载结束。
+            while (true) {
+                spin.animateTo(
+                    targetValue = spin.value + 360f,
+                    animationSpec = tween(durationMillis = 700, easing = LinearEasing)
+                )
+            }
+        } else if (spin.value % 360f != 0f) {
+            // 加载结束:以同速补完当前这一圈,停回原位后归零累计值。
+            val rest = 360f - spin.value % 360f
+            spin.animateTo(
+                targetValue = spin.value + rest,
+                animationSpec = tween(durationMillis = (rest / 360f * 700f).toInt().coerceAtLeast(60), easing = LinearEasing)
+            )
+            spin.snapTo(0f)
+        }
+    }
+    IconButton(onClick = onClick, enabled = !loading, modifier = Modifier.size(32.dp)) {
+        Box(
+            modifier = Modifier
+                .size(18.dp)
+                .semantics { contentDescription = "刷新统计" }
+                .rotate(spin.value % 360f)
+        ) {
+            DrawerLineIcon(DrawerIconKind.REFRESH, MaterialTheme.colorScheme.onSurfaceVariant, 18.dp)
+        }
+    }
+}
+
+@Composable
 private fun AdminStatsGrid(
     stats: AdminStatisticsResponse?,
     fallbackAddressCount: Int,
@@ -2936,7 +2968,7 @@ private fun DrawerGridTile(tile: DrawerGridTileData, modifier: Modifier = Modifi
 private enum class DrawerIconKind {
     INBOX, STAR, SEND, DRAFT, SPAM, TRASH,
     ADD_BOX, AT_SIGN, UNKNOWN, QUOTA, STATS, USERS, SLIDERS,
-    SWIPE_LINE, MODE_FULL, MODE_OVERLAY, MODE_PUSH, GEAR
+    SWIPE_LINE, MODE_FULL, MODE_OVERLAY, MODE_PUSH, GEAR, REFRESH
 }
 
 private fun drawerModeIconKind(modeKey: String): DrawerIconKind = when (modeKey) {
@@ -3092,6 +3124,12 @@ private fun DrawerLineIcon(kind: DrawerIconKind, tint: Color, size: Dp = 20.dp) 
                     line(12f + 6.4f * ca, 12f + 6.4f * sa, 12f + 8.6f * ca, 12f + 8.6f * sa)
                 }
             }
+            DrawerIconKind.REFRESH -> {
+                // 圆弧箭头:弧自 15° 顺时针扫 290° 收于右上 (16.2, 5.9),双翼自收点向左/向上张开成箭头。
+                arc(4.6f, 4.6f, 14.8f, 14.8f, 15f, 290f)
+                line(16.2f, 5.9f, 13f, 5.7f)
+                line(16.2f, 5.9f, 15f, 3f)
+            }
         }
     }
 }
@@ -3144,14 +3182,7 @@ private fun DataPreviewScreen(
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.weight(1f)
                         )
-                        IconButton(onClick = onRefreshStats, modifier = Modifier.size(32.dp)) {
-                            Icon(
-                                imageVector = Icons.Default.Refresh,
-                                contentDescription = "刷新统计",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
+                        StatsRefreshButton(loading = state.adminStatisticsLoading, onClick = onRefreshStats)
                     }
                     AdminStatsGrid(
                         stats = state.adminStatistics,

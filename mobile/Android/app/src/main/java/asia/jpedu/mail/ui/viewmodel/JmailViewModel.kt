@@ -112,6 +112,7 @@ data class JmailUiState(
     val sendBalance: Int? = null,
     val requestingSendAccess: Boolean = false,
     val adminStatistics: AdminStatisticsResponse? = null,
+    val adminStatisticsLoading: Boolean = false,
 
     val currentTab: MainTab = MainTab.ALL_MAILS,
     val drawerFolder: DrawerFolder = DrawerFolder.ALL_MAIL,
@@ -585,6 +586,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 addresses = savedAddrs,
                 addressesTotal = savedAddrs.size,
                 adminStatistics = null,
+                adminStatisticsLoading = false,
                 senderBalances = emptyList(),
                 senderBalancesLoading = false,
                 senderBalancesRefreshing = false,
@@ -1693,12 +1695,21 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         if (_uiState.value.session.authMode != AuthMode.ADMIN) return
         val epoch = sessionEpoch
         adminStatsJob?.cancel()
-        adminStatsJob = viewModelScope.launch {
-            repository.fetchAdminStatistics().onSuccess { stats ->
-                if (epoch != sessionEpoch) return@onSuccess
-                _uiState.update { it.copy(adminStatistics = stats) }
+        val job = viewModelScope.launch {
+            _uiState.update { it.copy(adminStatisticsLoading = true) }
+            try {
+                repository.fetchAdminStatistics().onSuccess { stats ->
+                    if (epoch != sessionEpoch) return@onSuccess
+                    _uiState.update { it.copy(adminStatistics = stats) }
+                }
+            } finally {
+                // 仅由当前在任的统计任务复位:被新一次刷新顶替的旧任务不得清掉新任务的加载态。
+                if (epoch == sessionEpoch && adminStatsJob === coroutineContext[Job]) {
+                    _uiState.update { it.copy(adminStatisticsLoading = false) }
+                }
             }
         }
+        adminStatsJob = job
     }
 
     fun refreshFolderCounts() {
