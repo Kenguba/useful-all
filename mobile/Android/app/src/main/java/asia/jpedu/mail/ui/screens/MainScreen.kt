@@ -127,6 +127,11 @@ import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -1233,8 +1238,11 @@ private fun MainScaffoldContent(
 // 滑动分区闸门(各列表唯一判定点,挂 LazyColumn,Initial pass 先于行手势与抽屉自带整屏拖拽层):
 // 起手落点在分界线左侧且右向横滑过系统阈值 -> 呼出抽屉并截断本手势(行不再收到滑动);
 // 多选模式 blockOnly 时只截断不呼出(防抽屉自带拖拽层在无子节点消费时误呼抽屉);
-// 右区起手/纵滑/左滑/点击/长按一律不干预,行滑动与列表滚动保持现行仲裁。
+// 右区起手/纵滑/左滑/点击/长按一律不干预,行滑动与列表滚动保持现行仲裁;
+// 认领期间(含 blockOnly)左条亮 T1 区域反馈:青蓝水平渐变(左缘 28% -> 分界线处 5%)+分界线处 2dp 亮线(65%),手势结束即灭。
+@Composable
 private fun Modifier.swipeDrawerZone(linePercent: Int, blockOnly: Boolean, onOpenDrawer: () -> Unit): Modifier {
+    val zoneActive = remember { mutableStateOf(false) }
     return pointerInput(linePercent, blockOnly) {
         awaitPointerEventScope {
             while (true) {
@@ -1245,27 +1253,51 @@ private fun Modifier.swipeDrawerZone(linePercent: Int, blockOnly: Boolean, onOpe
                 var dy = 0f
                 var fired = false
                 var done = false
-                while (!done) {
-                    val ch = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == pid } ?: break
-                    if (fired) {
-                        ch.consume()
-                    } else {
-                        val d = ch.positionChange()
-                        dx += d.x
-                        dy += d.y
-                        val adx = abs(dx)
-                        val ady = abs(dy)
-                        if (adx > viewConfiguration.touchSlop || ady > viewConfiguration.touchSlop) {
-                            if (dx > 0 && adx > ady) {
-                                fired = true
-                                if (!blockOnly) onOpenDrawer()
-                                ch.consume()
-                            } else break
+                try {
+                    while (!done) {
+                        val ch = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == pid } ?: break
+                        if (fired) {
+                            ch.consume()
+                        } else {
+                            val d = ch.positionChange()
+                            dx += d.x
+                            dy += d.y
+                            val adx = abs(dx)
+                            val ady = abs(dy)
+                            if (adx > viewConfiguration.touchSlop || ady > viewConfiguration.touchSlop) {
+                                if (dx > 0 && adx > ady) {
+                                    fired = true
+                                    zoneActive.value = true
+                                    if (!blockOnly) onOpenDrawer()
+                                    ch.consume()
+                                } else break
+                            }
                         }
+                        if (!ch.pressed) done = true
                     }
-                    if (!ch.pressed) done = true
+                } finally {
+                    zoneActive.value = false
                 }
             }
+        }
+    }.drawWithContent {
+        drawContent()
+        if (zoneActive.value) {
+            val stripW = size.width * linePercent / 100f
+            val edge = 2.dp.toPx()
+            drawRect(
+                brush = Brush.horizontalGradient(
+                    colors = listOf(Color(0f, 190f / 255f, 1f, 0.28f), Color(0f, 190f / 255f, 1f, 0.05f)),
+                    startX = 0f,
+                    endX = stripW
+                ),
+                size = Size(stripW, size.height)
+            )
+            drawRect(
+                color = Color(0f, 190f / 255f, 1f, 0.65f),
+                topLeft = Offset(stripW - edge, 0f),
+                size = Size(edge, size.height)
+            )
         }
     }
 }
