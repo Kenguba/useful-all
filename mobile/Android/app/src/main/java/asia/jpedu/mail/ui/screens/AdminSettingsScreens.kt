@@ -57,7 +57,7 @@ internal fun AdminSystemSettingsScreen(
     topBar = {
       TopAppBar(
         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
-        title = { Text("系统设置") },
+        title = { Text("管理员设置") },
         navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回") } },
         actions = {
           IconButton(

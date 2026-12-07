@@ -2751,24 +2751,6 @@ private fun AdminCenterScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
-                    AdminEntryRow(
-                        title = "发信余额总览",
-                        subtitle = "查看全部邮箱发信权限与剩余额度，支持本地搜索与状态筛选",
-                        badge = state.senderBalances.size.takeIf { it > 0 }?.toString(),
-                        onClick = onOpenSenderBalances
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.Send,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
-                    AdminEntryRow("系统设置", "注册策略、验证发件人与收发拦截名单", null, onOpenSystemSettings) {
-                        Icon(Icons.Default.Settings, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
-                    }
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
                     val mailboxCount = state.adminStatistics?.addressCount ?: state.addressesTotal
                     AdminEntryRow(
                         title = "邮箱列表",
@@ -2785,7 +2767,7 @@ private fun AdminCenterScreen(
                     }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
                     AdminEntryRow(
-                        title = "新建邮箱",
+                        title = "创建邮箱",
                         subtitle = "创建新的托管邮箱地址",
                         badge = null,
                         onClick = onOpenCreateDialog
@@ -2796,6 +2778,24 @@ private fun AdminCenterScreen(
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(22.dp)
                         )
+                    }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                    AdminEntryRow(
+                        title = "发信余额总览",
+                        subtitle = "查看全部邮箱发信权限与剩余额度，支持本地搜索与状态筛选",
+                        badge = state.senderBalances.size.takeIf { it > 0 }?.toString(),
+                        onClick = onOpenSenderBalances
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.Send,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                    AdminEntryRow("管理员设置", "注册策略、验证发件人与收发拦截名单", null, onOpenSystemSettings) {
+                        Icon(Icons.Default.Settings, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
                     }
                 }
             }
