@@ -181,9 +181,9 @@ fun FollowNavigationDrawer(
             }
         }
         if (mode == FollowDrawerMode.Push) panel()
-        // 位移/下沉缩放只走绘制变换、不进 graphicsLayer:图层变换会经坐标逆映射污染子节点手势
-        // 坐标(缩放放大 1/s、位移令速度采样≈0),绘制变换不动坐标系、闸门读数恒真。缩放严格
-        // 1-0.14×进度(已钳 [0,1]、过冲不破 0.86),正中锚、无额外缓动。
+        // 位移/下沉缩放只走绘制变换、不进 graphicsLayer:图层变换会经坐标逆映射污染手势
+        // 坐标(缩放放大 1/s、位移令速度采样≈0);绘制变换不动坐标系。缩放严格 1-0.14×
+        // 进度(已钳 [0,1]、过冲不破 0.86),正中锚、无额外缓动。
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -193,7 +193,9 @@ fun FollowNavigationDrawer(
                     with(drawContext.canvas) {
                         save()
                         translate(tx, 0f)
-                        scale(s, s, size.width / 2f, size.height / 2f)
+                        translate(size.width / 2f, size.height / 2f)
+                        scale(s, s)
+                        translate(-size.width / 2f, -size.height / 2f)
                         drawContent()
                         restore()
                     }
@@ -203,14 +205,14 @@ fun FollowNavigationDrawer(
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer {
-                        // 恒等变换图层:主场四角圆角(18.dp×进度、三档一致)+推动档阴影。
+                        // 恒等变换图层:主场四角圆角(18.dp×进度)+推动档阴影。
                         if (mode == FollowDrawerMode.Push) shadowElevation = 16.dp.toPx() * state.progress
                         shape = RoundedCornerShape(18.dp * state.progress)
                         clip = state.progress > 0f
                     }
                     .then(
                         if (mode == FollowDrawerMode.Push) {
-                            // 推动档 mask:与 scrim 同值,画在内容图层内随同裁切。
+                            // 推动档 mask:与 scrim 同值。
                             Modifier.drawWithContent {
                                 drawContent()
                                 drawRect(color = Color.Black, alpha = 0.56f * state.progress)
