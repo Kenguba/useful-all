@@ -22,10 +22,8 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -39,8 +37,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -62,6 +58,7 @@ import androidx.compose.material.icons.filled.AllInbox
 import androidx.compose.material.icons.filled.AlternateEmail
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.CleaningServices
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Code
@@ -125,7 +122,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.pointerInput
@@ -139,7 +135,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -162,7 +157,6 @@ import asia.jpedu.mail.ui.components.JmailDropdownMenu
 import asia.jpedu.mail.ui.components.JmailDropdownMenuItem
 import asia.jpedu.mail.ui.components.JmailMenuDivider
 import asia.jpedu.mail.ui.components.JmailSnackbarHost
-import asia.jpedu.mail.ui.components.MailListRow
 import asia.jpedu.mail.ui.components.MailboxListRow
 import asia.jpedu.mail.ui.components.SelectionTopBar
 import asia.jpedu.mail.ui.components.SenderAvatar
@@ -175,7 +169,6 @@ import asia.jpedu.mail.ui.viewmodel.MailQuickFilter
 import asia.jpedu.mail.ui.viewmodel.MainTab
 import kotlinx.coroutines.launch
 import kotlin.math.abs
-import kotlin.math.roundToInt
 
 private enum class TopOverlayScreen {
     MAIN,
@@ -1136,7 +1129,8 @@ private fun MainScaffoldContent(
                             onConfigSender = { item -> viewModel.openSenderConfig(item.name) },
                             onClearInbox = onRequestClearInbox,
                             onClearSentItems = onRequestClearSent,
-                            onDeleteMailbox = onRequestDeleteMailbox
+                            onDeleteMailbox = onRequestDeleteMailbox,
+                            onOpenDrawer = { scope.launch { drawerState.open() } }
                         )
                     }
                     state.drawerFolder == DrawerFolder.SENT -> {
@@ -1144,7 +1138,8 @@ private fun MainScaffoldContent(
                             state = state,
                             onRefresh = { viewModel.refreshSendbox(isPullRefresh = true) },
                             onLoadMore = { viewModel.loadMoreSendbox() },
-                            onSelectSentMail = { viewModel.selectSentMail(it) }
+                            onSelectSentMail = { viewModel.selectSentMail(it) },
+                            onOpenDrawer = { scope.launch { drawerState.open() } }
                         )
                     }
                     else -> {
@@ -1235,12 +1230,12 @@ private fun MainScaffoldContent(
     }
 }
 
-// 滑动分区闸门(全列表唯一判定点,挂在 LazyColumn 上,Initial pass 先于行手势):
+// 滑动分区闸门(各列表唯一判定点,挂 LazyColumn,Initial pass 先于行手势与抽屉自带整屏拖拽层):
 // 起手落点在分界线左侧且右向横滑过系统阈值 -> 呼出抽屉并截断本手势(行不再收到滑动);
+// 多选模式 blockOnly 时只截断不呼出(防抽屉自带拖拽层在无子节点消费时误呼抽屉);
 // 右区起手/纵滑/左滑/点击/长按一律不干预,行滑动与列表滚动保持现行仲裁。
-private fun Modifier.swipeDrawerZone(enabled: Boolean, linePercent: Int, onOpenDrawer: () -> Unit): Modifier {
-    if (!enabled) return this
-    return pointerInput(linePercent) {
+private fun Modifier.swipeDrawerZone(linePercent: Int, blockOnly: Boolean, onOpenDrawer: () -> Unit): Modifier {
+    return pointerInput(linePercent, blockOnly) {
         awaitPointerEventScope {
             while (true) {
                 val down = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.changedToDown() } ?: continue
@@ -1263,114 +1258,13 @@ private fun Modifier.swipeDrawerZone(enabled: Boolean, linePercent: Int, onOpenD
                         if (adx > viewConfiguration.touchSlop || ady > viewConfiguration.touchSlop) {
                             if (dx > 0 && adx > ady) {
                                 fired = true
-                                onOpenDrawer()
+                                if (!blockOnly) onOpenDrawer()
                                 ch.consume()
                             } else break
                         }
                     }
                     if (!ch.pressed) done = true
                 }
-            }
-        }
-    }
-}
-
-private val sampleMailA = ParsedMail(
-    id = -19L, recipientAddress = "ai@jpedu.asia", senderName = "示例发件人", senderEmail = "demo@example.com",
-    toHeader = "ai@jpedu.asia", ccHeader = "", subject = "这是一封示例邮件", snippet = "分界线左侧起手右滑打开抽屉",
-    textBody = "", htmlBody = null, dateDisplay = "12:30", fullDateDisplay = "", createdAtRaw = "",
-    isUnread = true, rawMime = ""
-)
-private val sampleMailB = ParsedMail(
-    id = -20L, recipientAddress = "ai@jpedu.asia", senderName = "Jmail 通知", senderEmail = "notice@jpedu.asia",
-    toHeader = "ai@jpedu.asia", ccHeader = "", subject = "示例邮件二", snippet = "右侧起手左滑删除、右滑收藏",
-    textBody = "", htmlBody = null, dateDisplay = "09:15", fullDateDisplay = "", createdAtRaw = "",
-    isUnread = false, rawMime = ""
-)
-
-// 设置页分界线调节:真实列表行样本 + 可拖拽红线,拖动时把手上方气泡显示百分比,松手保存。
-@Composable
-private fun SwipeLinePreview(percent: Int, onPercentChange: (Int) -> Unit) {
-    var dragPercent by remember { mutableStateOf<Int?>(null) }
-    val shown = dragPercent ?: percent
-    BoxWithConstraints(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
-    ) {
-        val widthPx = constraints.maxWidth.toFloat()
-        val heightPx = constraints.maxHeight.toFloat()
-        Column(modifier = Modifier.padding(vertical = 6.dp)) {
-            MailListRow(
-                mail = sampleMailA, showRecipientBadge = false, isStarred = true, isSelected = false,
-                isSelectionMode = false, onClick = {}, onLongClick = {}, onAvatarClick = {}, onStarClick = {}
-            )
-            MailListRow(
-                mail = sampleMailB, showRecipientBadge = false, isStarred = false, isSelected = false,
-                isSelectionMode = false, onClick = {}, onLongClick = {}, onAvatarClick = {}, onStarClick = {}
-            )
-        }
-        val lineX = widthPx * shown / 100f
-        Box(
-            modifier = Modifier
-                .offset { IntOffset((lineX - 1.dp.toPx()).roundToInt(), 0) }
-                .width(2.dp)
-                .fillMaxHeight()
-                .background(Color.Red)
-        )
-        if (dragPercent != null) {
-            Surface(
-                shape = RoundedCornerShape(8.dp),
-                color = Color.Red,
-                modifier = Modifier.offset {
-                    IntOffset(
-                        (lineX - 20.dp.toPx()).roundToInt().coerceIn(0, (widthPx - 40.dp.toPx()).roundToInt().coerceAtLeast(0)),
-                        (heightPx / 2 - 40.dp.toPx()).roundToInt().coerceAtLeast(0)
-                    )
-                }
-            ) {
-                Text(
-                    text = "$shown%",
-                    color = Color.White,
-                    style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                )
-            }
-        }
-        Box(
-            modifier = Modifier
-                .offset { IntOffset((lineX - 14.dp.toPx()).roundToInt().coerceAtLeast(0), 0) }
-                .width(28.dp)
-                .fillMaxHeight()
-                .pointerInput(widthPx) {
-                    detectHorizontalDragGestures(
-                        onDragStart = { dragPercent = percent },
-                        onDragEnd = { dragPercent?.let(onPercentChange); dragPercent = null },
-                        onDragCancel = { dragPercent = null },
-                        onHorizontalDrag = { change, dragAmount ->
-                            change.consume()
-                            val cur = dragPercent ?: percent
-                            dragPercent = (cur + dragAmount / widthPx * 100).roundToInt().coerceIn(10, 60)
-                        }
-                    )
-                },
-            contentAlignment = Alignment.Center
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(24.dp)
-                    .clip(CircleShape)
-                    .background(Color.Red),
-                contentAlignment = Alignment.Center
-            ) {
-                Box(
-                    modifier = Modifier
-                        .width(4.dp)
-                        .height(14.dp)
-                        .clip(RoundedCornerShape(2.dp))
-                        .background(Color.White)
-                )
             }
         }
     }
@@ -1523,7 +1417,7 @@ private fun MailListPane(
                         contentPadding = PaddingValues(bottom = 88.dp, top = 0.dp),
                         modifier = Modifier
                             .fillMaxSize()
-                            .swipeDrawerZone(!state.isSelectionMode, state.swipeLinePercent, onOpenDrawer)
+                            .swipeDrawerZone(state.swipeLinePercent, state.isSelectionMode, onOpenDrawer)
                     ) {
                         item(key = "section_header") {
                             Row(
@@ -1682,7 +1576,8 @@ private fun SendboxListPane(
     state: JmailUiState,
     onRefresh: () -> Unit,
     onLoadMore: () -> Unit,
-    onSelectSentMail: (SentMailItem) -> Unit
+    onSelectSentMail: (SentMailItem) -> Unit,
+    onOpenDrawer: () -> Unit
 ) {
     val items = state.filteredSendboxMails
     PullToRefreshBox(
@@ -1711,7 +1606,9 @@ private fun SendboxListPane(
             else -> {
                 LazyColumn(
                     contentPadding = PaddingValues(bottom = 88.dp, top = 4.dp),
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .swipeDrawerZone(state.swipeLinePercent, false, onOpenDrawer)
                 ) {
                     item(key = "sent_header") {
                         Text(
@@ -1947,6 +1844,16 @@ private fun SettingsScreen(
     onClearAttachmentCache: () -> Unit
 ) {
     val prefs = state.appPreferences
+    var showSwipeLinePage by remember { mutableStateOf(false) }
+    BackHandler(enabled = showSwipeLinePage) { showSwipeLinePage = false }
+    if (showSwipeLinePage) {
+        SwipeLineSettingsScreen(
+            percent = state.swipeLinePercent,
+            onPercentChange = onSwipeLinePercentChange,
+            onBack = { showSwipeLinePage = false }
+        )
+        return
+    }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -2035,29 +1942,31 @@ private fun SettingsScreen(
                             }
                         }
                     }
-                }
-            }
 
-            // Card: Swipe divider line
-            Surface(
-                shape = RoundedCornerShape(18.dp),
-                color = MaterialTheme.colorScheme.surface,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text("滑动分界线", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                    Text(
-                        text = "邮件列表上,分界线左侧起手右滑打开抽屉,右侧起手左滑删除、右滑收藏;拖动红线调整位置,松手即保存",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    SwipeLinePreview(
-                        percent = state.swipeLinePercent,
-                        onPercentChange = onSwipeLinePercentChange
-                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable { showSwipeLinePage = true }
+                            .padding(vertical = 4.dp)
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("滑动分界线", style = MaterialTheme.typography.bodyMedium)
+                            Text(
+                                text = "左侧起手右滑打开抽屉,右侧起手滑动删除/收藏",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.Default.ChevronRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
 
@@ -3328,7 +3237,8 @@ private fun MailboxListPane(
     onConfigSender: (AddressItemDto) -> Unit,
     onClearInbox: (AddressItemDto) -> Unit,
     onClearSentItems: (AddressItemDto) -> Unit,
-    onDeleteMailbox: (AddressItemDto) -> Unit
+    onDeleteMailbox: (AddressItemDto) -> Unit,
+    onOpenDrawer: () -> Unit
 ) {
     PullToRefreshBox(
         isRefreshing = state.addressesRefreshing,
@@ -3356,7 +3266,9 @@ private fun MailboxListPane(
             else -> {
                 LazyColumn(
                     contentPadding = PaddingValues(bottom = 88.dp, top = 4.dp),
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .swipeDrawerZone(state.swipeLinePercent, false, onOpenDrawer)
                 ) {
                     item(key = "addr_header") {
                         Text(

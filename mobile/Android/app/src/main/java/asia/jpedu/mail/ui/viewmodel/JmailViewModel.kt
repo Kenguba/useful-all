@@ -737,7 +737,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     fun isAccountsExpanded() = sessionStore.isAccountsExpanded()
     fun setAccountsExpanded(v: Boolean) = sessionStore.setAccountsExpanded(v)
     fun setSwipeLinePercent(v: Int) {
-        val c = v.coerceIn(10, 60); sessionStore.setSwipeLinePercent(c); _uiState.update { it.copy(swipeLinePercent = c) }
+        val c = v.coerceIn(15, 75); sessionStore.setSwipeLinePercent(c); _uiState.update { it.copy(swipeLinePercent = c) }
     }
     fun consumeNotifPermPrompt(): Boolean = if (sessionStore.isNotifPermissionPrompted()) false else { sessionStore.setNotifPermissionPrompted(true); true }
 

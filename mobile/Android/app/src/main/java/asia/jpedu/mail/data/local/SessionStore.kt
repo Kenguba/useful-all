@@ -323,8 +323,8 @@ class SessionStore(context: Context) {
     fun clearAccountNotifPref(k: String) { notifPrefs.edit().remove(KEY_NA + k).commit() }
     fun isAccountsExpanded() = notifPrefs.getBoolean(KEY_AE, true)
     fun setAccountsExpanded(v: Boolean) { notifPrefs.edit().putBoolean(KEY_AE, v).apply() }
-    fun swipeLinePercent() = notifPrefs.getInt(KEY_SL, 28).coerceIn(10, 60)
-    fun setSwipeLinePercent(v: Int) { notifPrefs.edit().putInt(KEY_SL, v.coerceIn(10, 60)).apply() }
+    fun swipeLinePercent() = notifPrefs.getInt(KEY_SL, 28).coerceIn(15, 75)
+    fun setSwipeLinePercent(v: Int) { notifPrefs.edit().putInt(KEY_SL, v.coerceIn(15, 75)).apply() }
     fun setLo(k: String, o: Boolean) { if (k.isNotBlank()) updMeta { if (o == (k in it.lo)) it else it.copy(lo = if (o) it.lo + k else it.lo - k) } }
     fun updMeta(f: (FcmMeta) -> FcmMeta): FcmMeta = synchronized(ML) { f(fcmMeta()).also { notifPrefs.edit().putString("fcm_m", gson.toJson(it)).commit() } }
     fun activeSessions(): LinkedHashMap<String, SessionData> = LinkedHashMap<String, SessionData>().apply {
