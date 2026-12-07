@@ -169,7 +169,7 @@ fun FollowNavigationDrawer(
                                 transformOrigin = TransformOrigin(0f, 0.5f)
                             }
                         } else {
-                            Modifier.offset { IntOffset(state.offset.roundToInt() - widthPx.roundToInt(), 0) }
+                            Modifier.offset { IntOffset((state.offset.roundToInt() - widthPx.roundToInt()).coerceAtMost(0), 0) }
                         }
                     )
                     .anchoredDraggable(state = state.anchoredState, orientation = Orientation.Horizontal)
@@ -188,6 +188,7 @@ fun FollowNavigationDrawer(
             modifier = Modifier
                 .fillMaxSize()
                 .drawWithContent {
+                    if (mode != FollowDrawerMode.Push) drawRect(color = Color.Black, alpha = state.progress)
                     val tx = if (mode == FollowDrawerMode.Overlay) 0f else state.offset
                     val s = if (mode == FollowDrawerMode.FullPage) 1f else 1f - 0.14f * state.progress
                     with(drawContext.canvas) {
