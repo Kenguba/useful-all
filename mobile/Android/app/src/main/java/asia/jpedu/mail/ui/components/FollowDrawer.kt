@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerId
+import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.invisibleToUser
@@ -72,6 +73,7 @@ class FollowDrawerState internal constructor(
     internal val anchoredState: AnchoredDraggableState<FollowDrawerValue>
 ) {
     internal var openOffsetPx: Float = 0f
+    internal var screenWidthPx: Float = 0f
 
     /** 与原 DrawerState.isOpen 对齐:当前锚点值是否为 Open(拖拽过半即翻转)。 */
     val isOpen: Boolean
@@ -81,9 +83,16 @@ class FollowDrawerState internal constructor(
     val offset: Float
         get() = anchoredState.offset.let { if (it.isNaN()) 0f else it }
 
-    /** 打开进度 0..1(遮罩透明度用)。 */
+    /** 打开进度 0..1(面板几何与手势门用;视觉驱动量见 ratio)。 */
     val progress: Float
         get() = if (openOffsetPx > 0f) (offset / openOffsetPx).coerceIn(0f, 1f) else 0f
+
+    /**
+     * 侧栏宽占屏宽比 r=当前已露侧栏宽/屏幕全宽(ken 定版:缩放/遮罩/圆角的共同驱动量)。
+     * 覆盖/推动档面板仅约屏宽 70%,全开 r 只到约 0.7;只有侧栏真全屏时 r 才恰好到 1。
+     */
+    val ratio: Float
+        get() = if (screenWidthPx > 0f) (offset / screenWidthPx).coerceIn(0f, 1f) else 0f
 
     suspend fun open() {
         anchoredState.animateTo(FollowDrawerValue.Open)
@@ -148,6 +157,7 @@ fun FollowNavigationDrawer(
         val widthPx = with(density) { effWidth.toPx() }
         SideEffect {
             state.openOffsetPx = widthPx
+            state.screenWidthPx = with(density) { maxWidth.toPx() }
             state.anchoredState.updateAnchors(
                 DraggableAnchors {
                     FollowDrawerValue.Closed at 0f
@@ -186,17 +196,17 @@ fun FollowNavigationDrawer(
         }
         if (mode == FollowDrawerMode.Push) panel()
         // 位移/下沉缩放只走绘制变换、不进 graphicsLayer:图层变换会经坐标逆映射污染手势
-        // 坐标(缩放放大 1/s、位移令速度采样≈0);绘制变换不动坐标系。缩放严格 1-0.14×
-        // 进度(已钳 [0,1]、过冲不破 0.86),正中锚、无额外缓动。
+        // 坐标(缩放放大 1/s、位移令速度采样≈0);绘制变换不动坐标系。缩放严格 1-0.14×r
+        // (r=侧栏宽/屏宽,见 state.ratio,钳 [0,1];侧栏全屏才到 0.86),正中锚、无额外缓动。
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .drawWithContent {
                     // mask 单层构图(全开等效 alpha 恒 0.5):Overlay/FullPage 只由 scrim 单层承担;
-                    // Push 露出区(面板右缘以外)在此打底 0.5×进度,内容本体由其内 mask 同值承担,互不叠加。
-                    if (mode == FollowDrawerMode.Push) drawRect(color = Color.Black, alpha = 0.5f * state.progress, topLeft = Offset(state.offset, 0f), size = Size(size.width - state.offset, size.height))
+                    // Push 露出区(面板右缘以外)在此打底 0.5×r,内容本体由其内 mask 同值承担,互不叠加。
+                    if (mode == FollowDrawerMode.Push) drawRect(color = Color.Black, alpha = 0.5f * state.ratio, topLeft = Offset(state.offset, 0f), size = Size(size.width - state.offset, size.height))
                     val tx = if (mode == FollowDrawerMode.Overlay) 0f else state.offset
-                    val s = if (mode == FollowDrawerMode.FullPage) 1f else 1f - 0.14f * state.progress
+                    val s = if (mode == FollowDrawerMode.FullPage) 1f else 1f - 0.14f * state.ratio
                     with(drawContext.canvas) {
                         save()
                         translate(tx, 0f)
@@ -212,9 +222,9 @@ fun FollowNavigationDrawer(
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer {
-                        // 恒等变换图层:主场四角圆角(18.dp×进度)+推动档阴影。
+                        // 恒等变换图层:主场四角圆角(18.dp×r)+推动档阴影。
                         if (mode == FollowDrawerMode.Push) shadowElevation = 16.dp.toPx() * state.progress
-                        shape = RoundedCornerShape(18.dp * state.progress)
+                        shape = RoundedCornerShape(18.dp * state.ratio)
                         clip = state.progress > 0f
                     }
                     .then(
@@ -222,7 +232,7 @@ fun FollowNavigationDrawer(
                             // 推动档 mask:与 scrim 同值。
                             Modifier.drawWithContent {
                                 drawContent()
-                                drawRect(color = Color.Black, alpha = 0.5f * state.progress)
+                                drawRect(color = Color.Black, alpha = 0.5f * state.ratio)
                             }
                         } else {
                             Modifier
@@ -260,7 +270,7 @@ private fun Modifier.maskGestures(
         while (true) {
             val event = awaitPointerEvent(PointerEventPass.Initial)
             for (change in event.changes) {
-                when (change.type) {
+                when (event.type) {
                     PointerEventType.Press -> {
                         if (tapId != null) tapMoved = true
                         if (state.progress > 0f && change.position.x > rightEdge()) {
@@ -286,12 +296,8 @@ private fun Modifier.maskGestures(
                     PointerEventType.Release -> {
                         if (change.id in blocked) {
                             change.consume()
-                            if (change.id == tapId && !tapMoved) onClose()
+                            if (change.id == tapId && !tapMoved && !change.isCanceled) onClose()
                         }
-                        if (change.id == tapId) tapId = null
-                        blocked -= change.id
-                    }
-                    PointerEventType.Cancel -> {
                         if (change.id == tapId) tapId = null
                         blocked -= change.id
                     }
@@ -330,7 +336,7 @@ private fun FollowDrawerScrim(state: FollowDrawerState, onClose: () -> Unit) {
             }
             .maskGestures(state = state, rightEdge = { state.offset }, onClose = onClose)
             .drawWithContent {
-                drawRect(color = Color.Black, alpha = 0.5f * state.progress)
+                drawRect(color = Color.Black, alpha = 0.5f * state.ratio)
             }
     )
 }
