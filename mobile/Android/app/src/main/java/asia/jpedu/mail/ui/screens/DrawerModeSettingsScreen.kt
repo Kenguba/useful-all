@@ -43,8 +43,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -58,9 +60,11 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.TransformOrigin
@@ -89,14 +93,20 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.util.Calendar
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.floor
+import kotlin.math.pow
+import kotlin.math.sin
 import kotlin.math.roundToInt
 
 // 侧边栏展开方式设置子页:表现层按 jpdict 正本 DrawerStyleSettingsActivity / DrawerPreviewView /
 // AppTheme 1:1 复刻(浅色蓝系 + 深色海军蓝/金系、舞台同心环与拖动手势暖光晕、叠层浮动滑块、
-// 卡片纵向渐变与选中柔光、缩略图多层渐变、空心圆角三角 CTA 按钮)，并无缝接入 Jmail 的
+// 卡片纵向渐变与选中柔光、缩略图多层渐变、空心圆角三角 CTA 按钮)，二轮真 1:1:预览主页内容
+// 换回正本森林瀑布场景(代码自绘:森林+水面波纹峰线+萤火虫+时刻色调+「光落林间」文案)，并无缝接入 Jmail 的
 // Material 3 13 套主题背景/表面/文字槽位;预览几何保持 Jmail 现行 FollowDrawer 口径
 // (缩放 1-0.14×r、圆角设备圆角×r(Push 28dp×r)、mask 0.46×progress)。
 // 合入轮:复刻修正版(选中正本蓝 + CTA 正本坐标)与预览圆角同源一并落地;构建序号顺延一格。
@@ -123,6 +133,8 @@ private data class DrawerSettingsPalette(
     val cardNormTop: Color,
     val cardNormBottom: Color,
     val thumbRing: Color,
+    val menuTop: Color,
+    val menuBottom: Color,
     val thumbFrameStart: Color,
     val thumbFrameEnd: Color,
     val thumbMenu: List<Color>,
@@ -147,6 +159,8 @@ private val LightDrawerPalette = DrawerSettingsPalette(
     cardNormTop = Color(0xFFFFFFFF),
     cardNormBottom = Color(0xFFF3F7FC),
     thumbRing = Color(0xFFF9FCFF),
+    menuTop = Color(0xFFE9F0FA),
+    menuBottom = Color(0xFFDCE7F7),
     thumbFrameStart = Color(0xFFD9E4F3),
     thumbFrameEnd = Color(0xFFCBD9EC),
     thumbMenu = listOf(Color(0xFFE9F0FA), Color(0xFFE2EBF8), Color(0xFFDCE7F7)),
@@ -171,6 +185,8 @@ private val DarkDrawerPalette = DrawerSettingsPalette(
     cardNormTop = Color(0xFF2C3B52),
     cardNormBottom = Color(0xFF253148),
     thumbRing = Color(0xFFFFEAB5),
+    menuTop = Color(0xFF40516B),
+    menuBottom = Color(0xFF293950),
     thumbFrameStart = Color(0xFF0E1B2E),
     thumbFrameEnd = Color(0xFF111F31),
     thumbMenu = listOf(Color(0xFF536E90), Color(0xFF496080), Color(0xFF435874)),
@@ -478,23 +494,27 @@ private fun DrawerPreviewStage(
             .height(stageHeight)
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
-            // 双同心装饰圆环:居中于手机框中心(偏上以避让底部滑块),拖动时内环泛暖金 #FFD187 并轻微外扩。
+            // 双同心装饰圆环:圆心=舞台正中(对正本 onDraw),环色 0xC8D2E4、外环 alpha 0x22/内环 0x2E
+            // (深色 0x13/0x16),线宽 0.65dp;拖动时内环泛暖金 #FFD187、alpha 渐至 0x48 并外扩 1.5%。
             Canvas(modifier = Modifier.fillMaxSize()) {
                 val glow = dragGlow.value
-                val ringCenter = Offset(size.width / 2f, (size.height - 24.dp.toPx()) / 2f)
-                val baseRingColor = palette.line.copy(alpha = if (palette.dark) 0.42f else 0.62f)
-                val warmRingColor = lerp(baseRingColor, Color(0xFFFFD187).copy(alpha = 0.72f), glow)
+                val ringCenter = Offset(size.width / 2f, size.height / 2f)
+                val ringBase = Color(0xFFC8D2E4)
+                val outerAlpha = if (palette.dark) 0x13 else 0x22
+                val innerBase = if (palette.dark) 0x16 else 0x2E
+                val innerAlpha = innerBase + ((0x48 - innerBase) * glow).roundToInt()
+                val innerColor = if (glow > 0.01f) Color(0xFFFFD187) else ringBase
                 drawCircle(
-                    color = baseRingColor,
+                    color = ringBase.copy(alpha = outerAlpha / 255f),
                     radius = 157.5.dp.toPx(),
                     center = ringCenter,
-                    style = Stroke(width = 1.dp.toPx())
+                    style = Stroke(width = 0.65.dp.toPx())
                 )
                 drawCircle(
-                    color = warmRingColor,
+                    color = innerColor.copy(alpha = innerAlpha / 255f),
                     radius = 112.dp.toPx() * (1f + 0.015f * glow),
                     center = ringCenter,
-                    style = Stroke(width = (1f + 0.4f * glow).dp.toPx())
+                    style = Stroke(width = 0.65.dp.toPx())
                 )
             }
 
@@ -503,7 +523,7 @@ private fun DrawerPreviewStage(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .align(Alignment.TopStart)
-                    .padding(start = 20.dp, top = 20.dp)
+                    .padding(start = 9.dp, top = 9.dp)
             ) {
                 Box(
                     modifier = Modifier.size(22.dp),
@@ -522,7 +542,7 @@ private fun DrawerPreviewStage(
                             .background(palette.accent)
                     )
                 }
-                Spacer(modifier = Modifier.width(6.dp))
+                Spacer(modifier = Modifier.width(5.dp))
                 Text(
                     text = "LIVE PREVIEW",
                     fontSize = 11.sp,
@@ -531,11 +551,11 @@ private fun DrawerPreviewStage(
                 )
             }
 
-            // 居中迷你手机预览场景(为底部浮动滑块留出视觉呼吸间距)。
+            // 迷你手机预览场景:水平居中、顶距舞台顶 36dp(紧凑高 34dp),对正本 onSizeChanged 机身定位。
             Box(
                 modifier = Modifier
-                    .align(Alignment.Center)
-                    .padding(bottom = 22.dp)
+                    .align(Alignment.TopCenter)
+                    .padding(top = if (config.screenHeightDp <= 740) 28.dp else 30.dp)
             ) {
                 DrawerPreviewScene(
                     palette = palette,
@@ -817,22 +837,35 @@ private fun DrawerPreviewScene(
     onTap: () -> Unit
 ) {
     val density = LocalDensity.current
-    val screenWDp = LocalConfiguration.current.screenWidthDp.coerceAtLeast(1)
-    val mini = 160f / screenWDp
+    val sceneConfig = LocalConfiguration.current
+    val screenWDp = sceneConfig.screenWidthDp.coerceAtLeast(1)
+    // 机身尺寸对正本 onSizeChanged:屏高≤740→153×154、屏宽≤365→162×164、其余 174×173;rim 外扩 6dp。
+    val innerWDp = when {
+        sceneConfig.screenHeightDp <= 740 -> 153.dp
+        sceneConfig.screenWidthDp <= 365 -> 162.dp
+        else -> 174.dp
+    }
+    val innerHDp = when {
+        sceneConfig.screenHeightDp <= 740 -> 154.dp
+        sceneConfig.screenWidthDp <= 365 -> 164.dp
+        else -> 173.dp
+    }
+    val mini = innerWDp.value / screenWDp
+    var scrubbing by remember { mutableStateOf(false) }
     val screenCornerDp = rememberScreenCornerDp()
     val cornerBaseF = if (modeKey == "push") 28f else screenCornerDp.value
     val pageBg = MaterialTheme.colorScheme.background
     Box(
         modifier = Modifier
-            .size(172.dp, 162.dp)
+            .size(innerWDp + 12.dp, innerHDp + 12.dp)
             .clip(RoundedCornerShape(29.dp))
             .background(palette.rim),
         contentAlignment = Alignment.Center
     ) {
         BoxWithConstraints(
             modifier = Modifier
-                .size(160.dp, 150.dp)
-                .clip(RoundedCornerShape(24.dp))
+                .size(innerWDp, innerHDp)
+                .clip(RoundedCornerShape(23.dp))
                 .background(pageBg)
         ) {
             val sceneWpx = constraints.maxWidth.toFloat()
@@ -857,7 +890,13 @@ private fun DrawerPreviewScene(
                             transformOrigin = TransformOrigin(0f, 0.5f)
                         }
                 ) {
-                    PreviewPanelContent(panelWpx = panelWpx, sceneWpx = sceneWpx, travel = travel, mini = mini)
+                    PreviewPanelContent(
+                        palette = palette,
+                        panelWpx = panelWpx,
+                        sceneWpx = sceneWpx,
+                        travel = travel,
+                        mini = mini
+                    )
                 }
                 // 露出区打底(面板右缘以外),与真实口径同值 0.46×travel。
                 Box(
@@ -893,7 +932,7 @@ private fun DrawerPreviewScene(
                         }
                     )
             ) {
-                PreviewPageContent()
+                PreviewWaterfallScene(paused = scrubbing)
             }
 
             if (modeKey != "push") {
@@ -912,6 +951,7 @@ private fun DrawerPreviewScene(
                         }
                 ) {
                     PreviewPanelContent(
+                        palette = palette,
                         panelWpx = panelWpx,
                         sceneWpx = sceneWpx,
                         travel = travel,
@@ -962,6 +1002,7 @@ private fun DrawerPreviewScene(
                                         change.changedToUp() -> {
                                             upSeen = true
                                             if (dragging) {
+                                                scrubbing = false
                                                 onDragActiveChange(false)
                                                 onScrubEnd()
                                             } else {
@@ -972,6 +1013,7 @@ private fun DrawerPreviewScene(
                                             val dxTotal = change.position.x - down.position.x
                                             if (!dragging && abs(dxTotal) > viewConfiguration.touchSlop) {
                                                 dragging = true
+                                                scrubbing = true
                                                 onTouchAuraChange(change.position)
                                                 onDragActiveChange(true)
                                                 onScrubStart()
@@ -989,7 +1031,10 @@ private fun DrawerPreviewScene(
                                         }
                                         else -> {
                                             upSeen = true
-                                            if (dragging) onDragActiveChange(false)
+                                            if (dragging) {
+                                                scrubbing = false
+                                                onDragActiveChange(false)
+                                            }
                                         }
                                     }
                                 }
@@ -1030,8 +1075,14 @@ private fun Modifier.drawScrim(travel: Animatable<Float, *>): Modifier =
         drawRect(color = Color.Black, alpha = 0.46f * travel.value)
     }
 
+// 菜单面板内容对正本 drawMenu:渐变底(浅 #E9F0FA→#DCE7F7 / 深 #40516B→#293950,自左上向右下)、
+// 标题 12sp 粗于 (12dp, 基线 25dp);5 行:行带 y=高×(0.23+i×0.135)、行高 高×0.105、行底圆角 6dp
+// (浅 白 0x70 / 深 0x143F5678)、图标线 7×7dp 于 x=17dp、文字线 x=31dp 高 4dp、
+// 宽=面板宽×(0.60/0.60/0.77/0.60/0.66),逐行入场偏移 -(1-travel)×(3+i×2.4)dp×mini。
+// 标题名 Jmail 为本 App 同位对应(正本为其应用名 JPDict)。
 @Composable
 private fun PreviewPanelContent(
+    palette: DrawerSettingsPalette,
     panelWpx: Float,
     sceneWpx: Float,
     travel: Animatable<Float, *>,
@@ -1041,6 +1092,10 @@ private fun PreviewPanelContent(
 ) {
     val density = LocalDensity.current
     val panelWdp = with(density) { panelWpx.toDp() }
+    val ink = MaterialTheme.colorScheme.onSurface
+    val rowBg = if (palette.dark) Color(0x143F5678) else Color(0x70FFFFFF)
+    val chipColor = if (palette.dark) Color(0xFFA4BAD5) else Color(0xFF8FAACB)
+    val lineColor = if (palette.dark) Color(0xFF91A9C6) else Color(0xFF95B0D2)
     Box(
         modifier = Modifier
             .width(panelWdp)
@@ -1057,71 +1112,342 @@ private fun PreviewPanelContent(
                     Modifier
                 }
             )
-            .background(MaterialTheme.colorScheme.surface)
+            .background(Brush.linearGradient(listOf(palette.menuTop, palette.menuBottom)))
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = (10f * mini + 4f).dp, vertical = 10.dp)
-        ) {
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val pw = maxWidth
+            val ph = maxHeight
             Text(
                 text = "Jmail",
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
+                color = ink,
+                modifier = Modifier.offset(x = 12.dp, y = 11.dp)
             )
-            Spacer(modifier = Modifier.height(8.dp))
-            val fractions = listOf(0.82f, 0.68f, 0.76f, 0.58f, 0.66f)
+            val fractions = listOf(0.60f, 0.60f, 0.77f, 0.60f, 0.66f)
             fractions.forEachIndexed { i, frac ->
+                val shift = -(1f - travel.value) * (3f + i * 2.4f) * mini
+                val rowTop = ph * (0.23f + i * 0.135f)
+                val rowH = ph * 0.105f
                 Box(
                     modifier = Modifier
-                        .offset {
-                            val shift = -(1f - travel.value) * (2f + i * 1.6f) * mini
-                            IntOffset(shift.roundToInt(), 0)
-                        }
-                        .fillMaxWidth(frac)
-                        .height(7.dp)
-                        .clip(RoundedCornerShape(3.5.dp))
-                        .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f))
+                        .offset(x = 10.dp + shift.dp, y = rowTop)
+                        .width(pw - 20.dp)
+                        .height(rowH)
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(rowBg)
                 )
-                Spacer(modifier = Modifier.height(7.dp))
+                Box(
+                    modifier = Modifier
+                        .offset(x = 17.dp + shift.dp, y = rowTop + (rowH - 7.dp) / 2)
+                        .size(7.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(chipColor)
+                )
+                Box(
+                    modifier = Modifier
+                        .offset(x = 31.dp + shift.dp, y = rowTop + (rowH - 4.dp) / 2)
+                        .width((pw * frac - 31.dp).coerceAtLeast(0.dp))
+                        .height(4.dp)
+                        .clip(RoundedCornerShape(3.dp))
+                        .background(lineColor)
+                )
             }
         }
     }
 }
 
+// ---------------------------------------------------------------------------
+// 森林瀑布场景:正本 DrawerWaterfallPreview 的 Compose 代码自绘翻译(无位图素材)。
+// 森林层为程序化绘制(纵向渐变 + 林间光束 + 树干剪影 + 林冠层 + 光斑),水面与萤火虫逐参
+// 复刻正本:池面波纹峰线 28 条(Rng 90421)、萤火虫 28 只(Rng 88217,含水面倒影)、
+// 时刻色调表乘算、30fps 量化时钟、池时 t×0.68;正本逐像素 Noise 池面在 Canvas 无等价物,
+// 以基底渐变 + 峰线 + 微光条纹近似(见 DIFF.md A1 标注)。天气雨幕为正本随机项,不复刻。
+// ---------------------------------------------------------------------------
+
+private class WfRng(seed: Int) {
+    private var seed: Int = seed
+    fun next(): Float {
+        seed += 0x6D2B79F5
+        var t = (seed xor (seed ushr 15)) * (1 or seed)
+        t = (t + ((t xor (t ushr 7)) * (61 or t))) xor t
+        return ((t xor (t ushr 14)).toLong() and 0xFFFFFFFFL).toFloat() / 4294967296f
+    }
+}
+
+private fun wfBuildFlies(): List<FloatArray> {
+    val random = WfRng(88217)
+    val tau = (Math.PI * 2).toFloat()
+    return List(28) { i ->
+        val f = FloatArray(9)
+        if (i < 14) {
+            f[0] = (i % 4 - 1.5f) * 112 + (random.next() - 0.5f) * 84
+            f[1] = -355 + (i / 4) * 72 + (random.next() - 0.5f) * 48
+            f[8] = 1.15f + random.next() * 0.72f
+        } else if (i < 22) {
+            val band = (i - 14) / 2
+            f[0] = (if (i % 2 == 0) -1 else 1) * (86 + band * 28 + (random.next() - 0.5f) * 36)
+            f[1] = -122 + band * 40 + (random.next() - 0.5f) * 30
+            f[8] = 1.32f + random.next() * 0.76f
+        } else {
+            f[0] = (if (i % 2 == 0) -1 else 1) * (80 + random.next() * 142)
+            f[1] = 42 + random.next() * 64
+            f[8] = 1.45f + random.next() * 0.78f
+        }
+        f[2] = 11 + random.next() * 19
+        f[3] = 7 + random.next() * 13
+        f[4] = 0.36f + random.next() * 0.44f
+        f[5] = 0.30f + random.next() * 0.40f
+        f[6] = random.next() * tau
+        f[7] = 1.3f + random.next() * 1.4f
+        f
+    }
+}
+
+private fun wfBuildCrests(): List<FloatArray> {
+    val random = WfRng(90421)
+    return List(28) { i ->
+        val lane = i % 5
+        val c = FloatArray(6)
+        c[0] = when (lane) {
+            0 -> -135 + random.next() * 90
+            1 -> -55 + (random.next() - 0.5f) * 65
+            2 -> -10 + (random.next() - 0.5f) * 85
+            3 -> 65 + (random.next() - 0.5f) * 90
+            else -> -95 + random.next() * 210
+        }
+        c[1] = (c[0] + 12) * 0.36f + (random.next() - 0.5f) * 42
+        c[2] = random.next()
+        c[3] = 0.12f + random.next() * 0.1f
+        c[4] = 20 + random.next() * 38
+        c[5] = 0.35f + random.next() * 0.6f
+        c
+    }
+}
+
+private fun wfSmooth(a: Float, b: Float, v: Float): Float {
+    val t = ((v - a) / (b - a)).coerceIn(0f, 1f)
+    return t * t * (3 - 2 * t)
+}
+
+// 正本 Weather 时刻色调表(乘算滤色,保森林原色)。
+private fun wfTintNow(): Color {
+    val hours = intArrayOf(0, 3, 5, 7, 10, 12, 15, 18, 20, 24)
+    val filters = arrayOf(
+        Color(0xFF515B73), Color(0xFF454D63), Color(0xFF8A95A4), Color(0xFFFFF9F0), Color(0xFFF7F7F7),
+        Color(0xFFFFFFFF), Color(0xFFFFFCF8), Color(0xFFD5CDC9), Color(0xFF66718B), Color(0xFF515B73)
+    )
+    val cal = Calendar.getInstance()
+    val hour = cal.get(Calendar.HOUR_OF_DAY) + cal.get(Calendar.MINUTE) / 60f + cal.get(Calendar.SECOND) / 3600f
+    var i = 0
+    while (i < hours.size - 2 && hour >= hours[i + 1]) i++
+    val t = wfSmooth(hours[i].toFloat(), hours[i + 1].toFloat(), hour)
+    return lerp(filters[i], filters[i + 1], t)
+}
+
 @Composable
-private fun PreviewPageContent() {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(20.dp)
-                .background(MaterialTheme.colorScheme.surface)
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 6.dp, vertical = 4.dp)
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(MaterialTheme.colorScheme.background)
+private fun PreviewWaterfallScene(paused: Boolean) {
+    val measurer = rememberTextMeasurer()
+    val flies = remember { wfBuildFlies() }
+    val crests = remember { wfBuildCrests() }
+    val tint = remember { wfTintNow() }
+    var timeSec by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(paused) {
+        if (!paused) {
+            var last = 0L
+            while (true) {
+                withFrameNanos { now ->
+                    if (last != 0L) timeSec += (now - last) / 1_000_000_000f
+                    last = now
+                }
+            }
+        }
+    }
+    Canvas(modifier = Modifier.fillMaxSize()) {
+        val w = size.width
+        val h = size.height
+        if (w <= 0f || h <= 0f) return@Canvas
+        val t = floor(timeSec * 30f) / 30f
+        val tau = (Math.PI * 2).toFloat()
+
+        // 森林层(设备像素空间):纵向渐变打底 + 光束 + 树干 + 林冠 + 光斑。
+        drawRect(
+            brush = Brush.verticalGradient(
+                listOf(Color(0xFF1C3023), Color(0xFF2F4E36), Color(0xFF49683F), Color(0xFF5D7A46)),
+                startY = 0f, endY = h * 0.70f
+            )
+        )
+        drawRect(
+            brush = Brush.verticalGradient(
+                listOf(Color.Transparent, Color(0xFF0E1D13)),
+                startY = h * 0.52f, endY = h * 0.70f
+            )
+        )
+        val beamColor = Color(0xFFFFF3C4).copy(alpha = 0.10f)
+        listOf(0.18f, 0.38f, 0.58f, 0.80f).forEachIndexed { i, fx ->
+            val topX = w * fx
+            val beam = Path().apply {
+                moveTo(topX, 0f)
+                lineTo(topX + w * 0.05f, 0f)
+                lineTo(topX + w * (0.16f + i * 0.012f), h * 0.62f)
+                lineTo(topX + w * 0.02f, h * 0.62f)
+                close()
+            }
+            drawPath(beam, beamColor)
+        }
+        val trunkColor = Color(0xFF101F14).copy(alpha = 0.88f)
+        listOf(0.06f to 0.045f, 0.26f to 0.030f, 0.47f to 0.055f, 0.68f to 0.034f, 0.86f to 0.048f, 0.97f to 0.026f)
+            .forEach { (fx, fw) ->
+                drawRect(
+                    color = trunkColor,
+                    topLeft = Offset(w * fx, 0f),
+                    size = Size(w * fw, h * 0.66f)
+                )
+            }
+        val canopy = listOf(
+            Color(0xFF24402A), Color(0xFF33582F), Color(0xFF47703A), Color(0xFF5F8542)
+        )
+        val canopyRng = WfRng(4157)
+        for (i in 0 until 46) {
+            val cx = canopyRng.next() * w
+            val cy = h * (0.36f + canopyRng.next() * 0.28f)
+            val r = w * (0.05f + canopyRng.next() * 0.075f)
+            drawCircle(
+                color = canopy[i % canopy.size].copy(alpha = 0.75f),
+                radius = r,
+                center = Offset(cx, cy)
             )
         }
-        Spacer(modifier = Modifier.height(4.dp))
-        repeat(5) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 6.dp, vertical = 2.5.dp)
-                    .height(19.dp)
-                    .clip(RoundedCornerShape(5.dp))
-                    .background(MaterialTheme.colorScheme.surface)
+        val speckRng = WfRng(90210)
+        for (i in 0 until 60) {
+            drawCircle(
+                color = Color(0xFFD9EC9A).copy(alpha = 0.10f + speckRng.next() * 0.12f),
+                radius = 1.1.dp.toPx() * (0.6f + speckRng.next() * 0.9f),
+                center = Offset(speckRng.next() * w, h * (0.30f + speckRng.next() * 0.34f))
             )
         }
+
+        // 世界空间:原版 translate(中心)+scale(w/540),池面与萤火虫在此绘制。
+        val scale = w / 540f
+        val cx = w / 2f
+        val cy = h / 2f
+        fun dx(x: Float) = cx + x * scale
+        fun dy(y: Float) = cy + y * scale
+        val bank = 94f
+        // 水面基底(原版池色域 rgb(37,79,73) 一带)+ 微光条纹。
+        drawRect(
+            brush = Brush.verticalGradient(
+                listOf(Color(0xFF2E5A50), Color(0xFF254F47), Color(0xFF17332E)),
+                startY = dy(bank), endY = h
+            ),
+            topLeft = Offset(0f, dy(bank)),
+            size = Size(w, h - dy(bank))
+        )
+        val poolT = t * 0.68f
+        for (i in 0 until 14) {
+            val wy = bank + 12f + i * 13f
+            val drift = sin(wy * 0.28f - poolT * 1.8f) * 2.4f
+            drawLine(
+                color = Color.White.copy(alpha = 0.045f),
+                start = Offset(dx(-268f + drift), dy(wy)),
+                end = Offset(dx(268f + drift), dy(wy)),
+                strokeWidth = 1.4f * scale + 0.5f
+            )
+        }
+        // 波纹峰线 28 条(正本公式)。
+        crests.forEachIndexed { i, c ->
+            val age = (poolT * c[3] + c[2]) % 1f
+            val z = age.toDouble().pow(1.32).toFloat()
+            val y = 98f + z * 175f
+            val x = c[0] + c[1] * z + sin(age * tau + i) * 9f * z
+            val half = c[4] * (0.36f + z * 0.92f)
+            val bow = 1f + z * 2.5f
+            val alpha = (sin(age * Math.PI.toFloat()) * (0.1f + c[5] * 0.14f) * (1f - z * 0.25f)).coerceIn(0f, 1f)
+            val crestColor = if (c[5] > 0.68f) Color(206, 236, 228) else Color(116, 178, 168)
+            val path = Path().apply {
+                moveTo(dx(x - half), dy(y - bow * 0.35f))
+                cubicTo(
+                    dx(x - half * 0.3f), dy(y + bow),
+                    dx(x + half * 0.3f), dy(y + bow),
+                    dx(x + half), dy(y - bow * 0.35f)
+                )
+            }
+            drawPath(
+                path = path,
+                color = crestColor.copy(alpha = alpha),
+                style = Stroke(width = (0.6f + z * 1.1f) * scale + 0.4f, cap = StrokeCap.Round)
+            )
+        }
+
+        // 时刻色调乘算(原版在池面之后、萤火虫之前)。
+        drawRect(color = tint, blendMode = BlendMode.Multiply)
+
+        // 萤火虫 28 只(正本公式 + 双色精灵径向渐变 + 水面倒影)。
+        val spriteOuter = listOf(Color(132, 228, 42), Color(218, 172, 38))
+        val spriteMid = listOf(Color(188, 244, 88), Color(242, 212, 88))
+        val spriteCore = listOf(Color(222, 250, 138), Color(250, 232, 142))
+        flies.forEachIndexed { i, f ->
+            val x = f[0] + sin(t * f[4] + f[6]) * f[2] + cos(t * 0.28f + f[6] * 1.7f) * f[2] * 0.4f
+            val y = f[1] + cos(t * f[5] + f[6]) * f[3] + sin(t * 0.22f + f[6] * 2.1f) * f[3] * 0.4f
+            val glow = 0.24f + 0.54f * (0.5f + 0.5f * sin(t * f[7] + f[6])).toDouble().pow(1.45).toFloat()
+            val r = f[8] * (4.2f + glow * 2f)
+            val si = i % 2
+            val haloAlpha = minOf(0.64f, glow * 0.78f)
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colorStops = arrayOf(
+                        0f to spriteCore[si].copy(alpha = haloAlpha),
+                        0.45f to spriteMid[si].copy(alpha = haloAlpha * 0.55f),
+                        1f to spriteOuter[si].copy(alpha = 0f)
+                    ),
+                    center = Offset(dx(x), dy(y)),
+                    radius = r * scale
+                ),
+                radius = r * scale,
+                center = Offset(dx(x), dy(y)),
+                blendMode = BlendMode.Plus
+            )
+            drawCircle(
+                color = (if (si == 0) Color(0xFFD2F67A) else Color(0xFFF6DE7E))
+                    .copy(alpha = minOf(0.36f, glow * 0.42f) * 0.82f),
+                radius = f[8] * (0.38f + glow * 0.14f) * scale,
+                center = Offset(dx(x), dy(y)),
+                blendMode = BlendMode.Plus
+            )
+            if (y > 36f && y < 124f) {
+                val ry = if (y < 94f) 95f + (94f - y) * 0.5f else y + 6f
+                val shift = sin(t * 3.1f + i * 1.9f) * 2.2f
+                val rx = f[8] * (3.2f + glow * 1.5f)
+                val rh = f[8] * (0.95f + glow * 0.42f)
+                drawOval(
+                    brush = Brush.radialGradient(
+                        colorStops = arrayOf(
+                            0f to spriteCore[si].copy(alpha = minOf(0.2f, glow * 0.22f)),
+                            1f to spriteOuter[si].copy(alpha = 0f)
+                        ),
+                        center = Offset(dx(x + shift), dy(ry)),
+                        radius = rx * scale
+                    ),
+                    topLeft = Offset(dx(x + shift) - rx * scale, dy(ry) - rh * scale),
+                    size = Size(rx * scale * 2f, rh * scale * 2f),
+                    blendMode = BlendMode.Plus
+                )
+            }
+        }
+
+        // 文案(正本 drawPage:9sp 粗白字 + 阴影,基线 高×0.42+字号,第二行 +1.3 倍字号,x=10dp)。
+        val textStyle = TextStyle(
+            color = Color.White,
+            fontSize = 9.sp,
+            fontWeight = FontWeight.Bold,
+            shadow = Shadow(color = Color(0x990B2125), offset = Offset(0f, 1.dp.toPx()), blurRadius = 4.dp.toPx())
+        )
+        val line1 = measurer.measure("光落林间", textStyle)
+        val line2 = measurer.measure("开启今日学习", textStyle)
+        val textX = 10.dp.toPx()
+        val baseY = h * 0.42f
+        drawText(line1, topLeft = Offset(textX, baseY))
+        drawText(line2, topLeft = Offset(textX, baseY + line1.size.height * 1.3f))
     }
 }
 
@@ -1140,6 +1466,8 @@ private fun DrawerModeCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val descDensity = LocalDensity.current
+    val descLineHeight = with(descDensity) { (12.sp.toPx() + 2.dp.toPx()).toSp() }
     val cardShape = RoundedCornerShape(22.dp)
     val cardGradient = if (checked) {
         Brush.verticalGradient(listOf(palette.cardSelTop, palette.cardSelBottom))
@@ -1203,7 +1531,7 @@ private fun DrawerModeCard(
                             Icon(
                                 Icons.Default.Check,
                                 contentDescription = null,
-                                tint = palette.selectionInk,
+                                tint = palette.selectionBlue,
                                 modifier = Modifier.size(12.dp)
                             )
                         }
@@ -1222,7 +1550,7 @@ private fun DrawerModeCard(
             Text(
                 text = info.description,
                 fontSize = 12.sp,
-                lineHeight = 17.sp,
+                lineHeight = descLineHeight,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 minLines = 3,
                 modifier = if (fillHeight) Modifier.weight(1f) else Modifier
