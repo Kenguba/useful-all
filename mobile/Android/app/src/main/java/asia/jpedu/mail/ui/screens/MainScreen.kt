@@ -42,6 +42,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
@@ -812,7 +813,7 @@ private fun MainScaffoldContent(
         state = drawerState,
         mode = FollowDrawerMode.fromKey(state.drawerMode),
         drawerContent = {
-            // 自有 Surface 替代 ModalDrawerSheet(其 sizeIn 上限 360.dp 会把整页档钳住);shape 统一 18.dp,insets 由内容 Column 复刻。
+            // 自有 Surface 替代 ModalDrawerSheet(其 sizeIn 上限 360.dp 会把整页档钳住);shape 统一 18.dp。
             Surface(
                 color = MaterialTheme.colorScheme.surface,
                 shape = RoundedCornerShape(topEnd = 18.dp, bottomEnd = 18.dp),

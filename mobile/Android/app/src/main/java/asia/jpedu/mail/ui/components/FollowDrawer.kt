@@ -30,6 +30,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.invisibleToUser
@@ -125,7 +127,7 @@ fun rememberFollowDrawerState(): FollowDrawerState {
  * FullPage 面板占满全宽滑入、内容层与面板边缘同步右移(整页横滑);
  * Push 面板在内容下层(左中锚沉降展开)、内容层右移并下沉缩放+圆角阴影,点内容区关闭。
  * 锚点随生效面板宽度更新(FullPage 为全宽,其余为 drawerWidth,默认 304.dp)。
- * 面板内容由调用方以自有 Surface 承载(已脱离 ModalDrawerSheet 内部 sizeIn 的 360.dp 上限),整页档真全宽。
+ * 面板内容由调用方自有 Surface 承载(脱离 ModalDrawerSheet 的 360.dp 上限),整页档真全宽。
  */
 @OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
 @Composable
@@ -183,7 +185,7 @@ fun FollowNavigationDrawer(
         if (mode == FollowDrawerMode.Push) panel()
         // 位移/下沉缩放只走绘制变换、不进 graphicsLayer:图层变换会经坐标逆映射污染子节点手势
         // 坐标(缩放放大 1/s、位移令速度采样≈0),绘制变换不动坐标系、闸门读数恒真。缩放严格
-        // 1-0.14×进度(已钳 [0,1]、过冲不破 0.86),正中锚、无额外缓动;圆角/阴影在内层恒等图层。
+        // 1-0.14×进度(已钳 [0,1]、过冲不破 0.86),正中锚、无额外缓动。
         Box(
             modifier = Modifier
                 .fillMaxSize()
