@@ -55,6 +55,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -703,7 +704,7 @@ private fun Modifier.drawPushUnderlay(
     panelWpx: Float,
     sceneWpx: Float,
     sceneHpx: Float
-): Modifier = androidx.compose.ui.draw.drawWithContent {
+): Modifier = drawWithContent {
     val openPx = travel.value * panelWpx
     if (openPx < sceneWpx) {
         drawRect(
@@ -717,13 +718,13 @@ private fun Modifier.drawPushUnderlay(
 }
 
 private fun Modifier.drawPushMask(travel: Animatable<Float, *>): Modifier =
-    androidx.compose.ui.draw.drawWithContent {
+    drawWithContent {
         drawContent()
         drawRect(color = Color.Black, alpha = 0.46f * travel.value)
     }
 
 private fun Modifier.drawScrim(travel: Animatable<Float, *>): Modifier =
-    androidx.compose.ui.draw.drawWithContent {
+    drawWithContent {
         drawRect(color = Color.Black, alpha = 0.46f * travel.value)
     }
 
