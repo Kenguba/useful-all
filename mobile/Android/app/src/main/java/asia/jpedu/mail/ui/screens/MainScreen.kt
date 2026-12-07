@@ -657,10 +657,6 @@ fun MainScreen(
                 },
                 onOpenManageAccounts = { showManageAccounts = true },
                 onOpenAccountSettings = { showAccountSettings = true },
-                onOpenSettings = {
-                    closeAccountOverlays()
-                    viewModel.openSettings()
-                },
                 onRefreshStats = { viewModel.refreshAdminStatistics() },
                 onRequestSendAccess = { viewModel.requestSendMailAccess() }
             )
@@ -2120,7 +2116,6 @@ private fun AccountPanelDialog(
     onAddAccount: () -> Unit,
     onOpenManageAccounts: () -> Unit,
     onOpenAccountSettings: () -> Unit,
-    onOpenSettings: () -> Unit,
     onRefreshStats: () -> Unit,
     onRequestSendAccess: () -> Unit
 ) {
@@ -2294,17 +2289,6 @@ private fun AccountPanelDialog(
                 onClick = onOpenAccountSettings
             ) {
                 Icon(Icons.Default.AccountCircle, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // App settings & site info card
-            AccountPanelLinkCard(
-                title = "应用设置与站点信息",
-                subtitle = "主题模式、默认视图、单页条数与缓存清理",
-                onClick = onOpenSettings
-            ) {
-                Icon(Icons.Default.Settings, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
             }
 
             Spacer(modifier = Modifier.height(12.dp))
