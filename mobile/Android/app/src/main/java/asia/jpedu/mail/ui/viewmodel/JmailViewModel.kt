@@ -103,6 +103,7 @@ data class JmailUiState(
     val appPreferences: AppPreferences = AppPreferences(),
     val swipeLinePercent: Int = 28,
     val drawerMode: String = "overlay",
+    val drawerRatios: Map<String, Int> = emptyMap(),
     val currentAccountNotifEnabled: Boolean = true,
     val authLoading: Boolean = false,
     val authError: String? = null,
@@ -272,6 +273,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             appPreferences = repository.loadPreferences(),
             swipeLinePercent = sessionStore.swipeLinePercent(),
             drawerMode = sessionStore.drawerMode(),
+            drawerRatios = listOf("full_page", "overlay", "push").associateWith { sessionStore.drawerRatio(it) },
             currentAccountNotifEnabled = acctNotifOn(repository.getSession()),
             draft = repository.loadDraft(),
             starredIds = repository.loadStarredIds(),
@@ -830,6 +832,10 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     }
     fun setDrawerMode(v: String) {
         sessionStore.setDrawerMode(v); _uiState.update { it.copy(drawerMode = v) }
+    }
+    fun setDrawerRatio(modeKey: String, v: Int) {
+        val c = v.coerceIn(20, 100); sessionStore.setDrawerRatio(modeKey, c)
+        _uiState.update { it.copy(drawerRatios = it.drawerRatios + (modeKey to c)) }
     }
     fun consumeNotifPermPrompt(): Boolean = if (sessionStore.isNotifPermissionPrompted()) false else { sessionStore.setNotifPermissionPrompted(true); true }
 

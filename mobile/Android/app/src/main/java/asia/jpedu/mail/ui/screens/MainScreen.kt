@@ -137,6 +137,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -232,6 +233,7 @@ fun MainScreen(
     var showEmptyTrashConfirm by remember { mutableStateOf(false) }
     var backToDrawer by remember { mutableStateOf(false) }
     var unknownBackToDrawer by remember { mutableStateOf(false) }
+    var experienceDrawer by remember { mutableStateOf(false) }
 
     val fabExpanded by remember {
         derivedStateOf {
@@ -333,6 +335,9 @@ fun MainScreen(
     LaunchedEffect(activeOverlay, showAccountPanel, showCreateDialog) {
         if (backToDrawer && activeOverlay == TopOverlayScreen.MAIN && !showAccountPanel && !showCreateDialog) { backToDrawer = false; drawerState.open() }
     }
+    LaunchedEffect(activeOverlay) {
+        if (experienceDrawer && activeOverlay == TopOverlayScreen.MAIN) { experienceDrawer = false; drawerState.open() }
+    }
     LaunchedEffect(state.drawerFolder, state.currentTab) {
         if (state.drawerFolder != DrawerFolder.UNKNOWN_MAILS || state.currentTab != MainTab.ALL_MAILS) unknownBackToDrawer = false
     }
@@ -388,6 +393,8 @@ fun MainScreen(
                     onUpdatePreferences = { viewModel.updatePreferences(it) },
                     onSwipeLinePercentChange = { viewModel.setSwipeLinePercent(it) },
                     onDrawerModeChange = { viewModel.setDrawerMode(it) },
+                    onDrawerRatioChange = { k, v -> viewModel.setDrawerRatio(k, v) },
+                    onExperienceDrawer = { experienceDrawer = true; viewModel.closeSettings() },
                     onClearAttachmentCache = { viewModel.clearAttachmentCache(context.cacheDir) }
                 )
             }
@@ -808,16 +815,20 @@ private fun MainScaffoldContent(
     val switchInDrawer: (() -> Unit) -> Unit = { act -> scope.launch { drawerState.close() }; act() }
     val isMailboxTab = isAdmin && state.currentTab == MainTab.MAILBOXES && !inSingleMailboxView
     val zoneActive = remember { mutableStateOf(false) }
+    // 面板宽按当前模式的宽度比例×屏宽(整页档恒全宽);FollowDrawer 锚点与 r 随此宽走。
+    val drawerRatio = if (state.drawerMode == "full_page") 100 else (state.drawerRatios[state.drawerMode] ?: 90)
+    val panelWidth = (LocalConfiguration.current.screenWidthDp * drawerRatio / 100).dp
 
     FollowNavigationDrawer(
         state = drawerState,
         mode = FollowDrawerMode.fromKey(state.drawerMode),
+        drawerWidth = panelWidth,
         drawerContent = {
             // 自有 Surface 替代 ModalDrawerSheet(其 sizeIn 上限 360.dp 会把整页档钳住);shape 统一 18.dp。
             Surface(
                 color = MaterialTheme.colorScheme.surface,
                 shape = RoundedCornerShape(topEnd = 18.dp, bottomEnd = 18.dp),
-                modifier = if (state.drawerMode == "full_page") Modifier.fillMaxWidth().fillMaxHeight() else Modifier.width(304.dp).fillMaxHeight()
+                modifier = if (state.drawerMode == "full_page") Modifier.fillMaxWidth().fillMaxHeight() else Modifier.width(panelWidth).fillMaxHeight()
             ) {
                 Column(
                     modifier = Modifier
@@ -1915,6 +1926,8 @@ private fun SettingsScreen(
     onUpdatePreferences: (AppPreferences) -> Unit,
     onSwipeLinePercentChange: (Int) -> Unit,
     onDrawerModeChange: (String) -> Unit,
+    onDrawerRatioChange: (String, Int) -> Unit,
+    onExperienceDrawer: () -> Unit,
     onClearAttachmentCache: () -> Unit
 ) {
     val prefs = state.appPreferences
@@ -1925,6 +1938,19 @@ private fun SettingsScreen(
             percent = state.swipeLinePercent,
             onPercentChange = onSwipeLinePercentChange,
             onBack = { showSwipeLinePage = false }
+        )
+        return
+    }
+    var showDrawerStylePage by remember { mutableStateOf(false) }
+    BackHandler(enabled = showDrawerStylePage) { showDrawerStylePage = false }
+    if (showDrawerStylePage) {
+        DrawerModeSettingsScreen(
+            modeKey = state.drawerMode,
+            ratios = state.drawerRatios,
+            onModeChange = onDrawerModeChange,
+            onRatioChange = onDrawerRatioChange,
+            onExperience = onExperienceDrawer,
+            onBack = { showDrawerStylePage = false }
         )
         return
     }
@@ -2044,25 +2070,27 @@ private fun SettingsScreen(
 
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
 
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("侧边栏展开方式", style = MaterialTheme.typography.bodyMedium)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilterChip(
-                                selected = state.drawerMode == "full_page",
-                                onClick = { onDrawerModeChange("full_page") },
-                                label = { Text("整页切换") }
-                            )
-                            FilterChip(
-                                selected = state.drawerMode == "overlay",
-                                onClick = { onDrawerModeChange("overlay") },
-                                label = { Text("覆盖展开") }
-                            )
-                            FilterChip(
-                                selected = state.drawerMode == "push",
-                                onClick = { onDrawerModeChange("push") },
-                                label = { Text("推动页面") }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable { showDrawerStylePage = true }
+                            .padding(vertical = 4.dp)
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("侧边栏展开方式", style = MaterialTheme.typography.bodyMedium)
+                            Text(
+                                text = "当前：${drawerModeDisplayName(state.drawerMode)}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
+                        Icon(
+                            imageVector = Icons.Default.ChevronRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }

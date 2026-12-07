@@ -81,12 +81,12 @@ class FollowDrawerState internal constructor(
     val offset: Float
         get() = anchoredState.offset.let { if (it.isNaN()) 0f else it }
 
-    /** 打开进度 0..1(面板几何与手势门用;视觉驱动量见 ratio)。 */
+    /** 打开进度 0..1(面板几何、手势门与 mask 用;缩放/圆角驱动量见 ratio)。 */
     val progress: Float
         get() = if (openOffsetPx > 0f) (offset / openOffsetPx).coerceIn(0f, 1f) else 0f
 
     /**
-     * 侧栏宽占屏宽比 r=当前已露侧栏宽/屏幕全宽(ken 定版:缩放/遮罩/圆角的共同驱动量)。
+     * 侧栏宽占屏宽比 r=当前已露侧栏宽/屏幕全宽(ken 定版:缩放/圆角/阴影的共同驱动量;mask 另按 progress 驱动、终值恒 0.46)。
      * 覆盖/推动档面板仅约屏宽 70%,全开 r 只到约 0.7;只有侧栏真全屏时 r 才恰好到 1。
      */
     val ratio: Float
@@ -207,8 +207,8 @@ fun FollowNavigationDrawer(
                 .fillMaxSize()
                 .drawWithContent {
                     // mask 单层构图(全开等效 alpha 恒 0.46):Overlay/FullPage 只由 scrim 单层承担;
-                    // Push 露出区(面板右缘以外)在此打底 0.46×r,内容本体由其内 mask 同值承担,互不叠加。
-                    if (mode == FollowDrawerMode.Push) drawRect(color = Color.Black, alpha = 0.46f * state.ratio, topLeft = Offset(state.offset, 0f), size = Size(size.width - state.offset, size.height))
+                    // Push 露出区(面板右缘以外)在此打底 0.46×progress,内容本体由其内 mask 同值承担,互不叠加。
+                    if (mode == FollowDrawerMode.Push) drawRect(color = Color.Black, alpha = 0.46f * state.progress, topLeft = Offset(state.offset, 0f), size = Size(size.width - state.offset, size.height))
                     val tx = if (mode == FollowDrawerMode.Overlay) 0f else state.offset
                     val s = if (mode == FollowDrawerMode.FullPage) 1f else 1f - 0.14f * state.ratio
                     with(drawContext.canvas) {
@@ -236,7 +236,7 @@ fun FollowNavigationDrawer(
                             // 推动档 mask:与 scrim 同值。
                             Modifier.drawWithContent {
                                 drawContent()
-                                drawRect(color = Color.Black, alpha = 0.46f * state.ratio)
+                                drawRect(color = Color.Black, alpha = 0.46f * state.progress)
                             }
                         } else {
                             Modifier
@@ -342,7 +342,7 @@ private fun FollowDrawerScrim(state: FollowDrawerState, onClose: () -> Unit) {
             }
             .maskGestures(state = state, rightEdge = { state.offset }, onClose = onClose)
             .drawWithContent {
-                drawRect(color = Color.Black, alpha = 0.46f * state.ratio)
+                drawRect(color = Color.Black, alpha = 0.46f * state.progress)
             }
     )
 }
