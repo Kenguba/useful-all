@@ -4,7 +4,6 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.exponentialDecay
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.AnchoredDraggableState
 import androidx.compose.foundation.gestures.DraggableAnchors
@@ -19,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
@@ -51,9 +49,9 @@ enum class FollowDrawerValue { Closed, Open }
 
 /**
  * 侧边栏展开方式,对位 jpdict 正本 DrawerStyleSettings.Mode 的键与命名:
- * FullPage 整页切换(菜单整页滑入、主页同步右移如同翻页,无遮罩、不缩放);
+ * FullPage 整页切换(菜单整页滑入、主页同步右移如同翻页,不缩放);
  * Overlay 覆盖展开(菜单覆盖主页、遮罩渐暗、主页下沉缩放,现行档);
- * Push 推动页面(菜单在主页下层随沉降展开、推动主页右移,无遮罩、主页带圆角阴影)。
+ * Push 推动页面(菜单在主页下层随沉降展开、推动主页右移,主页带圆角阴影)。
  * Jmail 默认 Overlay(与正本默认 FullPage 不同,为保老用户行为不变)。
  */
 enum class FollowDrawerMode(val key: String) {
@@ -126,9 +124,8 @@ fun rememberFollowDrawerState(): FollowDrawerState {
  * Overlay 内容层静止下沉缩放、遮罩在内容之上、面板滑入覆盖;
  * FullPage 面板占满全宽滑入、内容层与面板边缘同步右移(整页横滑);
  * Push 面板在内容下层(左中锚沉降展开)、内容层右移并下沉缩放+圆角阴影,点内容区关闭。
- * 锚点随生效面板宽度更新(FullPage 为全宽,其余为 drawerWidth,默认与现行 ModalDrawerSheet 一致的 304.dp)。
- * FullPage 时面板盒以 surface 色兜底:material3 的 ModalDrawerSheet 内部 sizeIn 上限 360.dp,
- * 更宽的屏幕上剩余条带由盒底色补齐成整页同色。
+ * 锚点随生效面板宽度更新(FullPage 为全宽,其余为 drawerWidth,默认 304.dp)。
+ * 面板内容由调用方以自有 Surface 承载(已脱离 ModalDrawerSheet 内部 sizeIn 的 360.dp 上限),整页档真全宽。
  */
 @OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
 @Composable
@@ -172,9 +169,7 @@ fun FollowNavigationDrawer(
                                 transformOrigin = TransformOrigin(0f, 0.5f)
                             }
                         } else {
-                            Modifier
-                                .then(if (mode == FollowDrawerMode.FullPage) Modifier.background(MaterialTheme.colorScheme.surface) else Modifier)
-                                .offset { IntOffset(state.offset.roundToInt() - widthPx.roundToInt(), 0) }
+                            Modifier.offset { IntOffset(state.offset.roundToInt() - widthPx.roundToInt(), 0) }
                         }
                     )
                     .anchoredDraggable(state = state.anchoredState, orientation = Orientation.Horizontal)
@@ -186,36 +181,56 @@ fun FollowNavigationDrawer(
             }
         }
         if (mode == FollowDrawerMode.Push) panel()
+        // 位移/下沉缩放只走绘制变换、不进 graphicsLayer:图层变换会经坐标逆映射污染子节点手势
+        // 坐标(缩放放大 1/s、位移令速度采样≈0),绘制变换不动坐标系、闸门读数恒真。缩放严格
+        // 1-0.14×进度(已钳 [0,1]、过冲不破 0.86),正中锚、无额外缓动;圆角/阴影在内层恒等图层。
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .graphicsLayer {
-                    // 覆盖档内容层不位移;整页/推动档随偏移右移。覆盖/推动档下沉缩放至 0.78(正中锚),整页档不缩放。
-                    if (mode != FollowDrawerMode.Overlay) translationX = state.offset
-                    if (mode != FollowDrawerMode.FullPage) {
-                        val s = 1f - 0.22f * state.progress
-                        scaleX = s
-                        scaleY = s
-                    }
-                    if (mode == FollowDrawerMode.Push) {
-                        shadowElevation = 16.dp.toPx() * state.progress
-                        shape = RoundedCornerShape(18.dp * state.progress)
-                        clip = state.progress > 0f
+                .drawWithContent {
+                    val tx = if (mode == FollowDrawerMode.Overlay) 0f else state.offset
+                    val s = if (mode == FollowDrawerMode.FullPage) 1f else 1f - 0.14f * state.progress
+                    translate(left = tx) {
+                        scale(scaleX = s, scaleY = s, pivot = center) {
+                            drawContent()
+                        }
                     }
                 }
         ) {
-            content()
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        // 恒等变换图层:主场四角圆角(18.dp×进度、三档一致)+推动档阴影。
+                        if (mode == FollowDrawerMode.Push) shadowElevation = 16.dp.toPx() * state.progress
+                        shape = RoundedCornerShape(18.dp * state.progress)
+                        clip = state.progress > 0f
+                    }
+                    .then(
+                        if (mode == FollowDrawerMode.Push) {
+                            // 推动档 mask:与 scrim 同值,画在内容图层内随同裁切。
+                            Modifier.drawWithContent {
+                                drawContent()
+                                drawRect(color = Color.Black, alpha = 0.56f * state.progress)
+                            }
+                        } else {
+                            Modifier
+                        }
+                    )
+            ) {
+                content()
+            }
         }
         when (mode) {
             FollowDrawerMode.Overlay -> FollowDrawerScrim(state = state, onClose = { scope.launch { state.close() } })
             FollowDrawerMode.Push -> FollowDrawerPushDismiss(state = state, onClose = { scope.launch { state.close() } })
-            FollowDrawerMode.FullPage -> Unit
+            FollowDrawerMode.FullPage -> FollowDrawerScrim(state = state, onClose = { scope.launch { state.close() } })
         }
         if (mode != FollowDrawerMode.Push) panel()
     }
 }
 
-/** 推动档的点按关闭层:无遮罩,透明层随内容层右移同幅覆盖内容区(对位正本 dismiss 层跟随 pageX)。 */
+/** 推动档的点按关闭层:透明层随内容层右移同幅覆盖内容区(对位正本 dismiss 层跟随 pageX)。 */
 @Composable
 private fun FollowDrawerPushDismiss(state: FollowDrawerState, onClose: () -> Unit) {
     val visible by remember { derivedStateOf { state.progress > 0f } }
