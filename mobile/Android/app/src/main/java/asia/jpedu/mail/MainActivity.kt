@@ -72,3 +72,5 @@ class MainActivity : ComponentActivity() {
         MailNotificationDispatcher.extractTapPayload(intent)?.let { vm.handleNotificationTap(it) }
     }
 }
+
+// build trigger: 18.1+18.2 release 26.12.07-00010R
