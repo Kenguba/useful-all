@@ -32,8 +32,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -58,8 +56,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.changedToDown
@@ -84,10 +84,22 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-// 侧边栏展开方式设置子页:页面构成与文案搬 jpdict 正本 DrawerStyleSettings(Activity/Settings),
-// 几何与公式用 Jmail 现行 FollowDrawer 口径(缩放 1-0.14×r、圆角 18dp×r、mask 0.46×progress)。
+// 侧边栏展开方式设置子页:界面按 jpdict 正本 DrawerStyleSettingsActivity 1:1 复刻——
+// 舞台/卡片/滑块/标签/体验按钮的构成、间距与文案逐块对位正本,强调色用正本蓝 #006BFF
+// (体验按钮为正本横向渐变 #408FFF→#006BFF),不用 Jmail 主题绿;预览几何用 Jmail 现行
+// FollowDrawer 口径(缩放 1-0.14×r、圆角 18dp×r、mask 0.46×progress)。
+// 比例对正本:三档统一 0..100 由比例驱动(整页档默认 100、不锁定),默认 overlay/push 90。
 // 滑块语义对正本:轨道拖动擦洗预览开合(轨道填充与右侧百分比即预览进度),拇指须长按 700ms
 // 后拖动才改宽度比例、松手保存;拇指快拖不生效,防误改。模式与比例即时保存、重启后仍然有效。
+
+// 正本蓝(AppTheme.ACCENT,滑块轨道/拇指/选中描边同值 #006BFF);滑动分界线页共用同一蓝。
+internal val DrawerAccentBlue = Color(0xFF006BFF)
+private val DrawerAccentBlueLight = Color(0xFF408FFF)
+private val DrawerAccentPale = Color(0xFFEAF3FF)
+private val DrawerStageLight = Color(0xFFF3F7FC)
+private val DrawerStageDark = Color(0xFF253148)
+private val DrawerCardDark = Color(0xFF2C3B52)
+private val DrawerCardSelDark = Color(0xFF35455B)
 
 internal fun drawerModeDisplayName(key: String): String = when (key) {
     "full_page" -> "整页切换"
@@ -122,7 +134,7 @@ fun DrawerModeSettingsScreen(
     onBack: () -> Unit
 ) {
     val selected = drawerModeInfos.firstOrNull { it.key == modeKey } ?: drawerModeInfos[1]
-    val ratio = if (selected.key == "full_page") 100 else (ratios[selected.key] ?: 90)
+    val ratio = ratios[selected.key] ?: if (selected.key == "full_page") 100 else 90
     var sliderRatio by remember(modeKey) { mutableIntStateOf(ratio) }
     var previewModeKey by remember { mutableStateOf(modeKey) }
     var previewOpen by remember { mutableStateOf(false) }
@@ -176,13 +188,12 @@ fun DrawerModeSettingsScreen(
                 DrawerPreviewStage(
                     previewModeKey = previewModeKey,
                     geometryRatio = if (previewModeKey == modeKey) sliderRatio
-                    else if (previewModeKey == "full_page") 100
-                    else (ratios[previewModeKey] ?: 90),
+                    else (ratios[previewModeKey] ?: if (previewModeKey == "full_page") 100 else 90),
                     travel = travel,
                     sliderRatio = sliderRatio,
                     sliderEnabled = previewModeKey == modeKey,
                     onSliderRatioLive = { sliderRatio = it },
-                    onSliderRatioSave = { if (modeKey != "full_page") onRatioChange(modeKey, it) },
+                    onSliderRatioSave = { onRatioChange(modeKey, it) },
                     onScrubStart = { scope.launch { travel.stop() } },
                     onScrubTo = { target -> scope.launch { travel.snapTo(target) } },
                     onSliderScrubRelease = { previewOpen = travel.value > 0.5f },
@@ -262,18 +273,22 @@ fun DrawerModeSettingsScreen(
                 }
                 Spacer(modifier = Modifier.height(16.dp))
             }
-            Button(
-                onClick = onExperience,
-                shape = RoundedCornerShape(20.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+            // 体验按钮对正本:横向蓝渐变(#408FFF→#006BFF)、圆角 20dp、高 52dp、白图标+白字居中。
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 12.dp)
                     .height(52.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(Brush.horizontalGradient(listOf(DrawerAccentBlueLight, DrawerAccentBlue)))
+                    .clickable(onClick = onExperience),
+                contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Default.PlayArrow, contentDescription = null)
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(text = "立即体验当前方式", fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.PlayArrow, contentDescription = null, tint = Color.White)
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(text = "立即体验当前方式", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                }
             }
             Spacer(modifier = Modifier.height(10.dp))
             Row(
@@ -322,7 +337,7 @@ private fun DrawerPreviewStage(
 ) {
     Surface(
         shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surface,
+        color = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) DrawerStageDark else DrawerStageLight,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier
             .fillMaxWidth()
@@ -341,13 +356,13 @@ private fun DrawerPreviewStage(
                         modifier = Modifier
                             .size(17.dp)
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f))
+                            .background(DrawerAccentBlue.copy(alpha = 0.16f))
                     )
                     Box(
                         modifier = Modifier
                             .size(9.dp)
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primary)
+                            .background(DrawerAccentBlue)
                     )
                 }
                 Spacer(modifier = Modifier.width(8.dp))
@@ -422,8 +437,8 @@ private fun DrawerRatioSlider(
     onScrubRelease: () -> Unit
 ) {
     val density = LocalDensity.current
-    val primary = MaterialTheme.colorScheme.primary
-    val onPrimary = MaterialTheme.colorScheme.onPrimary
+    val primary = DrawerAccentBlue
+    val onPrimary = Color.White
     val lineColor = MaterialTheme.colorScheme.outlineVariant
     val ratioState = rememberUpdatedState(sliderRatio)
     val enabledState = rememberUpdatedState(enabled)
@@ -493,7 +508,7 @@ private fun DrawerRatioSlider(
                                         if (ratioActive) {
                                             change.consume()
                                             val v = ((change.position.x - leftPx) / (rightPx - leftPx) * 100f)
-                                                .roundToInt().coerceIn(20, 100)
+                                                .roundToInt().coerceIn(0, 100)
                                             onRatioLive(v)
                                         } else if (scrubbing) {
                                             change.consume()
@@ -542,7 +557,7 @@ private fun DrawerRatioSlider(
             text = "${(travel.value * sliderRatio).roundToInt()}%",
             fontSize = 16.sp,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary,
+            color = DrawerAccentBlue,
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .align(Alignment.CenterEnd)
@@ -587,7 +602,7 @@ private fun DrawerPreviewScene(
         ) {
             val sceneWpx = constraints.maxWidth.toFloat()
             val sceneHpx = constraints.maxHeight.toFloat()
-            val panelWpx = if (modeKey == "full_page") sceneWpx else sceneWpx * ratio / 100f
+            val panelWpx = sceneWpx * ratio / 100f
             val panelWdp = with(density) { panelWpx.toDp() }
             val panelShape = RoundedCornerShape(topEnd = (18f * mini).dp, bottomEnd = (18f * mini).dp)
 
@@ -785,7 +800,7 @@ private fun PreviewPanelContent(
                 text = "Jmail",
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.height(8.dp))
             val fractions = listOf(0.82f, 0.68f, 0.76f, 0.58f, 0.66f)
@@ -855,16 +870,17 @@ private fun DrawerModeCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     Surface(
         shape = RoundedCornerShape(22.dp),
         color = if (checked) {
-            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+            if (dark) DrawerCardSelDark else DrawerAccentPale
         } else {
-            MaterialTheme.colorScheme.surface
+            if (dark) DrawerCardDark else MaterialTheme.colorScheme.surface
         },
         border = BorderStroke(
             1.dp,
-            if (checked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+            if (checked) DrawerAccentBlue else MaterialTheme.colorScheme.outlineVariant
         ),
         modifier = modifier
             .then(if (fillHeight) Modifier.fillMaxHeight() else Modifier)
@@ -895,13 +911,13 @@ private fun DrawerModeCard(
                         modifier = Modifier
                             .size(19.dp)
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primaryContainer),
+                            .background(if (dark) DrawerAccentBlue.copy(alpha = 0.25f) else DrawerAccentPale),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             Icons.Default.Check,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = DrawerAccentBlue,
                             modifier = Modifier.size(12.dp)
                         )
                     }
@@ -937,17 +953,17 @@ private fun DrawerModeCard(
 private fun DrawerModeTag(text: String, checked: Boolean) {
     Surface(
         shape = RoundedCornerShape(7.dp),
-        color = if (checked) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+        color = if (checked) DrawerAccentPale else MaterialTheme.colorScheme.surfaceVariant,
         border = BorderStroke(
             1.dp,
-            if (checked) MaterialTheme.colorScheme.primary.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outlineVariant
+            if (checked) DrawerAccentBlue.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outlineVariant
         )
     ) {
         Text(
             text = text,
             fontSize = 9.sp,
             maxLines = 1,
-            color = if (checked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (checked) DrawerAccentBlue else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 5.dp, vertical = 3.dp)
         )
     }

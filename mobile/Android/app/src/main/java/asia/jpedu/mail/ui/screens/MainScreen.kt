@@ -837,8 +837,8 @@ private fun MainScaffoldContent(
     val switchInDrawer: (() -> Unit) -> Unit = { act -> scope.launch { drawerState.close() }; act() }
     val isMailboxTab = isAdmin && state.currentTab == MainTab.MAILBOXES && !inSingleMailboxView
     val zoneActive = remember { mutableStateOf(false) }
-    // 面板宽按当前模式的宽度比例×屏宽(整页档恒全宽);FollowDrawer 锚点与 r 随此宽走。
-    val drawerRatio = if (state.drawerMode == "full_page") 100 else (state.drawerRatios[state.drawerMode] ?: 90)
+    // 面板宽按当前模式的宽度比例×屏宽(三档统一比例驱动,整页档默认 100 即全宽);FollowDrawer 锚点与 r 随此宽走。
+    val drawerRatio = state.drawerRatios[state.drawerMode] ?: if (state.drawerMode == "full_page") 100 else 90
     val panelWidth = (LocalConfiguration.current.screenWidthDp * drawerRatio / 100).dp
 
     FollowNavigationDrawer(

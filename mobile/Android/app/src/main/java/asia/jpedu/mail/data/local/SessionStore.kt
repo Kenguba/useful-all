@@ -327,10 +327,9 @@ class SessionStore(context: Context) {
     fun setSwipeLinePercent(v: Int) { notifPrefs.edit().putInt(KEY_SL, v.coerceIn(15, 75)).apply() }
     fun drawerMode() = notifPrefs.getString(KEY_DM, "overlay")?.takeIf { it == "full_page" || it == "push" } ?: "overlay"
     fun setDrawerMode(v: String) { notifPrefs.edit().putString(KEY_DM, v).apply() }
-    // 侧栏宽度比例(对位 jpdict 正本 <mode>_ratio,默认 full_page=100、其余 90):正本钳 0..100,
-    // Jmail 下限收紧到 20——设置页只有抽屉内一个入口,比例过小会把面板连同设置入口一起关在外面。
-    fun drawerRatio(modeKey: String) = notifPrefs.getInt(modeKey + "_ratio", if (modeKey == "full_page") 100 else 90).coerceIn(20, 100)
-    fun setDrawerRatio(modeKey: String, v: Int) { notifPrefs.edit().putInt(modeKey + "_ratio", v.coerceIn(20, 100)).apply() }
+    // 侧栏宽度比例(对位 jpdict 正本 <mode>_ratio,默认 full_page=100、其余 90,钳 0..100,三档均由比例驱动)。
+    fun drawerRatio(modeKey: String) = notifPrefs.getInt(modeKey + "_ratio", if (modeKey == "full_page") 100 else 90).coerceIn(0, 100)
+    fun setDrawerRatio(modeKey: String, v: Int) { notifPrefs.edit().putInt(modeKey + "_ratio", v.coerceIn(0, 100)).apply() }
     fun setLo(k: String, o: Boolean) { if (k.isNotBlank()) updMeta { if (o == (k in it.lo)) it else it.copy(lo = if (o) it.lo + k else it.lo - k) } }
     fun updMeta(f: (FcmMeta) -> FcmMeta): FcmMeta = synchronized(ML) { f(fcmMeta()).also { notifPrefs.edit().putString("fcm_m", gson.toJson(it)).commit() } }
     fun activeSessions(): LinkedHashMap<String, SessionData> = LinkedHashMap<String, SessionData>().apply {

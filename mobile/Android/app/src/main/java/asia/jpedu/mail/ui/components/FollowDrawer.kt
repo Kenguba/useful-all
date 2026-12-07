@@ -103,9 +103,13 @@ class FollowDrawerState internal constructor(
     /** 闸门拖拽:直接喂位移增量,抽屉跟随手指移动。 */
     fun dispatchDrag(delta: Float): Float = anchoredState.dispatchRawDelta(delta)
 
-    /** 闸门松手:按当前速度 settle 到最近锚点(抽屉自身的位置/速度阈值判定去留)。 */
+    /**
+     * 闸门松手:按当前速度 settle 到最近锚点(抽屉自身的位置/速度阈值判定去留)。
+     * 落位初速封顶 ±1500 px/s(ken 定版):封顶以下仍跟力度走(轻推慢消失、重推快消失),
+     * 超过封顶不再更快——快拉时弹簧接住的能量过大正是回弹晃动过重的主因;400.dp/s 判定阈值不动。
+     */
     suspend fun settleDrag(velocity: Float) {
-        anchoredState.settle(velocity)
+        anchoredState.settle(velocity.coerceIn(-1500f, 1500f))
     }
 }
 
@@ -122,8 +126,8 @@ fun rememberFollowDrawerState(): FollowDrawerState {
                 initialValue = FollowDrawerValue.Closed,
                 positionalThreshold = { totalDistance -> totalDistance * 0.5f },
                 velocityThreshold = { velocityThresholdPx },
-                // 开合/settle 走弹簧(弹性沉降);拖拽直驱不经此规格、仍 1:1。
-                snapAnimationSpec = spring(dampingRatio = 0.65f, stiffness = Spring.StiffnessMediumLow),
+                // 开合/settle 走弹簧(弹性沉降;阻尼 0.8 为 ken 定版:晃动约为 0.65 时一半);拖拽直驱不经此规格、仍 1:1。
+                snapAnimationSpec = spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow),
                 decayAnimationSpec = exponentialDecay()
             )
         )
@@ -151,7 +155,8 @@ fun FollowNavigationDrawer(
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        val effWidth = if (mode == FollowDrawerMode.FullPage) maxWidth else drawerWidth
+        // 面板宽一律由调用方按当前模式比例算好的 drawerWidth 决定(整页档默认比例 100 即全宽;比例改小按比例收窄,对位正本 ratio 驱动)。
+        val effWidth = drawerWidth
         val widthPx = with(density) { effWidth.toPx() }
         SideEffect {
             state.openOffsetPx = widthPx

@@ -48,7 +48,9 @@ import kotlin.math.roundToInt
 // 滑动分界线设置子页:邮件列表预览(真实列表行样本) + 可拖拽蓝线。
 // 蓝线自页面顶端起贯通全高(线与手柄画在整页覆盖层上,x 按预览区实测位置对齐);
 // 拖动时把手上方气泡显示整数百分比,松手气泡消失并立即保存;无滑杆、无单独数值行。
-// 手柄拇指与侧边栏展开方式页的比例滑块共用 drawDrawerSliderThumb 同一画法。
+// 手柄拇指与侧边栏展开方式页的比例滑块共用 drawDrawerSliderThumb 同一画法、同一正本蓝(DrawerAccentBlue)。
+// 拖动状态用浮点百分比:整数取整会把每事件不足 0.5% 的位移永久吞掉,线只能在约 1% 格点上跳、
+// 系统性落后手指(卡+飘的根因);取整只留给气泡/拇指显示与松手保存两处。
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SwipeLineSettingsScreen(
@@ -56,11 +58,11 @@ fun SwipeLineSettingsScreen(
     onPercentChange: (Int) -> Unit,
     onBack: () -> Unit
 ) {
-    var dragPercent by remember { mutableStateOf<Int?>(null) }
+    var dragPercent by remember { mutableStateOf<Float?>(null) }
     var previewRect by remember { mutableStateOf<Rect?>(null) }
-    val shown = dragPercent ?: percent
-    val primary = MaterialTheme.colorScheme.primary
-    val onPrimary = MaterialTheme.colorScheme.onPrimary
+    val shown = dragPercent ?: percent.toFloat()
+    val primary = DrawerAccentBlue
+    val onPrimary = Color.White
     val textMeasurer = rememberTextMeasurer()
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
@@ -116,7 +118,7 @@ fun SwipeLineSettingsScreen(
                     }
                 ) {
                     Text(
-                        text = "$shown%",
+                        text = "${shown.roundToInt()}%",
                         color = Color.White,
                         style = MaterialTheme.typography.labelMedium,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
@@ -135,7 +137,7 @@ fun SwipeLineSettingsScreen(
             ) {
                 drawDrawerSliderThumb(
                     center = Offset(size.width / 2f, size.height / 2f),
-                    label = "$shown",
+                    label = "${shown.roundToInt()}",
                     primary = primary,
                     onPrimary = onPrimary,
                     textMeasurer = textMeasurer
@@ -148,13 +150,13 @@ fun SwipeLineSettingsScreen(
                     .fillMaxHeight()
                     .pointerInput(rect.width) {
                         detectHorizontalDragGestures(
-                            onDragStart = { dragPercent = percent },
-                            onDragEnd = { dragPercent?.let(onPercentChange); dragPercent = null },
+                            onDragStart = { dragPercent = percent.toFloat() },
+                            onDragEnd = { dragPercent?.let { onPercentChange(it.roundToInt()) }; dragPercent = null },
                             onDragCancel = { dragPercent = null },
                             onHorizontalDrag = { change, dragAmount ->
                                 change.consume()
-                                val cur = dragPercent ?: percent
-                                dragPercent = (cur + dragAmount / rect.width * 100).roundToInt().coerceIn(15, 75)
+                                val cur = dragPercent ?: percent.toFloat()
+                                dragPercent = (cur + dragAmount / rect.width * 100).coerceIn(15f, 75f)
                             }
                         )
                     }
