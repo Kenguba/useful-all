@@ -946,7 +946,7 @@ private fun MainScaffoldContent(
                                     viewModel.openAdminCenter()
                                 }
                             ) {
-                                Icon(Icons.Default.BarChart, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+                                Icon(Icons.Default.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
                             },
                             DrawerGridTileData(
                                 label = "管理设置",
