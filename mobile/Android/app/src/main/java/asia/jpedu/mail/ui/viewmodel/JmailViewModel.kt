@@ -1691,25 +1691,30 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         refreshAddresses()
     }
 
-    fun refreshAdminStatistics() {
+    fun refreshAdminStatistics(userInitiated: Boolean = false) {
         if (_uiState.value.session.authMode != AuthMode.ADMIN) return
+        if (userInitiated && _uiState.value.adminStatisticsLoading) return
         val epoch = sessionEpoch
         adminStatsJob?.cancel()
-        val job = viewModelScope.launch {
-            _uiState.update { it.copy(adminStatisticsLoading = true) }
+        if (userInitiated) _uiState.update { it.copy(adminStatisticsLoading = true) }
+        adminStatsJob = viewModelScope.launch {
             try {
-                repository.fetchAdminStatistics().onSuccess { stats ->
-                    if (epoch != sessionEpoch) return@onSuccess
-                    _uiState.update { it.copy(adminStatistics = stats) }
-                }
+                repository.fetchAdminStatistics()
+                    .onSuccess { stats ->
+                        if (epoch != sessionEpoch) return@onSuccess
+                        _uiState.update { it.copy(adminStatistics = stats) }
+                    }
+                    .onFailure { err ->
+                        if (epoch == sessionEpoch && userInitiated) {
+                            _uiState.update { it.toast(err.message ?: "刷新统计失败") }
+                        }
+                    }
             } finally {
-                // 仅由当前在任的统计任务复位:被新一次刷新顶替的旧任务不得清掉新任务的加载态。
-                if (epoch == sessionEpoch && adminStatsJob === coroutineContext[Job]) {
+                if (epoch == sessionEpoch && userInitiated) {
                     _uiState.update { it.copy(adminStatisticsLoading = false) }
                 }
             }
         }
-        adminStatsJob = job
     }
 
     fun refreshFolderCounts() {

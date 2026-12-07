@@ -3,10 +3,8 @@ package asia.jpedu.mail.ui.screens
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -32,7 +29,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
@@ -92,20 +88,13 @@ fun SwipeLineSettingsScreen(
                     .padding(innerPadding)
                     .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
-                Text(
-                    text = "邮件列表上,分界线左侧起手右滑打开抽屉,右侧起手左滑删除、右滑收藏。拖动蓝线调整分界位置。",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 12.dp)
-                )
                 SwipeLinePreview(onBoundsChanged = { previewRect = it })
             }
         }
         val rect = previewRect
         if (rect != null && rect.width > 0f) {
             val lineX = rect.left + rect.width * shown / 100f
-            val centerY = rect.top + rect.height / 2f
-            // 单层全屏 Canvas 用同一浮点 lineX 画 T1 区域高亮、贯通蓝线与圆形拇指,消除 IntOffset 分别取整造成的亚像素偏心。
+            // 单层全屏 Canvas 用同一浮点 lineX 画 T1 区域高亮、贯通蓝线与圆形拇指(y 轴视觉居中于全屏中点),消除亚像素偏心。
             Canvas(modifier = Modifier.fillMaxSize()) {
                 if (glowAlpha > 0f) {
                     val pullPx = 24.dp.toPx() + abs(shown - dragStartPercent) / 100f * rect.width
@@ -117,7 +106,7 @@ fun SwipeLineSettingsScreen(
                     end = Offset(lineX, size.height),
                     strokeWidth = 2.dp.toPx()
                 )
-                val thumbCenter = Offset(lineX, centerY.coerceIn(24.dp.toPx(), (size.height - 24.dp.toPx()).coerceAtLeast(24.dp.toPx())))
+                val thumbCenter = Offset(lineX, size.height / 2f)
                 if (glowAlpha > 0f) {
                     val haloR = 34.dp.toPx()
                     drawCircle(
@@ -185,11 +174,9 @@ private val sampleMailC = ParsedMail(
 
 @Composable
 private fun SwipeLinePreview(onBoundsChanged: (Rect) -> Unit) {
-    BoxWithConstraints(
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
             .onGloballyPositioned { onBoundsChanged(it.boundsInWindow()) }
     ) {
         Column(modifier = Modifier.padding(vertical = 6.dp)) {

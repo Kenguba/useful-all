@@ -10,8 +10,8 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -127,7 +127,6 @@ import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -142,8 +141,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -377,7 +374,7 @@ fun MainScreen(
                     state = state,
                     snackbarHostState = snackbarHostState,
                     onBack = { viewModel.closeAdminCenter() },
-                    onRefreshStats = { viewModel.refreshAdminStatistics() }
+                    onRefreshStats = { viewModel.refreshAdminStatistics(userInitiated = true) }
                 )
             }
             TopOverlayScreen.SENDER_BALANCES -> {
@@ -709,7 +706,7 @@ fun MainScreen(
                 },
                 onOpenManageAccounts = { showManageAccounts = true },
                 onOpenAccountSettings = { showAccountSettings = true },
-                onRefreshStats = { viewModel.refreshAdminStatistics() },
+                onRefreshStats = { viewModel.refreshAdminStatistics(userInitiated = true) },
                 onRequestSendAccess = { viewModel.requestSendMailAccess() }
             )
         }
@@ -895,16 +892,13 @@ private fun MainScaffoldContent(
                             .fillMaxWidth()
                             .padding(horizontal = 20.dp, vertical = 14.dp)
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                            Text(
-                                text = "Jmail",
-                                fontSize = 22.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                letterSpacing = (-0.3).sp,
-                                color = titleInk
-                            )
-                            Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(brandGreen))
-                        }
+                        Text(
+                            text = "Jmail",
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            letterSpacing = (-0.3).sp,
+                            color = titleInk
+                        )
                         Spacer(modifier = Modifier.height(3.dp))
                         Text(
                             text = if (isAdmin) "管理员模式 · jpedu.asia" else state.session.currentAddress.ifBlank { "单邮箱模式" },
@@ -2792,40 +2786,6 @@ private fun AccountSettingsScreen(
 }
 
 @Composable
-private fun StatsRefreshButton(loading: Boolean, onClick: () -> Unit) {
-    val spin = remember { Animatable(0f) }
-    LaunchedEffect(loading) {
-        if (loading) {
-            // 刷新进行中:700ms/圈线性匀速自转,直到加载结束。
-            while (true) {
-                spin.animateTo(
-                    targetValue = spin.value + 360f,
-                    animationSpec = tween(durationMillis = 700, easing = LinearEasing)
-                )
-            }
-        } else if (spin.value % 360f != 0f) {
-            // 加载结束:以同速补完当前这一圈,停回原位后归零累计值。
-            val rest = 360f - spin.value % 360f
-            spin.animateTo(
-                targetValue = spin.value + rest,
-                animationSpec = tween(durationMillis = (rest / 360f * 700f).toInt().coerceAtLeast(60), easing = LinearEasing)
-            )
-            spin.snapTo(0f)
-        }
-    }
-    IconButton(onClick = onClick, enabled = !loading, modifier = Modifier.size(32.dp)) {
-        Box(
-            modifier = Modifier
-                .size(18.dp)
-                .semantics { contentDescription = "刷新统计" }
-                .rotate(spin.value % 360f)
-        ) {
-            DrawerLineIcon(DrawerIconKind.REFRESH, MaterialTheme.colorScheme.onSurfaceVariant, 18.dp)
-        }
-    }
-}
-
-@Composable
 private fun AdminStatsGrid(
     stats: AdminStatisticsResponse?,
     fallbackAddressCount: Int,
@@ -3125,11 +3085,44 @@ private fun DrawerLineIcon(kind: DrawerIconKind, tint: Color, size: Dp = 20.dp) 
                 }
             }
             DrawerIconKind.REFRESH -> {
-                // 圆弧箭头:弧自 15° 顺时针扫 290° 收于右上 (16.2, 5.9),双翼自收点向左/向上张开成箭头。
-                arc(4.6f, 4.6f, 14.8f, 14.8f, 15f, 290f)
-                line(16.2f, 5.9f, 13f, 5.7f)
-                line(16.2f, 5.9f, 15f, 3f)
+                arc(4.2f, 4.2f, 15.6f, 15.6f, 35f, 290f)
+                drawPath(Path().apply {
+                    moveTo(18.4f * u, 4.2f * u); lineTo(18.4f * u, 7.6f * u); lineTo(15.0f * u, 7.6f * u)
+                }, tint, style = st)
             }
+        }
+    }
+}
+
+// 统计卡刷新按钮(账号面板与数据预览共用):统一线性圆头图标,点击真刷新并顺滑转圈(快响应亦补足整圈不闪烁)。
+@Composable
+private fun StatsRefreshButton(loading: Boolean, onClick: () -> Unit) {
+    val angle = remember { Animatable(0f) }
+    LaunchedEffect(loading) {
+        if (loading) {
+            while (true) {
+                angle.animateTo(angle.value + 360f, tween(650, easing = LinearEasing))
+                angle.snapTo(angle.value % 360f)
+            }
+        } else {
+            val rem = angle.value % 360f
+            if (rem > 1f) {
+                val target = angle.value + (360f - rem)
+                val dur = ((360f - rem) / 360f * 420f).toInt().coerceIn(120, 420)
+                angle.animateTo(target, tween(dur, easing = FastOutSlowInEasing))
+                angle.snapTo(0f)
+            } else {
+                angle.snapTo(0f)
+            }
+        }
+    }
+    IconButton(onClick = onClick, enabled = !loading, modifier = Modifier.size(32.dp)) {
+        Box(modifier = Modifier.graphicsLayer { rotationZ = angle.value }) {
+            DrawerLineIcon(
+                kind = DrawerIconKind.REFRESH,
+                tint = if (loading) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                size = 18.dp
+            )
         }
     }
 }
