@@ -30,8 +30,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.invisibleToUser
@@ -192,10 +190,12 @@ fun FollowNavigationDrawer(
                 .drawWithContent {
                     val tx = if (mode == FollowDrawerMode.Overlay) 0f else state.offset
                     val s = if (mode == FollowDrawerMode.FullPage) 1f else 1f - 0.14f * state.progress
-                    translate(left = tx) {
-                        scale(scaleX = s, scaleY = s, pivot = center) {
-                            drawContent()
-                        }
+                    with(drawContext.canvas) {
+                        save()
+                        translate(tx, 0f)
+                        scale(s, s, size.width / 2f, size.height / 2f)
+                        drawContent()
+                        restore()
                     }
                 }
         ) {
