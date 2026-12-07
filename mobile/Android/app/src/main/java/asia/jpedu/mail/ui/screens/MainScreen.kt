@@ -3097,21 +3097,21 @@ private fun DrawerLineIcon(kind: DrawerIconKind, tint: Color, size: Dp = 20.dp) 
                 rr(10.6f, 4.8f, 10.2f, 14.4f, 2.8f)
             }
             DrawerIconKind.GEAR -> {
-                // S4(ken 挑定):八齿深齿根齿轮+大中心圆。轮廓按原图采样复刻:单齿 72 个半径值×8 齿(齿顶 9.25/齿根 7.15)
+                // D-S5(ken 挑定):八齿整体转角 22.5° 对称(谷口对上下左右)+大中心圆 r3.8。轮廓按原图采样复刻:单齿 20 个半径值×8 齿(齿顶 9.25/齿根 6.90),表首即 0° 谷口中心,采样相位与原图对齐
                 val gearR = floatArrayOf(
-                    9.25f, 9.25f, 9.25f, 9.25f, 9.25f, 9.25f, 9.25f, 9.25f, 9.25f, 9.25f, 9.26f, 9.25f, 9.19f, 9.05f, 8.85f, 8.61f, 8.36f, 8.08f, 7.81f, 7.57f, 7.38f, 7.23f, 7.15f, 7.15f, 7.15f, 7.16f, 7.15f, 7.15f, 7.15f, 7.15f, 7.15f, 7.15f, 7.15f, 7.15f, 7.15f, 7.15f, 7.16f, 7.15f, 7.15f, 7.15f, 7.15f, 7.15f, 7.15f, 7.15f, 7.15f, 7.15f, 7.15f, 7.15f, 7.15f, 7.15f, 7.16f, 7.23f, 7.37f, 7.57f, 7.82f, 8.08f, 8.35f, 8.61f, 8.86f, 9.05f, 9.19f, 9.25f, 9.25f, 9.25f, 9.26f, 9.25f, 9.25f, 9.25f, 9.25f, 9.25f, 9.25f, 9.25f
+                    6.90f, 6.90f, 6.90f, 6.90f, 6.91f, 6.95f, 8.63f, 9.25f, 9.25f, 9.25f, 9.25f, 9.25f, 9.25f, 9.24f, 8.63f, 6.94f, 6.90f, 6.90f, 6.90f, 6.90f
                 )
                 drawPath(Path().apply {
-                    for (i in 0 until 576) {
-                        val ang = i * (2.0 * PI / 576.0)
-                        val rad = gearR[i % 72]
+                    for (i in 0 until 160) {
+                        val ang = i * (2.0 * PI / 160.0)
+                        val rad = gearR[i % 20]
                         val x = (12f + rad * cos(ang).toFloat()) * u
                         val y = (12f + rad * sin(ang).toFloat()) * u
                         if (i == 0) moveTo(x, y) else lineTo(x, y)
                     }
                     close()
                 }, tint, style = st)
-                drawCircle(tint, 3.85f * u, pt(12f, 12f), style = st)
+                drawCircle(tint, 3.8f * u, pt(12f, 12f), style = st)
             }
             DrawerIconKind.REFRESH -> {
                 arc(4.2f, 4.2f, 15.6f, 15.6f, 35f, 290f)
