@@ -1315,8 +1315,8 @@ private fun Modifier.swipeDrawerZone(linePercent: Int, blockOnly: Boolean, drawe
                         val ch = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == pid } ?: break
                         tracker.addPosition(ch.uptimeMillis, ch.position)
                         if (fired) {
-                            ch.consume()
                             if (!blockOnly) drawerState.dispatchDrag(ch.positionChange().x)
+                            ch.consume()
                         } else {
                             val d = ch.positionChange()
                             dx += d.x
