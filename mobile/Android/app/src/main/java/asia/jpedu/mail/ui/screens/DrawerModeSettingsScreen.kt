@@ -70,6 +70,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -1651,10 +1652,13 @@ private fun wfSprite(
             val tc = (core * 1.25f).coerceIn(0f, 1f)
             val tm = (corona * 1.3f).coerceIn(0f, 1f)
             fun mix(a: Int, b: Int, t: Float) = a + (b - a) * t
+            val mr = mix(ro, rm, tm)
+            val mg = mix(go, gm, tm)
+            val mb = mix(bo, bm, tm)
             pixels[y * 64 + x] = wfRgba(
-                mix(mix(ro, rm, tm), rc, tc),
-                mix(mix(go, gm, tm), gc, tc),
-                mix(mix(bo, bm, tm), bc, tc),
+                mr + (rc - mr) * tc,
+                mg + (gc - mg) * tc,
+                mb + (bc - mb) * tc,
                 min(0.92f, core + corona + halo) * 255f
             )
         }
