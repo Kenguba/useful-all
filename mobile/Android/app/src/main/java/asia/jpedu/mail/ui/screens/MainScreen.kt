@@ -900,7 +900,7 @@ private fun MainScaffoldContent(
                         var titleMBox by remember { mutableStateOf<Rect?>(null) }
                         var markNow by remember { mutableStateOf(System.currentTimeMillis()) }
                         LaunchedEffect(Unit) {
-                            while (true) { delay(20_000); markNow = System.currentTimeMillis() }
+                            while (true) { delay(300_000L - System.currentTimeMillis() % 300_000L); markNow = System.currentTimeMillis() }
                         }
                         Box {
                             Text(

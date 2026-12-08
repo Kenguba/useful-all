@@ -10,6 +10,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -137,6 +138,7 @@ private data class DrawerSettingsPalette(
     val menuBottom: Color,
     val thumbFrameStart: Color,
     val thumbFrameEnd: Color,
+    val thumbFrameStroke: Color,
     val thumbMenu: List<Color>,
     val thumbHome: List<Color>,
     val thumbLines: List<Color>
@@ -163,6 +165,7 @@ private val LightDrawerPalette = DrawerSettingsPalette(
     menuBottom = Color(0xFFDCE7F7),
     thumbFrameStart = Color(0xFFD9E4F3),
     thumbFrameEnd = Color(0xFFCBD9EC),
+    thumbFrameStroke = Color(0x408AA3C4),
     thumbMenu = listOf(Color(0xFFE9F0FA), Color(0xFFE2EBF8), Color(0xFFDCE7F7)),
     thumbHome = listOf(Color(0xFFFCFCFC), Color(0xFFEDF1F6), Color(0xFFDCE3ED)),
     thumbLines = listOf(Color(0xFFA4BCDA), Color(0xFF8FAACB))
@@ -189,6 +192,7 @@ private val DarkDrawerPalette = DrawerSettingsPalette(
     menuBottom = Color(0xFF293950),
     thumbFrameStart = Color(0xFF0E1B2E),
     thumbFrameEnd = Color(0xFF111F31),
+    thumbFrameStroke = Color(0x18BDD3EF),
     thumbMenu = listOf(Color(0xFF536E90), Color(0xFF496080), Color(0xFF435874)),
     thumbHome = listOf(Color(0xFF8B95A2), Color(0xFF6D7785), Color(0xFF5F6975)),
     thumbLines = listOf(Color(0xFFACBFD9), Color(0xFF95ACCB))
@@ -337,7 +341,7 @@ fun DrawerModeSettingsScreen(
                 }
                 Spacer(modifier = Modifier.height(12.dp))
                 BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                    if (maxWidth < 330.dp) {
+                    if (config.screenWidthDp / config.fontScale.coerceAtLeast(0.5f) < 330f) {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             drawerModeInfos.forEach { info ->
                                 DrawerModeCard(
@@ -1599,6 +1603,7 @@ private fun DrawerModeThumbnail(
         modifier = modifier
             .clip(RoundedCornerShape(11.dp))
             .background(frameBrush)
+            .border(BorderStroke(1.dp, palette.thumbFrameStroke), RoundedCornerShape(11.dp))
             .padding(6.dp)
     ) {
         BoxWithConstraints(
