@@ -67,7 +67,7 @@ import kotlin.math.roundToInt
 // 整页滚不动+点按全灭的真根因是命中路径而非消费:旧版带 pointerInput 的整屏手势层是 Scaffold 的上层兄弟,
 // pointerInput 节点默认不与兄弟共享命中(NodeCoordinator.shouldSharePointerInputWithSiblings 恒为 false),命中测试在该层命中后即停,
 // Scaffold 整支(滚动/点按/返回键)根本进不了命中路径——自写事件仲裁写得再对也救不了不在路径上的节点。
-// 落手命中哪张页卡就拖哪张、未命中不改任何值;旧版未命中回退当前选中卡,会把露头卡的拖动记到别的卡上(改错卡根因)。
+// 拖动目标=起手时已点选中的卡,与落点无关(ken 定版);旧版按落点命中选卡,先点全局卡再在别的卡上起拖会跳选改错卡(ken 真机视频实证)。
 // 线只由整页覆盖层单点绘制,页卡内不再各画一段——双线并存就是残影与对不齐的来源。
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -83,25 +83,21 @@ fun SwipeLineSettingsScreen(
     var dragPercent by remember { mutableStateOf<Float?>(null) }
     var dragStartPercent by remember { mutableFloatStateOf(percent.toFloat()) }
     var previewRect by remember { mutableStateOf<Rect?>(null) }
-    var cardRects by remember { mutableStateOf<Map<String?, Rect>>(emptyMap()) }
     var layerOrigin by remember { mutableStateOf(Offset.Zero) }
     val latestGlobal = rememberUpdatedState(globalPercent)
     val latestPages = rememberUpdatedState(pagePercents)
+    val latestSelected = rememberUpdatedState(selectedKey)
     val latestOnChange = rememberUpdatedState(onPercentChange)
     val latestRect = rememberUpdatedState(previewRect)
-    val latestCardRects = rememberUpdatedState(cardRects)
-    // 拖线绑定:dragBound 区分「未命中不起拖」与「命中全局卡(key=null)」;位置由起点 x+框架增量合成,节点固定故无反馈回路
-    var dragBound by remember { mutableStateOf(false) }
+    // 拖线绑定:dragKey 起手时快照当前选中卡(全局卡 key=null),本场只写它;位置由起点 x+框架增量合成,节点固定故无反馈回路
     var dragKey by remember { mutableStateOf<String?>(null) }
     var dragStartLocalX by remember { mutableFloatStateOf(0f) }
     var dragAccumX by remember { mutableFloatStateOf(0f) }
     val dragState = rememberDraggableState { delta ->
-        if (dragBound) {
-            dragAccumX += delta
-            val r = latestRect.value
-            if (r != null && r.width > 0f) {
-                dragPercent = ((dragStartLocalX + dragAccumX) / r.width * 100f).coerceIn(15f, 75f)
-            }
+        dragAccumX += delta
+        val r = latestRect.value
+        if (r != null && r.width > 0f) {
+            dragPercent = ((dragStartLocalX + dragAccumX) / r.width * 100f).coerceIn(15f, 75f)
         }
     }
     val dragging = dragPercent != null
@@ -140,33 +136,20 @@ fun SwipeLineSettingsScreen(
                         state = dragState,
                         orientation = Orientation.Horizontal,
                         onDragStarted = { start ->
-                            // 起手命中只认落点:Column 局部坐标换窗口系与卡界比对,命中哪张拖哪张;未命中本场不改任何值
-                            dragBound = false
+                            // 拖动目标只认起手时已选中的卡,与落点无关;旧版按落点命中选卡,先点全局再在别卡上起拖会跳选
+                            dragKey = latestSelected.value
+                            dragStartPercent =
+                                (dragKey?.let { latestPages.value[it] ?: latestGlobal.value }
+                                    ?: latestGlobal.value).toFloat()
+                            dragStartLocalX = start.x
+                            dragAccumX = 0f
                             val r = latestRect.value
                             if (r != null && r.width > 0f) {
-                                val wx = r.left + start.x
-                                val wy = r.top + start.y
-                                val hit = latestCardRects.value.entries.firstOrNull { (_, cr) ->
-                                    wy >= cr.top && wy <= cr.bottom && wx >= cr.left && wx <= cr.right
-                                }
-                                if (hit != null) {
-                                    dragBound = true
-                                    dragKey = hit.key
-                                    if (hit.key != selectedKey) selectedKey = hit.key
-                                    dragStartPercent =
-                                        (hit.key?.let { latestPages.value[it] ?: latestGlobal.value }
-                                            ?: latestGlobal.value).toFloat()
-                                    dragStartLocalX = start.x
-                                    dragAccumX = 0f
-                                    dragPercent = (start.x / r.width * 100f).coerceIn(15f, 75f)
-                                }
+                                dragPercent = (start.x / r.width * 100f).coerceIn(15f, 75f)
                             }
                         },
                         onDragStopped = {
-                            if (dragBound) {
-                                dragPercent?.let { latestOnChange.value(dragKey, it.roundToInt()) }
-                            }
-                            dragBound = false
+                            dragPercent?.let { latestOnChange.value(dragKey, it.roundToInt()) }
                             dragPercent = null
                         }
                     )
@@ -191,8 +174,7 @@ fun SwipeLineSettingsScreen(
                     title = "全局默认", sample = sampleMailA, starred = true,
                     badge = "${globalPercent}%",
                     selected = selectedKey == null, canRestore = false,
-                    onSelect = { selectedKey = null }, onRestore = {},
-                    onBounds = { r -> if (cardRects[null] != r) cardRects = cardRects + (null to r) }
+                    onSelect = { selectedKey = null }, onRestore = {}
                 )
                 pageNames.forEachIndexed { i, (key, name) ->
                     Spacer(modifier = Modifier.height(10.dp))
@@ -201,8 +183,7 @@ fun SwipeLineSettingsScreen(
                         title = name, sample = samples[(i + 1) % samples.size], starred = false,
                         badge = if (own == null) "跟随全局 ${globalPercent}%" else "${own}%",
                         selected = selectedKey == key, canRestore = own != null,
-                        onSelect = { selectedKey = key }, onRestore = { onClearPagePercent(key) },
-                        onBounds = { r -> if (cardRects[key] != r) cardRects = cardRects + (key to r) }
+                        onSelect = { selectedKey = key }, onRestore = { onClearPagePercent(key) }
                     )
                 }
             }
@@ -281,8 +262,7 @@ private fun SwipeLinePageCard(
     selected: Boolean,
     canRestore: Boolean,
     onSelect: () -> Unit,
-    onRestore: () -> Unit,
-    onBounds: (Rect) -> Unit
+    onRestore: () -> Unit
 ) {
     val primary = DrawerAccentBlue
     Surface(
@@ -290,9 +270,7 @@ private fun SwipeLinePageCard(
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) primary else MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier
-            .fillMaxWidth()
-            .onGloballyPositioned { onBounds(it.boundsInWindow()) }
+        modifier = Modifier.fillMaxWidth()
     ) {
         Column {
             Row(
