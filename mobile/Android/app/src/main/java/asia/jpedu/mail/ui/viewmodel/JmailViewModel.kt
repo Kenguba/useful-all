@@ -752,7 +752,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.value = JmailUiState(
             session = session, appPreferences = repository.loadPreferences(), currentAccountNotifEnabled = acctNotifOn(session),
             draft = repository.loadDraft(), starredIds = repository.loadStarredIds(), sentMails = repository.loadSentMails(), savedAccounts = saved
-        )
+        ).withStoredUiConfig()
         loadPublicOpenSettings(session.baseUrl, session.customAuth)
     }
 
@@ -805,6 +805,18 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    // 切号/登出重建 UiState 时统一回读 jm_settings 的 UI 配置(单点):漏读会让分界线、模式、比例、
+    // 灵敏度与弹簧在内存里瞬间回默认、杀进程重启才恢复(开发 P0-5 核验属实,原位收口)
+    private fun JmailUiState.withStoredUiConfig(): JmailUiState = copy(
+        swipeLinePercent = sessionStore.swipeLinePercent(),
+        swipeLinePercents = sessionStore.swipeLinePercents(),
+        drawerMode = sessionStore.drawerMode(),
+        drawerRatios = listOf("full_page", "overlay", "push").associateWith { sessionStore.drawerRatio(it) },
+        drawerSensitivity = sessionStore.drawerSensitivity(),
+        springZeta = sessionStore.springZeta(),
+        springOmega = sessionStore.springOmega()
+    )
+
     fun switchAccount(account: SavedAccount) {
         pendingDeleteJob?.cancel(); stopNotifs(false); resetMailBuckets(); repository.switchToAccount(account)
         val cur = repository.getSession(); val saved = upsertAcct()
@@ -812,7 +824,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             session = cur, appPreferences = repository.loadPreferences(), currentAccountNotifEnabled = acctNotifOn(cur),
             draft = repository.loadDraft(), starredIds = repository.loadStarredIds(), sentMails = repository.loadSentMails(),
             savedAccounts = saved, snackbarMessage = "已切换至 ${account.label}"
-        )
+        ).withStoredUiConfig()
         bootstrapAfterLogin()
     }
 
