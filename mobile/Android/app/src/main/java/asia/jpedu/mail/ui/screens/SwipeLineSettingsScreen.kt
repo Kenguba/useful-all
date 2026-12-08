@@ -225,7 +225,6 @@ fun SwipeLineSettingsScreen(
                     SessionStore.SL_MAILBOXES to "邮箱列表"
                 )
                 GlobalSettingsCard(
-                    globalPercent = globalPercent,
                     selected = selectedKey == null,
                     onSelect = { selectedKey = null },
                     sensitivity = sensitivity,
@@ -312,7 +311,6 @@ private const val NO_SELECTION = "__none__"
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun GlobalSettingsCard(
-    globalPercent: Int,
     selected: Boolean,
     onSelect: () -> Unit,
     sensitivity: Int,
@@ -429,25 +427,28 @@ private fun HotZoneRow(
                     var last = down
                     var armedNow = false
                     var finished = false
-                    val deadline = down.uptimeMillis + 450L
+                    val startMs = System.currentTimeMillis()
                     try {
-                        // 等长按:450ms 内允许 24dp 漂移(ken 定,原系统 slop 太严苛);分片等以便报进度给徽做胀大反馈;
-                        // 认 Cancel 即结束——旧版只认 Up,被滚动抢触摸时超时误认、拖动态永不释放,就是分界线页卡死的根因
+                        // 等长按:450ms 内允许 24dp 漂移(ken 定);remaining 必须按真实流逝算——旧版用 deadline - last.uptimeMillis,
+                        // 手指静止不发 Move 时 last 永不更新、remaining 恒 450 永不认上(开发对账抓捕,我方采纳);分片等以便报进度给徽做胀大反馈;
+                        // 手势结束(Up/Cancel)即停,收尾进 finally,绝不留僵尸拖动态(卡死根因)
                         while (!finished && !armedNow) {
-                            val remaining = deadline - last.uptimeMillis
-                            val event = if (remaining > 0L) {
-                                withTimeoutOrNull(minOf(remaining, 40L)) { awaitPointerEvent() }
-                            } else null
+                            val remaining = 450L - (System.currentTimeMillis() - startMs)
+                            if (remaining <= 0L) { armedNow = true; break }
+                            val event = withTimeoutOrNull(minOf(remaining, 40L)) { awaitPointerEvent() }
                             if (event == null) {
-                                if (remaining <= 0L) armedNow = true
-                                else onHold((1f - remaining.toFloat() / 450f).coerceIn(0f, 1f))
+                                val nowElapsed = System.currentTimeMillis() - startMs
+                                if (nowElapsed >= 450L) armedNow = true
+                                else onHold((nowElapsed / 450f).coerceIn(0f, 1f))
                                 continue
                             }
                             val change = event.changes.firstOrNull { it.id == down.id } ?: continue
                             last = change
                             if (change.upOrCanceled()) { finished = true; break }
                             if ((change.position - down.position).getDistance() > tolerance) { finished = true; break }
-                            if (change.uptimeMillis >= deadline) armedNow = true
+                            val nowElapsed = System.currentTimeMillis() - startMs
+                            if (nowElapsed >= 450L) armedNow = true
+                            else onHold((nowElapsed / 450f).coerceIn(0f, 1f))
                         }
                         if (armedNow) {
                             onPress(stripLeft + last.position.x)
@@ -537,30 +538,32 @@ private fun GlobalSliderRow(
                         var armedNow = false
                         var finished = false
                         var last = down
-                        val deadline = down.uptimeMillis + 450L
+                        val startMs = System.currentTimeMillis()
                         try {
-                            // 等长按认上:分片等以便中途判取消/漂移;认 Cancel 即结束,不许超时误认(长条卡死根因同理)
+                            // 等长按认上:remaining 按真实流逝算(手指静止不发 Move 时旧写法恒 450 永不认上,开发对账抓捕采纳);分片等以便报进度、判取消/漂移
                             while (!finished && !armedNow) {
-                                val remaining = deadline - last.uptimeMillis
-                                val event = if (remaining > 0L) {
-                                    withTimeoutOrNull(minOf(remaining, 40L)) { awaitPointerEvent() }
-                                } else null
+                                val remaining = 450L - (System.currentTimeMillis() - startMs)
+                                if (remaining <= 0L) { armedNow = true; break }
+                                val event = withTimeoutOrNull(minOf(remaining, 40L)) { awaitPointerEvent() }
                                 if (event == null) {
-                                    if (remaining <= 0L) armedNow = true
-                                    else holdP = (1f - remaining.toFloat() / 450f).coerceIn(0f, 1f)
+                                    val nowElapsed = System.currentTimeMillis() - startMs
+                                    if (nowElapsed >= 450L) armedNow = true
+                                    else holdP = (nowElapsed / 450f).coerceIn(0f, 1f)
                                     continue
                                 }
                                 val change = event.changes.firstOrNull { it.id == down.id } ?: continue
                                 last = change
                                 if (change.upOrCanceled()) { finished = true; break }
                                 if ((change.position - down.position).getDistance() > tolerance) { finished = true; break }
-                                if (change.uptimeMillis >= deadline) armedNow = true
+                                val nowElapsed = System.currentTimeMillis() - startMs
+                                if (nowElapsed >= 450L) armedNow = true
+                                else holdP = (nowElapsed / 450f).coerceIn(0f, 1f)
                             }
                             if (armedNow) {
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                 unlocked = true
                                 onInteractionChange(true)
-                                setDraft(valueAt(down.position.x))
+                                setDraft(valueAt(last.position.x))
                                 var up = false
                                 while (!up) {
                                     val event = awaitPointerEvent()

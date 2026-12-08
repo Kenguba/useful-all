@@ -139,7 +139,7 @@ class FollowDrawerState internal constructor(
     private suspend fun settleTo(target: FollowDrawerValue) {
         gateDragging = false
         anchoredState.anchoredDrag(target) { a, t ->
-            a.positionOf(t).takeIf { !it.isNaN() }?.let { animate(offset, it, 0f, springSpec) { v, u -> dragTo(v, u) } }
+            a.positionOf(t).takeIf { !it.isNaN() }?.let { animate(offset, it, 0f, springSpec) { v, u -> dragTo(v.coerceIn(0f, openOffsetPx), u) } }
         }
     }
 
@@ -158,7 +158,7 @@ class FollowDrawerState internal constructor(
         val posTh = if (anchoredState.settledValue == FollowDrawerValue.Open) 1f - posFraction else posFraction
         val target = if (velocity >= velTh || (velocity > -velTh && progress >= posTh)) FollowDrawerValue.Open else FollowDrawerValue.Closed
         anchoredState.anchoredDrag(target) { a, t ->
-            a.positionOf(t).takeIf { !it.isNaN() }?.let { animate(offset, it, (velocity * 0.2f).coerceIn(-1000f, 1000f), springSpec) { v, u -> dragTo(v, u) } }
+            a.positionOf(t).takeIf { !it.isNaN() }?.let { animate(offset, it, (velocity * 0.2f).coerceIn(-1000f, 1000f), springSpec) { v, u -> dragTo(v.coerceIn(0f, openOffsetPx), u) } }
         }
     }
 }
