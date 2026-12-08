@@ -7,8 +7,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.AnchoredDraggableState
 import androidx.compose.foundation.gestures.DraggableAnchors
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.anchoredDraggable
 import androidx.compose.foundation.gestures.animateTo
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -42,7 +40,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerId
+import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.invisibleToUser
 import androidx.compose.ui.semantics.onClick
@@ -50,9 +51,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlin.math.sign
 
 // 自研抽屉宿主(修改 19.2):material3 1.3.1 的 DrawerState 不开放偏移驱动接口(anchoredDraggableState 为
 // internal),抽屉只能整段动画弹开、无法跟手;这里用 foundation 公开的 AnchoredDraggableState 自建宿主,
@@ -137,6 +141,64 @@ class FollowDrawerState internal constructor(
         val target = if (velocity >= velTh || (velocity > -velTh && progress >= posTh)) FollowDrawerValue.Open else FollowDrawerValue.Closed
         anchoredState.anchoredDrag(target) { a, t ->
             a.positionOf(t).takeIf { !it.isNaN() }?.let { animate(offset, it, (velocity * 0.2f).coerceIn(-1000f, 1000f), anchoredState.snapAnimationSpec) { v, u -> dragTo(v, u) } }
+        }
+    }
+}
+
+
+// 面板直拖:与闸门同一套拖拽-落位(原位替换框架 anchoredDraggable——其默认落位把 fling 速度原样喂弹簧、没有 ×0.2 换算,快滑即快消失)。
+// Initial 段先于面板内子项判定:横向占优过 touchSlop 才认领,认领后位移经 dispatchDrag 1:1 跟手,松手走 settleDrag(原始速度判去留、落位初速 ×0.2 封顶 ±1000);纵滑不认领,面板内滚动与子项点按照常。
+@Composable
+private fun Modifier.panelDrawerDrag(state: FollowDrawerState): Modifier {
+    val scope = rememberCoroutineScope()
+    var settleJob by remember { mutableStateOf<Job?>(null) }
+    return pointerInput(state) {
+        awaitPointerEventScope {
+            while (true) {
+                val down = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.changedToDown() } ?: continue
+                val pid = down.id
+                var dx = 0f
+                var dy = 0f
+                var fired = false
+                var done = false
+                var settled = false
+                val tracker = VelocityTracker()
+                tracker.addPosition(down.uptimeMillis, down.position)
+                try {
+                    while (!done) {
+                        val ev = awaitPointerEvent(PointerEventPass.Initial)
+                        val ch = ev.changes.firstOrNull { it.id == pid } ?: break
+                        if (fired) ev.changes.forEach { if (it.id != pid) it.consume() }
+                        tracker.addPosition(ch.uptimeMillis, ch.position)
+                        if (fired) {
+                            state.dispatchDrag(ch.positionChange().x)
+                            ch.consume()
+                        } else {
+                            val d = ch.positionChange()
+                            dx += d.x
+                            dy += d.y
+                            val adx = abs(dx)
+                            val ady = abs(dy)
+                            if (adx > viewConfiguration.touchSlop || ady > viewConfiguration.touchSlop) {
+                                if (adx > ady) {
+                                    fired = true
+                                    settleJob?.cancel()
+                                    state.dispatchDrag(dx - sign(dx) * viewConfiguration.touchSlop)
+                                    ch.consume()
+                                } else break
+                            }
+                        }
+                        if (!ch.pressed) done = true
+                    }
+                    if (fired) {
+                        settled = true
+                        val velocityX = tracker.calculateVelocity().x
+                        settleJob = scope.launch { state.settleDrag(velocityX) }
+                    }
+                } finally {
+                    if (fired && !settled) settleJob = scope.launch { state.settleDrag(0f) }
+                }
+            }
         }
     }
 }
@@ -258,7 +320,7 @@ fun FollowNavigationDrawer(
                     )
                     // 同 Material3 Surface:空 pointerInput 节点即阻断 Box 下层兄弟命中,不在 Main 段 consume 以免 Final 段取消子项 clickable。
                     .pointerInput(Unit) {}
-                    .anchoredDraggable(state = state.anchoredState, orientation = Orientation.Horizontal)
+                    .panelDrawerDrag(state)
                     .semantics {
                         if (state.offset <= 0f) invisibleToUser()
                     }
