@@ -8,12 +8,17 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -57,6 +62,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.input.pointer.changedToUp
+import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.boundsInWindow
@@ -81,10 +89,9 @@ import kotlin.math.roundToInt
 // 仅保留正中压线的圆形拇指显示整数百分比(已去重上方药丸气泡);拖动时直接复用主列表 T1 区域高亮反馈(drawSwipeZoneFeedback + 同色拇指光晕),松手 300ms 淡出并立即保存。
 // 手柄拇指与侧边栏模式页的比例滑块共用 drawDrawerSliderThumb 同一画法、同一正本蓝(DrawerAccentBlue)。
 // 拖动状态用浮点百分比,取整只留给拇指显示与松手保存两处。
-// 拖线按手指落点的绝对 x 换算百分比,线即手指位置(手势节点固定不随线移动);
-// 旧做法把手势挂在随线移动的 40dp 窄条上按增量累加,窄条自身位移被算进手指位移形成反馈,线必然滞后乱飘(不跟手根因)。
-// 横向拖线与竖向滚动同挂滚动 Column 一条修饰链(draggable 横向置于 verticalScroll 之后),由框架 DragGestureNode 按手势角度同轴仲裁:
-// 竖向占优归滚动、横向占优归拖线,点按不经任何手势层、原生直达卡片与按钮。
+// 触控热区调节(ken 定版):被调的是热区(线只是它的右边界),调节入口是全局卡内弹簧组之下的「触控热区」长条——
+// 长按长条 450ms 不动(长条变深色=已抓住)才呼出整页竖线,之后手指窗口 x 换算百分比、线即手指位置;松手线收起落盘。
+// 整页不再挂任何拖线手势:平时页面上只有数字拇指,手指怎么划线都不动,根除随手乱飘(旧整页 draggable 已拆)。
 // 整页滚不动+点按全灭的真根因是命中路径而非消费:旧版带 pointerInput 的整屏手势层是 Scaffold 的上层兄弟,
 // pointerInput 节点默认不与兄弟共享命中(NodeCoordinator.shouldSharePointerInputWithSiblings 恒为 false),命中测试在该层命中后即停,
 // Scaffold 整支(滚动/点按/返回键)根本进不了命中路径——自写事件仲裁写得再对也救不了不在路径上的节点。
@@ -118,15 +125,27 @@ fun SwipeLineSettingsScreen(
     val latestRect = rememberUpdatedState(previewRect)
     // 拖线绑定:dragKey 起手时快照当前选中卡(全局卡 key=null),本场只写它;位置由起点 x+框架增量合成,节点固定故无反馈回路
     var dragKey by remember { mutableStateOf<String?>(null) }
-    var dragStartLocalX by remember { mutableFloatStateOf(0f) }
-    var dragAccumX by remember { mutableFloatStateOf(0f) }
     var sensInteracting by remember { mutableStateOf(false) }
-    val dragState = rememberDraggableState { delta ->
-        dragAccumX += delta
+    // 热区长条长按呼出时快照选中卡(全局卡 key=null),本场只写它;窗口 x 减内容层左缘换算百分比
+    val beginLineDrag: (Float) -> Unit = { windowX ->
+        dragKey = latestSelected.value
+        dragStartPercent =
+            (dragKey?.let { latestPages.value[it] ?: latestGlobal.value }
+                ?: latestGlobal.value).toFloat()
         val r = latestRect.value
         if (r != null && r.width > 0f) {
-            dragPercent = ((dragStartLocalX + dragAccumX) / r.width * 100f).coerceIn(15f, 75f)
+            dragPercent = ((windowX - r.left) / r.width * 100f).coerceIn(15f, 75f)
         }
+    }
+    val moveLineDrag: (Float) -> Unit = { windowX ->
+        val r = latestRect.value
+        if (r != null && r.width > 0f) {
+            dragPercent = ((windowX - r.left) / r.width * 100f).coerceIn(15f, 75f)
+        }
+    }
+    val endLineDrag: () -> Unit = {
+        dragPercent?.let { latestOnChange.value(dragKey, it.roundToInt()) }
+        dragPercent = null
     }
     val dragging = dragPercent != null
     val glowFade by animateFloatAsState(if (dragging) 1f else 0f, tween(300), label = "swipeLineGlow")
@@ -160,28 +179,6 @@ fun SwipeLineSettingsScreen(
                     .padding(innerPadding)
                     .padding(horizontal = 16.dp, vertical = 12.dp)
                     .verticalScroll(rememberScrollState())
-                    .draggable(
-                        state = dragState,
-                        enabled = !sensInteracting,
-                        orientation = Orientation.Horizontal,
-                        onDragStarted = { start ->
-                            // 拖动目标只认起手时已选中的卡,与落点无关;旧版按落点命中选卡,先点全局再在别卡上起拖会跳选
-                            dragKey = latestSelected.value
-                            dragStartPercent =
-                                (dragKey?.let { latestPages.value[it] ?: latestGlobal.value }
-                                    ?: latestGlobal.value).toFloat()
-                            dragStartLocalX = start.x
-                            dragAccumX = 0f
-                            val r = latestRect.value
-                            if (r != null && r.width > 0f) {
-                                dragPercent = (start.x / r.width * 100f).coerceIn(15f, 75f)
-                            }
-                        },
-                        onDragStopped = {
-                            dragPercent?.let { latestOnChange.value(dragKey, it.roundToInt()) }
-                            dragPercent = null
-                        }
-                    )
                     .onGloballyPositioned { coords ->
                         // 只消费 left/width:滚动时 top 每帧变,无条件写状态会让整页逐帧重组
                         val b = coords.boundsInWindow()
@@ -209,7 +206,13 @@ fun SwipeLineSettingsScreen(
                     springOmega = springOmega,
                     onZetaChange = onZetaChange,
                     onOmegaChange = onOmegaChange,
-                    onInteractionChange = { sensInteracting = it }
+                    onInteractionChange = { sensInteracting = it },
+                    linePercent = shown.roundToInt(),
+                    lineArmed = dragging,
+                    lineEnabled = !sensInteracting,
+                    onLinePress = beginLineDrag,
+                    onLineDrag = moveLineDrag,
+                    onLineRelease = endLineDrag
                 )
                 pageNames.forEachIndexed { i, (key, name) ->
                     Spacer(modifier = Modifier.height(10.dp))
@@ -296,7 +299,13 @@ private fun GlobalSettingsCard(
     springOmega: Float,
     onZetaChange: (Float) -> Unit,
     onOmegaChange: (Float) -> Unit,
-    onInteractionChange: (Boolean) -> Unit
+    onInteractionChange: (Boolean) -> Unit,
+    linePercent: Int,
+    lineArmed: Boolean,
+    lineEnabled: Boolean,
+    onLinePress: (Float) -> Unit,
+    onLineDrag: (Float) -> Unit,
+    onLineRelease: () -> Unit
 ) {
     val primary = DrawerAccentBlue
     val gate = remember { DoubleTapGate() }
@@ -342,6 +351,15 @@ private fun GlobalSettingsCard(
                 )
                 Text("ζ=1 临界最稳、越小越弹；ω 越大拉得越猛、整体越快；滑块松手即生效，拖上面的小条试", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(modifier = Modifier.height(12.dp))
+                HotZoneRow(
+                    percent = linePercent,
+                    armed = lineArmed,
+                    enabled = lineEnabled,
+                    onPress = onLinePress,
+                    onDrag = onLineDrag,
+                    onRelease = onLineRelease
+                )
+                Spacer(modifier = Modifier.height(12.dp))
                 GlobalSliderRow(
                     title = "灵敏度", saved = sensitivity.toFloat(), range = 0f..100f,
                     format = { "${it.roundToInt()}" },
@@ -352,6 +370,104 @@ private fun GlobalSettingsCard(
             }
         }
     }
+}
+
+// 触控热区行(ken 定名):名字在上、长条在下,长条即整屏的缩样——左侧着色段是抽屉起手热区,竖线是它的右边界。
+// 长按长条 450ms 保持不动才抓住(长条转深蓝),抓住后整页竖线呼出并跟手指走;松手保存,线收起。
+// 没抓住时长条不消费任何手势,页面滚动与点按照常,从根上防乱飘
+@Composable
+private fun HotZoneRow(
+    percent: Int,
+    armed: Boolean,
+    enabled: Boolean,
+    onPress: (Float) -> Unit,
+    onDrag: (Float) -> Unit,
+    onRelease: () -> Unit
+) {
+    val primary = DrawerAccentBlue
+    val deep = Color(0xFF0D2F7A)
+    var stripLeft by remember { mutableFloatStateOf(0f) }
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text("触控热区", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+        Text("${percent}%", fontSize = 13.sp, color = Color(0xFF374151))
+    }
+    Spacer(modifier = Modifier.height(4.dp))
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(46.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
+            .onGloballyPositioned { stripLeft = it.boundsInWindow().left }
+            .pointerInput(enabled) {
+                if (!enabled) return@pointerInput
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    val slop = viewConfiguration.touchSlop
+                    var last = down
+                    var armedNow = false
+                    var finished = false
+                    val deadline = down.uptimeMillis + 450L
+                    while (!finished && !armedNow) {
+                        val remaining = deadline - last.uptimeMillis
+                        val event = if (remaining > 0L) {
+                            withTimeoutOrNull(remaining) { awaitPointerEvent() }
+                        } else {
+                            null
+                        }
+                        if (event == null) {
+                            armedNow = true
+                            break
+                        }
+                        val change = event.changes.firstOrNull { it.id == down.id } ?: continue
+                        last = change
+                        if (change.changedToUp()) {
+                            finished = true
+                            break
+                        }
+                        if ((change.position - down.position).getDistance() > slop) {
+                            finished = true
+                            break
+                        }
+                        if (change.uptimeMillis >= deadline) armedNow = true
+                    }
+                    if (armedNow) {
+                        onPress(stripLeft + last.position.x)
+                        var up = false
+                        while (!up) {
+                            val event = awaitPointerEvent()
+                            val change = event.changes.firstOrNull { it.id == down.id } ?: continue
+                            if (change.changedToUp()) {
+                                up = true
+                            } else {
+                                change.consume()
+                                onDrag(stripLeft + change.position.x)
+                            }
+                        }
+                        onRelease()
+                    }
+                }
+            }
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val x = size.width * percent / 100f
+            drawRect(
+                color = (if (armed) deep else primary).copy(alpha = if (armed) 0.32f else 0.16f),
+                size = Size(x, size.height)
+            )
+            drawLine(
+                color = if (armed) deep else primary,
+                start = Offset(x, 0f),
+                end = Offset(x, size.height),
+                strokeWidth = 2.dp.toPx()
+            )
+        }
+    }
+    Text("长按长条拖动调节；线左是抽屉起手热区，线右不是", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 // 全局设置通用滑块行:草稿态本地持有,松手才保存;按压/拖动期间经 onInteractionChange 与整页拖线手势互斥。
