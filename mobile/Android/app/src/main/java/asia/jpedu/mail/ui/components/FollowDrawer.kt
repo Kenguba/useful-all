@@ -38,8 +38,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -272,14 +270,7 @@ fun FollowNavigationDrawer(
                                 transformOrigin = TransformOrigin(0f, 0.5f)
                             }
                         } else {
-                            // 面板右侧接缝影只留覆盖档(16.dp×r 自绘多阶圆角衰减,不受 HWUI 顶光/ROM shadowAlpha 压弱);
-                            // 整页档不画:ken 13:45 真机(截图 76350)明示不要 shadow——该影在整页档压在 scrim 上成暗带,
-                            // 并沿面板圆角在角部楔形区描出弧线影,观感即 ken 所指圆角不对与阴影,故整页档归零。
                             Modifier.offset { IntOffset((state.offset.roundToInt() - widthPx.roundToInt()).coerceAtMost(0), 0) }
-                                .drawWithContent {
-                                    if (mode == FollowDrawerMode.Overlay) drawSeamShadow(state.ratio, screenCornerDp.toPx(), onLeft = false)
-                                    drawContent()
-                                }
                         }
                     )
                     // 同 Material3 Surface:空 pointerInput 节点即阻断 Box 下层兄弟命中,不在 Main 段 consume 以免 Final 段取消子项 clickable。
@@ -454,32 +445,4 @@ private fun FollowDrawerScrim(
     )
 }
 
-/**
- * 接缝柔和阴影(16.dp×r,Overlay/FullPage 面板用):用 clipRect 限定在接缝窄带内以 12 阶二次间距圆角矩形叠画,
- * 贴合调用方传入的圆角半径(屏幕物理圆角基值)无方角探出、无全屏过绘,也不受 Android HWUI 顶光方向与系统 shadowAlpha 削弱。
- */
-private fun DrawScope.drawSeamShadow(ratio: Float, cornerRadiusPx: Float, onLeft: Boolean, stepScale: Float = 1f) {
-    val w = 16.dp.toPx() * ratio
-    if (w <= 0.5f || size.height <= 0f) return
-    val cr = cornerRadiusPx.coerceAtMost(size.height * 0.5f)
-    val steps = 12
-    val stepAlpha = 0.022f * stepScale * ratio
-    val clipL = if (onLeft) -w else size.width - cr
-    val clipR = if (onLeft) cr else size.width + w
-    clipRect(left = clipL, top = 0f, right = clipR, bottom = size.height) {
-        for (k in steps downTo 1) {
-            val t = k / steps.toFloat()
-            val d = w * t * t
-            val rx = cr + d
-            val left = if (onLeft) -d else size.width + d - rx * 2f
-            drawRoundRect(
-                color = Color.Black,
-                alpha = stepAlpha,
-                topLeft = Offset(left, 0f),
-                size = Size(rx * 2f, size.height),
-                cornerRadius = CornerRadius(rx, cr)
-            )
-        }
-    }
-}
 // 注:本行仅为补触发 CI 构建而加,无功能变更(mask 三档 0.4 版补触发)。

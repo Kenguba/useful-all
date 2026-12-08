@@ -1269,7 +1269,7 @@ private fun rememberScreenCornerDp(): Dp {
 // ---------------------------------------------------------------------------
 // 迷你场景:迷你面板 + 迷你主页,几何与真实 FollowDrawer 同公式(按迷你尺度缩放):
 // 面板宽 = 比例% × 场景宽;openPx = travel × 面板宽;r = openPx / 场景宽;
-// 主页缩放 1-0.14×r(FullPage 恒 1)、圆角设备圆角×r(Push 28dp×r)、mask 0.4×travel、面板/主页影 16dp×r。
+// 主页缩放 1-0.14×r(FullPage 恒 1)、圆角设备圆角×r(Push 28dp×r)、mask 0.4×travel、面板/主页无影。
 // 手势层与触摸光晕已提升到舞台层(对正本 DrawerPreviewView 铺满舞台),本场景只负责内容渲染;
 // 机身对正本 onSizeChanged:外形三档由舞台传入,rim 外扩 6dp 后 phone 内缩,实际内容区 = 外形 −12dp,
 // rim 本体带阴影(模糊 6dp、偏移 (0,4dp))、外加 1dp 深色缘(半径 30dp)。
@@ -1330,7 +1330,6 @@ private fun DrawerPreviewScene(
             val sceneHpx = constraints.maxHeight.toFloat()
             val panelWpx = sceneWpx * ratio / 100f
             val panelWdp = with(density) { panelWpx.toDp() }
-            val panelShape = RoundedCornerShape(topEnd = (18f * mini).dp, bottomEnd = (18f * mini).dp)
 
             if (modeKey == "push") {
                 // 推动档:面板在下层,沉降几何同正本(-12dp/+10dp/0.958 起步,随 travel 归位)。
@@ -1364,7 +1363,7 @@ private fun DrawerPreviewScene(
                 )
             }
 
-            // 主页层:位移/缩放/圆角/阴影与真实口径一致。
+            // 主页层:位移/缩放/圆角与真实口径一致。
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -1378,7 +1377,6 @@ private fun DrawerPreviewScene(
                         scaleX = s
                         scaleY = s
                         transformOrigin = TransformOrigin(0.5f, 0.5f)
-                        if (modeKey == "push") shadowElevation = 16.dp.toPx() * mini * r
                         shape = RoundedCornerShape((cornerBaseF * mini * r).dp)
                         clip = travel.value > 0f
                     }
@@ -1400,7 +1398,7 @@ private fun DrawerPreviewScene(
                         .fillMaxSize()
                         .drawScrim(travel)
                 )
-                // 面板:滑入覆盖 + 柔影(16dp×r,影贴在面板本体层上,与真实口径一致)。
+                // 面板:滑入覆盖,无影(与真实口径一致)。
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -1413,9 +1411,7 @@ private fun DrawerPreviewScene(
                         panelWpx = panelWpx,
                         sceneWpx = sceneWpx,
                         travel = travel,
-                        mini = mini,
-                        shadowed = true,
-                        panelShape = panelShape
+                        mini = mini
                     )
                 }
             }
@@ -1465,9 +1461,7 @@ private fun PreviewPanelContent(
     panelWpx: Float,
     sceneWpx: Float,
     travel: Animatable<Float, *>,
-    mini: Float,
-    shadowed: Boolean = false,
-    panelShape: RoundedCornerShape? = null
+    mini: Float
 ) {
     val density = LocalDensity.current
     val panelWdp = with(density) { panelWpx.toDp() }
@@ -1479,18 +1473,6 @@ private fun PreviewPanelContent(
         modifier = Modifier
             .width(panelWdp)
             .fillMaxHeight()
-            .then(
-                if (shadowed && panelShape != null) {
-                    Modifier.graphicsLayer {
-                        val r = if (sceneWpx > 0f) (travel.value * panelWpx / sceneWpx).coerceIn(0f, 1f) else 0f
-                        shadowElevation = 16.dp.toPx() * mini * r
-                        shape = panelShape
-                        clip = false
-                    }
-                } else {
-                    Modifier
-                }
-            )
             .background(Brush.linearGradient(listOf(palette.menuTop, palette.menuBottom)))
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
