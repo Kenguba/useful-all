@@ -67,17 +67,17 @@ html[data-mode="black"] .floating-contact-dock{background:rgba(28,28,30,.97);box
 [data-dark="true"] body.page-home .head-card{background-image:none}
 /* 长按禁原生复制面板（ken 定版）：控件层全局，正文与输入区不列 */
 button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
-.topbar-in{position:relative;z-index:1;display:flex;flex-direction:column;gap:10px;padding:14px 16px 12px}
+.topbar-in{position:relative;z-index:1;display:flex;flex-direction:column;gap:8px;padding:10px 12px 10px}
 /* 第一行不换行：品牌可收缩省略，右侧控件组 flex:none 不许压（主题钮防消失的机制修复） */
 .top-row{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;min-width:0}
-.logo{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:800;letter-spacing:.02em;min-width:0;flex:0 1 auto}
+.logo{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;letter-spacing:.02em;min-width:0;flex:0 1 auto}
 .logo .logo-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.logo-grid{display:grid;grid-template-columns:repeat(3,6px);grid-template-rows:repeat(3,6px);gap:2.5px;background:var(--refresh-btn-bg);padding:6px;border-radius:8px;flex:none;transition:background-color .4s ease}
-.logo-grid i{background:#fff;border-radius:1.5px;display:block}
+.logo-grid{display:grid;grid-template-columns:repeat(3,4px);grid-template-rows:repeat(3,4px);gap:2px;background:var(--refresh-btn-bg);padding:4px;border-radius:6px;flex:none;transition:background-color .4s ease}
+.logo-grid i{background:#fff;border-radius:1px;display:block}
 .top-right-widgets{margin-left:auto;display:flex;align-items:center;gap:7px;flex:none;position:relative}
 .top-row .logo,.top-right-widgets{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.nav-pill-btn,.btn-app{height:34px;padding:0 12px;border:none;border-radius:999px;background:var(--pill-surface);box-shadow:var(--pill-shadow);
-  color:var(--text-primary);font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:none;
+.nav-pill-btn,.btn-app{height:32px;padding:0 12px;border:none;border-radius:999px;background:var(--pill-surface);box-shadow:var(--pill-shadow);
+  color:var(--text-primary);font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:none;
   transition:transform .24s var(--ease-spring),box-shadow .3s ease,background-color .35s ease;-webkit-tap-highlight-color:transparent}
 .nav-pill-btn:active,.btn-app:active{transform:scale(.95)}
 .btn-app.on{background:var(--theme-tag-bg);color:var(--theme-tag-text)}
@@ -143,13 +143,13 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
 .topbar .nav[data-active="2"] .nav-glider{transform:translateX(200%)}
 .topbar .nav[data-active="3"] .nav-glider{transform:translateX(300%)}
 .topbar .nav[data-active="-1"] .nav-glider{opacity:0}
-.topbar .nav a{position:relative;z-index:1;padding:8px 14px;font-size:14px;font-weight:600;text-align:center;background:transparent;transition:color .3s ease}
+.topbar .nav a{position:relative;z-index:1;padding:6px 10px;font-size:13px;font-weight:600;text-align:center;background:transparent;transition:color .3s ease}
 .topbar .nav a.on{background:transparent;color:var(--text-primary);font-weight:700;box-shadow:none}
 /* 按压反馈跟随胶囊形状（ken 点击高亮规范）：不用浏览器默认的矩形蓝高亮，点下时在胶囊内铺一层淡色 */
 .topbar .nav a:not(.on):active{background:rgba(15,23,42,.07)}
 [data-dark="true"] .topbar .nav a:not(.on):active{background:rgba(255,255,255,.14)}
 .topbar .nav .caterpillar-bar,.topbar .nav .btn-ask{display:none}
-@media (min-width:640px){.topbar .nav a{padding:8px 24px}}
+@media (min-width:640px){.topbar .nav a{padding:6px 18px}}
 /* 每日更新视图切换图标钮：与同行搜索钮同高（ken 2026-11-07 定，顶替原刷新钮位置） */
 .view-toggle-btn{line-height:0;padding:10px 16px}
 /* 联系卡内的在线求片按钮（原稿联系窗内含求片） */
@@ -487,7 +487,7 @@ details.about summary{cursor:pointer;color:var(--text-secondary);font-weight:600
   .today-tools .t-search input,.f-field input,.f-field textarea,.f-field select{font-size:16px}
   .today-tools .t-search{min-width:0}
   .topbar-in{padding:12px 12px 10px}
-  .logo{font-size:16.5px}
+  .logo{font-size:15.5px}
   /* 手机端隐藏「求片」按钮（ken 2026-11-03 定，全站外壳共用、一处生效） */
   .btn-ask{display:none}
   .contact-card{right:8px;width:152px;padding:12px}
