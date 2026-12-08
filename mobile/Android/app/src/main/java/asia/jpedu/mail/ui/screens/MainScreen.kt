@@ -900,7 +900,7 @@ private fun MainScaffoldContent(
                             .fillMaxWidth()
                             .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 10.dp)
                     ) {
-                        // 字标:字形/字号/颜色不动,m 上方标记按时钟每 5 分钟轮换一款(开发彩虹版 DV 百款,数据/渲染在 WordmarkMarks)
+                        // 字标:字形/字号/颜色不动,m 上方标记按时钟每 5 分钟整点对齐唤醒轮换一款(开发彩虹版 DV 百款,数据/渲染在 WordmarkMarks)
                         var titleMBox by remember { mutableStateOf<Rect?>(null) }
                         var markNow by remember { mutableStateOf(System.currentTimeMillis()) }
                         LaunchedEffect(Unit) {
