@@ -2073,7 +2073,7 @@ private fun DrawerModeCard(
     modifier: Modifier = Modifier
 ) {
     val descDensity = LocalDensity.current
-    val descLineHeight = with(descDensity) { (12.sp.toPx() + 2.dp.toPx()).toSp() }
+    val descLineHeight = with(descDensity) { (12.sp.toPx() + 1.dp.toPx()).toSp() }
     val cardShape = RoundedCornerShape(22.dp)
     val cardGradient = if (checked) {
         Brush.verticalGradient(listOf(palette.cardSelTop, palette.cardSelBottom))
@@ -2116,7 +2116,7 @@ private fun DrawerModeCard(
         Column(
             modifier = Modifier
                 .then(if (fillHeight) Modifier.fillMaxHeight() else Modifier)
-                .padding(horizontal = 9.dp, vertical = 8.dp)
+                .padding(horizontal = 9.dp, vertical = 6.dp)
         ) {
             DrawerModeThumbnail(
                 palette = palette,
@@ -2126,7 +2126,7 @@ private fun DrawerModeCard(
                     .fillMaxWidth()
                     .height(if (compactThumbnail) 59.dp else 64.dp)
             )
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(4.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = info.title,
@@ -2172,7 +2172,7 @@ private fun DrawerModeCard(
                 fontSize = 11.sp,
                 color = palette.muted
             )
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = info.description,
                 fontSize = 12.sp,
@@ -2181,7 +2181,7 @@ private fun DrawerModeCard(
                 minLines = 3,
                 modifier = if (fillHeight) Modifier.weight(1f) else Modifier
             )
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(4.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                 DrawerModeTag(palette = palette, text = info.firstTag, checked = checked)
                 DrawerModeTag(palette = palette, text = info.secondTag, checked = checked)
