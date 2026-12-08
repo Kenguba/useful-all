@@ -124,7 +124,6 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
-import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
@@ -170,6 +169,7 @@ import asia.jpedu.mail.ui.components.currentWordmarkIndex
 import asia.jpedu.mail.ui.components.drawWordmarkMark
 import asia.jpedu.mail.ui.components.DrawerSpec
 import asia.jpedu.mail.ui.components.FollowDrawerState
+import asia.jpedu.mail.ui.components.LastSegmentVelocity
 import asia.jpedu.mail.ui.components.FollowDrawerMode
 import asia.jpedu.mail.ui.components.FollowDrawerMode.*
 import asia.jpedu.mail.ui.components.FollowNavigationDrawer
@@ -1428,14 +1428,14 @@ internal fun Modifier.swipeDrawerZone(linePercent: Int, blockOnly: Boolean, draw
                 var fired = false
                 var done = false
                 var settled = false
-                val tracker = VelocityTracker()
-                tracker.addPosition(down.uptimeMillis, down.position)
+                val seg = LastSegmentVelocity()
+                seg.add(down.uptimeMillis, down.position.x)
                 try {
                     while (!done) {
                         val ev = awaitPointerEvent(PointerEventPass.Initial)
                         val ch = ev.changes.firstOrNull { it.id == pid } ?: break
                         if (fired) ev.changes.forEach { if (it.id != pid) it.consume() }
-                        tracker.addPosition(ch.uptimeMillis, ch.position)
+                        seg.add(ch.uptimeMillis, ch.position.x)
                         if (fired) {
                             if (!blockOnly) drawerState.dispatchDrag(ch.positionChange().x)
                             ch.consume()
@@ -1462,7 +1462,7 @@ internal fun Modifier.swipeDrawerZone(linePercent: Int, blockOnly: Boolean, draw
                     }
                     if (fired && !blockOnly) {
                         settled = true
-                        val velocityX = tracker.calculateVelocity().x
+                        val velocityX = seg.velocity()
                         settleJob = scope.launch { drawerState.settleDrag(velocityX) }
                     }
                 } finally {

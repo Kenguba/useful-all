@@ -123,10 +123,12 @@ fun SwipeLineSettingsScreen(
     var dragPercent by remember { mutableStateOf<Float?>(null) }
     var dragStartPercent by remember { mutableFloatStateOf(globalPercent.toFloat()) }
     var previewRect by remember { mutableStateOf<Rect?>(null) }
+    var stripRect by remember { mutableStateOf<Rect?>(null) }
     var layerOrigin by remember { mutableStateOf(Offset.Zero) }
     val latestGlobal = rememberUpdatedState(globalPercent)
     val latestOnChange = rememberUpdatedState(onPercentChange)
     val latestRect = rememberUpdatedState(previewRect)
+    val latestStrip = rememberUpdatedState(stripRect)
     // 热区长条只写全局(dragKey 恒 null=全局卡):ken 定热区调节只归全局默认卡;长条与各滑块永不置灰、与选中状态无关
     var dragKey by remember { mutableStateOf<String?>(null) }
     var sensInteracting by remember { mutableStateOf(false) }
@@ -134,15 +136,15 @@ fun SwipeLineSettingsScreen(
     val beginLineDrag: (Float) -> Unit = { windowX ->
         dragKey = null
         dragStartPercent = latestGlobal.value.toFloat()
-        val r = latestRect.value
+        val r = latestStrip.value ?: latestRect.value
         if (r != null && r.width > 0f) {
-            dragPercent = ((windowX - r.left) / r.width * 100f).coerceIn(15f, 75f)
+            dragPercent = ((windowX - r.left) / r.width * 100f).coerceIn(0f, 75f)
         }
     }
     val moveLineDrag: (Float) -> Unit = { windowX ->
-        val r = latestRect.value
+        val r = latestStrip.value ?: latestRect.value
         if (r != null && r.width > 0f) {
-            dragPercent = ((windowX - r.left) / r.width * 100f).coerceIn(15f, 75f)
+            dragPercent = ((windowX - r.left) / r.width * 100f).coerceIn(0f, 75f)
         }
     }
     val endLineDrag: () -> Unit = {
@@ -220,6 +222,7 @@ fun SwipeLineSettingsScreen(
                     linePercent = (dragPercent ?: globalPercent.toFloat()).roundToInt(),
                     lineArmed = dragging,
                     lineEnabled = !sensInteracting,
+                    onStripRect = { if (stripRect != it) stripRect = it },
                     onLinePress = beginLineDrag,
                     onLineDrag = moveLineDrag,
                     onLineRelease = endLineDrag
@@ -240,7 +243,9 @@ fun SwipeLineSettingsScreen(
         if (rect != null && rect.width > 0f) {
             // 线位绘制用根层局部坐标:窗口坐标减根层窗口原点(现宿主下原点为零、换算恒等,宿主带偏移时自校正)
             val localLeft = rect.left - layerOrigin.x
-            val lineX = localLeft + rect.width * shown / 100f
+            val strip = stripRect
+            val lineX = if (dragging && strip != null) (strip.left - layerOrigin.x) + strip.width * shown / 100f
+                else localLeft + rect.width * shown / 100f
             // 单层全屏 Canvas 用同一浮点 lineX 画 T1 区域高亮、贯通蓝线与圆形拇指(y 轴视觉居中于全屏中点),消除亚像素偏心。
             Canvas(modifier = Modifier.fillMaxSize()) {
                 if (glowAlpha > 0f) {
@@ -257,7 +262,7 @@ fun SwipeLineSettingsScreen(
                     )
                 }
                 val thumbCenter = Offset(lineX, size.height / 2f)
-                if (glowAlpha > 0f) {
+                if (glowAlpha > 0f && !dragging) {
                     val haloR = 34.dp.toPx()
                     drawCircle(
                         brush = Brush.radialGradient(
@@ -273,13 +278,15 @@ fun SwipeLineSettingsScreen(
                         center = thumbCenter
                     )
                 }
-                drawDrawerSliderThumb(
-                    center = thumbCenter,
-                    label = "${shown.roundToInt()}",
-                    primary = primary,
-                    onPrimary = onPrimary,
-                    textMeasurer = textMeasurer
-                )
+                if (!dragging) {
+                    drawDrawerSliderThumb(
+                        center = thumbCenter,
+                        label = "${shown.roundToInt()}",
+                        primary = primary,
+                        onPrimary = onPrimary,
+                        textMeasurer = textMeasurer
+                    )
+                }
             }
         }
     }
@@ -302,6 +309,7 @@ private fun GlobalSettingsCard(
     onZetaChange: (Float) -> Unit,
     onOmegaChange: (Float) -> Unit,
     onInteractionChange: (Boolean) -> Unit,
+    onStripRect: (Rect) -> Unit,
     linePercent: Int,
     lineArmed: Boolean,
     lineEnabled: Boolean,
@@ -333,7 +341,7 @@ private fun GlobalSettingsCard(
             )
             HorizontalDivider(modifier = Modifier.padding(horizontal = 12.dp), color = MaterialTheme.colorScheme.outlineVariant)
             Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-                Text("双击滑块解锁调节，防误触", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("长按滑块解锁调节，防误触", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(modifier = Modifier.height(8.dp))
                 Text("弹簧", style = MaterialTheme.typography.titleSmall)
                 Spacer(modifier = Modifier.height(6.dp))
@@ -348,6 +356,7 @@ private fun GlobalSettingsCard(
                 Text("抽屉拖多远、甩多快才开合；全局一份，所有页面共用", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(modifier = Modifier.height(12.dp))
                 HotZoneRow(
+                    onStripRect = onStripRect,
                     percent = linePercent,
                     armed = lineArmed,
                     enabled = lineEnabled,
@@ -379,6 +388,7 @@ private fun GlobalSettingsCard(
 // 没抓住时长条不消费任何手势,页面滚动与点按照常,从根上防乱飘
 @Composable
 private fun HotZoneRow(
+    onStripRect: (Rect) -> Unit,
     percent: Int,
     armed: Boolean,
     enabled: Boolean,
@@ -404,7 +414,7 @@ private fun HotZoneRow(
             .height(46.dp)
             .clip(RoundedCornerShape(10.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
-            .onGloballyPositioned { stripLeft = it.boundsInWindow().left }
+            .onGloballyPositioned { val b = it.boundsInWindow(); stripLeft = b.left; onStripRect(b) }
             .pointerInput(enabled) {
                 if (!enabled) return@pointerInput
                 awaitEachGesture {
@@ -468,6 +478,21 @@ private fun HotZoneRow(
                 strokeWidth = 2.dp.toPx()
             )
         }
+        // 数字徽与线融合(ken 定):徽就长在线上、线穿过徽心;线贴左端时徽被长条边界裁成半圆贴边
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val badgeD = 26.dp
+            Box(
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .offset(x = maxWidth * percent / 100 - badgeD / 2)
+                    .size(badgeD)
+                    .clip(CircleShape)
+                    .background(if (armed) deep else primary),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("$percent", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            }
+        }
     }
     Text("长按长条拖动调节；线左是抽屉起手热区，线右不是", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
@@ -517,14 +542,13 @@ private fun GlobalSliderRow(
                         if (frac > 0f) drawLine(DrawerAccentBlue, Offset(r, cy), Offset(r + (size.width - 2f * r) * frac, cy), strokeWidth = size.height, cap = StrokeCap.Round)
                         drawCircle(DrawerAccentBlue, radius = 2.dp.toPx(), center = Offset(size.width - 6.dp.toPx(), cy))
                     }
-                },
-                modifier = Modifier.alpha(if (unlocked) 1f else 0.5f)
+                }
             )
             if (!unlocked) {
                 Box(
                     Modifier
                         .matchParentSize()
-                        .pointerInput(title) { detectTapGestures(onDoubleTap = { unlocked = true }) }
+                        .pointerInput(title) { detectTapGestures(onLongPress = { unlocked = true }) }
                 )
             }
         }

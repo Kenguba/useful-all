@@ -45,7 +45,6 @@ import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
-import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.invisibleToUser
 import androidx.compose.ui.semantics.onClick
@@ -165,6 +164,23 @@ class FollowDrawerState internal constructor(
 }
 
 
+/** 甩速取松手前最后一段(80ms 内)的位移均速,不被整段拖动的慢起手稀释(ken 定:大力快速抽、距离小也要算数;整段平均会把末段甩速抹掉,故弃框架 VelocityTracker 的全程拟合)。 */
+internal class LastSegmentVelocity {
+    private val samples = ArrayDeque<Pair<Long, Float>>()
+    fun add(t: Long, x: Float) {
+        samples.addLast(t to x)
+        while (samples.size > 2 && t - samples.first().first > 200L) samples.removeFirst()
+    }
+    fun velocity(): Float {
+        if (samples.size < 2) return 0f
+        val (t1, x1) = samples.last()
+        var start = samples.first()
+        for (sm in samples) { if (t1 - sm.first <= 80L) { start = sm; break } }
+        val dt = (t1 - start.first).toFloat()
+        return if (dt <= 0f) 0f else (x1 - start.second) / dt * 1000f
+    }
+}
+
 // 面板直拖:与闸门同一套拖拽-落位(原位替换框架 anchoredDraggable——其默认落位把 fling 速度原样喂弹簧、没有 ×0.2 换算,快滑即快消失)。
 // Initial 段先于面板内子项判定:横向占优过 touchSlop 才认领,认领后位移经 dispatchDrag 1:1 跟手,松手走 settleDrag(原始速度判去留、落位初速 ×0.2 封顶 ±1000);纵滑不认领,面板内滚动与子项点按照常。
 @Composable
@@ -181,14 +197,14 @@ private fun Modifier.panelDrawerDrag(state: FollowDrawerState): Modifier {
                 var fired = false
                 var done = false
                 var settled = false
-                val tracker = VelocityTracker()
-                tracker.addPosition(down.uptimeMillis, down.position)
+                val seg = LastSegmentVelocity()
+                seg.add(down.uptimeMillis, down.position.x)
                 try {
                     while (!done) {
                         val ev = awaitPointerEvent(PointerEventPass.Initial)
                         val ch = ev.changes.firstOrNull { it.id == pid } ?: break
                         if (fired) ev.changes.forEach { if (it.id != pid) it.consume() }
-                        tracker.addPosition(ch.uptimeMillis, ch.position)
+                        seg.add(ch.uptimeMillis, ch.position.x)
                         if (fired) {
                             state.dispatchDrag(ch.positionChange().x, fromGate = false)
                             ch.consume()
@@ -211,7 +227,7 @@ private fun Modifier.panelDrawerDrag(state: FollowDrawerState): Modifier {
                     }
                     if (fired) {
                         settled = true
-                        val velocityX = tracker.calculateVelocity().x
+                        val velocityX = seg.velocity()
                         settleJob = scope.launch { state.settleDrag(velocityX) }
                     }
                 } finally {
