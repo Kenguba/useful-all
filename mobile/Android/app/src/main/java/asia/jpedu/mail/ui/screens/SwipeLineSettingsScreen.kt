@@ -89,7 +89,9 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import asia.jpedu.mail.data.local.SessionStore
+import asia.jpedu.mail.data.model.ParsedMail
 import asia.jpedu.mail.ui.components.FollowDrawerState
+import asia.jpedu.mail.ui.components.MailListRow
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -241,11 +243,12 @@ fun SwipeLineSettingsScreen(
                     onLineDrag = moveLineDrag,
                     onLineRelease = endLineDrag
                 )
+                val samples = listOf(sampleMailA, sampleMailB, sampleMailC)
                 pageNames.forEachIndexed { i, (key, name) ->
                     Spacer(modifier = Modifier.height(10.dp))
                     val own = pagePercents[key]
                     SwipeLinePageCard(
-                        title = name,
+                        title = name, sample = samples[(i + 1) % samples.size], starred = false,
                         selected = selectedKey == key, canRestore = own != null,
                         onSelect = { selectedKey = key }, onRestore = { onClearPagePercent(key) }
                     )
@@ -611,7 +614,27 @@ private fun SpringTrial(zeta: Float, omega: Float, onInteractionChange: (Boolean
 }
 
 
-// 卡内示例行(ken 定版):不再仿真邮件行,改说明行——通用设置图标+示例发件人+两行内介绍;时间/主题/星标/卡头百分比全删
+// 页卡示例邮件(ken 定:只有全局默认卡改图标+说明行,页卡保持邮件行原样;时间按圈图定版全删、故 dateDisplay 留空)
+private val sampleMailA = ParsedMail(
+    id = -19L, recipientAddress = "ai@jpedu.asia", senderName = "示例发件人", senderEmail = "demo@example.com",
+    toHeader = "ai@jpedu.asia", ccHeader = "", subject = "这是一封示例邮件", snippet = "分界线左侧起手右滑打开抽屉",
+    textBody = "", htmlBody = null, dateDisplay = "", fullDateDisplay = "", createdAtRaw = "",
+    isUnread = true, rawMime = ""
+)
+private val sampleMailB = ParsedMail(
+    id = -20L, recipientAddress = "ai@jpedu.asia", senderName = "Jmail 通知", senderEmail = "notice@jpedu.asia",
+    toHeader = "ai@jpedu.asia", ccHeader = "", subject = "示例邮件二", snippet = "右侧起手左滑删除、右滑收藏",
+    textBody = "", htmlBody = null, dateDisplay = "", fullDateDisplay = "", createdAtRaw = "",
+    isUnread = false, rawMime = ""
+)
+private val sampleMailC = ParsedMail(
+    id = -21L, recipientAddress = "ai@jpedu.asia", senderName = "云存储服务", senderEmail = "drive@example.com",
+    toHeader = "ai@jpedu.asia", ccHeader = "", subject = "示例邮件三", snippet = "分界线只决定起手归属,滑动定向后不改判",
+    textBody = "", htmlBody = null, dateDisplay = "", fullDateDisplay = "", createdAtRaw = "",
+    isUnread = false, rawMime = ""
+)
+
+// 全局默认卡示例行(ken 定版):改说明行——通用设置图标+示例发件人+两行内介绍;时间/主题/星标/卡头百分比全删
 @Composable
 private fun SampleIntroRow() {
     Row(
@@ -636,6 +659,8 @@ private fun SampleIntroRow() {
 @Composable
 private fun SwipeLinePageCard(
     title: String,
+    sample: ParsedMail,
+    starred: Boolean,
     selected: Boolean,
     canRestore: Boolean,
     onSelect: () -> Unit,
@@ -656,7 +681,10 @@ private fun SwipeLinePageCard(
             ) {
                 Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
             }
-            SampleIntroRow()
+            MailListRow(
+                mail = sample, showRecipientBadge = false, isStarred = starred, isSelected = false,
+                isSelectionMode = false, onClick = onTap, onLongClick = onTap, onAvatarClick = {}, onStarClick = {}
+            )
             if (canRestore) {
                 TextButton(onClick = onRestore, modifier = Modifier.align(Alignment.End)) { Text("恢复跟随全局") }
             }
