@@ -156,6 +156,20 @@ function __boot() {
   }).catch(err => { console.error('[hub phone] shared source failed to load', err); });
 }
 
+/* pre-paint theme (hub): the shell calls this BEFORE injecting the
+ * fragment, so the boot's resolved theme (local -> Cookie A, applied
+ * once) is already inline on the module root when the markup lands —
+ * the [data-mod] stylesheet defaults never get a frame. __boot still
+ * re-runs the same boot with the app; identical values, invisible. */
+export function preboot(root) {
+  __root = root;
+  const document = __docProxy;
+  const window = __winProxy;
+  const navigator = __navProxy;
+  const get = u => __realFetch(u, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('shared load ' + r.status + ' ' + u); return r.text(); });
+  return get('https://jpedu.asia/frontend/shared/phone.boot.js?v=20261206m2').then(code => { eval(code); })
+    .catch(err => { console.error('[hub phone] preboot failed', err); });
+}
 export function mount(root, ctx) {
   __fetchSuspended = false;
   __root = root; __ctx = ctx || {};
