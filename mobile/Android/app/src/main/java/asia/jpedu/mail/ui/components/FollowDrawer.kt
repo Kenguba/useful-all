@@ -69,7 +69,7 @@ enum class FollowDrawerValue { Closed, Open }
  * 侧边栏展开方式,对位 jpdict 正本 DrawerStyleSettings.Mode 的键与命名:
  * FullPage 整页切换(菜单整页滑入、主页同步右移如同翻页,不缩放);
  * Overlay 覆盖展开(菜单覆盖主页、遮罩渐暗、主页下沉缩放,现行档);
- * Push 推动页面(菜单在主页下层随沉降展开、推动主页右移,主页带圆角阴影)。
+ * Push 推动页面(菜单在主页下层随沉降展开、推动主页右移,主页带圆角、无阴影)。
  * Jmail 默认 Overlay(与正本默认 FullPage 不同,为保老用户行为不变)。
  */
 enum class FollowDrawerMode(val key: String) {
@@ -196,7 +196,7 @@ private fun rememberScreenCornerDp(): Dp {
  * 抽屉宿主,三档展开方式共用同一 AnchoredDraggableState 与进度:
  * Overlay 内容层静止下沉缩放、遮罩在内容之上、面板滑入覆盖;
  * FullPage 面板占满全宽滑入、内容层与面板边缘同步右移(整页横滑);
- * Push 面板在内容下层(左中锚沉降展开)、内容层全尺寸右移压住面板(圆角+阴影在内容层),点内容区关闭。
+ * Push 面板在内容下层(左中锚沉降展开)、内容层全尺寸右移压住面板(圆角在内容层),点内容区关闭。
  * 锚点随生效面板宽度更新(FullPage 为全宽,其余为 drawerWidth,默认 304.dp)。
  * 面板内容由调用方自有 Surface 承载(脱离 ModalDrawerSheet 的 360.dp 上限),整页档真全宽。
  */
@@ -301,13 +301,12 @@ fun FollowNavigationDrawer(
                 .drawWithContent {
                     val shift = pushHitShift().toFloat()
                     val tx = (if (mode == FollowDrawerMode.Overlay) 0f else state.offset) - shift
-                    // Push 照 Muse 参照(图四):主界面全尺寸完整圆角卡(28.dp×r)盖在侧栏之上,不画直角暗底衬,露出干净圆角边界与轻盈柔影;
+                    // Push 照 Muse 参照(图四):主界面全尺寸完整圆角卡(28.dp×r)盖在侧栏之上,不画直角暗底衬,露出干净圆角边界、无阴影无压暗;
                     // Overlay/FullPage 保持原口径不动(Overlay 缩放 1-0.14×r,mask 0.46×progress)。
                     val s = if (mode == FollowDrawerMode.Overlay) 1f - 0.14f * state.ratio else 1f
                     with(drawContext.canvas) {
                         save()
                         translate(tx, 0f)
-                        if (mode == FollowDrawerMode.Push) drawSeamShadow(state.ratio, 28.dp.toPx() * state.ratio, onLeft = true, stepScale = 0.55f)
                         translate(size.width / 2f, size.height / 2f)
                         scale(s, s)
                         translate(-size.width / 2f, -size.height / 2f)
@@ -320,22 +319,11 @@ fun FollowNavigationDrawer(
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer {
-                        // 恒等变换图层:Overlay/FullPage 圆角基值跟随屏幕物理圆角(读不到回退 25.dp)×r;Push 档 28.dp×r 饱满圆角卡(对位 Muse 参照,接缝影由外层 drawSeamShadow 绘制)。
+                        // 恒等变换图层:Overlay/FullPage 圆角基值跟随屏幕物理圆角(读不到回退 25.dp)×r;Push 档 28.dp×r 饱满圆角卡(对位 Muse 参照,无阴影、无压暗)。
                         val cornerDp = if (mode == FollowDrawerMode.Push) 28.dp else screenCornerDp
                         shape = RoundedCornerShape(cornerDp * state.ratio)
                         clip = state.progress > 0f
                     }
-                    .then(
-                        if (mode == FollowDrawerMode.Push) {
-                            // 推动档轻盈中性压暗(全开 0.18,白底 255→209 对位 Muse 图四 ~200,裁切在圆角卡内不发脏;若需零遮罩改 0f 即可)。
-                            Modifier.drawWithContent {
-                                drawContent()
-                                drawRect(color = Color.Black, alpha = 0.18f * state.progress)
-                            }
-                        } else {
-                            Modifier
-                        }
-                    )
             ) {
                 content()
             }
@@ -442,8 +430,8 @@ private fun FollowDrawerScrim(state: FollowDrawerState, onClose: () -> Unit) {
 }
 
 /**
- * 接缝柔和阴影(16.dp×r,三档共用):用 clipRect 限定在接缝窄带内以 12 阶二次间距圆角矩形叠画,
- * 贴合调用方传入的圆角半径(Overlay/FullPage 为屏幕物理圆角基值、Push 28.dp)无方角探出、无全屏过绘,也不受 Android HWUI 顶光方向(Push 左缘背光)与系统 shadowAlpha 削弱。
+ * 接缝柔和阴影(16.dp×r,Overlay/FullPage 面板用):用 clipRect 限定在接缝窄带内以 12 阶二次间距圆角矩形叠画,
+ * 贴合调用方传入的圆角半径(屏幕物理圆角基值)无方角探出、无全屏过绘,也不受 Android HWUI 顶光方向与系统 shadowAlpha 削弱。
  */
 private fun DrawScope.drawSeamShadow(ratio: Float, cornerRadiusPx: Float, onLeft: Boolean, stepScale: Float = 1f) {
     val w = 16.dp.toPx() * ratio
