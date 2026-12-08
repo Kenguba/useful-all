@@ -272,10 +272,12 @@ fun FollowNavigationDrawer(
                                 transformOrigin = TransformOrigin(0f, 0.5f)
                             }
                         } else {
-                            // 面板右侧投 16.dp×r 柔和接缝影(自绘多阶圆角衰减,不受 HWUI 顶光/ROM shadowAlpha 压弱)。
+                            // 面板右侧接缝影只留覆盖档(16.dp×r 自绘多阶圆角衰减,不受 HWUI 顶光/ROM shadowAlpha 压弱);
+                            // 整页档不画:ken 13:45 真机(截图 76350)明示不要 shadow——该影在整页档压在 scrim 上成暗带,
+                            // 并沿面板圆角在角部楔形区描出弧线影,观感即 ken 所指圆角不对与阴影,故整页档归零。
                             Modifier.offset { IntOffset((state.offset.roundToInt() - widthPx.roundToInt()).coerceAtMost(0), 0) }
                                 .drawWithContent {
-                                    drawSeamShadow(state.ratio, screenCornerDp.toPx(), onLeft = false)
+                                    if (mode == FollowDrawerMode.Overlay) drawSeamShadow(state.ratio, screenCornerDp.toPx(), onLeft = false)
                                     drawContent()
                                 }
                         }
