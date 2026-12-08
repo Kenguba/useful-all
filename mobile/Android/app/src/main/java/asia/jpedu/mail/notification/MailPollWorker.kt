@@ -24,7 +24,7 @@ class MailPollWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
             val origJwt = s.addressJwt
             val cfg = api.getAddressSettings()
             if (cfg.code() in 401..403) return Result.success()
-                if (!cfg.isSuccessful) return retry()
+            if (!cfg.isSuccessful) return retry()
             val addr = cfg.body()?.address?.trim().orEmpty().ifBlank { return Result.success() }
             val cur = store.loadSession()
             if (cur.authMode != AuthMode.ADDRESS_JWT || cur.addressJwt != origJwt) return Result.success()
