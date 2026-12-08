@@ -4,8 +4,9 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -42,7 +43,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -60,11 +60,14 @@ import kotlin.math.roundToInt
 // 仅保留正中压线的圆形拇指显示整数百分比(已去重上方药丸气泡);拖动时直接复用主列表 T1 区域高亮反馈(drawSwipeZoneFeedback + 同色拇指光晕),松手 300ms 淡出并立即保存。
 // 手柄拇指与侧边栏模式页的比例滑块共用 drawDrawerSliderThumb 同一画法、同一正本蓝(DrawerAccentBlue)。
 // 拖动状态用浮点百分比,取整只留给拇指显示与松手保存两处。
-// 手势挂在固定不动的整页手势层上,按手指落点的绝对 x 换算百分比,线即手指位置;
+// 拖线按手指落点的绝对 x 换算百分比,线即手指位置(手势节点固定不随线移动);
 // 旧做法把手势挂在随线移动的 40dp 窄条上按增量累加,窄条自身位移被算进手指位移形成反馈,线必然滞后乱飘(不跟手根因)。
-// 手势层内先做方向仲裁:未定向前不消费任何事件,累计位移竖向占优即整场让行给页面滚动、横向占优才接管拖线;
-// 库的 detectHorizontalDragGestures 只按横向分量过阈值就抢锁并消费全部后续事件,与整页滚动同级竞争时竖滚稍带横漂即被整场吞掉(整页滚不动根因)。
-// 落手命中哪张页卡就拖哪张、未命中整场不动作;旧版未命中回退当前选中卡,会把露头卡的拖动记到别的卡上(改错卡根因)。
+// 横向拖线与竖向滚动同挂滚动 Column 一条修饰链(draggable 横向置于 verticalScroll 之后),由框架 DragGestureNode 按手势角度同轴仲裁:
+// 竖向占优归滚动、横向占优归拖线,点按不经任何手势层、原生直达卡片与按钮。
+// 整页滚不动+点按全灭的真根因是命中路径而非消费:旧版带 pointerInput 的整屏手势层是 Scaffold 的上层兄弟,
+// pointerInput 节点默认不与兄弟共享命中(NodeCoordinator.shouldSharePointerInputWithSiblings 恒 false),命中测试在该层命中后即停,
+// Scaffold 整支(滚动/点按/返回键)根本进不了命中路径——自写事件仲裁写得再对也救不了不在路径上的节点。
+// 落手命中哪张页卡就拖哪张、未命中不改任何值;旧版未命中回退当前选中卡,会把露头卡的拖动记到别的卡上(改错卡根因)。
 // 线只由整页覆盖层单点绘制,页卡内不再各画一段——双线并存就是残影与对不齐的来源。
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -85,6 +88,22 @@ fun SwipeLineSettingsScreen(
     val latestGlobal = rememberUpdatedState(globalPercent)
     val latestPages = rememberUpdatedState(pagePercents)
     val latestOnChange = rememberUpdatedState(onPercentChange)
+    val latestRect = rememberUpdatedState(previewRect)
+    val latestCardRects = rememberUpdatedState(cardRects)
+    // 拖线绑定:dragBound 区分「未命中不起拖」与「命中全局卡(key=null)」;位置由起点 x+框架增量合成,节点固定故无反馈回路
+    var dragBound by remember { mutableStateOf(false) }
+    var dragKey by remember { mutableStateOf<String?>(null) }
+    var dragStartLocalX by remember { mutableFloatStateOf(0f) }
+    var dragAccumX by remember { mutableFloatStateOf(0f) }
+    val dragState = rememberDraggableState { delta ->
+        if (dragBound) {
+            dragAccumX += delta
+            val r = latestRect.value
+            if (r != null && r.width > 0f) {
+                dragPercent = ((dragStartLocalX + dragAccumX) / r.width * 100f).coerceIn(15f, 75f)
+            }
+        }
+    }
     val dragging = dragPercent != null
     val glowFade by animateFloatAsState(if (dragging) 1f else 0f, tween(300), label = "swipeLineGlow")
     val glowAlpha = if (dragging) 1f else glowFade
@@ -117,6 +136,40 @@ fun SwipeLineSettingsScreen(
                     .padding(innerPadding)
                     .padding(horizontal = 16.dp, vertical = 12.dp)
                     .verticalScroll(rememberScrollState())
+                    .draggable(
+                        state = dragState,
+                        orientation = Orientation.Horizontal,
+                        onDragStarted = { start ->
+                            // 起手命中只认落点:Column 局部坐标换窗口系与卡界比对,命中哪张拖哪张;未命中本场不改任何值
+                            dragBound = false
+                            val r = latestRect.value
+                            if (r != null && r.width > 0f) {
+                                val wx = r.left + start.x
+                                val wy = r.top + start.y
+                                val hit = latestCardRects.value.entries.firstOrNull { (_, cr) ->
+                                    wy >= cr.top && wy <= cr.bottom && wx >= cr.left && wx <= cr.right
+                                }
+                                if (hit != null) {
+                                    dragBound = true
+                                    dragKey = hit.key
+                                    if (hit.key != selectedKey) selectedKey = hit.key
+                                    dragStartPercent =
+                                        (hit.key?.let { latestPages.value[it] ?: latestGlobal.value }
+                                            ?: latestGlobal.value).toFloat()
+                                    dragStartLocalX = start.x
+                                    dragAccumX = 0f
+                                    dragPercent = (start.x / r.width * 100f).coerceIn(15f, 75f)
+                                }
+                            }
+                        },
+                        onDragStopped = {
+                            if (dragBound) {
+                                dragPercent?.let { latestOnChange.value(dragKey, it.roundToInt()) }
+                            }
+                            dragBound = false
+                            dragPercent = null
+                        }
+                    )
                     .onGloballyPositioned { coords ->
                         // 只消费 left/width:滚动时 top 每帧变,无条件写状态会让整页逐帧重组
                         val b = coords.boundsInWindow()
@@ -156,7 +209,7 @@ fun SwipeLineSettingsScreen(
         }
         val rect = previewRect
         if (rect != null && rect.width > 0f) {
-            // 绘制与命中统一用根层局部坐标:窗口坐标减根层窗口原点(现宿主下原点为零、换算恒等,宿主带偏移时自校正)
+            // 线位绘制用根层局部坐标:窗口坐标减根层窗口原点(现宿主下原点为零、换算恒等,宿主带偏移时自校正)
             val localLeft = rect.left - layerOrigin.x
             val lineX = localLeft + rect.width * shown / 100f
             // 单层全屏 Canvas 用同一浮点 lineX 画 T1 区域高亮、贯通蓝线与圆形拇指(y 轴视觉居中于全屏中点),消除亚像素偏心。
@@ -196,62 +249,6 @@ fun SwipeLineSettingsScreen(
                     textMeasurer = textMeasurer
                 )
             }
-            // 固定整页手势层:自身永不移动;层内先方向仲裁后接管,坐标统一根层局部系,按手指绝对 x 换算百分比
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .pointerInput(rect) {
-                        val slop = viewConfiguration.touchSlop
-                        awaitEachGesture {
-                            val down = awaitFirstDown(requireUnconsumed = false)
-                            val origin = layerOrigin
-                            val leftNow = rect.left - origin.x
-                            fun percentAt(localX: Float) =
-                                ((localX - leftNow) / rect.width * 100f).coerceIn(15f, 75f)
-                            // 起手命中只认落点:命中哪张卡拖哪张;未命中整场不动作,不回退当前选中卡
-                            val hit = cardRects.entries.firstOrNull { (_, r) ->
-                                down.position.y >= r.top - origin.y && down.position.y <= r.bottom - origin.y &&
-                                    down.position.x >= r.left - origin.x && down.position.x <= r.right - origin.x
-                            }
-                            if (hit != null) {
-                                val targetKey = hit.key
-                                var draggingLine = false
-                                try {
-                                    while (true) {
-                                        val event = awaitPointerEvent()
-                                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                                        if (!change.pressed && change.previousPressed) {
-                                            if (draggingLine) {
-                                                dragPercent?.let { latestOnChange.value(targetKey, it.roundToInt()) }
-                                            }
-                                            break
-                                        }
-                                        if (!draggingLine) {
-                                            // 未定向:不消费任何事件,页面滚动照常累积它自己的阈值判定
-                                            if (change.isConsumed) break
-                                            val adx = abs(change.position.x - down.position.x)
-                                            val ady = abs(change.position.y - down.position.y)
-                                            if (maxOf(adx, ady) < slop) continue
-                                            if (ady >= adx) break // 竖向占优:整场让行给页面滚动
-                                            if (targetKey != selectedKey) selectedKey = targetKey
-                                            dragStartPercent =
-                                                (targetKey?.let { latestPages.value[it] ?: latestGlobal.value }
-                                                    ?: latestGlobal.value).toFloat()
-                                            change.consume()
-                                            draggingLine = true
-                                            dragPercent = percentAt(change.position.x)
-                                        } else {
-                                            change.consume()
-                                            dragPercent = percentAt(change.position.x)
-                                        }
-                                    }
-                                } finally {
-                                    dragPercent = null
-                                }
-                            }
-                        }
-                    }
-            )
         }
     }
 }
