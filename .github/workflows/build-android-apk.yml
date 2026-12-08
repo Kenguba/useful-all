@@ -6,29 +6,48 @@ on:
     paths:
       - 'mobile/Android/**'
       - '.github/workflows/build-android-apk.yml'
+  pull_request:
+    paths:
+      - 'mobile/Android/**'
+      - '.github/workflows/build-android-apk.yml'
   workflow_dispatch:
 
 jobs:
-  gate:
+  check:
+    name: Light Gate (Compile / Unit Test / Lint)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
-      - name: Lightweight gate (compile + unit tests + lint)
+
+      - name: Compile Debug Kotlin
         working-directory: mobile/Android
-        run: gradle :app:compileDebugKotlin :app:testDebugUnitTest :app:lintDebug --no-daemon
+        run: gradle compileDebugKotlin --no-daemon
+
+      - name: Run Unit Tests
+        working-directory: mobile/Android
+        run: gradle testDebugUnitTest --no-daemon
+
+      - name: Run Android Lint
+        working-directory: mobile/Android
+        run: gradle lintDebug --no-daemon
 
   build:
-    needs: gate
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: write

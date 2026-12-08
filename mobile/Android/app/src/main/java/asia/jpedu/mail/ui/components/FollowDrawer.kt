@@ -130,10 +130,11 @@ class FollowDrawerState internal constructor(
         return anchoredState.dispatchRawDelta(delta)
     }
 
-    /** 原始速度判去留(±400.dp/s,慢拖过 2/5 即开),落位初速 ×0.2 封顶 ±1000 px/s。 */
+    /** 原始速度判去留(±400.dp/s,慢拖过 2/5 即开),落位初速 ×0.2 封顶 ±1000 px/s。关侧与面板直拖同口径:起点为 Open 时左移过 2/5(即 progress<0.6)即关,两条链路对称一致。 */
     suspend fun settleDrag(velocity: Float) {
         gateDragging = false
-        val target = if (velocity >= velTh || (velocity > -velTh && progress >= OPEN_FRACTION)) FollowDrawerValue.Open else FollowDrawerValue.Closed
+        val posTh = if (anchoredState.settledValue == FollowDrawerValue.Open) 1f - OPEN_FRACTION else OPEN_FRACTION
+        val target = if (velocity >= velTh || (velocity > -velTh && progress >= posTh)) FollowDrawerValue.Open else FollowDrawerValue.Closed
         anchoredState.anchoredDrag(target) { a, t ->
             a.positionOf(t).takeIf { !it.isNaN() }?.let { animate(offset, it, (velocity * 0.2f).coerceIn(-1000f, 1000f), anchoredState.snapAnimationSpec) { v, u -> dragTo(v, u) } }
         }
@@ -154,7 +155,7 @@ fun rememberFollowDrawerState(): FollowDrawerState {
                 positionalThreshold = { it * OPEN_FRACTION },
                 velocityThreshold = { velocityThresholdPx },
                 // 开合/settle 走弹簧(弹性沉降;阻尼 0.88(ken 定版):几乎不回弹、不晃,顺滑收尾);拖拽直驱不经此规格、仍 1:1。
-                // 刚度 MediumLow→Low(ken 指出落位返回过快):飞行峰值速度降约三成、时长拉长约四成,开合与 settle 共用此规格、一处生效。
+                // 刚度 MediumLow→Low→VeryLow(ken 两度指出落位返回过快、逐档放缓):阻尼 0.88 不变,开合与 settle 共用此规格、一处生效。
                 snapAnimationSpec = spring(dampingRatio = 0.88f, stiffness = Spring.StiffnessVeryLow),
                 decayAnimationSpec = exponentialDecay()
             ),

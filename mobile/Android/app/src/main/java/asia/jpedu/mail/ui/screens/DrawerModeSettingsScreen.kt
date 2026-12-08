@@ -487,7 +487,7 @@ fun DrawerModeSettingsScreen(
                 )
             }
             Spacer(modifier = Modifier.height(12.dp))
-            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            Box(modifier = Modifier.fillMaxWidth()) {
                 if (config.screenWidthDp / config.fontScale.coerceAtLeast(0.5f) < 330f) {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         drawerModeInfos.forEach { info ->
