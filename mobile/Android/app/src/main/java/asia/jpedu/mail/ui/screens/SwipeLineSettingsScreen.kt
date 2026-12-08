@@ -295,6 +295,10 @@ fun SwipeLineSettingsScreen(
     }
 }
 
+// 说明文字与上方控件的统一间距(ken 定版:全页一律取现值中位数 9dp,单点来源,各区块不许再各写各的);
+// 滑块行不用另加:其 48dp 触控盒内拇指 30dp 居中,盒底到拇指下沿的留白恰为 (48-30)/2=9dp,与此值同构
+private val DescGap = 9.dp
+
 // 选中哨兵:互斥单选组里的「无选中」一员(ken 定:点空白取消全部选中);null=全局默认卡,其余=页卡 key
 private const val NO_SELECTION = "__none__"
 
@@ -339,7 +343,7 @@ private fun GlobalSettingsCard(
             }
             SampleIntroRow()
             HorizontalDivider(modifier = Modifier.padding(horizontal = 12.dp), color = MaterialTheme.colorScheme.outlineVariant)
-            Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+            Column(modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 12.dp)) {
                 Text("弹簧", style = MaterialTheme.typography.titleSmall)
                 Spacer(modifier = Modifier.height(6.dp))
                 SpringTrial(zeta = springZeta, omega = springOmega, onInteractionChange = onInteractionChange)
@@ -476,6 +480,7 @@ private fun HotZoneRow(
             )
         }
     }
+    Spacer(modifier = Modifier.height(DescGap))
     Text("长按长条拖动调节；线左是抽屉起手热区，线右不是", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
