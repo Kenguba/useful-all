@@ -269,6 +269,17 @@ fun SwipeLineSettingsScreen(
     }
 }
 
+// 卡片选择防误触门:单击只记录、350ms 内第二下才算选中(ken 定:这里的每个卡片都要双击才是选择)。
+private class DoubleTapGate {
+    private var lastTapMs = 0L
+    fun tap(): Boolean {
+        val now = System.currentTimeMillis()
+        val hit = now - lastTapMs < 350L
+        lastTapMs = if (hit) 0L else now
+        return hit
+    }
+}
+
 // 全局默认卡:分界线百分比(卡头与示例行)之下收纳全部全局手感设置——灵敏度与弹簧 ζ/ω,
 // 均存 jm_settings 一份配置(ken 定版:都放在全局默认这里);滑块与试拖条交互期间关掉整页拖线手势防误改分界线。
 @Composable
@@ -285,8 +296,10 @@ private fun GlobalSettingsCard(
     onInteractionChange: (Boolean) -> Unit
 ) {
     val primary = DrawerAccentBlue
+    val gate = remember { DoubleTapGate() }
+    val onTap = { if (gate.tap()) onSelect() }
     Surface(
-        onClick = onSelect,
+        onClick = onTap,
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) primary else MaterialTheme.colorScheme.outlineVariant),
@@ -302,7 +315,7 @@ private fun GlobalSettingsCard(
             }
             MailListRow(
                 mail = sampleMailA, showRecipientBadge = false, isStarred = true, isSelected = false,
-                isSelectionMode = false, onClick = onSelect, onLongClick = {}, onAvatarClick = {}, onStarClick = {}
+                isSelectionMode = false, onClick = onTap, onLongClick = {}, onAvatarClick = {}, onStarClick = {}
             )
             HorizontalDivider(modifier = Modifier.padding(horizontal = 12.dp), color = MaterialTheme.colorScheme.outlineVariant)
             Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
@@ -454,8 +467,10 @@ private fun SwipeLinePageCard(
     onRestore: () -> Unit
 ) {
     val primary = DrawerAccentBlue
+    val gate = remember { DoubleTapGate() }
+    val onTap = { if (gate.tap()) onSelect() }
     Surface(
-        onClick = onSelect,
+        onClick = onTap,
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) primary else MaterialTheme.colorScheme.outlineVariant),
@@ -471,7 +486,7 @@ private fun SwipeLinePageCard(
             }
             MailListRow(
                 mail = sample, showRecipientBadge = false, isStarred = starred, isSelected = false,
-                isSelectionMode = false, onClick = onSelect, onLongClick = {}, onAvatarClick = {}, onStarClick = {}
+                isSelectionMode = false, onClick = onTap, onLongClick = {}, onAvatarClick = {}, onStarClick = {}
             )
             if (canRestore) {
                 TextButton(onClick = onRestore, modifier = Modifier.align(Alignment.End)) { Text("恢复跟随全局") }
