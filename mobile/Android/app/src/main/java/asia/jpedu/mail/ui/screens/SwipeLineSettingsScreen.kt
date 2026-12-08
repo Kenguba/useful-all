@@ -72,10 +72,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -295,9 +297,23 @@ fun SwipeLineSettingsScreen(
     }
 }
 
-// 说明文字与上方控件的统一间距(ken 定版:全页一律取现值中位数 9dp,单点来源,各区块不许再各写各的);
-// 滑块行不用另加:其 48dp 触控盒内拇指 30dp 居中,盒底到拇指下沿的留白恰为 (48-30)/2=9dp,与此值同构
-private val DescGap = 9.dp
+// 说明文字与上方控件的统一视觉间距(ken 定版:4dp,单点来源——滑块按轨道下沿量,长条按长条下沿量);
+// 滑块 48dp 触控盒不压矮,轨道 16dp 居中时盒底距轨道下沿 16dp,故说明经 SliderDesc 向上收进 16dp-DescGap=12dp
+private val DescGap = 4.dp
+
+@Composable
+private fun SliderDesc(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.layout { measurable, constraints ->
+            val p = measurable.measure(constraints)
+            val lift = (16.dp - DescGap).roundToPx()
+            layout(p.width, (p.height - lift).coerceAtLeast(0)) { p.placeRelative(0, -lift) }
+        }
+    )
+}
 
 // 本仓 Compose UI 1.7 没有 changedToUpOrCanceled 与 isCanceled(均 1.8 才有);与闸门现行口径对齐:
 // Cancel 在本版以 pressed=false 的 change 送达,故 !pressed 即手势结束(Up 与 Cancel 同判)
@@ -338,12 +354,6 @@ private fun GlobalSettingsCard(
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.combinedClickable(onClick = onTap, onLongClick = onTap)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
-            ) {
-                Text("全局默认", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-            }
             SampleIntroRow()
             HorizontalDivider(modifier = Modifier.padding(horizontal = 12.dp), color = MaterialTheme.colorScheme.outlineVariant)
             Column(modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 12.dp)) {
@@ -357,7 +367,7 @@ private fun GlobalSettingsCard(
                     onSave = { onSensitivityChange(it.roundToInt()) },
                     onInteractionChange = onInteractionChange
                 )
-                Text("抽屉拖多远、甩多快才开合；全局一份，所有页面共用", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                SliderDesc("抽屉拖多远、甩多快才开合；全局一份，所有页面共用")
                 Spacer(modifier = Modifier.height(12.dp))
                 HotZoneRow(
                     onStripRect = onStripRect,
@@ -382,7 +392,7 @@ private fun GlobalSettingsCard(
                     onSave = onOmegaChange,
                     onInteractionChange = onInteractionChange
                 )
-                Text("ζ=1 临界最稳、越小越弹；ω 越大拉得越猛、整体越快；滑块松手即生效，拖上面的小条试", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                SliderDesc("ζ=1 临界最稳、越小越弹；ω 越大拉得越猛、整体越快；滑块松手即生效，拖上面的小条试")
             }
         }
     }
@@ -711,7 +721,7 @@ private val sampleMailC = ParsedMail(
     isUnread = false, rawMime = ""
 )
 
-// 全局默认卡示例行(ken 定版):改说明行——通用设置图标+示例发件人+两行内介绍;时间/主题/星标/卡头百分比全删
+// 全局默认卡头与说明行合一(ken 定版):通用设置图标+全局默认+单行短说明;时间/主题/星标/卡头百分比全删
 @Composable
 private fun SampleIntroRow() {
     Row(
@@ -726,8 +736,8 @@ private fun SampleIntroRow() {
         }
         Spacer(modifier = Modifier.width(12.dp))
         Column {
-            Text("示例发件人", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-            Text("分界线左侧起手右滑打开抽屉；长按长条拖动调节热区", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("全局默认", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+            Text("线左起手右滑开抽屉；长按长条调热区", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
