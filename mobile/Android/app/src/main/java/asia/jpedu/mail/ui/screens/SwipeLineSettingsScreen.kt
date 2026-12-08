@@ -474,6 +474,7 @@ private fun HotZoneRow(
 }
 
 // 全局设置通用滑块行:草稿态本地持有,松手才保存;按压/拖动期间经 onInteractionChange 与整页拖线手势互斥。
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun GlobalSliderRow(
     title: String,
