@@ -374,6 +374,7 @@ fun MainScreen(
         state = drawerState,
         mode = drawerMode,
         drawerWidth = panelWidth,
+        sensitivity = state.drawerSensitivity,
         drawerContent = { panelCornerDp ->
             // 自有 Surface 替代 ModalDrawerSheet(其 sizeIn 上限 360.dp 会把整页档钳住);Push 档方角衔接底衬不留缝,其余跟随屏幕圆角。
             val drawerDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
@@ -1084,6 +1085,8 @@ fun MainScreen(
                     pagePercents = state.swipeLinePercents,
                     onPercentChange = { pageKey, v -> viewModel.setSwipeLinePercent(pageKey, v) },
                     onClearPagePercent = { viewModel.clearSwipeLinePercent(it) },
+                    sensitivity = state.drawerSensitivity,
+                    onSensitivityChange = { viewModel.setDrawerSensitivity(it) },
                     onBack = { showSwipeLinePage = false }
                 )
             }

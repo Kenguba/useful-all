@@ -27,10 +27,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -76,6 +82,8 @@ fun SwipeLineSettingsScreen(
     pagePercents: Map<String, Int>,
     onPercentChange: (String?, Int) -> Unit,
     onClearPagePercent: (String) -> Unit,
+    sensitivity: Int,
+    onSensitivityChange: (Int) -> Unit,
     onBack: () -> Unit
 ) {
     var selectedKey by remember { mutableStateOf<String?>(null) }
@@ -93,6 +101,7 @@ fun SwipeLineSettingsScreen(
     var dragKey by remember { mutableStateOf<String?>(null) }
     var dragStartLocalX by remember { mutableFloatStateOf(0f) }
     var dragAccumX by remember { mutableFloatStateOf(0f) }
+    var sensInteracting by remember { mutableStateOf(false) }
     val dragState = rememberDraggableState { delta ->
         dragAccumX += delta
         val r = latestRect.value
@@ -134,6 +143,7 @@ fun SwipeLineSettingsScreen(
                     .verticalScroll(rememberScrollState())
                     .draggable(
                         state = dragState,
+                        enabled = !sensInteracting,
                         orientation = Orientation.Horizontal,
                         onDragStarted = { start ->
                             // 拖动目标只认起手时已选中的卡,与落点无关;旧版按落点命中选卡,先点全局再在别卡上起拖会跳选
@@ -175,6 +185,12 @@ fun SwipeLineSettingsScreen(
                     badge = "${globalPercent}%",
                     selected = selectedKey == null, canRestore = false,
                     onSelect = { selectedKey = null }, onRestore = {}
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                SensitivityCard(
+                    sensitivity = sensitivity,
+                    onSensitivityChange = onSensitivityChange,
+                    onInteractionChange = { sensInteracting = it }
                 )
                 pageNames.forEachIndexed { i, (key, name) ->
                     Spacer(modifier = Modifier.height(10.dp))
@@ -230,6 +246,53 @@ fun SwipeLineSettingsScreen(
                     textMeasurer = textMeasurer
                 )
             }
+        }
+    }
+}
+
+// 灵敏度卡(全局一份,所有页面共用):一个滑块同时管抽屉去留的位置线与速度线,映射见 FollowDrawer;
+// 与整页拖线手势互斥:按压/拖动滑块期间经 onInteractionChange 关掉 Column 的拖线 draggable,防误改分界线百分比。
+@Composable
+private fun SensitivityCard(
+    sensitivity: Int,
+    onSensitivityChange: (Int) -> Unit,
+    onInteractionChange: (Boolean) -> Unit
+) {
+    var draft by remember(sensitivity) { mutableFloatStateOf(sensitivity.toFloat()) }
+    val interaction = remember { MutableInteractionSource() }
+    val dragged by interaction.collectIsDraggedAsState()
+    val pressed by interaction.collectIsPressedAsState()
+    LaunchedEffect(dragged || pressed) { onInteractionChange(dragged || pressed) }
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("灵敏度", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                Text("${draft.roundToInt()}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Slider(
+                value = draft,
+                onValueChange = { draft = it },
+                onValueChangeFinished = { onSensitivityChange(draft.roundToInt()) },
+                valueRange = 0f..100f,
+                interactionSource = interaction,
+                colors = SliderDefaults.colors(thumbColor = DrawerAccentBlue, activeTrackColor = DrawerAccentBlue)
+            )
+            Row {
+                Text("迟钝", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(modifier = Modifier.weight(1f))
+                Text("灵敏", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Text(
+                "抽屉拖多远、甩多快才开合；全局一份，所有页面共用",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp)
+            )
         }
     }
 }

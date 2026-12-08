@@ -357,6 +357,9 @@ class SessionStore(context: Context) {
         return if (v == 0) def else v.coerceIn(1, 100)
     }
     fun setDrawerRatio(modeKey: String, v: Int) { jmSettings.put("ui.drawerRatios." + modeKey, v.coerceIn(1, 100)) }
+    // 抽屉去留灵敏度(全局一份,所有页面共用,分界线页可调):0..100、默认 50,同时映射去留位置线与速度线(映射见 FollowDrawer)
+    fun drawerSensitivity(): Int = jmSettings.getInt("ui.drawerSensitivity", 50).coerceIn(0, 100)
+    fun setDrawerSensitivity(v: Int) { jmSettings.put("ui.drawerSensitivity", v.coerceIn(0, 100)) }
     fun setLo(k: String, o: Boolean) { if (k.isNotBlank()) updMeta { if (o == (k in it.lo)) it else it.copy(lo = if (o) it.lo + k else it.lo - k) } }
     fun updMeta(f: (FcmMeta) -> FcmMeta): FcmMeta = synchronized(ML) { f(fcmMeta()).also { notifPrefs.edit().putString("fcm_m", gson.toJson(it)).commit() } }
     fun activeSessions(): LinkedHashMap<String, SessionData> = LinkedHashMap<String, SessionData>().apply {

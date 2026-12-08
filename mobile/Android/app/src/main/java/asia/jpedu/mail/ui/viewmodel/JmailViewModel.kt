@@ -105,6 +105,7 @@ data class JmailUiState(
     val swipeLinePercents: Map<String, Int> = emptyMap(),
     val drawerMode: String = "full_page",
     val drawerRatios: Map<String, Int> = emptyMap(),
+    val drawerSensitivity: Int = 50,
     val currentAccountNotifEnabled: Boolean = true,
     val authLoading: Boolean = false,
     val authError: String? = null,
@@ -281,6 +282,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             swipeLinePercents = sessionStore.swipeLinePercents(),
             drawerMode = sessionStore.drawerMode(),
             drawerRatios = listOf("full_page", "overlay", "push").associateWith { sessionStore.drawerRatio(it) },
+            drawerSensitivity = sessionStore.drawerSensitivity(),
             currentAccountNotifEnabled = acctNotifOn(repository.getSession()),
             draft = repository.loadDraft(),
             starredIds = repository.loadStarredIds(),
@@ -854,6 +856,10 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     fun setDrawerRatio(modeKey: String, v: Int) {
         val c = v.coerceIn(1, 100); sessionStore.setDrawerRatio(modeKey, c)
         _uiState.update { it.copy(drawerRatios = it.drawerRatios + (modeKey to c)) }
+    }
+    fun setDrawerSensitivity(v: Int) {
+        val c = v.coerceIn(0, 100); sessionStore.setDrawerSensitivity(c)
+        _uiState.update { it.copy(drawerSensitivity = c) }
     }
     fun consumeNotifPermPrompt(): Boolean = if (sessionStore.isNotifPermissionPrompted()) false else { sessionStore.setNotifPermissionPrompted(true); true }
 
