@@ -166,7 +166,7 @@ fun SwipeLineSettingsScreen(
     val dragging = dragPercent != null
     val glowFade by animateFloatAsState(if (dragging) 1f else 0f, tween(300), label = "swipeLineGlow")
     val gateZoneActive = remember { mutableStateOf(false) }
-    // 高亮只跟长条调节走;闸门呼出抽屉时不点亮整页线与蓝罩——与普通页一致,不多加一条竖线(ken 定)
+    // 整页竖线与设置高亮只跟长条调节走;热区呼出抽屉走共享 SwipeZoneFeedbackLayer(同邮件列表,不画竖线)
     val glowAlpha = if (dragging) 1f else glowFade
     // 本页线位与闸门一律按全局热区(ken 定:这里调的就是全局,试呼侧边栏也按全局算,跟选中哪张卡无关)
     val shown = dragPercent ?: globalPercent.toFloat()
@@ -174,6 +174,7 @@ fun SwipeLineSettingsScreen(
     val onPrimary = Color.White
     val scrollState = rememberScrollState()
     val textMeasurer = rememberTextMeasurer()
+    SwipeZoneFeedbackLayer(zoneActive = gateZoneActive, linePercent = globalPercent, drawerState = drawerState) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -279,6 +280,7 @@ fun SwipeLineSettingsScreen(
                 }
             }
         }
+    }
     }
 }
 

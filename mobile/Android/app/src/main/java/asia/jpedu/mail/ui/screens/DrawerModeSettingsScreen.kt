@@ -7,6 +7,8 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas as AndroidCanvas
 import android.graphics.Paint as AndroidPaint
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Easing
@@ -282,7 +284,8 @@ fun DrawerModeSettingsScreen(
     onModeChange: (String) -> Unit,
     onRatioChange: (String, Int) -> Unit,
     onExperience: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    paused: Boolean = false
 ) {
     val palette = rememberDrawerPalette()
     val config = LocalConfiguration.current
@@ -796,7 +799,7 @@ private fun DrawerPreviewStage(
                     travel = travel,
                     outerWDp = outerWDp,
                     outerHDp = outerHDp,
-                    paused = touching || motionRunning
+                    paused = paused || touching || motionRunning
                 )
             }
 
@@ -1922,10 +1925,11 @@ private fun PreviewWaterfallScene(paused: Boolean) {
     var rainAmt by remember { mutableFloatStateOf(0f) }
     DisposableEffect(Unit) {
         onDispose {
-            pool.image?.recycle()
-            backdrop?.recycle()
-            sprites.forEach { it.recycle() }
-            forest?.recycle()
+            val recycled = listOfNotNull(pool.image, backdrop, forest) + sprites
+            Handler(Looper.getMainLooper()).postDelayed(
+                { recycled.forEach { if (!it.isRecycled) it.recycle() } },
+                450L
+            )
         }
     }
     LaunchedEffect(paused) {

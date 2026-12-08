@@ -116,6 +116,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -248,6 +249,8 @@ fun MainScreen(
     var unknownBackToDrawer by remember { mutableStateOf(false) }
     var showSwipeLinePage by remember { mutableStateOf(false) }
     var showDrawerModePage by remember { mutableStateOf(false) }
+    var closingDrawerModePage by remember { mutableStateOf(false) }
+    val closeDrawerModePage: () -> Unit = { if (showDrawerModePage && !closingDrawerModePage) closingDrawerModePage = true }
 
     val fabExpanded by remember {
         derivedStateOf {
@@ -255,7 +258,7 @@ fun MainScreen(
         }
     }
 
-    LaunchedEffect(state.overlayDismissSeq) { if (state.overlayDismissSeq > 0L) { closeAccountOverlays(); showCreateDialog = false; showSwipeLinePage = false; showDrawerModePage = false; pendingDeleteMailbox = null; pendingClearInboxMailbox = null; pendingClearSentMailbox = null; showDeleteCurrentAddressConfirm = false; pendingPermDeleteMail = null; showBatchPermDeleteConfirm = false; showEmptyTrashConfirm = false; backToDrawer = false; drawerState.close() } }
+    LaunchedEffect(state.overlayDismissSeq) { if (state.overlayDismissSeq > 0L) { closeAccountOverlays(); showCreateDialog = false; showSwipeLinePage = false; showDrawerModePage = false; closingDrawerModePage = false; pendingDeleteMailbox = null; pendingClearInboxMailbox = null; pendingClearSentMailbox = null; showDeleteCurrentAddressConfirm = false; pendingPermDeleteMail = null; showBatchPermDeleteConfirm = false; showEmptyTrashConfirm = false; backToDrawer = false; drawerState.close() } }
     LaunchedEffect(showAddAccount, state.authLoading, state.authError) {
         if (!showAddAccount) {
             addAccountWasLoading = false
@@ -327,7 +330,7 @@ fun MainScreen(
     ) {
         when {
             showSwipeLinePage -> showSwipeLinePage = false
-            showDrawerModePage -> showDrawerModePage = false
+            showDrawerModePage -> closeDrawerModePage()
             showAddAccount -> showAddAccount = false
             showAccountSettings -> showAccountSettings = false
             showManageAccounts -> showManageAccounts = false
@@ -350,8 +353,19 @@ fun MainScreen(
         }
     }
 
+    LaunchedEffect(closingDrawerModePage) {
+        if (closingDrawerModePage) {
+            withFrameNanos { }
+            showDrawerModePage = false
+            closingDrawerModePage = false
+        }
+    }
     LaunchedEffect(activeOverlay, showAccountPanel, showCreateDialog, showSwipeLinePage, showDrawerModePage) {
-        if (backToDrawer && activeOverlay == TopOverlayScreen.MAIN && !showAccountPanel && !showCreateDialog && !showSwipeLinePage && !showDrawerModePage) { backToDrawer = false; drawerState.open() }
+        if (backToDrawer && activeOverlay == TopOverlayScreen.MAIN && !showAccountPanel && !showCreateDialog && !showSwipeLinePage && !showDrawerModePage) {
+            backToDrawer = false
+            withFrameNanos { }
+            drawerState.open()
+        }
     }
     LaunchedEffect(state.drawerFolder, state.currentTab) {
         if (state.drawerFolder != DrawerFolder.UNKNOWN_MAILS || state.currentTab != MainTab.ALL_MAILS) unknownBackToDrawer = false
@@ -1107,8 +1121,9 @@ fun MainScreen(
                     ratios = state.drawerRatios,
                     onModeChange = { viewModel.setDrawerMode(it) },
                     onRatioChange = { k, v -> viewModel.setDrawerRatio(k, v) },
-                    onExperience = { showDrawerModePage = false },
-                    onBack = { showDrawerModePage = false }
+                    onExperience = closeDrawerModePage,
+                    onBack = closeDrawerModePage,
+                    paused = closingDrawerModePage
                 )
             }
         }
@@ -1393,7 +1408,7 @@ private fun swipeLinePageKey(folder: DrawerFolder, isMailboxTab: Boolean): Strin
 }
 
 @Composable
-private fun SwipeZoneFeedbackLayer(zoneActive: MutableState<Boolean>, linePercent: Int, drawerState: FollowDrawerState, content: @Composable () -> Unit) {
+internal fun SwipeZoneFeedbackLayer(zoneActive: MutableState<Boolean>, linePercent: Int, drawerState: FollowDrawerState, content: @Composable () -> Unit) {
     Box(modifier = Modifier.fillMaxSize()) {
         content()
         val fade by animateFloatAsState(if (zoneActive.value) 1f else 0f, tween(300))
