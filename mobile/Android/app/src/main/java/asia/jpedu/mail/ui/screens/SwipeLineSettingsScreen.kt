@@ -16,6 +16,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -34,6 +35,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -86,9 +88,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import asia.jpedu.mail.data.local.SessionStore
-import asia.jpedu.mail.data.model.ParsedMail
 import asia.jpedu.mail.ui.components.FollowDrawerState
-import asia.jpedu.mail.ui.components.MailListRow
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -212,7 +212,6 @@ fun SwipeLineSettingsScreen(
                         if (prev == null || prev.left != b.left || prev.width != b.width) previewRect = b
                     }
             ) {
-                val samples = listOf(sampleMailA, sampleMailB, sampleMailC)
                 val pageNames = listOf(
                     SessionStore.SL_ALL_MAIL to "全部邮件",
                     SessionStore.SL_STARRED to "星标邮件",
@@ -245,8 +244,7 @@ fun SwipeLineSettingsScreen(
                     Spacer(modifier = Modifier.height(10.dp))
                     val own = pagePercents[key]
                     SwipeLinePageCard(
-                        title = name, sample = samples[(i + 1) % samples.size], starred = false,
-                        badge = if (own == null) "跟随全局 ${globalPercent}%" else "${own}%",
+                        title = name,
                         selected = selectedKey == key, canRestore = own != null,
                         onSelect = { selectedKey = key }, onRestore = { onClearPagePercent(key) }
                     )
@@ -333,16 +331,10 @@ private fun GlobalSettingsCard(
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
             ) {
                 Text("全局默认", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                Text("${globalPercent}%", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            MailListRow(
-                mail = sampleMailA, showRecipientBadge = false, isStarred = true, isSelected = false,
-                isSelectionMode = false, onClick = onTap, onLongClick = onTap, onAvatarClick = {}, onStarClick = {}
-            )
+            SampleIntroRow()
             HorizontalDivider(modifier = Modifier.padding(horizontal = 12.dp), color = MaterialTheme.colorScheme.outlineVariant)
             Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-                Text("长按滑块解锁调节，防误触", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(modifier = Modifier.height(8.dp))
                 Text("弹簧", style = MaterialTheme.typography.titleSmall)
                 Spacer(modifier = Modifier.height(6.dp))
                 SpringTrial(zeta = springZeta, omega = springOmega, onInteractionChange = onInteractionChange)
@@ -617,32 +609,32 @@ private fun SpringTrial(zeta: Float, omega: Float, onInteractionChange: (Boolean
     }
 }
 
-private val sampleMailA = ParsedMail(
-    id = -19L, recipientAddress = "ai@jpedu.asia", senderName = "示例发件人", senderEmail = "demo@example.com",
-    toHeader = "ai@jpedu.asia", ccHeader = "", subject = "这是一封示例邮件", snippet = "分界线左侧起手右滑打开抽屉",
-    textBody = "", htmlBody = null, dateDisplay = "12:30", fullDateDisplay = "", createdAtRaw = "",
-    isUnread = true, rawMime = ""
-)
-private val sampleMailB = ParsedMail(
-    id = -20L, recipientAddress = "ai@jpedu.asia", senderName = "Jmail 通知", senderEmail = "notice@jpedu.asia",
-    toHeader = "ai@jpedu.asia", ccHeader = "", subject = "示例邮件二", snippet = "右侧起手左滑删除、右滑收藏",
-    textBody = "", htmlBody = null, dateDisplay = "09:15", fullDateDisplay = "", createdAtRaw = "",
-    isUnread = false, rawMime = ""
-)
-private val sampleMailC = ParsedMail(
-    id = -21L, recipientAddress = "ai@jpedu.asia", senderName = "云存储服务", senderEmail = "drive@example.com",
-    toHeader = "ai@jpedu.asia", ccHeader = "", subject = "示例邮件三", snippet = "分界线只决定起手归属,滑动定向后不改判",
-    textBody = "", htmlBody = null, dateDisplay = "昨天", fullDateDisplay = "", createdAtRaw = "",
-    isUnread = false, rawMime = ""
-)
+
+// 卡内示例行(ken 定版):不再仿真邮件行,改说明行——通用设置图标+示例发件人+两行内介绍;时间/主题/星标/卡头百分比全删
+@Composable
+private fun SampleIntroRow() {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
+    ) {
+        Box(
+            modifier = Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(Icons.Filled.Settings, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
+        }
+        Spacer(modifier = Modifier.width(12.dp))
+        Column {
+            Text("示例发件人", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+            Text("分界线左侧起手右滑打开抽屉；长按长条拖动调节热区", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun SwipeLinePageCard(
     title: String,
-    sample: ParsedMail,
-    starred: Boolean,
-    badge: String,
     selected: Boolean,
     canRestore: Boolean,
     onSelect: () -> Unit,
@@ -662,12 +654,8 @@ private fun SwipeLinePageCard(
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
             ) {
                 Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                Text(badge, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            MailListRow(
-                mail = sample, showRecipientBadge = false, isStarred = starred, isSelected = false,
-                isSelectionMode = false, onClick = onTap, onLongClick = onTap, onAvatarClick = {}, onStarClick = {}
-            )
+            SampleIntroRow()
             if (canRestore) {
                 TextButton(onClick = onRestore, modifier = Modifier.align(Alignment.End)) { Text("恢复跟随全局") }
             }
