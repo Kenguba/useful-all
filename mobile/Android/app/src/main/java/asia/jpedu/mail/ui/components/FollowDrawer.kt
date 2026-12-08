@@ -76,7 +76,7 @@ enum class FollowDrawerMode(val key: String, val defaultRatio: Int) {
     FullPage("full_page", 100), Overlay("overlay", 90), Push("push", 90);
 
     companion object {
-        fun fromKey(key: String?): FollowDrawerMode = entries.firstOrNull { it.key == key } ?: Overlay
+        fun fromKey(key: String?): FollowDrawerMode = entries.firstOrNull { it.key == key } ?: FullPage
     }
 }
 
@@ -127,10 +127,12 @@ class FollowDrawerState internal constructor(
         anchoredState.animateTo(FollowDrawerValue.Closed)
     }
 
-    /** 闸门拖拽:直接喂位移增量,抽屉跟随手指移动。 */
-    fun dispatchDrag(delta: Float): Float {
-        gateDragging = true
-        lastGateDragMs = System.currentTimeMillis()
+    /** 拖拽位移直喂,抽屉跟随手指移动。fromGate 仅闸门拖拽传 true:置位 gateDragging 冻结 Push 命中框;面板直拖不抑制 pushHitShift,命中框随抽屉同步。 */
+    fun dispatchDrag(delta: Float, fromGate: Boolean = true): Float {
+        if (fromGate) {
+            gateDragging = true
+            lastGateDragMs = System.currentTimeMillis()
+        }
         return anchoredState.dispatchRawDelta(delta)
     }
 
@@ -171,7 +173,7 @@ private fun Modifier.panelDrawerDrag(state: FollowDrawerState): Modifier {
                         if (fired) ev.changes.forEach { if (it.id != pid) it.consume() }
                         tracker.addPosition(ch.uptimeMillis, ch.position)
                         if (fired) {
-                            state.dispatchDrag(ch.positionChange().x)
+                            state.dispatchDrag(ch.positionChange().x, fromGate = false)
                             ch.consume()
                         } else {
                             val d = ch.positionChange()
@@ -183,7 +185,7 @@ private fun Modifier.panelDrawerDrag(state: FollowDrawerState): Modifier {
                                 if (adx > ady) {
                                     fired = true
                                     settleJob?.cancel()
-                                    state.dispatchDrag(dx - sign(dx) * viewConfiguration.touchSlop)
+                                    state.dispatchDrag(dx - sign(dx) * viewConfiguration.touchSlop, fromGate = false)
                                     ch.consume()
                                 } else break
                             }

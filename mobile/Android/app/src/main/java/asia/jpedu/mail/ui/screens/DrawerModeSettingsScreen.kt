@@ -288,7 +288,7 @@ fun DrawerModeSettingsScreen(
     val config = LocalConfiguration.current
     val context = LocalContext.current
     val compactWidth = config.screenWidthDp <= 365
-    val selected = drawerModeInfos.firstOrNull { it.key == modeKey } ?: drawerModeInfos[1]
+    val selected = drawerModeInfos.firstOrNull { it.key == modeKey } ?: drawerModeInfos[0]
     var previewModeKey by remember { mutableStateOf(modeKey) }
     var previewOpen by remember { mutableStateOf(false) }
     var motionRunning by remember { mutableStateOf(false) }
