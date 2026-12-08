@@ -46,6 +46,11 @@ class JmSettingsStore(context: Context) {
             ?: (find(defaults, path) as? Number)?.toInt()
             ?: fallback
 
+    fun getDouble(path: String, fallback: Double): Double =
+        (find(userRoot(), path) as? Number)?.toDouble()
+            ?: (find(defaults, path) as? Number)?.toDouble()
+            ?: fallback
+
     fun getIntOrNull(path: String): Int? =
         (find(userRoot(), path) as? Number)?.toInt()
             ?: (find(defaults, path) as? Number)?.toInt()

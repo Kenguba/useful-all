@@ -22,6 +22,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.runtime.MutableFloatState
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -96,6 +97,9 @@ class FollowDrawerState internal constructor(
 ) {
     /** 当前灵敏度映射出的去留位置线(宿主按 jm_settings 灵敏度写入,框架 positionalThreshold 同源读此值)。 */
     val posFraction: Float get() = fractionState.floatValue
+
+    /** 当前弹簧规格(宿主按 jm_settings 的 ζ/ω 写入,k=ω²;settleDrag 与 open/close 共用,不走框架构造规格)。 */
+    internal var springSpec: AnimationSpec<Float> = spring(dampingRatio = 0.88f, stiffness = 50f)
     internal var openOffsetPx: Float = 0f
     internal var screenWidthPx: Float = 0f
     internal var gateDragging: Boolean by mutableStateOf(false)
@@ -127,14 +131,16 @@ class FollowDrawerState internal constructor(
             return if (screenWidthPx > 0f) (o / screenWidthPx).coerceIn(0f, 1f) else 0f
         }
 
-    suspend fun open() {
-        gateDragging = false
-        anchoredState.animateTo(FollowDrawerValue.Open)
-    }
+    suspend fun open() = settleTo(FollowDrawerValue.Open)
 
-    suspend fun close() {
+    suspend fun close() = settleTo(FollowDrawerValue.Closed)
+
+    /** 程序化开合与拖拽落位共用同一弹簧规格(jm_settings 的 ζ/ω),不走框架 animateTo 的构造规格。 */
+    private suspend fun settleTo(target: FollowDrawerValue) {
         gateDragging = false
-        anchoredState.animateTo(FollowDrawerValue.Closed)
+        anchoredState.anchoredDrag(target) { a, t ->
+            a.positionOf(t).takeIf { !it.isNaN() }?.let { animate(offset, it, 0f, springSpec) { v, u -> dragTo(v, u) } }
+        }
     }
 
     /** 拖拽位移直喂,抽屉跟随手指移动。fromGate 仅闸门拖拽传 true:置位 gateDragging 冻结 Push 命中框;面板直拖不抑制 pushHitShift,命中框随抽屉同步。 */
@@ -152,7 +158,7 @@ class FollowDrawerState internal constructor(
         val posTh = if (anchoredState.settledValue == FollowDrawerValue.Open) 1f - posFraction else posFraction
         val target = if (velocity >= velTh || (velocity > -velTh && progress >= posTh)) FollowDrawerValue.Open else FollowDrawerValue.Closed
         anchoredState.anchoredDrag(target) { a, t ->
-            a.positionOf(t).takeIf { !it.isNaN() }?.let { animate(offset, it, (velocity * 0.2f).coerceIn(-1000f, 1000f), anchoredState.snapAnimationSpec) { v, u -> dragTo(v, u) } }
+            a.positionOf(t).takeIf { !it.isNaN() }?.let { animate(offset, it, (velocity * 0.2f).coerceIn(-1000f, 1000f), springSpec) { v, u -> dragTo(v, u) } }
         }
     }
 }
@@ -266,6 +272,9 @@ fun FollowNavigationDrawer(
     drawerWidth: Dp = 304.dp,
     mode: FollowDrawerMode = FollowDrawerMode.Overlay,
     sensitivity: Int = 50,
+    closeZonePercent: Int = 20,
+    springZeta: Float = 0.88f,
+    springOmega: Float = 7.1f,
     content: @Composable () -> Unit
 ) {
     val scope = rememberCoroutineScope()
@@ -291,6 +300,10 @@ fun FollowNavigationDrawer(
         SideEffect {
             state.velTh = with(density) { drawerSensitivityVelocityDp(sensitivity).dp.toPx() }
             state.fractionState.floatValue = drawerSensitivityFraction(sensitivity)
+            state.springSpec = spring(
+                dampingRatio = springZeta.coerceIn(0.2f, 1.2f),
+                stiffness = springOmega.coerceIn(3f, 14f).let { it * it }
+            )
             state.openOffsetPx = widthPx
             state.screenWidthPx = with(density) { maxWidth.toPx() }
             if (widthPx > 0f && widthPx != anchorW) {
@@ -382,9 +395,9 @@ fun FollowNavigationDrawer(
             }
         }
         when (mode) {
-            FollowDrawerMode.Overlay -> FollowDrawerScrim(state = state, mode = mode, screenCornerDp = screenCornerDp, onClose = { scope.launch { state.close() } })
+            FollowDrawerMode.Overlay -> FollowDrawerScrim(state = state, mode = mode, screenCornerDp = screenCornerDp, closeZonePercent = closeZonePercent, onClose = { scope.launch { state.close() } })
             FollowDrawerMode.Push -> FollowDrawerPushDismiss(state = state, onClose = { scope.launch { state.close() } })
-            FollowDrawerMode.FullPage -> FollowDrawerScrim(state = state, mode = mode, screenCornerDp = screenCornerDp, onClose = { scope.launch { state.close() } })
+            FollowDrawerMode.FullPage -> FollowDrawerScrim(state = state, mode = mode, screenCornerDp = screenCornerDp, closeZonePercent = closeZonePercent, onClose = { scope.launch { state.close() } })
         }
         if (mode != FollowDrawerMode.Push) panel()
     }
@@ -399,20 +412,29 @@ fun FollowNavigationDrawer(
 private fun Modifier.maskGestures(
     state: FollowDrawerState,
     rightEdge: () -> Float,
-    onClose: () -> Unit
-): Modifier = pointerInput(state) {
+    onClose: () -> Unit,
+    dragZonePercent: Int = 0
+): Modifier = pointerInput(state, dragZonePercent) {
     awaitPointerEventScope {
         val blocked = mutableSetOf<PointerId>()
         var tapId: PointerId? = null
         var tapStart = Offset.Zero
         var tapMoved = false
+        // 关闭触控区:起手落入右侧 dragZonePercent% 区域者,横拖直驱抽屉、松手 settleDrag(与面板直拖同路);
+        // 点按关仍只认面板右缘以外的露条区(起点 x ≥ rightEdge),与原行为一致。PushDismiss 不传此参(0),行为不变。
+        var dragId: PointerId? = null
+        var dragStartX = 0f
+        var dragFired = false
+        var dragSettleJob: Job? = null
+        val tracker = VelocityTracker()
         while (true) {
             val event = awaitPointerEvent(PointerEventPass.Initial)
             for (change in event.changes) {
                 when (event.type) {
                     PointerEventType.Press -> {
                         if (tapId != null) tapMoved = true
-                        if (state.progress > 0f && change.position.x >= rightEdge()) {
+                        val dragEdge = size.width * (1f - dragZonePercent.coerceIn(0, 100) / 100f)
+                        if (state.progress > 0f && (change.position.x >= rightEdge() || change.position.x >= dragEdge)) {
                             blocked += change.id
                             change.consume()
                             if (tapId == null) {
@@ -420,11 +442,30 @@ private fun Modifier.maskGestures(
                                 tapStart = change.position
                                 tapMoved = false
                             }
+                            if (dragId == null && change.position.x >= dragEdge) {
+                                dragId = change.id
+                                dragStartX = change.position.x
+                                dragFired = false
+                                tracker.resetTracking()
+                                tracker.addPosition(change.uptimeMillis, change.position)
+                            }
                         }
                     }
                     PointerEventType.Move -> {
                         if (change.id in blocked) {
                             change.consume()
+                            if (change.id == dragId) {
+                                tracker.addPosition(change.uptimeMillis, change.position)
+                                val totalDx = change.position.x - dragStartX
+                                if (!dragFired && abs(totalDx) > viewConfiguration.touchSlop) {
+                                    dragFired = true
+                                    tapMoved = true
+                                    dragSettleJob?.cancel()
+                                    state.dispatchDrag(totalDx - sign(totalDx) * viewConfiguration.touchSlop, fromGate = false)
+                                } else if (dragFired) {
+                                    state.dispatchDrag(change.positionChange().x, fromGate = false)
+                                }
+                            }
                             if (change.id == tapId &&
                                 (change.position - tapStart).getDistance() > viewConfiguration.touchSlop
                             ) {
@@ -432,12 +473,21 @@ private fun Modifier.maskGestures(
                             }
                         }
                     }
-                    PointerEventType.Release -> {
+                    PointerEventType.Release, PointerEventType.Cancel -> {
                         if (change.id in blocked) {
                             change.consume()
-                            if (change.id == tapId && !tapMoved) onClose()
+                            if (change.id == dragId && dragFired) {
+                                val velocityX = if (event.type == PointerEventType.Release) tracker.calculateVelocity().x else 0f
+                                dragSettleJob = launch { state.settleDrag(velocityX) }
+                            } else if (event.type == PointerEventType.Release && change.id == tapId && !tapMoved && tapStart.x >= rightEdge()) {
+                                onClose()
+                            }
                         }
                         if (change.id == tapId) tapId = null
+                        if (change.id == dragId) {
+                            dragId = null
+                            dragFired = false
+                        }
                         blocked -= change.id
                     }
                     PointerEventType.Scroll -> {
@@ -469,6 +519,7 @@ private fun FollowDrawerScrim(
     state: FollowDrawerState,
     mode: FollowDrawerMode,
     screenCornerDp: Dp,
+    closeZonePercent: Int = 0,
     onClose: () -> Unit
 ) {
     // 同 FollowDrawerPushDismiss:无短路守卫,首帧必订阅 offset 且避免拖拽逐帧重组。
@@ -480,7 +531,7 @@ private fun FollowDrawerScrim(
             .semantics {
                 onClick(label = "关闭导航菜单") { onClose(); true }
             }
-            .maskGestures(state = state, rightEdge = { state.offset }, onClose = onClose)
+            .maskGestures(state = state, rightEdge = { state.offset }, onClose = onClose, dragZonePercent = closeZonePercent)
             .drawWithContent {
                 // mask 与主卡同形:在与内容层相同的绘制变换下(整页平移/覆盖中心缩放),按主卡圆角
                 // screenCornerDp×ratio(与内容层 graphicsLayer 同一数值)画圆角矩形,不许方角盖圆角;

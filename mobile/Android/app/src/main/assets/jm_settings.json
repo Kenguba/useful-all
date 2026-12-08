@@ -9,6 +9,9 @@
     },
     "swipeLinePercent": 30,
     "drawerSensitivity": 50,
+    "drawerCloseZonePercent": 20,
+    "springZeta": 0.88,
+    "springOmega": 7.1,
     "accountsPanelExpanded": false
   },
   "pages": {

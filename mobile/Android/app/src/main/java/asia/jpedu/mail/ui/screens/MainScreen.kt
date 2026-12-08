@@ -375,6 +375,9 @@ fun MainScreen(
         mode = drawerMode,
         drawerWidth = panelWidth,
         sensitivity = state.drawerSensitivity,
+        closeZonePercent = state.drawerCloseZonePercent,
+        springZeta = state.springZeta,
+        springOmega = state.springOmega,
         drawerContent = { panelCornerDp ->
             // 自有 Surface 替代 ModalDrawerSheet(其 sizeIn 上限 360.dp 会把整页档钳住);Push 档方角衔接底衬不留缝,其余跟随屏幕圆角。
             val drawerDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
@@ -1087,6 +1090,12 @@ fun MainScreen(
                     onClearPagePercent = { viewModel.clearSwipeLinePercent(it) },
                     sensitivity = state.drawerSensitivity,
                     onSensitivityChange = { viewModel.setDrawerSensitivity(it) },
+                    closeZonePercent = state.drawerCloseZonePercent,
+                    onCloseZoneChange = { viewModel.setDrawerCloseZonePercent(it) },
+                    springZeta = state.springZeta,
+                    springOmega = state.springOmega,
+                    onZetaChange = { viewModel.setSpringZeta(it) },
+                    onOmegaChange = { viewModel.setSpringOmega(it) },
                     onBack = { showSwipeLinePage = false }
                 )
             }

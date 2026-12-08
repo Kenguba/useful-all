@@ -2,7 +2,10 @@ package asia.jpedu.mail.ui.screens
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
@@ -14,6 +17,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -21,6 +26,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -41,6 +47,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -50,12 +57,17 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.text.TextAlign
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import asia.jpedu.mail.data.local.SessionStore
 import asia.jpedu.mail.data.model.ParsedMail
 import asia.jpedu.mail.ui.components.MailListRow
+import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -84,6 +96,12 @@ fun SwipeLineSettingsScreen(
     onClearPagePercent: (String) -> Unit,
     sensitivity: Int,
     onSensitivityChange: (Int) -> Unit,
+    closeZonePercent: Int,
+    onCloseZoneChange: (Int) -> Unit,
+    springZeta: Float,
+    springOmega: Float,
+    onZetaChange: (Float) -> Unit,
+    onOmegaChange: (Float) -> Unit,
     onBack: () -> Unit
 ) {
     var selectedKey by remember { mutableStateOf<String?>(null) }
@@ -180,16 +198,18 @@ fun SwipeLineSettingsScreen(
                     SessionStore.SL_UNKNOWN_MAILS to "未知邮件",
                     SessionStore.SL_MAILBOXES to "邮箱列表"
                 )
-                SwipeLinePageCard(
-                    title = "全局默认", sample = sampleMailA, starred = true,
-                    badge = "${globalPercent}%",
-                    selected = selectedKey == null, canRestore = false,
-                    onSelect = { selectedKey = null }, onRestore = {}
-                )
-                Spacer(modifier = Modifier.height(10.dp))
-                SensitivityCard(
+                GlobalSettingsCard(
+                    globalPercent = globalPercent,
+                    selected = selectedKey == null,
+                    onSelect = { selectedKey = null },
                     sensitivity = sensitivity,
                     onSensitivityChange = onSensitivityChange,
+                    closeZonePercent = closeZonePercent,
+                    onCloseZoneChange = onCloseZoneChange,
+                    springZeta = springZeta,
+                    springOmega = springOmega,
+                    onZetaChange = onZetaChange,
+                    onOmegaChange = onOmegaChange,
                     onInteractionChange = { sensInteracting = it }
                 )
                 pageNames.forEachIndexed { i, (key, name) ->
@@ -250,49 +270,153 @@ fun SwipeLineSettingsScreen(
     }
 }
 
-// 灵敏度卡(全局一份,所有页面共用):一个滑块同时管抽屉去留的位置线与速度线,映射见 FollowDrawer;
-// 与整页拖线手势互斥:按压/拖动滑块期间经 onInteractionChange 关掉 Column 的拖线 draggable,防误改分界线百分比。
+// 全局默认卡:分界线百分比(卡头与示例行)之下收纳全部全局手感设置——灵敏度、关闭触控区、弹簧 ζ/ω,
+// 均存 jm_settings 一份配置(ken 定版:都放在全局默认这里);滑块与试拖条交互期间关掉整页拖线手势防误改分界线。
 @Composable
-private fun SensitivityCard(
+private fun GlobalSettingsCard(
+    globalPercent: Int,
+    selected: Boolean,
+    onSelect: () -> Unit,
     sensitivity: Int,
     onSensitivityChange: (Int) -> Unit,
+    closeZonePercent: Int,
+    onCloseZoneChange: (Int) -> Unit,
+    springZeta: Float,
+    springOmega: Float,
+    onZetaChange: (Float) -> Unit,
+    onOmegaChange: (Float) -> Unit,
     onInteractionChange: (Boolean) -> Unit
 ) {
-    var draft by remember(sensitivity) { mutableFloatStateOf(sensitivity.toFloat()) }
+    val primary = DrawerAccentBlue
+    Surface(
+        onClick = onSelect,
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) primary else MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+            ) {
+                Text("全局默认", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                Text("${globalPercent}%", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            MailListRow(
+                mail = sampleMailA, showRecipientBadge = false, isStarred = true, isSelected = false,
+                isSelectionMode = false, onClick = onSelect, onLongClick = {}, onAvatarClick = {}, onStarClick = {}
+            )
+            HorizontalDivider(modifier = Modifier.padding(horizontal = 12.dp), color = MaterialTheme.colorScheme.outlineVariant)
+            Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                GlobalSliderRow(
+                    title = "灵敏度", saved = sensitivity.toFloat(), range = 0f..100f,
+                    format = { "${it.roundToInt()}" },
+                    onSave = { onSensitivityChange(it.roundToInt()) },
+                    onInteractionChange = onInteractionChange
+                )
+                Text("抽屉拖多远、甩多快才开合；全局一份，所有页面共用", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(modifier = Modifier.height(10.dp))
+                GlobalSliderRow(
+                    title = "关闭触控区", saved = closeZonePercent.toFloat(), range = 5f..50f,
+                    format = { "${it.roundToInt()}%" },
+                    onSave = { onCloseZoneChange(it.roundToInt()) },
+                    onInteractionChange = onInteractionChange
+                )
+                Text("抽屉打开后，右侧这个宽度内拖动也能关抽屉", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(modifier = Modifier.height(10.dp))
+                Text("弹簧", style = MaterialTheme.typography.titleSmall)
+                Spacer(modifier = Modifier.height(6.dp))
+                SpringTrial(zeta = springZeta, omega = springOmega, onInteractionChange = onInteractionChange)
+                Spacer(modifier = Modifier.height(6.dp))
+                GlobalSliderRow(
+                    title = "ζ 阻尼比", saved = springZeta, range = 0.2f..1.2f,
+                    format = { "${(it * 100).roundToInt() / 100.0}" },
+                    onSave = onZetaChange,
+                    onInteractionChange = onInteractionChange
+                )
+                GlobalSliderRow(
+                    title = "ω 弹力", saved = springOmega, range = 3f..14f,
+                    format = { "${(it * 10).roundToInt() / 10.0}" },
+                    onSave = onOmegaChange,
+                    onInteractionChange = onInteractionChange
+                )
+                Text("ζ=1 临界最稳、越小越弹；ω 越大拉得越猛、整体越快；滑块松手即生效，再拖上面的条试", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+// 全局设置通用滑块行:草稿态本地持有,松手才保存;按压/拖动期间经 onInteractionChange 与整页拖线手势互斥。
+@Composable
+private fun GlobalSliderRow(
+    title: String,
+    saved: Float,
+    range: ClosedFloatingPointRange<Float>,
+    format: (Float) -> String,
+    onSave: (Float) -> Unit,
+    onInteractionChange: (Boolean) -> Unit
+) {
+    var draft by remember(saved) { mutableFloatStateOf(saved) }
     val interaction = remember { MutableInteractionSource() }
     val dragged by interaction.collectIsDraggedAsState()
     val pressed by interaction.collectIsPressedAsState()
     LaunchedEffect(dragged || pressed) { onInteractionChange(dragged || pressed) }
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth()
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+            Text(format(draft), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Slider(
+            value = draft,
+            onValueChange = { draft = it },
+            onValueChangeFinished = { onSave(draft) },
+            valueRange = range,
+            interactionSource = interaction,
+            colors = SliderDefaults.colors(thumbColor = DrawerAccentBlue, activeTrackColor = DrawerAccentBlue)
+        )
+    }
+}
+
+// 弹簧试拖条:横拖小面板后松手,以当前 ζ/ω 的弹簧(刚度 k=ω²)带松手速度回 0,当场感受回弹;不碰真抽屉。
+@Composable
+private fun SpringTrial(zeta: Float, omega: Float, onInteractionChange: (Boolean) -> Unit) {
+    val offset = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    var trackW by remember { mutableFloatStateOf(0f) }
+    val dragState = rememberDraggableState { delta ->
+        val max = (trackW * 0.6f).coerceAtLeast(0f)
+        scope.launch { offset.snapTo((offset.value + delta).coerceIn(0f, max)) }
+    }
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(56.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .onSizeChanged { trackW = it.width.toFloat() }
+            .draggable(
+                state = dragState,
+                orientation = Orientation.Horizontal,
+                onDragStarted = { onInteractionChange(true) },
+                onDragStopped = { velocity ->
+                    onInteractionChange(false)
+                    scope.launch {
+                        offset.animateTo(0f, spring(dampingRatio = zeta, stiffness = omega * omega), initialVelocity = velocity)
+                    }
+                }
+            )
     ) {
-        Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("灵敏度", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                Text("${draft.roundToInt()}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Slider(
-                value = draft,
-                onValueChange = { draft = it },
-                onValueChangeFinished = { onSensitivityChange(draft.roundToInt()) },
-                valueRange = 0f..100f,
-                interactionSource = interaction,
-                colors = SliderDefaults.colors(thumbColor = DrawerAccentBlue, activeTrackColor = DrawerAccentBlue)
-            )
-            Row {
-                Text("迟钝", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(modifier = Modifier.weight(1f))
-                Text("灵敏", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Text(
-                "抽屉拖多远、甩多快才开合；全局一份，所有页面共用",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 4.dp)
-            )
+        Box(
+            modifier = Modifier
+                .offset { IntOffset(offset.value.roundToInt(), 0) }
+                .fillMaxHeight()
+                .fillMaxWidth(0.4f)
+                .clip(RoundedCornerShape(10.dp))
+                .background(DrawerAccentBlue),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("拖开我，松手看回弹", color = Color.White, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
         }
     }
 }
