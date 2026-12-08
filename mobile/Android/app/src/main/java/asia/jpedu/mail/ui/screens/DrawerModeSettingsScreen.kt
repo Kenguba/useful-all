@@ -436,6 +436,7 @@ fun DrawerModeSettingsScreen(
                 ratios = ratios,
                 travel = travel,
                 motionRunning = motionRunning,
+                paused = paused,
                 onSliderRatioSave = { key, value -> onRatioChange(key, value) },
                 onSliderScrubRelease = { previewOpen = travel.value > 0.5f },
                 onGestureDown = { ratioNow ->
@@ -634,6 +635,7 @@ private fun DrawerPreviewStage(
     ratios: Map<String, Int>,
     travel: Animatable<Float, *>,
     motionRunning: Boolean,
+    paused: Boolean,
     onSliderRatioSave: (String, Int) -> Unit,
     onSliderScrubRelease: () -> Unit,
     onGestureDown: (Int) -> Unit,
