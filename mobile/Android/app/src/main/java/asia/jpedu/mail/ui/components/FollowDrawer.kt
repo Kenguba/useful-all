@@ -154,7 +154,8 @@ fun rememberFollowDrawerState(): FollowDrawerState {
                 positionalThreshold = { it * OPEN_FRACTION },
                 velocityThreshold = { velocityThresholdPx },
                 // 开合/settle 走弹簧(弹性沉降;阻尼 0.88(ken 定版):几乎不回弹、不晃,顺滑收尾);拖拽直驱不经此规格、仍 1:1。
-                snapAnimationSpec = spring(dampingRatio = 0.88f, stiffness = Spring.StiffnessMediumLow),
+                // 刚度 MediumLow→Low(ken 指出落位返回过快):飞行峰值速度降约三成、时长拉长约四成,开合与 settle 共用此规格、一处生效。
+                snapAnimationSpec = spring(dampingRatio = 0.88f, stiffness = Spring.StiffnessLow),
                 decayAnimationSpec = exponentialDecay()
             ),
             velocityThresholdPx
