@@ -66,7 +66,8 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.changedToDown
-import androidx.compose.ui.input.pointer.changedToUpOrCanceled
+import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.ui.input.pointer.changedToUp
 import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
@@ -300,6 +301,9 @@ fun SwipeLineSettingsScreen(
 // 滑块行不用另加:其 48dp 触控盒内拇指 30dp 居中,盒底到拇指下沿的留白恰为 (48-30)/2=9dp,与此值同构
 private val DescGap = 9.dp
 
+// 本仓 Compose UI 1.7 还没有 changedToUpOrCanceled,用现成两件拼等价判断:Up 或 Cancel 都算手势结束
+private fun PointerInputChange.upOrCanceled(): Boolean = changedToUp() || isCanceled
+
 // 选中哨兵:互斥单选组里的「无选中」一员(ken 定:点空白取消全部选中);null=全局默认卡,其余=页卡 key
 private const val NO_SELECTION = "__none__"
 
@@ -441,7 +445,7 @@ private fun HotZoneRow(
                             }
                             val change = event.changes.firstOrNull { it.id == down.id } ?: continue
                             last = change
-                            if (change.changedToUpOrCanceled()) { finished = true; break }
+                            if (change.upOrCanceled()) { finished = true; break }
                             if ((change.position - down.position).getDistance() > tolerance) { finished = true; break }
                             if (change.uptimeMillis >= deadline) armedNow = true
                         }
@@ -451,7 +455,7 @@ private fun HotZoneRow(
                             while (!up) {
                                 val event = awaitPointerEvent()
                                 val change = event.changes.firstOrNull { it.id == down.id } ?: continue
-                                if (change.changedToUpOrCanceled()) {
+                                if (change.upOrCanceled()) {
                                     up = true
                                 } else {
                                     change.consume()
@@ -548,7 +552,7 @@ private fun GlobalSliderRow(
                                 }
                                 val change = event.changes.firstOrNull { it.id == down.id } ?: continue
                                 last = change
-                                if (change.changedToUpOrCanceled()) { finished = true; break }
+                                if (change.upOrCanceled()) { finished = true; break }
                                 if ((change.position - down.position).getDistance() > tolerance) { finished = true; break }
                                 if (change.uptimeMillis >= deadline) armedNow = true
                             }
@@ -561,7 +565,7 @@ private fun GlobalSliderRow(
                                 while (!up) {
                                     val event = awaitPointerEvent()
                                     val change = event.changes.firstOrNull { it.id == down.id } ?: continue
-                                    if (change.changedToUpOrCanceled()) {
+                                    if (change.upOrCanceled()) {
                                         up = true
                                     } else {
                                         change.consume()
