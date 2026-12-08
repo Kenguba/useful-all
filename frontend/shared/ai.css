@@ -234,7 +234,7 @@
       transform: translateY(.5px);
     }
 [data-mod="ai"] .shop-title>svg{
-      background: #2563eb;
+      background: var(--theme-accent);
       border-radius: 5.25px;
       color: #fff;
       padding: 1px;
