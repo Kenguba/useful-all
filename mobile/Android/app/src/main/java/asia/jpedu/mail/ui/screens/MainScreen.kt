@@ -430,13 +430,13 @@ fun MainScreen(
                                 letterSpacing = (-0.3).sp,
                                 color = titleInk,
                                 onTextLayout = { layout ->
-                                // 标记锚点落 m 墨迹顶:布局框 top 是上伸线、非墨迹顶,按框顶对齐会多出约 0.38em 的虚距
+                                // 标记锚点落 m 墨迹顶:布局框 top 是上伸线、非墨迹顶,按框顶对齐会多出约 0.38em 的虚距;ken 真机定版:墨迹顶再抬 1px,标记与 m 之间留 1px 气口
                                 val box = layout.getBoundingBox(1)
                                 val paint = android.graphics.Paint()
                                 paint.textSize = with(layout.layoutInput.density) { 22.sp.toPx() }
                                 val gb = android.graphics.Rect()
                                 paint.getTextBounds("m", 0, 1, gb)
-                                titleMBox = Rect(box.left, layout.getLineBaseline(0) + gb.top.toFloat(), box.right, box.bottom)
+                                titleMBox = Rect(box.left, layout.getLineBaseline(0) + gb.top.toFloat() - 1f, box.right, box.bottom)
                             }
                             )
                             Canvas(modifier = Modifier.matchParentSize()) {
