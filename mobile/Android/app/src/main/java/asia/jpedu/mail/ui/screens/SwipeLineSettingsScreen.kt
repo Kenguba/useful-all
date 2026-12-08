@@ -5,6 +5,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.Orientation
@@ -14,7 +16,6 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -51,7 +52,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -61,20 +61,20 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.changedToUp
 import kotlinx.coroutines.withTimeoutOrNull
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.style.TextAlign
@@ -129,21 +129,19 @@ fun SwipeLineSettingsScreen(
     var dragStartPercent by remember { mutableFloatStateOf(globalPercent.toFloat()) }
     var previewRect by remember { mutableStateOf<Rect?>(null) }
     var stripRect by remember { mutableStateOf<Rect?>(null) }
+    var contentTopWindowY by remember { mutableFloatStateOf(0f) }
     var layerOrigin by remember { mutableStateOf(Offset.Zero) }
     val latestGlobal = rememberUpdatedState(globalPercent)
     val latestOnChange = rememberUpdatedState(onPercentChange)
     val latestRect = rememberUpdatedState(previewRect)
     val latestStrip = rememberUpdatedState(stripRect)
-    // 热区长条只写全局(dragKey 恒 null=全局卡):ken 定热区调节只归全局默认卡;长条与各滑块永不置灰、与选中状态无关
-    var dragKey by remember { mutableStateOf<String?>(null) }
+    // 热区长条只写全局(pageKey=null):ken 定热区调节只归全局默认卡;长条与各滑块永不置灰、与选中状态无关
     var sensInteracting by remember { mutableStateOf(false) }
-    // 热区长条长按呼出时快照选中卡(全局卡 key=null),本场只写它;窗口 x 减内容层左缘换算百分比
     val haptic = LocalHapticFeedback.current
     var lastTickPercent by remember { mutableIntStateOf(-1) }
     val beginLineDrag: (Float) -> Unit = { windowX ->
         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         lastTickPercent = -1
-        dragKey = null
         dragStartPercent = latestGlobal.value.toFloat()
         val r = latestStrip.value ?: latestRect.value
         if (r != null && r.width > 0f) {
@@ -163,7 +161,7 @@ fun SwipeLineSettingsScreen(
     }
     val endLineDrag: () -> Unit = {
         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-        dragPercent?.let { latestOnChange.value(dragKey, it.roundToInt()) }
+        dragPercent?.let { latestOnChange.value(null, it.roundToInt()) }
         dragPercent = null
     }
     val dragging = dragPercent != null
@@ -199,13 +197,14 @@ fun SwipeLineSettingsScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
+                    .onGloballyPositioned { val t = it.boundsInWindow().top; if (contentTopWindowY != t) contentTopWindowY = t }
+                    // 选中互斥(ken 定):点页面任意空白处(含外侧留白与卡间缝隙)取消全部选中;点别的卡选中转移;点已选中的卡不取消
+                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { selectedKey = NO_SELECTION }
                     .padding(horizontal = 16.dp, vertical = 12.dp)
                     .verticalScroll(scrollState)
-                    // 本页也挂抽屉闸门(ken 定:在触控热区直接呼出真侧边栏试手感):闸门百分比=当前选中卡的有效值;
+                    // 本页也挂抽屉闸门(ken 定:按全局触控热区直接呼出真侧边栏试手感):
                     // 滑块/试拖条互动中或热区长条已抓住时 veto 让行,闸门不抢它们的手势
-                    .swipeDrawerZone(shown.roundToInt(), false, drawerState, gateZoneActive, { scrollState.isScrollInProgress }, veto = { sensInteracting || dragging })
-                    // 选中互斥(ken 定):点空白处取消全部选中;点别的卡选中转移;点已选中的卡不取消
-                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { selectedKey = NO_SELECTION }
+                    .swipeDrawerZone(globalPercent, false, drawerState, gateZoneActive, { scrollState.isScrollInProgress }, veto = { sensInteracting || dragging })
                     .onGloballyPositioned { coords ->
                         // 只消费 left/width:滚动时 top 每帧变,无条件写状态会让整页逐帧重组
                         val b = coords.boundsInWindow()
@@ -234,7 +233,7 @@ fun SwipeLineSettingsScreen(
                     onZetaChange = onZetaChange,
                     onOmegaChange = onOmegaChange,
                     onInteractionChange = { sensInteracting = it },
-                    linePercent = (dragPercent ?: globalPercent.toFloat()).roundToInt(),
+                    linePercent = shown.roundToInt(),
                     lineArmed = dragging,
                     lineEnabled = !sensInteracting,
                     onStripRect = { if (stripRect != it) stripRect = it },
@@ -255,20 +254,18 @@ fun SwipeLineSettingsScreen(
             }
         }
         val rect = previewRect
+        val badgeJelly by animateFloatAsState(targetValue = if (dragging) 1.2f else 1f, animationSpec = spring(dampingRatio = 0.42f, stiffness = 380f), label = "stripBadgeJelly")
         if (rect != null && rect.width > 0f) {
-            // 线位绘制用根层局部坐标:窗口坐标减根层窗口原点(现宿主下原点为零、换算恒等,宿主带偏移时自校正)
+            // 线位绘制用根层局部坐标:长条拖动及松手淡出期统一按长条窗口框对齐(防松手瞬间横跳),闸门呼出按内容列宽算
             val localLeft = rect.left - layerOrigin.x
             val strip = stripRect
-            val lineX = if (dragging && strip != null) (strip.left - layerOrigin.x) + strip.width * shown / 100f
+            val lineX = if (!gateZoneActive.value && strip != null) (strip.left - layerOrigin.x) + strip.width * shown / 100f
                 else localLeft + rect.width * shown / 100f
-            // 单层全屏 Canvas 用同一浮点 lineX 画 T1 区域高亮、贯通蓝线与圆形拇指(y 轴视觉居中于全屏中点),消除亚像素偏心。
+            val contentTopLocal = (contentTopWindowY - layerOrigin.y).coerceAtLeast(0f)
             Canvas(modifier = Modifier.fillMaxSize()) {
                 if (glowAlpha > 0f) {
                     val pullPx = 24.dp.toPx() + abs(shown - dragStartPercent) / 100f * rect.width
                     drawSwipeZoneFeedback(stripW = lineX, pullPx = pullPx, alpha = glowAlpha)
-                }
-                // 竖线与数字拇指融合:闲时整线隐形、只剩带数字的拇指;触控拖动调节时才随 glowAlpha 淡入(ken 定)
-                if (glowAlpha > 0f) {
                     drawLine(
                         color = primary.copy(alpha = glowAlpha),
                         start = Offset(lineX, 0f),
@@ -276,14 +273,20 @@ fun SwipeLineSettingsScreen(
                         strokeWidth = 2.dp.toPx()
                     )
                 }
-                // 数字徽只有一个:钉在长条的线上、画在线之后(徽压线,ken 定),位置随长条实际窗口位置走
+                // 数字徽只有一个:画在竖线之后(徽压线),按长条左右边界与内容区顶边裁切(0%/100% 半圆贴边、滚动不穿透顶栏),样式与滑块拇指统一白圈蓝盘+果冻
                 if (strip != null) {
-                    val badgeCx = (strip.left - layerOrigin.x) + strip.width * shown / 100f
+                    val stripL = strip.left - layerOrigin.x
+                    val stripR = stripL + strip.width
+                    val badgeCx = stripL + strip.width * shown / 100f
                     val badgeCy = (strip.top + strip.height / 2f) - layerOrigin.y
-                    drawCircle(color = primary, radius = 13.dp.toPx(), center = Offset(badgeCx, badgeCy))
-                    val label = "${shown.roundToInt()}"
-                    val measured = textMeasurer.measure(label, TextStyle(color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold))
-                    drawText(measured, topLeft = Offset(badgeCx - measured.size.width / 2f, badgeCy - measured.size.height / 2f))
+                    clipRect(left = stripL, top = contentTopLocal, right = stripR, bottom = size.height) {
+                        val r = 13.dp.toPx() * badgeJelly
+                        drawCircle(color = Color.White, radius = r, center = Offset(badgeCx, badgeCy))
+                        drawCircle(color = primary, radius = r - 2.dp.toPx(), center = Offset(badgeCx, badgeCy))
+                        val label = "${shown.roundToInt()}"
+                        val measured = textMeasurer.measure(label, TextStyle(color = onPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold))
+                        drawText(measured, topLeft = Offset(badgeCx - measured.size.width / 2f, badgeCy - measured.size.height / 2f))
+                    }
                 }
             }
         }
@@ -295,6 +298,7 @@ private const val NO_SELECTION = "__none__"
 
 // 全局默认卡:分界线百分比(卡头与示例行)之下收纳全部全局手感设置——灵敏度与弹簧 ζ/ω,
 // 均存 jm_settings 一份配置(ken 定版:都放在全局默认这里);滑块与试拖条交互期间关掉整页拖线手势防误改分界线。
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun GlobalSettingsCard(
     globalPercent: Int,
@@ -315,17 +319,15 @@ private fun GlobalSettingsCard(
     onLineDrag: (Float) -> Unit,
     onLineRelease: () -> Unit
 ) {
-    val primary = DrawerAccentBlue
     val onTap = onSelect
     Surface(
-        onClick = onTap,
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = if (selected) 6.dp else 0.dp,
         border = if (selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column {
+        Column(modifier = Modifier.combinedClickable(onClick = onTap, onLongClick = onTap)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
@@ -497,7 +499,6 @@ private fun GlobalSliderRow(
     val interaction = remember { MutableInteractionSource() }
     val dragged by interaction.collectIsDraggedAsState()
     val pressed by interaction.collectIsPressedAsState()
-    LaunchedEffect(dragged || pressed) { onInteractionChange(dragged || pressed) }
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
@@ -537,7 +538,8 @@ private fun GlobalSliderRow(
                         if (frac > 0f) drawLine(DrawerAccentBlue, Offset(r, cy), Offset(r + (size.width - 2f * r) * frac, cy), strokeWidth = size.height, cap = StrokeCap.Round)
                         drawCircle(DrawerAccentBlue, radius = 2.dp.toPx(), center = Offset(size.width - 6.dp.toPx(), cy))
                     }
-                }
+                },
+                modifier = Modifier.claimDrawerVeto(unlocked, onInteractionChange)
             )
             if (!unlocked) {
                 Box(
@@ -545,6 +547,29 @@ private fun GlobalSliderRow(
                         .matchParentSize()
                         .pointerInput(title) { detectTapGestures(onLongPress = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); unlocked = true }) }
                 )
+            }
+        }
+    }
+}
+
+// Initial 段同步声明占用,确保热区内起手拖已解锁滑块或弹簧试拖条时,父层 swipeDrawerZone 立即让行(不与 Main 段/LaunchedEffect 竞态)。
+@Composable
+private fun Modifier.claimDrawerVeto(active: Boolean, onClaim: (Boolean) -> Unit): Modifier {
+    val latestOnClaim by rememberUpdatedState(onClaim)
+    return pointerInput(active) {
+        if (!active) return@pointerInput
+        awaitPointerEventScope {
+            while (true) {
+                val down = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.changedToDown() } ?: continue
+                latestOnClaim(true)
+                try {
+                    while (true) {
+                        val ch = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: break
+                        if (!ch.pressed) break
+                    }
+                } finally {
+                    latestOnClaim(false)
+                }
             }
         }
     }
@@ -567,12 +592,11 @@ private fun SpringTrial(zeta: Float, omega: Float, onInteractionChange: (Boolean
             .clip(RoundedCornerShape(10.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .onSizeChanged { trackW = it.width.toFloat() }
+            .claimDrawerVeto(true, onInteractionChange)
             .draggable(
                 state = dragState,
                 orientation = Orientation.Horizontal,
-                onDragStarted = { onInteractionChange(true) },
                 onDragStopped = { velocity ->
-                    onInteractionChange(false)
                     scope.launch {
                         offset.animateTo(0f, spring(dampingRatio = zeta, stiffness = omega * omega), initialVelocity = velocity)
                     }
@@ -612,6 +636,7 @@ private val sampleMailC = ParsedMail(
     isUnread = false, rawMime = ""
 )
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun SwipeLinePageCard(
     title: String,
@@ -623,17 +648,15 @@ private fun SwipeLinePageCard(
     onSelect: () -> Unit,
     onRestore: () -> Unit
 ) {
-    val primary = DrawerAccentBlue
     val onTap = onSelect
     Surface(
-        onClick = onTap,
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = if (selected) 6.dp else 0.dp,
         border = if (selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column {
+        Column(modifier = Modifier.combinedClickable(onClick = onTap, onLongClick = onTap)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)

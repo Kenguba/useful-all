@@ -116,6 +116,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -367,7 +368,7 @@ fun MainScreen(
     val isMailboxTab = isAdmin && state.currentTab == MainTab.MAILBOXES && !inSingleMailboxView
     // 面板宽按当前模式的宽度比例×屏宽(三档统一比例驱动,整页档默认 100 即全宽);FollowDrawer 锚点与 r 随此宽走。
     val drawerMode = FollowDrawerMode.fromKey(state.drawerMode)
-    val drawerRatio = state.drawerRatios[state.drawerMode] ?: drawerMode.defaultRatio
+    val drawerRatio = state.drawerRatios[drawerMode.key] ?: drawerMode.defaultRatio
     val panelWidth = (LocalConfiguration.current.screenWidthDp * drawerRatio / 100).dp
 
     FollowNavigationDrawer(
@@ -1416,12 +1417,14 @@ private fun SwipeZoneFeedbackLayer(zoneActive: MutableState<Boolean>, linePercen
 @Composable
 internal fun Modifier.swipeDrawerZone(linePercent: Int, blockOnly: Boolean, drawerState: FollowDrawerState, zoneActive: MutableState<Boolean>, scrolling: () -> Boolean = { false }, veto: () -> Boolean = { false }): Modifier {
     val scope = rememberCoroutineScope()
+    val latestScrolling by rememberUpdatedState(scrolling)
+    val latestVeto by rememberUpdatedState(veto)
     var settleJob by remember { mutableStateOf<Job?>(null) }
     return pointerInput(linePercent, blockOnly, drawerState) {
         awaitPointerEventScope {
             while (true) {
                 val down = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.changedToDown() } ?: continue
-                if (scrolling() || down.position.x >= size.width * linePercent / 100f) continue
+                if (latestScrolling() || down.position.x >= size.width * linePercent / 100f) continue
                 val pid = down.id
                 var dx = 0f
                 var dy = 0f
@@ -1429,13 +1432,15 @@ internal fun Modifier.swipeDrawerZone(linePercent: Int, blockOnly: Boolean, draw
                 var done = false
                 var settled = false
                 val seg = LastSegmentVelocity()
-                seg.add(down.uptimeMillis, down.position.x)
+                var cumX = 0f
+                seg.add(down.uptimeMillis, 0f)
                 try {
                     while (!done) {
                         val ev = awaitPointerEvent(PointerEventPass.Initial)
                         val ch = ev.changes.firstOrNull { it.id == pid } ?: break
                         if (fired) ev.changes.forEach { if (it.id != pid) it.consume() }
-                        seg.add(ch.uptimeMillis, ch.position.x)
+                        cumX += ch.positionChange().x
+                        seg.add(ch.uptimeMillis, cumX)
                         if (fired) {
                             if (!blockOnly) drawerState.dispatchDrag(ch.positionChange().x)
                             ch.consume()
@@ -1447,7 +1452,7 @@ internal fun Modifier.swipeDrawerZone(linePercent: Int, blockOnly: Boolean, draw
                             val ady = abs(dy)
                             if (adx > viewConfiguration.touchSlop || ady > viewConfiguration.touchSlop) {
                                 if (dx > 0 && adx > ady) {
-                                    if (veto()) break
+                                    if (latestVeto()) break
                                     fired = true
                                     zoneActive.value = true
                                     if (!blockOnly) {

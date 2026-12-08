@@ -78,7 +78,7 @@ enum class FollowDrawerValue { Closed, Open }
  * FullPage 整页切换(菜单整页滑入、主页同步右移如同翻页,不缩放);
  * Overlay 覆盖展开(菜单覆盖主页、遮罩渐暗、主页下沉缩放,现行档);
  * Push 推动页面(菜单在主页下层随沉降展开、推动主页右移,主页带圆角、无阴影)。
- * Jmail 默认 Overlay(与正本默认 FullPage 不同,为保老用户行为不变)。
+ * Jmail 默认 FullPage(与正本默认一致)。
  */
 enum class FollowDrawerMode(val key: String, val defaultRatio: Int) {
     FullPage("full_page", 100), Overlay("overlay", 90), Push("push", 90);
@@ -185,7 +185,7 @@ internal class LastSegmentVelocity {
                 if (dt > 90f) break
                 if (dt >= 25f) {
                     val v = (xj - xi) / dt * 1000f
-                    if (kotlin.math.abs(v) > kotlin.math.abs(best)) best = v
+                    if (abs(v) > abs(best)) best = v
                 }
             }
         }
@@ -215,13 +215,15 @@ private fun Modifier.panelDrawerDrag(state: FollowDrawerState): Modifier {
                 var done = false
                 var settled = false
                 val seg = LastSegmentVelocity()
-                seg.add(down.uptimeMillis, down.position.x)
+                var cumX = 0f
+                seg.add(down.uptimeMillis, 0f)
                 try {
                     while (!done) {
                         val ev = awaitPointerEvent(PointerEventPass.Initial)
                         val ch = ev.changes.firstOrNull { it.id == pid } ?: break
                         if (fired) ev.changes.forEach { if (it.id != pid) it.consume() }
-                        seg.add(ch.uptimeMillis, ch.position.x)
+                        cumX += ch.positionChange().x
+                        seg.add(ch.uptimeMillis, cumX)
                         if (fired) {
                             state.dispatchDrag(ch.positionChange().x, fromGate = false)
                             ch.consume()
@@ -304,7 +306,7 @@ fun FollowNavigationDrawer(
     drawerContent: @Composable (Dp) -> Unit,
     modifier: Modifier = Modifier,
     drawerWidth: Dp = 304.dp,
-    mode: FollowDrawerMode = FollowDrawerMode.Overlay,
+    mode: FollowDrawerMode = FollowDrawerMode.FullPage,
     sensitivity: Int = 50,
     springZeta: Float = 0.88f,
     springOmega: Float = 7.1f,
@@ -333,10 +335,9 @@ fun FollowNavigationDrawer(
         SideEffect {
             state.velTh = with(density) { drawerSensitivityVelocityDp(sensitivity).dp.toPx() }
             state.fractionState.floatValue = drawerSensitivityFraction(sensitivity)
-            state.springSpec = spring(
-                dampingRatio = springZeta.coerceIn(0.2f, 1.2f),
-                stiffness = springOmega.coerceIn(3f, 14f).let { it * it }
-            )
+            val z = if (springZeta.isFinite()) springZeta.coerceIn(0.2f, 1.2f) else 0.88f
+            val w = if (springOmega.isFinite()) springOmega.coerceIn(3f, 14f) else 7.1f
+            state.springSpec = spring(dampingRatio = z, stiffness = w * w)
             state.openOffsetPx = widthPx
             state.screenWidthPx = with(density) { maxWidth.toPx() }
             if (widthPx > 0f && widthPx != anchorW) {

@@ -348,7 +348,7 @@ class SessionStore(context: Context) {
     fun clearSwipeLinePercent(pageKey: String) { jmSettings.remove("pages.swipeLinePercents." + pageKey) }
     fun swipeLinePercents(): Map<String, Int> = SL_PAGES.mapNotNull { k -> swipeLinePercent(k)?.let { v -> k to v } }.toMap()
     fun drawerMode() = FollowDrawerMode.fromKey(jmSettings.getString("ui.drawerMode", FollowDrawerMode.FullPage.key)).key
-    fun setDrawerMode(v: String) { jmSettings.put("ui.drawerMode", v) }
+    fun setDrawerMode(v: String) { jmSettings.put("ui.drawerMode", FollowDrawerMode.fromKey(v).key) }
     // 侧栏宽度比例(对位 jpdict 正本 <mode>_ratio,默认 full_page=100、其余 90,钳 0..100,三档均由比例驱动)。
     // 比例 0 自救:存量 0(抽屉宽 0、设置入口又在抽屉内、无路可回)读时回退该档默认;写入钳 1..100,0 不再落盘
     fun drawerRatio(modeKey: String): Int {
@@ -361,10 +361,10 @@ class SessionStore(context: Context) {
     fun drawerSensitivity(): Int = jmSettings.getInt("ui.drawerSensitivity", 50).coerceIn(0, 100)
     fun setDrawerSensitivity(v: Int) { jmSettings.put("ui.drawerSensitivity", v.coerceIn(0, 100)) }
     // 弹簧物理量(全局一份):ζ 阻尼比 0.2..1.2 默认 0.88;ω 弹力(固有频率)3..14 默认 7.1,框架刚度 k=ω²
-    fun springZeta(): Float = jmSettings.getDouble("ui.springZeta", 0.88).toFloat().coerceIn(0.2f, 1.2f)
-    fun setSpringZeta(v: Float) { jmSettings.put("ui.springZeta", v.coerceIn(0.2f, 1.2f).toDouble()) }
-    fun springOmega(): Float = jmSettings.getDouble("ui.springOmega", 7.1).toFloat().coerceIn(3f, 14f)
-    fun setSpringOmega(v: Float) { jmSettings.put("ui.springOmega", v.coerceIn(3f, 14f).toDouble()) }
+    fun springZeta(): Float = jmSettings.getDouble("ui.springZeta", 0.88).toFloat().let { if (it.isFinite()) it.coerceIn(0.2f, 1.2f) else 0.88f }
+    fun setSpringZeta(v: Float) { jmSettings.put("ui.springZeta", (if (v.isFinite()) v.coerceIn(0.2f, 1.2f) else 0.88f).toDouble()) }
+    fun springOmega(): Float = jmSettings.getDouble("ui.springOmega", 7.1).toFloat().let { if (it.isFinite()) it.coerceIn(3f, 14f) else 7.1f }
+    fun setSpringOmega(v: Float) { jmSettings.put("ui.springOmega", (if (v.isFinite()) v.coerceIn(3f, 14f) else 7.1f).toDouble()) }
     fun setLo(k: String, o: Boolean) { if (k.isNotBlank()) updMeta { if (o == (k in it.lo)) it else it.copy(lo = if (o) it.lo + k else it.lo - k) } }
     fun updMeta(f: (FcmMeta) -> FcmMeta): FcmMeta = synchronized(ML) { f(fcmMeta()).also { notifPrefs.edit().putString("fcm_m", gson.toJson(it)).commit() } }
     fun activeSessions(): LinkedHashMap<String, SessionData> = LinkedHashMap<String, SessionData>().apply {

@@ -867,7 +867,8 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(swipeLinePercents = it.swipeLinePercents - pageKey) }
     }
     fun setDrawerMode(v: String) {
-        sessionStore.setDrawerMode(v); _uiState.update { it.copy(drawerMode = v) }
+        val k = asia.jpedu.mail.ui.components.FollowDrawerMode.fromKey(v).key
+        sessionStore.setDrawerMode(k); _uiState.update { it.copy(drawerMode = k) }
     }
     fun setDrawerRatio(modeKey: String, v: Int) {
         val c = v.coerceIn(1, 100); sessionStore.setDrawerRatio(modeKey, c)
@@ -878,11 +879,11 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(drawerSensitivity = c) }
     }
     fun setSpringZeta(v: Float) {
-        val c = v.coerceIn(0.2f, 1.2f); sessionStore.setSpringZeta(c)
+        val c = if (v.isFinite()) v.coerceIn(0.2f, 1.2f) else 0.88f; sessionStore.setSpringZeta(c)
         _uiState.update { it.copy(springZeta = c) }
     }
     fun setSpringOmega(v: Float) {
-        val c = v.coerceIn(3f, 14f); sessionStore.setSpringOmega(c)
+        val c = if (v.isFinite()) v.coerceIn(3f, 14f) else 7.1f; sessionStore.setSpringOmega(c)
         _uiState.update { it.copy(springOmega = c) }
     }
     fun consumeNotifPermPrompt(): Boolean = if (sessionStore.isNotifPermissionPrompted()) false else { sessionStore.setNotifPermissionPrompted(true); true }
