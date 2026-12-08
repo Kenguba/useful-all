@@ -106,7 +106,6 @@ data class JmailUiState(
     val drawerMode: String = "full_page",
     val drawerRatios: Map<String, Int> = emptyMap(),
     val drawerSensitivity: Int = 50,
-    val drawerCloseZonePercent: Int = 20,
     val springZeta: Float = 0.88f,
     val springOmega: Float = 7.1f,
     val currentAccountNotifEnabled: Boolean = true,
@@ -286,7 +285,6 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             drawerMode = sessionStore.drawerMode(),
             drawerRatios = listOf("full_page", "overlay", "push").associateWith { sessionStore.drawerRatio(it) },
             drawerSensitivity = sessionStore.drawerSensitivity(),
-            drawerCloseZonePercent = sessionStore.drawerCloseZonePercent(),
             springZeta = sessionStore.springZeta(),
             springOmega = sessionStore.springOmega(),
             currentAccountNotifEnabled = acctNotifOn(repository.getSession()),
@@ -867,9 +865,6 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         val c = v.coerceIn(0, 100); sessionStore.setDrawerSensitivity(c)
         _uiState.update { it.copy(drawerSensitivity = c) }
     }
-    fun setDrawerCloseZonePercent(v: Int) {
-        val c = v.coerceIn(5, 50); sessionStore.setDrawerCloseZonePercent(c)
-        _uiState.update { it.copy(drawerCloseZonePercent = c) }
     }
     fun setSpringZeta(v: Float) {
         val c = v.coerceIn(0.2f, 1.2f); sessionStore.setSpringZeta(c)

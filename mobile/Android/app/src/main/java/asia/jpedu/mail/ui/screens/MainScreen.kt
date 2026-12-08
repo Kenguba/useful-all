@@ -375,7 +375,6 @@ fun MainScreen(
         mode = drawerMode,
         drawerWidth = panelWidth,
         sensitivity = state.drawerSensitivity,
-        closeZonePercent = state.drawerCloseZonePercent,
         springZeta = state.springZeta,
         springOmega = state.springOmega,
         drawerContent = { panelCornerDp ->
@@ -1090,8 +1089,6 @@ fun MainScreen(
                     onClearPagePercent = { viewModel.clearSwipeLinePercent(it) },
                     sensitivity = state.drawerSensitivity,
                     onSensitivityChange = { viewModel.setDrawerSensitivity(it) },
-                    closeZonePercent = state.drawerCloseZonePercent,
-                    onCloseZoneChange = { viewModel.setDrawerCloseZonePercent(it) },
                     springZeta = state.springZeta,
                     springOmega = state.springOmega,
                     onZetaChange = { viewModel.setSpringZeta(it) },

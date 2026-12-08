@@ -99,8 +99,6 @@ fun SwipeLineSettingsScreen(
     onClearPagePercent: (String) -> Unit,
     sensitivity: Int,
     onSensitivityChange: (Int) -> Unit,
-    closeZonePercent: Int,
-    onCloseZoneChange: (Int) -> Unit,
     springZeta: Float,
     springOmega: Float,
     onZetaChange: (Float) -> Unit,
@@ -207,8 +205,6 @@ fun SwipeLineSettingsScreen(
                     onSelect = { selectedKey = null },
                     sensitivity = sensitivity,
                     onSensitivityChange = onSensitivityChange,
-                    closeZonePercent = closeZonePercent,
-                    onCloseZoneChange = onCloseZoneChange,
                     springZeta = springZeta,
                     springOmega = springOmega,
                     onZetaChange = onZetaChange,
@@ -273,7 +269,7 @@ fun SwipeLineSettingsScreen(
     }
 }
 
-// 全局默认卡:分界线百分比(卡头与示例行)之下收纳全部全局手感设置——灵敏度、关闭触控区、弹簧 ζ/ω,
+// 全局默认卡:分界线百分比(卡头与示例行)之下收纳全部全局手感设置——灵敏度与弹簧 ζ/ω,
 // 均存 jm_settings 一份配置(ken 定版:都放在全局默认这里);滑块与试拖条交互期间关掉整页拖线手势防误改分界线。
 @Composable
 private fun GlobalSettingsCard(
@@ -282,8 +278,6 @@ private fun GlobalSettingsCard(
     onSelect: () -> Unit,
     sensitivity: Int,
     onSensitivityChange: (Int) -> Unit,
-    closeZonePercent: Int,
-    onCloseZoneChange: (Int) -> Unit,
     springZeta: Float,
     springOmega: Float,
     onZetaChange: (Float) -> Unit,
@@ -339,14 +333,6 @@ private fun GlobalSettingsCard(
                     onInteractionChange = onInteractionChange
                 )
                 Text("抽屉拖多远、甩多快才开合；全局一份，所有页面共用", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(modifier = Modifier.height(10.dp))
-                GlobalSliderRow(
-                    title = "关闭触控区", saved = closeZonePercent.toFloat(), range = 5f..50f,
-                    format = { "${it.roundToInt()}%" },
-                    onSave = { onCloseZoneChange(it.roundToInt()) },
-                    onInteractionChange = onInteractionChange
-                )
-                Text("抽屉打开后，右侧这个宽度内拖动也能关抽屉", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

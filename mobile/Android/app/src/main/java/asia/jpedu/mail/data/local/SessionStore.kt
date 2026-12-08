@@ -360,9 +360,6 @@ class SessionStore(context: Context) {
     // 抽屉去留灵敏度(全局一份,所有页面共用,分界线页可调):0..100、默认 50,同时映射去留位置线与速度线(映射见 FollowDrawer)
     fun drawerSensitivity(): Int = jmSettings.getInt("ui.drawerSensitivity", 50).coerceIn(0, 100)
     fun setDrawerSensitivity(v: Int) { jmSettings.put("ui.drawerSensitivity", v.coerceIn(0, 100)) }
-    // 关闭触控区(全局一份):抽屉打开后右侧可拖关区域占屏宽百分比,5..50、默认 20(作用于露条一侧的 mask 手势层)
-    fun drawerCloseZonePercent(): Int = jmSettings.getInt("ui.drawerCloseZonePercent", 20).coerceIn(5, 50)
-    fun setDrawerCloseZonePercent(v: Int) { jmSettings.put("ui.drawerCloseZonePercent", v.coerceIn(5, 50)) }
     // 弹簧物理量(全局一份):ζ 阻尼比 0.2..1.2 默认 0.88;ω 弹力(固有频率)3..14 默认 7.1,框架刚度 k=ω²
     fun springZeta(): Float = jmSettings.getDouble("ui.springZeta", 0.88).toFloat().coerceIn(0.2f, 1.2f)
     fun setSpringZeta(v: Float) { jmSettings.put("ui.springZeta", v.coerceIn(0.2f, 1.2f).toDouble()) }
