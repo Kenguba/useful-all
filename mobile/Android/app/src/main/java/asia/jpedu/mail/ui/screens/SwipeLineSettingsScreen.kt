@@ -41,6 +41,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -118,25 +119,21 @@ fun SwipeLineSettingsScreen(
     drawerState: FollowDrawerState
 ) {
     var selectedKey by remember { mutableStateOf<String?>(null) }
-    val percent = selectedKey?.let { pagePercents[it] ?: globalPercent } ?: globalPercent
+    val percent = selectedKey?.takeIf { it != NO_SELECTION }?.let { pagePercents[it] ?: globalPercent } ?: globalPercent
     var dragPercent by remember { mutableStateOf<Float?>(null) }
     var dragStartPercent by remember { mutableFloatStateOf(percent.toFloat()) }
     var previewRect by remember { mutableStateOf<Rect?>(null) }
     var layerOrigin by remember { mutableStateOf(Offset.Zero) }
     val latestGlobal = rememberUpdatedState(globalPercent)
-    val latestPages = rememberUpdatedState(pagePercents)
-    val latestSelected = rememberUpdatedState(selectedKey)
     val latestOnChange = rememberUpdatedState(onPercentChange)
     val latestRect = rememberUpdatedState(previewRect)
-    // 拖线绑定:dragKey 起手时快照当前选中卡(全局卡 key=null),本场只写它;位置由起点 x+框架增量合成,节点固定故无反馈回路
+    // 热区长条只写全局(dragKey 恒 null=全局卡):ken 定热区调节只归全局默认卡,选中别的卡时不 armed
     var dragKey by remember { mutableStateOf<String?>(null) }
     var sensInteracting by remember { mutableStateOf(false) }
     // 热区长条长按呼出时快照选中卡(全局卡 key=null),本场只写它;窗口 x 减内容层左缘换算百分比
     val beginLineDrag: (Float) -> Unit = { windowX ->
-        dragKey = latestSelected.value
-        dragStartPercent =
-            (dragKey?.let { latestPages.value[it] ?: latestGlobal.value }
-                ?: latestGlobal.value).toFloat()
+        dragKey = null
+        dragStartPercent = latestGlobal.value.toFloat()
         val r = latestRect.value
         if (r != null && r.width > 0f) {
             dragPercent = ((windowX - r.left) / r.width * 100f).coerceIn(15f, 75f)
@@ -189,6 +186,8 @@ fun SwipeLineSettingsScreen(
                     // 本页也挂抽屉闸门(ken 定:在触控热区直接呼出真侧边栏试手感):闸门百分比=当前选中卡的有效值;
                     // 滑块/试拖条互动中或热区长条已抓住时 veto 让行,闸门不抢它们的手势
                     .swipeDrawerZone(shown.roundToInt(), false, drawerState, gateZoneActive, { scrollState.isScrollInProgress }, veto = { sensInteracting || dragging })
+                    // 选中互斥(ken 定):点空白处取消全部选中;点别的卡选中转移;点已选中的卡不取消
+                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { selectedKey = NO_SELECTION }
                     .onGloballyPositioned { coords ->
                         // 只消费 left/width:滚动时 top 每帧变,无条件写状态会让整页逐帧重组
                         val b = coords.boundsInWindow()
@@ -217,9 +216,9 @@ fun SwipeLineSettingsScreen(
                     onZetaChange = onZetaChange,
                     onOmegaChange = onOmegaChange,
                     onInteractionChange = { sensInteracting = it },
-                    linePercent = shown.roundToInt(),
+                    linePercent = (dragPercent ?: globalPercent.toFloat()).roundToInt(),
                     lineArmed = dragging,
-                    lineEnabled = !sensInteracting,
+                    lineEnabled = !sensInteracting && selectedKey == null,
                     onLinePress = beginLineDrag,
                     onLineDrag = moveLineDrag,
                     onLineRelease = endLineDrag
@@ -285,16 +284,8 @@ fun SwipeLineSettingsScreen(
     }
 }
 
-// 卡片选择防误触门:单击只记录、350ms 内第二下才算选中(ken 定:这里的每个卡片都要双击才是选择)。
-private class DoubleTapGate {
-    private var lastTapMs = 0L
-    fun tap(): Boolean {
-        val now = System.currentTimeMillis()
-        val hit = now - lastTapMs < 350L
-        lastTapMs = if (hit) 0L else now
-        return hit
-    }
-}
+// 选中哨兵:互斥单选组里的「无选中」一员(ken 定:点空白取消全部选中);null=全局默认卡,其余=页卡 key
+private const val NO_SELECTION = "__none__"
 
 // 全局默认卡:分界线百分比(卡头与示例行)之下收纳全部全局手感设置——灵敏度与弹簧 ζ/ω,
 // 均存 jm_settings 一份配置(ken 定版:都放在全局默认这里);滑块与试拖条交互期间关掉整页拖线手势防误改分界线。
@@ -318,8 +309,7 @@ private fun GlobalSettingsCard(
     onLineRelease: () -> Unit
 ) {
     val primary = DrawerAccentBlue
-    val gate = remember { DoubleTapGate() }
-    val onTap = { if (gate.tap()) onSelect() }
+    val onTap = onSelect
     Surface(
         onClick = onTap,
         shape = RoundedCornerShape(12.dp),
@@ -337,7 +327,7 @@ private fun GlobalSettingsCard(
             }
             MailListRow(
                 mail = sampleMailA, showRecipientBadge = false, isStarred = true, isSelected = false,
-                isSelectionMode = false, onClick = onTap, onLongClick = {}, onAvatarClick = {}, onStarClick = {}
+                isSelectionMode = false, onClick = onTap, onLongClick = onTap, onAvatarClick = {}, onStarClick = {}
             )
             HorizontalDivider(modifier = Modifier.padding(horizontal = 12.dp), color = MaterialTheme.colorScheme.outlineVariant)
             Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
@@ -606,8 +596,7 @@ private fun SwipeLinePageCard(
     onRestore: () -> Unit
 ) {
     val primary = DrawerAccentBlue
-    val gate = remember { DoubleTapGate() }
-    val onTap = { if (gate.tap()) onSelect() }
+    val onTap = onSelect
     Surface(
         onClick = onTap,
         shape = RoundedCornerShape(12.dp),
@@ -625,7 +614,7 @@ private fun SwipeLinePageCard(
             }
             MailListRow(
                 mail = sample, showRecipientBadge = false, isStarred = starred, isSelected = false,
-                isSelectionMode = false, onClick = onTap, onLongClick = {}, onAvatarClick = {}, onStarClick = {}
+                isSelectionMode = false, onClick = onTap, onLongClick = onTap, onAvatarClick = {}, onStarClick = {}
             )
             if (canRestore) {
                 TextButton(onClick = onRestore, modifier = Modifier.align(Alignment.End)) { Text("恢复跟随全局") }
