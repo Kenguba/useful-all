@@ -347,7 +347,7 @@ class SessionStore(context: Context) {
     fun setSwipeLinePercent(pageKey: String, v: Int) { jmSettings.put("pages.swipeLinePercents." + pageKey, v.coerceIn(15, 75)) }
     fun clearSwipeLinePercent(pageKey: String) { jmSettings.remove("pages.swipeLinePercents." + pageKey) }
     fun swipeLinePercents(): Map<String, Int> = SL_PAGES.mapNotNull { k -> swipeLinePercent(k)?.let { v -> k to v } }.toMap()
-    fun drawerMode() = FollowDrawerMode.fromKey(jmSettings.getString("ui.drawerMode", FollowDrawerMode.Overlay.key)).key
+    fun drawerMode() = FollowDrawerMode.fromKey(jmSettings.getString("ui.drawerMode", FollowDrawerMode.FullPage.key)).key
     fun setDrawerMode(v: String) { jmSettings.put("ui.drawerMode", v) }
     // 侧栏宽度比例(对位 jpdict 正本 <mode>_ratio,默认 full_page=100、其余 90,钳 0..100,三档均由比例驱动)。
     // 比例 0 自救:存量 0(抽屉宽 0、设置入口又在抽屉内、无路可回)读时回退该档默认;写入钳 1..100,0 不再落盘

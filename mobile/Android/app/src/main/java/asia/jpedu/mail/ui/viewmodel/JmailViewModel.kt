@@ -103,7 +103,7 @@ data class JmailUiState(
     val appPreferences: AppPreferences = AppPreferences(),
     val swipeLinePercent: Int = 30,
     val swipeLinePercents: Map<String, Int> = emptyMap(),
-    val drawerMode: String = "overlay",
+    val drawerMode: String = "full_page",
     val drawerRatios: Map<String, Int> = emptyMap(),
     val currentAccountNotifEnabled: Boolean = true,
     val authLoading: Boolean = false,

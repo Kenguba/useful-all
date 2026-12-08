@@ -1,8 +1,12 @@
 {
   "schemaVersion": 1,
   "ui": {
-    "drawerMode": "overlay",
-    "drawerRatios": { "full_page": 100, "overlay": 90, "push": 90 },
+    "drawerMode": "full_page",
+    "drawerRatios": {
+      "full_page": 100,
+      "overlay": 90,
+      "push": 90
+    },
     "swipeLinePercent": 30,
     "accountsPanelExpanded": false
   },
