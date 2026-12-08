@@ -37,7 +37,7 @@ button, a, [role="button"] { -webkit-touch-callout: none; user-select: none; }
 
 *, *::before, *::after { box-sizing: border-box; scrollbar-width: none; -ms-overflow-style: none; }
 *::-webkit-scrollbar { display: none; }
-html { -webkit-text-size-adjust: 100%; overflow-x: clip; scroll-padding-top: calc(var(--top-h) + 16px); }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; scroll-padding-top: calc(var(--top-h) + 16px); overscroll-behavior: none; }
 @media (hover: hover) and (pointer: fine) { html { scrollbar-gutter: stable; } }
 html.modal-open { overflow: hidden; }
 body {

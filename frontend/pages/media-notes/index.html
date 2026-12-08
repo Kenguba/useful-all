@@ -53,7 +53,7 @@
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;scrollbar-width:none;-ms-overflow-style:none}
   *::-webkit-scrollbar{display:none}
-  html{scroll-behavior:smooth}
+  html{scroll-behavior:smooth;overscroll-behavior:none}
   body{
     margin:0;background:var(--bg);color:var(--ink);
     font-family:"Noto Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
@@ -268,7 +268,7 @@
   .ipc-backdrop.open{opacity:1;pointer-events:auto}
   html[data-theme="dark"] .ipc-backdrop{background:rgba(3,7,18,.9)}
   .topbar-in{position:relative}
-  .theme-popover-panel{position:absolute;top:calc(100% + 6px);right:12px;width:min(360px,calc(100vw - 16px));background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:0 22px 44px rgba(0,0,0,.3);z-index:101;opacity:0;pointer-events:none;user-select:none;-webkit-touch-callout:none}
+  .theme-popover-panel{position:absolute;top:calc(100% + 6px);right:12px;width:min(360px,calc(100vw - 16px));background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:0 22px 44px rgba(0,0,0,.3);z-index:101;opacity:0;pointer-events:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
   .theme-popover-panel.open{opacity:1;pointer-events:auto}
   .panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 4px}
   .panel-title{font-size:12px;font-weight:800;color:var(--ink)}

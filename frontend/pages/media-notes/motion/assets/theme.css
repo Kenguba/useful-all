@@ -83,6 +83,7 @@ h1, h2, h3, .sec-h, .f-h1, .pack-h h3, .d-head h2 { font-weight: 500; }
   position: fixed; inset: 0; z-index: 55;
   background: rgba(15, 23, 42, .06);
   opacity: 0; pointer-events: none;
+  touch-action: none; overscroll-behavior: none;
   transition: opacity .25s ease;
 }
 .theme-panel-backdrop.open { opacity: 1; pointer-events: auto; }
@@ -96,6 +97,7 @@ h1, h2, h3, .sec-h, .f-h1, .pack-h h3, .d-head h2 { font-weight: 500; }
   box-shadow: 0 20px 40px -10px rgba(15, 23, 42, .18), 0 4px 16px rgba(15, 23, 42, .06);
   opacity: 0; transform: translateY(-10px) scale(.92); transform-origin: top right;
   pointer-events: none; user-select: none; -webkit-user-select: none;
+  overscroll-behavior: none;
   transition: opacity .26s cubic-bezier(.22, 1, .36, 1), transform .3s cubic-bezier(.34, 1.56, .64, 1);
 }
 :root[data-theme="dark"] .theme-popover-panel {
