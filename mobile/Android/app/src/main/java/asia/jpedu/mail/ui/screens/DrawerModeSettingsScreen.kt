@@ -1,5 +1,7 @@
 package asia.jpedu.mail.ui.screens
 
+// 侧边栏模式页:三轮 1:1 全修落地(森林原版位图/Noise 池面/正本手势物理与弹簧/固定色板)
+
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
