@@ -37,7 +37,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;scrollbar-width:none;-ms-overflow-style:none}
 *::-webkit-scrollbar{display:none}
-html,body{margin:0;padding:0}
+html,body{margin:0;padding:0;overscroll-behavior:none}
 body{background:var(--bg);background-image:radial-gradient(120% 700px at 26% 0%,color-mix(in srgb,var(--orb-color-1) 8%,transparent) 0%,transparent 100%),radial-gradient(120% 700px at 74% 0%,color-mix(in srgb,var(--orb-color-2) 8%,transparent) 0%,transparent 100%);background-repeat:no-repeat;color:var(--ink);overflow-x:hidden;
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Source Han Sans SC",sans-serif;
   -webkit-font-smoothing:antialiased;transition:background-color .5s ease,color .35s ease}
@@ -100,7 +100,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
 .theme-mode-btn .sun-moon-svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;transition:transform .45s cubic-bezier(0.4,0,0.2,1),opacity .45s cubic-bezier(0.4,0,0.2,1)}
 .theme-mode-btn .sun-moon-svg.icon-out{opacity:0;transform:rotate(100deg) scale(.6)}
 /* 12 色面板（选中高亮为合并款：透明边占位 + 主题边 + 主题浅底 + scale(1.04) + 光晕） */
-.theme-panel-backdrop{position:fixed;inset:0;z-index:98;background:rgba(15,23,42,.82);opacity:0;pointer-events:none;transition:opacity .25s ease}
+.theme-panel-backdrop{position:fixed;inset:0;z-index:98;background:rgba(15,23,42,.82);opacity:0;pointer-events:none;transition:opacity .25s ease;touch-action:none;overscroll-behavior:none}
 .theme-panel-backdrop.open{opacity:1;pointer-events:auto}
 [data-dark="true"] .theme-panel-backdrop{background:rgba(3,7,18,.9)}
 .theme-popover-panel{position:absolute;top:46px;right:0;width:min(360px, calc(100vw - 16px));max-width:calc(100vw - 16px);z-index:101;
@@ -108,7 +108,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
   border:1px solid rgba(255,255,255,.9);border-radius:22px;padding:14px;
   box-shadow:0 20px 40px -10px rgba(15,23,42,.18),0 4px 16px rgba(15,23,42,.06);
   opacity:0;transform:translateY(-6px) scale(.97);transform-origin:top right;pointer-events:none;
-  transition:opacity .22s ease,transform .26s var(--ease-smooth);-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;}
+  transition:opacity .22s ease,transform .26s var(--ease-smooth);-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none;}
 [data-dark="true"] .theme-popover-panel{background:rgba(21,31,50,.94);border-color:rgba(255,255,255,.12);box-shadow:0 22px 44px -8px rgba(0,0,0,.55);-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;}
 .theme-popover-panel.open{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
 .theme-popover-panel .panel-header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px;padding:0 2px}

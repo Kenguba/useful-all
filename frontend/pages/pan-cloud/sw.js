@@ -1,6 +1,6 @@
 // 基德盘搜（pan-cloud）PWA service worker
 // 策略与 skill-board 同口径：页面外壳与数据一律网络优先（保证看到最新版），断网回落缓存
-const CACHE = "pan-v26";
+const CACHE = "pan-v27";
 const SHELL = [
   "./",
   "./index.html",
@@ -11,7 +11,7 @@ const SHELL = [
   "./resource/",
   "./app/",
   "./friend-links/apply/",
-  "./assets/style.css?v=20261120b",
+  "./assets/style.css?v=20261208a",
   "./assets/config.js",
   "./assets/theme.js?v=20261120b",
   "./assets/app.js?v=20261120b",
