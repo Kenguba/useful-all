@@ -24,7 +24,7 @@
   var BASE = '/hub/modules/';
   /* 资源版本戳：改任何 hub/模块文件，必须同步 bump 这里的 MV 与根 index.html 里 hub.js/hub.css 的 ?v=，
      否则 CDN 对 .js 有 4 小时缓存，会出现新 ui.html 配旧 module.js 的混搭（2026-11-09 实测 ip 模块中招） */
-  var MV = '20261208c';
+  var MV = '20261208d';
   var COMMON_V = '20261208a'; /* frontend/shared/common.css: rules shared by the five pipeline sheets, loaded first */
   var MODULES = {
     phone: { proj: 'cloud-phone', dir: '/frontend/pages/phone-cloud/', tier: 'light', cssV: '20261207m4' },
@@ -106,6 +106,16 @@
     return jsonCache[url];
   }
   var api = { fetchText: fetchText, fetchJSON: fetchJSON, modules: MODULES };
+
+  /* shared preboot loader (the one copy): fetch a module's boot script
+   * (no-cache, non-200 throws) and run it via the module's in-context
+   * eval; failures log and fall through -- a module is never blocked. */
+  function sharedPreboot(url, name, run) {
+    return fetch(url, { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) throw new Error('shared load ' + r.status + ' ' + url);
+      return r.text();
+    }).then(run).catch(function (err) { console.error('[hub ' + name + '] preboot failed', err); });
+  }
 
   /* single-source module UI: fetch the site's OWN index.html from its
    * real directory and extract its [data-mod] fragment, scripts stripped
@@ -189,14 +199,11 @@
      * skeleton here matched nothing and hid the header. */
     st.promise = Promise.all([loadCssOnce(name), fetchModuleUI(name), import(BASE + name + '/module.js?v=' + MV)]).then(function (r) {
       var mod = r[2];
-      /* pre-paint theme (phase 12): the module code now loads in
-       * parallel, and its preboot lands the persisted theme (the
-       * module's own boot: local -> Cookie A, resolved once) inline on
-       * the module root BEFORE the fragment is injected. The old order
-       * injected first and themed afterwards: the fragment painted
-       * with the [data-mod] stylesheet defaults (theme 01 blue) for
-       * the whole boot fetch window, then snapped to the real theme. */
-      var pre = (mod && mod.preboot) ? mod.preboot(root) : Promise.resolve();
+      /* pre-paint theme (phase 12): module code loads in parallel;
+       * preboot (see sharedPreboot) lands the persisted theme inline
+       * on the module root BEFORE injection -- injecting first painted
+       * the [data-mod] defaults (theme 01 blue) for the boot window. */
+      var pre = (mod && mod.preboot) ? mod.preboot(root, sharedPreboot) : Promise.resolve();
       return pre.then(function () {
         root.innerHTML = r[1];                     /* frame + styles + theme land together */
         return mod;

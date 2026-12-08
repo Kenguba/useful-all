@@ -75,3 +75,7 @@
 - 变价弹窗：board 不带 prices 段时按需拉 data/prices.json（prices 段的管线派生，按看板版本缓存），不可用时退回拉 board.json 取段
 - 总汇取标记改走管线派生的 fragment.html（[data-mod] 片段、已去内嵌看板脚本），不再抓整页 index.html；[data-mod] 约定不变，hub.js 以 MODULES.ai.uiUrl 指向它
 - fetch 字面相对地址随之新增 data/board-ver.json、data/prices.json 两处（仍经 __fetch 影子解析，基准不变）
+
+## 闪蓝修复减量重构（2026-12-08）
+
+- 若日后重跑 build-module.py 重生成 module.js，只需给每个 module.js 补回那一个 preboot 短导出（设 __root＋在代理语境里 eval 的钩子，自带各自 boot 的 URL）；抓取、执行衔接与失败兜底的共享实现 sharedPreboot 在 hub.js 只此一份，不受重生成影响。
