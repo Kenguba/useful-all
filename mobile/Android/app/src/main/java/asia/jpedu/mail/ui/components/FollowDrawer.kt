@@ -216,11 +216,10 @@ fun FollowNavigationDrawer(
         modifier = modifier
             .fillMaxSize()
             .drawWithContent {
-                // Push 档全幅底衬:先铺与侧栏一致的干净底色(主界面圆角外侧凹三角与下沉面板边缘露出的就是这层),
-                // 再只在底衬层压 mask(黑 0.3×progress,三档统一满开值);面板与主卡都画在底衬之上,卡面不压灰、无阴影。
+                // Push 档全幅底衬:只铺与侧栏一致的干净底色(主界面圆角外侧凹三角与下沉面板边缘露出的就是这层),
+                // 底衬不压灰;mask 罩在主卡卡面上(见内容层绘制:同形圆角、黑 0.3×progress,三档统一满开值)。
                 if (mode == FollowDrawerMode.Push && state.offset > 0f) {
                     drawRect(pushBackdrop)
-                    drawRect(color = Color.Black, alpha = 0.3f * state.progress)
                 }
                 drawContent()
             }
@@ -298,7 +297,8 @@ fun FollowNavigationDrawer(
                 .drawWithContent {
                     val shift = pushHitShift().toFloat()
                     val tx = (if (mode == FollowDrawerMode.Overlay) 0f else state.offset) - shift
-                    // Push 照 Muse 参照(图四):主界面全尺寸完整圆角卡(28.dp×r)盖在侧栏之上,不画直角暗底衬,露出干净圆角边界、无阴影无压暗;
+                    // Push 照 Muse 参照(图四):主界面全尺寸完整圆角卡(28.dp×r)盖在侧栏之上,卡面罩同形圆角 mask
+                    // (黑 0.3×progress),底衬只铺本色不压灰、无阴影;
                     // Overlay/FullPage 保持原口径不动(Overlay 缩放 1-0.14×r,mask 0.3×progress)。
                     val s = if (mode == FollowDrawerMode.Overlay) 1f - 0.14f * state.ratio else 1f
                     with(drawContext.canvas) {
@@ -308,6 +308,12 @@ fun FollowNavigationDrawer(
                         scale(s, s)
                         translate(-size.width / 2f, -size.height / 2f)
                         drawContent()
+                        if (mode == FollowDrawerMode.Push && state.progress > 0f) {
+                            // mask 罩卡面:在与主卡相同的绘制变换内、按主卡圆角 28.dp×ratio 画圆角矩形
+                            // (与内层 graphicsLayer 同一数值、同形),中间行程随卡同形跟随,不与底衬叠压。
+                            val mcr = 28.dp.toPx() * state.ratio
+                            drawRoundRect(color = Color.Black, alpha = 0.3f * state.progress, cornerRadius = CornerRadius(mcr, mcr))
+                        }
                         restore()
                     }
                 }

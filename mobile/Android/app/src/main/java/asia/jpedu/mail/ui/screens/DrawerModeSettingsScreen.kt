@@ -1327,7 +1327,6 @@ private fun DrawerPreviewScene(
                 .background(palette.stage)
         ) {
             val sceneWpx = constraints.maxWidth.toFloat()
-            val sceneHpx = constraints.maxHeight.toFloat()
             val panelWpx = sceneWpx * ratio / 100f
             val panelWdp = with(density) { panelWpx.toDp() }
 
@@ -1355,12 +1354,7 @@ private fun DrawerPreviewScene(
                         mini = mini
                     )
                 }
-                // 露出区打底(面板右缘以外),与真实口径同值 0.3×travel。
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .drawPushUnderlay(travel, panelWpx, sceneWpx, sceneHpx)
-                )
+                // 露出区不打底:底衬只留本色不压灰,mask 罩在主页卡面上(主页层 drawPushMask),与真机同口径。
             }
 
             // 主页层:位移/缩放/圆角与真实口径一致。
@@ -1421,24 +1415,7 @@ private fun DrawerPreviewScene(
     }
 }
 
-private fun Modifier.drawPushUnderlay(
-    travel: Animatable<Float, *>,
-    panelWpx: Float,
-    sceneWpx: Float,
-    sceneHpx: Float
-): Modifier = drawWithContent {
-    val openPx = travel.value * panelWpx
-    if (openPx < sceneWpx) {
-        drawRect(
-            color = Color.Black,
-            alpha = 0.3f * travel.value,
-            topLeft = Offset(openPx, 0f),
-            size = Size(sceneWpx - openPx, sceneHpx)
-        )
-    }
-    drawContent()
-}
-
+// Push mask:画在主页层 graphicsLayer 之内,随该层 shape(Push 28dp×r)同形裁圆角,黑 0.3×travel 罩卡面。
 private fun Modifier.drawPushMask(travel: Animatable<Float, *>): Modifier =
     drawWithContent {
         drawContent()
