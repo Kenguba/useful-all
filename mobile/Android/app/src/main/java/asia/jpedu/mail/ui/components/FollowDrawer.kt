@@ -105,7 +105,7 @@ class FollowDrawerState internal constructor(
         }
 
     /**
-     * 侧栏宽占屏宽比 r=当前已露侧栏宽/屏幕全宽(ken 定版:缩放/圆角/阴影的共同驱动量;mask 另按 progress 驱动、三档满开终值恒 0.4)。
+     * 侧栏宽占屏宽比 r=当前已露侧栏宽/屏幕全宽(ken 定版:缩放/圆角/阴影的共同驱动量;mask 另按 progress 驱动、三档满开终值恒 0.3)。
      * 覆盖/推动档面板仅约屏宽 70%,全开 r 只到约 0.7;只有侧栏真全屏时 r 才恰好到 1。
      */
     val ratio: Float
@@ -217,10 +217,10 @@ fun FollowNavigationDrawer(
             .fillMaxSize()
             .drawWithContent {
                 // Push 档全幅底衬:先铺与侧栏一致的干净底色(主界面圆角外侧凹三角与下沉面板边缘露出的就是这层),
-                // 再只在底衬层压 mask(黑 0.4×progress,三档统一满开值);面板与主卡都画在底衬之上,卡面不压灰、无阴影。
+                // 再只在底衬层压 mask(黑 0.3×progress,三档统一满开值);面板与主卡都画在底衬之上,卡面不压灰、无阴影。
                 if (mode == FollowDrawerMode.Push && state.offset > 0f) {
                     drawRect(pushBackdrop)
-                    drawRect(color = Color.Black, alpha = 0.4f * state.progress)
+                    drawRect(color = Color.Black, alpha = 0.3f * state.progress)
                 }
                 drawContent()
             }
@@ -299,7 +299,7 @@ fun FollowNavigationDrawer(
                     val shift = pushHitShift().toFloat()
                     val tx = (if (mode == FollowDrawerMode.Overlay) 0f else state.offset) - shift
                     // Push 照 Muse 参照(图四):主界面全尺寸完整圆角卡(28.dp×r)盖在侧栏之上,不画直角暗底衬,露出干净圆角边界、无阴影无压暗;
-                    // Overlay/FullPage 保持原口径不动(Overlay 缩放 1-0.14×r,mask 0.4×progress)。
+                    // Overlay/FullPage 保持原口径不动(Overlay 缩放 1-0.14×r,mask 0.3×progress)。
                     val s = if (mode == FollowDrawerMode.Overlay) 1f - 0.14f * state.ratio else 1f
                     with(drawContext.canvas) {
                         save()
@@ -438,11 +438,11 @@ private fun FollowDrawerScrim(
                     translate(size.width / 2f, size.height / 2f)
                     scale(s, s)
                     translate(-size.width / 2f, -size.height / 2f)
-                    drawRoundRect(color = Color.Black, alpha = 0.4f * state.progress, cornerRadius = CornerRadius(cr, cr))
+                    drawRoundRect(color = Color.Black, alpha = 0.3f * state.progress, cornerRadius = CornerRadius(cr, cr))
                     restore()
                 }
             }
     )
 }
 
-// 注:本行仅为补触发 CI 构建而加,无功能变更(mask 三档 0.4 版补触发)。
+// 注:本行仅为补触发 CI 构建而加,无功能变更(mask 三档 0.3 版)。

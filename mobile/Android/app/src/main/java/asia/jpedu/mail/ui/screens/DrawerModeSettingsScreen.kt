@@ -139,7 +139,7 @@ import kotlin.math.roundToInt
 // 预览森林层改用正本位图 drawer_preview_forest 居中裁切、池面逐像素 Noise 渲染、萤火虫精灵位图,
 // 预览手势物理对正本(橡皮筋越界、95ms 指速采样三段落点、ω=26/ζ=0.87 弹簧、130ms smoothstep 合上、
 // 点已选卡重播、手势层铺满舞台、滑块 SeekBar 语义与键盘步进);预览几何保持 Jmail 现行 FollowDrawer 口径
-// (缩放 1-0.14×r、圆角设备圆角×r(Push 28dp×r)、mask 0.4×progress)。
+// (缩放 1-0.14×r、圆角设备圆角×r(Push 28dp×r)、mask 0.3×progress)。
 // 合入轮:复刻修正版(选中正本蓝 + CTA 正本坐标)与预览圆角同源一并落地;构建序号顺延一格。
 // 比例与交互逻辑严守红线:三档统一 0..100 由比例驱动(整页档默认 100、不锁定),默认 overlay/push 90;
 // 轨道拖动擦洗预览开合,拇指长按 700ms 后拖动改宽度比例、松手保存;模式与比例即时保存、重启后有效。
@@ -1269,7 +1269,7 @@ private fun rememberScreenCornerDp(): Dp {
 // ---------------------------------------------------------------------------
 // 迷你场景:迷你面板 + 迷你主页,几何与真实 FollowDrawer 同公式(按迷你尺度缩放):
 // 面板宽 = 比例% × 场景宽;openPx = travel × 面板宽;r = openPx / 场景宽;
-// 主页缩放 1-0.14×r(FullPage 恒 1)、圆角设备圆角×r(Push 28dp×r)、mask 0.4×travel、面板/主页无影。
+// 主页缩放 1-0.14×r(FullPage 恒 1)、圆角设备圆角×r(Push 28dp×r)、mask 0.3×travel、面板/主页无影。
 // 手势层与触摸光晕已提升到舞台层(对正本 DrawerPreviewView 铺满舞台),本场景只负责内容渲染;
 // 机身对正本 onSizeChanged:外形三档由舞台传入,rim 外扩 6dp 后 phone 内缩,实际内容区 = 外形 −12dp,
 // rim 本体带阴影(模糊 6dp、偏移 (0,4dp))、外加 1dp 深色缘(半径 30dp)。
@@ -1355,7 +1355,7 @@ private fun DrawerPreviewScene(
                         mini = mini
                     )
                 }
-                // 露出区打底(面板右缘以外),与真实口径同值 0.4×travel。
+                // 露出区打底(面板右缘以外),与真实口径同值 0.3×travel。
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -1392,7 +1392,7 @@ private fun DrawerPreviewScene(
             }
 
             if (modeKey != "push") {
-                // scrim:内容之上、面板之下,单层 0.4×travel。
+                // scrim:内容之上、面板之下,单层 0.3×travel。
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -1431,7 +1431,7 @@ private fun Modifier.drawPushUnderlay(
     if (openPx < sceneWpx) {
         drawRect(
             color = Color.Black,
-            alpha = 0.4f * travel.value,
+            alpha = 0.3f * travel.value,
             topLeft = Offset(openPx, 0f),
             size = Size(sceneWpx - openPx, sceneHpx)
         )
@@ -1442,12 +1442,12 @@ private fun Modifier.drawPushUnderlay(
 private fun Modifier.drawPushMask(travel: Animatable<Float, *>): Modifier =
     drawWithContent {
         drawContent()
-        drawRect(color = Color.Black, alpha = 0.4f * travel.value)
+        drawRect(color = Color.Black, alpha = 0.3f * travel.value)
     }
 
 private fun Modifier.drawScrim(travel: Animatable<Float, *>): Modifier =
     drawWithContent {
-        drawRect(color = Color.Black, alpha = 0.4f * travel.value)
+        drawRect(color = Color.Black, alpha = 0.3f * travel.value)
     }
 
 // 菜单面板内容对正本 drawMenu:渐变底(浅 #E9F0FA→#DCE7F7 / 深 #40516B→#293950,自左上向右下)、
