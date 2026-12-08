@@ -19,7 +19,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Code
@@ -39,8 +38,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import asia.jpedu.mail.data.model.AuthMode
 import asia.jpedu.mail.data.model.LocalDraft
 import asia.jpedu.mail.ui.components.JmailDropdownMenu
+import asia.jpedu.mail.ui.components.MyTopAppBar
 import asia.jpedu.mail.ui.components.JmailDropdownMenuItem
 import asia.jpedu.mail.ui.components.JmailMenuDivider
 
@@ -81,19 +79,10 @@ fun ComposeScreen(
         containerColor = MaterialTheme.colorScheme.surface,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                ),
-                title = { Text("撰写", style = MaterialTheme.typography.titleMedium) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "返回并保存草稿"
-                        )
-                    }
-                },
+            MyTopAppBar(
+                title = "撰写",
+                onBack = onBack,
+                backDescription = "返回并保存草稿",
                 actions = {
                     FilterChip(
                         selected = draft.isHtml,

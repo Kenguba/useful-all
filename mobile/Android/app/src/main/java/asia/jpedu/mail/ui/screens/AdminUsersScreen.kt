@@ -10,7 +10,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Delete
@@ -31,6 +30,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import asia.jpedu.mail.data.model.AdminUserItemDto
 import asia.jpedu.mail.ui.components.JmailSnackbarHost
+import asia.jpedu.mail.ui.components.MyTopAppBar
 import asia.jpedu.mail.ui.viewmodel.JmailUiState
 import asia.jpedu.mail.ui.viewmodel.JmailViewModel
 
@@ -51,10 +51,9 @@ internal fun AdminUsersScreen(
     containerColor = MaterialTheme.colorScheme.background,
     snackbarHost = { JmailSnackbarHost(snackbarHostState) },
     topBar = {
-      TopAppBar(
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
-        title = { Text("用户管理") },
-        navigationIcon = { IconButton({ viewModel.closeAdminUsers() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回") } },
+      MyTopAppBar(
+        title = "用户管理",
+        onBack = { viewModel.closeAdminUsers() },
         actions = {
           IconButton(enabled = !state.adminUsersLoading && !state.adminUsersRefreshing, onClick = { viewModel.refreshAdminUsers(true, queryDraft) }) {
             Icon(Icons.Default.Refresh, "刷新用户")

@@ -60,7 +60,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
@@ -103,8 +102,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -174,6 +171,7 @@ import asia.jpedu.mail.ui.components.LastSegmentVelocity
 import asia.jpedu.mail.ui.components.FollowDrawerMode
 import asia.jpedu.mail.ui.components.FollowDrawerMode.*
 import asia.jpedu.mail.ui.components.FollowNavigationDrawer
+import asia.jpedu.mail.ui.components.MyTopAppBar
 import asia.jpedu.mail.ui.components.GmailCompactFilterChip
 import asia.jpedu.mail.ui.components.GmailSearchTopBar
 import asia.jpedu.mail.ui.components.JmailCompactBottomBar
@@ -434,13 +432,17 @@ fun MainScreen(
                                 letterSpacing = (-0.3).sp,
                                 color = titleInk,
                                 onTextLayout = { layout ->
-                                // 标记锚点落 m 墨迹顶:布局框 top 是上伸线、非墨迹顶,按框顶对齐会多出约 0.38em 的虚距;ken 真机定版:墨迹顶再抬 3px,标记与 m 之间留 3px 气口(原 1px,ken 2026-12-09 令 +2px)
+                                // 标记锚点水平与垂直均落 m 墨迹框:横向按 gb.left..gb.right 取真实墨迹左右缘(去除字体 side-bearing 偏移),纵向沿用墨迹顶再抬 3px 气口
                                 val box = layout.getBoundingBox(1)
-                                val paint = android.graphics.Paint()
-                                paint.textSize = with(layout.layoutInput.density) { 22.sp.toPx() }
+                                val paint = android.graphics.Paint().apply {
+                                    textSize = with(layout.layoutInput.density) { 22.sp.toPx() }
+                                    typeface = if (android.os.Build.VERSION.SDK_INT >= 28) {
+                                        android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, 600, false)
+                                    } else android.graphics.Typeface.DEFAULT_BOLD
+                                }
                                 val gb = android.graphics.Rect()
                                 paint.getTextBounds("m", 0, 1, gb)
-                                titleMBox = Rect(box.left, layout.getLineBaseline(0) + gb.top.toFloat() - 3f, box.right, box.bottom)
+                                titleMBox = Rect(box.left + gb.left.toFloat(), layout.getLineBaseline(0) + gb.top.toFloat() - 3f, box.left + gb.right.toFloat(), box.bottom)
                             }
                             )
                             Canvas(modifier = Modifier.matchParentSize()) {
@@ -1951,14 +1953,9 @@ private fun SentMailDetailScreen(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
-            TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
-                title = { Text("已发邮件", style = MaterialTheme.typography.titleMedium) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
-                    }
-                },
+            MyTopAppBar(
+                title = "已发邮件",
+                onBack = onBack,
                 actions = {
                     IconButton(onClick = { showRaw = !showRaw }) {
                         Icon(Icons.Default.Code, contentDescription = "查看原始数据")
@@ -2056,17 +2053,7 @@ private fun SettingsScreen(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        topBar = {
-            TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
-                title = { Text("设置") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
-                    }
-                }
-            )
-        }
+        topBar = { MyTopAppBar(title = "设置", onBack = onBack) }
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -2329,34 +2316,17 @@ private fun AccountSubPage(
             .background(MaterialTheme.colorScheme.background)
             .clickable(remember { MutableInteractionSource() }, null) {}
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 8.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
+        Column(modifier = Modifier.fillMaxSize()) {
+            MyTopAppBar(title = title, onBack = onBack)
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .navigationBarsPadding()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
-                IconButton(onClick = onBack) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "返回",
-                        tint = MaterialTheme.colorScheme.onBackground
-                    )
-                }
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(
-                    text = title,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
+                content()
             }
-            content()
         }
     }
 }
@@ -3216,17 +3186,7 @@ private fun DataPreviewScreen(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { JmailSnackbarHost(hostState = snackbarHostState) },
-        topBar = {
-            TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
-                title = { Text("数据预览") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
-                    }
-                }
-            )
-        }
+        topBar = { MyTopAppBar(title = "数据预览", onBack = onBack) }
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -3304,14 +3264,9 @@ private fun SenderBalanceListScreen(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { JmailSnackbarHost(hostState = snackbarHostState) },
         topBar = {
-            TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
-                title = { Text("发信余额总览") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
-                    }
-                },
+            MyTopAppBar(
+                title = "发信余额总览",
+                onBack = onBack,
                 actions = {
                     IconButton(
                         onClick = onRefresh,

@@ -34,12 +34,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -47,8 +44,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -90,6 +85,7 @@ import asia.jpedu.mail.data.local.SessionStore
 import asia.jpedu.mail.data.model.ParsedMail
 import asia.jpedu.mail.ui.components.FollowDrawerState
 import asia.jpedu.mail.ui.components.MailListRow
+import asia.jpedu.mail.ui.components.MyTopAppBar
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -109,7 +105,6 @@ import kotlin.math.roundToInt
 // Scaffold 整支(滚动/点按/返回键)根本进不了命中路径——自写事件仲裁写得再对也救不了不在路径上的节点。
 // 拖动目标=起手时已点选中的卡,与落点无关(ken 定版);旧版按落点命中选卡,先点全局卡再在别的卡上起拖会跳选改错卡(ken 真机视频实证)。
 // 线只由整页覆盖层单点绘制,页卡内不再各画一段——双线并存就是残影与对不齐的来源。
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SwipeLineSettingsScreen(
     globalPercent: Int,
@@ -186,17 +181,7 @@ fun SwipeLineSettingsScreen(
     ) {
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
-            topBar = {
-                TopAppBar(
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
-                    title = { Text("滑动分界线") },
-                    navigationIcon = {
-                        IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
-                        }
-                    }
-                )
-            }
+            topBar = { MyTopAppBar(title = "滑动分界线", onBack = onBack) }
         ) { innerPadding ->
             Column(
                 modifier = Modifier

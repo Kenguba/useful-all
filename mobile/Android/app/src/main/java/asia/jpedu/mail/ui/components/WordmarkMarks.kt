@@ -8,6 +8,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
@@ -26,7 +27,7 @@ private class WGrad(val x1: Float, val y1: Float, val x2: Float, val y2: Float, 
 private class WElem(
     val kind: Char,
     val nums: FloatArray,
-    val d: String,
+    val path: Path?,
     val fill: String,
     val stroke: String,
     val sw: Float,
@@ -37,7 +38,7 @@ private class WElem(
     val tr: String
 )
 
-private class WMark(val grads: List<WGrad>, val elems: List<WElem>)
+private class WMark(val grads: List<WGrad>, val elems: List<WElem>, val centerX: Float)
 
 private val markCache = arrayOfNulls<WMark>(WORDMARK_MARKS.size)
 
@@ -62,21 +63,37 @@ private fun parseMark(index: Int): WMark {
         val f = line.split('\t')
         fun numArr(s: String) = s.split(',').map { it.toFloat() }.toFloatArray()
         when (f[0][0]) {
-            'P' -> elems += WElem('P', FloatArray(0), f[1], f[2], f[3], f[4].toFloat(),
+            'P' -> elems += WElem('P', FloatArray(0), PathParser().parsePathString(f[1]).toPath(), f[2], f[3], f[4].toFloat(),
                 f.getOrNull(5)?.firstOrNull() ?: 'b', f.getOrNull(6)?.firstOrNull() ?: 'm',
                 f.getOrNull(7)?.toFloat() ?: 1f, f.getOrNull(8)?.takeIf { it != "-" }?.let { numArr(it) },
                 f.getOrNull(9) ?: "-")
-            'R' -> elems += WElem('R', numArr(f[1]) + f[2].toFloat(), "", f[3], f[4], f[5].toFloat(),
+            'R' -> elems += WElem('R', numArr(f[1]) + f[2].toFloat(), null, f[3], f[4], f[5].toFloat(),
                 'b', 'm', f.getOrNull(6)?.toFloat() ?: 1f, null, f.getOrNull(7) ?: "-")
-            'C' -> elems += WElem('C', numArr(f[1]), "", f[2], f[3], f[4].toFloat(),
+            'C' -> elems += WElem('C', numArr(f[1]), null, f[2], f[3], f[4].toFloat(),
                 'b', 'm', f.getOrNull(5)?.toFloat() ?: 1f, null, "-")
-            'E' -> elems += WElem('E', numArr(f[1]), "", f[2], f[3], f[4].toFloat(),
+            'E' -> elems += WElem('E', numArr(f[1]), null, f[2], f[3], f[4].toFloat(),
                 'b', 'm', f.getOrNull(5)?.toFloat() ?: 1f, null, f.getOrNull(6) ?: "-")
-            'L' -> elems += WElem('L', numArr(f[1]), "", "-", f[2], f[3].toFloat(),
+            'L' -> elems += WElem('L', numArr(f[1]), null, "-", f[2], f[3].toFloat(),
                 f[4].firstOrNull() ?: 'b', 'm', f.getOrNull(5)?.toFloat() ?: 1f, null, "-")
         }
     }
-    val mark = WMark(grads, elems)
+    var minX = Float.POSITIVE_INFINITY
+    var maxX = Float.NEGATIVE_INFINITY
+    for (e in elems) {
+        val pad = if (e.stroke != "-" && e.stroke.isNotEmpty()) e.sw / 2f else 0f
+        val tx = if (e.tr.startsWith("t")) e.tr.substring(1).split(',')[0].toFloat() else 0f
+        val (l, r) = when (e.kind) {
+            'P' -> e.path!!.getBounds().let { it.left to it.right }
+            'R' -> e.nums[0] to (e.nums[0] + e.nums[2])
+            'C', 'E' -> (e.nums[0] - e.nums[2]) to (e.nums[0] + e.nums[2])
+            'L' -> minOf(e.nums[0], e.nums[2]) to maxOf(e.nums[0], e.nums[2])
+            else -> continue
+        }
+        if (l + tx - pad < minX) minX = l + tx - pad
+        if (r + tx + pad > maxX) maxX = r + tx + pad
+    }
+    val cx = if (minX <= maxX) (minX + maxX) / 2f else 33.61f
+    val mark = WMark(grads, elems, cx)
     markCache[index] = mark
     return mark
 }
@@ -117,7 +134,7 @@ private fun DrawScope.drawElem(e: WElem, grads: List<WGrad>) {
         )
         when (e.kind) {
             'P' -> {
-                val path = PathParser().parsePathString(e.d).toPath()
+                val path = e.path!!
                 fillBrush?.let { drawPath(path, it) }
                 strokeBrush?.let { drawPath(path, it, style = strokeStyle) }
             }
@@ -159,12 +176,12 @@ private fun DrawScope.drawElem(e: WElem, grads: List<WGrad>) {
     }
 }
 
-// 在 m 框上方绘制第 index 款标记:画廊 m 框(left 22.94,top 19,width 21.34)与实测 mBox 对齐,等比不拉伸
+// 在 m 墨迹框上方绘制第 index 款标记:每款按自身实测水平视觉中心 mark.centerX 对齐 mBox.center.x(m 墨迹中心),垂直顶保留 3px 气口口径
 fun DrawScope.drawWordmarkMark(index: Int, mBox: Rect) {
     val mark = parseMark(index)
     val s = mBox.width / 21.34f
     withTransform({
-        translate(mBox.left - 22.94f * s, mBox.top - 19.0f * s)
+        translate(mBox.center.x - mark.centerX * s, mBox.top - 19.0f * s)
         scale(s, s, Offset.Zero)
     }) {
         mark.elems.forEach { drawElem(it, mark.grads) }
