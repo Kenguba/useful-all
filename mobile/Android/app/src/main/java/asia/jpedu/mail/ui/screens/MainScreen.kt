@@ -894,7 +894,7 @@ private fun MainScaffoldContent(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 20.dp, vertical = 14.dp)
+                            .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 10.dp)
                     ) {
                         // 字标:字形/字号/颜色不动,m 上方标记按时钟每 5 分钟轮换一款(开发彩虹版 DV 百款,数据/渲染在 WordmarkMarks)
                         var titleMBox by remember { mutableStateOf<Rect?>(null) }
@@ -916,7 +916,7 @@ private fun MainScaffoldContent(
                                 drawWordmarkMark(currentWordmarkIndex(markNow), mBox)
                             }
                         }
-                        Spacer(modifier = Modifier.height(3.dp))
+                        Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = if (isAdmin) "管理员模式 · jpedu.asia" else state.session.currentAddress.ifBlank { "单邮箱模式" },
                             fontSize = 12.sp,
@@ -928,7 +928,7 @@ private fun MainScaffoldContent(
                     }
 
                     HorizontalDivider(modifier = Modifier.padding(horizontal = 20.dp), thickness = 0.5.dp, color = hairline)
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
                         text = "全部标签",
@@ -936,7 +936,7 @@ private fun MainScaffoldContent(
                         fontWeight = FontWeight.Medium,
                         letterSpacing = 0.6.sp,
                         color = sectionInk,
-                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 5.dp)
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
                     )
 
                     val selAll = !isMailboxTab && state.drawerFolder == DrawerFolder.ALL_MAIL && !inSingleMailboxView
