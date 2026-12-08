@@ -96,6 +96,7 @@ class SessionStore(context: Context) {
     private val app = context.applicationContext
     private val gson = Gson()
     private val notifPrefs = app.getSharedPreferences(NOTIF_PREF_NAME, Context.MODE_PRIVATE)
+    private val jmSettings = JmSettingsStore(app)
     @Volatile private var enc = false
     val isPrefsEncrypted get() = run { prefs; enc }
 
@@ -104,6 +105,21 @@ class SessionStore(context: Context) {
             val mk = MasterKey.Builder(app).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build()
             EncryptedSharedPreferences.create(app, PREF_NAME, mk, EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV, EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM).also { enc = true }
         }.getOrElse { enc = false; app.getSharedPreferences(PREF_NAME_FALLBACK, Context.MODE_PRIVATE) }
+    }
+
+    init {
+        // 一次性迁移:旧 SharedPreferences 的 UI 参数(模式/比例/分界线/账号面板展开)搬进 jm_settings,迁完以 jm_settings 为准;旧键原样保留作冷备,凭据与业务数据不迁
+        if (!jmSettings.has("ui.drawerMode")) {
+            notifPrefs.getString(KEY_DM, null)?.let { jmSettings.put("ui.drawerMode", it) }
+            for (m in listOf("full_page", "overlay", "push")) {
+                if (notifPrefs.contains(m + "_ratio")) jmSettings.put("ui.drawerRatios." + m, notifPrefs.getInt(m + "_ratio", FollowDrawerMode.fromKey(m).defaultRatio))
+            }
+            if (notifPrefs.contains(KEY_SL)) jmSettings.put("ui.swipeLinePercent", notifPrefs.getInt(KEY_SL, 30))
+            if (notifPrefs.contains(KEY_AE)) jmSettings.put("ui.accountsPanelExpanded", notifPrefs.getBoolean(KEY_AE, false))
+            for ((k, v) in notifPrefs.all) {
+                if (k.startsWith(KEY_SL + "|") && v is Int) jmSettings.put("pages.swipeLinePercents." + k.substring(KEY_SL.length + 1), v)
+            }
+        }
     }
 
     fun loadSession(): SessionData {
@@ -322,20 +338,25 @@ class SessionStore(context: Context) {
     fun isAccountNotifEnabled(k: String) = if (notifPrefs.contains(KEY_NA + k)) notifPrefs.getBoolean(KEY_NA + k, true) else prefs.getBoolean(KEY_PREF_NOTIF_ENABLED, true)
     fun setAccountNotifEnabled(k: String, v: Boolean) { notifPrefs.edit().putBoolean(KEY_NA + k, v).commit() }
     fun clearAccountNotifPref(k: String) { notifPrefs.edit().remove(KEY_NA + k).commit() }
-    fun isAccountsExpanded() = notifPrefs.getBoolean(KEY_AE, false)
-    fun setAccountsExpanded(v: Boolean) { notifPrefs.edit().putBoolean(KEY_AE, v).apply() }
-    fun swipeLinePercent() = notifPrefs.getInt(KEY_SL, 30).coerceIn(15, 75)
-    fun setSwipeLinePercent(v: Int) { notifPrefs.edit().putInt(KEY_SL, v.coerceIn(15, 75)).apply() }
-    // 每页独立分界线:页键 swipe_line_percent|<pageKey>,未配返回 null 回退全局;全局键不改名不迁移
-    fun swipeLinePercent(pageKey: String): Int? = notifPrefs.getInt(KEY_SL + "|" + pageKey, -1).takeIf { it >= 0 }?.coerceIn(15, 75)
-    fun setSwipeLinePercent(pageKey: String, v: Int) { notifPrefs.edit().putInt(KEY_SL + "|" + pageKey, v.coerceIn(15, 75)).apply() }
-    fun clearSwipeLinePercent(pageKey: String) { notifPrefs.edit().remove(KEY_SL + "|" + pageKey).apply() }
+    fun isAccountsExpanded() = jmSettings.getBoolean("ui.accountsPanelExpanded", false)
+    fun setAccountsExpanded(v: Boolean) { jmSettings.put("ui.accountsPanelExpanded", v) }
+    fun swipeLinePercent() = jmSettings.getInt("ui.swipeLinePercent", 30).coerceIn(15, 75)
+    fun setSwipeLinePercent(v: Int) { jmSettings.put("ui.swipeLinePercent", v.coerceIn(15, 75)) }
+    // 每页独立分界线:jm_settings 的 pages.swipeLinePercents.<pageKey>,未配返回 null 回退全局
+    fun swipeLinePercent(pageKey: String): Int? = jmSettings.getIntOrNull("pages.swipeLinePercents." + pageKey)?.coerceIn(15, 75)
+    fun setSwipeLinePercent(pageKey: String, v: Int) { jmSettings.put("pages.swipeLinePercents." + pageKey, v.coerceIn(15, 75)) }
+    fun clearSwipeLinePercent(pageKey: String) { jmSettings.remove("pages.swipeLinePercents." + pageKey) }
     fun swipeLinePercents(): Map<String, Int> = SL_PAGES.mapNotNull { k -> swipeLinePercent(k)?.let { v -> k to v } }.toMap()
-    fun drawerMode() = FollowDrawerMode.fromKey(notifPrefs.getString(KEY_DM, null)).key
-    fun setDrawerMode(v: String) { notifPrefs.edit().putString(KEY_DM, v).apply() }
+    fun drawerMode() = FollowDrawerMode.fromKey(jmSettings.getString("ui.drawerMode", FollowDrawerMode.Overlay.key)).key
+    fun setDrawerMode(v: String) { jmSettings.put("ui.drawerMode", v) }
     // 侧栏宽度比例(对位 jpdict 正本 <mode>_ratio,默认 full_page=100、其余 90,钳 0..100,三档均由比例驱动)。
-    fun drawerRatio(modeKey: String) = notifPrefs.getInt(modeKey + "_ratio", FollowDrawerMode.fromKey(modeKey).defaultRatio).coerceIn(0, 100)
-    fun setDrawerRatio(modeKey: String, v: Int) { notifPrefs.edit().putInt(modeKey + "_ratio", v.coerceIn(0, 100)).apply() }
+    // 比例 0 自救:存量 0(抽屉宽 0、设置入口又在抽屉内、无路可回)读时回退该档默认;写入钳 1..100,0 不再落盘
+    fun drawerRatio(modeKey: String): Int {
+        val def = FollowDrawerMode.fromKey(modeKey).defaultRatio
+        val v = jmSettings.getInt("ui.drawerRatios." + modeKey, def)
+        return if (v == 0) def else v.coerceIn(1, 100)
+    }
+    fun setDrawerRatio(modeKey: String, v: Int) { jmSettings.put("ui.drawerRatios." + modeKey, v.coerceIn(1, 100)) }
     fun setLo(k: String, o: Boolean) { if (k.isNotBlank()) updMeta { if (o == (k in it.lo)) it else it.copy(lo = if (o) it.lo + k else it.lo - k) } }
     fun updMeta(f: (FcmMeta) -> FcmMeta): FcmMeta = synchronized(ML) { f(fcmMeta()).also { notifPrefs.edit().putString("fcm_m", gson.toJson(it)).commit() } }
     fun activeSessions(): LinkedHashMap<String, SessionData> = LinkedHashMap<String, SessionData>().apply {

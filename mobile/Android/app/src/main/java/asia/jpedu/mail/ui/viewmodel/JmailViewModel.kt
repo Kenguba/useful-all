@@ -852,7 +852,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         sessionStore.setDrawerMode(v); _uiState.update { it.copy(drawerMode = v) }
     }
     fun setDrawerRatio(modeKey: String, v: Int) {
-        val c = v.coerceIn(0, 100); sessionStore.setDrawerRatio(modeKey, c)
+        val c = v.coerceIn(1, 100); sessionStore.setDrawerRatio(modeKey, c)
         _uiState.update { it.copy(drawerRatios = it.drawerRatios + (modeKey to c)) }
     }
     fun consumeNotifPermPrompt(): Boolean = if (sessionStore.isNotifPermissionPrompted()) false else { sessionStore.setNotifPermissionPrompted(true); true }
