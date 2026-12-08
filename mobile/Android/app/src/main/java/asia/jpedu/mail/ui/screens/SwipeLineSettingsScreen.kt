@@ -8,6 +8,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.rememberScrollState
@@ -51,6 +52,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -309,22 +312,8 @@ private fun GlobalSettingsCard(
             )
             HorizontalDivider(modifier = Modifier.padding(horizontal = 12.dp), color = MaterialTheme.colorScheme.outlineVariant)
             Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-                GlobalSliderRow(
-                    title = "灵敏度", saved = sensitivity.toFloat(), range = 0f..100f,
-                    format = { "${it.roundToInt()}" },
-                    onSave = { onSensitivityChange(it.roundToInt()) },
-                    onInteractionChange = onInteractionChange
-                )
-                Text("抽屉拖多远、甩多快才开合；全局一份，所有页面共用", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(modifier = Modifier.height(10.dp))
-                GlobalSliderRow(
-                    title = "关闭触控区", saved = closeZonePercent.toFloat(), range = 5f..50f,
-                    format = { "${it.roundToInt()}%" },
-                    onSave = { onCloseZoneChange(it.roundToInt()) },
-                    onInteractionChange = onInteractionChange
-                )
-                Text("抽屉打开后，右侧这个宽度内拖动也能关抽屉", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(modifier = Modifier.height(10.dp))
+                Text("双击滑块解锁调节，防误触", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(modifier = Modifier.height(8.dp))
                 Text("弹簧", style = MaterialTheme.typography.titleSmall)
                 Spacer(modifier = Modifier.height(6.dp))
                 SpringTrial(zeta = springZeta, omega = springOmega, onInteractionChange = onInteractionChange)
@@ -341,7 +330,23 @@ private fun GlobalSettingsCard(
                     onSave = onOmegaChange,
                     onInteractionChange = onInteractionChange
                 )
-                Text("ζ=1 临界最稳、越小越弹；ω 越大拉得越猛、整体越快；滑块松手即生效，再拖上面的条试", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("ζ=1 临界最稳、越小越弹；ω 越大拉得越猛、整体越快；滑块松手即生效，拖上面的小条试", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(modifier = Modifier.height(12.dp))
+                GlobalSliderRow(
+                    title = "灵敏度", saved = sensitivity.toFloat(), range = 0f..100f,
+                    format = { "${it.roundToInt()}" },
+                    onSave = { onSensitivityChange(it.roundToInt()) },
+                    onInteractionChange = onInteractionChange
+                )
+                Text("抽屉拖多远、甩多快才开合；全局一份，所有页面共用", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(modifier = Modifier.height(10.dp))
+                GlobalSliderRow(
+                    title = "关闭触控区", saved = closeZonePercent.toFloat(), range = 5f..50f,
+                    format = { "${it.roundToInt()}%" },
+                    onSave = { onCloseZoneChange(it.roundToInt()) },
+                    onInteractionChange = onInteractionChange
+                )
+                Text("抽屉打开后，右侧这个宽度内拖动也能关抽屉", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -358,6 +363,7 @@ private fun GlobalSliderRow(
     onInteractionChange: (Boolean) -> Unit
 ) {
     var draft by remember(saved) { mutableFloatStateOf(saved) }
+    var unlocked by remember { mutableStateOf(false) }
     val interaction = remember { MutableInteractionSource() }
     val dragged by interaction.collectIsDraggedAsState()
     val pressed by interaction.collectIsPressedAsState()
@@ -367,14 +373,24 @@ private fun GlobalSliderRow(
             Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
             Text(format(draft), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Slider(
-            value = draft,
-            onValueChange = { draft = it },
-            onValueChangeFinished = { onSave(draft) },
-            valueRange = range,
-            interactionSource = interaction,
-            colors = SliderDefaults.colors(thumbColor = DrawerAccentBlue, activeTrackColor = DrawerAccentBlue)
-        )
+        Box {
+            Slider(
+                value = draft,
+                onValueChange = { draft = it },
+                onValueChangeFinished = { onSave(draft); unlocked = false },
+                valueRange = range,
+                interactionSource = interaction,
+                colors = SliderDefaults.colors(thumbColor = DrawerAccentBlue, activeTrackColor = DrawerAccentBlue),
+                modifier = Modifier.alpha(if (unlocked) 1f else 0.5f)
+            )
+            if (!unlocked) {
+                Box(
+                    Modifier
+                        .matchParentSize()
+                        .pointerInput(title) { detectTapGestures(onDoubleTap = { unlocked = true }) }
+                )
+            }
+        }
     }
 }
 
@@ -391,7 +407,7 @@ private fun SpringTrial(zeta: Float, omega: Float, onInteractionChange: (Boolean
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(56.dp)
+            .height(40.dp)
             .clip(RoundedCornerShape(10.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .onSizeChanged { trackW = it.width.toFloat() }
@@ -411,7 +427,7 @@ private fun SpringTrial(zeta: Float, omega: Float, onInteractionChange: (Boolean
             modifier = Modifier
                 .offset { IntOffset(offset.value.roundToInt(), 0) }
                 .fillMaxHeight()
-                .fillMaxWidth(0.4f)
+                .fillMaxWidth(0.38f)
                 .clip(RoundedCornerShape(10.dp))
                 .background(DrawerAccentBlue),
             contentAlignment = Alignment.Center
