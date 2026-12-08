@@ -341,6 +341,23 @@ private fun GlobalSettingsCard(
                 SpringTrial(zeta = springZeta, omega = springOmega, onInteractionChange = onInteractionChange)
                 Spacer(modifier = Modifier.height(6.dp))
                 GlobalSliderRow(
+                    title = "灵敏度", saved = sensitivity.toFloat(), range = 0f..100f,
+                    format = { "${it.roundToInt()}" },
+                    onSave = { onSensitivityChange(it.roundToInt()) },
+                    onInteractionChange = onInteractionChange
+                )
+                Text("抽屉拖多远、甩多快才开合；全局一份，所有页面共用", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(modifier = Modifier.height(12.dp))
+                HotZoneRow(
+                    percent = linePercent,
+                    armed = lineArmed,
+                    enabled = lineEnabled,
+                    onPress = onLinePress,
+                    onDrag = onLineDrag,
+                    onRelease = onLineRelease
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                GlobalSliderRow(
                     title = "ζ 阻尼比", saved = springZeta, range = 0.2f..1.2f,
                     format = { "${(it * 100).roundToInt() / 100.0}" },
                     onSave = onZetaChange,
@@ -353,23 +370,6 @@ private fun GlobalSettingsCard(
                     onInteractionChange = onInteractionChange
                 )
                 Text("ζ=1 临界最稳、越小越弹；ω 越大拉得越猛、整体越快；滑块松手即生效，拖上面的小条试", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(modifier = Modifier.height(12.dp))
-                HotZoneRow(
-                    percent = linePercent,
-                    armed = lineArmed,
-                    enabled = lineEnabled,
-                    onPress = onLinePress,
-                    onDrag = onLineDrag,
-                    onRelease = onLineRelease
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                GlobalSliderRow(
-                    title = "灵敏度", saved = sensitivity.toFloat(), range = 0f..100f,
-                    format = { "${it.roundToInt()}" },
-                    onSave = { onSensitivityChange(it.roundToInt()) },
-                    onInteractionChange = onInteractionChange
-                )
-                Text("抽屉拖多远、甩多快才开合；全局一份，所有页面共用", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
