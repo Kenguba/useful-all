@@ -250,7 +250,7 @@ fun SwipeLineSettingsScreen(
                     Spacer(modifier = Modifier.height(10.dp))
                     val own = pagePercents[key]
                     SwipeLinePageCard(
-                        title = name, sample = samples[(i + 1) % samples.size], starred = false,
+                        title = name, sample = samples[i % samples.size], starred = false,
                         selected = selectedKey == key, canRestore = own != null,
                         onSelect = { selectedKey = key }, onRestore = { onClearPagePercent(key) }
                     )
@@ -519,6 +519,7 @@ private fun GlobalSliderRow(
     val haptic = LocalHapticFeedback.current
     val tm = rememberTextMeasurer()
     var lastTickText by remember { mutableStateOf("") }
+    var tickMs by remember { mutableStateOf(0L) }
     val density = LocalDensity.current
     val span = range.endInclusive - range.start
     fun valueAt(x: Float): Float {
@@ -530,7 +531,7 @@ private fun GlobalSliderRow(
     fun setDraft(v: Float) {
         draft = v.coerceIn(range.start, range.endInclusive)
         val t = format(draft)
-        if (t != lastTickText) { lastTickText = t; haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
+        if (t != lastTickText) { lastTickText = t; val n = System.currentTimeMillis(); if (n - tickMs >= 45L) { tickMs = n; haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) } }
     }
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -614,6 +615,8 @@ private fun GlobalSliderRow(
             // 拇指:数值住圆里(ken 定),白圈蓝盘,按下/拖动时弹簧果冻放大
             // 长按过程中随进度先胀到 1.15、认上后到 1.25,全程弹簧过渡顺滑(ken 定);松手平滑缩回
             val jelly by animateFloatAsState(targetValue = if (unlocked) 1.25f else 1f + 0.15f * holdP, animationSpec = spring(dampingRatio = 0.42f, stiffness = 380f), label = "thumbJelly")
+            val tl = format(draft)
+            val tlay = remember(tl) { tm.measure(tl, TextStyle(color = Color.White, fontSize = when { tl.length <= 2 -> 11.sp; tl.length == 3 -> 10.sp; else -> 8.5.sp }, fontWeight = FontWeight.Bold)) }
             Canvas(
                 Modifier
                     .fillMaxWidth()
@@ -625,10 +628,7 @@ private fun GlobalSliderRow(
                 val r = 12.dp.toPx() * jelly
                 drawCircle(color = Color.White, radius = r, center = center)
                 drawCircle(color = DrawerAccentBlue, radius = r - 2.dp.toPx(), center = center)
-                val label = format(draft)
-                val fs = when { label.length <= 2 -> 11.sp; label.length == 3 -> 10.sp; else -> 8.5.sp }
-                val m = tm.measure(label, TextStyle(color = Color.White, fontSize = fs, fontWeight = FontWeight.Bold))
-                drawText(m, topLeft = Offset(center.x - m.size.width / 2f, center.y - m.size.height / 2f))
+                drawText(tlay, topLeft = Offset(center.x - tlay.size.width / 2f, center.y - tlay.size.height / 2f))
             }
         }
     }
