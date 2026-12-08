@@ -12,7 +12,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.rememberScrollState
@@ -47,10 +46,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsDraggedAsState
-import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -141,6 +136,7 @@ fun SwipeLineSettingsScreen(
     // 热区长条只写全局(pageKey=null):ken 定热区调节只归全局默认卡;长条与各滑块永不置灰、与选中状态无关
     var sensInteracting by remember { mutableStateOf(false) }
     val haptic = LocalHapticFeedback.current
+    var holdProgress by remember { mutableFloatStateOf(0f) }
     var lastTickPercent by remember { mutableIntStateOf(-1) }
     val beginLineDrag: (Float) -> Unit = { windowX ->
         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -162,7 +158,9 @@ fun SwipeLineSettingsScreen(
             }
         }
     }
+    val onHoldProgress: (Float) -> Unit = { holdProgress = it }
     val endLineDrag: () -> Unit = {
+        holdProgress = 0f
         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         dragPercent?.let { latestOnChange.value(null, it.roundToInt()) }
         dragPercent = null
@@ -241,7 +239,8 @@ fun SwipeLineSettingsScreen(
                     onStripRect = { if (stripRect != it) stripRect = it },
                     onLinePress = beginLineDrag,
                     onLineDrag = moveLineDrag,
-                    onLineRelease = endLineDrag
+                    onLineRelease = endLineDrag,
+                    onHold = onHoldProgress
                 )
                 val samples = listOf(sampleMailA, sampleMailB, sampleMailC)
                 pageNames.forEachIndexed { i, (key, name) ->
@@ -282,7 +281,7 @@ fun SwipeLineSettingsScreen(
                     val badgeCx = stripL + strip.width * shown / 100f
                     val badgeCy = (strip.top + strip.height / 2f) - layerOrigin.y
                     clipRect(left = stripL, top = contentTopLocal, right = stripR, bottom = size.height) {
-                        val r = 13.dp.toPx() * badgeJelly
+                        val r = 13.dp.toPx() * badgeJelly * (if (dragging) 1f else 1f + 0.3f * holdProgress)
                         drawCircle(color = Color.White, radius = r, center = Offset(badgeCx, badgeCy))
                         drawCircle(color = primary, radius = r - 2.dp.toPx(), center = Offset(badgeCx, badgeCy))
                         val label = "${shown.roundToInt()}"
@@ -319,7 +318,8 @@ private fun GlobalSettingsCard(
     lineEnabled: Boolean,
     onLinePress: (Float) -> Unit,
     onLineDrag: (Float) -> Unit,
-    onLineRelease: () -> Unit
+    onLineRelease: () -> Unit,
+    onHold: (Float) -> Unit
 ) {
     val onTap = onSelect
     Surface(
@@ -358,7 +358,8 @@ private fun GlobalSettingsCard(
                     enabled = lineEnabled,
                     onPress = onLinePress,
                     onDrag = onLineDrag,
-                    onRelease = onLineRelease
+                    onRelease = onLineRelease,
+                    onHold = onHold
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 GlobalSliderRow(
@@ -390,7 +391,8 @@ private fun HotZoneRow(
     enabled: Boolean,
     onPress: (Float) -> Unit,
     onDrag: (Float) -> Unit,
-    onRelease: () -> Unit
+    onRelease: () -> Unit,
+    onHold: (Float) -> Unit
 ) {
     val primary = DrawerAccentBlue
     var stripLeft by remember { mutableFloatStateOf(0f) }
@@ -405,7 +407,7 @@ private fun HotZoneRow(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(46.dp)
+            .height(48.dp)
             .clip(RoundedCornerShape(10.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
             .onGloballyPositioned { val b = it.boundsInWindow(); stripLeft = b.left; onStripRect(b) }
@@ -413,56 +415,56 @@ private fun HotZoneRow(
                 if (!enabled) return@pointerInput
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
-                    val slop = viewConfiguration.touchSlop
+                    val tolerance = 24.dp.toPx()
                     var last = down
                     var armedNow = false
                     var finished = false
                     val deadline = down.uptimeMillis + 450L
-                    while (!finished && !armedNow) {
-                        val remaining = deadline - last.uptimeMillis
-                        val event = if (remaining > 0L) {
-                            withTimeoutOrNull(remaining) { awaitPointerEvent() }
-                        } else {
-                            null
-                        }
-                        if (event == null) {
-                            armedNow = true
-                            break
-                        }
-                        val change = event.changes.firstOrNull { it.id == down.id } ?: continue
-                        last = change
-                        if (change.changedToUp()) {
-                            finished = true
-                            break
-                        }
-                        if ((change.position - down.position).getDistance() > slop) {
-                            finished = true
-                            break
-                        }
-                        if (change.uptimeMillis >= deadline) armedNow = true
-                    }
-                    if (armedNow) {
-                        onPress(stripLeft + last.position.x)
-                        var up = false
-                        while (!up) {
-                            val event = awaitPointerEvent()
+                    try {
+                        // 等长按:450ms 内允许 24dp 漂移(ken 定,原系统 slop 太严苛);分片等以便报进度给徽做胀大反馈;
+                        // 认 Cancel 即结束——旧版只认 Up,被滚动抢触摸时超时误认、拖动态永不释放,就是分界线页卡死的根因
+                        while (!finished && !armedNow) {
+                            val remaining = deadline - last.uptimeMillis
+                            val event = if (remaining > 0L) {
+                                withTimeoutOrNull(minOf(remaining, 40L)) { awaitPointerEvent() }
+                            } else null
+                            if (event == null) {
+                                if (remaining <= 0L) armedNow = true
+                                else onHold((1f - remaining.toFloat() / 450f).coerceIn(0f, 1f))
+                                continue
+                            }
                             val change = event.changes.firstOrNull { it.id == down.id } ?: continue
-                            if (change.changedToUp()) {
-                                up = true
-                            } else {
-                                change.consume()
-                                onDrag(stripLeft + change.position.x)
+                            last = change
+                            if (change.changedToUpOrCanceled()) { finished = true; break }
+                            if ((change.position - down.position).getDistance() > tolerance) { finished = true; break }
+                            if (change.uptimeMillis >= deadline) armedNow = true
+                        }
+                        if (armedNow) {
+                            onPress(stripLeft + last.position.x)
+                            var up = false
+                            while (!up) {
+                                val event = awaitPointerEvent()
+                                val change = event.changes.firstOrNull { it.id == down.id } ?: continue
+                                if (change.changedToUpOrCanceled()) {
+                                    up = true
+                                } else {
+                                    change.consume()
+                                    onDrag(stripLeft + change.position.x)
+                                }
                             }
                         }
-                        onRelease()
+                    } finally {
+                        // 任何出口(松手/取消/协程取消)都收尾:认上过就释放保存,没认上就清进度——绝不留僵尸拖动态
+                        if (armedNow) onRelease() else onHold(0f)
                     }
                 }
             }
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val x = size.width * percent / 100f
+            // 左段实心蓝=热区、右段底灰=非热区,竖线为界(ken 定)
             drawRect(
-                color = primary.copy(alpha = if (armed) 0.30f else 0.16f),
+                color = primary,
                 size = Size(x, size.height)
             )
             drawLine(
@@ -476,8 +478,9 @@ private fun HotZoneRow(
     Text("长按长条拖动调节；线左是抽屉起手热区，线右不是", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
-// 全局设置通用滑块行:草稿态本地持有,松手才保存;按压/拖动期间经 onInteractionChange 与整页拖线手势互斥。
-@OptIn(ExperimentalMaterial3Api::class)
+// 全局设置通用滑块行(ken 定版手势):长按解锁与拖动同一场手势——按住 450ms 认上(期间允许 24dp 内漂移),
+// 认上后同一根手指不松开直接拖,松手保存并回锁;触控盒 48dp(视觉轨道 16dp/拇指 30dp 不变,多出的是隐藏触控区)。
+// 草稿态本地持有,松手才保存;认上期间经 onInteractionChange 与整页闸门互斥。
 @Composable
 private fun GlobalSliderRow(
     title: String,
@@ -489,60 +492,119 @@ private fun GlobalSliderRow(
 ) {
     var draft by remember(saved) { mutableFloatStateOf(saved) }
     var unlocked by remember { mutableStateOf(false) }
+    var holdP by remember { mutableFloatStateOf(0f) }
+    var trackW by remember { mutableFloatStateOf(0f) }
     val haptic = LocalHapticFeedback.current
     val tm = rememberTextMeasurer()
     var lastTickText by remember { mutableStateOf("") }
-    val interaction = remember { MutableInteractionSource() }
-    val dragged by interaction.collectIsDraggedAsState()
-    val pressed by interaction.collectIsPressedAsState()
+    val density = LocalDensity.current
+    val span = range.endInclusive - range.start
+    fun valueAt(x: Float): Float {
+        val thumbR = with(density) { 15.dp.toPx() }
+        val inner = (trackW - 2f * thumbR).coerceAtLeast(1f)
+        val frac = ((x - thumbR) / inner).coerceIn(0f, 1f)
+        return range.start + frac * span
+    }
+    fun setDraft(v: Float) {
+        draft = v.coerceIn(range.start, range.endInclusive)
+        val t = format(draft)
+        if (t != lastTickText) { lastTickText = t; haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
+    }
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
         }
-        Box {
-            Slider(
-                value = draft,
-                onValueChange = { draft = it
-                    val t = format(it)
-                    if (t != lastTickText) { lastTickText = t; haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) } },
-                onValueChangeFinished = { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onSave(draft); unlocked = false },
-                valueRange = range,
-                interactionSource = interaction,
-                colors = SliderDefaults.colors(thumbColor = DrawerAccentBlue, activeTrackColor = DrawerAccentBlue),
-                // 拇指与轨道都自绘成数字圆徽同款(ken 定):纯圆压在不断开的轨道上;
-                // M3 默认轨道会在拇指四周留方形白块,故轨道自绘连续线、拇指只画圆(四角透明,轨道从圆后透过)
-                thumb = {
-                    // 数值就住在拇指圆里(ken 定,右端不再另显);白圈边框蓝圆盘,拖动时弹簧果冻放大
-                    val jelly by animateFloatAsState(targetValue = if (dragged || pressed) 1.25f else 1f, animationSpec = spring(dampingRatio = 0.42f, stiffness = 380f), label = "thumbJelly")
-                    Canvas(Modifier.size(30.dp)) {
-                        val r = 12.dp.toPx() * jelly
-                        drawCircle(color = Color.White, radius = r, center = center)
-                        drawCircle(color = DrawerAccentBlue, radius = r - 2.dp.toPx(), center = center)
-                        val label = format(draft)
-                        val fs = when { label.length <= 2 -> 11.sp; label.length == 3 -> 10.sp; else -> 8.5.sp }
-                        val m = tm.measure(label, TextStyle(color = Color.White, fontSize = fs, fontWeight = FontWeight.Bold))
-                        drawText(m, topLeft = Offset(center.x - m.size.width / 2f, center.y - m.size.height / 2f))
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp)
+                .onSizeChanged { trackW = it.width.toFloat() }
+                .pointerInput(title, range) {
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        val tolerance = 24.dp.toPx()
+                        var armedNow = false
+                        var finished = false
+                        var last = down
+                        val deadline = down.uptimeMillis + 450L
+                        try {
+                            // 等长按认上:分片等以便中途判取消/漂移;认 Cancel 即结束,不许超时误认(长条卡死根因同理)
+                            while (!finished && !armedNow) {
+                                val remaining = deadline - last.uptimeMillis
+                                val event = if (remaining > 0L) {
+                                    withTimeoutOrNull(minOf(remaining, 40L)) { awaitPointerEvent() }
+                                } else null
+                                if (event == null) {
+                                    if (remaining <= 0L) armedNow = true
+                                    else holdP = (1f - remaining.toFloat() / 450f).coerceIn(0f, 1f)
+                                    continue
+                                }
+                                val change = event.changes.firstOrNull { it.id == down.id } ?: continue
+                                last = change
+                                if (change.changedToUpOrCanceled()) { finished = true; break }
+                                if ((change.position - down.position).getDistance() > tolerance) { finished = true; break }
+                                if (change.uptimeMillis >= deadline) armedNow = true
+                            }
+                            if (armedNow) {
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                unlocked = true
+                                onInteractionChange(true)
+                                setDraft(valueAt(down.position.x))
+                                var up = false
+                                while (!up) {
+                                    val event = awaitPointerEvent()
+                                    val change = event.changes.firstOrNull { it.id == down.id } ?: continue
+                                    if (change.changedToUpOrCanceled()) {
+                                        up = true
+                                    } else {
+                                        change.consume()
+                                        setDraft(valueAt(change.position.x))
+                                    }
+                                }
+                            }
+                        } finally {
+                            holdP = 0f
+                            if (armedNow) {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onSave(draft)
+                                unlocked = false
+                                onInteractionChange(false)
+                            }
+                        }
                     }
                 },
-                track = {
-                    val frac = ((draft - range.start) / (range.endInclusive - range.start)).coerceIn(0f, 1f)
-                    val inactive = MaterialTheme.colorScheme.surfaceVariant
-                    Canvas(Modifier.fillMaxWidth().height(16.dp)) {
-                        val cy = size.height / 2f
-                        val r = size.height / 2f
-                        drawLine(inactive, Offset(r, cy), Offset(size.width - r, cy), strokeWidth = size.height, cap = StrokeCap.Round)
-                        if (frac > 0f) drawLine(DrawerAccentBlue, Offset(r, cy), Offset(r + (size.width - 2f * r) * frac, cy), strokeWidth = size.height, cap = StrokeCap.Round)
-                        drawCircle(DrawerAccentBlue, radius = 2.dp.toPx(), center = Offset(size.width - 6.dp.toPx(), cy))
-                    }
-                },
-                modifier = Modifier.claimDrawerVeto(unlocked, onInteractionChange)
-            )
-            if (!unlocked) {
-                Box(
-                    Modifier
-                        .matchParentSize()
-                        .pointerInput(title) { detectTapGestures(onLongPress = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); unlocked = true }) }
-                )
+            contentAlignment = Alignment.Center
+        ) {
+            val frac = ((draft - range.start) / span).coerceIn(0f, 1f)
+            val inactive = MaterialTheme.colorScheme.surfaceVariant
+            // 轨道:连续一条,左段实心蓝、右段底灰,末端圆点是范围终点标记(ken 定保留)
+            Canvas(Modifier.fillMaxWidth().height(16.dp)) {
+                val cy = size.height / 2f
+                val r = size.height / 2f
+                val thumbR = 15.dp.toPx()
+                drawLine(inactive, Offset(r, cy), Offset(size.width - r, cy), strokeWidth = size.height, cap = StrokeCap.Round)
+                val endX = thumbR + (size.width - 2f * thumbR) * frac
+                if (frac > 0f) drawLine(DrawerAccentBlue, Offset(r, cy), Offset(endX, cy), strokeWidth = size.height, cap = StrokeCap.Round)
+                drawCircle(DrawerAccentBlue, radius = 2.dp.toPx(), center = Offset(size.width - 6.dp.toPx(), cy))
+            }
+            // 拇指:数值住圆里(ken 定),白圈蓝盘,按下/拖动时弹簧果冻放大
+            // 长按过程中随进度先胀到 1.15、认上后到 1.25,全程弹簧过渡顺滑(ken 定);松手平滑缩回
+            val jelly by animateFloatAsState(targetValue = if (unlocked) 1.25f else 1f + 0.15f * holdP, animationSpec = spring(dampingRatio = 0.42f, stiffness = 380f), label = "thumbJelly")
+            Canvas(
+                Modifier
+                    .fillMaxWidth()
+                    .height(30.dp)
+            ) {
+                val thumbR = 15.dp.toPx()
+                val cx = thumbR + (size.width - 2f * thumbR) * frac
+                val center = Offset(cx, size.height / 2f)
+                val r = 12.dp.toPx() * jelly
+                drawCircle(color = Color.White, radius = r, center = center)
+                drawCircle(color = DrawerAccentBlue, radius = r - 2.dp.toPx(), center = center)
+                val label = format(draft)
+                val fs = when { label.length <= 2 -> 11.sp; label.length == 3 -> 10.sp; else -> 8.5.sp }
+                val m = tm.measure(label, TextStyle(color = Color.White, fontSize = fs, fontWeight = FontWeight.Bold))
+                drawText(m, topLeft = Offset(center.x - m.size.width / 2f, center.y - m.size.height / 2f))
             }
         }
     }
@@ -584,7 +646,8 @@ private fun SpringTrial(zeta: Float, omega: Float, onInteractionChange: (Boolean
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(40.dp)
+            .height(48.dp)
+            .padding(vertical = 4.dp)
             .clip(RoundedCornerShape(10.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .onSizeChanged { trackW = it.width.toFloat() }
