@@ -55,6 +55,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -137,6 +138,7 @@ fun SwipeLineSettingsScreen(
     var dragKey by remember { mutableStateOf<String?>(null) }
     var sensInteracting by remember { mutableStateOf(false) }
     // 热区长条长按呼出时快照选中卡(全局卡 key=null),本场只写它;窗口 x 减内容层左缘换算百分比
+    val haptic = LocalHapticFeedback.current
     var lastTickPercent by remember { mutableIntStateOf(-1) }
     val beginLineDrag: (Float) -> Unit = { windowX ->
         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -173,7 +175,6 @@ fun SwipeLineSettingsScreen(
     val primary = DrawerAccentBlue
     val onPrimary = Color.White
     val scrollState = rememberScrollState()
-    val haptic = LocalHapticFeedback.current
     val textMeasurer = rememberTextMeasurer()
     Box(
         modifier = Modifier
