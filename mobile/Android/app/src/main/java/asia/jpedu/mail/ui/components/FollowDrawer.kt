@@ -155,8 +155,8 @@ fun rememberFollowDrawerState(): FollowDrawerState {
                 initialValue = FollowDrawerValue.Closed,
                 positionalThreshold = { totalDistance -> totalDistance * 0.5f },
                 velocityThreshold = { velocityThresholdPx },
-                // 开合/settle 走弹簧(弹性沉降;阻尼 0.88 为 ken 定版:晃动约为 0.65 时一半);拖拽直驱不经此规格、仍 1:1。
-                snapAnimationSpec = spring(dampingRatio = 0.88f, stiffness = Spring.StiffnessMediumLow),
+                // 开合/settle 走弹簧(弹性沉降;阻尼 0.75 为 ken 定版:轻微回弹,过冲约 3%);拖拽直驱不经此规格、仍 1:1。
+                snapAnimationSpec = spring(dampingRatio = 0.75f, stiffness = Spring.StiffnessMediumLow),
                 decayAnimationSpec = exponentialDecay()
             )
         )
