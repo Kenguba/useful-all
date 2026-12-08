@@ -24,8 +24,8 @@
   var BASE = '/hub/modules/';
   /* 资源版本戳：改任何 hub/模块文件，必须同步 bump 这里的 MV 与根 index.html 里 hub.js/hub.css 的 ?v=，
      否则 CDN 对 .js 有 4 小时缓存，会出现新 ui.html 配旧 module.js 的混搭（2026-11-09 实测 ip 模块中招） */
-  var MV = '20261207y';
-  var COMMON_V = '20261207c4'; /* frontend/shared/common.css: rules shared by the five pipeline sheets, loaded first */
+  var MV = '20261208a';
+  var COMMON_V = '20261208a'; /* frontend/shared/common.css: rules shared by the five pipeline sheets, loaded first */
   var MODULES = {
     phone: { proj: 'cloud-phone', dir: '/frontend/pages/phone-cloud/', tier: 'light', cssV: '20261207m4' },
     '2fa': { proj: '2fa-auth',    dir: '/frontend/pages/2fa-auth/',    tier: 'light', cssV: '20261207m4' },
@@ -500,7 +500,9 @@
   }
   /* home view: the pull must start inside the phone chassis, the preview
    * modal must be closed (its seller list is a scroller of its own and a
-   * pull there is modal business, not a page refresh), and every
+   * pull there is modal business, not a page refresh), the theme panel
+   * must be closed too (phase 11, ken: a long-press slide inside the
+   * theme panel is theme business, not a page refresh), and every
    * scrollable ancestor must be at its top. In stack mode no ancestor
    * qualifies (the screen is overflow:hidden; the grid-mode chassis class
    * is what turns it into a scroller), so the returned list is empty and
@@ -511,6 +513,8 @@
   function homeScrollTops(target) {
     var modal = document.getElementById('sameSourceModalBackdrop');
     if (modal && modal.classList.contains('open')) return null;
+    var themeBd = document.getElementById('themeBackdrop');
+    if (themeBd && themeBd.classList.contains('open')) return null;
     var tops = [], el = target, inHome = false;
     while (el && el !== document.body) {
       if (el.id === 'masterPhoneChassis') { inHome = true; break; }

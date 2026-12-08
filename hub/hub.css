@@ -4,7 +4,7 @@
 *::-webkit-scrollbar{display:none}
 #hubView{position:fixed;inset:0;z-index:9000;background:#f4f8fc;display:none}
 #hubView.on{display:block}
-#hubView .modRoot{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:none;background:inherit}
+#hubView .modRoot{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:none;-webkit-overflow-scrolling:touch;display:none;background:inherit}
 #hubView .modRoot.on{display:block}
 /* pull-to-refresh indicator (hub.js tracks the gesture): a plain spinner
    disc that follows the pull down from the top centre and spins while

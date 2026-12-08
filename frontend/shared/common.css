@@ -20,6 +20,10 @@
 [data-mod="phone"][data-dark="true"] .theme-panel-backdrop, [data-mod="2fa"][data-dark="true"] .theme-panel-backdrop, [data-mod="ui"][data-dark="true"] .theme-panel-backdrop{background: rgba(3, 7, 18, .9);}
 [data-mod="phone"] .theme-popover-panel.open, [data-mod="2fa"] .theme-popover-panel.open, [data-mod="ai"] .theme-popover-panel.open, [data-mod="ui"] .theme-popover-panel.open{opacity: 1; transform: translateY(0) scale(1); pointer-events: auto;}
 [data-mod="phone"] .theme-popover-panel, [data-mod="2fa"] .theme-popover-panel, [data-mod="skill"] .theme-popover-panel, [data-mod="ai"] .theme-popover-panel, [data-mod="ui"] .theme-popover-panel{width: min(360px, calc(100vw - 16px)); border-radius: 22px;}
+/* 长按滑动禁下拉刷新（ken 定版）：根滚动与主题选择层全局防护 */
+html,body{overscroll-behavior:none}
+[data-mod="phone"] .theme-panel-backdrop, [data-mod="2fa"] .theme-panel-backdrop, [data-mod="skill"] .theme-panel-backdrop, [data-mod="ai"] .theme-panel-backdrop, [data-mod="ui"] .theme-panel-backdrop{touch-action:none;overscroll-behavior:none}
+[data-mod="phone"] .theme-popover-panel, [data-mod="2fa"] .theme-popover-panel, [data-mod="skill"] .theme-popover-panel, [data-mod="ai"] .theme-popover-panel, [data-mod="ui"] .theme-popover-panel{overscroll-behavior:none}
 [data-mod="phone"] .lang-text, [data-mod="ai"] .lang-text, [data-mod="ui"] .lang-text{white-space: nowrap;}
 [data-mod="phone"] .panel-header, [data-mod="ai"] .panel-header{display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 0 4px;}
 [data-mod="2fa"] .panel-hint, [data-mod="ai"] .panel-hint{font-size: 11px; color: var(--text-secondary); font-weight: 500;}

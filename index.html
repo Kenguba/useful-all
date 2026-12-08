@@ -8,8 +8,8 @@
   <title>KEN · USE · 便宜、有用的，都在这</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preload" as="script" href="https://jpedu.asia/frontend/shared/site-common.js">
-  <link rel="preload" as="style" href="hub/hub.css?v=20261206i">
-  <link rel="preload" as="script" href="hub/hub.js?v=20261207y">
+  <link rel="preload" as="style" href="hub/hub.css?v=20261208a">
+  <link rel="preload" as="script" href="hub/hub.js?v=20261208a">
   <style>/* ================= 1. 核心动态 CSS 变量体系（12 色弥散光晕 + 深色模式） ================= */
     :root{
       --hero-bg-base: #F4F8FC;
@@ -105,6 +105,7 @@ body{
     }
 #masterPhoneChassis.wide-grid-chassis .iphone18-master-screen{
       overflow-y: auto;
+      overscroll-behavior: none;
       justify-content: flex-start;
       scrollbar-width: none;
     }
@@ -433,6 +434,8 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
       background:rgba(15,23,42,.82);
       opacity: 0;
       pointer-events: none;
+      touch-action: none;
+      overscroll-behavior: none;
       transition: opacity 0.25s ease;
     }
 #masterPhoneChassis .theme-panel-backdrop.open{
@@ -460,6 +463,7 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
       pointer-events: none;
       user-select: none;
       touch-action: none;
+      overscroll-behavior: none;
       transition: opacity 0.24s ease, transform 0.28s cubic-bezier(.16, 1, .3, 1);-webkit-touch-callout:none;}
 #masterPhoneChassis .theme-popover-panel.open{
       opacity: 1;
@@ -1044,6 +1048,7 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
       flex: 1;
       min-height: 0;
       overflow-y: auto;
+      overscroll-behavior: none;
       transition: opacity 0.22s ease, transform 0.22s ease;
     }
 #masterPhoneChassis .flat-cards-grid.active-mode{ display: grid; }
@@ -1279,7 +1284,7 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
     r.style.setProperty('--theme-accent',th[4]);r.style.setProperty('--theme-tag-bg',th[5]);
     r.style.setProperty('--theme-tag-text',th[6]);r.style.setProperty('--search-glow',th[8]);})();
   </script>
-<link rel="stylesheet" href="hub/hub.css?v=20261206i">
+<link rel="stylesheet" href="hub/hub.css?v=20261208a">
   <style>html.hub-deep #masterPhoneChassis{visibility:hidden}</style>
   <script>
     /* 深链首帧防闪：直达 /pan、/ai 等短路径时，总汇外壳 hub.js 在 body 末尾才执行，
@@ -2721,6 +2726,6 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
     swapModeIcon(modeOf());
     syncStaticUIText();
   </script>
-<script src="hub/hub.js?v=20261207y"></script>
+<script src="hub/hub.js?v=20261208a"></script>
 </body>
 </html>
