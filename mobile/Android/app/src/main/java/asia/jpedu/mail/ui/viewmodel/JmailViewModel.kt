@@ -865,7 +865,6 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         val c = v.coerceIn(0, 100); sessionStore.setDrawerSensitivity(c)
         _uiState.update { it.copy(drawerSensitivity = c) }
     }
-    }
     fun setSpringZeta(v: Float) {
         val c = v.coerceIn(0.2f, 1.2f); sessionStore.setSpringZeta(c)
         _uiState.update { it.copy(springZeta = c) }
