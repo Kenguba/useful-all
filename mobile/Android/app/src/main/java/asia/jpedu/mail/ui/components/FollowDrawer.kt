@@ -133,12 +133,12 @@ class FollowDrawerState internal constructor(
 
     /**
      * 闸门松手:按当前速度 settle 到最近锚点(抽屉自身的位置/速度阈值判定去留)。
-     * 落位初速=手指速度×0.3,再封顶 ±1000 px/s(ken 定版):力度先打三折再进弹簧,
+     * 落位初速=手指速度×0.2,再封顶 ±1000 px/s(ken 定版):力度先打二折再进弹簧,
      * 上限以内仍跟力度走(轻推慢消失、重推快消失),超过上限不再更快;400.dp/s 判定阈值不动。
      */
     suspend fun settleDrag(velocity: Float) {
         gateDragging = false
-        anchoredState.settle((velocity * 0.3f).coerceIn(-1000f, 1000f))
+        anchoredState.settle((velocity * 0.2f).coerceIn(-1000f, 1000f))
     }
 }
 
