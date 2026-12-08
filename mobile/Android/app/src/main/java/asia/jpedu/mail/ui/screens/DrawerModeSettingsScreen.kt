@@ -36,6 +36,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.paddingFromBaseline
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -380,6 +381,7 @@ fun DrawerModeSettingsScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(palette.page)
+            .statusBarsPadding()
     ) {
         // 标题栏对正本 createPage:高 48dp、与页底同色无分隔线;返回热区 44×44dp、内 22dp 自绘箭头;
         // 标题 17sp 粗体、左距 6dp。

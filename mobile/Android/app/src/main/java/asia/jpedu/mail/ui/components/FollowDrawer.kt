@@ -1,6 +1,7 @@
 package asia.jpedu.mail.ui.components
 
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.exponentialDecay
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -57,6 +58,7 @@ import kotlin.math.roundToInt
 // internal),抽屉只能整段动画弹开、无法跟手;这里用 foundation 公开的 AnchoredDraggableState 自建宿主,
 // 对外语义与原 DrawerState 对齐(open/close 走动画、isOpen 看当前锚点值),闸门拖拽改走
 // dispatchDrag/settleDrag 直接驱动偏移,实现 1:1 跟手(修改 19.5 起闸门先读位移、后 consume)。预返回(predictive back)未接。
+private const val OPEN_FRACTION = 0.4f
 enum class FollowDrawerValue { Closed, Open }
 
 /**
@@ -77,7 +79,8 @@ enum class FollowDrawerMode(val key: String, val defaultRatio: Int) {
 @OptIn(ExperimentalFoundationApi::class)
 @Stable
 class FollowDrawerState internal constructor(
-    internal val anchoredState: AnchoredDraggableState<FollowDrawerValue>
+    internal val anchoredState: AnchoredDraggableState<FollowDrawerValue>,
+    private val velTh: Float
 ) {
     internal var openOffsetPx: Float = 0f
     internal var screenWidthPx: Float = 0f
@@ -127,14 +130,13 @@ class FollowDrawerState internal constructor(
         return anchoredState.dispatchRawDelta(delta)
     }
 
-    /**
-     * 闸门松手:按当前速度 settle 到最近锚点(抽屉自身的位置/速度阈值判定去留)。
-     * 落位初速=手指速度×0.2,再封顶 ±1000 px/s(ken 定版):力度先打二折再进弹簧,
-     * 上限以内仍跟力度走(轻推慢消失、重推快消失),超过上限不再更快;400.dp/s 判定阈值不动。
-     */
+    /** 原始速度判去留(±400.dp/s,慢拖过 2/5 即开),落位初速 ×0.2 封顶 ±1000 px/s。 */
     suspend fun settleDrag(velocity: Float) {
         gateDragging = false
-        anchoredState.settle((velocity * 0.2f).coerceIn(-1000f, 1000f))
+        val target = if (velocity >= velTh || (velocity > -velTh && progress >= OPEN_FRACTION)) FollowDrawerValue.Open else FollowDrawerValue.Closed
+        anchoredState.anchoredDrag(target) { a, t ->
+            a.positionOf(t).takeIf { !it.isNaN() }?.let { animate(offset, it, (velocity * 0.2f).coerceIn(-1000f, 1000f), anchoredState.snapAnimationSpec) { v, u -> dragTo(v, u) } }
+        }
     }
 }
 
@@ -149,12 +151,13 @@ fun rememberFollowDrawerState(): FollowDrawerState {
         FollowDrawerState(
             AnchoredDraggableState(
                 initialValue = FollowDrawerValue.Closed,
-                positionalThreshold = { totalDistance -> totalDistance * 0.5f },
+                positionalThreshold = { it * OPEN_FRACTION },
                 velocityThreshold = { velocityThresholdPx },
                 // 开合/settle 走弹簧(弹性沉降;阻尼 0.88(ken 定版):几乎不回弹、不晃,顺滑收尾);拖拽直驱不经此规格、仍 1:1。
                 snapAnimationSpec = spring(dampingRatio = 0.88f, stiffness = Spring.StiffnessMediumLow),
                 decayAnimationSpec = exponentialDecay()
-            )
+            ),
+            velocityThresholdPx
         )
     }
 }
