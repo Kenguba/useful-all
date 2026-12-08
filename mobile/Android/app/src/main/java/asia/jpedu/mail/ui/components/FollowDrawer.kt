@@ -333,9 +333,9 @@ fun FollowNavigationDrawer(
             }
         }
         when (mode) {
-            FollowDrawerMode.Overlay -> FollowDrawerScrim(state = state, onClose = { scope.launch { state.close() } })
+            FollowDrawerMode.Overlay -> FollowDrawerScrim(state = state, mode = mode, screenCornerDp = screenCornerDp, onClose = { scope.launch { state.close() } })
             FollowDrawerMode.Push -> FollowDrawerPushDismiss(state = state, onClose = { scope.launch { state.close() } })
-            FollowDrawerMode.FullPage -> FollowDrawerScrim(state = state, onClose = { scope.launch { state.close() } })
+            FollowDrawerMode.FullPage -> FollowDrawerScrim(state = state, mode = mode, screenCornerDp = screenCornerDp, onClose = { scope.launch { state.close() } })
         }
         if (mode != FollowDrawerMode.Push) panel()
     }
@@ -416,7 +416,12 @@ private fun FollowDrawerPushDismiss(state: FollowDrawerState, onClose: () -> Uni
 }
 
 @Composable
-private fun FollowDrawerScrim(state: FollowDrawerState, onClose: () -> Unit) {
+private fun FollowDrawerScrim(
+    state: FollowDrawerState,
+    mode: FollowDrawerMode,
+    screenCornerDp: Dp,
+    onClose: () -> Unit
+) {
     // 同 FollowDrawerPushDismiss:无短路守卫,首帧必订阅 offset 且避免拖拽逐帧重组。
     val visible by remember(state) { derivedStateOf { state.offset > 0f } }
     if (!visible) return
@@ -428,7 +433,21 @@ private fun FollowDrawerScrim(state: FollowDrawerState, onClose: () -> Unit) {
             }
             .maskGestures(state = state, rightEdge = { state.offset }, onClose = onClose)
             .drawWithContent {
-                drawRect(color = Color.Black, alpha = 0.4f * state.progress)
+                // mask 与主卡同形:在与内容层相同的绘制变换下(整页平移/覆盖中心缩放),按主卡圆角
+                // screenCornerDp×ratio(与内容层 graphicsLayer 同一数值)画圆角矩形,不许方角盖圆角;
+                // 只改绘制,手势与命中坐标不动。
+                val tx = if (mode == FollowDrawerMode.FullPage) state.offset else 0f
+                val s = if (mode == FollowDrawerMode.Overlay) 1f - 0.14f * state.ratio else 1f
+                val cr = screenCornerDp.toPx() * state.ratio
+                with(drawContext.canvas) {
+                    save()
+                    translate(tx, 0f)
+                    translate(size.width / 2f, size.height / 2f)
+                    scale(s, s)
+                    translate(-size.width / 2f, -size.height / 2f)
+                    drawRoundRect(color = Color.Black, alpha = 0.4f * state.progress, cornerRadius = CornerRadius(cr, cr))
+                    restore()
+                }
             }
     )
 }
