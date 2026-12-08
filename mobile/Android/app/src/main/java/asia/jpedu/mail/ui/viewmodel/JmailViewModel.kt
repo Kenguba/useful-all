@@ -854,12 +854,12 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     fun isAccountsExpanded() = sessionStore.isAccountsExpanded()
     fun setAccountsExpanded(v: Boolean) = sessionStore.setAccountsExpanded(v)
     fun setSwipeLinePercent(v: Int) {
-        val c = v.coerceIn(0, 75); sessionStore.setSwipeLinePercent(c); _uiState.update { it.copy(swipeLinePercent = c) }
+        val c = v.coerceIn(0, 100); sessionStore.setSwipeLinePercent(c); _uiState.update { it.copy(swipeLinePercent = c) }
     }
     // pageKey=null 写全局键;clear 删页键即恢复跟随全局
     fun setSwipeLinePercent(pageKey: String?, v: Int) {
         if (pageKey == null) { setSwipeLinePercent(v); return }
-        val c = v.coerceIn(0, 75); sessionStore.setSwipeLinePercent(pageKey, c)
+        val c = v.coerceIn(0, 100); sessionStore.setSwipeLinePercent(pageKey, c)
         _uiState.update { it.copy(swipeLinePercents = it.swipeLinePercents + (pageKey to c)) }
     }
     fun clearSwipeLinePercent(pageKey: String) {

@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -79,6 +78,10 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import asia.jpedu.mail.data.local.SessionStore
@@ -134,21 +137,30 @@ fun SwipeLineSettingsScreen(
     var dragKey by remember { mutableStateOf<String?>(null) }
     var sensInteracting by remember { mutableStateOf(false) }
     // 热区长条长按呼出时快照选中卡(全局卡 key=null),本场只写它;窗口 x 减内容层左缘换算百分比
+    var lastTickPercent by remember { mutableIntStateOf(-1) }
     val beginLineDrag: (Float) -> Unit = { windowX ->
+        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+        lastTickPercent = -1
         dragKey = null
         dragStartPercent = latestGlobal.value.toFloat()
         val r = latestStrip.value ?: latestRect.value
         if (r != null && r.width > 0f) {
-            dragPercent = ((windowX - r.left) / r.width * 100f).coerceIn(0f, 75f)
+            dragPercent = ((windowX - r.left) / r.width * 100f).coerceIn(0f, 100f)
         }
     }
     val moveLineDrag: (Float) -> Unit = { windowX ->
         val r = latestStrip.value ?: latestRect.value
         if (r != null && r.width > 0f) {
-            dragPercent = ((windowX - r.left) / r.width * 100f).coerceIn(0f, 75f)
+            dragPercent = ((windowX - r.left) / r.width * 100f).coerceIn(0f, 100f)
+            val nowInt = dragPercent?.roundToInt() ?: -1
+            if (nowInt >= 0 && nowInt != lastTickPercent) {
+                lastTickPercent = nowInt
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            }
         }
     }
     val endLineDrag: () -> Unit = {
+        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         dragPercent?.let { latestOnChange.value(dragKey, it.roundToInt()) }
         dragPercent = null
     }
@@ -161,6 +173,7 @@ fun SwipeLineSettingsScreen(
     val primary = DrawerAccentBlue
     val onPrimary = Color.White
     val scrollState = rememberScrollState()
+    val haptic = LocalHapticFeedback.current
     val textMeasurer = rememberTextMeasurer()
     Box(
         modifier = Modifier
@@ -262,31 +275,14 @@ fun SwipeLineSettingsScreen(
                         strokeWidth = 2.dp.toPx()
                     )
                 }
-                val thumbCenter = Offset(lineX, size.height / 2f)
-                if (glowAlpha > 0f && !dragging) {
-                    val haloR = 34.dp.toPx()
-                    drawCircle(
-                        brush = Brush.radialGradient(
-                            colorStops = arrayOf(
-                                0f to SwipeZoneGlowColor.copy(alpha = 0.42f * glowAlpha),
-                                0.52f to SwipeZoneGlowColor.copy(alpha = 0.16f * glowAlpha),
-                                1f to Color.Transparent
-                            ),
-                            center = thumbCenter,
-                            radius = haloR
-                        ),
-                        radius = haloR,
-                        center = thumbCenter
-                    )
-                }
-                if (!dragging) {
-                    drawDrawerSliderThumb(
-                        center = thumbCenter,
-                        label = "${shown.roundToInt()}",
-                        primary = primary,
-                        onPrimary = onPrimary,
-                        textMeasurer = textMeasurer
-                    )
+                // 数字徽只有一个:钉在长条的线上、画在线之后(徽压线,ken 定),位置随长条实际窗口位置走
+                if (strip != null) {
+                    val badgeCx = (strip.left - layerOrigin.x) + strip.width * shown / 100f
+                    val badgeCy = (strip.top + strip.height / 2f) - layerOrigin.y
+                    drawCircle(color = primary, radius = 13.dp.toPx(), center = Offset(badgeCx, badgeCy))
+                    val label = "${shown.roundToInt()}"
+                    val measured = textMeasurer.measure(label, TextStyle(color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold))
+                    drawText(measured, topLeft = Offset(badgeCx - measured.size.width / 2f, badgeCy - measured.size.height / 2f))
                 }
             }
         }
@@ -398,7 +394,6 @@ private fun HotZoneRow(
     onRelease: () -> Unit
 ) {
     val primary = DrawerAccentBlue
-    val deep = Color(0xFF0D2F7A)
     var stripLeft by remember { mutableFloatStateOf(0f) }
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -406,7 +401,6 @@ private fun HotZoneRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text("触控热区", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
-        Text("${percent}%", fontSize = 13.sp, color = Color(0xFF374151))
     }
     Spacer(modifier = Modifier.height(4.dp))
     Box(
@@ -469,30 +463,15 @@ private fun HotZoneRow(
         Canvas(modifier = Modifier.fillMaxSize()) {
             val x = size.width * percent / 100f
             drawRect(
-                color = (if (armed) deep else primary).copy(alpha = if (armed) 0.32f else 0.16f),
+                color = primary.copy(alpha = if (armed) 0.30f else 0.16f),
                 size = Size(x, size.height)
             )
             drawLine(
-                color = if (armed) deep else primary,
+                color = primary,
                 start = Offset(x, 0f),
                 end = Offset(x, size.height),
                 strokeWidth = 2.dp.toPx()
             )
-        }
-        // 数字徽与线融合(ken 定):徽就长在线上、线穿过徽心;线贴左端时徽被长条边界裁成半圆贴边
-        BoxWithConstraints(Modifier.fillMaxSize()) {
-            val badgeD = 26.dp
-            Box(
-                modifier = Modifier
-                    .align(Alignment.CenterStart)
-                    .offset(x = maxWidth * percent / 100 - badgeD / 2)
-                    .size(badgeD)
-                    .clip(CircleShape)
-                    .background(if (armed) deep else primary),
-                contentAlignment = Alignment.Center
-            ) {
-                Text("$percent", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-            }
         }
     }
     Text("长按长条拖动调节；线左是抽屉起手热区，线右不是", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -511,6 +490,9 @@ private fun GlobalSliderRow(
 ) {
     var draft by remember(saved) { mutableFloatStateOf(saved) }
     var unlocked by remember { mutableStateOf(false) }
+    val haptic = LocalHapticFeedback.current
+    val tm = rememberTextMeasurer()
+    var lastTickText by remember { mutableStateOf("") }
     val interaction = remember { MutableInteractionSource() }
     val dragged by interaction.collectIsDraggedAsState()
     val pressed by interaction.collectIsPressedAsState()
@@ -518,20 +500,31 @@ private fun GlobalSliderRow(
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-            Text(format(draft), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Box {
             Slider(
                 value = draft,
-                onValueChange = { draft = it },
-                onValueChangeFinished = { onSave(draft); unlocked = false },
+                onValueChange = { draft = it
+                    val t = format(it)
+                    if (t != lastTickText) { lastTickText = t; haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) } },
+                onValueChangeFinished = { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onSave(draft); unlocked = false },
                 valueRange = range,
                 interactionSource = interaction,
                 colors = SliderDefaults.colors(thumbColor = DrawerAccentBlue, activeTrackColor = DrawerAccentBlue),
                 // 拇指与轨道都自绘成数字圆徽同款(ken 定):纯圆压在不断开的轨道上;
                 // M3 默认轨道会在拇指四周留方形白块,故轨道自绘连续线、拇指只画圆(四角透明,轨道从圆后透过)
                 thumb = {
-                    Canvas(Modifier.size(22.dp)) { drawCircle(DrawerAccentBlue) }
+                    // 数值就住在拇指圆里(ken 定,右端不再另显);白圈边框蓝圆盘,拖动时弹簧果冻放大
+                    val jelly by animateFloatAsState(targetValue = if (dragged || pressed) 1.25f else 1f, animationSpec = spring(dampingRatio = 0.42f, stiffness = 380f), label = "thumbJelly")
+                    Canvas(Modifier.size(30.dp)) {
+                        val r = 12.dp.toPx() * jelly
+                        drawCircle(color = Color.White, radius = r, center = center)
+                        drawCircle(color = DrawerAccentBlue, radius = r - 2.dp.toPx(), center = center)
+                        val label = format(draft)
+                        val fs = when { label.length <= 2 -> 11.sp; label.length == 3 -> 10.sp; else -> 8.5.sp }
+                        val m = tm.measure(label, TextStyle(color = Color.White, fontSize = fs, fontWeight = FontWeight.Bold))
+                        drawText(m, topLeft = Offset(center.x - m.size.width / 2f, center.y - m.size.height / 2f))
+                    }
                 },
                 track = {
                     val frac = ((draft - range.start) / (range.endInclusive - range.start)).coerceIn(0f, 1f)
@@ -549,7 +542,7 @@ private fun GlobalSliderRow(
                 Box(
                     Modifier
                         .matchParentSize()
-                        .pointerInput(title) { detectTapGestures(onLongPress = { unlocked = true }) }
+                        .pointerInput(title) { detectTapGestures(onLongPress = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); unlocked = true }) }
                 )
             }
         }

@@ -340,11 +340,11 @@ class SessionStore(context: Context) {
     fun clearAccountNotifPref(k: String) { notifPrefs.edit().remove(KEY_NA + k).commit() }
     fun isAccountsExpanded() = jmSettings.getBoolean("ui.accountsPanelExpanded", false)
     fun setAccountsExpanded(v: Boolean) { jmSettings.put("ui.accountsPanelExpanded", v) }
-    fun swipeLinePercent() = jmSettings.getInt("ui.swipeLinePercent", 30).coerceIn(0, 75)
-    fun setSwipeLinePercent(v: Int) { jmSettings.put("ui.swipeLinePercent", v.coerceIn(0, 75)) }
+    fun swipeLinePercent() = jmSettings.getInt("ui.swipeLinePercent", 30).coerceIn(0, 100)
+    fun setSwipeLinePercent(v: Int) { jmSettings.put("ui.swipeLinePercent", v.coerceIn(0, 100)) }
     // 每页独立分界线:jm_settings 的 pages.swipeLinePercents.<pageKey>,未配返回 null 回退全局
-    fun swipeLinePercent(pageKey: String): Int? = jmSettings.getIntOrNull("pages.swipeLinePercents." + pageKey)?.coerceIn(0, 75)
-    fun setSwipeLinePercent(pageKey: String, v: Int) { jmSettings.put("pages.swipeLinePercents." + pageKey, v.coerceIn(0, 75)) }
+    fun swipeLinePercent(pageKey: String): Int? = jmSettings.getIntOrNull("pages.swipeLinePercents." + pageKey)?.coerceIn(0, 100)
+    fun setSwipeLinePercent(pageKey: String, v: Int) { jmSettings.put("pages.swipeLinePercents." + pageKey, v.coerceIn(0, 100)) }
     fun clearSwipeLinePercent(pageKey: String) { jmSettings.remove("pages.swipeLinePercents." + pageKey) }
     fun swipeLinePercents(): Map<String, Int> = SL_PAGES.mapNotNull { k -> swipeLinePercent(k)?.let { v -> k to v } }.toMap()
     fun drawerMode() = FollowDrawerMode.fromKey(jmSettings.getString("ui.drawerMode", FollowDrawerMode.FullPage.key)).key

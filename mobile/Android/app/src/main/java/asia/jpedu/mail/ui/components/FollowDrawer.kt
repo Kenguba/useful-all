@@ -173,6 +173,23 @@ internal class LastSegmentVelocity {
     }
     fun velocity(): Float {
         if (samples.size < 2) return 0f
+        val tLast = samples.last().first
+        // 峰值口径(ken 定):取窗口末端距松手 70ms 内、时长 25–90ms 的最快一段——加速甩出与减速松手都认峰值,不认被平均的末段
+        var best = 0f
+        for (j in 1 until samples.size) {
+            val (tj, xj) = samples[j]
+            if (tLast - tj > 70L) continue
+            for (i in j - 1 downTo 0) {
+                val (ti, xi) = samples[i]
+                val dt = (tj - ti).toFloat()
+                if (dt > 90f) break
+                if (dt >= 25f) {
+                    val v = (xj - xi) / dt * 1000f
+                    if (kotlin.math.abs(v) > kotlin.math.abs(best)) best = v
+                }
+            }
+        }
+        if (best != 0f) return best
         val (t1, x1) = samples.last()
         var start = samples.first()
         for (sm in samples) { if (t1 - sm.first <= 80L) { start = sm; break } }
