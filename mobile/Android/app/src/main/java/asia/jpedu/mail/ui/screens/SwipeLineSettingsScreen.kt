@@ -65,7 +65,7 @@ import kotlin.math.roundToInt
 // 横向拖线与竖向滚动同挂滚动 Column 一条修饰链(draggable 横向置于 verticalScroll 之后),由框架 DragGestureNode 按手势角度同轴仲裁:
 // 竖向占优归滚动、横向占优归拖线,点按不经任何手势层、原生直达卡片与按钮。
 // 整页滚不动+点按全灭的真根因是命中路径而非消费:旧版带 pointerInput 的整屏手势层是 Scaffold 的上层兄弟,
-// pointerInput 节点默认不与兄弟共享命中(NodeCoordinator.shouldSharePointerInputWithSiblings 恒 false),命中测试在该层命中后即停,
+// pointerInput 节点默认不与兄弟共享命中(NodeCoordinator.shouldSharePointerInputWithSiblings 恒为 false),命中测试在该层命中后即停,
 // Scaffold 整支(滚动/点按/返回键)根本进不了命中路径——自写事件仲裁写得再对也救不了不在路径上的节点。
 // 落手命中哪张页卡就拖哪张、未命中不改任何值;旧版未命中回退当前选中卡,会把露头卡的拖动记到别的卡上(改错卡根因)。
 // 线只由整页覆盖层单点绘制,页卡内不再各画一段——双线并存就是残影与对不齐的来源。
