@@ -107,7 +107,7 @@ class FollowDrawerState internal constructor(
         }
 
     /**
-     * 侧栏宽占屏宽比 r=当前已露侧栏宽/屏幕全宽(ken 定版:缩放/圆角/阴影的共同驱动量;mask 另按 progress 驱动、终值恒 0.46)。
+     * 侧栏宽占屏宽比 r=当前已露侧栏宽/屏幕全宽(ken 定版:缩放/圆角/阴影的共同驱动量;mask 另按 progress 驱动、三档满开终值恒 0.4)。
      * 覆盖/推动档面板仅约屏宽 70%,全开 r 只到约 0.7;只有侧栏真全屏时 r 才恰好到 1。
      */
     val ratio: Float
@@ -218,8 +218,12 @@ fun FollowNavigationDrawer(
         modifier = modifier
             .fillMaxSize()
             .drawWithContent {
-                // Push 档全幅纯净底衬:让主界面圆角外侧凹三角与下沉面板边缘露出与侧栏一致的干净底色(照 Muse 参照),不再画直角黑底。
-                if (mode == FollowDrawerMode.Push && state.offset > 0f) drawRect(pushBackdrop)
+                // Push 档全幅底衬:先铺与侧栏一致的干净底色(主界面圆角外侧凹三角与下沉面板边缘露出的就是这层),
+                // 再只在底衬层压 mask(黑 0.4×progress,三档统一满开值);面板与主卡都画在底衬之上,卡面不压灰、无阴影。
+                if (mode == FollowDrawerMode.Push && state.offset > 0f) {
+                    drawRect(pushBackdrop)
+                    drawRect(color = Color.Black, alpha = 0.4f * state.progress)
+                }
                 drawContent()
             }
     ) {
@@ -302,7 +306,7 @@ fun FollowNavigationDrawer(
                     val shift = pushHitShift().toFloat()
                     val tx = (if (mode == FollowDrawerMode.Overlay) 0f else state.offset) - shift
                     // Push 照 Muse 参照(图四):主界面全尺寸完整圆角卡(28.dp×r)盖在侧栏之上,不画直角暗底衬,露出干净圆角边界、无阴影无压暗;
-                    // Overlay/FullPage 保持原口径不动(Overlay 缩放 1-0.14×r,mask 0.46×progress)。
+                    // Overlay/FullPage 保持原口径不动(Overlay 缩放 1-0.14×r,mask 0.4×progress)。
                     val s = if (mode == FollowDrawerMode.Overlay) 1f - 0.14f * state.ratio else 1f
                     with(drawContext.canvas) {
                         save()
@@ -424,7 +428,7 @@ private fun FollowDrawerScrim(state: FollowDrawerState, onClose: () -> Unit) {
             }
             .maskGestures(state = state, rightEdge = { state.offset }, onClose = onClose)
             .drawWithContent {
-                drawRect(color = Color.Black, alpha = 0.46f * state.progress)
+                drawRect(color = Color.Black, alpha = 0.4f * state.progress)
             }
     )
 }
