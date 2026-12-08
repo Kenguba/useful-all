@@ -20,6 +20,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
@@ -34,6 +35,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.paddingFromBaseline
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -42,6 +44,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ripple
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -59,8 +62,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
@@ -549,8 +554,8 @@ fun DrawerModeSettingsScreen(
                 .shadow(
                     elevation = 6.dp,
                     shape = ctaShape,
-                    ambientColor = palette.accent.copy(alpha = 0.35f),
-                    spotColor = palette.accent.copy(alpha = 0.35f)
+                    ambientColor = palette.selectionBlue.copy(alpha = 0.35f),
+                    spotColor = palette.selectionBlue.copy(alpha = 0.35f)
                 )
                 .clip(ctaShape)
                 .background(
@@ -560,7 +565,11 @@ fun DrawerModeSettingsScreen(
                         end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY)
                     )
                 )
-                .clickable(onClick = onExperience),
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = ripple(color = Color.Black.copy(alpha = 0x26 / 255f)),
+                    onClick = onExperience
+                ),
             contentAlignment = Alignment.Center
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -750,15 +759,13 @@ private fun DrawerPreviewStage(
                 }
             }
 
-            // 左上角 LIVE PREVIEW 标志(20dp, 20dp):r=11dp 光晕 + r=4.5dp 实心点 + 宽字距文案。
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(start = 9.dp, top = 9.dp)
-            ) {
+            // 左上角 LIVE PREVIEW 标志(对正本 drawText:圆心 (20dp,20dp)、晕 r11dp、芯 r4.5dp;
+            // 文案为字面量带空格串、基线锚 24dp、x=36dp)。
+            Box(modifier = Modifier.align(Alignment.TopStart)) {
                 Box(
-                    modifier = Modifier.size(22.dp),
+                    modifier = Modifier
+                        .offset(x = 9.dp, y = 9.dp)
+                        .size(22.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Box(
@@ -774,12 +781,13 @@ private fun DrawerPreviewStage(
                             .background(palette.accent)
                     )
                 }
-                Spacer(modifier = Modifier.width(5.dp))
                 Text(
-                    text = "LIVE PREVIEW",
+                    text = "L I V E  P R E V I E W",
                     fontSize = 11.sp,
-                    letterSpacing = 3.sp,
-                    color = palette.muted
+                    color = palette.muted,
+                    modifier = Modifier
+                        .offset(x = 36.dp)
+                        .paddingFromBaseline(top = 24.dp)
                 )
             }
 
@@ -1482,7 +1490,9 @@ private fun PreviewPanelContent(
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 color = ink,
-                modifier = Modifier.offset(x = 12.dp, y = 11.dp)
+                modifier = Modifier
+                    .offset(x = 12.dp)
+                    .paddingFromBaseline(top = 25.dp)
             )
             val fractions = listOf(0.60f, 0.60f, 0.77f, 0.60f, 0.66f)
             fractions.forEachIndexed { i, frac ->
@@ -1522,7 +1532,7 @@ private fun PreviewPanelContent(
 // 森林层改用正本位图 drawer_preview_forest 居中裁切 backdrop;池面为正本逐像素 Noise 波纹场
 // (透视网格缓存 + 折射/花边/闪光,渲染到位图后贴入),岸线反射、波纹峰线 28 条(Rng 90421)、
 // 萤火虫 28 只(Rng 88217,精灵位图逐像素生成,含水面倒影)、时刻色调表乘算、30fps 量化时钟、
-// 池时 t×0.68。天气雨幕为正本随机项,不复刻(与二轮口径一致)。
+// 池时 t×0.68。天气雨幕按正本 Weather 移植(96 滴、随机周期、风斜/涟漪、起雨压暗)。
 // ---------------------------------------------------------------------------
 
 private class WfRng(seed: Int) {
@@ -1867,6 +1877,70 @@ private class WfPool(private val noise: WfNoise) {
 
 private val WfTau = (Math.PI * 2).toFloat()
 
+
+// 天气雨幕对正本 Weather:96 滴随机场,雨量随机周期(40% 概率起雨、20 秒 smooth 过渡、
+// 下一变点 300,000+随机 600,000ms),风斜 -26+sin(t×0.11)×12,落地涟漪椭圆;起雨压暗在场景侧叠加。
+private class WfWeather {
+    private val random = java.util.Random()
+    private val drops = Array(96) {
+        floatArrayOf(random.nextFloat(), random.nextFloat() * 20f, random.nextFloat(), random.nextFloat())
+    }
+    private var next = 0L
+    private var changed = 0L
+    private var from = 0f
+    private var to = 0f
+    var rain = 0f
+        private set
+
+    fun update(now: Long) {
+        if (next == 0L || now >= next || now < changed) {
+            from = rain
+            to = if (random.nextFloat() < 0.4f) 0.35f + random.nextFloat() * 0.65f else 0f
+            changed = now
+            next = now + 300_000L + random.nextInt(600_001)
+        }
+        rain = from + (to - from) * wfSmooth(0f, 20_000f, (now - changed).toFloat())
+    }
+
+    fun draw(scope: DrawScope, t: Float, bottom: Float) {
+        if (rain <= 0.005f) return
+        val wind = -26f + sin(t * 0.11f) * 12f
+        with(scope) {
+            drops.forEachIndexed { i, d ->
+                if (i <= rain * drops.size) {
+                    val speed = 200f + d[2] * 330f
+                    val landing = 94f + d[3] * max(0f, bottom - 94f)
+                    val flight = (landing + bottom + 20f) / speed
+                    val age = (t + d[1]) % (flight + 0.55f)
+                    val depth = 0.4f + d[2] * 0.6f
+                    val width = 0.55f + d[2] * 0.8f
+                    if (age < flight) {
+                        val y = -bottom - 20f + age * speed
+                        val length = min(8f + d[2] * 16f, landing - y)
+                        val x = d[0] * 540f - 270f + wind * (age - flight)
+                        drawLine(
+                            color = Color(167, 212, 216).copy(alpha = (depth * rain * 150f / 255f).coerceIn(0f, 1f)),
+                            start = Offset(x, y),
+                            end = Offset(x + wind * length / speed, y + length),
+                            strokeWidth = width
+                        )
+                    } else {
+                        val hit = (age - flight) / 0.55f
+                        val r = (2f + hit * 18f) * depth
+                        val cx = d[0] * 540f - 270f
+                        drawOval(
+                            color = Color(187, 226, 218).copy(alpha = ((1f - hit) * rain * 110f / 255f).coerceIn(0f, 1f)),
+                            topLeft = Offset(cx - r, landing - r * 0.16f),
+                            size = Size(r * 2f, r * 0.32f),
+                            style = Stroke(width = width)
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun PreviewWaterfallScene(paused: Boolean) {
     val context = LocalContext.current
@@ -1887,6 +1961,8 @@ private fun PreviewWaterfallScene(paused: Boolean) {
     }
     var backdrop by remember { mutableStateOf<Bitmap?>(null) }
     var timeSec by remember { mutableFloatStateOf(0f) }
+    val weather = remember { WfWeather() }
+    var rainAmt by remember { mutableFloatStateOf(0f) }
     DisposableEffect(Unit) {
         onDispose {
             pool.image?.recycle()
@@ -1902,6 +1978,8 @@ private fun PreviewWaterfallScene(paused: Boolean) {
                 withFrameNanos { now ->
                     if (last != 0L) timeSec += (now - last) / 1_000_000_000f
                     last = now
+                    weather.update(now / 1_000_000L)
+                    rainAmt = weather.rain
                 }
             }
         }
@@ -1946,6 +2024,11 @@ private fun PreviewWaterfallScene(paused: Boolean) {
         // 时刻色调乘算(原版在池面之后、萤火虫之前,全幅)。
         drawRect(color = tint, blendMode = BlendMode.Multiply)
 
+        // 起雨压暗(正本 weather:全幅 rgba(12,30,42, rain×38))。
+        if (rainAmt > 0f) {
+            drawRect(color = Color(12, 30, 42).copy(alpha = (rainAmt * 38f / 255f).coerceIn(0f, 1f)))
+        }
+
         withTransform({
             translate(w / 2f, h / 2f)
             scale(scale, scale)
@@ -1989,6 +2072,14 @@ private fun PreviewWaterfallScene(paused: Boolean) {
                     )
                 }
             }
+        }
+
+        // 雨幕(正本 weather.draw 在萤火虫之后、世界空间内)。
+        withTransform({
+            translate(w / 2f, h / 2f)
+            scale(scale, scale)
+        }) {
+            weather.draw(this, t, worldBottom)
         }
 
         // 文案(正本 drawPage:9sp 粗字、固定色 #F4F6FD + 阴影,基线 高×0.42+字号,第二行 +1.3 倍字号,x=10dp)。
@@ -2056,7 +2147,13 @@ private fun DrawerModeCard(
             .background(cardGradient)
             // 卡片无障碍对正本:RadioButton 角色 + 选中态,内容描述 = 标题，英文名，说明。
             .semantics { contentDescription = "${info.title}，${info.english}，${info.description}" }
-            .selectable(selected = checked, role = Role.RadioButton, onClick = onClick)
+            .selectable(
+                selected = checked,
+                role = Role.RadioButton,
+                interactionSource = remember { MutableInteractionSource() },
+                indication = ripple(color = Color(0xFF006BFF).copy(alpha = 0x18 / 255f)),
+                onClick = onClick
+            )
     ) {
         Column(
             modifier = Modifier
@@ -2066,6 +2163,7 @@ private fun DrawerModeCard(
             DrawerModeThumbnail(
                 palette = palette,
                 modeKey = info.key,
+                compact = compactThumbnail,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(if (compactThumbnail) 59.dp else 64.dp)
@@ -2145,29 +2243,63 @@ private fun DrawerModeTag(palette: DrawerSettingsPalette, text: String, checked:
     }
 }
 
-// 缩略图:外框圆角 11dp、内框 7dp;外框/菜单/主页/横线渐变逐色对位正本 drawThumbnail,固定露出 20%。
+// 缩略图渐变对正本 gradient(angle,…):方向 (sinθ, −cosθ)、extent = (|W·x|+|H·y|)/2、中心对称取点。
+private fun angledGradientBrush(colors: List<Color>, stops: List<Float>?, angleDeg: Float, w: Float, h: Float): Brush {
+    val rad = Math.toRadians(angleDeg.toDouble())
+    val x = sin(rad).toFloat()
+    val y = -cos(rad).toFloat()
+    val extent = max(1f, abs(w * x) + abs(h * y)) / 2f
+    val start = Offset(w / 2f - x * extent, h / 2f - y * extent)
+    val end = Offset(w / 2f + x * extent, h / 2f + y * extent)
+    return if (stops == null) {
+        Brush.linearGradient(colors = colors, start = start, end = end)
+    } else {
+        Brush.linearGradient(colorStops = stops.zip(colors).toTypedArray(), start = start, end = end)
+    }
+}
+
+// 缩略图方向阴影对正本 shadowLayer:色 0x4B061426、模糊 9dp 以多层外扩近似,偏移由调用方平移整层给出。
+private fun DrawScope.drawThumbShadow() {
+    val c = Color(0x4B061426)
+    val baseR = 6.dp.toPx()
+    for (i in 3 downTo 1) {
+        val grow = i * 2.2f * 1.dp.toPx()
+        drawRoundRect(
+            color = c.copy(alpha = 0.09f),
+            topLeft = Offset(-grow, -grow),
+            size = Size(size.width + grow * 2f, size.height + grow * 2f),
+            cornerRadius = CornerRadius(baseR + grow, baseR + grow)
+        )
+    }
+    drawRoundRect(color = c.copy(alpha = 0.20f), cornerRadius = CornerRadius(baseR, baseR))
+}
+
+// 缩略图:外框圆角 11dp、内框 7dp;渐变角度 menu 156°/home 160°/frame 160°/lines 90°、
+// 内缩 compact 6dp、否则 7dp(对正本 onSizeChanged inset),固定露出 20%。
 @Composable
 private fun DrawerModeThumbnail(
     palette: DrawerSettingsPalette,
     modeKey: String,
+    compact: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val frameBrush = Brush.verticalGradient(listOf(palette.thumbFrameStart, palette.thumbFrameEnd))
-    val menuBrush = Brush.verticalGradient(palette.thumbMenu)
-    val homeBrush = Brush.verticalGradient(palette.thumbHome)
     val lineBrush = Brush.horizontalGradient(palette.thumbLines)
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(11.dp))
-            .background(frameBrush)
+            .drawBehind {
+                drawRect(brush = angledGradientBrush(listOf(palette.thumbFrameStart, palette.thumbFrameEnd), null, 160f, size.width, size.height))
+            }
             .border(BorderStroke(1.dp, palette.thumbFrameStroke), RoundedCornerShape(11.dp))
-            .padding(6.dp)
+            .padding(if (compact) 6.dp else 7.dp)
     ) {
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .clip(RoundedCornerShape(7.dp))
-                .background(homeBrush)
+                .drawBehind {
+                    drawRect(brush = angledGradientBrush(palette.thumbHome, listOf(0f, 0.6f, 1f), 160f, size.width, size.height))
+                }
         ) {
             val w = maxWidth
             val reveal = w * 0.2f
@@ -2176,20 +2308,27 @@ private fun DrawerModeThumbnail(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(menuBrush)
+                        .drawBehind {
+                            drawRect(brush = angledGradientBrush(palette.thumbMenu, listOf(0f, 0.64f, 1f), 156f, size.width, size.height))
+                        }
                 ) {
                     ThumbnailMenuLines(lineBrush = lineBrush, startPad = 13.dp, modifier = Modifier.fillMaxSize())
                 }
+                // 主页卡方向阴影:偏移 (−4dp, 0)。
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .offset(x = w * 0.8f - 4.dp)
+                        .drawBehind { drawThumbShadow() }
+                )
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .offset(x = w * 0.8f)
-                        .graphicsLayer {
-                            shadowElevation = 8.dp.toPx()
-                            shape = RoundedCornerShape(6.dp)
-                            clip = false
+                        .clip(RoundedCornerShape(6.dp))
+                        .drawBehind {
+                            drawRect(brush = angledGradientBrush(palette.thumbHome, listOf(0f, 0.6f, 1f), 160f, size.width, size.height))
                         }
-                        .background(homeBrush, RoundedCornerShape(6.dp))
                 )
             } else {
                 // 主页在下层全幅;菜单自左滑入,右侧露 20% 主页。
@@ -2197,23 +2336,29 @@ private fun DrawerModeThumbnail(
                     modifier = Modifier
                         .fillMaxSize()
                         .offset(x = -reveal)
-                        .then(
-                            if (modeKey == "overlay") {
-                                Modifier.graphicsLayer {
-                                    shadowElevation = 8.dp.toPx()
-                                    shape = RoundedCornerShape(topEnd = 6.dp, bottomEnd = 6.dp)
-                                    clip = false
-                                }
-                            } else {
-                                Modifier
-                            }
-                        )
-                        .background(
-                            menuBrush,
-                            if (modeKey == "full_page") RoundedCornerShape(0.dp) else RoundedCornerShape(topEnd = 6.dp, bottomEnd = 6.dp)
-                        )
                 ) {
-                    ThumbnailMenuLines(lineBrush = lineBrush, startPad = 13.dp + reveal, modifier = Modifier.fillMaxSize())
+                    if (modeKey == "overlay") {
+                        // 菜单方向阴影:偏移 (+4dp, 0)。
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .offset(x = 4.dp)
+                                .drawBehind { drawThumbShadow() }
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(
+                                if (modeKey == "full_page") RoundedCornerShape(0.dp)
+                                else RoundedCornerShape(topEnd = 6.dp, bottomEnd = 6.dp)
+                            )
+                            .drawBehind {
+                                drawRect(brush = angledGradientBrush(palette.thumbMenu, listOf(0f, 0.64f, 1f), 156f, size.width, size.height))
+                            }
+                    ) {
+                        ThumbnailMenuLines(lineBrush = lineBrush, startPad = 13.dp + reveal, modifier = Modifier.fillMaxSize())
+                    }
                 }
             }
         }
