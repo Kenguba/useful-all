@@ -220,7 +220,7 @@ fun SwipeLineSettingsScreen(
                                     while (true) {
                                         val event = awaitPointerEvent()
                                         val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                                        if (change.changedToUpIgnoreConsumed()) {
+                                        if (!change.pressed && change.previousPressed) {
                                             if (draggingLine) {
                                                 dragPercent?.let { latestOnChange.value(targetKey, it.roundToInt()) }
                                             }
