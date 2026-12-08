@@ -332,6 +332,7 @@ fun MainScreen(
             showAddAccount -> showAddAccount = false
             showAccountSettings -> showAccountSettings = false
             showManageAccounts -> showManageAccounts = false
+            drawerState.isOpen -> scope.launch { drawerState.close() }
             showAccountPanel -> showAccountPanel = false
             state.showSettingsScreen -> viewModel.closeSettings()
             state.composeOpen -> viewModel.closeCompose(saveCurrent = true)
@@ -347,7 +348,6 @@ fun MainScreen(
                 viewModel.selectDrawerFolder(DrawerFolder.ALL_MAIL)
                 if (unknownBackToDrawer) { unknownBackToDrawer = false; scope.launch { drawerState.open() } }
             }
-            drawerState.isOpen -> scope.launch { drawerState.close() }
         }
     }
 
@@ -358,500 +358,13 @@ fun MainScreen(
         if (state.drawerFolder != DrawerFolder.UNKNOWN_MAILS || state.currentTab != MainTab.ALL_MAILS) unknownBackToDrawer = false
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        AnimatedContent(
-        targetState = activeOverlay,
-        transitionSpec = {
-            val isForward = (targetState != TopOverlayScreen.MAIN && initialState == TopOverlayScreen.MAIN) ||
-                (initialState == TopOverlayScreen.DATA_PREVIEW && (targetState == TopOverlayScreen.SENDER_BALANCES || targetState == TopOverlayScreen.ADMIN_SYSTEM_SETTINGS || targetState == TopOverlayScreen.ADMIN_USERS))
-            val isBackward = (targetState == TopOverlayScreen.MAIN && initialState != TopOverlayScreen.MAIN) ||
-                ((initialState == TopOverlayScreen.SENDER_BALANCES || initialState == TopOverlayScreen.ADMIN_SYSTEM_SETTINGS || initialState == TopOverlayScreen.ADMIN_USERS) && targetState == TopOverlayScreen.DATA_PREVIEW)
-            if (isForward) {
-                (slideInHorizontally { it / 6 } + fadeIn()) togetherWith fadeOut()
-            } else if (isBackward) {
-                fadeIn() togetherWith (slideOutHorizontally { it / 6 } + fadeOut())
-            } else {
-                fadeIn() togetherWith fadeOut()
-            }
-        },
-        label = "jmail_overlay_transition"
-    ) { screen ->
-        when (screen) {
-            TopOverlayScreen.DATA_PREVIEW -> {
-                DataPreviewScreen(
-                    state = state,
-                    snackbarHostState = snackbarHostState,
-                    onBack = { viewModel.closeAdminCenter() },
-                    onRefreshStats = { viewModel.refreshAdminStatistics(userInitiated = true) }
-                )
-            }
-            TopOverlayScreen.SENDER_BALANCES -> {
-                SenderBalanceListScreen(
-                    state = state,
-                    snackbarHostState = snackbarHostState,
-                    onBack = { viewModel.closeSenderBalances() },
-                    onRefresh = { viewModel.refreshSenderBalances(isRefresh = true) },
-                    onEditSender = { item -> viewModel.openSenderConfig(item.address, item) }
-                )
-            }
-            TopOverlayScreen.ADMIN_SYSTEM_SETTINGS -> AdminSystemSettingsScreen(
-                state, snackbarHostState, { viewModel.closeAdminSystemSettings() },
-                { viewModel.refreshAdminUserSettings(it) }, { viewModel.saveAdminUserSettings(it) },
-                { viewModel.refreshAdminAccountSettings(it) }, { viewModel.saveAdminAccountSettings(it) },
-                { viewModel.refreshAdminIpBlacklistSettings(it) }, { viewModel.saveAdminIpBlacklistSettings(it) }
-            )
-            TopOverlayScreen.ADMIN_USERS -> AdminUsersScreen(state, snackbarHostState, viewModel)
-            TopOverlayScreen.SETTINGS -> {
-                SettingsScreen(
-                    state = state,
-                    snackbarHostState = snackbarHostState,
-                    onBack = { viewModel.closeSettings() },
-                    onUpdatePreferences = { viewModel.updatePreferences(it) },
-                    onClearAttachmentCache = { viewModel.clearAttachmentCache(context.cacheDir) }
-                )
-            }
-            TopOverlayScreen.COMPOSE -> {
-                ComposeScreen(
-                    draft = state.draft,
-                    authMode = state.session.authMode,
-                    availableFromAddresses = state.addresses.map { it.name },
-                    sendBalance = state.sendBalance,
-                    requestingSendAccess = state.requestingSendAccess,
-                    sending = state.sendingMail,
-                    snackbarHostState = snackbarHostState,
-                    onDraftChange = { viewModel.updateDraft(it) },
-                    onRequestSendAccess = { viewModel.requestSendMailAccess() },
-                    onSend = { viewModel.sendMail() },
-                    onBack = { viewModel.closeCompose(saveCurrent = true) },
-                    onDiscard = { viewModel.discardDraft() }
-                )
-            }
-            TopOverlayScreen.SENT_DETAIL -> {
-                val sent = state.selectedSentMail
-                if (sent != null) {
-                    SentMailDetailScreen(
-                        item = sent,
-                        onBack = { viewModel.closeSentMail() },
-                        onDelete = { viewModel.deleteSentMail(sent) }
-                    )
-                }
-            }
-            TopOverlayScreen.MAIL_DETAIL -> {
-                val selected = state.selectedMail
-                if (selected != null) {
-                    val dTrash = state.drawerFolder == DrawerFolder.TRASH
-                    val dSpam = state.drawerFolder == DrawerFolder.SPAM
-                    val dUnknown = state.drawerFolder == DrawerFolder.UNKNOWN_MAILS
-                    MailDetailScreen(
-                        mail = selected,
-                        authMode = state.session.authMode,
-                        readStatusEnabled = state.openSettings?.enableMailReadStatus == true,
-                        isStarred = selected.id in state.starredIds,
-                        defaultMailView = state.appPreferences.defaultMailView,
-                        reloading = state.reloadingMailDetail,
-                        onBack = { viewModel.closeMailDetail() },
-                        onDelete = {
-                            when {
-                                dTrash || dSpam -> viewModel.permanentlyDeleteMail(selected)
-                                dUnknown -> viewModel.deleteMail(selected)
-                                else -> viewModel.moveMailToTrash(selected)
-                            }
-                        },
-                        onToggleRead = { markUnread -> viewModel.toggleMailReadStatus(selected, markUnread) },
-                        onToggleStar = { viewModel.toggleStar(selected.id) },
-                        onReply = { viewModel.replyToMail(selected) },
-                        onForward = { viewModel.forwardMail(selected) },
-                        onReload = { viewModel.reloadSelectedMail() },
-                        onShowMessage = { viewModel.showMessage(it) },
-                        isTrash = dTrash,
-                        isSpam = dSpam,
-                        isUnknown = dUnknown,
-                        onMoveToSpam = { viewModel.moveMailToSpam(selected) },
-                        onRestore = { viewModel.restoreMail(selected) }
-                    )
-                }
-            }
-            TopOverlayScreen.MAIN -> {
-                MainScaffoldContent(
-                    context = context,
-                    state = state,
-                    viewModel = viewModel,
-                    drawerState = drawerState,
-                    snackbarHostState = snackbarHostState,
-                    swipeResetSignal = swipeResetSignal,
-                    mailListState = mailListState,
-                    fabExpanded = fabExpanded,
-                    isAdmin = isAdmin,
-                    inSingleMailboxView = inSingleMailboxView,
-                    avatarLabel = avatarLabel,
-                    canToggleRead = canToggleRead,
-                    onOpenCreateDialog = { showCreateDialog = true },
-                    onOpenAccountPanel = { showAccountPanel = true },
-                    onOpenSwipeLinePage = { showSwipeLinePage = true },
-                    onOpenDrawerModePage = { showDrawerModePage = true },
-                    onDrawerPageOpen = { backToDrawer = true },
-                    onUnknownDrawerPageOpen = { unknownBackToDrawer = true },
-                    onRequestDeleteMailbox = { pendingDeleteMailbox = it },
-                    onRequestClearInbox = { pendingClearInboxMailbox = it },
-                    onRequestClearSent = { pendingClearSentMailbox = it },
-                    onRequestPermDeleteMail = { pendingPermDeleteMail = it },
-                    onRequestBatchPermDelete = { showBatchPermDeleteConfirm = true },
-                    onRequestEmptyTrash = { showEmptyTrashConfirm = true }
-                )
-            }
-        }
-    }
 
-    if (showCreateDialog) {
-        CreateMailboxDialog(
-            domains = state.availableDomains,
-            onDismiss = { showCreateDialog = false },
-            onCreate = { name, domain, enablePrefix ->
-                viewModel.createMailbox(name, domain, enablePrefix) {
-                    showCreateDialog = false
-                }
-            }
-        )
-    }
-
-    pendingDeleteMailbox?.let { target ->
-        AlertDialog(
-            onDismissRequest = { pendingDeleteMailbox = null },
-            title = { Text("删除邮箱？") },
-            text = { Text("确定删除 ${target.name}？该邮箱下所有邮件与发件权限都会被一并清除，无法恢复。") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        pendingDeleteMailbox = null
-                        viewModel.deleteMailbox(target)
-                    }
-                ) {
-                    Text("删除", color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { pendingDeleteMailbox = null }) {
-                    Text("取消")
-                }
-            }
-        )
-    }
-
-    pendingClearInboxMailbox?.let { target ->
-        AlertDialog(
-            onDismissRequest = { pendingClearInboxMailbox = null },
-            title = { Text("清空收件箱？") },
-            text = { Text("确定清空 ${target.name} 的全部收件？此操作不可恢复，邮箱地址本身将保留。") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        pendingClearInboxMailbox = null
-                        viewModel.clearMailboxInbox(target)
-                    }
-                ) {
-                    Text("清空收件箱", color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { pendingClearInboxMailbox = null }) {
-                    Text("取消")
-                }
-            }
-        )
-    }
-
-    pendingClearSentMailbox?.let { target ->
-        AlertDialog(
-            onDismissRequest = { pendingClearSentMailbox = null },
-            title = { Text("清空发件箱？") },
-            text = { Text("确定清空 ${target.name} 的全部发件记录？此操作不可恢复。") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        pendingClearSentMailbox = null
-                        viewModel.clearMailboxSentItems(target)
-                    }
-                ) {
-                    Text("清空发件箱", color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { pendingClearSentMailbox = null }) {
-                    Text("取消")
-                }
-            }
-        )
-    }
-
-    pendingPermDeleteMail?.let { target ->
-        ConfirmDangerDialog("彻底删除这封邮件？", "彻底删除后将从服务器永久移除，无法恢复。", "彻底删除", {
-            pendingPermDeleteMail = null; viewModel.permanentlyDeleteMail(target)
-        }, { pendingPermDeleteMail = null })
-    }
-    if (showBatchPermDeleteConfirm) {
-        ConfirmDangerDialog("彻底删除选中的 ${state.selectedMailIds.size} 封邮件？", "彻底删除后将从服务器永久移除，无法恢复。", "彻底删除", {
-            showBatchPermDeleteConfirm = false; viewModel.permanentlyDeleteSelected()
-        }, { showBatchPermDeleteConfirm = false })
-    }
-    if (showEmptyTrashConfirm) {
-        val hint = if (state.trashState.hasMore) "（仍有未加载邮件，清空后可刷新继续处理）" else ""
-        ConfirmDangerDialog("清空垃圾箱？", "确定彻底删除当前垃圾箱列表中的 ${state.trashState.mails.size} 封邮件？此操作不可恢复。$hint", "清空垃圾箱", {
-            showEmptyTrashConfirm = false; viewModel.emptyTrash()
-        }, { showEmptyTrashConfirm = false })
-    }
-
-    if (showDeleteCurrentAddressConfirm) {
-        AlertDialog(
-            onDismissRequest = { showDeleteCurrentAddressConfirm = false },
-            title = { Text("注销当前邮箱？") },
-            text = { Text("确定永久注销 ${state.session.currentAddress}？所有邮件将被删除且无法恢复。") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showDeleteCurrentAddressConfirm = false
-                        closeAccountOverlays()
-                        viewModel.deleteCurrentAddress()
-                    }
-                ) {
-                    Text("确认注销", color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDeleteCurrentAddressConfirm = false }) {
-                    Text("取消")
-                }
-            }
-        )
-    }
-
-    if (state.senderConfigAddress != null) {
-        SenderConfigDialog(
-            address = state.senderConfigAddress,
-            loading = state.senderConfigLoading,
-            saving = state.senderConfigSaving,
-            initialBalance = state.senderConfigCurrent?.balance ?: 0,
-            initialEnabled = (state.senderConfigCurrent?.enabled ?: 0) != 0,
-            onDismiss = { viewModel.dismissSenderConfig() },
-            onSave = { balance, enabled ->
-                viewModel.saveSenderConfig(state.senderConfigAddress, balance, enabled)
-            }
-        )
-    }
-
-    if (state.credentialDialogAddress != null) {
-        AlertDialog(
-            onDismissRequest = { viewModel.dismissCredentialDialog() },
-            title = { Text("邮箱凭据 (JWT)") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = state.credentialDialogAddress,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    if (state.credentialDialogLoading) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                            Text("正在获取凭据...")
-                        }
-                    } else {
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant
-                        ) {
-                            Text(
-                                text = state.credentialDialogJwt.orEmpty(),
-                                style = MaterialTheme.typography.bodySmall,
-                                modifier = Modifier.padding(10.dp)
-                            )
-                        }
-                    }
-                }
-            },
-            confirmButton = {
-                if (!state.credentialDialogLoading && !state.credentialDialogJwt.isNullOrBlank()) {
-                    TextButton(
-                        onClick = {
-                            copyToClipboard(context, "Jmail JWT", state.credentialDialogJwt)
-                            viewModel.showMessage("已复制邮箱凭据")
-                            viewModel.dismissCredentialDialog()
-                        }
-                    ) {
-                        Text("复制凭据")
-                    }
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { viewModel.dismissCredentialDialog() }) {
-                    Text("关闭")
-                }
-            }
-        )
-    }
-
-        AnimatedVisibility(
-            visible = showAccountPanel,
-            enter = fadeIn() + slideInVertically { it / 20 },
-            exit = fadeOut() + slideOutVertically { it / 20 }
-        ) {
-            AccountPanelDialog(
-                state = state,
-                avatarLabel = avatarLabel,
-                initialAccountsExpanded = viewModel.isAccountsExpanded(),
-                onAccountsExpandedChange = viewModel::setAccountsExpanded,
-                onDismiss = closeAccountOverlays,
-                onSwitchAccount = { acc ->
-                    closeAccountOverlays()
-                    viewModel.switchAccount(acc)
-                },
-                onAddAccount = {
-                    addAccountAttempted = false
-                    addAccountWasLoading = false
-                    showAddAccount = true
-                },
-                onOpenManageAccounts = { showManageAccounts = true },
-                onOpenAccountSettings = { showAccountSettings = true },
-                onRefreshStats = { viewModel.refreshAdminStatistics(userInitiated = true) },
-                onRequestSendAccess = { viewModel.requestSendMailAccess() }
-            )
-        }
-
-        AnimatedVisibility(
-            visible = showManageAccounts,
-            enter = fadeIn() + slideInHorizontally { it / 6 },
-            exit = fadeOut() + slideOutHorizontally { it / 6 }
-        ) {
-            ManageAccountsScreen(
-                state = state,
-                onBack = { showManageAccounts = false },
-                onAddAccount = {
-                    addAccountAttempted = false
-                    addAccountWasLoading = false
-                    showAddAccount = true
-                },
-                onRemoveAccount = { acc, isCurrent -> if (isCurrent) closeAccountOverlays(); viewModel.removeSavedAccount(acc.id) }
-            )
-        }
-
-        AnimatedVisibility(
-            visible = showAccountSettings,
-            enter = fadeIn() + slideInHorizontally { it / 6 },
-            exit = fadeOut() + slideOutHorizontally { it / 6 }
-        ) {
-            AccountSettingsScreen(
-                state = state,
-                avatarLabel = avatarLabel,
-                onBack = { showAccountSettings = false },
-                onToggleNotif = viewModel::setCurrentAccountNotifEnabled,
-                onLogout = {
-                    closeAccountOverlays()
-                    viewModel.logout()
-                },
-                onDeleteCurrentAddress = { showDeleteCurrentAddressConfirm = true }
-            )
-        }
-
-        AnimatedVisibility(
-            visible = showAddAccount,
-            enter = fadeIn() + slideInHorizontally { it / 6 },
-            exit = fadeOut() + slideOutHorizontally { it / 6 }
-        ) {
-            val blankSession = remember(state.session.baseUrl, state.session.customAuth, state.session.authMode) {
-                SessionData(
-                    authMode = state.session.authMode,
-                    baseUrl = state.session.baseUrl.ifBlank { SessionData.DEFAULT_BASE_URL },
-                    customAuth = state.session.customAuth
-                )
-            }
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clickable(remember { MutableInteractionSource() }, null) {}
-            ) {
-                LoginScreen(
-                    initialSession = blankSession,
-                    openSettings = state.openSettings,
-                    availableDomains = state.availableDomains,
-                    loading = state.authLoading,
-                    error = if (addAccountAttempted) state.authError else null,
-                    onLoginAdmin = { baseUrl, password, customAuth ->
-                        addAccountAttempted = true
-                        viewModel.loginAdmin(baseUrl, password, customAuth)
-                    },
-                    onLoginJwt = { baseUrl, jwt, customAuth ->
-                        addAccountAttempted = true
-                        viewModel.loginAddressJwt(baseUrl, jwt, customAuth)
-                    },
-                    onCreatePublicAddress = { baseUrl, name, domain, customAuth ->
-                        addAccountAttempted = true
-                        viewModel.createPublicAddressAndLogin(baseUrl, name, domain, customAuth)
-                    },
-                    onBack = { showAddAccount = false }
-                )
-            }
-        }
-
-        if (showSwipeLinePage) {
-            SwipeLineSettingsScreen(
-                globalPercent = state.swipeLinePercent,
-                pagePercents = state.swipeLinePercents,
-                onPercentChange = { pageKey, v -> viewModel.setSwipeLinePercent(pageKey, v) },
-                onClearPagePercent = { viewModel.clearSwipeLinePercent(it) },
-                onBack = { showSwipeLinePage = false }
-            )
-        }
-
-        if (showDrawerModePage) {
-            DrawerModeSettingsScreen(
-                modeKey = state.drawerMode,
-                ratios = state.drawerRatios,
-                onModeChange = { viewModel.setDrawerMode(it) },
-                onRatioChange = { k, v -> viewModel.setDrawerRatio(k, v) },
-                onExperience = { showDrawerModePage = false },
-                onBack = { showDrawerModePage = false }
-            )
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun MainScaffoldContent(
-    context: Context,
-    state: JmailUiState,
-    viewModel: JmailViewModel,
-    drawerState: FollowDrawerState,
-    snackbarHostState: SnackbarHostState,
-    swipeResetSignal: Int,
-    mailListState: LazyListState,
-    fabExpanded: Boolean,
-    isAdmin: Boolean,
-    inSingleMailboxView: Boolean,
-    avatarLabel: String,
-    canToggleRead: Boolean,
-    onOpenCreateDialog: () -> Unit,
-    onOpenAccountPanel: () -> Unit,
-    onOpenSwipeLinePage: () -> Unit,
-    onOpenDrawerModePage: () -> Unit,
-    onDrawerPageOpen: () -> Unit,
-    onUnknownDrawerPageOpen: () -> Unit,
-    onRequestDeleteMailbox: (AddressItemDto) -> Unit,
-    onRequestClearInbox: (AddressItemDto) -> Unit,
-    onRequestClearSent: (AddressItemDto) -> Unit,
-    onRequestPermDeleteMail: (ParsedMail) -> Unit,
-    onRequestBatchPermDelete: () -> Unit,
-    onRequestEmptyTrash: () -> Unit
-) {
-    val scope = rememberCoroutineScope()
-    // 抽屉呼出通用路:openFromDrawer 关抽屉+登记来源+打开目标一处完成(返回自动回抽屉);switchInDrawer 只关抽屉+切换、不登记来源
-    val openFromDrawer: (() -> Unit) -> Unit = { open -> scope.launch { drawerState.close() }; onDrawerPageOpen(); open() }
-    val openUnknownFromDrawer: (() -> Unit) -> Unit = { open -> scope.launch { drawerState.close() }; onUnknownDrawerPageOpen(); open() }
-    val switchInDrawer: (() -> Unit) -> Unit = { act -> scope.launch { drawerState.close() }; act() }
+    // 侧边栏万用(方案 A):抽屉宿主上提到 MainScreen 根,账号面板等根层页同在宿主内、都可呼出抽屉
+    // 抽屉呼出通用路:openFromDrawer 关抽屉+登记来源+打开目标一处完成(返回自动回抽屉);switchInDrawer 只关抽屉+切换、不登记来源;两路都顺带关账号面板(抽屉里点项即明确导航,面板随之退场)
+    val openFromDrawer: (() -> Unit) -> Unit = { open -> scope.launch { drawerState.close() }; backToDrawer = true; closeAccountOverlays(); open() }
+    val openUnknownFromDrawer: (() -> Unit) -> Unit = { open -> scope.launch { drawerState.close() }; unknownBackToDrawer = true; closeAccountOverlays(); open() }
+    val switchInDrawer: (() -> Unit) -> Unit = { act -> scope.launch { drawerState.close() }; closeAccountOverlays(); act() }
     val isMailboxTab = isAdmin && state.currentTab == MainTab.MAILBOXES && !inSingleMailboxView
-    val zoneActive = remember { mutableStateOf(false) }
     // 面板宽按当前模式的宽度比例×屏宽(三档统一比例驱动,整页档默认 100 即全宽);FollowDrawer 锚点与 r 随此宽走。
     val drawerMode = FollowDrawerMode.fromKey(state.drawerMode)
     val drawerRatio = state.drawerRatios[state.drawerMode] ?: drawerMode.defaultRatio
@@ -1037,7 +550,7 @@ private fun MainScaffoldContent(
 
                         val selUnknown = !isMailboxTab && state.drawerFolder == DrawerFolder.UNKNOWN_MAILS
                         val adminTiles = listOf(
-                            DrawerGridTileData("创建邮箱", null, false, { openFromDrawer { onOpenCreateDialog() } }) {
+                            DrawerGridTileData("创建邮箱", null, false, { openFromDrawer { showCreateDialog = true } }) {
                                 DrawerLineIcon(DrawerIconKind.ADD_BOX, gridIconInk, 20.dp)
                             },
                             DrawerGridTileData(
@@ -1109,7 +622,7 @@ private fun MainScaffoldContent(
                         label = { Text("滑动分界线", fontSize = 14.5.sp, fontWeight = FontWeight.Normal) },
                         icon = { DrawerLineIcon(DrawerIconKind.SWIPE_LINE, itemIconInk) },
                         selected = false,
-                        onClick = { openFromDrawer { onOpenSwipeLinePage() } },
+                        onClick = { openFromDrawer { showSwipeLinePage = true } },
                         shape = navShape, colors = navColors, modifier = navMod
                     )
 
@@ -1117,7 +630,7 @@ private fun MainScaffoldContent(
                         label = { Text("侧边栏模式", fontSize = 14.5.sp, fontWeight = FontWeight.Normal) },
                         icon = { DrawerLineIcon(drawerModeIconKind(state.drawerMode), itemIconInk) },
                         selected = false,
-                        onClick = { openFromDrawer { onOpenDrawerModePage() } },
+                        onClick = { openFromDrawer { showDrawerModePage = true } },
                         shape = navShape, colors = navColors, modifier = navMod
                     )
 
@@ -1132,212 +645,696 @@ private fun MainScaffoldContent(
             }
         }
     ) {
-        SwipeZoneFeedbackLayer(zoneActive = zoneActive, linePercent = state.swipeLinePercentFor(swipeLinePageKey(state.drawerFolder, isMailboxTab)), drawerState = drawerState) {
-        Scaffold(
-            containerColor = MaterialTheme.colorScheme.background,
-            topBar = {
-                if (state.isSelectionMode) {
-                    val hasUnreadSelected = state.filteredMails.any { it.id in state.selectedMailIds && it.isUnread }
-                    val isTrash = state.drawerFolder == DrawerFolder.TRASH
-                    val isSpam = state.drawerFolder == DrawerFolder.SPAM
-                    val isUnknown = state.drawerFolder == DrawerFolder.UNKNOWN_MAILS
-                    val selectionMenuContent: (@Composable (dismiss: () -> Unit) -> Unit)? = if (isUnknown) null else { dismiss ->
-                        MailStateMenuItems(
-                            isTrash = isTrash, isSpam = isSpam, dismiss = dismiss,
-                            onRestore = { viewModel.batchRestoreSelected() },
-                            onMoveToSpam = { viewModel.batchMoveSelectedToSpam() },
-                            onPermDelete = onRequestBatchPermDelete
-                        )
-                    }
-                    SelectionTopBar(
-                        selectedCount = state.selectedMailIds.size,
-                        canToggleRead = canToggleRead,
-                        hasUnreadSelected = hasUnreadSelected,
-                        onClearSelection = { viewModel.clearSelection() },
-                        onDeleteSelected = { if (isTrash || isSpam) onRequestBatchPermDelete() else viewModel.batchDeleteSelected() },
-                        onToggleReadSelected = { viewModel.batchMarkReadSelected(markUnread = !hasUnreadSelected) },
-                        deleteContentDescription = if (isTrash || isSpam) "彻底删除选中邮件" else if (isUnknown) "删除选中邮件" else "移入垃圾箱",
-                        menuContent = selectionMenuContent
-                    )
+        Box(modifier = Modifier.fillMaxSize()) {
+            AnimatedContent(
+            targetState = activeOverlay,
+            transitionSpec = {
+                val isForward = (targetState != TopOverlayScreen.MAIN && initialState == TopOverlayScreen.MAIN) ||
+                    (initialState == TopOverlayScreen.DATA_PREVIEW && (targetState == TopOverlayScreen.SENDER_BALANCES || targetState == TopOverlayScreen.ADMIN_SYSTEM_SETTINGS || targetState == TopOverlayScreen.ADMIN_USERS))
+                val isBackward = (targetState == TopOverlayScreen.MAIN && initialState != TopOverlayScreen.MAIN) ||
+                    ((initialState == TopOverlayScreen.SENDER_BALANCES || initialState == TopOverlayScreen.ADMIN_SYSTEM_SETTINGS || initialState == TopOverlayScreen.ADMIN_USERS) && targetState == TopOverlayScreen.DATA_PREVIEW)
+                if (isForward) {
+                    (slideInHorizontally { it / 6 } + fadeIn()) togetherWith fadeOut()
+                } else if (isBackward) {
+                    fadeIn() togetherWith (slideOutHorizontally { it / 6 } + fadeOut())
                 } else {
-                    GmailSearchTopBar(
-                        query = if (isMailboxTab) state.addressSearchQuery else state.mailSearchQuery,
-                        placeholder = when {
-                            isMailboxTab -> "按地址关键字搜索邮箱"
-                            state.drawerFolder == DrawerFolder.SPAM -> "搜索垃圾邮件"
-                            state.drawerFolder == DrawerFolder.TRASH -> "搜索垃圾箱"
-                            inSingleMailboxView -> "在 ${state.activeMailboxFilter} 中搜索"
-                            state.drawerFolder == DrawerFolder.STARRED -> "搜索星标邮件"
-                            state.drawerFolder == DrawerFolder.SENT -> "搜索已发邮件"
-                            state.drawerFolder == DrawerFolder.UNKNOWN_MAILS -> "搜索未知邮件"
-                            else -> "在邮件中搜索"
-                        },
-                        avatarLabel = avatarLabel,
-                        showBackButton = inSingleMailboxView,
-                        onMenuOrBackClick = {
-                            if (inSingleMailboxView) {
-                                viewModel.closeMailbox()
-                            } else {
-                                scope.launch { drawerState.open() }
-                            }
-                        },
-                        onQueryChange = { q ->
-                            if (isMailboxTab) {
-                                viewModel.updateAddressSearchQuery(q)
-                            } else {
-                                viewModel.updateMailSearchQuery(q)
-                            }
-                        },
-                        onSearchAction = {
-                            if (isMailboxTab) {
-                                viewModel.executeAddressSearch()
-                            }
-                        },
-                        onClearQuery = {
-                            if (isMailboxTab) {
-                                viewModel.updateAddressSearchQuery("")
-                                viewModel.executeAddressSearch()
-                            } else {
-                                viewModel.updateMailSearchQuery("")
-                            }
-                        },
-                        onAvatarClick = onOpenAccountPanel
-                    )
+                    fadeIn() togetherWith fadeOut()
                 }
             },
-            bottomBar = {
-                if (isAdmin && !inSingleMailboxView && !state.isSelectionMode) {
-                    JmailCompactBottomBar(
-                        isAllMails = state.currentTab == MainTab.ALL_MAILS,
-                        unreadCount = state.unreadCount,
-                        onSelectAllMails = { viewModel.selectTab(MainTab.ALL_MAILS) },
-                        onSelectMailboxes = { viewModel.selectTab(MainTab.MAILBOXES) }
+            label = "jmail_overlay_transition"
+        ) { screen ->
+            when (screen) {
+                TopOverlayScreen.DATA_PREVIEW -> {
+                    DataPreviewScreen(
+                        state = state,
+                        snackbarHostState = snackbarHostState,
+                        onBack = { viewModel.closeAdminCenter() },
+                        onRefreshStats = { viewModel.refreshAdminStatistics(userInitiated = true) }
+                    )
+                }
+                TopOverlayScreen.SENDER_BALANCES -> {
+                    SenderBalanceListScreen(
+                        state = state,
+                        snackbarHostState = snackbarHostState,
+                        onBack = { viewModel.closeSenderBalances() },
+                        onRefresh = { viewModel.refreshSenderBalances(isRefresh = true) },
+                        onEditSender = { item -> viewModel.openSenderConfig(item.address, item) }
+                    )
+                }
+                TopOverlayScreen.ADMIN_SYSTEM_SETTINGS -> AdminSystemSettingsScreen(
+                    state, snackbarHostState, { viewModel.closeAdminSystemSettings() },
+                    { viewModel.refreshAdminUserSettings(it) }, { viewModel.saveAdminUserSettings(it) },
+                    { viewModel.refreshAdminAccountSettings(it) }, { viewModel.saveAdminAccountSettings(it) },
+                    { viewModel.refreshAdminIpBlacklistSettings(it) }, { viewModel.saveAdminIpBlacklistSettings(it) }
+                )
+                TopOverlayScreen.ADMIN_USERS -> AdminUsersScreen(state, snackbarHostState, viewModel)
+                TopOverlayScreen.SETTINGS -> {
+                    SettingsScreen(
+                        state = state,
+                        snackbarHostState = snackbarHostState,
+                        onBack = { viewModel.closeSettings() },
+                        onUpdatePreferences = { viewModel.updatePreferences(it) },
+                        onClearAttachmentCache = { viewModel.clearAttachmentCache(context.cacheDir) }
+                    )
+                }
+                TopOverlayScreen.COMPOSE -> {
+                    ComposeScreen(
+                        draft = state.draft,
+                        authMode = state.session.authMode,
+                        availableFromAddresses = state.addresses.map { it.name },
+                        sendBalance = state.sendBalance,
+                        requestingSendAccess = state.requestingSendAccess,
+                        sending = state.sendingMail,
+                        snackbarHostState = snackbarHostState,
+                        onDraftChange = { viewModel.updateDraft(it) },
+                        onRequestSendAccess = { viewModel.requestSendMailAccess() },
+                        onSend = { viewModel.sendMail() },
+                        onBack = { viewModel.closeCompose(saveCurrent = true) },
+                        onDiscard = { viewModel.discardDraft() }
+                    )
+                }
+                TopOverlayScreen.SENT_DETAIL -> {
+                    val sent = state.selectedSentMail
+                    if (sent != null) {
+                        SentMailDetailScreen(
+                            item = sent,
+                            onBack = { viewModel.closeSentMail() },
+                            onDelete = { viewModel.deleteSentMail(sent) }
+                        )
+                    }
+                }
+                TopOverlayScreen.MAIL_DETAIL -> {
+                    val selected = state.selectedMail
+                    if (selected != null) {
+                        val dTrash = state.drawerFolder == DrawerFolder.TRASH
+                        val dSpam = state.drawerFolder == DrawerFolder.SPAM
+                        val dUnknown = state.drawerFolder == DrawerFolder.UNKNOWN_MAILS
+                        MailDetailScreen(
+                            mail = selected,
+                            authMode = state.session.authMode,
+                            readStatusEnabled = state.openSettings?.enableMailReadStatus == true,
+                            isStarred = selected.id in state.starredIds,
+                            defaultMailView = state.appPreferences.defaultMailView,
+                            reloading = state.reloadingMailDetail,
+                            onBack = { viewModel.closeMailDetail() },
+                            onDelete = {
+                                when {
+                                    dTrash || dSpam -> viewModel.permanentlyDeleteMail(selected)
+                                    dUnknown -> viewModel.deleteMail(selected)
+                                    else -> viewModel.moveMailToTrash(selected)
+                                }
+                            },
+                            onToggleRead = { markUnread -> viewModel.toggleMailReadStatus(selected, markUnread) },
+                            onToggleStar = { viewModel.toggleStar(selected.id) },
+                            onReply = { viewModel.replyToMail(selected) },
+                            onForward = { viewModel.forwardMail(selected) },
+                            onReload = { viewModel.reloadSelectedMail() },
+                            onShowMessage = { viewModel.showMessage(it) },
+                            isTrash = dTrash,
+                            isSpam = dSpam,
+                            isUnknown = dUnknown,
+                            onMoveToSpam = { viewModel.moveMailToSpam(selected) },
+                            onRestore = { viewModel.restoreMail(selected) }
+                        )
+                    }
+                }
+                TopOverlayScreen.MAIN -> {
+                    MainScaffoldContent(
+                        context = context,
+                        state = state,
+                        viewModel = viewModel,
+                        drawerState = drawerState,
+                        snackbarHostState = snackbarHostState,
+                        swipeResetSignal = swipeResetSignal,
+                        mailListState = mailListState,
+                        fabExpanded = fabExpanded,
+                        isAdmin = isAdmin,
+                        inSingleMailboxView = inSingleMailboxView,
+                        avatarLabel = avatarLabel,
+                        canToggleRead = canToggleRead,
+                        onOpenCreateDialog = { showCreateDialog = true },
+                        onOpenAccountPanel = { showAccountPanel = true },
+                        onRequestDeleteMailbox = { pendingDeleteMailbox = it },
+                        onRequestClearInbox = { pendingClearInboxMailbox = it },
+                        onRequestClearSent = { pendingClearSentMailbox = it },
+                        onRequestPermDeleteMail = { pendingPermDeleteMail = it },
+                        onRequestBatchPermDelete = { showBatchPermDeleteConfirm = true },
+                        onRequestEmptyTrash = { showEmptyTrashConfirm = true }
                     )
                 }
             }
-        ) { innerPadding ->
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-            ) {
-                when {
-                    isMailboxTab -> {
-                        MailboxListPane(
-                            state = state,
-                            onRefresh = { viewModel.refreshAddresses(isPullRefresh = true) },
-                            onLoadMore = { viewModel.loadMoreAddresses() },
-                            onOpenMailbox = { addr -> viewModel.openMailbox(addr) },
-                            onCopyAddress = { addr ->
-                                copyToClipboard(context, "Jmail Address", addr)
-                                viewModel.showMessage("已复制：$addr")
-                            },
-                            onViewCredential = { item -> viewModel.loadAddressCredential(item) },
-                            onConfigSender = { item -> viewModel.openSenderConfig(item.name) },
-                            onClearInbox = onRequestClearInbox,
-                            onClearSentItems = onRequestClearSent,
-                            onDeleteMailbox = onRequestDeleteMailbox,
-                            drawerState = drawerState,
-                            zoneActive = zoneActive
-                        )
-                    }
-                    state.drawerFolder == DrawerFolder.SENT -> {
-                        SendboxListPane(
-                            state = state,
-                            onRefresh = { viewModel.refreshSendbox(isPullRefresh = true) },
-                            onLoadMore = { viewModel.loadMoreSendbox() },
-                            onSelectSentMail = { viewModel.selectSentMail(it) },
-                            drawerState = drawerState,
-                            zoneActive = zoneActive
-                        )
-                    }
-                    else -> {
-                        MailListPane(
-                            state = state,
-                            listState = mailListState,
-                            isAdmin = isAdmin,
-                            onRefresh = {
-                                when (state.drawerFolder) {
-                                    DrawerFolder.UNKNOWN_MAILS -> viewModel.refreshUnknownMails(isPullRefresh = true)
-                                    DrawerFolder.TRASH, DrawerFolder.SPAM -> {
-                                        viewModel.refreshStateFolder(state.drawerFolder, isPullRefresh = true)
-                                        viewModel.refreshFolderCounts()
-                                    }
-                                    else -> {
-                                        viewModel.refreshMails(isPullRefresh = true)
-                                        viewModel.refreshFolderCounts()
-                                    }
-                                }
-                            },
-                            onLoadMore = { viewModel.loadMoreMails() },
-                            onSelectMail = { mail ->
-                                if (state.isSelectionMode) {
-                                    viewModel.toggleMailSelection(mail.id)
-                                } else {
-                                    viewModel.selectMail(mail)
-                                }
-                            },
-                            onLongClickMail = { mail -> viewModel.toggleMailSelection(mail.id) },
-                            onAvatarClickMail = { mail -> viewModel.toggleMailSelection(mail.id) },
-                            onStarClick = { mail -> viewModel.toggleStar(mail.id) },
-                            onSwipeDelete = { mail ->
-                                if (state.drawerFolder == DrawerFolder.TRASH || state.drawerFolder == DrawerFolder.SPAM) onRequestPermDeleteMail(mail)
-                                else viewModel.swipeDeleteMail(mail)
-                            },
-                            drawerState = drawerState,
-                            zoneActive = zoneActive,
-                            onMoveToSpam = { viewModel.moveMailToSpam(it) },
-                            onRestoreMail = { viewModel.restoreMail(it) },
-                            onRequestPermDelete = onRequestPermDeleteMail,
-                            onRequestEmptyTrash = onRequestEmptyTrash,
-                            onToggleSelectAll = { viewModel.toggleSelectAllFiltered() },
-                            onToggleFilterBar = { viewModel.toggleFilterBar() },
-                            onQuickFilterChange = { viewModel.setQuickFilter(it) },
-                            onSelectMailboxFilter = { addr -> viewModel.selectMailboxFilterFromChip(addr) },
-                            swipeResetSignal = swipeResetSignal
-                        )
+        }
+
+        if (showCreateDialog) {
+            CreateMailboxDialog(
+                domains = state.availableDomains,
+                onDismiss = { showCreateDialog = false },
+                onCreate = { name, domain, enablePrefix ->
+                    viewModel.createMailbox(name, domain, enablePrefix) {
+                        showCreateDialog = false
                     }
                 }
-                Column(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .fillMaxWidth()
-                        .animateContentSize(animationSpec = tween(180))
-                ) {
-                    if (!state.isSelectionMode) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 14.dp, end = 16.dp, bottom = 18.dp),
-                            contentAlignment = Alignment.CenterEnd
-                        ) {
-                            if (isMailboxTab) {
-                                ExtendedFloatingActionButton(
-                                    onClick = onOpenCreateDialog,
-                                    icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                                    text = { Text("新建邮箱") },
-                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    shape = RoundedCornerShape(16.dp)
-                                )
-                            } else {
-                                ExtendedFloatingActionButton(
-                                    onClick = { viewModel.openCompose() },
-                                    expanded = fabExpanded,
-                                    icon = { Icon(Icons.Default.Edit, contentDescription = "写邮件") },
-                                    text = { Text("写邮件") },
-                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    shape = RoundedCornerShape(16.dp)
+            )
+        }
+
+        pendingDeleteMailbox?.let { target ->
+            AlertDialog(
+                onDismissRequest = { pendingDeleteMailbox = null },
+                title = { Text("删除邮箱？") },
+                text = { Text("确定删除 ${target.name}？该邮箱下所有邮件与发件权限都会被一并清除，无法恢复。") },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            pendingDeleteMailbox = null
+                            viewModel.deleteMailbox(target)
+                        }
+                    ) {
+                        Text("删除", color = MaterialTheme.colorScheme.error)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { pendingDeleteMailbox = null }) {
+                        Text("取消")
+                    }
+                }
+            )
+        }
+
+        pendingClearInboxMailbox?.let { target ->
+            AlertDialog(
+                onDismissRequest = { pendingClearInboxMailbox = null },
+                title = { Text("清空收件箱？") },
+                text = { Text("确定清空 ${target.name} 的全部收件？此操作不可恢复，邮箱地址本身将保留。") },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            pendingClearInboxMailbox = null
+                            viewModel.clearMailboxInbox(target)
+                        }
+                    ) {
+                        Text("清空收件箱", color = MaterialTheme.colorScheme.error)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { pendingClearInboxMailbox = null }) {
+                        Text("取消")
+                    }
+                }
+            )
+        }
+
+        pendingClearSentMailbox?.let { target ->
+            AlertDialog(
+                onDismissRequest = { pendingClearSentMailbox = null },
+                title = { Text("清空发件箱？") },
+                text = { Text("确定清空 ${target.name} 的全部发件记录？此操作不可恢复。") },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            pendingClearSentMailbox = null
+                            viewModel.clearMailboxSentItems(target)
+                        }
+                    ) {
+                        Text("清空发件箱", color = MaterialTheme.colorScheme.error)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { pendingClearSentMailbox = null }) {
+                        Text("取消")
+                    }
+                }
+            )
+        }
+
+        pendingPermDeleteMail?.let { target ->
+            ConfirmDangerDialog("彻底删除这封邮件？", "彻底删除后将从服务器永久移除，无法恢复。", "彻底删除", {
+                pendingPermDeleteMail = null; viewModel.permanentlyDeleteMail(target)
+            }, { pendingPermDeleteMail = null })
+        }
+        if (showBatchPermDeleteConfirm) {
+            ConfirmDangerDialog("彻底删除选中的 ${state.selectedMailIds.size} 封邮件？", "彻底删除后将从服务器永久移除，无法恢复。", "彻底删除", {
+                showBatchPermDeleteConfirm = false; viewModel.permanentlyDeleteSelected()
+            }, { showBatchPermDeleteConfirm = false })
+        }
+        if (showEmptyTrashConfirm) {
+            val hint = if (state.trashState.hasMore) "（仍有未加载邮件，清空后可刷新继续处理）" else ""
+            ConfirmDangerDialog("清空垃圾箱？", "确定彻底删除当前垃圾箱列表中的 ${state.trashState.mails.size} 封邮件？此操作不可恢复。$hint", "清空垃圾箱", {
+                showEmptyTrashConfirm = false; viewModel.emptyTrash()
+            }, { showEmptyTrashConfirm = false })
+        }
+
+        if (showDeleteCurrentAddressConfirm) {
+            AlertDialog(
+                onDismissRequest = { showDeleteCurrentAddressConfirm = false },
+                title = { Text("注销当前邮箱？") },
+                text = { Text("确定永久注销 ${state.session.currentAddress}？所有邮件将被删除且无法恢复。") },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            showDeleteCurrentAddressConfirm = false
+                            closeAccountOverlays()
+                            viewModel.deleteCurrentAddress()
+                        }
+                    ) {
+                        Text("确认注销", color = MaterialTheme.colorScheme.error)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showDeleteCurrentAddressConfirm = false }) {
+                        Text("取消")
+                    }
+                }
+            )
+        }
+
+        if (state.senderConfigAddress != null) {
+            SenderConfigDialog(
+                address = state.senderConfigAddress,
+                loading = state.senderConfigLoading,
+                saving = state.senderConfigSaving,
+                initialBalance = state.senderConfigCurrent?.balance ?: 0,
+                initialEnabled = (state.senderConfigCurrent?.enabled ?: 0) != 0,
+                onDismiss = { viewModel.dismissSenderConfig() },
+                onSave = { balance, enabled ->
+                    viewModel.saveSenderConfig(state.senderConfigAddress, balance, enabled)
+                }
+            )
+        }
+
+        if (state.credentialDialogAddress != null) {
+            AlertDialog(
+                onDismissRequest = { viewModel.dismissCredentialDialog() },
+                title = { Text("邮箱凭据 (JWT)") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = state.credentialDialogAddress,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        if (state.credentialDialogLoading) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                                Text("正在获取凭据...")
+                            }
+                        } else {
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant
+                            ) {
+                                Text(
+                                    text = state.credentialDialogJwt.orEmpty(),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    modifier = Modifier.padding(10.dp)
                                 )
                             }
                         }
                     }
-                    JmailSnackbarHost(hostState = snackbarHostState)
+                },
+                confirmButton = {
+                    if (!state.credentialDialogLoading && !state.credentialDialogJwt.isNullOrBlank()) {
+                        TextButton(
+                            onClick = {
+                                copyToClipboard(context, "Jmail JWT", state.credentialDialogJwt)
+                                viewModel.showMessage("已复制邮箱凭据")
+                                viewModel.dismissCredentialDialog()
+                            }
+                        ) {
+                            Text("复制凭据")
+                        }
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { viewModel.dismissCredentialDialog() }) {
+                        Text("关闭")
+                    }
+                }
+            )
+        }
+
+            AnimatedVisibility(
+                visible = showAccountPanel,
+                enter = fadeIn() + slideInVertically { it / 20 },
+                exit = fadeOut() + slideOutVertically { it / 20 }
+            ) {
+                AccountPanelDialog(
+                    state = state,
+                    drawerState = drawerState,
+                    avatarLabel = avatarLabel,
+                    initialAccountsExpanded = viewModel.isAccountsExpanded(),
+                    onAccountsExpandedChange = viewModel::setAccountsExpanded,
+                    onDismiss = closeAccountOverlays,
+                    onSwitchAccount = { acc ->
+                        closeAccountOverlays()
+                        viewModel.switchAccount(acc)
+                    },
+                    onAddAccount = {
+                        addAccountAttempted = false
+                        addAccountWasLoading = false
+                        showAddAccount = true
+                    },
+                    onOpenManageAccounts = { showManageAccounts = true },
+                    onOpenAccountSettings = { showAccountSettings = true },
+                    onRefreshStats = { viewModel.refreshAdminStatistics(userInitiated = true) },
+                    onRequestSendAccess = { viewModel.requestSendMailAccess() }
+                )
+            }
+
+            AnimatedVisibility(
+                visible = showManageAccounts,
+                enter = fadeIn() + slideInHorizontally { it / 6 },
+                exit = fadeOut() + slideOutHorizontally { it / 6 }
+            ) {
+                ManageAccountsScreen(
+                    state = state,
+                    onBack = { showManageAccounts = false },
+                    onAddAccount = {
+                        addAccountAttempted = false
+                        addAccountWasLoading = false
+                        showAddAccount = true
+                    },
+                    onRemoveAccount = { acc, isCurrent -> if (isCurrent) closeAccountOverlays(); viewModel.removeSavedAccount(acc.id) }
+                )
+            }
+
+            AnimatedVisibility(
+                visible = showAccountSettings,
+                enter = fadeIn() + slideInHorizontally { it / 6 },
+                exit = fadeOut() + slideOutHorizontally { it / 6 }
+            ) {
+                AccountSettingsScreen(
+                    state = state,
+                    avatarLabel = avatarLabel,
+                    onBack = { showAccountSettings = false },
+                    onToggleNotif = viewModel::setCurrentAccountNotifEnabled,
+                    onLogout = {
+                        closeAccountOverlays()
+                        viewModel.logout()
+                    },
+                    onDeleteCurrentAddress = { showDeleteCurrentAddressConfirm = true }
+                )
+            }
+
+            AnimatedVisibility(
+                visible = showAddAccount,
+                enter = fadeIn() + slideInHorizontally { it / 6 },
+                exit = fadeOut() + slideOutHorizontally { it / 6 }
+            ) {
+                val blankSession = remember(state.session.baseUrl, state.session.customAuth, state.session.authMode) {
+                    SessionData(
+                        authMode = state.session.authMode,
+                        baseUrl = state.session.baseUrl.ifBlank { SessionData.DEFAULT_BASE_URL },
+                        customAuth = state.session.customAuth
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clickable(remember { MutableInteractionSource() }, null) {}
+                ) {
+                    LoginScreen(
+                        initialSession = blankSession,
+                        openSettings = state.openSettings,
+                        availableDomains = state.availableDomains,
+                        loading = state.authLoading,
+                        error = if (addAccountAttempted) state.authError else null,
+                        onLoginAdmin = { baseUrl, password, customAuth ->
+                            addAccountAttempted = true
+                            viewModel.loginAdmin(baseUrl, password, customAuth)
+                        },
+                        onLoginJwt = { baseUrl, jwt, customAuth ->
+                            addAccountAttempted = true
+                            viewModel.loginAddressJwt(baseUrl, jwt, customAuth)
+                        },
+                        onCreatePublicAddress = { baseUrl, name, domain, customAuth ->
+                            addAccountAttempted = true
+                            viewModel.createPublicAddressAndLogin(baseUrl, name, domain, customAuth)
+                        },
+                        onBack = { showAddAccount = false }
+                    )
                 }
             }
+
+            if (showSwipeLinePage) {
+                SwipeLineSettingsScreen(
+                    globalPercent = state.swipeLinePercent,
+                    pagePercents = state.swipeLinePercents,
+                    onPercentChange = { pageKey, v -> viewModel.setSwipeLinePercent(pageKey, v) },
+                    onClearPagePercent = { viewModel.clearSwipeLinePercent(it) },
+                    onBack = { showSwipeLinePage = false }
+                )
+            }
+
+            if (showDrawerModePage) {
+                DrawerModeSettingsScreen(
+                    modeKey = state.drawerMode,
+                    ratios = state.drawerRatios,
+                    onModeChange = { viewModel.setDrawerMode(it) },
+                    onRatioChange = { k, v -> viewModel.setDrawerRatio(k, v) },
+                    onExperience = { showDrawerModePage = false },
+                    onBack = { showDrawerModePage = false }
+                )
+            }
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun MainScaffoldContent(
+    context: Context,
+    state: JmailUiState,
+    viewModel: JmailViewModel,
+    drawerState: FollowDrawerState,
+    snackbarHostState: SnackbarHostState,
+    swipeResetSignal: Int,
+    mailListState: LazyListState,
+    fabExpanded: Boolean,
+    isAdmin: Boolean,
+    inSingleMailboxView: Boolean,
+    avatarLabel: String,
+    canToggleRead: Boolean,
+    onOpenCreateDialog: () -> Unit,
+    onOpenAccountPanel: () -> Unit,
+    onRequestDeleteMailbox: (AddressItemDto) -> Unit,
+    onRequestClearInbox: (AddressItemDto) -> Unit,
+    onRequestClearSent: (AddressItemDto) -> Unit,
+    onRequestPermDeleteMail: (ParsedMail) -> Unit,
+    onRequestBatchPermDelete: () -> Unit,
+    onRequestEmptyTrash: () -> Unit
+) {
+    val scope = rememberCoroutineScope()
+    val isMailboxTab = isAdmin && state.currentTab == MainTab.MAILBOXES && !inSingleMailboxView
+    val zoneActive = remember { mutableStateOf(false) }
+
+    SwipeZoneFeedbackLayer(zoneActive = zoneActive, linePercent = state.swipeLinePercentFor(swipeLinePageKey(state.drawerFolder, isMailboxTab)), drawerState = drawerState) {
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            if (state.isSelectionMode) {
+                val hasUnreadSelected = state.filteredMails.any { it.id in state.selectedMailIds && it.isUnread }
+                val isTrash = state.drawerFolder == DrawerFolder.TRASH
+                val isSpam = state.drawerFolder == DrawerFolder.SPAM
+                val isUnknown = state.drawerFolder == DrawerFolder.UNKNOWN_MAILS
+                val selectionMenuContent: (@Composable (dismiss: () -> Unit) -> Unit)? = if (isUnknown) null else { dismiss ->
+                    MailStateMenuItems(
+                        isTrash = isTrash, isSpam = isSpam, dismiss = dismiss,
+                        onRestore = { viewModel.batchRestoreSelected() },
+                        onMoveToSpam = { viewModel.batchMoveSelectedToSpam() },
+                        onPermDelete = onRequestBatchPermDelete
+                    )
+                }
+                SelectionTopBar(
+                    selectedCount = state.selectedMailIds.size,
+                    canToggleRead = canToggleRead,
+                    hasUnreadSelected = hasUnreadSelected,
+                    onClearSelection = { viewModel.clearSelection() },
+                    onDeleteSelected = { if (isTrash || isSpam) onRequestBatchPermDelete() else viewModel.batchDeleteSelected() },
+                    onToggleReadSelected = { viewModel.batchMarkReadSelected(markUnread = !hasUnreadSelected) },
+                    deleteContentDescription = if (isTrash || isSpam) "彻底删除选中邮件" else if (isUnknown) "删除选中邮件" else "移入垃圾箱",
+                    menuContent = selectionMenuContent
+                )
+            } else {
+                GmailSearchTopBar(
+                    query = if (isMailboxTab) state.addressSearchQuery else state.mailSearchQuery,
+                    placeholder = when {
+                        isMailboxTab -> "按地址关键字搜索邮箱"
+                        state.drawerFolder == DrawerFolder.SPAM -> "搜索垃圾邮件"
+                        state.drawerFolder == DrawerFolder.TRASH -> "搜索垃圾箱"
+                        inSingleMailboxView -> "在 ${state.activeMailboxFilter} 中搜索"
+                        state.drawerFolder == DrawerFolder.STARRED -> "搜索星标邮件"
+                        state.drawerFolder == DrawerFolder.SENT -> "搜索已发邮件"
+                        state.drawerFolder == DrawerFolder.UNKNOWN_MAILS -> "搜索未知邮件"
+                        else -> "在邮件中搜索"
+                    },
+                    avatarLabel = avatarLabel,
+                    showBackButton = inSingleMailboxView,
+                    onMenuOrBackClick = {
+                        if (inSingleMailboxView) {
+                            viewModel.closeMailbox()
+                        } else {
+                            scope.launch { drawerState.open() }
+                        }
+                    },
+                    onQueryChange = { q ->
+                        if (isMailboxTab) {
+                            viewModel.updateAddressSearchQuery(q)
+                        } else {
+                            viewModel.updateMailSearchQuery(q)
+                        }
+                    },
+                    onSearchAction = {
+                        if (isMailboxTab) {
+                            viewModel.executeAddressSearch()
+                        }
+                    },
+                    onClearQuery = {
+                        if (isMailboxTab) {
+                            viewModel.updateAddressSearchQuery("")
+                            viewModel.executeAddressSearch()
+                        } else {
+                            viewModel.updateMailSearchQuery("")
+                        }
+                    },
+                    onAvatarClick = onOpenAccountPanel
+                )
+            }
+        },
+        bottomBar = {
+            if (isAdmin && !inSingleMailboxView && !state.isSelectionMode) {
+                JmailCompactBottomBar(
+                    isAllMails = state.currentTab == MainTab.ALL_MAILS,
+                    unreadCount = state.unreadCount,
+                    onSelectAllMails = { viewModel.selectTab(MainTab.ALL_MAILS) },
+                    onSelectMailboxes = { viewModel.selectTab(MainTab.MAILBOXES) }
+                )
+            }
         }
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            when {
+                isMailboxTab -> {
+                    MailboxListPane(
+                        state = state,
+                        onRefresh = { viewModel.refreshAddresses(isPullRefresh = true) },
+                        onLoadMore = { viewModel.loadMoreAddresses() },
+                        onOpenMailbox = { addr -> viewModel.openMailbox(addr) },
+                        onCopyAddress = { addr ->
+                            copyToClipboard(context, "Jmail Address", addr)
+                            viewModel.showMessage("已复制：$addr")
+                        },
+                        onViewCredential = { item -> viewModel.loadAddressCredential(item) },
+                        onConfigSender = { item -> viewModel.openSenderConfig(item.name) },
+                        onClearInbox = onRequestClearInbox,
+                        onClearSentItems = onRequestClearSent,
+                        onDeleteMailbox = onRequestDeleteMailbox,
+                        drawerState = drawerState,
+                        zoneActive = zoneActive
+                    )
+                }
+                state.drawerFolder == DrawerFolder.SENT -> {
+                    SendboxListPane(
+                        state = state,
+                        onRefresh = { viewModel.refreshSendbox(isPullRefresh = true) },
+                        onLoadMore = { viewModel.loadMoreSendbox() },
+                        onSelectSentMail = { viewModel.selectSentMail(it) },
+                        drawerState = drawerState,
+                        zoneActive = zoneActive
+                    )
+                }
+                else -> {
+                    MailListPane(
+                        state = state,
+                        listState = mailListState,
+                        isAdmin = isAdmin,
+                        onRefresh = {
+                            when (state.drawerFolder) {
+                                DrawerFolder.UNKNOWN_MAILS -> viewModel.refreshUnknownMails(isPullRefresh = true)
+                                DrawerFolder.TRASH, DrawerFolder.SPAM -> {
+                                    viewModel.refreshStateFolder(state.drawerFolder, isPullRefresh = true)
+                                    viewModel.refreshFolderCounts()
+                                }
+                                else -> {
+                                    viewModel.refreshMails(isPullRefresh = true)
+                                    viewModel.refreshFolderCounts()
+                                }
+                            }
+                        },
+                        onLoadMore = { viewModel.loadMoreMails() },
+                        onSelectMail = { mail ->
+                            if (state.isSelectionMode) {
+                                viewModel.toggleMailSelection(mail.id)
+                            } else {
+                                viewModel.selectMail(mail)
+                            }
+                        },
+                        onLongClickMail = { mail -> viewModel.toggleMailSelection(mail.id) },
+                        onAvatarClickMail = { mail -> viewModel.toggleMailSelection(mail.id) },
+                        onStarClick = { mail -> viewModel.toggleStar(mail.id) },
+                        onSwipeDelete = { mail ->
+                            if (state.drawerFolder == DrawerFolder.TRASH || state.drawerFolder == DrawerFolder.SPAM) onRequestPermDeleteMail(mail)
+                            else viewModel.swipeDeleteMail(mail)
+                        },
+                        drawerState = drawerState,
+                        zoneActive = zoneActive,
+                        onMoveToSpam = { viewModel.moveMailToSpam(it) },
+                        onRestoreMail = { viewModel.restoreMail(it) },
+                        onRequestPermDelete = onRequestPermDeleteMail,
+                        onRequestEmptyTrash = onRequestEmptyTrash,
+                        onToggleSelectAll = { viewModel.toggleSelectAllFiltered() },
+                        onToggleFilterBar = { viewModel.toggleFilterBar() },
+                        onQuickFilterChange = { viewModel.setQuickFilter(it) },
+                        onSelectMailboxFilter = { addr -> viewModel.selectMailboxFilterFromChip(addr) },
+                        swipeResetSignal = swipeResetSignal
+                    )
+                }
+            }
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .animateContentSize(animationSpec = tween(180))
+            ) {
+                if (!state.isSelectionMode) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 14.dp, end = 16.dp, bottom = 18.dp),
+                        contentAlignment = Alignment.CenterEnd
+                    ) {
+                        if (isMailboxTab) {
+                            ExtendedFloatingActionButton(
+                                onClick = onOpenCreateDialog,
+                                icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                                text = { Text("新建邮箱") },
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                shape = RoundedCornerShape(16.dp)
+                            )
+                        } else {
+                            ExtendedFloatingActionButton(
+                                onClick = { viewModel.openCompose() },
+                                expanded = fabExpanded,
+                                icon = { Icon(Icons.Default.Edit, contentDescription = "写邮件") },
+                                text = { Text("写邮件") },
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                shape = RoundedCornerShape(16.dp)
+                            )
+                        }
+                    }
+                }
+                JmailSnackbarHost(hostState = snackbarHostState)
+            }
+        }
+    }
     }
 }
 
@@ -2351,6 +2348,7 @@ private fun AccountSubPage(
 @Composable
 private fun AccountPanelDialog(
     state: JmailUiState,
+    drawerState: FollowDrawerState,
     avatarLabel: String,
     initialAccountsExpanded: Boolean,
     onAccountsExpandedChange: (Boolean) -> Unit,
@@ -2369,6 +2367,7 @@ private fun AccountPanelDialog(
     val heroName = if (isAdmin) "管理员账号" else state.session.currentAddress.substringBefore("@").ifBlank { "单邮箱凭据" }
     val heroEmail = if (isAdmin) formatAccountHost(state.session.baseUrl) else state.session.currentAddress.ifBlank { formatAccountHost(state.session.baseUrl) }
     val gapColor = MaterialTheme.colorScheme.background
+    val panelZoneActive = remember { mutableStateOf(false) }
     val arrowRotation by animateFloatAsState(
         targetValue = if (accountsExpanded) 180f else 0f,
         animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing),
@@ -2379,6 +2378,7 @@ private fun AccountPanelDialog(
         modifier = Modifier
             .fillMaxSize()
             .background(gapColor)
+            .swipeDrawerZone(state.swipeLinePercent, false, drawerState, panelZoneActive)
             .clickable(remember { MutableInteractionSource() }, null) {}
     ) {
         Column(
