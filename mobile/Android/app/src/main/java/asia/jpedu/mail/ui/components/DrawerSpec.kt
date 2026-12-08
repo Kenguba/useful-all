@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 object DrawerSpec {
-    const val MASK_ALPHA = 0.3f
+    const val MASK_ALPHA = 0.25f
     const val OVERLAY_SCALE = 0.14f
     const val MARK_ROTATE_MS = 300_000L
     val PUSH_CORNER = 28.dp
