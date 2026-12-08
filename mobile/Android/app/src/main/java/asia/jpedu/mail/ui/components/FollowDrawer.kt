@@ -204,7 +204,7 @@ private fun rememberScreenCornerDp(): Dp {
 @Composable
 fun FollowNavigationDrawer(
     state: FollowDrawerState,
-    drawerContent: @Composable () -> Unit,
+    drawerContent: @Composable (Dp) -> Unit,
     modifier: Modifier = Modifier,
     drawerWidth: Dp = 304.dp,
     mode: FollowDrawerMode = FollowDrawerMode.Overlay,
@@ -283,7 +283,7 @@ fun FollowNavigationDrawer(
                         if (state.offset <= 0f) invisibleToUser()
                     }
             ) {
-                drawerContent()
+                drawerContent(screenCornerDp)
             }
         }
         if (mode == FollowDrawerMode.Push) panel()

@@ -854,8 +854,8 @@ private fun MainScaffoldContent(
         state = drawerState,
         mode = FollowDrawerMode.fromKey(state.drawerMode),
         drawerWidth = panelWidth,
-        drawerContent = {
-            // 自有 Surface 替代 ModalDrawerSheet(其 sizeIn 上限 360.dp 会把整页档钳住);Push 档方角衔接底衬不留缝,其余 18.dp。
+        drawerContent = { panelCornerDp ->
+            // 自有 Surface 替代 ModalDrawerSheet(其 sizeIn 上限 360.dp 会把整页档钳住);Push 档方角衔接底衬不留缝,其余跟随屏幕圆角。
             val drawerDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
             val brandGreen = MaterialTheme.colorScheme.primary
             val drawerBg = if (drawerDark) MaterialTheme.colorScheme.surface else Color.White
@@ -881,7 +881,7 @@ private fun MainScaffoldContent(
             val navMod = Modifier.padding(horizontal = 12.dp, vertical = 1.dp).height(46.dp)
             Surface(
                 color = drawerBg,
-                shape = if (state.drawerMode == "push") RoundedCornerShape(0.dp) else RoundedCornerShape(topEnd = 18.dp, bottomEnd = 18.dp),
+                shape = if (state.drawerMode == "push") RoundedCornerShape(0.dp) else RoundedCornerShape(topEnd = panelCornerDp, bottomEnd = panelCornerDp),
                 modifier = if (state.drawerMode == "full_page") Modifier.fillMaxWidth().fillMaxHeight() else Modifier.width(panelWidth).fillMaxHeight()
             ) {
                 Column(
