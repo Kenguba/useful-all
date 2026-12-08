@@ -80,6 +80,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import asia.jpedu.mail.data.local.SessionStore
 import asia.jpedu.mail.data.model.ParsedMail
+import asia.jpedu.mail.ui.components.FollowDrawerState
 import asia.jpedu.mail.ui.components.MailListRow
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -113,7 +114,8 @@ fun SwipeLineSettingsScreen(
     springOmega: Float,
     onZetaChange: (Float) -> Unit,
     onOmegaChange: (Float) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    drawerState: FollowDrawerState
 ) {
     var selectedKey by remember { mutableStateOf<String?>(null) }
     val percent = selectedKey?.let { pagePercents[it] ?: globalPercent } ?: globalPercent
@@ -152,10 +154,12 @@ fun SwipeLineSettingsScreen(
     }
     val dragging = dragPercent != null
     val glowFade by animateFloatAsState(if (dragging) 1f else 0f, tween(300), label = "swipeLineGlow")
-    val glowAlpha = if (dragging) 1f else glowFade
+    val gateZoneActive = remember { mutableStateOf(false) }
+    val glowAlpha = if (dragging || gateZoneActive.value) 1f else glowFade
     val shown = dragPercent ?: percent.toFloat()
     val primary = DrawerAccentBlue
     val onPrimary = Color.White
+    val scrollState = rememberScrollState()
     val textMeasurer = rememberTextMeasurer()
     Box(
         modifier = Modifier
@@ -181,7 +185,10 @@ fun SwipeLineSettingsScreen(
                     .fillMaxSize()
                     .padding(innerPadding)
                     .padding(horizontal = 16.dp, vertical = 12.dp)
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(scrollState)
+                    // 本页也挂抽屉闸门(ken 定:在触控热区直接呼出真侧边栏试手感):闸门百分比=当前选中卡的有效值;
+                    // 滑块/试拖条互动中或热区长条已抓住时 veto 让行,闸门不抢它们的手势
+                    .swipeDrawerZone(shown.roundToInt(), false, drawerState, gateZoneActive, { scrollState.isScrollInProgress }, veto = { sensInteracting || dragging })
                     .onGloballyPositioned { coords ->
                         // 只消费 left/width:滚动时 top 每帧变,无条件写状态会让整页逐帧重组
                         val b = coords.boundsInWindow()

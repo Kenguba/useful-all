@@ -1093,7 +1093,8 @@ fun MainScreen(
                     springOmega = state.springOmega,
                     onZetaChange = { viewModel.setSpringZeta(it) },
                     onOmegaChange = { viewModel.setSpringOmega(it) },
-                    onBack = { showSwipeLinePage = false }
+                    onBack = { showSwipeLinePage = false },
+                    drawerState = drawerState
                 )
             }
 
@@ -1413,7 +1414,7 @@ private fun SwipeZoneFeedbackLayer(zoneActive: MutableState<Boolean>, linePercen
 // 右区起手/纵滑/左滑/点击/长按一律不干预,行滑动与列表滚动保持现行仲裁;
 // 认领期间(含 blockOnly)置位共享 zoneActive,由内容层 SwipeZoneFeedbackLayer 全高绘制 T1 区域反馈(顶栏到列表底整片淡亮),手势结束即灭。
 @Composable
-private fun Modifier.swipeDrawerZone(linePercent: Int, blockOnly: Boolean, drawerState: FollowDrawerState, zoneActive: MutableState<Boolean>, scrolling: () -> Boolean = { false }): Modifier {
+internal fun Modifier.swipeDrawerZone(linePercent: Int, blockOnly: Boolean, drawerState: FollowDrawerState, zoneActive: MutableState<Boolean>, scrolling: () -> Boolean = { false }, veto: () -> Boolean = { false }): Modifier {
     val scope = rememberCoroutineScope()
     var settleJob by remember { mutableStateOf<Job?>(null) }
     return pointerInput(linePercent, blockOnly, drawerState) {
@@ -1446,6 +1447,7 @@ private fun Modifier.swipeDrawerZone(linePercent: Int, blockOnly: Boolean, drawe
                             val ady = abs(dy)
                             if (adx > viewConfiguration.touchSlop || ady > viewConfiguration.touchSlop) {
                                 if (dx > 0 && adx > ady) {
+                                    if (veto()) break
                                     fired = true
                                     zoneActive.value = true
                                     if (!blockOnly) {
