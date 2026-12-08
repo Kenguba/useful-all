@@ -14,6 +14,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -26,6 +27,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -69,6 +71,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.style.TextAlign
@@ -499,6 +502,15 @@ private fun GlobalSliderRow(
                 valueRange = range,
                 interactionSource = interaction,
                 colors = SliderDefaults.colors(thumbColor = DrawerAccentBlue, activeTrackColor = DrawerAccentBlue),
+                // 拇指改实心圆点(ken 定:与分界线数字圆徽同款圆圆的,不要 M3 默认竖棍)
+                thumb = {
+                    Box(
+                        Modifier
+                            .size(22.dp)
+                            .shadow(1.dp, CircleShape)
+                            .background(DrawerAccentBlue, CircleShape)
+                    )
+                },
                 modifier = Modifier.alpha(if (unlocked) 1f else 0.5f)
             )
             if (!unlocked) {
