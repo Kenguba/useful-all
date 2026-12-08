@@ -109,7 +109,7 @@ import kotlin.math.roundToInt
 // 卡片纵向渐变与选中柔光、缩略图多层渐变、空心圆角三角 CTA 按钮)，二轮真 1:1:预览主页内容
 // 换回正本森林瀑布场景(代码自绘:森林+水面波纹峰线+萤火虫+时刻色调+「光落林间」文案)，并无缝接入 Jmail 的
 // Material 3 13 套主题背景/表面/文字槽位;预览几何保持 Jmail 现行 FollowDrawer 口径
-// (缩放 1-0.14×r、圆角设备圆角×r(Push 28dp×r)、mask 0.46×progress)。
+// (缩放 1-0.14×r、圆角设备圆角×r(Push 28dp×r)、mask 0.4×progress)。
 // 合入轮:复刻修正版(选中正本蓝 + CTA 正本坐标)与预览圆角同源一并落地;构建序号顺延一格。
 // 比例与交互逻辑严守红线:三档统一 0..100 由比例驱动(整页档默认 100、不锁定),默认 overlay/push 90;
 // 轨道拖动擦洗预览开合,拇指长按 700ms 后拖动改宽度比例、松手保存;模式与比例即时保存、重启后有效。
@@ -821,7 +821,7 @@ private fun rememberScreenCornerDp(): Dp {
 // ---------------------------------------------------------------------------
 // 迷你场景:迷你面板 + 迷你主页,几何与真实 FollowDrawer 同公式(按迷你尺度缩放):
 // 面板宽 = 比例% × 场景宽;openPx = travel × 面板宽;r = openPx / 场景宽;
-// 主页缩放 1-0.14×r(FullPage 恒 1)、圆角设备圆角×r(Push 28dp×r)、mask 0.46×travel、面板/主页影 16dp×r。
+// 主页缩放 1-0.14×r(FullPage 恒 1)、圆角设备圆角×r(Push 28dp×r)、mask 0.4×travel、面板/主页影 16dp×r。
 // 舞台左右拖动擦洗开合(并浮现正本暖金触摸光晕 #FFF2CF/#FFC261)、点按切换开合。
 // ---------------------------------------------------------------------------
 
@@ -902,7 +902,7 @@ private fun DrawerPreviewScene(
                         mini = mini
                     )
                 }
-                // 露出区打底(面板右缘以外),与真实口径同值 0.46×travel。
+                // 露出区打底(面板右缘以外),与真实口径同值 0.4×travel。
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -940,7 +940,7 @@ private fun DrawerPreviewScene(
             }
 
             if (modeKey != "push") {
-                // scrim:内容之上、面板之下,单层 0.46×travel。
+                // scrim:内容之上、面板之下,单层 0.4×travel。
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -1060,7 +1060,7 @@ private fun Modifier.drawPushUnderlay(
     if (openPx < sceneWpx) {
         drawRect(
             color = Color.Black,
-            alpha = 0.46f * travel.value,
+            alpha = 0.4f * travel.value,
             topLeft = Offset(openPx, 0f),
             size = Size(sceneWpx - openPx, sceneHpx)
         )
@@ -1071,12 +1071,12 @@ private fun Modifier.drawPushUnderlay(
 private fun Modifier.drawPushMask(travel: Animatable<Float, *>): Modifier =
     drawWithContent {
         drawContent()
-        drawRect(color = Color.Black, alpha = 0.46f * travel.value)
+        drawRect(color = Color.Black, alpha = 0.4f * travel.value)
     }
 
 private fun Modifier.drawScrim(travel: Animatable<Float, *>): Modifier =
     drawWithContent {
-        drawRect(color = Color.Black, alpha = 0.46f * travel.value)
+        drawRect(color = Color.Black, alpha = 0.4f * travel.value)
     }
 
 // 菜单面板内容对正本 drawMenu:渐变底(浅 #E9F0FA→#DCE7F7 / 深 #40516B→#293950,自左上向右下)、
