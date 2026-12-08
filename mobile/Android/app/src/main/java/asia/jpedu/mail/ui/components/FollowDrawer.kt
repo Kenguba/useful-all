@@ -53,6 +53,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -413,7 +414,8 @@ private fun Modifier.maskGestures(
     state: FollowDrawerState,
     rightEdge: () -> Float,
     onClose: () -> Unit,
-    dragZonePercent: Int = 0
+    dragZonePercent: Int = 0,
+    settleScope: CoroutineScope? = null
 ): Modifier = pointerInput(state, dragZonePercent) {
     awaitPointerEventScope {
         val blocked = mutableSetOf<PointerId>()
@@ -473,13 +475,13 @@ private fun Modifier.maskGestures(
                             }
                         }
                     }
-                    PointerEventType.Release, PointerEventType.Cancel -> {
+                    PointerEventType.Release -> {
                         if (change.id in blocked) {
                             change.consume()
                             if (change.id == dragId && dragFired) {
-                                val velocityX = if (event.type == PointerEventType.Release) tracker.calculateVelocity().x else 0f
-                                dragSettleJob = launch { state.settleDrag(velocityX) }
-                            } else if (event.type == PointerEventType.Release && change.id == tapId && !tapMoved && tapStart.x >= rightEdge()) {
+                                val velocityX = tracker.calculateVelocity().x
+                                dragSettleJob = settleScope?.launch { state.settleDrag(velocityX) }
+                            } else if (change.id == tapId && !tapMoved && tapStart.x >= rightEdge()) {
                                 onClose()
                             }
                         }
@@ -525,13 +527,14 @@ private fun FollowDrawerScrim(
     // 同 FollowDrawerPushDismiss:无短路守卫,首帧必订阅 offset 且避免拖拽逐帧重组。
     val visible by remember(state) { derivedStateOf { state.offset > 0f } }
     if (!visible) return
+    val settleScope = rememberCoroutineScope()
     Box(
         modifier = Modifier
             .fillMaxSize()
             .semantics {
                 onClick(label = "关闭导航菜单") { onClose(); true }
             }
-            .maskGestures(state = state, rightEdge = { state.offset }, onClose = onClose, dragZonePercent = closeZonePercent)
+            .maskGestures(state = state, rightEdge = { state.offset }, onClose = onClose, dragZonePercent = closeZonePercent, settleScope = settleScope)
             .drawWithContent {
                 // mask 与主卡同形:在与内容层相同的绘制变换下(整页平移/覆盖中心缩放),按主卡圆角
                 // screenCornerDp×ratio(与内容层 graphicsLayer 同一数值)画圆角矩形,不许方角盖圆角;
