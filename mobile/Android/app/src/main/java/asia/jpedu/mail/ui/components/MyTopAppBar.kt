@@ -27,7 +27,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// 自研公用子页头部(ken 定版:照 JP Native 设置页式样——贴边干净、无阴影无分割线、高 54dp、标题 20sp SemiBold)
+// 自研公用子页头部(ken 定版:照 JP Native 设置页式样——贴边干净、无阴影无分割线、高 48dp、标题 17sp Bold、底色同页背景(照 JP 头部与页面同色融为一体))
 @Composable
 fun MyTopAppBar(
     title: String,
@@ -35,7 +35,7 @@ fun MyTopAppBar(
     modifier: Modifier = Modifier,
     backIcon: ImageVector = Icons.AutoMirrored.Filled.ArrowBack,
     backDescription: String = "返回",
-    containerColor: Color = MaterialTheme.colorScheme.surface,
+    containerColor: Color = MaterialTheme.colorScheme.background,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
     actions: @Composable RowScope.() -> Unit = {}
 ) {
@@ -46,7 +46,7 @@ fun MyTopAppBar(
                 .fillMaxWidth()
                 .background(containerColor)
                 .statusBarsPadding()
-                .height(54.dp)
+                .height(48.dp)
                 .padding(horizontal = 4.dp)
         ) {
             IconButton(onClick = onBack) {
@@ -56,8 +56,8 @@ fun MyTopAppBar(
             if (title.isNotEmpty()) {
                 Text(
                     text = title,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.Bold,
                     color = contentColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
