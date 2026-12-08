@@ -907,9 +907,9 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
     }
 #masterPhoneChassis .stack-stage-wrapper.active-mode{ display: flex; }
 #masterPhoneChassis .floating-squircle-icon svg{ width: 15px; height: 15px; display: block; }
-#masterPhoneChassis .floating-squircle-icon img{ width: 19px; height: 19px; display: block; border-radius: 5px; }
+#masterPhoneChassis .floating-squircle-icon img, #masterPhoneChassis .floating-squircle-icon svg.pico{ width: 19px; height: 19px; display: block; border-radius: 5px; }
 #masterPhoneChassis .card-icon-box svg{ width: 21px; height: 21px; display: block; }
-#masterPhoneChassis .card-icon-box img{ width: 26px; height: 26px; display: block; border-radius: 6px; }
+#masterPhoneChassis .card-icon-box img, #masterPhoneChassis .card-icon-box svg.pico{ width: 26px; height: 26px; display: block; border-radius: 6px; }
 #masterPhoneChassis .snap-ico svg{ width: 13px; height: 13px; vertical-align: -2px; }
 #masterPhoneChassis .modal-title svg{ width: 17px; height: 17px; vertical-align: -3px; margin-right: 5px; }
 #masterPhoneChassis .modal-title img{ width: 17px; height: 17px; vertical-align: -3px; margin-right: 5px; border-radius: 4px; }
@@ -1488,7 +1488,7 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
 
     const portalProjects = [
       {
-        id: 'skill-board', iconColor: '#D97706', category: 'live', icon: '<img src="/frontend/shared/icons/skill-board.svg?v=20261208a" alt="" aria-hidden="true">', path: '/frontend/pages/skill-board/',
+        id: 'skill-board', iconColor: '#D97706', category: 'live', icon: '<svg class="pico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="96" style="fill:var(--theme-accent)"/><path d="M256 84l51 103 114 17-82 80 19 113-102-53-102 53 19-113-82-80 114-17z" fill="#12233d"/></svg>', path: '/frontend/pages/skill-board/',
         serial: ['榜单与比价', 'LEADERBOARD'],
         shortApp: ['Skills 排行榜', 'Skills Rank'],
         title: ['全球 Skills 使用量排行榜', 'Global Skills Leaderboard'],
@@ -1509,7 +1509,7 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
         ]
       },
       {
-        id: 'ai-shop', iconColor: '#059669', category: 'live', icon: '<img src="/frontend/shared/icons/ai-shop.svg?v=20261208a" alt="" aria-hidden="true">', path: '/frontend/pages/ai-shop/',
+        id: 'ai-shop', iconColor: '#059669', category: 'live', icon: '<svg class="pico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5.25" style="fill:var(--theme-accent)"/><g transform="translate(1 1) scale(0.9167)" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1.6V3.2"/><rect x="5.5" y="3.2" width="13" height="7.2" rx="2.4"/><path d="M3.2 6V8M20.8 6V8"/><circle cx="9.6" cy="6.8" r="0.85" fill="#fff" stroke="none"/><circle cx="14.4" cy="6.8" r="0.85" fill="#fff" stroke="none"/><path d="M2.8 13.2L4.8 10.4H19.2L21.2 13.2H2.8Z"/><path d="M4.5 13.2V21.2H19.5V13.2"/><path d="M8.30 20.40 L10.70 14.00 L13.10 20.40" stroke-width="1.6"/><path d="M15.55 14.00 L15.55 20.40" stroke-width="1.6"/></g></svg>', path: '/frontend/pages/ai-shop/',
         serial: ['榜单与比价', 'PRICE ENGINE'],
         shortApp: ['AI 账号商铺', 'AI Account Shop'],
         title: ['AI 账号商铺', 'AI Account Store'],
@@ -1530,7 +1530,7 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
         ]
       },
       {
-        id: 'cloud-phone', iconColor: '#2563EB', category: 'live', icon: '<img src="/frontend/shared/icons/cloud-phone.svg?v=20261208a" alt="" aria-hidden="true">', path: '/frontend/pages/phone-cloud/',
+        id: 'cloud-phone', iconColor: '#2563EB', category: 'live', icon: '<svg class="pico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" style="fill:var(--theme-accent)"/><rect x="21" y="7" width="22" height="50" rx="6" fill="none" stroke="#fff" stroke-width="4"/><path d="M26 36a4.6 4.6 0 0 1 .8-9.1A5.5 5.5 0 0 1 37.5 29 4.2 4.2 0 0 1 36.5 36z" fill="#fff"/><circle cx="32" cy="50" r="2" fill="#fff"/></svg>', path: '/frontend/pages/phone-cloud/',
         serial: ['榜单与比价', 'BENCHMARK'],
         shortApp: ['云手机横评', 'Cloud Phone'],
         title: ['云手机横向对比', 'Cloud Phone Benchmark'],
@@ -1550,7 +1550,7 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
         ]
       },
       {
-        id: 'cloud-pan', iconColor: '#0891B2', category: 'replica', icon: '<img src="/frontend/shared/icons/cloud-pan.svg?v=20261208a" alt="" aria-hidden="true">', path: '/frontend/pages/pan-cloud/',
+        id: 'cloud-pan', iconColor: '#0891B2', category: 'replica', icon: '<svg class="pico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" style="fill:var(--theme-accent)"/><g fill="#ffffff"><rect x="13" y="13" width="10" height="10" rx="2.5"/><rect x="27" y="13" width="10" height="10" rx="2.5"/><rect x="41" y="13" width="10" height="10" rx="2.5"/><rect x="13" y="27" width="10" height="10" rx="2.5"/><rect x="27" y="27" width="10" height="10" rx="2.5"/><rect x="41" y="27" width="10" height="10" rx="2.5"/><rect x="13" y="41" width="10" height="10" rx="2.5"/><rect x="27" y="41" width="10" height="10" rx="2.5"/><rect x="41" y="41" width="10" height="10" rx="2.5"/></g></svg>', path: '/frontend/pages/pan-cloud/',
         serial: ['1:1 精品复刻', '1:1 REPLICA'],
         shortApp: ['基德盘搜', 'Netdisk Search'],
         title: ['基德盘搜（复刻）', 'Kidd Netdisk Search'],
@@ -1570,7 +1570,7 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
         ]
       },
       {
-        id: 'ip-check', iconColor: '#4F46E5', category: 'replica', icon: '<img src="/frontend/shared/icons/ip-check.svg?v=20261208a" alt="" aria-hidden="true">', path: '/frontend/pages/ip-check/',
+        id: 'ip-check', iconColor: '#4F46E5', category: 'replica', icon: '<svg class="pico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M26.5 5.5C17.5 5.5 8.5 10.2 6.2 21.8C5.9 23.3 6.8 25.1 8.2 25.8C19.8 23.5 26.5 14.5 26.5 5.5Z" fill="url(#hubLeafGrad)"/><path d="M7.5 24.5C12.8 18.2 18.5 13.2 24.8 7.2" stroke="#E8F8EE" stroke-width="2.1" stroke-linecap="round"/><defs><linearGradient id="hubLeafGrad" x1="6" y1="26" x2="27" y2="5" gradientUnits="userSpaceOnUse"><stop style="stop-color:var(--theme-accent)"/><stop offset="1" style="stop-color:var(--refresh-btn-bg)"/></linearGradient></defs></svg>', path: '/frontend/pages/ip-check/',
         serial: ['1:1 精品复刻', '1:1 REPLICA'],
         shortApp: ['IP 纯净度检测', 'IP Purity Check'],
         title: ['IP 纯净度检测（复刻）', 'IP Purity Checker'],
@@ -1590,7 +1590,7 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
         ]
       },
       {
-        id: '2fa-auth', iconColor: '#DB2777', category: 'replica', icon: '<img src="/frontend/shared/icons/2fa-auth.svg?v=20261208a" alt="" aria-hidden="true">', path: '/frontend/pages/2fa-auth/',
+        id: '2fa-auth', iconColor: '#DB2777', category: 'replica', icon: '<svg class="pico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="hubKeyGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--theme-accent)"/><stop offset="1" style="stop-color:var(--refresh-btn-bg)"/></linearGradient></defs><rect width="100" height="100" rx="22" fill="url(#hubKeyGrad)"/><g fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="38" cy="62" r="16"/><path d="M49 51 L78 22"/><path d="M66 34 L76 44"/><path d="M57 43 L65 51"/></g></svg>', path: '/frontend/pages/2fa-auth/',
         serial: ['1:1 精品复刻', '1:1 REPLICA'],
         shortApp: ['2FA 验证码', '2FA Auth'],
         title: ['2FA 验证码工具（复刻）', '2FA Authenticator'],
@@ -1610,7 +1610,7 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
         ]
       },
       {
-        id: 'ui-design', iconColor: '#C026D3', category: 'replica', icon: '<img src="/frontend/shared/icons/ui-design.svg?v=20261208a" alt="" aria-hidden="true">', path: '/frontend/pages/ui-design/',
+        id: 'ui-design', iconColor: '#C026D3', category: 'replica', icon: '<svg class="pico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" style="fill:var(--theme-accent)"/><g fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"><path d="M32 10l20 11-20 11L12 21z" fill="#fff"/><path d="M12 32l20 11 20-11"/><path d="M12 43l20 11 20-11"/></g></svg>', path: '/frontend/pages/ui-design/',
         serial: ['1:1 精品复刻', '1:1 REPLICA'],
         shortApp: ['设计资源目录', 'Design Directory'],
         title: ['设计资源目录（复刻）', 'Design Resource Directory'],
