@@ -2,14 +2,21 @@ package asia.jpedu.mail.ui.screens
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
@@ -19,6 +26,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -28,6 +37,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -39,12 +49,14 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import asia.jpedu.mail.data.local.SessionStore
 import asia.jpedu.mail.data.model.ParsedMail
 import asia.jpedu.mail.ui.components.MailListRow
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
 // 滑动分界线设置子页:邮件列表预览(真实列表行样本) + 可拖拽蓝线。
+// 每页独立:页卡=全局默认+7 路由页,点卡后全高线/拇指改绑该页有效值,拖动只写该页键;已配页可恢复跟随全局。
 // 蓝线自页面顶端起贯通全高(线与手柄画在整页覆盖层上,x 按预览区实测位置对齐);
 // 仅保留正中压线的圆形拇指显示整数百分比(已去重上方药丸气泡);拖动时直接复用主列表 T1 区域高亮反馈(drawSwipeZoneFeedback + 同色拇指光晕),松手 300ms 淡出并立即保存。
 // 手柄拇指与侧边栏展开方式页的比例滑块共用 drawDrawerSliderThumb 同一画法、同一正本蓝(DrawerAccentBlue)。
@@ -53,10 +65,14 @@ import kotlin.math.roundToInt
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SwipeLineSettingsScreen(
-    percent: Int,
-    onPercentChange: (Int) -> Unit,
+    globalPercent: Int,
+    pagePercents: Map<String, Int>,
+    onPercentChange: (String?, Int) -> Unit,
+    onClearPagePercent: (String) -> Unit,
     onBack: () -> Unit
 ) {
+    var selectedKey by remember { mutableStateOf<String?>(null) }
+    val percent = selectedKey?.let { pagePercents[it] ?: globalPercent } ?: globalPercent
     var dragPercent by remember { mutableStateOf<Float?>(null) }
     var dragStartPercent by remember { mutableFloatStateOf(percent.toFloat()) }
     var previewRect by remember { mutableStateOf<Rect?>(null) }
@@ -87,8 +103,36 @@ fun SwipeLineSettingsScreen(
                     .fillMaxSize()
                     .padding(innerPadding)
                     .padding(horizontal = 16.dp, vertical = 12.dp)
+                    .verticalScroll(rememberScrollState())
+                    .onGloballyPositioned { previewRect = it.boundsInWindow() }
             ) {
-                SwipeLinePreview(onBoundsChanged = { previewRect = it })
+                val samples = listOf(sampleMailA, sampleMailB, sampleMailC)
+                val pageNames = listOf(
+                    SessionStore.SL_ALL_MAIL to "全部邮件",
+                    SessionStore.SL_STARRED to "星标邮件",
+                    SessionStore.SL_SENT to "已发送",
+                    SessionStore.SL_SPAM to "垃圾邮件",
+                    SessionStore.SL_TRASH to "垃圾箱",
+                    SessionStore.SL_UNKNOWN_MAILS to "未知邮件",
+                    SessionStore.SL_MAILBOXES to "邮箱列表"
+                )
+                SwipeLinePageCard(
+                    title = "全局默认", sample = sampleMailA, starred = true,
+                    effectivePercent = globalPercent, badge = "${globalPercent}%",
+                    selected = selectedKey == null, canRestore = false,
+                    onSelect = { selectedKey = null }, onRestore = {}
+                )
+                pageNames.forEachIndexed { i, (key, name) ->
+                    Spacer(modifier = Modifier.height(10.dp))
+                    val own = pagePercents[key]
+                    SwipeLinePageCard(
+                        title = name, sample = samples[(i + 1) % samples.size], starred = false,
+                        effectivePercent = own ?: globalPercent,
+                        badge = if (own == null) "跟随全局 ${globalPercent}%" else "${own}%",
+                        selected = selectedKey == key, canRestore = own != null,
+                        onSelect = { selectedKey = key }, onRestore = { onClearPagePercent(key) }
+                    )
+                }
             }
         }
         val rect = previewRect
@@ -139,7 +183,7 @@ fun SwipeLineSettingsScreen(
                     .pointerInput(rect.width) {
                         detectHorizontalDragGestures(
                             onDragStart = { dragStartPercent = percent.toFloat(); dragPercent = dragStartPercent },
-                            onDragEnd = { dragPercent?.let { onPercentChange(it.roundToInt()) }; dragPercent = null },
+                            onDragEnd = { dragPercent?.let { onPercentChange(selectedKey, it.roundToInt()) }; dragPercent = null },
                             onDragCancel = { dragPercent = null },
                             onHorizontalDrag = { change, dragAmount ->
                                 change.consume()
@@ -173,25 +217,46 @@ private val sampleMailC = ParsedMail(
 )
 
 @Composable
-private fun SwipeLinePreview(onBoundsChanged: (Rect) -> Unit) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .onGloballyPositioned { onBoundsChanged(it.boundsInWindow()) }
+private fun SwipeLinePageCard(
+    title: String,
+    sample: ParsedMail,
+    starred: Boolean,
+    effectivePercent: Int,
+    badge: String,
+    selected: Boolean,
+    canRestore: Boolean,
+    onSelect: () -> Unit,
+    onRestore: () -> Unit
+) {
+    val primary = DrawerAccentBlue
+    Surface(
+        onClick = onSelect,
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) primary else MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth()
     ) {
-        Column(modifier = Modifier.padding(vertical = 6.dp)) {
-            MailListRow(
-                mail = sampleMailA, showRecipientBadge = false, isStarred = true, isSelected = false,
-                isSelectionMode = false, onClick = {}, onLongClick = {}, onAvatarClick = {}, onStarClick = {}
-            )
-            MailListRow(
-                mail = sampleMailB, showRecipientBadge = false, isStarred = false, isSelected = false,
-                isSelectionMode = false, onClick = {}, onLongClick = {}, onAvatarClick = {}, onStarClick = {}
-            )
-            MailListRow(
-                mail = sampleMailC, showRecipientBadge = false, isStarred = false, isSelected = false,
-                isSelectionMode = false, onClick = {}, onLongClick = {}, onAvatarClick = {}, onStarClick = {}
-            )
+        Column {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+            ) {
+                Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                Text(badge, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Box {
+                MailListRow(
+                    mail = sample, showRecipientBadge = false, isStarred = starred, isSelected = false,
+                    isSelectionMode = false, onClick = onSelect, onLongClick = {}, onAvatarClick = {}, onStarClick = {}
+                )
+                Canvas(modifier = Modifier.matchParentSize()) {
+                    val x = size.width * effectivePercent / 100f
+                    drawLine(color = primary, start = Offset(x, 0f), end = Offset(x, size.height), strokeWidth = 2.dp.toPx())
+                }
+            }
+            if (canRestore) {
+                TextButton(onClick = onRestore, modifier = Modifier.align(Alignment.End)) { Text("恢复跟随全局") }
+            }
         }
     }
 }

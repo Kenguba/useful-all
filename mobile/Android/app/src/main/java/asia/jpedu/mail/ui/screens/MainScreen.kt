@@ -154,6 +154,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import asia.jpedu.mail.data.local.SavedAccount
+import asia.jpedu.mail.data.local.SessionStore
 import asia.jpedu.mail.data.local.SessionData
 import asia.jpedu.mail.data.model.AddressItemDto
 import asia.jpedu.mail.data.model.AddressSenderDto
@@ -188,6 +189,7 @@ import asia.jpedu.mail.ui.viewmodel.JmailViewModel
 import asia.jpedu.mail.ui.viewmodel.MailFolderState
 import asia.jpedu.mail.ui.viewmodel.MailQuickFilter
 import asia.jpedu.mail.ui.viewmodel.MainTab
+import asia.jpedu.mail.ui.viewmodel.swipeLinePercentFor
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -792,8 +794,10 @@ fun MainScreen(
 
         if (showSwipeLinePage) {
             SwipeLineSettingsScreen(
-                percent = state.swipeLinePercent,
-                onPercentChange = { viewModel.setSwipeLinePercent(it) },
+                globalPercent = state.swipeLinePercent,
+                pagePercents = state.swipeLinePercents,
+                onPercentChange = { pageKey, v -> viewModel.setSwipeLinePercent(pageKey, v) },
+                onClearPagePercent = { viewModel.clearSwipeLinePercent(it) },
                 onBack = { showSwipeLinePage = false }
             )
         }
@@ -1117,7 +1121,7 @@ private fun MainScaffoldContent(
             }
         }
     ) {
-        SwipeZoneFeedbackLayer(zoneActive = zoneActive, linePercent = state.swipeLinePercent, drawerState = drawerState) {
+        SwipeZoneFeedbackLayer(zoneActive = zoneActive, linePercent = state.swipeLinePercentFor(swipeLinePageKey(state.drawerFolder, isMailboxTab)), drawerState = drawerState) {
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
             topBar = {
@@ -1356,6 +1360,17 @@ internal fun DrawScope.drawSwipeZoneFeedback(stripW: Float, pullPx: Float, alpha
 
 // T1 区域反馈层(修改 19.3):闸门认领期间在内容区全高绘制左条淡亮——顶栏(普通态搜索栏/多选态计数栏)、
 // 全选行与列表一整片贯穿,宽度为分界线百分比,青蓝平匀淡亮标出触控区范围、临近分界线羽化淡出、不带亮边线;仅绘制、无手势修饰,不拦截触摸。
+// 当前页页键:邮箱列表标签优先,其余按文件夹(挂载点与反馈层共用,防取值分叉)
+private fun swipeLinePageKey(folder: DrawerFolder, isMailboxTab: Boolean): String = when {
+    isMailboxTab -> SessionStore.SL_MAILBOXES
+    folder == DrawerFolder.SENT -> SessionStore.SL_SENT
+    folder == DrawerFolder.STARRED -> SessionStore.SL_STARRED
+    folder == DrawerFolder.SPAM -> SessionStore.SL_SPAM
+    folder == DrawerFolder.TRASH -> SessionStore.SL_TRASH
+    folder == DrawerFolder.UNKNOWN_MAILS -> SessionStore.SL_UNKNOWN_MAILS
+    else -> SessionStore.SL_ALL_MAIL
+}
+
 @Composable
 private fun SwipeZoneFeedbackLayer(zoneActive: MutableState<Boolean>, linePercent: Int, drawerState: FollowDrawerState, content: @Composable () -> Unit) {
     Box(modifier = Modifier.fillMaxSize()) {
@@ -1588,7 +1603,7 @@ private fun MailListPane(
                         contentPadding = PaddingValues(bottom = 88.dp, top = 0.dp),
                         modifier = Modifier
                             .fillMaxSize()
-                            .swipeDrawerZone(state.swipeLinePercent, state.isSelectionMode, drawerState, zoneActive) { listState.isScrollInProgress }
+                            .swipeDrawerZone(state.swipeLinePercentFor(swipeLinePageKey(state.drawerFolder, false)), state.isSelectionMode, drawerState, zoneActive) { listState.isScrollInProgress }
                     ) {
                         item(key = "section_header") {
                             Row(
@@ -1779,7 +1794,7 @@ private fun SendboxListPane(
                 val sentSt = rememberLazyListState()
                 LazyColumn(
                     state = sentSt, contentPadding = PaddingValues(bottom = 88.dp, top = 4.dp),
-                    modifier = Modifier.fillMaxSize().swipeDrawerZone(state.swipeLinePercent, false, drawerState, zoneActive) { sentSt.isScrollInProgress }
+                    modifier = Modifier.fillMaxSize().swipeDrawerZone(state.swipeLinePercentFor(SessionStore.SL_SENT), false, drawerState, zoneActive) { sentSt.isScrollInProgress }
                 ) {
                     item(key = "sent_header") {
                         Text(
@@ -3580,7 +3595,7 @@ private fun MailboxListPane(
                 val addrSt = rememberLazyListState()
                 LazyColumn(
                     state = addrSt, contentPadding = PaddingValues(bottom = 88.dp, top = 4.dp),
-                    modifier = Modifier.fillMaxSize().swipeDrawerZone(state.swipeLinePercent, false, drawerState, zoneActive) { addrSt.isScrollInProgress }
+                    modifier = Modifier.fillMaxSize().swipeDrawerZone(state.swipeLinePercentFor(SessionStore.SL_MAILBOXES), false, drawerState, zoneActive) { addrSt.isScrollInProgress }
                 ) {
                     item(key = "addr_header") {
                         Text(

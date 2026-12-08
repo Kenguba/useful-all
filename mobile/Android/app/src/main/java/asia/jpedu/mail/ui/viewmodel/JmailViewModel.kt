@@ -102,6 +102,7 @@ data class JmailUiState(
     val session: SessionData = SessionData(),
     val appPreferences: AppPreferences = AppPreferences(),
     val swipeLinePercent: Int = 28,
+    val swipeLinePercents: Map<String, Int> = emptyMap(),
     val drawerMode: String = "overlay",
     val drawerRatios: Map<String, Int> = emptyMap(),
     val currentAccountNotifEnabled: Boolean = true,
@@ -263,6 +264,10 @@ data class JmailUiState(
         }
 }
 
+// 页有效值:配了页键用页值,否则回退全局(无页键与现行单值行为一致)
+fun JmailUiState.swipeLinePercentFor(pageKey: String?): Int =
+    if (pageKey == null) swipeLinePercent else swipeLinePercents[pageKey] ?: swipeLinePercent
+
 class JmailViewModel(application: Application) : AndroidViewModel(application) {
 
     private val sessionStore = SessionStore(application.applicationContext)
@@ -273,6 +278,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             session = repository.getSession(),
             appPreferences = repository.loadPreferences(),
             swipeLinePercent = sessionStore.swipeLinePercent(),
+            swipeLinePercents = sessionStore.swipeLinePercents(),
             drawerMode = sessionStore.drawerMode(),
             drawerRatios = listOf("full_page", "overlay", "push").associateWith { sessionStore.drawerRatio(it) },
             currentAccountNotifEnabled = acctNotifOn(repository.getSession()),
@@ -831,6 +837,16 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     fun setAccountsExpanded(v: Boolean) = sessionStore.setAccountsExpanded(v)
     fun setSwipeLinePercent(v: Int) {
         val c = v.coerceIn(15, 75); sessionStore.setSwipeLinePercent(c); _uiState.update { it.copy(swipeLinePercent = c) }
+    }
+    // pageKey=null 写全局键;clear 删页键即恢复跟随全局
+    fun setSwipeLinePercent(pageKey: String?, v: Int) {
+        if (pageKey == null) { setSwipeLinePercent(v); return }
+        val c = v.coerceIn(15, 75); sessionStore.setSwipeLinePercent(pageKey, c)
+        _uiState.update { it.copy(swipeLinePercents = it.swipeLinePercents + (pageKey to c)) }
+    }
+    fun clearSwipeLinePercent(pageKey: String) {
+        sessionStore.clearSwipeLinePercent(pageKey)
+        _uiState.update { it.copy(swipeLinePercents = it.swipeLinePercents - pageKey) }
     }
     fun setDrawerMode(v: String) {
         sessionStore.setDrawerMode(v); _uiState.update { it.copy(drawerMode = v) }

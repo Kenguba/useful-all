@@ -325,6 +325,11 @@ class SessionStore(context: Context) {
     fun setAccountsExpanded(v: Boolean) { notifPrefs.edit().putBoolean(KEY_AE, v).apply() }
     fun swipeLinePercent() = notifPrefs.getInt(KEY_SL, 28).coerceIn(15, 75)
     fun setSwipeLinePercent(v: Int) { notifPrefs.edit().putInt(KEY_SL, v.coerceIn(15, 75)).apply() }
+    // 每页独立分界线:页键 swipe_line_percent|<pageKey>,未配返回 null 回退全局;全局键不改名不迁移
+    fun swipeLinePercent(pageKey: String): Int? = notifPrefs.getInt(KEY_SL + "|" + pageKey, -1).takeIf { it >= 0 }?.coerceIn(15, 75)
+    fun setSwipeLinePercent(pageKey: String, v: Int) { notifPrefs.edit().putInt(KEY_SL + "|" + pageKey, v.coerceIn(15, 75)).apply() }
+    fun clearSwipeLinePercent(pageKey: String) { notifPrefs.edit().remove(KEY_SL + "|" + pageKey).apply() }
+    fun swipeLinePercents(): Map<String, Int> = SL_PAGES.mapNotNull { k -> swipeLinePercent(k)?.let { v -> k to v } }.toMap()
     fun drawerMode() = notifPrefs.getString(KEY_DM, "overlay")?.takeIf { it == "full_page" || it == "push" } ?: "overlay"
     fun setDrawerMode(v: String) { notifPrefs.edit().putString(KEY_DM, v).apply() }
     // 侧栏宽度比例(对位 jpdict 正本 <mode>_ratio,默认 full_page=100、其余 90,钳 0..100,三档均由比例驱动)。
@@ -351,6 +356,15 @@ class SessionStore(context: Context) {
         private const val NOTIF_PREF_NAME = "jmail_notif_state"
         private const val KEY_NOTIF_PROMPTED = "notif_perm_prompted"
         private const val KEY_SL = "swipe_line_percent"
+        // 分界线路由页键(集中一处,顺序即设置页页卡序)
+        const val SL_ALL_MAIL = "all_mail"
+        const val SL_STARRED = "starred"
+        const val SL_SENT = "sent"
+        const val SL_SPAM = "spam"
+        const val SL_TRASH = "trash"
+        const val SL_UNKNOWN_MAILS = "unknown_mails"
+        const val SL_MAILBOXES = "mailboxes"
+        val SL_PAGES = listOf(SL_ALL_MAIL, SL_STARRED, SL_SENT, SL_SPAM, SL_TRASH, SL_UNKNOWN_MAILS, SL_MAILBOXES)
         private const val KEY_DM = "drawer_mode"
         private const val KEY_WM = "wm|"
         private const val KEY_ACTIVE = "active|"
