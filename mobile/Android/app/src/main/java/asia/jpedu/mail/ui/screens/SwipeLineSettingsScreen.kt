@@ -234,12 +234,15 @@ fun SwipeLineSettingsScreen(
                     val pullPx = 24.dp.toPx() + abs(shown - dragStartPercent) / 100f * rect.width
                     drawSwipeZoneFeedback(stripW = lineX, pullPx = pullPx, alpha = glowAlpha)
                 }
-                drawLine(
-                    color = primary,
-                    start = Offset(lineX, 0f),
-                    end = Offset(lineX, size.height),
-                    strokeWidth = 2.dp.toPx()
-                )
+                // 竖线与数字拇指融合:闲时整线隐形、只剩带数字的拇指;触控拖动调节时才随 glowAlpha 淡入(ken 定)
+                if (glowAlpha > 0f) {
+                    drawLine(
+                        color = primary.copy(alpha = glowAlpha),
+                        start = Offset(lineX, 0f),
+                        end = Offset(lineX, size.height),
+                        strokeWidth = 2.dp.toPx()
+                    )
+                }
                 val thumbCenter = Offset(lineX, size.height / 2f)
                 if (glowAlpha > 0f) {
                     val haloR = 34.dp.toPx()
