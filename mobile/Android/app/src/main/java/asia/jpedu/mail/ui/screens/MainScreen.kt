@@ -168,8 +168,10 @@ import asia.jpedu.mail.data.model.ThemeMode
 import asia.jpedu.mail.notification.MailNotificationDispatcher
 import asia.jpedu.mail.ui.components.currentWordmarkIndex
 import asia.jpedu.mail.ui.components.drawWordmarkMark
+import asia.jpedu.mail.ui.components.DrawerSpec
 import asia.jpedu.mail.ui.components.FollowDrawerState
 import asia.jpedu.mail.ui.components.FollowDrawerMode
+import asia.jpedu.mail.ui.components.FollowDrawerMode.*
 import asia.jpedu.mail.ui.components.FollowNavigationDrawer
 import asia.jpedu.mail.ui.components.GmailCompactFilterChip
 import asia.jpedu.mail.ui.components.GmailSearchTopBar
@@ -851,12 +853,13 @@ private fun MainScaffoldContent(
     val isMailboxTab = isAdmin && state.currentTab == MainTab.MAILBOXES && !inSingleMailboxView
     val zoneActive = remember { mutableStateOf(false) }
     // 面板宽按当前模式的宽度比例×屏宽(三档统一比例驱动,整页档默认 100 即全宽);FollowDrawer 锚点与 r 随此宽走。
-    val drawerRatio = state.drawerRatios[state.drawerMode] ?: if (state.drawerMode == "full_page") 100 else 90
+    val drawerMode = FollowDrawerMode.fromKey(state.drawerMode)
+    val drawerRatio = state.drawerRatios[state.drawerMode] ?: drawerMode.defaultRatio
     val panelWidth = (LocalConfiguration.current.screenWidthDp * drawerRatio / 100).dp
 
     FollowNavigationDrawer(
         state = drawerState,
-        mode = FollowDrawerMode.fromKey(state.drawerMode),
+        mode = drawerMode,
         drawerWidth = panelWidth,
         drawerContent = { panelCornerDp ->
             // 自有 Surface 替代 ModalDrawerSheet(其 sizeIn 上限 360.dp 会把整页档钳住);Push 档方角衔接底衬不留缝,其余跟随屏幕圆角。
@@ -885,8 +888,8 @@ private fun MainScaffoldContent(
             val navMod = Modifier.padding(horizontal = 12.dp, vertical = 1.dp).height(46.dp)
             Surface(
                 color = drawerBg,
-                shape = if (state.drawerMode == "push") RoundedCornerShape(0.dp) else RoundedCornerShape(topEnd = panelCornerDp, bottomEnd = panelCornerDp),
-                modifier = if (state.drawerMode == "full_page") Modifier.fillMaxWidth().fillMaxHeight() else Modifier.width(panelWidth).fillMaxHeight()
+                shape = if (drawerMode == Push) RoundedCornerShape(0.dp) else RoundedCornerShape(topEnd = panelCornerDp, bottomEnd = panelCornerDp),
+                modifier = if (drawerMode == FullPage) Modifier.fillMaxWidth().fillMaxHeight() else Modifier.width(panelWidth).fillMaxHeight()
             ) {
                 Column(
                     modifier = Modifier
@@ -904,7 +907,7 @@ private fun MainScaffoldContent(
                         var titleMBox by remember { mutableStateOf<Rect?>(null) }
                         var markNow by remember { mutableStateOf(System.currentTimeMillis()) }
                         LaunchedEffect(Unit) {
-                            while (true) { delay(300_000L - System.currentTimeMillis() % 300_000L); markNow = System.currentTimeMillis() }
+                            while (true) { val p = DrawerSpec.MARK_ROTATE_MS; delay(p - System.currentTimeMillis() % p); markNow = System.currentTimeMillis() }
                         }
                         Box {
                             Text(
@@ -2967,10 +2970,10 @@ private enum class DrawerIconKind {
     SWIPE_LINE, MODE_FULL, MODE_OVERLAY, MODE_PUSH, GEAR, REFRESH
 }
 
-private fun drawerModeIconKind(modeKey: String): DrawerIconKind = when (modeKey) {
-    "full_page" -> DrawerIconKind.MODE_FULL
-    "push" -> DrawerIconKind.MODE_PUSH
-    else -> DrawerIconKind.MODE_OVERLAY
+private fun drawerModeIconKind(modeKey: String): DrawerIconKind = when (FollowDrawerMode.fromKey(modeKey)) {
+    FullPage -> DrawerIconKind.MODE_FULL
+    Push -> DrawerIconKind.MODE_PUSH
+    Overlay -> DrawerIconKind.MODE_OVERLAY
 }
 
 // 统一线性圆头抽屉图标(24x24 光学栅格,统一 1.65dp 线宽,StrokeCap.Round + StrokeJoin.Round,对位 SF Symbols / Material Symbols Rounded)。

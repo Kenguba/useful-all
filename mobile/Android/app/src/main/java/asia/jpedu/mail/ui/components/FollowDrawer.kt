@@ -1,7 +1,5 @@
 package asia.jpedu.mail.ui.components
 
-import android.os.Build
-import android.view.RoundedCorner
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.exponentialDecay
 import androidx.compose.animation.core.spring
@@ -44,9 +42,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.invisibleToUser
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
@@ -70,8 +66,8 @@ enum class FollowDrawerValue { Closed, Open }
  * Push 推动页面(菜单在主页下层随沉降展开、推动主页右移,主页带圆角、无阴影)。
  * Jmail 默认 Overlay(与正本默认 FullPage 不同,为保老用户行为不变)。
  */
-enum class FollowDrawerMode(val key: String) {
-    FullPage("full_page"), Overlay("overlay"), Push("push");
+enum class FollowDrawerMode(val key: String, val defaultRatio: Int) {
+    FullPage("full_page", 100), Overlay("overlay", 90), Push("push", 90);
 
     companion object {
         fun fromKey(key: String?): FollowDrawerMode = entries.firstOrNull { it.key == key } ?: Overlay
@@ -163,30 +159,13 @@ fun rememberFollowDrawerState(): FollowDrawerState {
     }
 }
 
-/**
- * 主页卡片圆角基值(Overlay/FullPage 用):优先读设备屏幕物理圆角(API 31+ 的
- * WindowInsets.getRoundedCorner,四角取最大,px 换算 dp 并夹 [0,40]dp);
- * 读不到(低版本、直角屏或厂商报 null/0)回退 25.dp(ken 参考图实测值)。
- * 调用点仍按现行口径乘行程比例,圆角随抽屉展开长大,手感不变。
- */
-@Composable
-private fun rememberScreenCornerDp(): Dp {
-    val view = LocalView.current
-    val density = LocalDensity.current
-    val configuration = LocalConfiguration.current
-    return remember(view, density, configuration) {
-        val radiusPx = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val insets = view.rootWindowInsets
-            listOf(
-                RoundedCorner.POSITION_TOP_LEFT,
-                RoundedCorner.POSITION_TOP_RIGHT,
-                RoundedCorner.POSITION_BOTTOM_RIGHT,
-                RoundedCorner.POSITION_BOTTOM_LEFT
-            ).maxOfOrNull { insets?.getRoundedCorner(it)?.radius ?: 0 } ?: 0
-        } else {
-            0
-        }
-        if (radiusPx > 0) with(density) { radiusPx.toDp() }.coerceIn(0.dp, 40.dp) else 25.dp
+private inline fun androidx.compose.ui.graphics.drawscope.DrawScope.withDrawerCardTransform(
+    tx: Float, mode: FollowDrawerMode, ratio: Float, block: () -> Unit
+) {
+    val s = if (mode == FollowDrawerMode.Overlay) 1f - DrawerSpec.OVERLAY_SCALE * ratio else 1f
+    with(drawContext.canvas) {
+        save(); translate(tx, 0f); translate(size.width / 2f, size.height / 2f); scale(s, s)
+        translate(-size.width / 2f, -size.height / 2f); block(); restore()
     }
 }
 
@@ -297,24 +276,12 @@ fun FollowNavigationDrawer(
                 .drawWithContent {
                     val shift = pushHitShift().toFloat()
                     val tx = (if (mode == FollowDrawerMode.Overlay) 0f else state.offset) - shift
-                    // Push 照 Muse 参照(图四):主界面全尺寸完整圆角卡(28.dp×r)盖在侧栏之上,卡面罩同形圆角 mask
-                    // (黑 0.3×progress),底衬只铺本色不压灰、无阴影;
-                    // Overlay/FullPage 保持原口径不动(Overlay 缩放 1-0.14×r,mask 0.3×progress)。
-                    val s = if (mode == FollowDrawerMode.Overlay) 1f - 0.14f * state.ratio else 1f
-                    with(drawContext.canvas) {
-                        save()
-                        translate(tx, 0f)
-                        translate(size.width / 2f, size.height / 2f)
-                        scale(s, s)
-                        translate(-size.width / 2f, -size.height / 2f)
+                    withDrawerCardTransform(tx, mode, state.ratio) {
                         drawContent()
                         if (mode == FollowDrawerMode.Push && state.progress > 0f) {
-                            // mask 罩卡面:在与主卡相同的绘制变换内、按主卡圆角 28.dp×ratio 画圆角矩形
-                            // (与内层 graphicsLayer 同一数值、同形),中间行程随卡同形跟随,不与底衬叠压。
-                            val mcr = 28.dp.toPx() * state.ratio
-                            drawRoundRect(color = Color.Black, alpha = 0.3f * state.progress, cornerRadius = CornerRadius(mcr, mcr))
+                            val mcr = DrawerSpec.PUSH_CORNER.toPx() * state.ratio
+                            drawRoundRect(Color.Black, alpha = DrawerSpec.MASK_ALPHA * state.progress, cornerRadius = CornerRadius(mcr, mcr))
                         }
-                        restore()
                     }
                 }
         ) {
@@ -323,7 +290,7 @@ fun FollowNavigationDrawer(
                     .fillMaxSize()
                     .graphicsLayer {
                         // 恒等变换图层:Overlay/FullPage 圆角基值跟随屏幕物理圆角(读不到回退 25.dp)×r;Push 档 28.dp×r 饱满圆角卡(对位 Muse 参照,无阴影、无压暗)。
-                        val cornerDp = if (mode == FollowDrawerMode.Push) 28.dp else screenCornerDp
+                        val cornerDp = if (mode == FollowDrawerMode.Push) DrawerSpec.PUSH_CORNER else screenCornerDp
                         shape = RoundedCornerShape(cornerDp * state.ratio)
                         clip = state.progress > 0f
                     }
@@ -436,16 +403,9 @@ private fun FollowDrawerScrim(
                 // screenCornerDp×ratio(与内容层 graphicsLayer 同一数值)画圆角矩形,不许方角盖圆角;
                 // 只改绘制,手势与命中坐标不动。
                 val tx = if (mode == FollowDrawerMode.FullPage) state.offset else 0f
-                val s = if (mode == FollowDrawerMode.Overlay) 1f - 0.14f * state.ratio else 1f
                 val cr = screenCornerDp.toPx() * state.ratio
-                with(drawContext.canvas) {
-                    save()
-                    translate(tx, 0f)
-                    translate(size.width / 2f, size.height / 2f)
-                    scale(s, s)
-                    translate(-size.width / 2f, -size.height / 2f)
-                    drawRoundRect(color = Color.Black, alpha = 0.3f * state.progress, cornerRadius = CornerRadius(cr, cr))
-                    restore()
+                withDrawerCardTransform(tx, mode, state.ratio) {
+                    drawRoundRect(Color.Black, alpha = DrawerSpec.MASK_ALPHA * state.progress, cornerRadius = CornerRadius(cr, cr))
                 }
             }
     )

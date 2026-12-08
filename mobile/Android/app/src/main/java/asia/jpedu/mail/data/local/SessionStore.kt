@@ -11,6 +11,7 @@ import asia.jpedu.mail.data.model.DefaultMailView
 import asia.jpedu.mail.data.model.LocalDraft
 import asia.jpedu.mail.data.model.ThemeMode
 import asia.jpedu.mail.notification.ActiveNoticeRecord
+import asia.jpedu.mail.ui.components.FollowDrawerMode
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 
@@ -330,10 +331,10 @@ class SessionStore(context: Context) {
     fun setSwipeLinePercent(pageKey: String, v: Int) { notifPrefs.edit().putInt(KEY_SL + "|" + pageKey, v.coerceIn(15, 75)).apply() }
     fun clearSwipeLinePercent(pageKey: String) { notifPrefs.edit().remove(KEY_SL + "|" + pageKey).apply() }
     fun swipeLinePercents(): Map<String, Int> = SL_PAGES.mapNotNull { k -> swipeLinePercent(k)?.let { v -> k to v } }.toMap()
-    fun drawerMode() = notifPrefs.getString(KEY_DM, "overlay")?.takeIf { it == "full_page" || it == "push" } ?: "overlay"
+    fun drawerMode() = FollowDrawerMode.fromKey(notifPrefs.getString(KEY_DM, null)).key
     fun setDrawerMode(v: String) { notifPrefs.edit().putString(KEY_DM, v).apply() }
     // 侧栏宽度比例(对位 jpdict 正本 <mode>_ratio,默认 full_page=100、其余 90,钳 0..100,三档均由比例驱动)。
-    fun drawerRatio(modeKey: String) = notifPrefs.getInt(modeKey + "_ratio", if (modeKey == "full_page") 100 else 90).coerceIn(0, 100)
+    fun drawerRatio(modeKey: String) = notifPrefs.getInt(modeKey + "_ratio", FollowDrawerMode.fromKey(modeKey).defaultRatio).coerceIn(0, 100)
     fun setDrawerRatio(modeKey: String, v: Int) { notifPrefs.edit().putInt(modeKey + "_ratio", v.coerceIn(0, 100)).apply() }
     fun setLo(k: String, o: Boolean) { if (k.isNotBlank()) updMeta { if (o == (k in it.lo)) it else it.copy(lo = if (o) it.lo + k else it.lo - k) } }
     fun updMeta(f: (FcmMeta) -> FcmMeta): FcmMeta = synchronized(ML) { f(fcmMeta()).also { notifPrefs.edit().putString("fcm_m", gson.toJson(it)).commit() } }

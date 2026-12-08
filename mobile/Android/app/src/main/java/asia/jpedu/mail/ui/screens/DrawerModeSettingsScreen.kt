@@ -7,9 +7,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas as AndroidCanvas
 import android.graphics.Paint as AndroidPaint
-import android.os.Build
 import android.provider.Settings
-import android.view.RoundedCorner
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.LinearEasing
@@ -95,7 +93,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalView
+import asia.jpedu.mail.ui.components.DrawerSpec
+import asia.jpedu.mail.ui.components.FollowDrawerMode
+import asia.jpedu.mail.ui.components.FollowDrawerMode.*
+import asia.jpedu.mail.ui.components.rememberScreenCornerDp
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -254,9 +255,9 @@ private data class DrawerModeInfo(
 
 // 文案逐字对位 jpdict 正本 DrawerModeSettings.Mode。
 private val drawerModeInfos = listOf(
-    DrawerModeInfo("full_page", "整页切换", "Full-page", "菜单整页滑入，主页同步右移，如同翻页", "整页横滑", "原版宽度"),
-    DrawerModeInfo("overlay", "覆盖展开", "Overlay", "菜单覆盖主页，背景渐暗，轻触空白关闭", "覆盖菜单", "主页静止"),
-    DrawerModeInfo("push", "推动页面", "Push", "菜单推动主页右移，右侧在前且无遮罩", "推动主页", "右侧在前")
+    DrawerModeInfo(FullPage.key, "整页切换", "Full-page", "菜单整页滑入，主页同步右移，如同翻页", "整页横滑", "原版宽度"),
+    DrawerModeInfo(Overlay.key, "覆盖展开", "Overlay", "菜单覆盖主页，背景渐暗，轻触空白关闭", "覆盖菜单", "主页静止"),
+    DrawerModeInfo(Push.key, "推动页面", "Push", "菜单推动主页右移，右侧在前且无遮罩", "推动主页", "右侧在前")
 )
 
 // 正本合上曲线:130ms smoothstep(t²(3−2t)),对 DrawerMotionController.closeThen。
@@ -647,9 +648,9 @@ private fun DrawerPreviewStage(
     // 滑块比例状态收窄在舞台内(原在页面层):拖拇指改比例时只重组舞台子树,
     // 页面标题/模式卡/CTA 不再随每次移动重组。初值与重置键同原口径(按当前模式键)。
     var sliderRatio by remember(currentModeKey) {
-        mutableIntStateOf(ratios[currentModeKey] ?: if (currentModeKey == "full_page") 100 else 90)
+        mutableIntStateOf(ratios[currentModeKey] ?: FollowDrawerMode.fromKey(currentModeKey).defaultRatio)
     }
-    val previewRatio = ratios[previewModeKey] ?: if (previewModeKey == "full_page") 100 else 90
+    val previewRatio = ratios[previewModeKey] ?: FollowDrawerMode.fromKey(previewModeKey).defaultRatio
     // 预览几何比例:当前模式跟随滑块实时值(正本 slider update 即时 show),其余模式用已存比例。
     val geometryRatio = if (previewModeKey == currentModeKey) sliderRatio else previewRatio
     val sliderEnabled = previewModeKey == currentModeKey
@@ -1244,28 +1245,6 @@ private fun DrawerRatioSlider(
     }
 }
 
-// 与 FollowDrawer.screenCornerDp 同口径:API 31+ 读设备四角物理圆角取最大、夹 0–40dp,
-// 读不到(null/0/低版本)回退 25dp;供迷你预览主页卡圆角与真实抽屉同源取值。
-@Composable
-private fun rememberScreenCornerDp(): Dp {
-    val view = LocalView.current
-    val density = LocalDensity.current
-    return remember(view, density) {
-        val radiusPx = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val insets = view.rootWindowInsets
-            listOf(
-                RoundedCorner.POSITION_TOP_LEFT,
-                RoundedCorner.POSITION_TOP_RIGHT,
-                RoundedCorner.POSITION_BOTTOM_RIGHT,
-                RoundedCorner.POSITION_BOTTOM_LEFT
-            ).maxOfOrNull { insets?.getRoundedCorner(it)?.radius ?: 0 } ?: 0
-        } else {
-            0
-        }
-        if (radiusPx > 0) with(density) { radiusPx.toDp() }.coerceIn(0.dp, 40.dp) else 25.dp
-    }
-}
-
 // ---------------------------------------------------------------------------
 // 迷你场景:迷你面板 + 迷你主页,几何与真实 FollowDrawer 同公式(按迷你尺度缩放):
 // 面板宽 = 比例% × 场景宽;openPx = travel × 面板宽;r = openPx / 场景宽;
@@ -1292,8 +1271,9 @@ private fun DrawerPreviewScene(
     val innerWDp = outerWDp - 12.dp
     val innerHDp = outerHDp - 12.dp
     val mini = innerWDp.value / screenWDp
+    val mode = FollowDrawerMode.fromKey(modeKey)
     val screenCornerDp = rememberScreenCornerDp()
-    val cornerBaseF = if (modeKey == "push") 28f else screenCornerDp.value
+    val cornerBaseF = if (mode == Push) DrawerSpec.PUSH_CORNER.value else screenCornerDp.value
     val rimShadowColor = if (palette.dark) Color(0x44030B15) else Color(0x20426388)
     val rimEdgeColor = if (palette.dark) Color(0x38435E7C) else Color(0x28405F8F)
     Box(
@@ -1330,7 +1310,7 @@ private fun DrawerPreviewScene(
             val panelWpx = sceneWpx * ratio / 100f
             val panelWdp = with(density) { panelWpx.toDp() }
 
-            if (modeKey == "push") {
+            if (mode == Push) {
                 // 推动档:面板在下层,沉降几何同正本(-12dp/+10dp/0.958 起步,随 travel 归位)。
                 Box(
                     modifier = Modifier
@@ -1362,12 +1342,12 @@ private fun DrawerPreviewScene(
                 modifier = Modifier
                     .fillMaxSize()
                     .offset {
-                        val tx = if (modeKey == "overlay") 0f else travel.value * panelWpx
+                        val tx = if (mode == Overlay) 0f else travel.value * panelWpx
                         IntOffset(tx.roundToInt(), 0)
                     }
                     .graphicsLayer {
                         val r = if (sceneWpx > 0f) (travel.value * panelWpx / sceneWpx).coerceIn(0f, 1f) else 0f
-                        val s = if (modeKey == "overlay") 1f - 0.14f * r else 1f
+                        val s = if (mode == Overlay) 1f - DrawerSpec.OVERLAY_SCALE * r else 1f
                         scaleX = s
                         scaleY = s
                         transformOrigin = TransformOrigin(0.5f, 0.5f)
@@ -1375,8 +1355,8 @@ private fun DrawerPreviewScene(
                         clip = travel.value > 0f
                     }
                     .then(
-                        if (modeKey == "push") {
-                            Modifier.drawPushMask(travel)
+                        if (mode == Push) {
+                            Modifier.drawPreviewMask(travel, afterContent = true)
                         } else {
                             Modifier
                         }
@@ -1385,12 +1365,12 @@ private fun DrawerPreviewScene(
                 PreviewWaterfallScene(paused = paused)
             }
 
-            if (modeKey != "push") {
+            if (mode != Push) {
                 // scrim:内容之上、面板之下,单层 0.3×travel。
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .drawScrim(travel)
+                        .drawPreviewMask(travel, afterContent = false)
                 )
                 // 面板:滑入覆盖,无影(与真实口径一致)。
                 Box(
@@ -1415,16 +1395,10 @@ private fun DrawerPreviewScene(
     }
 }
 
-// Push mask:画在主页层 graphicsLayer 之内,随该层 shape(Push 28dp×r)同形裁圆角,黑 0.3×travel 罩卡面。
-private fun Modifier.drawPushMask(travel: Animatable<Float, *>): Modifier =
+private fun Modifier.drawPreviewMask(travel: Animatable<Float, *>, afterContent: Boolean): Modifier =
     drawWithContent {
-        drawContent()
-        drawRect(color = Color.Black, alpha = 0.3f * travel.value)
-    }
-
-private fun Modifier.drawScrim(travel: Animatable<Float, *>): Modifier =
-    drawWithContent {
-        drawRect(color = Color.Black, alpha = 0.3f * travel.value)
+        if (afterContent) drawContent()
+        drawRect(Color.Black, alpha = DrawerSpec.MASK_ALPHA * travel.value)
     }
 
 // 菜单面板内容对正本 drawMenu:渐变底(浅 #E9F0FA→#DCE7F7 / 深 #40516B→#293950,自左上向右下)、
@@ -2299,9 +2273,10 @@ private fun DrawerModeThumbnail(
                     drawRect(brush = angledGradientBrush(palette.thumbHome, listOf(0f, 0.6f, 1f), 160f, size.width, size.height))
                 }
         ) {
+            val mode = FollowDrawerMode.fromKey(modeKey)
             val w = maxWidth
             val reveal = w * 0.2f
-            if (modeKey == "push") {
+            if (mode == Push) {
                 // 菜单在下层全幅,主页卡被推到右侧只露 20%。
                 Box(
                     modifier = Modifier
@@ -2335,7 +2310,7 @@ private fun DrawerModeThumbnail(
                         .fillMaxSize()
                         .offset(x = -reveal)
                 ) {
-                    if (modeKey == "overlay") {
+                    if (mode == Overlay) {
                         // 菜单方向阴影:偏移 (+4dp, 0)。
                         Box(
                             modifier = Modifier
@@ -2348,7 +2323,7 @@ private fun DrawerModeThumbnail(
                         modifier = Modifier
                             .fillMaxSize()
                             .clip(
-                                if (modeKey == "full_page") RoundedCornerShape(0.dp)
+                                if (mode == FullPage) RoundedCornerShape(0.dp)
                                 else RoundedCornerShape(topEnd = 6.dp, bottomEnd = 6.dp)
                             )
                             .drawBehind {
