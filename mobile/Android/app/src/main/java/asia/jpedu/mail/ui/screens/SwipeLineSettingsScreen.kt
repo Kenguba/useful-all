@@ -70,6 +70,7 @@ import androidx.compose.ui.input.pointer.changedToUp
 import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
@@ -501,14 +502,21 @@ private fun GlobalSliderRow(
                 valueRange = range,
                 interactionSource = interaction,
                 colors = SliderDefaults.colors(thumbColor = DrawerAccentBlue, activeTrackColor = DrawerAccentBlue),
-                // 拇指改实心圆点(ken 定:与分界线数字圆徽同款圆圆的,不要 M3 默认竖棍)
+                // 拇指与轨道都自绘成数字圆徽同款(ken 定):纯圆压在不断开的轨道上;
+                // M3 默认轨道会在拇指四周留方形白块,故轨道自绘连续线、拇指只画圆(四角透明,轨道从圆后透过)
                 thumb = {
-                    Box(
-                        Modifier
-                            .size(22.dp)
-                            .shadow(1.dp, CircleShape)
-                            .background(DrawerAccentBlue, CircleShape)
-                    )
+                    Canvas(Modifier.size(22.dp)) { drawCircle(DrawerAccentBlue) }
+                },
+                track = {
+                    val frac = ((draft - range.start) / (range.endInclusive - range.start)).coerceIn(0f, 1f)
+                    val inactive = MaterialTheme.colorScheme.surfaceVariant
+                    Canvas(Modifier.fillMaxWidth().height(16.dp)) {
+                        val cy = size.height / 2f
+                        val r = size.height / 2f
+                        drawLine(inactive, Offset(r, cy), Offset(size.width - r, cy), strokeWidth = size.height, cap = StrokeCap.Round)
+                        if (frac > 0f) drawLine(DrawerAccentBlue, Offset(r, cy), Offset(r + (size.width - 2f * r) * frac, cy), strokeWidth = size.height, cap = StrokeCap.Round)
+                        drawCircle(DrawerAccentBlue, radius = 2.dp.toPx(), center = Offset(size.width - 6.dp.toPx(), cy))
+                    }
                 },
                 modifier = Modifier.alpha(if (unlocked) 1f else 0.5f)
             )
