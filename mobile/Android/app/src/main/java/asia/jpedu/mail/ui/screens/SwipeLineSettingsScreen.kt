@@ -119,9 +119,8 @@ fun SwipeLineSettingsScreen(
     drawerState: FollowDrawerState
 ) {
     var selectedKey by remember { mutableStateOf<String?>(null) }
-    val percent = selectedKey?.takeIf { it != NO_SELECTION }?.let { pagePercents[it] ?: globalPercent } ?: globalPercent
     var dragPercent by remember { mutableStateOf<Float?>(null) }
-    var dragStartPercent by remember { mutableFloatStateOf(percent.toFloat()) }
+    var dragStartPercent by remember { mutableFloatStateOf(globalPercent.toFloat()) }
     var previewRect by remember { mutableStateOf<Rect?>(null) }
     var layerOrigin by remember { mutableStateOf(Offset.Zero) }
     val latestGlobal = rememberUpdatedState(globalPercent)
@@ -153,7 +152,8 @@ fun SwipeLineSettingsScreen(
     val glowFade by animateFloatAsState(if (dragging) 1f else 0f, tween(300), label = "swipeLineGlow")
     val gateZoneActive = remember { mutableStateOf(false) }
     val glowAlpha = if (dragging || gateZoneActive.value) 1f else glowFade
-    val shown = dragPercent ?: percent.toFloat()
+    // 本页线位与闸门一律按全局热区(ken 定:这里调的就是全局,试呼侧边栏也按全局算,跟选中哪张卡无关)
+    val shown = dragPercent ?: globalPercent.toFloat()
     val primary = DrawerAccentBlue
     val onPrimary = Color.White
     val scrollState = rememberScrollState()
