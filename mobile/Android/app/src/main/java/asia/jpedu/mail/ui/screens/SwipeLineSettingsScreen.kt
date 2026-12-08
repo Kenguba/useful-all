@@ -126,7 +126,7 @@ fun SwipeLineSettingsScreen(
     val latestGlobal = rememberUpdatedState(globalPercent)
     val latestOnChange = rememberUpdatedState(onPercentChange)
     val latestRect = rememberUpdatedState(previewRect)
-    // 热区长条只写全局(dragKey 恒 null=全局卡):ken 定热区调节只归全局默认卡,选中别的卡时不 armed
+    // 热区长条只写全局(dragKey 恒 null=全局卡):ken 定热区调节只归全局默认卡;长条与各滑块永不置灰、与选中状态无关
     var dragKey by remember { mutableStateOf<String?>(null) }
     var sensInteracting by remember { mutableStateOf(false) }
     // 热区长条长按呼出时快照选中卡(全局卡 key=null),本场只写它;窗口 x 减内容层左缘换算百分比
@@ -218,7 +218,7 @@ fun SwipeLineSettingsScreen(
                     onInteractionChange = { sensInteracting = it },
                     linePercent = (dragPercent ?: globalPercent.toFloat()).roundToInt(),
                     lineArmed = dragging,
-                    lineEnabled = !sensInteracting && selectedKey == null,
+                    lineEnabled = !sensInteracting,
                     onLinePress = beginLineDrag,
                     onLineDrag = moveLineDrag,
                     onLineRelease = endLineDrag
