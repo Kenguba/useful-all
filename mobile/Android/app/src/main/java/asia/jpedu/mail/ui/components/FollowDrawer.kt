@@ -461,4 +461,4 @@ private fun DrawScope.drawSeamShadow(ratio: Float, cornerRadiusPx: Float, onLeft
         }
     }
 }
-// 注:本行仅为补触发 CI 构建而加,无功能变更。
+// 注:本行仅为补触发 CI 构建而加,无功能变更(mask 三档 0.4 版补触发)。
