@@ -246,7 +246,7 @@ fun MainScreen(
     var backToDrawer by remember { mutableStateOf(false) }
     var unknownBackToDrawer by remember { mutableStateOf(false) }
     var showSwipeLinePage by remember { mutableStateOf(false) }
-    var showDrawerStylePage by remember { mutableStateOf(false) }
+    var showDrawerModePage by remember { mutableStateOf(false) }
 
     val fabExpanded by remember {
         derivedStateOf {
@@ -254,7 +254,7 @@ fun MainScreen(
         }
     }
 
-    LaunchedEffect(state.overlayDismissSeq) { if (state.overlayDismissSeq > 0L) { closeAccountOverlays(); showCreateDialog = false; showSwipeLinePage = false; showDrawerStylePage = false; pendingDeleteMailbox = null; pendingClearInboxMailbox = null; pendingClearSentMailbox = null; showDeleteCurrentAddressConfirm = false; pendingPermDeleteMail = null; showBatchPermDeleteConfirm = false; showEmptyTrashConfirm = false; backToDrawer = false; drawerState.close() } }
+    LaunchedEffect(state.overlayDismissSeq) { if (state.overlayDismissSeq > 0L) { closeAccountOverlays(); showCreateDialog = false; showSwipeLinePage = false; showDrawerModePage = false; pendingDeleteMailbox = null; pendingClearInboxMailbox = null; pendingClearSentMailbox = null; showDeleteCurrentAddressConfirm = false; pendingPermDeleteMail = null; showBatchPermDeleteConfirm = false; showEmptyTrashConfirm = false; backToDrawer = false; drawerState.close() } }
     LaunchedEffect(showAddAccount, state.authLoading, state.authError) {
         if (!showAddAccount) {
             addAccountWasLoading = false
@@ -313,7 +313,7 @@ fun MainScreen(
 
     BackHandler(
         enabled = showSwipeLinePage ||
-            showDrawerStylePage ||
+            showDrawerModePage ||
             showAddAccount ||
             showAccountSettings ||
             showManageAccounts ||
@@ -326,7 +326,7 @@ fun MainScreen(
     ) {
         when {
             showSwipeLinePage -> showSwipeLinePage = false
-            showDrawerStylePage -> showDrawerStylePage = false
+            showDrawerModePage -> showDrawerModePage = false
             showAddAccount -> showAddAccount = false
             showAccountSettings -> showAccountSettings = false
             showManageAccounts -> showManageAccounts = false
@@ -349,8 +349,8 @@ fun MainScreen(
         }
     }
 
-    LaunchedEffect(activeOverlay, showAccountPanel, showCreateDialog, showSwipeLinePage, showDrawerStylePage) {
-        if (backToDrawer && activeOverlay == TopOverlayScreen.MAIN && !showAccountPanel && !showCreateDialog && !showSwipeLinePage && !showDrawerStylePage) { backToDrawer = false; drawerState.open() }
+    LaunchedEffect(activeOverlay, showAccountPanel, showCreateDialog, showSwipeLinePage, showDrawerModePage) {
+        if (backToDrawer && activeOverlay == TopOverlayScreen.MAIN && !showAccountPanel && !showCreateDialog && !showSwipeLinePage && !showDrawerModePage) { backToDrawer = false; drawerState.open() }
     }
     LaunchedEffect(state.drawerFolder, state.currentTab) {
         if (state.drawerFolder != DrawerFolder.UNKNOWN_MAILS || state.currentTab != MainTab.ALL_MAILS) unknownBackToDrawer = false
@@ -486,7 +486,7 @@ fun MainScreen(
                     onOpenCreateDialog = { showCreateDialog = true },
                     onOpenAccountPanel = { showAccountPanel = true },
                     onOpenSwipeLinePage = { showSwipeLinePage = true },
-                    onOpenDrawerStylePage = { showDrawerStylePage = true },
+                    onOpenDrawerModePage = { showDrawerModePage = true },
                     onDrawerPageOpen = { backToDrawer = true },
                     onUnknownDrawerPageOpen = { unknownBackToDrawer = true },
                     onRequestDeleteMailbox = { pendingDeleteMailbox = it },
@@ -802,14 +802,14 @@ fun MainScreen(
             )
         }
 
-        if (showDrawerStylePage) {
+        if (showDrawerModePage) {
             DrawerModeSettingsScreen(
                 modeKey = state.drawerMode,
                 ratios = state.drawerRatios,
                 onModeChange = { viewModel.setDrawerMode(it) },
                 onRatioChange = { k, v -> viewModel.setDrawerRatio(k, v) },
-                onExperience = { showDrawerStylePage = false },
-                onBack = { showDrawerStylePage = false }
+                onExperience = { showDrawerModePage = false },
+                onBack = { showDrawerModePage = false }
             )
         }
     }
@@ -833,7 +833,7 @@ private fun MainScaffoldContent(
     onOpenCreateDialog: () -> Unit,
     onOpenAccountPanel: () -> Unit,
     onOpenSwipeLinePage: () -> Unit,
-    onOpenDrawerStylePage: () -> Unit,
+    onOpenDrawerModePage: () -> Unit,
     onDrawerPageOpen: () -> Unit,
     onUnknownDrawerPageOpen: () -> Unit,
     onRequestDeleteMailbox: (AddressItemDto) -> Unit,
@@ -1103,10 +1103,10 @@ private fun MainScaffoldContent(
                     )
 
                     NavigationDrawerItem(
-                        label = { Text("侧边栏展开方式", fontSize = 14.5.sp, fontWeight = FontWeight.Normal) },
+                        label = { Text("侧边栏模式", fontSize = 14.5.sp, fontWeight = FontWeight.Normal) },
                         icon = { DrawerLineIcon(drawerModeIconKind(state.drawerMode), itemIconInk) },
                         selected = false,
-                        onClick = { openFromDrawer { onOpenDrawerStylePage() } },
+                        onClick = { openFromDrawer { onOpenDrawerModePage() } },
                         shape = navShape, colors = navColors, modifier = navMod
                     )
 

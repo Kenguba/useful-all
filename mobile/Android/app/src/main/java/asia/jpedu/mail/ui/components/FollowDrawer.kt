@@ -66,7 +66,7 @@ import kotlin.math.roundToInt
 enum class FollowDrawerValue { Closed, Open }
 
 /**
- * 侧边栏展开方式,对位 jpdict 正本 DrawerStyleSettings.Mode 的键与命名:
+ * 侧边栏模式,对位 jpdict 正本 DrawerModeSettings.Mode 的键与命名:
  * FullPage 整页切换(菜单整页滑入、主页同步右移如同翻页,不缩放);
  * Overlay 覆盖展开(菜单覆盖主页、遮罩渐暗、主页下沉缩放,现行档);
  * Push 推动页面(菜单在主页下层随沉降展开、推动主页右移,主页带圆角、无阴影)。

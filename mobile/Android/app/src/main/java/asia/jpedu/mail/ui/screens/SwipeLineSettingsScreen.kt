@@ -60,7 +60,7 @@ import kotlin.math.roundToInt
 // 页卡顺序与 SessionStore.SL_PAGES 一致;全局默认卡对应 pageKey=null。
 // 蓝线自页面顶端起贯通全高(线与手柄画在整页覆盖层上,x 按预览区实测位置对齐);
 // 仅保留正中压线的圆形拇指显示整数百分比(已去重上方药丸气泡);拖动时直接复用主列表 T1 区域高亮反馈(drawSwipeZoneFeedback + 同色拇指光晕),松手 300ms 淡出并立即保存。
-// 手柄拇指与侧边栏展开方式页的比例滑块共用 drawDrawerSliderThumb 同一画法、同一正本蓝(DrawerAccentBlue)。
+// 手柄拇指与侧边栏模式页的比例滑块共用 drawDrawerSliderThumb 同一画法、同一正本蓝(DrawerAccentBlue)。
 // 拖动状态用浮点百分比:整数取整会把每事件不足 0.5% 的位移永久吞掉,线只能在约 1% 格点上跳、
 // 系统性落后手指(卡+飘的根因);取整只留给气泡/拇指显示与松手保存两处。
 @OptIn(ExperimentalMaterial3Api::class)

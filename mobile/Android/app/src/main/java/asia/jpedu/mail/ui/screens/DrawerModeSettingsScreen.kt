@@ -104,7 +104,7 @@ import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.roundToInt
 
-// 侧边栏展开方式设置子页:表现层按 jpdict 正本 DrawerStyleSettingsActivity / DrawerPreviewView /
+// 侧边栏模式设置子页:表现层按 jpdict 正本 DrawerModeSettingsActivity / DrawerPreviewView /
 // AppTheme 1:1 复刻(浅色蓝系 + 深色海军蓝/金系、舞台同心环与拖动手势暖光晕、叠层浮动滑块、
 // 卡片纵向渐变与选中柔光、缩略图多层渐变、空心圆角三角 CTA 按钮)，二轮真 1:1:预览主页内容
 // 换回正本森林瀑布场景(代码自绘:森林+水面波纹峰线+萤火虫+时刻色调+「光落林间」文案)，并无缝接入 Jmail 的
@@ -213,7 +213,7 @@ private data class DrawerModeInfo(
     val secondTag: String
 )
 
-// 文案逐字对位 jpdict 正本 DrawerStyleSettings.Mode。
+// 文案逐字对位 jpdict 正本 DrawerModeSettings.Mode。
 private val drawerModeInfos = listOf(
     DrawerModeInfo("full_page", "整页切换", "Full-page", "菜单整页滑入，主页同步右移，如同翻页", "整页横滑", "原版宽度"),
     DrawerModeInfo("overlay", "覆盖展开", "Overlay", "菜单覆盖主页，背景渐暗，轻触空白关闭", "覆盖菜单", "主页静止"),
@@ -257,7 +257,7 @@ fun DrawerModeSettingsScreen(
         topBar = {
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
-                title = { Text("侧边栏展开方式") },
+                title = { Text("侧边栏模式") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
@@ -459,7 +459,7 @@ private fun ActionPlayGlyph(tint: Color, modifier: Modifier = Modifier) {
 }
 
 // ---------------------------------------------------------------------------
-// 动态交互预览舞台卡:Box 叠层布局(对正本 DrawerStyleSettingsActivity + DrawerPreviewView)
+// 动态交互预览舞台卡:Box 叠层布局(对正本 DrawerModeSettingsActivity + DrawerPreviewView)
 // 背景双同心圆环(拖动时内环暖金呼吸扩张) + 左上角 LIVE PREVIEW + 居中手机框 + 底部浮动滑块。
 // ---------------------------------------------------------------------------
 
