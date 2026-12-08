@@ -101,7 +101,7 @@ private data class UndoMailStateAction(val ids: Set<Long>, val revertState: Int,
 data class JmailUiState(
     val session: SessionData = SessionData(),
     val appPreferences: AppPreferences = AppPreferences(),
-    val swipeLinePercent: Int = 28,
+    val swipeLinePercent: Int = 30,
     val swipeLinePercents: Map<String, Int> = emptyMap(),
     val drawerMode: String = "overlay",
     val drawerRatios: Map<String, Int> = emptyMap(),

@@ -323,7 +323,7 @@ class SessionStore(context: Context) {
     fun clearAccountNotifPref(k: String) { notifPrefs.edit().remove(KEY_NA + k).commit() }
     fun isAccountsExpanded() = notifPrefs.getBoolean(KEY_AE, false)
     fun setAccountsExpanded(v: Boolean) { notifPrefs.edit().putBoolean(KEY_AE, v).apply() }
-    fun swipeLinePercent() = notifPrefs.getInt(KEY_SL, 28).coerceIn(15, 75)
+    fun swipeLinePercent() = notifPrefs.getInt(KEY_SL, 30).coerceIn(15, 75)
     fun setSwipeLinePercent(v: Int) { notifPrefs.edit().putInt(KEY_SL, v.coerceIn(15, 75)).apply() }
     // 每页独立分界线:页键 swipe_line_percent|<pageKey>,未配返回 null 回退全局;全局键不改名不迁移
     fun swipeLinePercent(pageKey: String): Int? = notifPrefs.getInt(KEY_SL + "|" + pageKey, -1).takeIf { it >= 0 }?.coerceIn(15, 75)
