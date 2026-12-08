@@ -426,13 +426,6 @@ fun DrawerModeSettingsScreen(
                 .padding(horizontal = 12.dp)
                 .padding(top = 8.dp)
         ) {
-            Text(
-                text = "动态交互预览",
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
-                color = palette.ink
-            )
-            Spacer(modifier = Modifier.height(12.dp))
             DrawerPreviewStage(
                 palette = palette,
                 previewModeKey = previewModeKey,
@@ -2123,7 +2116,7 @@ private fun DrawerModeCard(
         Column(
             modifier = Modifier
                 .then(if (fillHeight) Modifier.fillMaxHeight() else Modifier)
-                .padding(horizontal = 9.dp, vertical = 10.dp)
+                .padding(horizontal = 9.dp, vertical = 8.dp)
         ) {
             DrawerModeThumbnail(
                 palette = palette,
@@ -2133,7 +2126,7 @@ private fun DrawerModeCard(
                     .fillMaxWidth()
                     .height(if (compactThumbnail) 59.dp else 64.dp)
             )
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = info.title,
@@ -2179,7 +2172,7 @@ private fun DrawerModeCard(
                 fontSize = 11.sp,
                 color = palette.muted
             )
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = info.description,
                 fontSize = 12.sp,
@@ -2188,7 +2181,7 @@ private fun DrawerModeCard(
                 minLines = 3,
                 modifier = if (fillHeight) Modifier.weight(1f) else Modifier
             )
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                 DrawerModeTag(palette = palette, text = info.firstTag, checked = checked)
                 DrawerModeTag(palette = palette, text = info.secondTag, checked = checked)

@@ -916,7 +916,15 @@ private fun MainScaffoldContent(
                                 fontWeight = FontWeight.SemiBold,
                                 letterSpacing = (-0.3).sp,
                                 color = titleInk,
-                                onTextLayout = { layout -> titleMBox = layout.getBoundingBox(1) }
+                                onTextLayout = { layout ->
+                                // 标记锚点落 m 墨迹顶:布局框 top 是上伸线、非墨迹顶,按框顶对齐会多出约 0.38em 的虚距
+                                val box = layout.getBoundingBox(1)
+                                val paint = android.graphics.Paint()
+                                paint.textSize = with(layout.layoutInput.density) { 22.sp.toPx() }
+                                val gb = android.graphics.Rect()
+                                paint.getTextBounds("m", 0, 1, gb)
+                                titleMBox = Rect(box.left, layout.getLineBaseline(0) + gb.top.toFloat(), box.right, box.bottom)
+                            }
                             )
                             Canvas(modifier = Modifier.matchParentSize()) {
                                 val mBox = titleMBox ?: return@Canvas
