@@ -287,8 +287,6 @@ fun DrawerModeSettingsScreen(
     val context = LocalContext.current
     val compactWidth = config.screenWidthDp <= 365
     val selected = drawerModeInfos.firstOrNull { it.key == modeKey } ?: drawerModeInfos[1]
-    val ratio = ratios[selected.key] ?: if (selected.key == "full_page") 100 else 90
-    var sliderRatio by remember(modeKey) { mutableIntStateOf(ratio) }
     var previewModeKey by remember { mutableStateOf(modeKey) }
     var previewOpen by remember { mutableStateOf(false) }
     var motionRunning by remember { mutableStateOf(false) }
@@ -377,10 +375,6 @@ fun DrawerModeSettingsScreen(
         }
     }
 
-    val previewRatio = ratios[previewModeKey] ?: if (previewModeKey == "full_page") 100 else 90
-    // 预览几何比例:当前模式跟随滑块实时值(正本 slider update 即时 show),其余模式用已存比例。
-    val effectiveRatio = if (previewModeKey == modeKey) sliderRatio else previewRatio
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -439,17 +433,15 @@ fun DrawerModeSettingsScreen(
             DrawerPreviewStage(
                 palette = palette,
                 previewModeKey = previewModeKey,
-                geometryRatio = effectiveRatio,
+                currentModeKey = modeKey,
+                ratios = ratios,
                 travel = travel,
-                sliderRatio = sliderRatio,
-                sliderEnabled = previewModeKey == modeKey,
                 motionRunning = motionRunning,
-                onSliderRatioLive = { sliderRatio = it },
-                onSliderRatioSave = { onRatioChange(modeKey, it) },
+                onSliderRatioSave = { key, value -> onRatioChange(key, value) },
                 onSliderScrubRelease = { previewOpen = travel.value > 0.5f },
-                onGestureDown = {
+                onGestureDown = { ratioNow ->
                     flushModeSequence()
-                    if (effectiveRatio > 0) stopTravel()
+                    if (ratioNow > 0) stopTravel()
                 },
                 onScrubStart = {
                     seqJob?.cancel(); seqJob = null; seqClosing = false
@@ -464,8 +456,8 @@ fun DrawerModeSettingsScreen(
                     previewOpen = startValue > 0.5f
                     animateTravel(startValue)
                 },
-                onTapToggle = {
-                    previewOpen = !previewOpen && effectiveRatio > 0
+                onTapToggle = { ratioNow ->
+                    previewOpen = !previewOpen && ratioNow > 0
                     val target = if (previewOpen) 1f else 0f
                     val velocity = if (travel.velocity != 0f) travel.velocity
                     else if (previewOpen) 0.8f else -0.8f
@@ -543,6 +535,8 @@ fun DrawerModeSettingsScreen(
             }
             Spacer(modifier = Modifier.height(16.dp))
         }
+        // 正本 CTA 上边距 10dp(滚动区底缘与按钮之间的固定间隔)。
+        Spacer(modifier = Modifier.height(10.dp))
         // 体验按钮对正本:斜向渐变(浅色 #408FFF→#006BFF / 深色 #FFCE4B→#FFA500)、圆角 20dp、
         // 高 52dp、6dp 柔和阴影、空心圆角三角 ActionGlyph(1.5dp) + 12dp 间距 + 居中粗体文案。
         val ctaShape = RoundedCornerShape(20.dp)
@@ -584,27 +578,21 @@ fun DrawerModeSettingsScreen(
             }
         }
         Spacer(modifier = Modifier.height(10.dp))
-        Row(
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
+        // 底部说明对正本:整行居中文字,首字「●」绿色 + 两个空格 + 正文(正本 Spannable 同构)。
+        Text(
+            text = buildAnnotatedString {
+                withStyle(SpanStyle(color = Color(0xFF22C3A1))) { append("●") }
+                withStyle(SpanStyle(color = palette.muted)) {
+                    append("  展开方式与侧栏宽度自动保存 · 重启后仍然有效")
+                }
+            },
+            fontSize = 11.sp,
+            textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp)
                 .padding(bottom = 12.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(6.dp)
-                    .clip(CircleShape)
-                    .background(Color(0xFF22C3A1))
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(
-                text = "展开方式与侧栏宽度自动保存 · 重启后仍然有效",
-                fontSize = 11.sp,
-                color = palette.muted
-            )
-        }
+        )
     }
 }
 
@@ -643,21 +631,28 @@ private fun ActionPlayGlyph(tint: Color, modifier: Modifier = Modifier) {
 private fun DrawerPreviewStage(
     palette: DrawerSettingsPalette,
     previewModeKey: String,
-    geometryRatio: Int,
+    currentModeKey: String,
+    ratios: Map<String, Int>,
     travel: Animatable<Float, *>,
-    sliderRatio: Int,
-    sliderEnabled: Boolean,
     motionRunning: Boolean,
-    onSliderRatioLive: (Int) -> Unit,
-    onSliderRatioSave: (Int) -> Unit,
+    onSliderRatioSave: (String, Int) -> Unit,
     onSliderScrubRelease: () -> Unit,
-    onGestureDown: () -> Unit,
+    onGestureDown: (Int) -> Unit,
     onScrubStart: () -> Unit,
     onScrubTo: (Float) -> Unit,
     onScrubRelease: (Boolean, Float) -> Unit,
     onScrubCancel: (Float) -> Unit,
-    onTapToggle: () -> Unit
+    onTapToggle: (Int) -> Unit
 ) {
+    // 滑块比例状态收窄在舞台内(原在页面层):拖拇指改比例时只重组舞台子树,
+    // 页面标题/模式卡/CTA 不再随每次移动重组。初值与重置键同原口径(按当前模式键)。
+    var sliderRatio by remember(currentModeKey) {
+        mutableIntStateOf(ratios[currentModeKey] ?: if (currentModeKey == "full_page") 100 else 90)
+    }
+    val previewRatio = ratios[previewModeKey] ?: if (previewModeKey == "full_page") 100 else 90
+    // 预览几何比例:当前模式跟随滑块实时值(正本 slider update 即时 show),其余模式用已存比例。
+    val geometryRatio = if (previewModeKey == currentModeKey) sliderRatio else previewRatio
+    val sliderEnabled = previewModeKey == currentModeKey
     val config = LocalConfiguration.current
     val density = LocalDensity.current
     val stageHeight = when {
@@ -783,7 +778,8 @@ private fun DrawerPreviewStage(
                 }
                 Text(
                     text = "L I V E  P R E V I E W",
-                    fontSize = 11.sp,
+                    // 正本画布文字字号按 density(11dp)非 sp,不随字体缩放变。
+                    fontSize = with(density) { 11.dp.toSp() },
                     color = palette.muted,
                     modifier = Modifier
                         .offset(x = 36.dp)
@@ -881,7 +877,7 @@ private fun DrawerPreviewStage(
                             while (true) {
                                 val downEvent = awaitPointerEvent()
                                 val down = downEvent.changes.firstOrNull { it.changedToDown() } ?: continue
-                                onGestureDown()
+                                onGestureDown(geometryRatio)
                                 touching = true
                                 auraPos = down.position
                                 val startValue = travel.value
@@ -930,7 +926,7 @@ private fun DrawerPreviewStage(
                                                 )
                                             } else if (!verticalCancel) {
                                                 // 拖动结束后 320ms 内的点按被吞(对正本 suppressClickUntil)。
-                                                if (change.uptimeMillis - lastDragEndMs >= 320L) onTapToggle()
+                                                if (change.uptimeMillis - lastDragEndMs >= 320L) onTapToggle(geometryRatio)
                                             }
                                         }
                                         change.pressed -> {
@@ -977,8 +973,8 @@ private fun DrawerPreviewStage(
                 travel = travel,
                 sliderRatio = sliderRatio,
                 enabled = sliderEnabled,
-                onRatioLive = onSliderRatioLive,
-                onRatioSave = onSliderRatioSave,
+                onRatioLive = { sliderRatio = it },
+                onRatioSave = { onSliderRatioSave(currentModeKey, it) },
                 onScrubStart = onScrubStart,
                 onScrubTo = onScrubTo,
                 onScrubRelease = onSliderScrubRelease,
@@ -1220,16 +1216,31 @@ private fun DrawerRatioSlider(
                 thumbShadow = true
             )
         }
-        Text(
-            text = "${(travel.value * sliderRatio).roundToInt()}%",
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Bold,
-            color = primary,
-            textAlign = TextAlign.Center,
+        // 右侧百分比对正本 RatioSlider 画布自绘(16dp 粗体、宽 70dp 居中):travel 改在绘制期读,
+        // 动画/拖动逐帧只重绘本画布,不再触发滑块子树逐帧重组与重排(原 Text 在组合期读 travel)。
+        Canvas(
             modifier = Modifier
                 .align(Alignment.CenterEnd)
                 .width(70.dp)
-        )
+                .height(48.dp)
+        ) {
+            val pctMeasured = textMeasurer.measure(
+                "${(travel.value * sliderRatio).roundToInt()}%",
+                TextStyle(
+                    color = primary,
+                    fontSize = 16.dp.toSp(),
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center
+                )
+            )
+            drawText(
+                pctMeasured,
+                topLeft = Offset(
+                    (size.width - pctMeasured.size.width) / 2f,
+                    (size.height - pctMeasured.size.height) / 2f
+                )
+            )
+        }
     }
 }
 
@@ -1487,7 +1498,8 @@ private fun PreviewPanelContent(
             val ph = maxHeight
             Text(
                 text = "Jmail",
-                fontSize = 12.sp,
+                // 正本 drawText 字号按 density(12dp)非 sp。
+                fontSize = with(density) { 12.dp.toSp() },
                 fontWeight = FontWeight.Bold,
                 color = ink,
                 modifier = Modifier
@@ -1496,12 +1508,19 @@ private fun PreviewPanelContent(
             )
             val fractions = listOf(0.60f, 0.60f, 0.77f, 0.60f, 0.66f)
             fractions.forEachIndexed { i, frac ->
-                val shift = -(1f - travel.value) * (3f + i * 2.4f) * mini
+                // 入场偏移在布局期(offset lambda)读 travel:拖动/动画逐帧只重排本行位置,
+                // 不再重组整个面板内容(原在组合期读 travel.value)。
+                val shiftDp = { -(1f - travel.value) * (3f + i * 2.4f) * mini }
                 val rowTop = ph * (0.23f + i * 0.135f)
                 val rowH = ph * 0.105f
                 Box(
                     modifier = Modifier
-                        .offset(x = 10.dp + shift.dp, y = rowTop)
+                        .offset {
+                            IntOffset(
+                                (10.dp + shiftDp().dp).toPx().roundToInt(),
+                                rowTop.toPx().roundToInt()
+                            )
+                        }
                         .width(pw - 20.dp)
                         .height(rowH)
                         .clip(RoundedCornerShape(6.dp))
@@ -1509,14 +1528,24 @@ private fun PreviewPanelContent(
                 )
                 Box(
                     modifier = Modifier
-                        .offset(x = 17.dp + shift.dp, y = rowTop + (rowH - 7.dp) / 2)
+                        .offset {
+                            IntOffset(
+                                (17.dp + shiftDp().dp).toPx().roundToInt(),
+                                (rowTop + (rowH - 7.dp) / 2).toPx().roundToInt()
+                            )
+                        }
                         .size(7.dp)
                         .clip(RoundedCornerShape(2.dp))
                         .background(chipColor)
                 )
                 Box(
                     modifier = Modifier
-                        .offset(x = 31.dp + shift.dp, y = rowTop + (rowH - 4.dp) / 2)
+                        .offset {
+                            IntOffset(
+                                (31.dp + shiftDp().dp).toPx().roundToInt(),
+                                (rowTop + (rowH - 4.dp) / 2).toPx().roundToInt()
+                            )
+                        }
                         .width((pw * frac - 31.dp).coerceAtLeast(0.dp))
                         .height(4.dp)
                         .clip(RoundedCornerShape(3.dp))
@@ -2085,7 +2114,8 @@ private fun PreviewWaterfallScene(paused: Boolean) {
         // 文案(正本 drawPage:9sp 粗字、固定色 #F4F6FD + 阴影,基线 高×0.42+字号,第二行 +1.3 倍字号,x=10dp)。
         val textStyle = TextStyle(
             color = Color(0xFFF4F6FD),
-            fontSize = 9.sp,
+            // 正本 drawPage 字号按 density(9dp)非 sp。
+            fontSize = 9.dp.toSp(),
             fontWeight = FontWeight.Bold,
             shadow = Shadow(color = Color(0x990B2125), offset = Offset(0f, 1.dp.toPx()), blurRadius = 4.dp.toPx())
         )
@@ -2186,12 +2216,21 @@ private fun DrawerModeCard(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             // 选中标记对正本:文字字形「✓」12sp 粗体直接绘制(非 Material 矢量图标)。
+                            // 视觉对中:Compose 按行框居中、字形墨迹不在框心;真机量测(00036R 截图,
+                            // 圈径 43.5px)墨迹包围盒中心偏下 5.5px、偏左 2px(正本同位量测为 0/+0.5px),
+                            // 按字号比例折算 -0.20em/+0.06em 在字形本体位移对中,随字体缩放同步。
                             Text(
                                 text = "✓",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = palette.selectionInk,
-                                textAlign = TextAlign.Center
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.offset {
+                                    IntOffset(
+                                        (12.sp.toPx() * 0.06f).roundToInt(),
+                                        -(12.sp.toPx() * 0.20f).roundToInt()
+                                    )
+                                }
                             )
                         }
                     }
