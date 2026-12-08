@@ -140,6 +140,10 @@ button{font-family:inherit;cursor:pointer}
 }
 .howto b{color:var(--t100)}
 .howto code{font-family:var(--mono);color:var(--orange);font-size:13px}
+.phoneframe{width:min(360px,94%);margin:18px auto 8px;border:3px solid #48484A;border-radius:48px;padding:12px;background:#000;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.pf-cam{width:64px;height:14px;border-radius:7px;background:#1C1C1E;margin:0 auto 10px}
+.phoneframe iframe{width:100%;height:620px;border:0;border-radius:36px;display:block;background:#000}
+.pf-cap{text-align:center;color:var(--t60);font-size:12.5px;margin:4px 0 10px}
 footer.site{border-top:1px solid var(--line2);margin-top:44px;padding:26px 0 40px;color:var(--t30);font-size:13px}
 footer.site .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
 
@@ -1164,6 +1168,62 @@ var DOCS = [
       { t: "p", html: "来源：本文整理自抖音「Leo边减边设计」《网站设计师必懂的9个细节》（2026-12-05 发布，时长 47 秒）；原视频：<a href=\"https://www.douyin.com/video/7713979161274010914\">douyin.com/video/7713979161274010914</a>" }
     ]}
   ]
+},{
+  id: "spring-settle-physics",
+  title: "弹簧落位：面板停稳的全过程",
+  shortTitle: "弹簧落位全过程",
+  category: "交互动画",
+  status: "已完成",
+  date: "2026-12-08",
+  tags: ["弹簧", "阻尼", "落位动画", "抽屉", "手势", "spring", "damping"],
+  desc: "抽屉松手后那一下停稳，背后只有三条公式在循环：算加速度、更新速度、更新位置；内含可直接上手玩的手机实验台",
+  cover: { bg: "linear-gradient(150deg,#3a2b12 0%,#171106 70%)", ink: "#FFE9C4" },
+  chips: ["弹簧", "阻尼 ζ", "弹力 ω"],
+  sections: [
+    { title: "先说清问题：松手之后发生了什么", blocks: [
+      { t: "p", html: "抽屉拖到一半松手，它不会停在原地，而是自己滑到全开或全关，还带一点恰到好处的减速感；这段路没有写死的时长，也没有一帧一帧排好的关键帧——全程只有一条<b>看不见的弹簧</b>在拉它" },
+      { t: "p", html: "弹簧一头钉在目标位置，一头拴在面板上；拉得越长拉力越大，面板跑得越快刹车越强；把这件事写成公式，一共就三条，本文的实验台、动画和曲线，全是这三条公式算出来的" },
+      { t: "callout", html: "<b>一句话</b>：落位动画不是播出来的，是算出来的；参数只有两个——弹力 ω 和阻尼 ζ，外加松手那一刻的初速度" }
+    ]},
+    { title: "实验台：装在手机壳里直接玩", blocks: [
+      { t: "p", html: "下面这台就是本文的实验台，装在手机壳里，所见即手机上的样子；点「开始」看一轮完整落位，拖滑杆改 ω、ζ、初速度和起始距离，两套预设是 Jmail 与 Anki 抽屉的真实参数" },
+      { t: "phoneLab" },
+      { t: "ul", items: [
+        "<b>左图</b>是面板与弹簧：面板从右往左被拉向目标",
+        "<b>右图</b>是同一轮的速度与距离曲线：蓝线先深后浅，就是先加速后减速",
+        "<b>公式区</b>没运行时是文字公式，运行后每一项都换成当步的真数，弹力项与阻尼项各自乘出多少，写在各自下面的小字里"
+      ]}
+    ]},
+    { title: "三条公式：整个过程就这些", blocks: [
+      { t: "p", html: "第一条算加速度：<b>加速度 ＝ −ω² × 离目标距离 − 2ζω × 当前速度</b>；前半截是弹力项，距离越远拉力越大；后半截是阻尼项，速度越快刹得越狠" },
+      { t: "p", html: "第二条更新速度：<b>新速度 ＝ 当前速度 ＋ 加速度 × 这一帧的时间</b>；第三条更新位置：<b>新位置 ＝ 当前位置 ＋ 新速度 × 这一帧的时间</b>；三条一循环就是一帧，循环到距离与速度都小到可忽略，就算停稳" },
+      { t: "table", head: ["符号", "约定"], rows: [
+        ["<b>离目标距离</b>", "向右为正；目标在左边时，面板在目标右边记正数"],
+        ["<b>速度</b>", "朝目标运动时为负，因为它在往左走"],
+        ["<b>加速度</b>", "起步时为负且绝对值最大，那时弹簧拉得最长"],
+        ["<b>ω（弹力）</b>", "越大拉得越猛、整体越快"],
+        ["<b>ζ（阻尼）</b>", "1 是临界；小于 1 会冲过头再弹回，越小晃得越多"]
+      ]}
+    ]},
+    { title: "怎么读一轮落位", blocks: [
+      { t: "ul", items: [
+        "<b>起步加速度最大</b>：弹簧拉得最长，之后一路变小，所以速度是先涨后跌的钟形，不是匀速",
+        "<b>峰值速度出现在行程前段</b>：Jmail 参数下约 50 ms 就到峰值，之后全程在减速",
+        "<b>冲过头由 ζ 决定</b>：ζ＝0.88 时过冲约 0.3%，肉眼几乎看不见；ζ 降到 0.75，过冲约 2.8%，能看出一点轻微回弹",
+        "<b>停稳没有时长参数</b>：多久停稳是 ω、ζ、距离和初速度共同算出来的结果，想快只能动这四样"
+      ]}
+    ]},
+    { title: "落到真实抽屉：两套参数", blocks: [
+      { t: "table", head: ["", "Jmail", "Anki"], rows: [
+        ["<b>弹力 ω</b>", "20（Compose 刚度 400）", "25（自写弹簧）"],
+        ["<b>阻尼 ζ</b>", "0.88", "0.89"],
+        ["<b>松手初速</b>", "手指速度 × 0.2，上限 1000 px/s", "面板采样速度原样喂入，不封顶"],
+        ["<b>停稳判定</b>", "框架内部阈值", "距离 <0.0015 且速度 <0.018（抽屉宽分数）"]
+      ]},
+      { t: "callout", html: "<b>Jmail 定版（26.12.08-00049R）</b>：阻尼 0.88 求几乎不晃；初速只取手指速度的 0.2 并封顶 1000 px/s，求落位起步不冲、力度还分得出轻重；拖动跟手仍是 1:1，换算只管松手之后" },
+      { t: "p", html: "来源：本文为 Jmail 抽屉手感调校的自有记录（2026-12-08），实验台即文中实验台原件" }
+    ]}
+  ]
 }
 ];
 
@@ -1493,6 +1553,7 @@ function blockHTML(b){
     s += '</svg>';
     return '<div class="svgcard" role="img" aria-label="打开 recite 一次的加载甘特图，四种策略同时出现">' + s + '</div>';
   }
+  if (b.t === "phoneLab") return '<div class="phoneframe"><div class="pf-cam"></div><iframe src="spring-settle.html" title="弹簧落位实验台" loading="lazy"></iframe></div><p class="pf-cap">弹簧落位实验台 · 在框内滑动查看，点「开始」播放一轮</p>';
   if (b.t === "callout") return '<div class="callout' + (b.blue ? " blue" : "") + '">' + b.html + "</div>";
   if (b.t === "timeline"){
     function seg(cls, w, label){ return '<span class="tl-seg ' + cls + '" style="width:' + w + '%">' + label + "</span>"; }
