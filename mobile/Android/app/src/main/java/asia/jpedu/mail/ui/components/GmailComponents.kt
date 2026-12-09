@@ -16,6 +16,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -598,7 +599,8 @@ fun MailListRow(
     onLongClick: () -> Unit,
     onAvatarClick: () -> Unit,
     onStarClick: () -> Unit,
-    menuContent: (@Composable (dismiss: () -> Unit) -> Unit)? = null
+    menuContent: (@Composable (dismiss: () -> Unit) -> Unit)? = null,
+    sampleMode: Boolean = false
 ) {
     var rowMenuExpanded by remember { mutableStateOf(false) }
     val cardBg = if (isSelected) {
@@ -617,15 +619,19 @@ fun MailListRow(
             .fillMaxWidth()
             .padding(horizontal = 10.dp, vertical = 3.dp)
             .clip(RoundedCornerShape(16.dp))
-            .combinedClickable(
-                onClick = onClick,
-                onLongClick = onLongClick
+            .then(
+                if (sampleMode) Modifier.combinedClickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onClick,
+                    onLongClick = onLongClick
+                ) else Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick)
             )
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 12.dp),
+                .padding(horizontal = if (sampleMode) 2.dp else 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.Top
         ) {
             Box(
@@ -634,7 +640,7 @@ fun MailListRow(
                     .padding(top = 2.dp)
                     .size(40.dp)
                     .clip(CircleShape)
-                    .clickable(onClick = onAvatarClick)
+                    .then(if (sampleMode) Modifier else Modifier.clickable(onClick = onAvatarClick))
             ) {
                 if (isSelected) {
                     Box(
@@ -692,7 +698,7 @@ fun MailListRow(
 
                 Spacer(modifier = Modifier.height(2.dp))
 
-                Text(
+                if (!sampleMode) Text(
                     text = mail.subject,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = subjectWeight,
@@ -700,8 +706,7 @@ fun MailListRow(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-
-                Spacer(modifier = Modifier.height(2.dp))
+                if (!sampleMode) Spacer(modifier = Modifier.height(2.dp))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -715,7 +720,7 @@ fun MailListRow(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
                     )
-                    if (!isSelectionMode) {
+                    if (!isSelectionMode && !sampleMode) {
                         Spacer(modifier = Modifier.width(6.dp))
                         Icon(
                             imageVector = if (isStarred) Icons.Default.Star else Icons.Default.StarBorder,

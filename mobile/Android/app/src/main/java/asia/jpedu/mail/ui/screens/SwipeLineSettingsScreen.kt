@@ -766,8 +766,8 @@ private fun SwipeLinePageCard(
     ) {
         Column(modifier = Modifier.combinedClickable(onClick = onTap, onLongClick = onTap)) {
             MailListRow(
-                mail = sample.copy(senderName = title), showRecipientBadge = false, isStarred = starred, isSelected = false,
-                isSelectionMode = false, onClick = onTap, onLongClick = onTap, onAvatarClick = {}, onStarClick = {}
+                mail = sample.copy(senderName = title, isUnread = false), showRecipientBadge = false, isStarred = starred, isSelected = false,
+                isSelectionMode = false, onClick = onTap, onLongClick = onTap, onAvatarClick = {}, onStarClick = {}, sampleMode = true
             )
             if (canRestore) {
                 TextButton(onClick = onRestore, modifier = Modifier.align(Alignment.End)) { Text("恢复跟随全局") }
