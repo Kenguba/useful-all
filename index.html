@@ -9,7 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preload" as="script" href="https://jpedu.asia/frontend/shared/site-common.js">
   <link rel="preload" as="style" href="hub/hub.css?v=20261208a">
-  <link rel="preload" as="script" href="hub/hub.js?v=20261208d">
+  <link rel="preload" as="script" href="hub/hub.js?v=20261209a">
   <style>/* ================= 1. 核心动态 CSS 变量体系（12 色弥散光晕 + 深色模式） ================= */
     :root{
       --hero-bg-base: #F4F8FC;
@@ -1955,6 +1955,13 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
       const el = viewport.querySelectorAll('.app-window-card')[stackDomOrder.indexOf(i)];
 
       const finish = () => {
+        const resetFly = () => {
+          if (stage) stage.style.zIndex = '';
+          flyOffsetY = 0;
+          flyShrinkK = 0;
+          flyIdx = -1;
+          updateStackTransforms();
+        };
         if (proj.url) {
           // 落点反馈（ken 定）：卡吸进胶囊钮的瞬间，钮要弹一下再跳转
           const pill = document.getElementById('stackBottomPillBtn');
@@ -1965,26 +1972,22 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
           }
           setTimeout(() => {
             if (window.__hubTryEnter && window.__hubTryEnter(proj)) {
-              // 交接给总汇后页面不卸载：飞出状态必须在这里收尾（与无 url
-              // 分支同一套清理），否则焦点卡保持收缩/透明地留在层叠里，
-              // 从子站返回时焦点区是空缺。__hubTryEnter 已在同一任务内
-              // 同步点亮覆盖层，此刻复位不会被眼睛看到。
-              if (stage) stage.style.zIndex = '';
-              flyOffsetY = 0;
-              flyShrinkK = 0;
-              flyIdx = -1;
-              updateStackTransforms();
+              // 交接给总汇后页面不卸载：飞出状态必须收尾（与无 url 分支
+              // 同一套清理），否则从子站返回时焦点区是空缺。复位会让层叠
+              // 卡瞬间跳回原位，只能在覆盖层真正点亮后做：点亮已改为加载
+              // 全部就位才发生（hub 的 hub:view-switched 事件），不再是
+              // __hubTryEnter 同步点亮——旧假设下复位帧会漏在空白帧之间，
+              // 就是 ai 那一帧首页再现。已驻留模块同步点亮、直接收尾。
+              const hv = document.getElementById('hubView');
+              if (hv && hv.classList.contains('on')) resetFly();
+              else window.addEventListener('hub:view-switched', resetFly, { once: true });
               return;
             }
             window.location.href = proj.url;
           }, 200);
           return;
         }
-        if (stage) stage.style.zIndex = '';
-        flyOffsetY = 0;
-        flyShrinkK = 0;
-        flyIdx = -1;
-        updateStackTransforms();
+        resetFly();
         openProjectPreview(proj.id);
       };
 
@@ -2720,6 +2723,6 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
     swapModeIcon(modeOf());
     syncStaticUIText();
   </script>
-<script src="hub/hub.js?v=20261208d"></script>
+<script src="hub/hub.js?v=20261209a"></script>
 </body>
 </html>
