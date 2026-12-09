@@ -37,7 +37,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
@@ -77,7 +76,7 @@ enum class FollowDrawerValue { Closed, Open }
  * 侧边栏模式,对位 jpdict 正本 DrawerModeSettings.Mode 的键与命名:
  * FullPage 整页切换(菜单整页滑入、主页同步右移如同翻页,不缩放);
  * Overlay 覆盖展开(菜单覆盖主页、遮罩渐暗、主页下沉缩放,现行档);
- * Push 推动页面(菜单在主页下层随沉降展开、推动主页右移,主页带圆角、无阴影)。
+ * Push 推动页面(菜单在主页下层静止不动、推动主页右移露出它,主页带圆角、无阴影)。
  * Jmail 默认 FullPage(与正本默认一致)。
  */
 enum class FollowDrawerMode(val key: String, val defaultRatio: Int) {
@@ -295,7 +294,7 @@ private inline fun androidx.compose.ui.graphics.drawscope.DrawScope.withDrawerCa
  * 抽屉宿主,三档展开方式共用同一 AnchoredDraggableState 与进度:
  * Overlay 内容层静止下沉缩放、遮罩在内容之上、面板滑入覆盖;
  * FullPage 面板占满全宽滑入、内容层与面板边缘同步右移(整页横滑);
- * Push 面板在内容下层(左中锚沉降展开)、内容层全尺寸右移压住面板(圆角在内容层),点内容区关闭。
+ * Push 面板在内容下层静止不动、内容层全尺寸右移压住面板并露出它(圆角在内容层),点内容区关闭。
  * 锚点随生效面板宽度更新(FullPage 为全宽,其余为 drawerWidth,默认 304.dp)。
  * 面板内容由调用方自有 Surface 承载(脱离 ModalDrawerSheet 的 360.dp 上限),整页档真全宽。
  */
@@ -367,16 +366,8 @@ fun FollowNavigationDrawer(
                     .width(effWidth)
                     .then(
                         if (mode == FollowDrawerMode.Push) {
-                            // 下层面板沉降展开(正本 Push 几何):左中锚,自左偏 -12.dp、上偏 10.dp、缩放 0.958 随进度归位。
-                            Modifier.graphicsLayer {
-                                val rest = 1f - state.progress
-                                translationX = -12.dp.toPx() * rest
-                                translationY = 10.dp.toPx() * rest
-                                val sc = 1f - 0.042f * rest
-                                scaleX = sc
-                                scaleY = sc
-                                transformOrigin = TransformOrigin(0f, 0.5f)
-                            }
+                            // 下层面板静止不动(ken 定版):不开合任何变换,只由上层主界面右移/回移露出与盖住。
+                            Modifier
                         } else {
                             Modifier.offset { IntOffset((state.offset.roundToInt() - widthPx.roundToInt()).coerceAtMost(0), 0) }
                         }
