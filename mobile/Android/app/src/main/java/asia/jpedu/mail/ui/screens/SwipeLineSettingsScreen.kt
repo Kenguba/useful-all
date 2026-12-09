@@ -455,7 +455,7 @@ private fun HotZoneRow(
                         while (!finished && !armedNow) {
                             val remaining = 450L - (System.currentTimeMillis() - startMs)
                             if (remaining <= 0L) { armedNow = true; break }
-                            val event = withTimeoutOrNull(minOf(remaining, 40L)) { awaitPointerEvent() }
+                            val event = withTimeoutOrNull(minOf(remaining, 40L)) { awaitPointerEvent(PointerEventPass.Final) }
                             if (event == null) {
                                 val nowElapsed = System.currentTimeMillis() - startMs
                                 if (nowElapsed >= 450L) armedNow = true
@@ -464,7 +464,7 @@ private fun HotZoneRow(
                             }
                             val change = event.changes.firstOrNull { it.id == down.id } ?: continue
                             last = change
-                            if (change.upOrCanceled()) { finished = true; break }
+                            if (change.upOrCanceled() || change.isConsumed) { finished = true; break }
                             val nowElapsed = System.currentTimeMillis() - startMs
                             if (nowElapsed >= 450L) armedNow = true
                             else onHold((nowElapsed / 450f).coerceIn(0f, 1f))
@@ -563,7 +563,7 @@ private fun GlobalSliderRow(
                             while (!finished && !armedNow) {
                                 val remaining = 450L - (System.currentTimeMillis() - startMs)
                                 if (remaining <= 0L) { armedNow = true; break }
-                                val event = withTimeoutOrNull(minOf(remaining, 40L)) { awaitPointerEvent() }
+                                val event = withTimeoutOrNull(minOf(remaining, 40L)) { awaitPointerEvent(PointerEventPass.Final) }
                                 if (event == null) {
                                     val nowElapsed = System.currentTimeMillis() - startMs
                                     if (nowElapsed >= 450L) armedNow = true
@@ -572,7 +572,7 @@ private fun GlobalSliderRow(
                                 }
                                 val change = event.changes.firstOrNull { it.id == down.id } ?: continue
                                 last = change
-                                if (change.upOrCanceled()) { finished = true; break }
+                                if (change.upOrCanceled() || change.isConsumed) { finished = true; break }
                                 val nowElapsed = System.currentTimeMillis() - startMs
                                 if (nowElapsed >= 450L) armedNow = true
                                 else holdP = (nowElapsed / 450f).coerceIn(0f, 1f)
