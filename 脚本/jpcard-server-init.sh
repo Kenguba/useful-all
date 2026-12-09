@@ -73,7 +73,7 @@ GIT_NAME="Kenguba"
 GIT_EMAIL="ken***@gmail.com"
 
 # ---------- 仓库 ----------
-REPO_NAME="jpcard"
+REPO_NAME="jpcard-mix"
 REPO_URL="git@github.com:${GITHUB_USER}/${REPO_NAME}.git"
 
 # ---------- SSH ----------
@@ -726,7 +726,7 @@ echo "============================================================"
 cat "$SSH_PUB_KEY"
 echo
 echo "推荐："
-echo "GitHub -> Kenguba/jpcard -> Settings -> Deploy keys -> Add deploy key"
+echo "GitHub -> Kenguba/jpcard-mix -> Settings -> Deploy keys -> Add deploy key"
 echo
 echo "添加完成后重新运行此脚本。"
 echo

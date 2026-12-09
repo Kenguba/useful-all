@@ -3,7 +3,7 @@
 > 部署主规范：jpcard 仓库 `脚本/README.md` 与 `脚本/deploy.sh`（先查规范、逐项检测、一键部署、部署留名等通用部署流程以主规范为准）；本文件只记本仓事实与本仓说明，不重复通用流程本体。
 
 配套脚本：同目录 `jpcard-server-init.sh`
-用途：新服务器初始化——建组、建 deployer 用户、配 Git 与 GitHub SSH 密钥、拉取 Kenguba/jpcard 仓库、设置项目共享权限
+用途：新服务器初始化——建组、建 deployer 用户、配 Git 与 GitHub SSH 密钥、拉取 Kenguba/jpcard-mix 仓库、设置项目共享权限
 
 图为 Mermaid 版，在 GitHub 打开自动渲染成图形；每张图下方附 ASCII 版，纯文本打开也能看
 
@@ -152,6 +152,6 @@ root 最高权限（默认锁远程登录）
 3. 已存在/已配置的项目用红色提示，不重复执行
 4. 分两遍跑完：
    - 第一遍：建组、建 deployer、配 Git、生成 deployer 的 RSA 公钥后停下，并打印公钥
-   - 把公钥加到 GitHub 仓库 Kenguba/jpcard 的 Settings → Deploy keys（只读即可）
+   - 把公钥加到 GitHub 仓库 Kenguba/jpcard-mix 的 Settings → Deploy keys（只读即可）
    - 第二遍：验证 GitHub SSH 通过后，自动 clone/pull 仓库并配置项目权限
 5. 脚本末尾附了一份命令行速查总结（用户/组/权限命令全集），只作说明，不会被执行
