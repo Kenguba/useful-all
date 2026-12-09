@@ -1441,7 +1441,8 @@ internal fun Modifier.swipeDrawerZone(linePercent: Int, blockOnly: Boolean, draw
         awaitPointerEventScope {
             while (true) {
                 val down = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.changedToDown() } ?: continue
-                if (latestScrolling() || down.position.x >= size.width * linePercent / 100f) continue
+                // 最左 16px 是系统安全带(ken 定):从这条带起手的滑归系统返回/预返回,闸门不接;热区线位与高亮不变
+                if (latestScrolling() || down.position.x < 16f || down.position.x >= size.width * linePercent / 100f) continue
                 val pid = down.id
                 var dx = 0f
                 var dy = 0f
