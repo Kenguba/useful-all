@@ -7,28 +7,25 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import asia.jpedu.mail.data.model.AdminUserItemDto
+import asia.jpedu.mail.ui.components.JmailSearchPillField
 import asia.jpedu.mail.ui.components.JmailSnackbarHost
 import asia.jpedu.mail.ui.components.MyTopAppBar
 import asia.jpedu.mail.ui.viewmodel.JmailUiState
@@ -66,18 +63,12 @@ internal fun AdminUsersScreen(
     }
   ) { pad ->
     Column(Modifier.fillMaxSize().padding(pad)) {
-      val clearIcon: (@Composable () -> Unit)? = if (queryDraft.isNotEmpty()) {
-        { IconButton({ queryDraft = ""; viewModel.refreshAdminUsers(true, "") }) { Icon(Icons.Default.Clear, "清空搜索") } }
-      } else null
-      OutlinedTextField(
+      JmailSearchPillField(
         value = queryDraft,
+        placeholder = "按用户邮箱搜索",
         onValueChange = { queryDraft = it },
-        placeholder = { Text("按用户邮箱搜索") },
-        leadingIcon = { Icon(Icons.Default.Search, null) },
-        trailingIcon = clearIcon,
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        keyboardActions = KeyboardActions(onSearch = { viewModel.refreshAdminUsers(true, queryDraft) }),
+        onSearch = { viewModel.refreshAdminUsers(true, queryDraft) },
+        onClear = { queryDraft = ""; viewModel.refreshAdminUsers(true, "") },
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
       )
       Text(
