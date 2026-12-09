@@ -116,7 +116,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -317,14 +316,8 @@ fun MainScreen(
         else -> TopOverlayScreen.MAIN
     }
 
-    // 预返回插件挂载条件(插件本体在 PredictiveBackPlugin.kt):开关开、抽屉在场、且没有更高层挡在前面
-    // (与下方返回分支的优先级同序);闩锁保证手势途中抽屉锚点过半翻转也不撤挂载,偏移归零才解开
-    var drawerBackLatched by remember { mutableStateOf(false) }
-    LaunchedEffect(drawerState) {
-        launch { snapshotFlow { drawerState.isOpen }.collect { if (it) drawerBackLatched = true } }
-        launch { snapshotFlow { drawerState.offset }.collect { if (it == 0f) drawerBackLatched = false } }
-    }
-    val predictiveHandlesDrawer = state.predictiveBack && drawerBackLatched &&
+    // 预返回插件挂载条件(插件本体在 PredictiveBackPlugin.kt,手势闩锁收口在插件内):开关开、抽屉在场、且无更高层挡前
+    val predictiveHandlesDrawer = state.predictiveBack && drawerState.isOpen &&
         !showSwipeLinePage && !showDrawerModePage && !showAddAccount && !showAccountSettings && !showManageAccounts
 
     BackHandler(
