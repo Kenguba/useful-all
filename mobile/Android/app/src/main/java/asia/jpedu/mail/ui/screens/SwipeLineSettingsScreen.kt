@@ -587,34 +587,26 @@ private fun GlobalSliderRow(
                 },
             contentAlignment = Alignment.Center
         ) {
-            val frac = ((draft - range.start) / span).coerceIn(0f, 1f)
             val inactive = MaterialTheme.colorScheme.surfaceVariant
-            // 轨道:连续一条,左段实心蓝、右段底灰,末端圆点是范围终点标记(ken 定保留)
-            Canvas(Modifier.fillMaxWidth().height(16.dp)) {
-                val cy = size.height / 2f
-                val r = size.height / 2f
-                val thumbR = 15.dp.toPx()
-                drawLine(inactive, Offset(r, cy), Offset(size.width - r, cy), strokeWidth = size.height, cap = StrokeCap.Round)
-                val endX = thumbR + (size.width - 2f * thumbR) * frac
-                if (frac > 0f) drawLine(DrawerAccentBlue, Offset(r, cy), Offset(endX, cy), strokeWidth = size.height, cap = StrokeCap.Round)
-                drawCircle(DrawerAccentBlue, radius = 2.dp.toPx(), center = Offset(size.width - 6.dp.toPx(), cy))
-            }
-            // 拇指:数值住圆里(ken 定),白圈蓝盘,按下/拖动时弹簧果冻放大
-            // 长按过程中随进度先胀到 1.15、认上后到 1.25,全程弹簧过渡顺滑(ken 定);松手平滑缩回
+            // 轨道与拇指同画布:frac 与数值文字一律在绘制阶段读 draft(跟手关键——拖动只触发重绘、不等重组),文字测量按标签缓存
+            // 拇指:数值住圆里(ken 定),白圈蓝盘;长按随进度胀到 1.15、认上 1.25,弹簧过渡,松手缩回
             val jelly by animateFloatAsState(targetValue = if (unlocked) 1.25f else 1f + 0.15f * holdP, animationSpec = spring(dampingRatio = 0.42f, stiffness = 380f), label = "thumbJelly")
-            val tl = format(draft)
-            val tlay = remember(tl) { tm.measure(tl, TextStyle(color = Color.White, fontSize = when { tl.length <= 2 -> 11.sp; tl.length == 3 -> 10.sp; else -> 8.5.sp }, fontWeight = FontWeight.Bold)) }
-            Canvas(
-                Modifier
-                    .fillMaxWidth()
-                    .height(30.dp)
-            ) {
+            val textCache = remember { mutableMapOf<String, androidx.compose.ui.text.TextLayoutResult>() }
+            Canvas(Modifier.fillMaxWidth().height(30.dp)) {
+                val frac = ((draft - range.start) / span).coerceIn(0f, 1f)
+                val cy = size.height / 2f
                 val thumbR = 15.dp.toPx()
-                val cx = thumbR + (size.width - 2f * thumbR) * frac
-                val center = Offset(cx, size.height / 2f)
+                val trackH = 16.dp.toPx()
+                drawLine(inactive, Offset(trackH / 2f, cy), Offset(size.width - trackH / 2f, cy), strokeWidth = trackH, cap = StrokeCap.Round)
+                val endX = thumbR + (size.width - 2f * thumbR) * frac
+                if (frac > 0f) drawLine(DrawerAccentBlue, Offset(trackH / 2f, cy), Offset(endX, cy), strokeWidth = trackH, cap = StrokeCap.Round)
+                drawCircle(DrawerAccentBlue, radius = 2.dp.toPx(), center = Offset(size.width - 6.dp.toPx(), cy))
+                val center = Offset(endX, cy)
                 val r = 12.dp.toPx() * jelly
                 drawCircle(color = Color.White, radius = r, center = center)
                 drawCircle(color = DrawerAccentBlue, radius = r - 2.dp.toPx(), center = center)
+                val tl = format(draft)
+                val tlay = textCache.getOrPut(tl) { tm.measure(tl, TextStyle(color = Color.White, fontSize = when { tl.length <= 2 -> 11.sp; tl.length == 3 -> 10.sp; else -> 8.5.sp }, fontWeight = FontWeight.Bold)) }
                 drawText(tlay, topLeft = Offset(center.x - tlay.size.width / 2f, center.y - tlay.size.height / 2f))
             }
         }
