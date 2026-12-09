@@ -66,8 +66,8 @@ fun DrawerPredictiveBack(
 
 /** 批次二:页面层。参数单点＋位移策略＋进度状态＋托管器,与抽屉层同一手势契约。 */
 object PredictiveBackSpec {
-    /** 全屏页偷看推满时原页剩余可见比例(共用口径,32%:推得更远、底页露得更多)。 */
-    const val PEEK_REMAIN_FRACTION: Float = 0.32f
+    /** 全屏页偷看推满时原页剩余可见宽度(物理像素,共用口径,ken 定 32px;与间距档位的 dp 不是一回事)。 */
+    const val PEEK_REMAIN_PX: Float = 32f
 
     /** 提交补完时长(毫秒):松手后先把进度顺势补满再切换状态,消除回弹闪跳。 */
     const val COMMIT_ANIM_MILLIS: Int = 150
@@ -81,7 +81,7 @@ interface PageBackTransform {
 
 object HorizontalPageTransform : PageBackTransform {
     override fun dx(progress: Float, width: Float): Float =
-        progress * width * (1f - PredictiveBackSpec.PEEK_REMAIN_FRACTION)
+        progress * (width - PredictiveBackSpec.PEEK_REMAIN_PX).coerceAtLeast(0f)
 }
 
 object VerticalPageTransform : PageBackTransform {
