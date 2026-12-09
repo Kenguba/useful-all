@@ -45,10 +45,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -74,6 +74,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -86,6 +87,7 @@ import asia.jpedu.mail.data.model.ParsedMail
 import asia.jpedu.mail.ui.components.FollowDrawerState
 import asia.jpedu.mail.ui.components.MailListRow
 import asia.jpedu.mail.ui.components.MyTopAppBar
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -121,7 +123,8 @@ fun SwipeLineSettingsScreen(
     drawerState: FollowDrawerState
 ) {
     var selectedKey by remember { mutableStateOf<String?>(null) }
-    var dragPercent by remember { mutableStateOf<Float?>(null) }
+    var dragging by remember { mutableStateOf(false) }
+    var dragPercent by remember { mutableFloatStateOf(globalPercent.toFloat()) }
     var dragStartPercent by remember { mutableFloatStateOf(globalPercent.toFloat()) }
     var previewRect by remember { mutableStateOf<Rect?>(null) }
     var stripRect by remember { mutableStateOf<Rect?>(null) }
@@ -134,26 +137,28 @@ fun SwipeLineSettingsScreen(
     // 热区长条只写全局(pageKey=null):ken 定热区调节只归全局默认卡;长条与各滑块永不置灰、与选中状态无关
     var sensInteracting by remember { mutableStateOf(false) }
     val haptic = LocalHapticFeedback.current
-    val scope = rememberCoroutineScope()
+    val stepHaptic = rememberStepHaptic()
     var holdProgress by remember { mutableFloatStateOf(0f) }
-    var lastTickPercent by remember { mutableIntStateOf(-1) }
+    val lastTickPercent = remember { IntArray(1) { -1 } }
     val beginLineDrag: (Float) -> Unit = { windowX ->
         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-        lastTickPercent = -1
+        lastTickPercent[0] = -1
         dragStartPercent = latestGlobal.value.toFloat()
         val r = latestStrip.value ?: latestRect.value
         if (r != null && r.width > 0f) {
             dragPercent = ((windowX - r.left) / r.width * 100f).coerceIn(0f, 100f)
+            dragging = true
         }
     }
     val moveLineDrag: (Float) -> Unit = { windowX ->
         val r = latestStrip.value ?: latestRect.value
         if (r != null && r.width > 0f) {
-            dragPercent = ((windowX - r.left) / r.width * 100f).coerceIn(0f, 100f)
-            val nowInt = dragPercent?.roundToInt() ?: -1
-            if (nowInt >= 0 && nowInt != lastTickPercent) {
-                lastTickPercent = nowInt
-                scope.launch { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
+            val p = ((windowX - r.left) / r.width * 100f).coerceIn(0f, 100f)
+            dragPercent = p
+            val nowInt = p.roundToInt()
+            if (nowInt != lastTickPercent[0]) {
+                lastTickPercent[0] = nowInt
+                stepHaptic()
             }
         }
     }
@@ -161,16 +166,17 @@ fun SwipeLineSettingsScreen(
     val endLineDrag: () -> Unit = {
         holdProgress = 0f
         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-        dragPercent?.let { latestOnChange.value(null, it.roundToInt()) }
-        dragPercent = null
+        if (dragging) {
+            latestOnChange.value(null, dragPercent.roundToInt())
+            dragging = false
+        }
     }
-    val dragging = dragPercent != null
     val glowFade by animateFloatAsState(if (dragging) 1f else 0f, tween(300), label = "swipeLineGlow")
     val gateZoneActive = remember { mutableStateOf(false) }
     // 整页竖线与设置高亮只跟长条调节走;热区呼出抽屉走共享 SwipeZoneFeedbackLayer(同邮件列表,不画竖线)
     val glowAlpha = if (dragging) 1f else glowFade
-    // 本页线位与闸门一律按全局热区(ken 定:这里调的就是全局,试呼侧边栏也按全局算,跟选中哪张卡无关)
-    val shown = dragPercent ?: globalPercent.toFloat()
+    // 本页线位与闸门一律按全局热区(ken 定:这里调的就是全局,试呼侧边栏也按全局算,跟选中哪张卡无关);拖动值仅在绘制阶段读,不触发整页重组
+    val shownPercent: () -> Float = { if (dragging) dragPercent else latestGlobal.value.toFloat() }
     val primary = DrawerAccentBlue
     val onPrimary = Color.White
     val scrollState = rememberScrollState()
@@ -223,7 +229,7 @@ fun SwipeLineSettingsScreen(
                     onZetaChange = onZetaChange,
                     onOmegaChange = onOmegaChange,
                     onInteractionChange = { sensInteracting = it },
-                    linePercent = shown.roundToInt(),
+                    linePercent = shownPercent,
                     lineArmed = dragging,
                     lineEnabled = !sensInteracting,
                     onStripRect = { if (stripRect != it) stripRect = it },
@@ -246,14 +252,16 @@ fun SwipeLineSettingsScreen(
         }
         val rect = previewRect
         val badgeJelly by animateFloatAsState(targetValue = if (dragging) 1.2f else 1f, animationSpec = spring(dampingRatio = 0.42f, stiffness = 380f), label = "stripBadgeJelly")
+        val badgeCache = remember { mutableMapOf<String, TextLayoutResult>() }
         if (rect != null && rect.width > 0f) {
-            // 线位绘制用根层局部坐标:长条拖动及松手淡出期统一按长条窗口框对齐(防松手瞬间横跳),闸门呼出按内容列宽算
             val localLeft = rect.left - layerOrigin.x
             val strip = stripRect
-            val lineX = if (!gateZoneActive.value && strip != null) (strip.left - layerOrigin.x) + strip.width * shown / 100f
-                else localLeft + rect.width * shown / 100f
             val contentTopLocal = (contentTopWindowY - layerOrigin.y).coerceAtLeast(0f)
             Canvas(modifier = Modifier.fillMaxSize()) {
+                val shown = shownPercent()
+                // 线位绘制用根层局部坐标:长条拖动及松手淡出期统一按长条窗口框对齐(防松手瞬间横跳),闸门呼出按内容列宽算
+                val lineX = if (!gateZoneActive.value && strip != null) (strip.left - layerOrigin.x) + strip.width * shown / 100f
+                    else localLeft + rect.width * shown / 100f
                 if (glowAlpha > 0f) {
                     val pullPx = 24.dp.toPx() + abs(shown - dragStartPercent) / 100f * rect.width
                     drawSwipeZoneFeedback(stripW = lineX, pullPx = pullPx, alpha = glowAlpha)
@@ -275,7 +283,7 @@ fun SwipeLineSettingsScreen(
                         drawCircle(color = Color.White, radius = r, center = Offset(badgeCx, badgeCy))
                         drawCircle(color = primary, radius = r - 2.dp.toPx(), center = Offset(badgeCx, badgeCy))
                         val label = "${shown.roundToInt()}"
-                        val measured = textMeasurer.measure(label, TextStyle(color = onPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold))
+                        val measured = badgeCache.getOrPut(label) { textMeasurer.measure(label, TextStyle(color = onPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold)) }
                         drawText(measured, topLeft = Offset(badgeCx - measured.size.width / 2f, badgeCy - measured.size.height / 2f))
                     }
                 }
@@ -307,6 +315,21 @@ private fun SliderDesc(text: String) {
 // Cancel 在本版以 pressed=false 的 change 送达,故 !pressed 即手势结束(Up 与 Cancel 同判)
 private fun PointerInputChange.upOrCanceled(): Boolean = !pressed
 
+// 跨步震动脱离手势循环:CONFLATED 通道自动合并积压、45ms 节流、零协程分配,避免主线程震动 IPC 阻塞手势队列导致重放滞后
+@Composable
+private fun rememberStepHaptic(): () -> Unit {
+    val haptic = LocalHapticFeedback.current
+    val ch = remember { Channel<Unit>(Channel.CONFLATED) }
+    LaunchedEffect(ch) { for (u in ch) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
+    return remember(ch) {
+        var lastMs = 0L
+        {
+            val now = System.currentTimeMillis()
+            if (now - lastMs >= 45L) { lastMs = now; ch.trySend(Unit) }
+        }
+    }
+}
+
 // 选中哨兵:互斥单选组里的「无选中」一员(ken 定:点空白取消全部选中);null=全局默认卡,其余=页卡 key
 private const val NO_SELECTION = "__none__"
 
@@ -325,7 +348,7 @@ private fun GlobalSettingsCard(
     onOmegaChange: (Float) -> Unit,
     onInteractionChange: (Boolean) -> Unit,
     onStripRect: (Rect) -> Unit,
-    linePercent: Int,
+    linePercent: () -> Float,
     lineArmed: Boolean,
     lineEnabled: Boolean,
     onLinePress: (Float) -> Unit,
@@ -392,7 +415,7 @@ private fun GlobalSettingsCard(
 @Composable
 private fun HotZoneRow(
     onStripRect: (Rect) -> Unit,
-    percent: Int,
+    percent: () -> Float,
     armed: Boolean,
     enabled: Boolean,
     onPress: (Float) -> Unit,
@@ -470,7 +493,7 @@ private fun HotZoneRow(
             }
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
-            val x = size.width * percent / 100f
+            val x = size.width * percent() / 100f
             // 左段实心蓝=热区、右段底灰=非热区,竖线为界(ken 定)
             drawRect(
                 color = primary,
@@ -505,10 +528,9 @@ private fun GlobalSliderRow(
     var holdP by remember { mutableFloatStateOf(0f) }
     var trackW by remember { mutableFloatStateOf(0f) }
     val haptic = LocalHapticFeedback.current
-    val scope = rememberCoroutineScope()
+    val stepHaptic = rememberStepHaptic()
     val tm = rememberTextMeasurer()
-    var lastTickText by remember { mutableStateOf("") }
-    var tickMs by remember { mutableStateOf(0L) }
+    val lastTickText = remember { arrayOf("") }
     val density = LocalDensity.current
     val span = range.endInclusive - range.start
     fun valueAt(x: Float): Float {
@@ -520,7 +542,7 @@ private fun GlobalSliderRow(
     fun setDraft(v: Float) {
         draft = v.coerceIn(range.start, range.endInclusive)
         val t = format(draft)
-        if (t != lastTickText) { lastTickText = t; val n = System.currentTimeMillis(); if (n - tickMs >= 45L) { tickMs = n; scope.launch { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) } } }
+        if (t != lastTickText[0]) { lastTickText[0] = t; stepHaptic() }
     }
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -590,20 +612,19 @@ private fun GlobalSliderRow(
             contentAlignment = Alignment.Center
         ) {
             val inactive = MaterialTheme.colorScheme.surfaceVariant
-            // 轨道与拇指同画布:frac 与数值文字一律在绘制阶段读 draft(跟手关键——拖动只触发重绘、不等重组),文字测量按标签缓存
-            // 拇指:数值住圆里(ken 定),白圈蓝盘;长按随进度胀到 1.15、认上 1.25,弹簧过渡,松手缩回
+            // 轨道与拇指合为一画布:draft 仅在绘制阶段读(拖动零重组),文字按标签缓存;长按随进度胀到 1.15、认上 1.25 弹簧过渡
             val jelly by animateFloatAsState(targetValue = if (unlocked) 1.25f else 1f + 0.15f * holdP, animationSpec = spring(dampingRatio = 0.42f, stiffness = 380f), label = "thumbJelly")
-            val textCache = remember { mutableMapOf<String, androidx.compose.ui.text.TextLayoutResult>() }
+            val textCache = remember { mutableMapOf<String, TextLayoutResult>() }
             Canvas(Modifier.fillMaxWidth().height(30.dp)) {
                 val frac = ((draft - range.start) / span).coerceIn(0f, 1f)
                 val cy = size.height / 2f
-                val thumbR = 15.dp.toPx()
                 val trackH = 16.dp.toPx()
+                val thumbR = 15.dp.toPx()
                 drawLine(inactive, Offset(trackH / 2f, cy), Offset(size.width - trackH / 2f, cy), strokeWidth = trackH, cap = StrokeCap.Round)
-                val endX = thumbR + (size.width - 2f * thumbR) * frac
-                if (frac > 0f) drawLine(DrawerAccentBlue, Offset(trackH / 2f, cy), Offset(endX, cy), strokeWidth = trackH, cap = StrokeCap.Round)
+                val cx = thumbR + (size.width - 2f * thumbR) * frac
+                if (frac > 0f) drawLine(DrawerAccentBlue, Offset(trackH / 2f, cy), Offset(cx, cy), strokeWidth = trackH, cap = StrokeCap.Round)
                 drawCircle(DrawerAccentBlue, radius = 2.dp.toPx(), center = Offset(size.width - 6.dp.toPx(), cy))
-                val center = Offset(endX, cy)
+                val center = Offset(cx, cy)
                 val r = 12.dp.toPx() * jelly
                 drawCircle(color = Color.White, radius = r, center = center)
                 drawCircle(color = DrawerAccentBlue, radius = r - 2.dp.toPx(), center = center)
