@@ -1169,6 +1169,14 @@ fun MainScreen(
                             addAccountAttempted = true
                             viewModel.createPublicAddressAndLogin(baseUrl, name, domain, customAuth)
                         },
+                        userRegisterEnabled = state.userRegisterEnabled,
+                        onLoadUserOpenSettings = { b, c -> viewModel.loadUserOpenSettings(b, c) },
+                        onRegisterUser = { b, e, p, c -> viewModel.registerUser(b, e, p, c) },
+                        onLoginUser = { b, e, p, c -> viewModel.loginUser(b, e, p, c) },
+                        onSelectBoundAddress = { b, u, id, c ->
+                            addAccountAttempted = true
+                            viewModel.loginUserBoundAddress(b, u, id, c)
+                        },
                         onBack = { showAddAccount = false },
                         hostManagedBack = state.predictiveBack
                     )

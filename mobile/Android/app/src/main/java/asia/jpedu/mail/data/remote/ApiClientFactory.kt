@@ -36,6 +36,7 @@ object ApiClientFactory {
                         builder.header("Authorization", "Bearer ${session.addressJwt.trim()}")
                     }
                 }
+                AuthMode.USER -> Unit
             }
             chain.proceed(builder.build())
         }

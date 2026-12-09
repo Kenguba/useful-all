@@ -4,7 +4,8 @@ import com.google.gson.annotations.SerializedName
 
 enum class AuthMode {
     ADMIN,
-    ADDRESS_JWT
+    ADDRESS_JWT,
+    USER
 }
 
 enum class ThemeMode {
@@ -337,4 +338,14 @@ data class AdminUserBoundAddressDto(
 
 data class AdminUserBoundAddressesResponse(
     val results: List<AdminUserBoundAddressDto> = emptyList()
+)
+
+data class UserOpenSettingsResponse(
+    val enable: Boolean = false,
+    val enableMailVerify: Boolean = false
+)
+
+data class UserAuthRequest(
+    val email: String,
+    val password: String
 )

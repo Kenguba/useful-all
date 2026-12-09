@@ -30,6 +30,8 @@ import asia.jpedu.mail.data.model.ReadStatusRequest
 import asia.jpedu.mail.data.model.SendMailRequest
 import asia.jpedu.mail.data.model.SendboxItemDto
 import asia.jpedu.mail.data.model.SentMailItem
+import asia.jpedu.mail.data.model.UserAuthRequest
+import asia.jpedu.mail.data.model.UserOpenSettingsResponse
 import asia.jpedu.mail.data.parser.MimeMailParser
 import asia.jpedu.mail.data.remote.ApiClientFactory
 import asia.jpedu.mail.data.remote.JmailApiService
@@ -140,6 +142,74 @@ class JmailRepository(private val sessionStore: SessionStore) {
                 )
             )
             addr
+        }
+    }
+
+    private fun userApi(baseUrl: String, customAuth: String): JmailApiService {
+        val tempSession = SessionData(
+            authMode = AuthMode.USER,
+            baseUrl = SessionStore.normalizeBaseUrl(baseUrl),
+            customAuth = customAuth.trim()
+        )
+        return ApiClientFactory.create { tempSession }
+    }
+
+    suspend fun fetchUserOpenSettings(baseUrl: String, customAuth: String = ""): Result<UserOpenSettingsResponse> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val res = userApi(baseUrl, customAuth).getUserOpenSettings()
+                if (!res.isSuccessful || res.body() == null) {
+                    throw IllegalStateException(parseError(res, "获取用户注册配置失败（HTTP ${res.code()}）"))
+                }
+                res.body()!!
+            }
+        }
+
+    suspend fun registerUser(baseUrl: String, email: String, password: String, customAuth: String = ""): Result<Unit> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val res = userApi(baseUrl, customAuth).registerUser(UserAuthRequest(email.trim(), password))
+                if (!res.isSuccessful) {
+                    throw IllegalStateException(parseError(res, "注册失败（HTTP ${res.code()}）"))
+                }
+            }
+        }
+
+    suspend fun loginUserAndFetchBoundAddresses(
+        baseUrl: String,
+        email: String,
+        password: String,
+        customAuth: String = ""
+    ): Result<Pair<String, List<AdminUserBoundAddressDto>>> = withContext(Dispatchers.IO) {
+        runCatching {
+            val tempApi = userApi(baseUrl, customAuth)
+            val loginRes = tempApi.loginUser(UserAuthRequest(email.trim(), password))
+            if (!loginRes.isSuccessful) {
+                throw IllegalStateException(parseError(loginRes, "用户登录失败（HTTP ${loginRes.code()}）"))
+            }
+            val userJwt = loginRes.body()?.jwt?.trim().orEmpty()
+            if (userJwt.isBlank()) throw IllegalStateException("服务器未返回用户凭据")
+            val addrRes = tempApi.getUserBoundAddresses("Bearer $userJwt")
+            if (!addrRes.isSuccessful) {
+                throw IllegalStateException(parseError(addrRes, "获取绑定地址失败（HTTP ${addrRes.code()}）"))
+            }
+            userJwt to (addrRes.body()?.results ?: emptyList())
+        }
+    }
+
+    suspend fun fetchBoundAddressJwt(
+        baseUrl: String,
+        userJwt: String,
+        addressId: Long,
+        customAuth: String = ""
+    ): Result<String> = withContext(Dispatchers.IO) {
+        runCatching {
+            val res = userApi(baseUrl, customAuth).getUserBoundAddressJwt(addressId, "Bearer ${userJwt.trim()}")
+            if (!res.isSuccessful) {
+                throw IllegalStateException(parseError(res, "获取邮箱凭据失败（HTTP ${res.code()}）"))
+            }
+            res.body()?.jwt?.trim()?.takeIf { it.isNotBlank() }
+                ?: throw IllegalStateException("服务器未返回有效邮箱凭据")
         }
     }
 
@@ -371,7 +441,7 @@ class JmailRepository(private val sessionStore: SessionStore) {
                         address = addressFilter?.trim()?.takeIf { it.isNotBlank() },
                         state = state
                     )
-                    AuthMode.ADDRESS_JWT -> api.getAddressMails(limit = limit, offset = offset, state = state)
+                    AuthMode.ADDRESS_JWT, AuthMode.USER -> api.getAddressMails(limit = limit, offset = offset, state = state)
                 }
                 if (!res.isSuccessful || res.body() == null) {
                     throw IllegalStateException(parseError(res, "加载邮件失败"))
@@ -399,7 +469,7 @@ class JmailRepository(private val sessionStore: SessionStore) {
         runCatching {
             val res = when (cachedSession.authMode) {
                 AuthMode.ADMIN -> api.getAdminMailDetail(mailId)
-                AuthMode.ADDRESS_JWT -> api.getAddressMailDetail(mailId)
+                AuthMode.ADDRESS_JWT, AuthMode.USER -> api.getAddressMailDetail(mailId)
             }
             if (!res.isSuccessful || res.body() == null) {
                 throw IllegalStateException(parseError(res, "重载邮件详情失败"))
@@ -412,7 +482,7 @@ class JmailRepository(private val sessionStore: SessionStore) {
         runCatching {
             val res = when (cachedSession.authMode) {
                 AuthMode.ADMIN -> api.deleteAdminMail(mailId)
-                AuthMode.ADDRESS_JWT -> api.deleteAddressMail(mailId)
+                AuthMode.ADDRESS_JWT, AuthMode.USER -> api.deleteAddressMail(mailId)
             }
             if (!res.isSuccessful) {
                 throw IllegalStateException(parseError(res, "删除邮件失败"))
@@ -450,7 +520,7 @@ class JmailRepository(private val sessionStore: SessionStore) {
                     offset = offset,
                     address = addressFilter?.trim()?.takeIf { it.isNotBlank() }
                 )
-                AuthMode.ADDRESS_JWT -> api.getAddressSendbox(limit = limit, offset = offset)
+                AuthMode.ADDRESS_JWT, AuthMode.USER -> api.getAddressSendbox(limit = limit, offset = offset)
             }
             if (!res.isSuccessful || res.body() == null) {
                 throw IllegalStateException(parseError(res, "加载已发邮件失败"))
@@ -465,7 +535,7 @@ class JmailRepository(private val sessionStore: SessionStore) {
         runCatching {
             val res = when (cachedSession.authMode) {
                 AuthMode.ADMIN -> api.deleteAdminSendboxItem(id)
-                AuthMode.ADDRESS_JWT -> api.deleteAddressSendboxItem(id)
+                AuthMode.ADDRESS_JWT, AuthMode.USER -> api.deleteAddressSendboxItem(id)
             }
             if (!res.isSuccessful) {
                 throw IllegalStateException(parseError(res, "删除发件记录失败"))

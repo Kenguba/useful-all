@@ -57,7 +57,12 @@ class MainActivity : ComponentActivity() {
                         error = state.authError,
                         onLoginAdmin = { b, p, c -> vm.loginAdmin(b, p, c) },
                         onLoginJwt = { b, j, c -> vm.loginAddressJwt(b, j, c) },
-                        onCreatePublicAddress = { b, n, d, c -> vm.createPublicAddressAndLogin(b, n, d, c) }
+                        onCreatePublicAddress = { b, n, d, c -> vm.createPublicAddressAndLogin(b, n, d, c) },
+                        userRegisterEnabled = state.userRegisterEnabled,
+                        onLoadUserOpenSettings = { b, c -> vm.loadUserOpenSettings(b, c) },
+                        onRegisterUser = { b, e, p, c -> vm.registerUser(b, e, p, c) },
+                        onLoginUser = { b, e, p, c -> vm.loginUser(b, e, p, c) },
+                        onSelectBoundAddress = { b, u, id, c -> vm.loginUserBoundAddress(b, u, id, c) }
                     )
                 } else {
                     MainScreen(state = state, viewModel = vm)

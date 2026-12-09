@@ -24,6 +24,8 @@ import asia.jpedu.mail.data.model.ReadStatusRequest
 import asia.jpedu.mail.data.model.SendMailRequest
 import asia.jpedu.mail.data.model.SendboxListResponse
 import asia.jpedu.mail.data.model.ShowPasswordResponse
+import asia.jpedu.mail.data.model.UserAuthRequest
+import asia.jpedu.mail.data.model.UserOpenSettingsResponse
 import com.google.gson.JsonObject
 import okhttp3.ResponseBody
 import retrofit2.Response
@@ -40,6 +42,28 @@ interface JmailApiService {
 
     @GET("open_api/settings")
     suspend fun getOpenSettings(): Response<OpenSettingsResponse>
+
+    // --- User Account APIs (/user_api) ---
+
+    @GET("user_api/open_settings")
+    suspend fun getUserOpenSettings(): Response<UserOpenSettingsResponse>
+
+    @POST("user_api/register")
+    suspend fun registerUser(@Body request: UserAuthRequest): Response<GenericSuccessResponse>
+
+    @POST("user_api/login")
+    suspend fun loginUser(@Body request: UserAuthRequest): Response<ShowPasswordResponse>
+
+    @GET("user_api/bind_address")
+    suspend fun getUserBoundAddresses(
+        @Header("Authorization") authorization: String
+    ): Response<AdminUserBoundAddressesResponse>
+
+    @GET("user_api/bind_address_jwt/{address_id}")
+    suspend fun getUserBoundAddressJwt(
+        @Path("address_id") addressId: Long,
+        @Header("Authorization") authorization: String
+    ): Response<ShowPasswordResponse>
 
     // --- Admin APIs (x-admin-auth) ---
 

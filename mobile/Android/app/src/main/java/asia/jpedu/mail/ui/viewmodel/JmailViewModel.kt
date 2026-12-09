@@ -113,6 +113,7 @@ data class JmailUiState(
     val authLoading: Boolean = false,
     val authError: String? = null,
     val openSettings: OpenSettingsResponse? = null,
+    val userRegisterEnabled: Boolean = false,
     val availableDomains: List<String> = listOf("jpedu.asia"),
     val sendBalance: Int? = null,
     val requestingSendAccess: Boolean = false,
@@ -707,6 +708,39 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 .onFailure { err ->
                     _uiState.update {
                         it.copy(authLoading = false, authError = err.message ?: "凭据验证失败")
+                    }
+                }
+        }
+    }
+
+    fun loadUserOpenSettings(baseUrl: String, customAuth: String = "") {
+        viewModelScope.launch {
+            val enabled = repository.fetchUserOpenSettings(baseUrl, customAuth)
+                .map { it.enable }
+                .getOrDefault(false)
+            _uiState.update { it.copy(userRegisterEnabled = enabled) }
+        }
+    }
+
+    suspend fun registerUser(baseUrl: String, email: String, password: String, customAuth: String): Result<Unit> =
+        repository.registerUser(baseUrl, email, password, customAuth)
+
+    suspend fun loginUser(
+        baseUrl: String,
+        email: String,
+        password: String,
+        customAuth: String
+    ): Result<Pair<String, List<AdminUserBoundAddressDto>>> =
+        repository.loginUserAndFetchBoundAddresses(baseUrl, email, password, customAuth)
+
+    fun loginUserBoundAddress(baseUrl: String, userJwt: String, addressId: Long, customAuth: String) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(authLoading = true, authError = null) }
+            repository.fetchBoundAddressJwt(baseUrl, userJwt, addressId, customAuth)
+                .onSuccess { addrJwt -> loginAddressJwt(baseUrl, addrJwt, customAuth) }
+                .onFailure { err ->
+                    _uiState.update {
+                        it.copy(authLoading = false, authError = err.message ?: "获取邮箱凭据失败")
                     }
                 }
         }

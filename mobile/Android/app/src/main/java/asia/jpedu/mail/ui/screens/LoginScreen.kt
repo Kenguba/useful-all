@@ -2,6 +2,7 @@ package asia.jpedu.mail.ui.screens
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,11 +26,13 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Mail
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -39,9 +42,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,8 +55,10 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import asia.jpedu.mail.data.local.SessionData
+import asia.jpedu.mail.data.model.AdminUserBoundAddressDto
 import asia.jpedu.mail.data.model.AuthMode
 import asia.jpedu.mail.data.model.OpenSettingsResponse
+import kotlinx.coroutines.launch
 
 @Composable
 fun LoginScreen(
@@ -63,6 +70,11 @@ fun LoginScreen(
     onLoginAdmin: (baseUrl: String, password: String, customAuth: String) -> Unit,
     onLoginJwt: (baseUrl: String, jwt: String, customAuth: String) -> Unit,
     onCreatePublicAddress: (baseUrl: String, name: String, domain: String, customAuth: String) -> Unit,
+    userRegisterEnabled: Boolean = false,
+    onLoadUserOpenSettings: (baseUrl: String, customAuth: String) -> Unit = { _, _ -> },
+    onRegisterUser: suspend (baseUrl: String, email: String, password: String, customAuth: String) -> Result<Unit> = { _, _, _, _ -> Result.failure(IllegalStateException("未配置注册")) },
+    onLoginUser: suspend (baseUrl: String, email: String, password: String, customAuth: String) -> Result<Pair<String, List<AdminUserBoundAddressDto>>> = { _, _, _, _ -> Result.failure(IllegalStateException("未配置登录")) },
+    onSelectBoundAddress: (baseUrl: String, userJwt: String, addressId: Long, customAuth: String) -> Unit = { _, _, _, _ -> },
     onBack: (() -> Unit)? = null,
     hostManagedBack: Boolean = false
 ) {
@@ -79,7 +91,23 @@ fun LoginScreen(
         mutableStateOf(availableDomains.firstOrNull() ?: "jpedu.asia")
     }
 
+    val scope = rememberCoroutineScope()
+    var userRegisterMode by remember { mutableStateOf(false) }
+    var userEmail by remember { mutableStateOf("") }
+    var userPassword by remember { mutableStateOf("") }
+    var userConfirmPassword by remember { mutableStateOf("") }
+    var userBusy by remember { mutableStateOf(false) }
+    var userError by remember { mutableStateOf<String?>(null) }
+    var userNotice by remember { mutableStateOf<String?>(null) }
+    var userJwt by remember { mutableStateOf<String?>(null) }
+    var boundAddresses by remember { mutableStateOf<List<AdminUserBoundAddressDto>>(emptyList()) }
+
+    LaunchedEffect(Unit) { onLoadUserOpenSettings(baseUrl, customAuth) }
+    LaunchedEffect(userRegisterEnabled) { if (!userRegisterEnabled && userRegisterMode) userRegisterMode = false }
+
     val allowPublicCreate = openSettings?.enableUserCreateEmail ?: true
+    val effectiveBusy = loading || userBusy
+    val displayError = if (mode == AuthMode.USER) userError ?: error else error
 
     if (onBack != null && !hostManagedBack) {
         BackHandler(onBack = onBack)
@@ -162,32 +190,27 @@ fun LoginScreen(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 FilterChip(
                     selected = mode == AuthMode.ADMIN,
-                    onClick = { mode = AuthMode.ADMIN },
-                    label = { Text("管理员登录") },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Default.AdminPanelSettings,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    },
+                    onClick = { mode = AuthMode.ADMIN; userError = null },
+                    label = { Text("管理员") },
+                    leadingIcon = { Icon(Icons.Default.AdminPanelSettings, null, Modifier.size(18.dp)) },
                     modifier = Modifier.weight(1f)
                 )
                 FilterChip(
                     selected = mode == AuthMode.ADDRESS_JWT,
-                    onClick = { mode = AuthMode.ADDRESS_JWT },
-                    label = { Text("单邮箱凭据") },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Default.Key,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    },
+                    onClick = { mode = AuthMode.ADDRESS_JWT; userError = null },
+                    label = { Text("单邮箱") },
+                    leadingIcon = { Icon(Icons.Default.Key, null, Modifier.size(18.dp)) },
+                    modifier = Modifier.weight(1f)
+                )
+                FilterChip(
+                    selected = mode == AuthMode.USER,
+                    onClick = { mode = AuthMode.USER; userError = null },
+                    label = { Text("用户") },
+                    leadingIcon = { Icon(Icons.Default.Person, null, Modifier.size(18.dp)) },
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -211,7 +234,7 @@ fun LoginScreen(
                     },
                     modifier = Modifier.fillMaxWidth()
                 )
-            } else {
+            } else if (mode == AuthMode.ADDRESS_JWT) {
                 OutlinedTextField(
                     value = addressJwt,
                     onValueChange = { addressJwt = it },
@@ -289,6 +312,79 @@ fun LoginScreen(
                         }
                     }
                 }
+            } else {
+                val activeJwt = userJwt
+                if (activeJwt != null) {
+                    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                                Text("选择绑定邮箱", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium)
+                                TextButton(enabled = !effectiveBusy, onClick = { userJwt = null; boundAddresses = emptyList(); userError = null; userNotice = null }) { Text("切换账号") }
+                            }
+                            if (boundAddresses.isEmpty()) {
+                                Text("该用户账号暂无绑定邮箱，请前往网页版绑定后再登录，或改用其他登录模式。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            } else {
+                                boundAddresses.forEachIndexed { idx, item ->
+                                    if (idx > 0) HorizontalDivider()
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().clickable(enabled = !effectiveBusy) {
+                                            userError = null
+                                            onSelectBoundAddress(baseUrl, activeJwt, item.id, customAuth)
+                                        }.padding(vertical = 12.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(item.name.ifBlank { "地址 #${item.id}" }, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                                            Text("收件 ${item.mail_count} · 发件 ${item.send_count}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        }
+                                        Text("进入", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    if (userRegisterEnabled) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilterChip(selected = !userRegisterMode, onClick = { userRegisterMode = false; userError = null }, label = { Text("用户登录") }, modifier = Modifier.weight(1f))
+                            FilterChip(selected = userRegisterMode, onClick = { userRegisterMode = true; userError = null; userNotice = null }, label = { Text("注册账号") }, modifier = Modifier.weight(1f))
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
+                    }
+                    if (!userNotice.isNullOrBlank()) {
+                        Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth()) {
+                            Text(userNotice!!, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.padding(12.dp))
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
+                    }
+                    OutlinedTextField(value = userEmail, onValueChange = { userEmail = it }, label = { Text("用户邮箱") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    Spacer(modifier = Modifier.height(12.dp))
+                    OutlinedTextField(
+                        value = userPassword,
+                        onValueChange = { userPassword = it },
+                        label = { Text("密码") },
+                        singleLine = true,
+                        visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                        trailingIcon = {
+                            IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                                Icon(if (passwordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility, "显示或隐藏密码")
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    if (userRegisterMode && userRegisterEnabled) {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        OutlinedTextField(
+                            value = userConfirmPassword,
+                            onValueChange = { userConfirmPassword = it },
+                            label = { Text("确认密码") },
+                            singleLine = true,
+                            visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
             }
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -328,7 +424,7 @@ fun LoginScreen(
                 }
             }
 
-            if (!error.isNullOrBlank()) {
+            if (!displayError.isNullOrBlank()) {
                 Spacer(modifier = Modifier.height(12.dp))
                 Surface(
                     shape = RoundedCornerShape(10.dp),
@@ -336,7 +432,7 @@ fun LoginScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = error,
+                        text = displayError,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onErrorContainer,
                         modifier = Modifier.padding(12.dp)
@@ -344,33 +440,62 @@ fun LoginScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Button(
-                onClick = {
-                    if (mode == AuthMode.ADMIN) {
-                        onLoginAdmin(baseUrl, adminPassword, customAuth)
+            if (!(mode == AuthMode.USER && userJwt != null)) {
+                Spacer(modifier = Modifier.height(24.dp))
+                Button(
+                    onClick = {
+                        when (mode) {
+                            AuthMode.ADMIN -> onLoginAdmin(baseUrl, adminPassword, customAuth)
+                            AuthMode.ADDRESS_JWT -> onLoginJwt(baseUrl, addressJwt, customAuth)
+                            AuthMode.USER -> {
+                                val emailTrim = userEmail.trim()
+                                userError = null
+                                userNotice = null
+                                when {
+                                    emailTrim.isBlank() -> userError = "请输入用户邮箱"
+                                    userPassword.isEmpty() || userPassword.length > 100 -> userError = "密码长度需为 1 至 100 个字符"
+                                    userRegisterMode && userRegisterEnabled && userPassword != userConfirmPassword -> userError = "两次输入的密码不一致"
+                                    userRegisterMode && userRegisterEnabled -> scope.launch {
+                                        userBusy = true
+                                        onRegisterUser(baseUrl, emailTrim, userPassword, customAuth)
+                                            .onSuccess {
+                                                userRegisterMode = false
+                                                userEmail = emailTrim
+                                                userPassword = ""
+                                                userConfirmPassword = ""
+                                                userNotice = "注册成功，请登录"
+                                            }
+                                            .onFailure { userError = it.message ?: "注册失败" }
+                                        userBusy = false
+                                    }
+                                    else -> scope.launch {
+                                        userBusy = true
+                                        onLoginUser(baseUrl, emailTrim, userPassword, customAuth)
+                                            .onSuccess { (jwt, addrs) -> userJwt = jwt; boundAddresses = addrs }
+                                            .onFailure { userError = it.message ?: "用户登录失败" }
+                                        userBusy = false
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    enabled = !effectiveBusy,
+                    shape = RoundedCornerShape(24.dp),
+                    modifier = Modifier.fillMaxWidth().height(48.dp)
+                ) {
+                    if (effectiveBusy) {
+                        CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
                     } else {
-                        onLoginJwt(baseUrl, addressJwt, customAuth)
+                        Text(
+                            text = when {
+                                mode == AuthMode.ADMIN -> "以管理员身份登录"
+                                mode == AuthMode.ADDRESS_JWT -> "使用凭据登录"
+                                userRegisterMode && userRegisterEnabled -> "注册账号"
+                                else -> "用户登录"
+                            },
+                            style = MaterialTheme.typography.titleSmall
+                        )
                     }
-                },
-                enabled = !loading,
-                shape = RoundedCornerShape(24.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp)
-            ) {
-                if (loading) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(20.dp),
-                        strokeWidth = 2.dp,
-                        color = MaterialTheme.colorScheme.onPrimary
-                    )
-                } else {
-                    Text(
-                        text = if (mode == AuthMode.ADMIN) "以管理员身份登录" else "使用凭据登录",
-                        style = MaterialTheme.typography.titleSmall
-                    )
                 }
             }
             }

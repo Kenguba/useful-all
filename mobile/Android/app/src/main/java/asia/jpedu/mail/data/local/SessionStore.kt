@@ -27,6 +27,7 @@ data class SessionData(
         get() = when (authMode) {
             AuthMode.ADMIN -> adminPassword.isNotBlank()
             AuthMode.ADDRESS_JWT -> addressJwt.isNotBlank()
+            AuthMode.USER -> false
         }
 
     companion object {
@@ -298,6 +299,7 @@ class SessionStore(context: Context) {
         val label = when (session.authMode) {
             AuthMode.ADMIN -> "管理员 (${session.baseUrl.removePrefix("https://").removePrefix("http://").trimEnd('/')})"
             AuthMode.ADDRESS_JWT -> session.currentAddress.ifBlank { "单邮箱凭据" }
+            AuthMode.USER -> session.currentAddress.ifBlank { "用户账号" }
         }
         val entry = SavedAccount(
             id = id,
