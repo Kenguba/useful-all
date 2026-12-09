@@ -12,7 +12,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.rememberScrollState
@@ -64,7 +64,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.PointerInputChange
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.delay
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
@@ -319,6 +318,21 @@ private fun SliderDesc(text: String) {
 // Cancel 在本版以 pressed=false 的 change 送达,故 !pressed 即手势结束(Up 与 Cancel 同判)
 private fun PointerInputChange.upOrCanceled(): Boolean = !pressed
 
+// 原点长按:按住不动达系统 longPressTimeoutMillis 才认上;抬手、挪出系统 touchSlop 或被父层消费即作废
+private suspend fun AwaitPointerEventScope.awaitOriginLongPress(down: PointerInputChange): PointerInputChange? {
+    val slop = viewConfiguration.touchSlop
+    var last = down
+    val aborted = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+        while (true) {
+            val ch = awaitPointerEvent(PointerEventPass.Main).changes.firstOrNull { it.id == down.id } ?: continue
+            last = ch
+            if (ch.upOrCanceled() || ch.isConsumed || (ch.position - down.position).getDistance() > slop) return@withTimeoutOrNull true
+            if (awaitPointerEvent(PointerEventPass.Final).changes.any { it.isConsumed }) return@withTimeoutOrNull true
+        }
+    } ?: false
+    return if (aborted) null else last
+}
+
 // 跨步震动脱离手势循环:CONFLATED 通道自动合并积压、45ms 节流、零协程分配,避免主线程震动 IPC 阻塞手势队列导致重放滞后
 @Composable
 private fun rememberStepHaptic(): () -> Unit {
@@ -465,7 +479,7 @@ private fun HotZoneRow(
                     pressing = true
                     try {
                         // 认上判定用系统长按(ken 定):按住不动、系统判定是长按就在原点触发,触发后同一指直接拖;挪出系统容差/被消费/抬手都不触发——轻触拖拽从根上不存在。胀大进度由 pressing 的 LaunchedEffect 单独报
-                        val lp = awaitLongPressOrCancellation(down.id)
+                        val lp = awaitOriginLongPress(down)
                         if (lp != null) {
                             armedNow = true
                             onPress(stripLeft + lp.position.x)
@@ -571,7 +585,7 @@ private fun GlobalSliderRow(
                         pressing = true
                         try {
                             // 认上判定用系统长按(ken 定):按住不动、系统判定是长按就触发,触发后同一指直接拖;挪出系统容差/被消费/抬手都不触发。手数 450 与漂移容忍全废,胀大进度由 pressing 的 LaunchedEffect 单独报
-                            val lp = awaitLongPressOrCancellation(down.id)
+                            val lp = awaitOriginLongPress(down)
                             if (lp != null) {
                                 armedNow = true
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
