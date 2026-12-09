@@ -5,6 +5,7 @@ import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.MutableFloatState
@@ -65,8 +66,11 @@ fun DrawerPredictiveBack(
 
 /** 批次二:页面层。参数单点＋位移策略＋进度状态＋托管器,与抽屉层同一手势契约。 */
 object PredictiveBackSpec {
-    const val HORIZONTAL_FRACTION: Float = 0.5f
+    /** 全屏页偷看推满时原页剩余可见比例(共用口径,32%:推得更远、底页露得更多)。 */
+    const val PEEK_REMAIN_FRACTION: Float = 0.32f
 
+    /** 提交补完时长(毫秒):松手后先把进度顺势补满再切换状态,消除回弹闪跳。 */
+    const val COMMIT_ANIM_MILLIS: Int = 150
     const val VERTICAL_FRACTION: Float = 0.5f
 }
 
@@ -77,7 +81,7 @@ interface PageBackTransform {
 
 object HorizontalPageTransform : PageBackTransform {
     override fun dx(progress: Float, width: Float): Float =
-        progress * width * PredictiveBackSpec.HORIZONTAL_FRACTION
+        progress * width * (1f - PredictiveBackSpec.PEEK_REMAIN_FRACTION)
 }
 
 object VerticalPageTransform : PageBackTransform {
@@ -127,16 +131,24 @@ fun PagePredictiveBack(
                 sawProgress = true
                 state.progressState.floatValue = ev.progress.coerceIn(0f, 1f)
             }
-            state.progressState.floatValue = 0f
+            val from = state.progressState.floatValue
+            state.animatable.snapTo(from)
+            state.animatable.animateTo(1f, tween(PredictiveBackSpec.COMMIT_ANIM_MILLIS)) {
+                state.progressState.floatValue = value
+            }
             currentOnCommit()
+            state.progressState.floatValue = 0f
+            state.animatable.snapTo(0f)
         } catch (_: CancellationException) {
             if (sawProgress) {
                 val from = state.progressState.floatValue
                 state.cancelJob = scope.launch {
                     state.animatable.snapTo(from)
+                    val z = if (springZeta.isFinite()) springZeta.coerceIn(0.2f, 1.2f) else 0.88f
+                    val w = if (springOmega.isFinite()) springOmega.coerceIn(3f, 14f) else 7.1f
                     state.animatable.animateTo(
                         0f,
-                        spring(dampingRatio = springZeta, stiffness = springOmega * springOmega)
+                        spring(dampingRatio = z, stiffness = w * w)
                     ) { state.progressState.floatValue = value }
                 }
             } else {

@@ -379,7 +379,7 @@ fun MainScreen(
         showAddAccount -> "add"
         showAccountSettings -> "accset"
         showManageAccounts -> "manage"
-        drawerState.isOpen -> null
+        drawerState.offset > 0f -> null
         showAccountPanel -> "panel"
         activeOverlay != TopOverlayScreen.MAIN -> "overlay"
         else -> null
