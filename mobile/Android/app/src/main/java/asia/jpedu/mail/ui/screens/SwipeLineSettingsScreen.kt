@@ -444,13 +444,12 @@ private fun HotZoneRow(
                 if (!enabled) return@pointerInput
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
-                    val tolerance = 24.dp.toPx()
                     var last = down
                     var armedNow = false
                     var finished = false
                     val startMs = System.currentTimeMillis()
                     try {
-                        // 等长按:450ms 内允许 24dp 漂移(ken 定);remaining 必须按真实流逝算——旧版用 deadline - last.uptimeMillis,
+                        // 等长按:漂移不中止认上(旧规 24dp 漂移即废整手势,正是 ken 点破的不跟手:按久手抖或提前滑,手势已死、拇指永不跟);remaining 必须按真实流逝算——旧版用 deadline - last.uptimeMillis,
                         // 手指静止不发 Move 时 last 永不更新、remaining 恒 450 永不认上(开发对账抓捕,我方采纳);分片等以便报进度给徽做胀大反馈;
                         // 手势结束(Up/Cancel)即停,收尾进 finally,绝不留僵尸拖动态(卡死根因)
                         while (!finished && !armedNow) {
@@ -466,7 +465,6 @@ private fun HotZoneRow(
                             val change = event.changes.firstOrNull { it.id == down.id } ?: continue
                             last = change
                             if (change.upOrCanceled()) { finished = true; break }
-                            if ((change.position - down.position).getDistance() > tolerance) { finished = true; break }
                             val nowElapsed = System.currentTimeMillis() - startMs
                             if (nowElapsed >= 450L) armedNow = true
                             else onHold((nowElapsed / 450f).coerceIn(0f, 1f))
@@ -556,7 +554,6 @@ private fun GlobalSliderRow(
                 .pointerInput(title, range) {
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
-                        val tolerance = 24.dp.toPx()
                         var armedNow = false
                         var finished = false
                         var last = down
@@ -576,7 +573,6 @@ private fun GlobalSliderRow(
                                 val change = event.changes.firstOrNull { it.id == down.id } ?: continue
                                 last = change
                                 if (change.upOrCanceled()) { finished = true; break }
-                                if ((change.position - down.position).getDistance() > tolerance) { finished = true; break }
                                 val nowElapsed = System.currentTimeMillis() - startMs
                                 if (nowElapsed >= 450L) armedNow = true
                                 else holdP = (nowElapsed / 450f).coerceIn(0f, 1f)
