@@ -338,6 +338,8 @@ class SessionStore(context: Context) {
     fun isAccountNotifEnabled(k: String) = if (notifPrefs.contains(KEY_NA + k)) notifPrefs.getBoolean(KEY_NA + k, true) else prefs.getBoolean(KEY_PREF_NOTIF_ENABLED, true)
     fun setAccountNotifEnabled(k: String, v: Boolean) { notifPrefs.edit().putBoolean(KEY_NA + k, v).commit() }
     fun clearAccountNotifPref(k: String) { notifPrefs.edit().remove(KEY_NA + k).commit() }
+    fun predictiveBack() = jmSettings.getBoolean("ui.predictiveBack", true)
+    fun setPredictiveBack(v: Boolean) { jmSettings.put("ui.predictiveBack", v) }
     fun isAccountsExpanded() = jmSettings.getBoolean("ui.accountsPanelExpanded", false)
     fun setAccountsExpanded(v: Boolean) { jmSettings.put("ui.accountsPanelExpanded", v) }
     fun swipeLinePercent() = jmSettings.getInt("ui.swipeLinePercent", 30).coerceIn(0, 100)

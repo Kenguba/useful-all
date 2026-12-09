@@ -11,7 +11,8 @@
     "drawerSensitivity": 50,
     "springZeta": 0.88,
     "springOmega": 7.1,
-    "accountsPanelExpanded": false
+    "accountsPanelExpanded": false,
+    "predictiveBack": true
   },
   "pages": {
     "swipeLinePercents": {}
