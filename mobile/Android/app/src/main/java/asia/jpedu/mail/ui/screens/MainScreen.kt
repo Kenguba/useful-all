@@ -168,6 +168,11 @@ import asia.jpedu.mail.ui.components.currentWordmarkIndex
 import asia.jpedu.mail.ui.components.drawWordmarkMark
 import asia.jpedu.mail.ui.components.DrawerSpec
 import asia.jpedu.mail.ui.components.DrawerPredictiveBack
+import asia.jpedu.mail.ui.components.HorizontalPageTransform
+import asia.jpedu.mail.ui.components.PagePredictiveBack
+import asia.jpedu.mail.ui.components.VerticalPageTransform
+import asia.jpedu.mail.ui.components.predictiveBackTransform
+import asia.jpedu.mail.ui.components.rememberPagePredictiveBackState
 import asia.jpedu.mail.ui.components.FollowDrawerState
 import asia.jpedu.mail.ui.components.LastSegmentVelocity
 import asia.jpedu.mail.ui.components.FollowDrawerMode
@@ -316,6 +321,8 @@ fun MainScreen(
         else -> TopOverlayScreen.MAIN
     }
 
+    val pageBackState = rememberPagePredictiveBackState()
+
     // 预返回插件挂载条件(插件本体在 PredictiveBackPlugin.kt,手势闩锁收口在插件内):开关开、抽屉在场、且无更高层挡前
     val predictiveHandlesDrawer = state.predictiveBack && drawerState.isOpen &&
         !showSwipeLinePage && !showDrawerModePage && !showAddAccount && !showAccountSettings && !showManageAccounts
@@ -362,6 +369,49 @@ fun MainScreen(
         enabled = predictiveHandlesDrawer,
         drawerState = drawerState,
         onCommit = { scope.launch { drawerState.close() } }
+    )
+
+    // 页面层预返回目标(插件第二批):与中央返回分支同序派生;抽屉在场且目标为面板/内容层时让位抽屉层
+    val pageBackLayer = when {
+        !state.predictiveBack -> null
+        showSwipeLinePage -> "swipe"
+        showDrawerModePage -> "mode"
+        showAddAccount -> "add"
+        showAccountSettings -> "accset"
+        showManageAccounts -> "manage"
+        drawerState.isOpen -> null
+        showAccountPanel -> "panel"
+        activeOverlay != TopOverlayScreen.MAIN -> "overlay"
+        else -> null
+    }
+    val pageBackCommit: () -> Unit = when (pageBackLayer) {
+        "swipe" -> ({ showSwipeLinePage = false })
+        "mode" -> ({ closeDrawerModePage() })
+        "add" -> ({ showAddAccount = false })
+        "accset" -> ({ showAccountSettings = false })
+        "manage" -> ({ showManageAccounts = false })
+        "panel" -> ({ showAccountPanel = false })
+        "overlay" -> ({
+            when (activeOverlay) {
+                TopOverlayScreen.SETTINGS -> viewModel.closeSettings()
+                TopOverlayScreen.COMPOSE -> viewModel.closeCompose(saveCurrent = true)
+                TopOverlayScreen.SENT_DETAIL -> viewModel.closeSentMail()
+                TopOverlayScreen.MAIL_DETAIL -> viewModel.closeMailDetail()
+                TopOverlayScreen.ADMIN_USERS -> viewModel.closeAdminUsers()
+                TopOverlayScreen.ADMIN_SYSTEM_SETTINGS -> viewModel.closeAdminSystemSettings()
+                TopOverlayScreen.SENDER_BALANCES -> viewModel.closeSenderBalances()
+                TopOverlayScreen.DATA_PREVIEW -> viewModel.closeAdminCenter()
+                TopOverlayScreen.MAIN -> {}
+            }
+        })
+        else -> ({})
+    }
+    PagePredictiveBack(
+        enabled = pageBackLayer != null,
+        state = pageBackState,
+        springZeta = state.springZeta,
+        springOmega = state.springOmega,
+        onCommit = pageBackCommit
     )
 
     LaunchedEffect(closingDrawerModePage) {
@@ -677,6 +727,29 @@ fun MainScreen(
         }
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
+            // 主内容常驻底层(预返回第二批偷看前提):内容层打开时列表不销毁、滚动位置不丢
+            MainScaffoldContent(
+                context = context,
+                state = state,
+                viewModel = viewModel,
+                drawerState = drawerState,
+                snackbarHostState = snackbarHostState,
+                swipeResetSignal = swipeResetSignal,
+                mailListState = mailListState,
+                fabExpanded = fabExpanded,
+                isAdmin = isAdmin,
+                inSingleMailboxView = inSingleMailboxView,
+                avatarLabel = avatarLabel,
+                canToggleRead = canToggleRead,
+                onOpenCreateDialog = { showCreateDialog = true },
+                onOpenAccountPanel = { showAccountPanel = true },
+                onRequestDeleteMailbox = { pendingDeleteMailbox = it },
+                onRequestClearInbox = { pendingClearInboxMailbox = it },
+                onRequestClearSent = { pendingClearSentMailbox = it },
+                onRequestPermDeleteMail = { pendingPermDeleteMail = it },
+                onRequestBatchPermDelete = { showBatchPermDeleteConfirm = true },
+                onRequestEmptyTrash = { showEmptyTrashConfirm = true }
+            )
             AnimatedContent(
             targetState = activeOverlay,
             transitionSpec = {
@@ -694,6 +767,11 @@ fun MainScreen(
             },
             label = "jmail_overlay_transition"
         ) { screen ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .predictiveBackTransform(pageBackState, HorizontalPageTransform, active = pageBackLayer == "overlay" && screen != TopOverlayScreen.MAIN)
+            ) {
             when (screen) {
                 TopOverlayScreen.DATA_PREVIEW -> {
                     DataPreviewScreen(
@@ -790,29 +868,9 @@ fun MainScreen(
                     }
                 }
                 TopOverlayScreen.MAIN -> {
-                    MainScaffoldContent(
-                        context = context,
-                        state = state,
-                        viewModel = viewModel,
-                        drawerState = drawerState,
-                        snackbarHostState = snackbarHostState,
-                        swipeResetSignal = swipeResetSignal,
-                        mailListState = mailListState,
-                        fabExpanded = fabExpanded,
-                        isAdmin = isAdmin,
-                        inSingleMailboxView = inSingleMailboxView,
-                        avatarLabel = avatarLabel,
-                        canToggleRead = canToggleRead,
-                        onOpenCreateDialog = { showCreateDialog = true },
-                        onOpenAccountPanel = { showAccountPanel = true },
-                        onRequestDeleteMailbox = { pendingDeleteMailbox = it },
-                        onRequestClearInbox = { pendingClearInboxMailbox = it },
-                        onRequestClearSent = { pendingClearSentMailbox = it },
-                        onRequestPermDeleteMail = { pendingPermDeleteMail = it },
-                        onRequestBatchPermDelete = { showBatchPermDeleteConfirm = true },
-                        onRequestEmptyTrash = { showEmptyTrashConfirm = true }
-                    )
+                    // 主内容已常驻底层,本层不重复渲染
                 }
+            }
             }
         }
 
@@ -1011,6 +1069,7 @@ fun MainScreen(
                 enter = fadeIn() + slideInVertically { it / 20 },
                 exit = fadeOut() + slideOutVertically { it / 20 }
             ) {
+                Box(modifier = Modifier.predictiveBackTransform(pageBackState, VerticalPageTransform, active = pageBackLayer == "panel")) {
                 AccountPanelDialog(
                     state = state,
                     drawerState = drawerState,
@@ -1032,6 +1091,7 @@ fun MainScreen(
                     onRefreshStats = { viewModel.refreshAdminStatistics(userInitiated = true) },
                     onRequestSendAccess = { viewModel.requestSendMailAccess() }
                 )
+                }
             }
 
             AnimatedVisibility(
@@ -1039,6 +1099,7 @@ fun MainScreen(
                 enter = fadeIn() + slideInHorizontally { it / 6 },
                 exit = fadeOut() + slideOutHorizontally { it / 6 }
             ) {
+                Box(modifier = Modifier.predictiveBackTransform(pageBackState, HorizontalPageTransform, active = pageBackLayer == "manage")) {
                 ManageAccountsScreen(
                     state = state,
                     onBack = { showManageAccounts = false },
@@ -1049,6 +1110,7 @@ fun MainScreen(
                     },
                     onRemoveAccount = { acc, isCurrent -> if (isCurrent) closeAccountOverlays(); viewModel.removeSavedAccount(acc.id) }
                 )
+                }
             }
 
             AnimatedVisibility(
@@ -1056,6 +1118,7 @@ fun MainScreen(
                 enter = fadeIn() + slideInHorizontally { it / 6 },
                 exit = fadeOut() + slideOutHorizontally { it / 6 }
             ) {
+                Box(modifier = Modifier.predictiveBackTransform(pageBackState, HorizontalPageTransform, active = pageBackLayer == "accset")) {
                 AccountSettingsScreen(
                     state = state,
                     avatarLabel = avatarLabel,
@@ -1067,6 +1130,7 @@ fun MainScreen(
                     },
                     onDeleteCurrentAddress = { showDeleteCurrentAddressConfirm = true }
                 )
+                }
             }
 
             AnimatedVisibility(
@@ -1084,6 +1148,7 @@ fun MainScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
+                        .predictiveBackTransform(pageBackState, HorizontalPageTransform, active = pageBackLayer == "add")
                         .clickable(remember { MutableInteractionSource() }, null) {}
                 ) {
                     LoginScreen(
@@ -1104,12 +1169,14 @@ fun MainScreen(
                             addAccountAttempted = true
                             viewModel.createPublicAddressAndLogin(baseUrl, name, domain, customAuth)
                         },
-                        onBack = { showAddAccount = false }
+                        onBack = { showAddAccount = false },
+                        hostManagedBack = state.predictiveBack
                     )
                 }
             }
 
             if (showSwipeLinePage) {
+                Box(modifier = Modifier.predictiveBackTransform(pageBackState, HorizontalPageTransform, active = pageBackLayer == "swipe")) {
                 SwipeLineSettingsScreen(
                     globalPercent = state.swipeLinePercent,
                     pagePercents = state.swipeLinePercents,
@@ -1124,9 +1191,11 @@ fun MainScreen(
                     onBack = { showSwipeLinePage = false },
                     drawerState = drawerState
                 )
+                }
             }
 
             if (showDrawerModePage) {
+                Box(modifier = Modifier.predictiveBackTransform(pageBackState, HorizontalPageTransform, active = pageBackLayer == "mode")) {
                 DrawerModeSettingsScreen(
                     modeKey = state.drawerMode,
                     ratios = state.drawerRatios,
@@ -1136,6 +1205,7 @@ fun MainScreen(
                     onBack = closeDrawerModePage,
                     paused = closingDrawerModePage
                 )
+                }
             }
         }
     }

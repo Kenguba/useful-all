@@ -2,14 +2,22 @@ package asia.jpedu.mail.ui.components
 
 import androidx.activity.BackEventCompat
 import androidx.activity.compose.PredictiveBackHandler
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.spring
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.MutableFloatState
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
@@ -49,6 +57,91 @@ fun DrawerPredictiveBack(
         } catch (_: CancellationException) {
             // 取消=用户反悔:本协程正在被取消,另起协程按抽屉同一弹簧规格平滑弹回全开
             if (sawProgress) scope.launch { drawerState.open() }
+        } finally {
+            inGesture = false
+        }
+    }
+}
+
+/** 批次二:页面层。参数单点＋位移策略＋进度状态＋托管器,与抽屉层同一手势契约。 */
+object PredictiveBackSpec {
+    const val HORIZONTAL_FRACTION: Float = 0.5f
+
+    const val VERTICAL_FRACTION: Float = 0.5f
+}
+
+interface PageBackTransform {
+    fun dx(progress: Float, width: Float): Float = 0f
+    fun dy(progress: Float, height: Float): Float = 0f
+}
+
+object HorizontalPageTransform : PageBackTransform {
+    override fun dx(progress: Float, width: Float): Float =
+        progress * width * PredictiveBackSpec.HORIZONTAL_FRACTION
+}
+
+object VerticalPageTransform : PageBackTransform {
+    override fun dy(progress: Float, height: Float): Float =
+        progress * height * PredictiveBackSpec.VERTICAL_FRACTION
+}
+
+class PagePredictiveBackState {
+    val progressState: MutableFloatState = mutableFloatStateOf(0f)
+    internal val animatable: Animatable<Float, AnimationVector1D> = Animatable(0f)
+    internal var cancelJob: Job? = null
+}
+
+@Composable
+fun rememberPagePredictiveBackState(): PagePredictiveBackState = remember { PagePredictiveBackState() }
+
+fun Modifier.predictiveBackTransform(
+    state: PagePredictiveBackState,
+    transform: PageBackTransform,
+    active: Boolean
+): Modifier {
+    if (!active) return this
+    return graphicsLayer {
+        val p = state.progressState.floatValue
+        translationX = transform.dx(p, size.width.toFloat())
+        translationY = transform.dy(p, size.height.toFloat())
+    }
+}
+
+@Composable
+fun PagePredictiveBack(
+    enabled: Boolean,
+    state: PagePredictiveBackState,
+    springZeta: Float,
+    springOmega: Float,
+    onCommit: () -> Unit
+) {
+    val scope = rememberCoroutineScope()
+    val currentOnCommit by rememberUpdatedState(onCommit)
+    var inGesture by remember { mutableStateOf(false) }
+    PredictiveBackHandler(enabled = enabled || inGesture) { progress: Flow<BackEventCompat> ->
+        inGesture = true
+        state.cancelJob?.cancel()
+        var sawProgress = false
+        try {
+            progress.collect { ev ->
+                sawProgress = true
+                state.progressState.floatValue = ev.progress.coerceIn(0f, 1f)
+            }
+            state.progressState.floatValue = 0f
+            currentOnCommit()
+        } catch (_: CancellationException) {
+            if (sawProgress) {
+                val from = state.progressState.floatValue
+                state.cancelJob = scope.launch {
+                    state.animatable.snapTo(from)
+                    state.animatable.animateTo(
+                        0f,
+                        spring(dampingRatio = springZeta, stiffness = springOmega * springOmega)
+                    ) { state.progressState.floatValue = value }
+                }
+            } else {
+                state.progressState.floatValue = 0f
+            }
         } finally {
             inGesture = false
         }

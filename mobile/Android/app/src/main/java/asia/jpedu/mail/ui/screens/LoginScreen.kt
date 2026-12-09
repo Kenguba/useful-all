@@ -63,7 +63,8 @@ fun LoginScreen(
     onLoginAdmin: (baseUrl: String, password: String, customAuth: String) -> Unit,
     onLoginJwt: (baseUrl: String, jwt: String, customAuth: String) -> Unit,
     onCreatePublicAddress: (baseUrl: String, name: String, domain: String, customAuth: String) -> Unit,
-    onBack: (() -> Unit)? = null
+    onBack: (() -> Unit)? = null,
+    hostManagedBack: Boolean = false
 ) {
     var mode by remember { mutableStateOf(initialSession.authMode) }
     var baseUrl by remember { mutableStateOf(initialSession.baseUrl.ifBlank { SessionData.DEFAULT_BASE_URL }) }
@@ -80,7 +81,7 @@ fun LoginScreen(
 
     val allowPublicCreate = openSettings?.enableUserCreateEmail ?: true
 
-    if (onBack != null) {
+    if (onBack != null && !hostManagedBack) {
         BackHandler(onBack = onBack)
     }
 
