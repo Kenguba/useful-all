@@ -24,7 +24,7 @@
   var BASE = '/hub/modules/';
   /* 资源版本戳：改任何 hub/模块文件，必须同步 bump 这里的 MV 与根 index.html 里 hub.js/hub.css 的 ?v=，
      否则 CDN 对 .js 有 4 小时缓存，会出现新 ui.html 配旧 module.js 的混搭（2026-11-09 实测 ip 模块中招） */
-  var MV = '20261209a';
+  var MV = '20261209b';
   var COMMON_V = '20261208a'; /* frontend/shared/common.css: rules shared by the five pipeline sheets, loaded first */
   var MODULES = {
     phone: { proj: 'cloud-phone', dir: '/frontend/pages/phone-cloud/', tier: 'light', cssV: '20261207m4' },
@@ -229,6 +229,7 @@
     if (st.status === 'loading') { st.nav = myNav; return st.promise || Promise.resolve(true); }
     st.status = 'loading';
     st.nav = myNav;
+    var pushed = false;
     /* no placeholder skeleton (ken, 2026-11-09): the module's own
      * [data-mod] fragment is its real frame, header included; it is
      * injected below while the root is still invisible and the data
@@ -246,19 +247,26 @@
       });
     }).then(function (mod) {
       st.mod = mod;
+      /* pushed BEFORE mount, not at commit: ai/skill replaceState their
+       * scroll-session state at app boot (inside mount); that write must
+       * land on the module's own entry — their popstate logic and the A1
+       * routing below assume it. Pushing after mount let it clobber the
+       * home entry's {hubNav:0} stamp, so back never exited ai/skill.
+       * The view switch still waits for mount in commitSwitch. */
+      if (push) { try { history.pushState(stamp(name), '', '/' + name); pushed = true; } catch (e) {} }
       if (mod.mount) return mod.mount(root, { standalone: false, api: api });
       if (mod.init) return mod.init(root, api);
       return true;
     }).then(function () {
       st.status = 'ready';
-      if (st.nav === navSeq) commitSwitch(name, push);
+      if (st.nav === navSeq) commitSwitch(name, pushed ? false : push);
       return true;
     }).catch(function (err) {
       st.status = 'idle'; st.promise = null;
       root.innerHTML = '<div style="padding:28px 18px;font-size:14px">加载失败，点返回后重试</div>';
       if (window.console) console.error('[hub]', name, err);
       /* surface the existing failure note; the view underneath is untouched. */
-      if (st.nav === navSeq) commitSwitch(name, push);
+      if (st.nav === navSeq) commitSwitch(name, pushed ? false : push);
       return false;
     });
     return st.promise;
