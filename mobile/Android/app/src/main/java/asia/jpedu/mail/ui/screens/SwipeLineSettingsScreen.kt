@@ -134,6 +134,7 @@ fun SwipeLineSettingsScreen(
     // 热区长条只写全局(pageKey=null):ken 定热区调节只归全局默认卡;长条与各滑块永不置灰、与选中状态无关
     var sensInteracting by remember { mutableStateOf(false) }
     val haptic = LocalHapticFeedback.current
+    val scope = rememberCoroutineScope()
     var holdProgress by remember { mutableFloatStateOf(0f) }
     var lastTickPercent by remember { mutableIntStateOf(-1) }
     val beginLineDrag: (Float) -> Unit = { windowX ->
@@ -152,7 +153,7 @@ fun SwipeLineSettingsScreen(
             val nowInt = dragPercent?.roundToInt() ?: -1
             if (nowInt >= 0 && nowInt != lastTickPercent) {
                 lastTickPercent = nowInt
-                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                scope.launch { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
             }
         }
     }
@@ -504,6 +505,7 @@ private fun GlobalSliderRow(
     var holdP by remember { mutableFloatStateOf(0f) }
     var trackW by remember { mutableFloatStateOf(0f) }
     val haptic = LocalHapticFeedback.current
+    val scope = rememberCoroutineScope()
     val tm = rememberTextMeasurer()
     var lastTickText by remember { mutableStateOf("") }
     var tickMs by remember { mutableStateOf(0L) }
@@ -518,7 +520,7 @@ private fun GlobalSliderRow(
     fun setDraft(v: Float) {
         draft = v.coerceIn(range.start, range.endInclusive)
         val t = format(draft)
-        if (t != lastTickText) { lastTickText = t; val n = System.currentTimeMillis(); if (n - tickMs >= 45L) { tickMs = n; haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) } }
+        if (t != lastTickText) { lastTickText = t; val n = System.currentTimeMillis(); if (n - tickMs >= 45L) { tickMs = n; scope.launch { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) } } }
     }
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
