@@ -12,6 +12,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.rememberScrollState
@@ -64,6 +65,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.PointerInputChange
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.delay
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -81,6 +83,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import asia.jpedu.mail.data.local.SessionStore
@@ -101,7 +104,7 @@ import kotlin.math.roundToInt
 // 手柄拇指与侧边栏模式页的比例滑块共用 drawDrawerSliderThumb 同一画法、同一正本蓝(DrawerAccentBlue)。
 // 拖动状态用浮点百分比,取整只留给拇指显示与松手保存两处。
 // 触控热区调节(ken 定版):被调的是热区(线只是它的右边界),调节入口是全局卡内弹簧组之下的「触控热区」长条——
-// 长按长条 450ms 不动(长条变深色=已抓住)才呼出整页竖线,之后手指窗口 x 换算百分比、线即手指位置;松手线收起落盘。
+// 系统长按抓住长条(变深色)才呼出整页竖线,之后手指窗口 x 换算百分比、线即手指位置;松手线收起落盘。
 // 整页不再挂任何拖线手势:平时页面上只有数字拇指,手指怎么划线都不动,根除随手乱飘(旧整页 draggable 已拆)。
 // 整页滚不动+点按全灭的真根因是命中路径而非消费:旧版带 pointerInput 的整屏手势层是 Scaffold 的上层兄弟,
 // pointerInput 节点默认不与兄弟共享命中(NodeCoordinator.shouldSharePointerInputWithSiblings 恒为 false),命中测试在该层命中后即停,
@@ -411,7 +414,7 @@ private fun GlobalSettingsCard(
 }
 
 // 触控热区行(ken 定名):名字在上、长条在下,长条即整屏的缩样——左侧着色段是抽屉起手热区,竖线是它的右边界。
-// 长按长条 450ms 保持不动才抓住(长条转深蓝),抓住后整页竖线呼出并跟手指走;松手保存,线收起。
+// 系统长按抓住长条(转深蓝),抓住后整页竖线呼出并跟手指走;松手保存,线收起。
 // 没抓住时长条不消费任何手势,页面滚动与点按照常,从根上防乱飘
 @Composable
 private fun HotZoneRow(
@@ -426,6 +429,19 @@ private fun HotZoneRow(
 ) {
     val primary = DrawerAccentBlue
     var stripLeft by remember { mutableFloatStateOf(0f) }
+    var pressing by remember { mutableStateOf(false) }
+    val vc = LocalViewConfiguration.current
+    LaunchedEffect(pressing) {
+        if (pressing) {
+            val t0 = System.currentTimeMillis()
+            while (true) {
+                val e = System.currentTimeMillis() - t0
+                onHold((e.toFloat() / vc.longPressTimeoutMillis).coerceIn(0f, 1f))
+                if (e >= vc.longPressTimeoutMillis) break
+                delay(16)
+            }
+        } else onHold(0f)
+    }
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -445,35 +461,14 @@ private fun HotZoneRow(
                 if (!enabled) return@pointerInput
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
-                    var last = down
                     var armedNow = false
-                    var finished = false
-                    val startMs = System.currentTimeMillis()
+                    pressing = true
                     try {
-                        // 等长按:漂移不中止认上(旧规 24dp 漂移即废整手势,正是 ken 点破的不跟手:按久手抖或提前滑,手势已死、拇指永不跟);remaining 必须按真实流逝算——旧版用 deadline - last.uptimeMillis,
-                        // 手指静止不发 Move 时 last 永不更新、remaining 恒 450 永不认上(开发对账抓捕,我方采纳);分片等以便报进度给徽做胀大反馈;
-                        // 手势结束(Up/Cancel)即停,收尾进 finally,绝不留僵尸拖动态(卡死根因)
-                        while (!finished && !armedNow) {
-                            val remaining = 450L - (System.currentTimeMillis() - startMs)
-                            if (remaining <= 0L) { armedNow = true; break }
-                            val event = withTimeoutOrNull(minOf(remaining, 40L)) { awaitPointerEvent() }
-                            if (event == null) {
-                                val nowElapsed = System.currentTimeMillis() - startMs
-                                if (nowElapsed >= 450L) armedNow = true
-                                else onHold((nowElapsed / 450f).coerceIn(0f, 1f))
-                                continue
-                            }
-                            val change = event.changes.firstOrNull { it.id == down.id } ?: continue
-                            last = change
-                            if (change.upOrCanceled() || change.isConsumed) { finished = true; break }
-                            val off = change.position - down.position
-                            if (abs(off.y) > viewConfiguration.touchSlop && abs(off.y) > abs(off.x)) { finished = true; break }
-                            val nowElapsed = System.currentTimeMillis() - startMs
-                            if (nowElapsed >= 450L) armedNow = true
-                            else onHold((nowElapsed / 450f).coerceIn(0f, 1f))
-                        }
-                        if (armedNow) {
-                            onPress(stripLeft + last.position.x)
+                        // 认上判定用系统长按(ken 定):按住不动、系统判定是长按就在原点触发,触发后同一指直接拖;挪出系统容差/被消费/抬手都不触发——轻触拖拽从根上不存在。胀大进度由 pressing 的 LaunchedEffect 单独报
+                        val lp = awaitLongPressOrCancellation(down)
+                        if (lp != null) {
+                            armedNow = true
+                            onPress(stripLeft + lp.position.x)
                             var up = false
                             while (!up) {
                                 val event = awaitPointerEvent()
@@ -487,8 +482,9 @@ private fun HotZoneRow(
                             }
                         }
                     } finally {
-                        // 任何出口(松手/取消/协程取消)都收尾:认上过就释放保存,没认上就清进度——绝不留僵尸拖动态
-                        if (armedNow) onRelease() else onHold(0f)
+                        // 任何出口(松手/取消/协程取消)都收尾:认上过就释放保存——绝不留僵尸拖动态
+                        pressing = false
+                        if (armedNow) onRelease()
                     }
                 }
             }
@@ -512,7 +508,7 @@ private fun HotZoneRow(
     Text("长按长条拖动调节；线左是抽屉起手热区，线右不是", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
-// 全局设置通用滑块行(ken 定版手势):长按解锁与拖动同一场手势——按住 450ms 认上(期间允许 24dp 内漂移),
+// 全局设置通用滑块行(ken 定版手势):系统长按触发解锁、与拖动同一场手势——按住不动触发后同一指直接拖,
 // 认上后同一根手指不松开直接拖,松手保存并回锁;触控盒 48dp(视觉轨道 16dp/拇指 30dp 不变,多出的是隐藏触控区)。
 // 草稿态本地持有,松手才保存;认上期间经 onInteractionChange 与整页闸门互斥。
 @Composable
@@ -528,6 +524,19 @@ private fun GlobalSliderRow(
     var unlocked by remember { mutableStateOf(false) }
     LaunchedEffect(saved) { if (!unlocked) draft = saved }
     var holdP by remember { mutableFloatStateOf(0f) }
+    var pressing by remember { mutableStateOf(false) }
+    val vc = LocalViewConfiguration.current
+    LaunchedEffect(pressing) {
+        if (pressing) {
+            val t0 = System.currentTimeMillis()
+            while (true) {
+                val e = System.currentTimeMillis() - t0
+                holdP = (e.toFloat() / vc.longPressTimeoutMillis).coerceIn(0f, 1f)
+                if (e >= vc.longPressTimeoutMillis) break
+                delay(16)
+            }
+        } else holdP = 0f
+    }
     var trackW by remember { mutableFloatStateOf(0f) }
     val haptic = LocalHapticFeedback.current
     val stepHaptic = rememberStepHaptic()
@@ -559,35 +568,16 @@ private fun GlobalSliderRow(
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
                         var armedNow = false
-                        var finished = false
-                        var last = down
-                        val startMs = System.currentTimeMillis()
+                        pressing = true
                         try {
-                            // 等长按认上:remaining 按真实流逝算(手指静止不发 Move 时旧写法恒 450 永不认上,开发对账抓捕采纳);分片等以便报进度、判取消/漂移
-                            while (!finished && !armedNow) {
-                                val remaining = 450L - (System.currentTimeMillis() - startMs)
-                                if (remaining <= 0L) { armedNow = true; break }
-                                val event = withTimeoutOrNull(minOf(remaining, 40L)) { awaitPointerEvent() }
-                                if (event == null) {
-                                    val nowElapsed = System.currentTimeMillis() - startMs
-                                    if (nowElapsed >= 450L) armedNow = true
-                                    else holdP = (nowElapsed / 450f).coerceIn(0f, 1f)
-                                    continue
-                                }
-                                val change = event.changes.firstOrNull { it.id == down.id } ?: continue
-                                last = change
-                                if (change.upOrCanceled() || change.isConsumed) { finished = true; break }
-                                val off = change.position - down.position
-                                if (abs(off.y) > viewConfiguration.touchSlop && abs(off.y) > abs(off.x)) { finished = true; break }
-                                val nowElapsed = System.currentTimeMillis() - startMs
-                                if (nowElapsed >= 450L) armedNow = true
-                                else holdP = (nowElapsed / 450f).coerceIn(0f, 1f)
-                            }
-                            if (armedNow) {
+                            // 认上判定用系统长按(ken 定):按住不动、系统判定是长按就触发,触发后同一指直接拖;挪出系统容差/被消费/抬手都不触发。手数 450 与漂移容忍全废,胀大进度由 pressing 的 LaunchedEffect 单独报
+                            val lp = awaitLongPressOrCancellation(down)
+                            if (lp != null) {
+                                armedNow = true
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                 unlocked = true
                                 onInteractionChange(true)
-                                setDraft(valueAt(last.position.x))
+                                setDraft(valueAt(lp.position.x))
                                 var up = false
                                 while (!up) {
                                     val event = awaitPointerEvent()
@@ -601,7 +591,7 @@ private fun GlobalSliderRow(
                                 }
                             }
                         } finally {
-                            holdP = 0f
+                            pressing = false
                             if (armedNow) {
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 onSave(draft)
