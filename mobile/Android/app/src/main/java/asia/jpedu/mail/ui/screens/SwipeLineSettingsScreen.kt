@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -770,7 +771,7 @@ private fun SwipeLinePageCard(
                 isSelectionMode = false, onClick = onTap, onLongClick = onTap, onAvatarClick = {}, onStarClick = {}, sampleMode = true
             )
             if (canRestore) {
-                TextButton(onClick = onRestore, modifier = Modifier.align(Alignment.End)) { Text("恢复跟随全局") }
+                TextButton(onClick = onRestore, modifier = Modifier.align(Alignment.End), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)) { Text("恢复跟随全局") }
             }
         }
     }
