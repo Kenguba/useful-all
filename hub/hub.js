@@ -24,7 +24,7 @@
   var BASE = '/hub/modules/';
   /* 资源版本戳：改任何 hub/模块文件，必须同步 bump 这里的 MV 与根 index.html 里 hub.js/hub.css 的 ?v=，
      否则 CDN 对 .js 有 4 小时缓存，会出现新 ui.html 配旧 module.js 的混搭（2026-11-09 实测 ip 模块中招） */
-  var MV = '20261208d';
+  var MV = '20261209a';
   var COMMON_V = '20261208a'; /* frontend/shared/common.css: rules shared by the five pipeline sheets, loaded first */
   var MODULES = {
     phone: { proj: 'cloud-phone', dir: '/frontend/pages/phone-cloud/', tier: 'light', cssV: '20261207m4' },
@@ -88,6 +88,11 @@
   var PRELOAD_ORDER = ['phone', '2fa', 'skill']; /* sequential, lightest first; code+ui only, never data */
   var byProj = {};
   Object.keys(MODULES).forEach(function (k) { byProj[MODULES[k].proj] = k; });
+  /* card hrefs carry directory names, which differ from project names
+   * for phone-cloud/pan-cloud: keyed by directory too, or grid taps on
+   * those two miss the interception and navigate away (measured bug). */
+  var byDir = {};
+  Object.keys(MODULES).forEach(function (k) { byDir[MODULES[k].dir.split('/').slice(-2)[0]] = k; });
 
   /* ---------- fetch-once caches: a URL is requested at most once ---------- */
   var textCache = {}, jsonCache = {};
@@ -159,14 +164,20 @@
     var urls = [BASE + name + '/module.css?v=' + MV], sv = MODULES[name].cssV;
     if (sv) urls.unshift('https://jpedu.asia/frontend/shared/' + name + '.css?v=' + sv);
     urls.unshift('https://jpedu.asia/frontend/shared/common.css?v=' + COMMON_V);
-    return (cssWait[name] = Promise.all(urls.map(function (href) {
-      return new Promise(function (res) {
+    var p = Promise.all(urls.map(function (href) {
+      return new Promise(function (res, rej) {
         var l = document.createElement('link');
         l.rel = 'stylesheet'; l.href = href;
-        l.onload = l.onerror = res;
+        l.onload = res;
+        /* a failed sheet rejects into enterModule's catch (its failure
+         * note) instead of silently counting as loaded. */
+        l.onerror = function () { rej(new Error('css failed ' + href)); };
         document.head.appendChild(l);
       });
-    })));
+    }));
+    cssWait[name] = p;
+    p.catch(function () { if (cssWait[name] === p) delete cssWait[name]; });
+    return p;
   }
   function showRoot(name) {
     Object.keys(state).forEach(function (k) {
@@ -174,29 +185,54 @@
     });
   }
 
-  function enterModule(name, push) {
-    var cfg = MODULES[name]; if (!cfg) return Promise.resolve(false);
+  /* view switch (phase 13): the ONLY place a module becomes visible.
+   * Entry used to light the empty #hubView on tap and let styles,
+   * markup, app code and data arrive in paintable stages (measured:
+   * home 6-7f -> blank 6-15f -> half-built -> finished). Now the
+   * current view stays as it is while everything loads, and this runs
+   * once, in a single task, after markup + preboot + mount() have all
+   * landed. navSeq is the latest-entry token: a superseded load still
+   * finishes and stays resident, but no longer switches the view.
+   * The switch event is what index.html's fly-out cleanup waits for
+   * before resetting the stack transforms — resetting earlier is the
+   * ai one-frame home reappearance the old synchronous lighting hid. */
+  var navSeq = 0;
+  function commitSwitch(name, push) {
     if (current && current !== name) suspend(current);
     current = name;
     view.classList.add('on');
-    var root = rootFor(name);
     showRoot(name);
     if (push !== false) {
       try { history.pushState(stamp(name), '', '/' + name); } catch (e) {}
     }
+    window.dispatchEvent(new Event('hub:view-switched'));
+  }
+
+  function enterModule(name, push) {
+    var cfg = MODULES[name]; if (!cfg) return Promise.resolve(false);
+    var root = rootFor(name);
     var st = state[name];
-    if (cfg.subapp) return enterSubapp(name, root, st);
+    var myNav = ++navSeq;
+    if (cfg.subapp) {
+      if (st.frame) { commitSwitch(name, push); st.status = 'ready'; return Promise.resolve(true); }
+      st.nav = myNav;
+      return enterSubapp(name, root, st).then(function () {
+        if (st.nav === navSeq) commitSwitch(name, push);
+        return true;
+      });
+    }
     if (st.status === 'ready') {           /* re-entry: resume, zero requests */
+      commitSwitch(name, push);
       if (st.mod && st.mod.mount) st.mod.mount(root, { standalone: false, api: api });
       return Promise.resolve(true);
     }
-    if (st.status === 'loading') return st.promise || Promise.resolve(true);
+    if (st.status === 'loading') { st.nav = myNav; return st.promise || Promise.resolve(true); }
     st.status = 'loading';
+    st.nav = myNav;
     /* no placeholder skeleton (ken, 2026-11-09): the module's own
-     * [data-mod] fragment is its real frame, header included — it paints the
-     * moment it lands and the module's data fills in behind the
-     * skeletons that page itself defines. A generic invented
-     * skeleton here matched nothing and hid the header. */
+     * [data-mod] fragment is its real frame, header included; it is
+     * injected below while the root is still invisible and the data
+     * fills in behind the skeletons that page itself defines. */
     st.promise = Promise.all([loadCssOnce(name), fetchModuleUI(name), import(BASE + name + '/module.js?v=' + MV)]).then(function (r) {
       var mod = r[2];
       /* pre-paint theme (phase 12): module code loads in parallel;
@@ -215,11 +251,14 @@
       return true;
     }).then(function () {
       st.status = 'ready';
+      if (st.nav === navSeq) commitSwitch(name, push);
       return true;
     }).catch(function (err) {
       st.status = 'idle'; st.promise = null;
       root.innerHTML = '<div style="padding:28px 18px;font-size:14px">加载失败，点返回后重试</div>';
       if (window.console) console.error('[hub]', name, err);
+      /* surface the existing failure note; the view underneath is untouched. */
+      if (st.nav === navSeq) commitSwitch(name, push);
       return false;
     });
     return st.promise;
@@ -242,17 +281,20 @@
     var f = document.createElement('iframe');
     f.className = 'subappFrame';
     f.title = name;
-    f.src = MODULES[name].dir;
-    f.addEventListener('load', function () { attachSubappPtr(f); st.status = 'ready'; });
-    root.appendChild(f);
-    st.frame = f;
-    return Promise.resolve(true);
+    /* resolves on the frame's load; enterModule switches only then. */
+    return new Promise(function (res) {
+      f.addEventListener('load', function () { attachSubappPtr(f); st.status = 'ready'; res(true); });
+      f.src = MODULES[name].dir;
+      root.appendChild(f);
+      st.frame = f;
+    });
   }
   function suspend(name) {
     var st = state[name];
     if (st && st.mod && st.mod.unmount) { try { st.mod.unmount(); } catch (e) {} }
   }
   function exitModule(push) {
+    navSeq++;   /* an exit cancels any entry still loading (phase 13) */
     if (current) suspend(current);
     current = null;
     view.classList.remove('on');
@@ -291,7 +333,7 @@
     var s = ev.state;
     if (s && typeof s.hubNav === 'number') {
       if (s.hub && MODULES[s.hub]) { if (s.hub !== current) enterModule(s.hub, false); }
-      else if (current) exitModule(false);
+      else exitModule(false);   /* also when nothing is current: cancels a pending entry */
       return;
     }
     if (current) return; /* module-internal entry: the module handles it */
@@ -302,7 +344,7 @@
   /* ---------- entry interception: home fly-out + card primary anchors ---- */
   function projFromHref(href) {
     var m = /frontend\/(?:pages\/)?([\w-]+)\//.exec(href || '');
-    return m ? byProj[m[1]] : null;
+    return m ? (byDir[m[1]] || byProj[m[1]]) : null;
   }
   document.addEventListener('click', function (ev) {
     var a = ev.target && ev.target.closest ? ev.target.closest('a.card-btn-primary') : null;
