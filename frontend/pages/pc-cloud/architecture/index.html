@@ -758,7 +758,7 @@ html.ipc-lock,body.ipc-lock{overflow:hidden !important}
 <div class="gh"><h3>GitHub · 代码的家</h3><span>推送 main 由 Actions 自动打包与发布</span></div>
 <div class="repo-row">
 <div class="repo">
-<h4><a href="https://github.com/Kenguba/useful-budget" target="_blank" rel="noopener">useful-budget<svg class="ext" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></h4>
+<h4><a href="https://github.com/Kenguba/useful-all" target="_blank" rel="noopener">useful-all<svg class="ext" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></h4>
 <p>总仓：全部前端站点、脚本与规范的主仓库</p>
 </div>
 <div class="repo">
@@ -780,7 +780,7 @@ html.ipc-lock,body.ipc-lock{overflow:hidden !important}
 <article class="node drive-node" id="node-drive">
 <div class="nh"><span class="kick grey">Mirror</span><i class="dot ok"></i></div>
 <h3>Google Drive · 网盘镜像</h3>
-<p>jpcard、draft 与 useful-budget 三对目录和仓库按并集保持一致，逐字节相同；你说「网盘同步」立刻双向对账一次</p>
+<p>jpcard-mix、draft-test 与 useful-all 三对目录和仓库按并集保持一致，逐字节相同；你说「网盘同步」立刻双向对账一次</p>
 </article>
 </div>
 </div>
@@ -842,7 +842,7 @@ html.ipc-lock,body.ipc-lock{overflow:hidden !important}
 <article class="node origin">
 <div class="nh"><span class="kick">Origin A</span><i class="dot ok"></i></div>
 <h3>GitHub Pages</h3>
-<p>GitHub 自带的静态托管，是个平台不是你的服务器；useful-budget 的 frontend 文件夹一夹一站，推 main 自动发布</p>
+<p>GitHub 自带的静态托管，是个平台不是你的服务器；useful-all 的 frontend 文件夹一夹一站，推 main 自动发布</p>
 </article>
 <div class="subtree" aria-label="Pages 下的三级域名">
 <div class="leaf"><div class="lh"><h4><a class="mono" href="https://ai.jpedu.asia/" target="_blank" rel="noopener">ai.jp.xxx<svg class="ext" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></h4><span class="chip ok">在用</span></div><p>AI 账号商店看板，只列有货商品并带直达购买链接</p></div>
@@ -948,15 +948,15 @@ html.ipc-lock,body.ipc-lock{overflow:hidden !important}
 <div class="splice-box" aria-label="子域名拼接实例">
 <h4>拼接实例 · 子域名后面再跟一段路径时，到底怎么拼</h4>
 <p>站点路由不会把子域名名字直接抄进路径，而是先查 ROUTES 表把前缀翻译成目录，再按一个固定公式往后拼</p>
-<p class="mono" style="color:var(--accent)">取回地址 = kenguba.github.io + /useful-budget/ + 表里查到的目录 + 原始路径与查询串</p>
+<p class="mono" style="color:var(--accent)">取回地址 = kenguba.github.io + /useful-all/ + 表里查到的目录 + 原始路径与查询串</p>
 <div class="splice-steps">
 <div class="splice-step"><span>你打开的地址</span><code>ai.jp.xxx/fjjdjd</code></div>
 <div class="splice-step"><span>第一步 · 查表翻译</span><code>前缀 ai → ROUTES[ai] = frontend/pages/ai-shop</code></div>
-<div class="splice-step"><span>Worker 实际去取的地址</span><code>kenguba.github.io/useful-budget/frontend/pages/ai-shop/fjjdjd</code></div>
+<div class="splice-step"><span>Worker 实际去取的地址</span><code>kenguba.github.io/useful-all/frontend/pages/ai-shop/fjjdjd</code></div>
 <div class="splice-step no"><span>不是这样拼的</span><code>jp.xxx/ai/fjjdjd</code></div>
 </div>
 <p>所以 <span class="mono">ai.jp.xxx/fjjdjd</span> 不会拼成 <span class="mono">jp.xxx/ai/fjjdjd</span>，中间多了一层查表翻译，拼出来的是 Pages 上那个文件夹的真实路径</p>
-<p>根路径同理：打开 <span class="mono">ai.jp.xxx/</span> 时，Worker 取的是 <span class="mono">kenguba.github.io/useful-budget/frontend/pages/ai-shop/</span>，也就是那个文件夹的首页</p>
+<p>根路径同理：打开 <span class="mono">ai.jp.xxx/</span> 时，Worker 取的是 <span class="mono">kenguba.github.io/useful-all/frontend/pages/ai-shop/</span>，也就是那个文件夹的首页</p>
 <p>整个拼接只发生在 Worker 内部，你浏览器地址栏里始终还是 <span class="mono">ai.jp.xxx/fjjdjd</span>，不会跳走也不会变样</p>
 </div>
 </div>
@@ -993,7 +993,7 @@ html.ipc-lock,body.ipc-lock{overflow:hidden !important}
 <article class="node case-source">
 <div class="nh"><span class="kick">唯一源文件 · GitHub Pages</span><i class="dot ok"></i></div>
 <h3 class="mono">frontend/pages/ai-shop/</h3>
-<p><a href="https://github.com/Kenguba/useful-budget" target="_blank" rel="noopener">useful-budget</a> 仓里的这一个文件夹，全系统只有这一份，两个入口最后加载的都是它，没有各自的副本</p>
+<p><a href="https://github.com/Kenguba/useful-all" target="_blank" rel="noopener">useful-all</a> 仓里的这一个文件夹，全系统只有这一份，两个入口最后加载的都是它，没有各自的副本</p>
 </article>
 </div>
 
@@ -1032,11 +1032,11 @@ html.ipc-lock,body.ipc-lock{overflow:hidden !important}
 <section class="layer" aria-label="代码层详解">
 <div class="layer-head"><p class="layer-tag">Layer 02 · Code</p><h3>代码层 · 代码与文件的家</h3><p>干活层产出的代码都收进这里：三个 GitHub 仓库分工存放，网盘做镜像备份，Actions 负责自动发布</p></div>
 <div class="grid">
-<article class="card"><div class="card-head"><h4><a href="https://github.com/Kenguba/useful-budget" target="_blank" rel="noopener">useful-budget<svg class="ext" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></h4><span class="chip ok">公开仓</span></div><p class="desc">总仓：所有前端站点、脚本和规范都放这里，是整套系统的主仓库</p><ul class="spec"><li><span>内容</span><b>前端站点、脚本、规范</b></li><li><span>发布</span><b>推 main 分支自动上线</b></li></ul></article>
+<article class="card"><div class="card-head"><h4><a href="https://github.com/Kenguba/useful-all" target="_blank" rel="noopener">useful-all<svg class="ext" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></h4><span class="chip ok">公开仓</span></div><p class="desc">总仓：所有前端站点、脚本和规范都放这里，是整套系统的主仓库</p><ul class="spec"><li><span>内容</span><b>前端站点、脚本、规范</b></li><li><span>发布</span><b>推 main 分支自动上线</b></li></ul></article>
 <article class="card"><div class="card-head"><h4><a href="https://github.com/Kenguba/jpcard" target="_blank" rel="noopener">jpcard<svg class="ext" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></h4><span class="chip idle">私有仓</span></div><p class="desc">单词应用的专仓：背单词 H5 的全部源码在这里，打包后部署到新加坡机，对外就是 word 站</p><ul class="spec"><li><span>内容</span><b>单词应用 H5 源码</b></li><li><span>去向</span><b>打包后上新加坡机</b></li></ul></article>
 <article class="card"><div class="card-head"><h4><a href="https://github.com/Kenguba/draft" target="_blank" rel="noopener">draft<svg class="ext" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></h4><span class="chip idle">私有仓</span></div><p class="desc">小脚本仓：写英语、日语、西班牙语的那些小脚本都在这里，和网盘成对同步，也部署了一份到新加坡机</p><ul class="spec"><li><span>内容</span><b>英、日、西语小脚本</b></li><li><span>同步</span><b>与网盘成对互备</b></li></ul></article>
 <article class="card"><div class="card-head"><h4>GitHub Actions</h4><span class="chip accent">流水线</span></div><p class="desc">自动流水线：代码一推上去，它负责打包、把静态站发到 Pages、再通过 SSH 把该上服务器的送到新加坡机</p><ul class="spec"><li><span>触发</span><b>推送到 main 分支</b></li><li><span>干什么</span><b>打包、发 Pages、SSH 部署</b></li></ul></article>
-<article class="card wide"><div class="card-head"><h4>Google Drive · 网盘镜像</h4><span class="chip ok">双向同步</span></div><p class="desc">GitHub 的镜像备份：jpcard、draft 与 useful-budget 三对目录和仓库按并集保持一致，任一边有的文件另一边都要有，内容逐字节相同，哪边变了就往另一边同步；首次全量 1,304 个文件已逐个校验对齐</p><ul class="spec"><li><span>成对关系</span><b>jpcard 仓 ↔ 网盘 jpcard 目录 · draft 仓 ↔ 网盘 draft 目录 · useful-budget 仓 ↔ 网盘 useful-budget 目录</b></li><li><span>共享</span><b>三个顶层目录都已共享给 ken 的另一个谷歌账号</b></li><li><span>口令</span><b>你说「网盘同步」，立刻双向对账一次</b></li></ul></article>
+<article class="card wide"><div class="card-head"><h4>Google Drive · 网盘镜像</h4><span class="chip ok">双向同步</span></div><p class="desc">GitHub 的镜像备份：jpcard-mix、draft-test 与 useful-all 三对目录和仓库按并集保持一致，任一边有的文件另一边都要有，内容逐字节相同，哪边变了就往另一边同步；首次全量 1,304 个文件已逐个校验对齐</p><ul class="spec"><li><span>成对关系</span><b>jpcard-mix 仓 ↔ 网盘 jpcard-mix 目录 · draft-test 仓 ↔ 网盘 draft-test 目录 · useful-all 仓 ↔ 网盘 useful-all 目录</b></li><li><span>共享</span><b>三个顶层目录都已共享给 ken 的另一个谷歌账号</b></li><li><span>口令</span><b>你说「网盘同步」，立刻双向对账一次</b></li></ul></article>
 </div>
 </section>
 
@@ -1065,7 +1065,7 @@ html.ipc-lock,body.ipc-lock{overflow:hidden !important}
 <article class="card"><div class="card-head"><h4><a href="https://pc.jpedu.asia/" target="_blank" rel="noopener">新加坡 VPS<svg class="ext" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a></h4><span class="chip accent">唯一生产机</span></div><p class="desc">全系统唯一一台正经服务器，也是唯一的生产环境：只跑生产服务，抓取、试验、换出口这类杂活一律不许上它</p><ul class="spec"><li><span>厂商与规格</span><b>UCloud · 2 核 / 4 GB / 80 GB</b></li><li><span>租期</span><b>按年付，到期 2027-11-08</b></li><li><span>巡检</span><b>每天 09:42 自动巡检一次</b></li><li><span>网络</span><b>海外出口</b></li><li><span>铁规矩</span><b>只跑生产，别的机器不许替代它对外</b></li></ul></article>
 <article class="card"><div class="card-head"><h4>GitHub Pages 与 Workers 运行时</h4><span class="chip ok">平台源站</span></div><p class="desc">Pages 是 GitHub 自带的静态托管，放纯网页文件正好，绝大多数三级域名站的文件都躺在这里；Workers 运行时没有固定机器，代码在 Cloudflare 全球节点就近执行</p><ul class="spec"><li><span>Pages 管什么</span><b>静态站点的托管与分发</b></li><li><span>Workers 管什么</span><b>api、img、gimg 等轻服务</b></li></ul></article>
 <article class="card"><div class="card-head"><h4>新加坡机上 · Docker 容器与常驻件</h4><span class="chip accent">生产</span></div><p class="desc">生产机上的服务已全迁入 Docker 容器，端口不变；jpcard deploy.sh 已改 Docker 版，部署按容器形态走</p><ul class="spec"><li><span><a href="https://word.jpedu.asia/" target="_blank" rel="noopener">jpcard 服务（word）</a></span><b>Docker 容器 · 内部 8009 端口只听本机 → 对外 word 站</b></li><li><span><a href="https://eg.jpedu.asia/" target="_blank" rel="noopener">eg 例子库</a></span><b>Docker 容器 · 内部 8010 端口只听本机 → 对外 eg 站；容器只读挂载原文件夹，/downloads/ 仍由老 nginx 直发</b></li><li><span>dnsleak</span><b>Docker 容器 · DNS 泄露检测服务</b></li><li><span>draft 镜像</span><b>draft 仓的一份部署副本</b></li><li><span>网络出口</span><b>Hysteria2 与 WireGuard</b></li><li><span>安全与巡检</span><b>fail2ban 防爆破 + 每日巡检</b></li></ul></article>
-<article class="card"><div class="card-head"><h4>Pages 与 Workers 上的文件</h4><span class="chip ok">一夹一站</span></div><p class="desc">Pages 上是 useful-budget 的 frontend 目录，一个文件夹一个站；Workers 上跑着 api、img、gimg 三份服务代码和网页收件箱（mail 前端与 mail-api 接口）</p><div class="tags"><a class="tag mono" href="https://ai.jpedu.asia/" target="_blank" rel="noopener">ai</a><a class="tag mono" href="https://skill.jpedu.asia/" target="_blank" rel="noopener">skill</a><a class="tag mono" href="https://ip.jpedu.asia/" target="_blank" rel="noopener">ip</a><a class="tag mono" href="https://pc.jpedu.asia/" target="_blank" rel="noopener">pc</a><a class="tag mono" href="https://blog.jpedu.asia/" target="_blank" rel="noopener">blog</a><a class="tag mono" href="https://api.jpedu.asia/" target="_blank" rel="noopener">api</a><a class="tag mono" href="https://img.jpedu.asia/" target="_blank" rel="noopener">img</a><a class="tag mono" href="https://gimg.jpedu.asia/" target="_blank" rel="noopener">gimg</a><span class="tag">其余站点同理</span></div></article>
+<article class="card"><div class="card-head"><h4>Pages 与 Workers 上的文件</h4><span class="chip ok">一夹一站</span></div><p class="desc">Pages 上是 useful-all 的 frontend 目录，一个文件夹一个站；Workers 上跑着 api、img、gimg 三份服务代码和网页收件箱（mail 前端与 mail-api 接口）</p><div class="tags"><a class="tag mono" href="https://ai.jpedu.asia/" target="_blank" rel="noopener">ai</a><a class="tag mono" href="https://skill.jpedu.asia/" target="_blank" rel="noopener">skill</a><a class="tag mono" href="https://ip.jpedu.asia/" target="_blank" rel="noopener">ip</a><a class="tag mono" href="https://pc.jpedu.asia/" target="_blank" rel="noopener">pc</a><a class="tag mono" href="https://blog.jpedu.asia/" target="_blank" rel="noopener">blog</a><a class="tag mono" href="https://api.jpedu.asia/" target="_blank" rel="noopener">api</a><a class="tag mono" href="https://img.jpedu.asia/" target="_blank" rel="noopener">img</a><a class="tag mono" href="https://gimg.jpedu.asia/" target="_blank" rel="noopener">gimg</a><span class="tag">其余站点同理</span></div></article>
 </div>
 </section>
 
@@ -2695,7 +2695,7 @@ var ls=spLayerClone('三级域名详解');if(ls)frag.appendChild(ls);
 var sm=dq('.summary');if(sm)frag.appendChild(spClone(sm));
 var fn=dq('.foot-note');if(fn)frag.appendChild(spClone(fn));
 }else if(id.indexOf('node-')===0||id.indexOf('route-')===0){
-var map={'node-you':['你','你 · 总控'],'node-doubao':['豆包','豆包 · 执行中枢'],'node-kaggle':['Kaggle','Kaggle GPU'],'node-colab':['Google Colab','Google Colab'],'node-insta':['InstaBox','InstaBox'],'node-simular':['Simular','Simular Box'],'node-github':['GitHub · 代码的家','useful-budget'],'node-drive':['Google Drive','Google Drive · 网盘镜像']};
+var map={'node-you':['你','你 · 总控'],'node-doubao':['豆包','豆包 · 执行中枢'],'node-kaggle':['Kaggle','Kaggle GPU'],'node-colab':['Google Colab','Google Colab'],'node-insta':['InstaBox','InstaBox'],'node-simular':['Simular','Simular Box'],'node-github':['GitHub · 代码的家','useful-all'],'node-drive':['Google Drive','Google Drive · 网盘镜像']};
 var m=map[id]||['',''];
 var wrap=document.createElement('div');wrap.className='pv-single';
 var nd=spFindInTopo(m[0]);if(nd)wrap.appendChild(spTopoWrap([spClone(nd)]));

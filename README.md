@@ -1,7 +1,7 @@
 # use — 仓库总纲与入口分流
 
 ken 的个人站点仓库：GitHub Pages 发布，入口为根 `index.html`。
-- 仓库：`https://github.com/Kenguba/useful-budget` · 网站：`https://kenguba.github.io/useful-budget/`
+- 仓库：`https://github.com/Kenguba/useful-all` · 网站：`https://kenguba.github.io/useful-all/`
 
 **Agent 入口**：根 [`AGENTS.md`](AGENTS.md)（Agent 先读此文件，再按本页分流）。
 
@@ -36,7 +36,7 @@ ken 的个人站点仓库：GitHub Pages 发布，入口为根 `index.html`。
 
 ## 三、全仓通用硬规范（每次必守）
 
-1. **网址即目录名**：Pages 为 `kenguba.github.io/useful-budget/frontend/<project>/`，目录名即网址路径段，改目录名等于改网址，慎重。
+1. **网址即目录名**：Pages 为 `kenguba.github.io/useful-all/frontend/<project>/`，目录名即网址路径段，改目录名等于改网址，慎重。
 2. **数据与脚本同步**：自动刷新只提交 `data/`（`data: refresh YYYY-MM-DD`）。项目脚本（如 `scripts/refresh.py`）以仓库 `main` 为准，本地镜像改完必推；发现与线上不一致时以线上为准并立即对齐（后端 Worker 一致性见 [`backend/README.md`](backend/README.md)）。
 3. **代码克制**：防过度防御（低概率边界/并发先报概率、确认后再加）；入口单次校验（内部不层层重判）；拒绝提前抽象（单次逻辑就近内联，重复再抽 helper）；非必要不用 `try/catch`（能单函数写完不硬拆）。
 4. **隐私与凭据**：敏感原文（邮箱、真实地址、手机号、完整 IP、账号标识、带 ID 控制台链接）一律脱敏后进仓（邮箱保留可认前段+`***` 如 `cyber***@gmail.com`、IP 只留前两段、域名写作 `xxxxx.asia`）；真密钥/凭据只存保险库或私密仓 `ops-vault`，仓内只留条目/路径指针不写值；自用副本可留原文，进仓或公开副本必须脱敏；发现已入库敏感信息先列清单报 ken，不擅自改历史。脱敏打码格式全文见 jpcard 仓库 `规范/安全审计.md`，此处不重复。
