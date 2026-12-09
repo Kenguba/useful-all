@@ -329,6 +329,7 @@ private suspend fun AwaitPointerEventScope.awaitOriginLongPress(down: PointerInp
             if (ch.upOrCanceled() || ch.isConsumed || (ch.position - down.position).getDistance() > slop) return@withTimeoutOrNull true
             if (awaitPointerEvent(PointerEventPass.Final).changes.any { it.isConsumed }) return@withTimeoutOrNull true
         }
+        @Suppress("UNREACHABLE_CODE") true // while(true) 只经 return 退出,此行仅满足 Boolean 返回类型
     } ?: false
     return if (aborted) null else last
 }
