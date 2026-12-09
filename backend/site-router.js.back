@@ -1,3 +1,4 @@
+// 2026-12-09 改名部署留档：仓库 useful-budget 改名 useful-all，线上 Worker 回源路径前缀 6 处随改并已部署到 Cloudflare（site-router 部署 a6a7475e）；同日 Pages 自定义域名 jpedu.asia 经查为误绑已移除（本架构回源走 kenguba.github.io 直连、绑自定义域名会触发 Pages 301 跳转成环）
 // ============================================================
 // 子域名分发服务 site-router 的源码留档副本。
 // 真正运行的是部署在 Cloudflare（站长账号）上的 Worker
@@ -57,7 +58,7 @@ if (sub === "") {
 const seg = url.pathname.split('/')[1];
 // shared 专属规则：全站公共件 SiteCommon 只此一份正本，主域名 /shared/site-common.js 回源仓库 frontend/shared/site-common.js，对外缓存 300 秒、透传 ETag；回源失败时回 CF 缓存里的上一版
 if (url.pathname === "/shared/site-common.js") {
-const src = "https://kenguba.github.io/useful-budget/frontend/shared/site-common.js";
+const src = "https://kenguba.github.io/useful-all/frontend/shared/site-common.js";
 const cache = caches.default;
 const key = new Request(src);
 const serve = (r) => { const o = new Response(r.body, r); o.headers.set("Cache-Control", "public, max-age=300"); return o; };
@@ -101,15 +102,15 @@ if (res) return serve(res);
 return new Response("Bad Gateway", { status: 502 });
 }
 if (seg && HUB_SHORT[seg]) {
-return fetch(new URL('https://kenguba.github.io/useful-budget/index.html'), { cf: { cacheEverything: false } });
+return fetch(new URL('https://kenguba.github.io/useful-all/index.html'), { cf: { cacheEverything: false } });
 }
 if (seg && HUB_ALIAS[seg]) {
 const rest = url.pathname.slice(seg.length + 1) || "/";
 return Response.redirect("https://" + seg + ".jpedu.asia" + rest + url.search, 302);
 }
 let q = url.pathname;
-if (q !== "/useful-budget" && !q.startsWith("/useful-budget/")) {
-q = "/useful-budget" + (q === "/" ? "/" : q);
+if (q !== "/useful-all" && !q.startsWith("/useful-all/")) {
+q = "/useful-all" + (q === "/" ? "/" : q);
 }
 return fetch("https://kenguba.github.io" + q + url.search, request);
 }
@@ -123,7 +124,7 @@ if (sub === "pan" && (p.startsWith("/api/") || p === "/app/android/latest.json")
 return fetch("https://api.jpedu.asia" + p + url.search, request);
 }
 // 其余：一律转发到 GitHub Pages 上对应项目目录
-const prefix = "/useful-budget/" + dir;
+const prefix = "/useful-all/" + dir;
 // 2fa 专属规则：/<密钥> 与 /tok/<密钥> 直接回 2fa 首页（密钥由页面在本地解析出码，带空格分段的密钥在网址里是 %20 分隔）
 if (sub === "2fa" && /^\/([A-Za-z0-9%]{8,200}\/?|tok\/[A-Za-z0-9%]{8,200}\/?)$/.test(p)) {
 return fetch("https://kenguba.github.io" + prefix + "/", request);
