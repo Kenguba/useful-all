@@ -631,7 +631,7 @@ fun MailListRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = if (sampleMode) 2.dp else 14.dp, end = if (sampleMode) 2.dp else 14.dp, top = 12.dp, bottom = if (sampleMode) 4.dp else 12.dp),
+                .padding(horizontal = if (sampleMode) 2.dp else 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.Top
         ) {
             Box(
