@@ -151,19 +151,25 @@ class FollowDrawerState internal constructor(
         return anchoredState.dispatchRawDelta(delta)
     }
 
-    /** 原始速度判去留(速度线/位置线由灵敏度映射,默认 50 → ±325.dp/s、慢拖过 11/30 即开),落位初速 ×0.2 封顶 ±1000 px/s。关侧与面板直拖同口径:起点为 Open 时左移过位置线(即 progress<1−位置线)即关,两条链路对称一致。 */
+    /** 按起点对称落实先到先算(位置/速度任一先达即翻页,反向速度不否决已过线位置),落位初速 ×0.2 封顶 ±1000 px/s 且与落点同向。 */
     suspend fun settleDrag(velocity: Float) {
         gateDragging = false
-        val posTh = if (anchoredState.settledValue == FollowDrawerValue.Open) 1f - posFraction else posFraction
-        val target = if (velocity >= velTh || (velocity > -velTh && progress >= posTh)) FollowDrawerValue.Open else FollowDrawerValue.Closed
+        val fromOpen = anchoredState.settledValue == FollowDrawerValue.Open
+        val target = if (fromOpen) {
+            if (progress <= 1f - posFraction || velocity <= -velTh) FollowDrawerValue.Closed else FollowDrawerValue.Open
+        } else {
+            if (progress >= posFraction || velocity >= velTh) FollowDrawerValue.Open else FollowDrawerValue.Closed
+        }
+        val rawV = (velocity * 0.2f).coerceIn(-1000f, 1000f)
+        val initV = if ((target == FollowDrawerValue.Open && rawV < 0f) || (target == FollowDrawerValue.Closed && rawV > 0f)) 0f else rawV
         anchoredState.anchoredDrag(target) { a, t ->
-            a.positionOf(t).takeIf { !it.isNaN() }?.let { animate(offset, it, (velocity * 0.2f).coerceIn(-1000f, 1000f), springSpec) { v, u -> dragTo(v.coerceIn(0f, openOffsetPx), u) } }
+            a.positionOf(t).takeIf { !it.isNaN() }?.let { animate(offset, it, initV, springSpec) { v, u -> dragTo(v.coerceIn(0f, openOffsetPx), u) } }
         }
     }
 }
 
 
-/** 甩速取松手前最后一段(80ms 内)的位移均速,不被整段拖动的慢起手稀释(ken 定:大力快速抽、距离小也要算数;整段平均会把末段甩速抹掉,故弃框架 VelocityTracker 的全程拟合)。 */
+/** 甩速取松手前 80ms 净位移同向的 25–90ms 峰值(位移不低于 24px 防抬指微抖误触),不被慢起手稀释。 */
 internal class LastSegmentVelocity {
     private val samples = ArrayDeque<Pair<Long, Float>>()
     fun add(t: Long, x: Float) {
@@ -172,28 +178,32 @@ internal class LastSegmentVelocity {
     }
     fun velocity(): Float {
         if (samples.size < 2) return 0f
-        val tLast = samples.last().first
-        // 峰值口径(ken 定):取窗口末端距松手 70ms 内、时长 25–90ms 的最快一段——加速甩出与减速松手都认峰值,不认被平均的末段
+        val (t1, x1) = samples.last()
+        var start = samples.first()
+        for (sm in samples) { if (t1 - sm.first <= 80L) { start = sm; break } }
+        val netDx = x1 - start.second
+        if (abs(netDx) < 24f) return 0f
+        val dir = sign(netDx)
         var best = 0f
         for (j in 1 until samples.size) {
             val (tj, xj) = samples[j]
-            if (tLast - tj > 70L) continue
+            if (t1 - tj > 70L) continue
             for (i in j - 1 downTo 0) {
                 val (ti, xi) = samples[i]
                 val dt = (tj - ti).toFloat()
                 if (dt > 90f) break
                 if (dt >= 25f) {
-                    val v = (xj - xi) / dt * 1000f
-                    if (abs(v) > abs(best)) best = v
+                    val segDx = xj - xi
+                    if (segDx * dir > 0f && abs(segDx) >= 24f) {
+                        val v = segDx / dt * 1000f
+                        if (abs(v) > abs(best)) best = v
+                    }
                 }
             }
         }
         if (best != 0f) return best
-        val (t1, x1) = samples.last()
-        var start = samples.first()
-        for (sm in samples) { if (t1 - sm.first <= 80L) { start = sm; break } }
         val dt = (t1 - start.first).toFloat()
-        return if (dt <= 0f) 0f else (x1 - start.second) / dt * 1000f
+        return if (dt <= 0f) 0f else netDx / dt * 1000f
     }
 }
 
