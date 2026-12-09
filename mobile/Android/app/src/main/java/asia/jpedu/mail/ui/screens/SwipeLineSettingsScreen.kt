@@ -127,34 +127,47 @@ fun SwipeLineSettingsScreen(
 ) {
     var selectedKey by remember { mutableStateOf<String?>(null) }
     var dragging by remember { mutableStateOf(false) }
+    var dragTargetKey by remember { mutableStateOf<String?>(null) }
     var dragPercent by remember { mutableFloatStateOf(globalPercent.toFloat()) }
     var dragStartPercent by remember { mutableFloatStateOf(globalPercent.toFloat()) }
     var previewRect by remember { mutableStateOf<Rect?>(null) }
-    var stripRect by remember { mutableStateOf<Rect?>(null) }
+    var globalStripRect by remember { mutableStateOf<Rect?>(null) }
+    var pageStrip by remember { mutableStateOf<Pair<String, Rect>?>(null) }
     var contentTopWindowY by remember { mutableFloatStateOf(0f) }
     var layerOrigin by remember { mutableStateOf(Offset.Zero) }
     val latestGlobal = rememberUpdatedState(globalPercent)
+    val latestPagePercents = rememberUpdatedState(pagePercents)
     val latestOnChange = rememberUpdatedState(onPercentChange)
     val latestRect = rememberUpdatedState(previewRect)
-    val latestStrip = rememberUpdatedState(stripRect)
-    // 热区长条只写全局(pageKey=null):ken 定热区调节只归全局默认卡;长条与各滑块永不置灰、与选中状态无关
+    val latestGlobalStrip = rememberUpdatedState(globalStripRect)
+    val latestPageStrip = rememberUpdatedState(pageStrip)
+    // 热区长条在全局卡与选中页卡复用同一套 HotZoneRow:全局写 pageKey=null,页卡改值即独立写入 pages.swipeLinePercents.<pageKey>
     var sensInteracting by remember { mutableStateOf(false) }
     val haptic = LocalHapticFeedback.current
     val stepHaptic = rememberStepHaptic()
     var holdProgress by remember { mutableFloatStateOf(0f) }
     val lastTickPercent = remember { IntArray(1) { -1 } }
-    val beginLineDrag: (Float) -> Unit = { windowX ->
+    val effectivePercent: (String?) -> Int = { k ->
+        if (k == null) latestGlobal.value else latestPagePercents.value[k] ?: latestGlobal.value
+    }
+    val stripFor: (String?) -> Rect? = { k ->
+        if (k == null) latestGlobalStrip.value
+        else latestPageStrip.value?.takeIf { it.first == k }?.second
+    }
+    val beginLineDrag: (String?, Float) -> Unit = { targetKey, windowX ->
+        if (targetKey == null && selectedKey != null) selectedKey = null
+        dragTargetKey = targetKey
         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         lastTickPercent[0] = -1
-        dragStartPercent = latestGlobal.value.toFloat()
-        val r = latestStrip.value ?: latestRect.value
+        dragStartPercent = effectivePercent(targetKey).toFloat()
+        val r = stripFor(targetKey) ?: latestRect.value
         if (r != null && r.width > 0f) {
             dragPercent = ((windowX - r.left) / r.width * 100f).coerceIn(0f, 100f)
             dragging = true
         }
     }
     val moveLineDrag: (Float) -> Unit = { windowX ->
-        val r = latestStrip.value ?: latestRect.value
+        val r = stripFor(dragTargetKey) ?: latestRect.value
         if (r != null && r.width > 0f) {
             val p = ((windowX - r.left) / r.width * 100f).coerceIn(0f, 100f)
             dragPercent = p
@@ -170,16 +183,21 @@ fun SwipeLineSettingsScreen(
         holdProgress = 0f
         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         if (dragging) {
-            latestOnChange.value(null, dragPercent.roundToInt())
+            val target = dragTargetKey
+            val v = dragPercent.roundToInt()
+            if (target == null || latestPagePercents.value[target] != null || v != dragStartPercent.roundToInt()) {
+                latestOnChange.value(target, v)
+            }
             dragging = false
         }
     }
     val glowFade by animateFloatAsState(if (dragging) 1f else 0f, tween(300), label = "swipeLineGlow")
     val gateZoneActive = remember { mutableStateOf(false) }
-    // 整页竖线与设置高亮只跟长条调节走;热区呼出抽屉走共享 SwipeZoneFeedbackLayer(同邮件列表,不画竖线)
+    // 整页竖线与设置高亮只跟当前激活长条走;热区呼出抽屉走共享 SwipeZoneFeedbackLayer(同邮件列表,不画竖线)
     val glowAlpha = if (dragging) 1f else glowFade
-    // 本页线位与闸门一律按全局热区(ken 定:这里调的就是全局,试呼侧边栏也按全局算,跟选中哪张卡无关);拖动值仅在绘制阶段读,不触发整页重组
-    val shownPercent: () -> Float = { if (dragging) dragPercent else latestGlobal.value.toFloat() }
+    val activePageKey: String? = selectedKey?.takeIf { it != NO_SELECTION }
+    val globalShownPercent: () -> Float = { if (dragging && dragTargetKey == null) dragPercent else latestGlobal.value.toFloat() }
+    val activeShownPercent: () -> Float = { if (dragging) dragPercent else effectivePercent(activePageKey).toFloat() }
     val primary = DrawerAccentBlue
     val onPrimary = Color.White
     val scrollState = rememberScrollState()
@@ -232,11 +250,10 @@ fun SwipeLineSettingsScreen(
                     onZetaChange = onZetaChange,
                     onOmegaChange = onOmegaChange,
                     onInteractionChange = { sensInteracting = it },
-                    linePercent = shownPercent,
-                    lineArmed = dragging,
+                    linePercent = globalShownPercent,
                     lineEnabled = !sensInteracting,
-                    onStripRect = { if (stripRect != it) stripRect = it },
-                    onLinePress = beginLineDrag,
+                    onStripRect = { if (globalStripRect != it) globalStripRect = it },
+                    onLinePress = { beginLineDrag(null, it) },
                     onLineDrag = moveLineDrag,
                     onLineRelease = endLineDrag,
                     onHold = onHoldProgress
@@ -246,22 +263,33 @@ fun SwipeLineSettingsScreen(
                     Spacer(modifier = Modifier.height(10.dp))
                     val own = pagePercents[key]
                     SwipeLinePageCard(
-                        title = name, sample = samples[i % samples.size], starred = false,
-                        selected = selectedKey == key, canRestore = own != null,
-                        onSelect = { selectedKey = key }, onRestore = { onClearPagePercent(key) }
+                        title = name,
+                        sample = samples[i % samples.size],
+                        selected = selectedKey == key,
+                        ownPercent = own,
+                        linePercent = { if (dragging && dragTargetKey == key) dragPercent else effectivePercent(key).toFloat() },
+                        lineEnabled = !sensInteracting,
+                        onSelect = { selectedKey = key },
+                        onRestore = { onClearPagePercent(key) },
+                        onStripRect = { r -> if (pageStrip?.first != key || pageStrip?.second != r) pageStrip = key to r },
+                        onLinePress = { beginLineDrag(key, it) },
+                        onLineDrag = moveLineDrag,
+                        onLineRelease = endLineDrag,
+                        onHold = onHoldProgress
                     )
                 }
             }
         }
         val rect = previewRect
+        val activeStrip: Rect? = if (activePageKey != null) pageStrip?.takeIf { it.first == activePageKey }?.second else globalStripRect
         val badgeJelly by animateFloatAsState(targetValue = if (dragging) 1.2f else 1f, animationSpec = spring(dampingRatio = 0.42f, stiffness = 380f), label = "stripBadgeJelly")
         val badgeCache = remember { mutableMapOf<String, TextLayoutResult>() }
         if (rect != null && rect.width > 0f) {
             val localLeft = rect.left - layerOrigin.x
-            val strip = stripRect
+            val strip = activeStrip
             val contentTopLocal = (contentTopWindowY - layerOrigin.y).coerceAtLeast(0f)
             Canvas(modifier = Modifier.fillMaxSize()) {
-                val shown = shownPercent()
+                val shown = activeShownPercent()
                 // 线位绘制用根层局部坐标:长条拖动及松手淡出期统一按长条窗口框对齐(防松手瞬间横跳),闸门呼出按内容列宽算
                 val lineX = if (!gateZoneActive.value && strip != null) (strip.left - layerOrigin.x) + strip.width * shown / 100f
                     else localLeft + rect.width * shown / 100f
@@ -368,7 +396,6 @@ private fun GlobalSettingsCard(
     onInteractionChange: (Boolean) -> Unit,
     onStripRect: (Rect) -> Unit,
     linePercent: () -> Float,
-    lineArmed: Boolean,
     lineEnabled: Boolean,
     onLinePress: (Float) -> Unit,
     onLineDrag: (Float) -> Unit,
@@ -402,7 +429,6 @@ private fun GlobalSettingsCard(
                 HotZoneRow(
                     onStripRect = onStripRect,
                     percent = linePercent,
-                    armed = lineArmed,
                     enabled = lineEnabled,
                     onPress = onLinePress,
                     onDrag = onLineDrag,
@@ -435,12 +461,12 @@ private fun GlobalSettingsCard(
 private fun HotZoneRow(
     onStripRect: (Rect) -> Unit,
     percent: () -> Float,
-    armed: Boolean,
     enabled: Boolean,
     onPress: (Float) -> Unit,
     onDrag: (Float) -> Unit,
     onRelease: () -> Unit,
-    onHold: (Float) -> Unit
+    onHold: (Float) -> Unit,
+    showChrome: Boolean = true
 ) {
     val primary = DrawerAccentBlue
     var stripLeft by remember { mutableFloatStateOf(0f) }
@@ -457,14 +483,16 @@ private fun HotZoneRow(
             }
         } else onHold(0f)
     }
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text("触控热区", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+    if (showChrome) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("触控热区", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+        }
+        Spacer(modifier = Modifier.height(4.dp))
     }
-    Spacer(modifier = Modifier.height(4.dp))
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -519,8 +547,10 @@ private fun HotZoneRow(
             )
         }
     }
-    Spacer(modifier = Modifier.height(DescGap))
-    Text("长按长条拖动调节；线左是抽屉起手热区，线右不是", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    if (showChrome) {
+        Spacer(modifier = Modifier.height(DescGap))
+        Text("长按长条拖动调节；线左是抽屉起手热区，线右不是", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
 }
 
 // 全局设置通用滑块行(ken 定版手势):系统长按触发解锁、与拖动同一场手势——按住不动触发后同一指直接拖,
@@ -756,11 +786,17 @@ private fun SampleIntroRow() {
 private fun SwipeLinePageCard(
     title: String,
     sample: ParsedMail,
-    starred: Boolean,
     selected: Boolean,
-    canRestore: Boolean,
+    ownPercent: Int?,
+    linePercent: () -> Float,
+    lineEnabled: Boolean,
     onSelect: () -> Unit,
-    onRestore: () -> Unit
+    onRestore: () -> Unit,
+    onStripRect: (Rect) -> Unit,
+    onLinePress: (Float) -> Unit,
+    onLineDrag: (Float) -> Unit,
+    onLineRelease: () -> Unit,
+    onHold: (Float) -> Unit
 ) {
     val onTap = onSelect
     Surface(
@@ -771,11 +807,43 @@ private fun SwipeLinePageCard(
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.combinedClickable(onClick = onTap, onLongClick = onTap)) {
-            MailListRow(
-                mail = sample.copy(senderName = title, isUnread = false), showRecipientBadge = false, isStarred = starred, isSelected = false,
-                isSelectionMode = false, onClick = onTap, onLongClick = onTap, onAvatarClick = {}, onStarClick = {}, sampleMode = true
-            )
-            if (canRestore) {
+            Box(modifier = Modifier.fillMaxWidth()) {
+                MailListRow(
+                    mail = sample.copy(senderName = title, isUnread = false), showRecipientBadge = false, isStarred = false, isSelected = false,
+                    isSelectionMode = false, onClick = onTap, onLongClick = onTap, onAvatarClick = {}, onStarClick = {}, sampleMode = true
+                )
+                if (ownPercent != null && !selected) {
+                    Text(
+                        text = "${ownPercent}%",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = DrawerAccentBlue,
+                        modifier = Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 12.dp)
+                    )
+                }
+                if (selected) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(MaterialTheme.colorScheme.surface)
+                    ) {
+                        HotZoneRow(
+                            onStripRect = onStripRect,
+                            percent = linePercent,
+                            enabled = lineEnabled,
+                            onPress = onLinePress,
+                            onDrag = onLineDrag,
+                            onRelease = onLineRelease,
+                            onHold = onHold,
+                            showChrome = false
+                        )
+                    }
+                }
+            }
+            if (ownPercent != null) {
                 TextButton(onClick = onRestore, modifier = Modifier.align(Alignment.End), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)) { Text("恢复跟随全局") }
             }
         }
