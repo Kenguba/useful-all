@@ -16,7 +16,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -619,14 +618,7 @@ fun MailListRow(
             .fillMaxWidth()
             .padding(horizontal = 10.dp, vertical = 3.dp)
             .clip(RoundedCornerShape(16.dp))
-            .then(
-                if (sampleMode) Modifier.combinedClickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = onClick,
-                    onLongClick = onLongClick
-                ) else Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            )
+            .then(if (sampleMode) Modifier else Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick))
     ) {
         Row(
             modifier = Modifier

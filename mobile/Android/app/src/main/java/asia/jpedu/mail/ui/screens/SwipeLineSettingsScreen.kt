@@ -465,7 +465,7 @@ private fun HotZoneRow(
                     pressing = true
                     try {
                         // 认上判定用系统长按(ken 定):按住不动、系统判定是长按就在原点触发,触发后同一指直接拖;挪出系统容差/被消费/抬手都不触发——轻触拖拽从根上不存在。胀大进度由 pressing 的 LaunchedEffect 单独报
-                        val lp = awaitLongPressOrCancellation(down)
+                        val lp = awaitLongPressOrCancellation(down.id)
                         if (lp != null) {
                             armedNow = true
                             onPress(stripLeft + lp.position.x)
@@ -571,7 +571,7 @@ private fun GlobalSliderRow(
                         pressing = true
                         try {
                             // 认上判定用系统长按(ken 定):按住不动、系统判定是长按就触发,触发后同一指直接拖;挪出系统容差/被消费/抬手都不触发。手数 450 与漂移容忍全废,胀大进度由 pressing 的 LaunchedEffect 单独报
-                            val lp = awaitLongPressOrCancellation(down)
+                            val lp = awaitLongPressOrCancellation(down.id)
                             if (lp != null) {
                                 armedNow = true
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
