@@ -523,8 +523,9 @@ private fun GlobalSliderRow(
     onSave: (Float) -> Unit,
     onInteractionChange: (Boolean) -> Unit
 ) {
-    var draft by remember(saved) { mutableFloatStateOf(saved) }
+    var draft by remember { mutableFloatStateOf(saved) }
     var unlocked by remember { mutableStateOf(false) }
+    LaunchedEffect(saved) { if (!unlocked) draft = saved }
     var holdP by remember { mutableFloatStateOf(0f) }
     var trackW by remember { mutableFloatStateOf(0f) }
     val haptic = LocalHapticFeedback.current
