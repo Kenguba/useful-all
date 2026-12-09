@@ -703,7 +703,7 @@ private fun SpringTrial(zeta: Float, omega: Float, onInteractionChange: (Boolean
 }
 
 
-// 页卡示例邮件(ken 定:只有全局默认卡改图标+说明行,页卡保持邮件行原样;时间按圈图定版全删、故 dateDisplay 留空)
+// 页卡示例邮件(ken 定:页卡标题行删、页名落示例行发件人位;时间按圈图定版全删、故 dateDisplay 留空)
 private val sampleMailA = ParsedMail(
     id = -19L, recipientAddress = "ai@jpedu.asia", senderName = "示例发件人", senderEmail = "demo@example.com",
     toHeader = "ai@jpedu.asia", ccHeader = "", subject = "这是一封示例邮件", snippet = "分界线左侧起手右滑打开抽屉",
@@ -764,14 +764,8 @@ private fun SwipeLinePageCard(
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.combinedClickable(onClick = onTap, onLongClick = onTap)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
-            ) {
-                Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-            }
             MailListRow(
-                mail = sample, showRecipientBadge = false, isStarred = starred, isSelected = false,
+                mail = sample.copy(senderName = title), showRecipientBadge = false, isStarred = starred, isSelected = false,
                 isSelectionMode = false, onClick = onTap, onLongClick = onTap, onAvatarClick = {}, onStarClick = {}
             )
             if (canRestore) {
