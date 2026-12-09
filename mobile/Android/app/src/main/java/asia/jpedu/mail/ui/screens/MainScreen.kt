@@ -168,6 +168,7 @@ import asia.jpedu.mail.notification.MailNotificationDispatcher
 import asia.jpedu.mail.ui.components.currentWordmarkIndex
 import asia.jpedu.mail.ui.components.drawWordmarkMark
 import asia.jpedu.mail.ui.components.DrawerSpec
+import asia.jpedu.mail.ui.components.DrawerPredictiveBack
 import asia.jpedu.mail.ui.components.FollowDrawerState
 import asia.jpedu.mail.ui.components.LastSegmentVelocity
 import asia.jpedu.mail.ui.components.FollowDrawerMode
