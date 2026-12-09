@@ -322,7 +322,7 @@ private fun PointerInputChange.upOrCanceled(): Boolean = !pressed
 private suspend fun AwaitPointerEventScope.awaitOriginLongPress(down: PointerInputChange): PointerInputChange? {
     val slop = viewConfiguration.touchSlop
     var last = down
-    val aborted = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+    val aborted = withTimeoutOrNull<Boolean>(viewConfiguration.longPressTimeoutMillis) {
         while (true) {
             val ch = awaitPointerEvent(PointerEventPass.Main).changes.firstOrNull { it.id == down.id } ?: continue
             last = ch
