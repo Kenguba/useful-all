@@ -1,6 +1,6 @@
 /* shared source: ai application logic. Loaded by BOTH the standalone
  * page (frontend/pages/ai-shop/index.html) and the hub module
- * (hub/modules/ai) — one copy; hub integration hooks live in the
+ * (frontend/hub/modules/ai) — one copy; hub integration hooks live in the
  * module plumbing, not here. */
 (function(){try{var a=window.SiteCommon.readA();if(a&&a.l==='1'){document.getElementById('langText').textContent='English';document.title='AI SHOP · Price comparison & shop directory';document.getElementById('metaUpd').textContent='Updated';document.getElementById('metaItems').textContent='items';}}catch(e){}})();
 ;

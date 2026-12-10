@@ -1,6 +1,6 @@
 /* SHARED SOURCE for 2fa styles — one copy, referenced by BOTH the standalone
  * page (frontend/pages/2fa-auth/index.html) and the hub module
- * (hub/modules/2fa/module.css @imports this file). Edit here only. */
+ * (frontend/hub/modules/2fa/module.css @imports this file). Edit here only. */
 [data-mod="2fa"]{
       /* 顶部弥散渐变与三光斑色值（默认激活第12号：幻彩全息 Gemini Holo） */
       --hero-bg-base: #FFFFFF;

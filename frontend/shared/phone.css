@@ -1,6 +1,6 @@
 /* SHARED SOURCE for phone styles — one copy, referenced by BOTH the standalone
  * page (frontend/pages/phone-cloud/index.html) and the hub module
- * (hub/modules/phone/module.css @imports this file). Edit here only. */
+ * (frontend/hub/modules/phone/module.css @imports this file). Edit here only. */
 [data-mod="phone"] #warningText strong{font-variant-numeric:tabular-nums}
 [data-mod="phone"] button{font-variant-numeric:inherit}
 [data-mod="phone"] .site-list-minimum{font-variant-numeric:tabular-nums}

@@ -1,6 +1,6 @@
 /* SHARED SOURCE for ai styles — one copy, referenced by BOTH the standalone
  * page (frontend/pages/ai-shop/index.html) and the hub module
- * (hub/modules/ai/module.css @imports this file). Edit here only. */
+ * (frontend/hub/modules/ai/module.css @imports this file). Edit here only. */
 [data-mod="ai"]{font-variant-numeric:tabular-nums}
 [data-mod="ai"] *{scrollbar-width:none;-ms-overflow-style:none}
 [data-mod="ai"] button{font-variant-numeric:inherit}

@@ -455,7 +455,7 @@ if __name__ == '__main__':
 - 原位置锚点：frontend/shared/ai.css（删除前基线 66509bf3，各规则行号：@keyframes ai-videoHoloLeft/Right/Center/Btn 第 82/89/96/102 行；.brand-tag 111、.brand-bar 119、.empty-state 557、.offer-col-right 878、.stock-badge 887/893/897、.site-offer-link 900/914、.site-list-shop 918/932、.shop-dir-name 937、.shop-dir-code 945、.site-online-link 957、.same-source-modal-backdrop 964、.same-source-modal 976、.modal-title 988、.modal-close-btn 994、.modal-sub 1005、.modal-seller-item 1010/1022、.modal-seller-price 1025、.modal-seller-info 1031、.modal-seller-shop 1035、.modal-seller-meta 1040、.bait-row.bye 1207；选择器均带 [data-mod="ai"] 前缀，除 keyframes 与 .bait-row.bye 外通式如上）
 - 删除原因：2026-12-07 首屏遗留数据清查逐项核消费方：上述类名/动画名在 ai 页面标记、ai.js、ai.boot.js、hub ai module.js 中全量检索零命中（旧同源卖家弹窗 modal-* 体系已被 src/pc 浮层取代、site-list-shop/shop-dir-*/brand-* 为旧版式残段、ai-videoHolo* 四个 keyframes 无任何 animation 属性引用、.bait-row.bye 的 bye 类从无代码添加）；属已被新机制取代的废弃样式，进站必载 ai.css 时全程垫场。删除走安全边界：仅删确证无消费方的规则，同文件其余规则段外零改动
 - 删除字节：6,581 B（30 条规则，ai.css 50,921 → 44,340 B）
-- 配套：ai.css 版本戳 20261207m3 → 20261207m5（frontend/pages/ai-shop/index.html 第 14 行 link、hub/hub.js ai 模块 cssV），使删除对带缓存客户端即时生效
+- 配套：ai.css 版本戳 20261207m3 → 20261207m5（frontend/pages/ai-shop/index.html 第 14 行 link、frontend/hub/hub.js ai 模块 cssV），使删除对带缓存客户端即时生效
 - 原文：
 
 ```css

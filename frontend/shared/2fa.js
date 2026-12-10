@@ -1,5 +1,5 @@
 /* shared source: 2fa application logic. Loaded by BOTH the standalone page
- * (frontend/pages/2fa-auth/index.html) and the hub module (hub/modules/2fa)
+ * (frontend/pages/2fa-auth/index.html) and the hub module (frontend/hub/modules/2fa)
  * — one copy; hub integration hooks live in the module plumbing, not here. */
 'use strict';
 const ICONS = {

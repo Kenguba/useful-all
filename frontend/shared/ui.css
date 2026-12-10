@@ -1,6 +1,6 @@
 /* SHARED SOURCE for ui styles — one copy, referenced by BOTH the standalone
  * page (frontend/pages/ui-design/index.html) and the hub module
- * (hub/modules/ui/module.css @imports this file). Edit here only. */
+ * (frontend/hub/modules/ui/module.css @imports this file). Edit here only. */
 [data-mod="ui"] *{scrollbar-width:none;-ms-overflow-style:none}
 [data-mod="ui"]{
       /* 顶部与侧栏共享弥散渐变色值（默认 12 号：幻彩全息 Gemini Holo） */

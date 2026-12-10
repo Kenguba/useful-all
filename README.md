@@ -14,7 +14,7 @@ ken 的个人站点仓库：GitHub Pages 发布，入口为根 `index.html`。
 | **前端 · 页面 / UI / 交互** | [`frontend/README.md`](frontend/README.md) → 再进 `frontend/pages/<project>/README.md` | 改前端结构、交互、样式或新页面时必读；视觉细节按需进 `frontend/规范/` |
 | **前端 · 仅改数据或刷新脚本** | [`规范/现有项目.md`](规范/现有项目.md)（只看对应项目一行） | 只改 `data/` 或 `scripts/refresh.py` 时，**不必读取 `frontend/README.md` 视觉规范** |
 | **后端 · Worker / 接口 / 微信桥** | [`backend/README.md`](backend/README.md) | 动 Cloudflare Worker 留档（`*.js.back`）或 `backend/wechat-bridge/` 时读 |
-| **总汇壳 / 管线集成** | `hub/modules/<name>/audit.md` | 仅动根总汇整合外壳时读对应模块审查清单 |
+| **总汇壳 / 管线集成** | `frontend/hub/modules/<name>/audit.md` | 仅动根总汇整合外壳时读对应模块审查清单 |
 | **运维 · 服务器 / Tunnel / 免费机** | [`脚本/README.md`](脚本/README.md) | 仅做部署、守卫、迁移、Cloudflare Tunnel 或免费机派发时读 |
 | **新建或下线项目** | [`规范/新增项目规范.md`](规范/新增项目规范.md) | 目录命名、根 `index.html` 卡片、workflow 及下线同步删两处 |
 | **子域名 / 路由 / 首页收录** | [`规范/子域名.md`](规范/子域名.md) | 仅动域名、Cloudflare 转发或首页 7 站收录规则时读 |
@@ -29,7 +29,7 @@ ken 的个人站点仓库：GitHub Pages 发布，入口为根 `index.html`。
 | `.github/workflows/` | 自动化（定时刷新 + 发布 Pages） |
 | `index.html` | 全站入口导航页，只放项目卡片链接，不放具体业务 |
 | `README.md` | 本总纲与分流入口 |
-| `frontend/` | 全部前端项目与 UI 规范（`frontend/pages/<project>/` 内含 `index.html`、`data/`、`scripts/`、`icons/`） |
+| `frontend/` | 全部前端项目与 UI 规范（`frontend/pages/<project>/` 内含 `index.html`、`data/`、`scripts/`、`icons/`；总汇壳 `frontend/hub/`、风格规范 `frontend/shareStyle/`） |
 | `backend/` | Cloudflare Worker 源码留档（`*.js.back`）与 `wechat-bridge/` |
 | `规范/` | 按需规范（新增项目、现有项目清单、子域名、无伤安全减量） |
 | `脚本/` | 服务器部署、守卫、Tunnel 与免费机文档 |

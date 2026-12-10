@@ -1,6 +1,6 @@
 /* SHARED SOURCE for skill styles — one copy, referenced by BOTH the standalone
  * page (frontend/pages/skill-board/index.html) and the hub module
- * (hub/modules/skill/module.css @imports this file). Edit here only. */
+ * (frontend/hub/modules/skill/module.css @imports this file). Edit here only. */
 [data-mod="skill"]{font-variant-numeric:tabular-nums}
 [data-mod="skill"] *{scrollbar-width:none;-ms-overflow-style:none}
 [data-mod="skill"] button{font-variant-numeric:inherit}

@@ -1,6 +1,6 @@
 /* shared source: skill application logic. Loaded by BOTH the standalone
  * page (frontend/pages/skill-board/index.html) and the hub module
- * (hub/modules/skill) — one copy; hub integration hooks live in the
+ * (frontend/hub/modules/skill) — one copy; hub integration hooks live in the
  * module plumbing, not here. */
 
 /* ================= 通用工具 ================= */

@@ -1,6 +1,6 @@
 /* shared source: ui application logic. Loaded by BOTH the standalone
  * page (frontend/pages/ui-design/index.html) and the hub module
- * (hub/modules/ui) — one copy; hub integration hooks live in the
+ * (frontend/hub/modules/ui) — one copy; hub integration hooks live in the
  * module plumbing, not here. */
 
 var allThemes = window.SiteCommon.THEMES;

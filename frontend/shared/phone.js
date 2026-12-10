@@ -1,6 +1,6 @@
 /* shared source: phone application logic. Loaded by BOTH the standalone
  * page (frontend/pages/phone-cloud/index.html) and the hub module
- * (hub/modules/phone) — one copy; hub integration hooks live in the
+ * (frontend/hub/modules/phone) — one copy; hub integration hooks live in the
  * module plumbing, not here. */
 
     // ================= 1. 12套弥散光晕渐变与全链路配色方案 =================
