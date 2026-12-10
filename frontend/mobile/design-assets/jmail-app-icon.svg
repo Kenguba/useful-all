@@ -6,7 +6,7 @@
      修订二：图形整体再等比缩小 ×0.90（留白再大一档，真机占比约 65% 量级）；
      主带宽 6.13、横带宽 3.61（108 画布）。渐变场随图形同变换（锚点同映射、
      半径同缩放），图形上颜色走向不变。配色：老图标彩虹渐变六层（白底 #FFFFFF）。
-     与出包前景矢量 mobile/Android/app/src/main/res/drawable/ic_launcher_foreground.xml
+     与出包前景矢量 frontend/mobile/Android/app/src/main/res/drawable/ic_launcher_foreground.xml
      同源 1:1。本文件仅存档备改，不参与打包（位于 Android 工程外）。 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="432" height="432">
   <defs>
