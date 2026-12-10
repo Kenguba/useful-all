@@ -925,6 +925,7 @@
   $('#theme').addEventListener('click', function () {
     var next = isDark() ? 'light' : 'dark';
     root.setAttribute('data-theme', next);
+    root.removeAttribute('data-mode'); /* leaving black: mode must not outlive the toggle */
     store.set('mp-theme', next);
     applyTheme();
   });

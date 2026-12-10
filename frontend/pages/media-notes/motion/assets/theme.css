@@ -22,7 +22,7 @@
 :root[data-tidx="11"] { --orb-color-1:#8FDBB8; --orb-color-2:#9CC8F7; --th-accent:#1A73E8; --th-tag-bg:#E6F4EA; --th-tag-text:#137333; --th-page-bg:#F3F8FA; --th-glow:rgba(143,219,184,.44); --accent-ink:#FFFFFF; }
 
 /* ---------- light mapping ---------- */
-:root[data-tidx]:not([data-theme="dark"]) {
+:root[data-tidx]:not([data-theme="dark"]):not([data-mode="black"]) {
   --bg: var(--th-page-bg);
   --surface: #FFFFFF;
   --accent: var(--th-accent);
@@ -39,15 +39,15 @@
 }
 
 /* ---------- page wash and hero gradient (light only; dark stays solid) ---------- */
-:root[data-tidx]:not([data-theme="dark"]) body {
+:root[data-tidx]:not([data-theme="dark"]):not([data-mode="black"]) body {
   background-image:
     radial-gradient(120% 700px at 26% 0%, color-mix(in srgb, var(--orb-color-1) 8%, transparent) 0%, transparent 100%),
     radial-gradient(120% 700px at 74% 0%, color-mix(in srgb, var(--orb-color-2) 8%, transparent) 0%, transparent 100%);
   background-repeat: no-repeat;
 }
 :root[data-theme="dark"] body { background-image: none; }
-:root[data-tidx]:not([data-theme="dark"]) .hero,
-:root[data-tidx]:not([data-theme="dark"]) .f-hero {
+:root[data-tidx]:not([data-theme="dark"]):not([data-mode="black"]) .hero,
+:root[data-tidx]:not([data-theme="dark"]):not([data-mode="black"]) .f-hero {
   background-image:
     radial-gradient(115% 185px at 26% calc(100% - 120px), color-mix(in srgb, var(--orb-color-1) 42%, transparent) 0%, transparent 88%),
     radial-gradient(115% 185px at 74% calc(100% - 120px), color-mix(in srgb, var(--orb-color-2) 42%, transparent) 0%, transparent 88%);
