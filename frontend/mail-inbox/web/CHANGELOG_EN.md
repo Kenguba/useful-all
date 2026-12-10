@@ -7,6 +7,7 @@
 </p>
 
 ## v1.14.0(main)
+- fix: |frontend| Scrollbars hidden site-wide: a global house.css rule covers vertical/horizontal scrolling, dialogs, panels and tables while keeping scroll; redundant ipc-panel local rules removed
 - fix: |frontend| Embedded card surface now follows the three modes: Card colorEmbedded set per mode (light #ffffff / dark #151f32 / black #1C1C1E); it was unset, so dark and black cards shared the Naive default
 - fix: |frontend| Top glow removed in dark mode: the orb glow now shows only in light mode; dark and pure-black keep a clean dark background with no theme tint
 - fix: |frontend| /user login card Y-centering moved to the flex column shell (plan A): the 131px magic number and its 8px offset are gone, layout-body and the user page root are flex columns, and the login container flexes to fill the remaining height with a constant 16px top/bottom safety gap, so keyboard-open, short screens and footer wrapping no longer pin or overflow

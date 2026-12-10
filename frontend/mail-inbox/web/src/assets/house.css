@@ -62,6 +62,10 @@ body {
     transition: background-color .55s cubic-bezier(.4, 0, .2, 1);
 }
 
+/* 全站滚动不显示滚动条（横竖/弹窗/面板/表格一律，滚动保留） */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
+
 /* Naive 卡片对齐浮卡语言：圆角由 themeOverrides 给，阴影统一走 token */
 .n-card {
     box-shadow: var(--card-shadow);
@@ -296,7 +300,6 @@ body.ipc-lock {
     transform-origin: top center;
     pointer-events: none;
     transition: opacity .26s cubic-bezier(.22, 1, .36, 1), transform .3s cubic-bezier(.34, 1.56, .64, 1), visibility 0s linear .3s;
-    scrollbar-width: none;
 }
 
 [data-dark="true"] .ipc-panel {
@@ -309,9 +312,6 @@ body.ipc-lock {
     border-color: #38383A;
 }
 
-.ipc-panel::-webkit-scrollbar {
-    display: none;
-}
 
 .ipc-panel.open {
     opacity: 1;
