@@ -7,6 +7,7 @@
 </p>
 
 ## v1.14.0(main)
+- chore: |frontend| 邮箱源码目录搬移：frontend/pages/mail-inbox-source/（web 与 mobile 并排在 pages 下，与打包成品 frontend/pages/mail-inbox/ 并排区分，消除源码与成品同名混淆）；打包 workflow 与仓内路径引用同步改指
 - feat: |frontend| 全站风格统一 Batch 1：单点设计令牌收口（MODE_SURFACES + buildNaiveThemeOverrides），12 色主题联动 Naive UI 主色且深色/纯黑态暗强调色自动提亮保对比度，浅色底色去偏色统一中性 #F5F7FA，圆角阶梯升级卡片 16px / 弹窗 14px / 按钮输入 10px，补全 Card colorEmbeddedModal/Popover 等全量嵌入式表面色，清理 12 个零引用 CSS 变量与 7 个冗余主题字段，.nav-menu-title 字重 700 改 600
 - fix: |frontend| 规范审计小修：全站等宽数字 tnum、长按抑制原生 callout、下拉刷新抑制，品牌与面板标题字重 800 改 600
 - fix: |frontend| 全站滚动条隐藏收口：house.css 全局规则覆盖横竖滚动、弹窗、面板与表格，滚动保留；删 ipc-panel 局部冗余规则
@@ -14,7 +15,7 @@
 - fix: |frontend| 深色态关掉顶部光晕：光晕只在浅色保留，深色与纯黑均为纯净深底，不再泛主题色
 - fix: |frontend| /user 登录卡 Y 轴居中改 flex 列壳（方案 A）：去掉 131px 魔数与 8px 偏心，layout-body 与用户页根容器改 flex column，登录容器 flex: 1 占满剩余高度并恒留上下 16px 安全间距，键盘弹起、短屏与页脚折行不再贴顶或溢出
 - chore: |frontend| 浮动标签参数演示搬移至 jpcard eg 例子库（eg/pages/floating-label/，登录与表单类），本仓删除 web/src/components/文档/浮动标签参数演示.html 及空「文档」文件夹，不再保留
-- chore: |frontend| 网页邮箱目录改名：外层 frontend/mail-inbox/src/ 改为 frontend/mail-inbox/web/ 与 mobile 成对，消除 src/src 嵌套，内层 Vite 源码目录 web/src/ 不变；打包 workflow 与仓内路径引用同步更新；新增浮动标签参数演示 web/src/components/文档/浮动标签参数演示.html
+- chore: |frontend| 网页邮箱目录改名：外层 frontend/pages/mail-inbox-source/src/ 改为 frontend/pages/mail-inbox-source/web/ 与 mobile 成对，消除 src/src 嵌套，内层 Vite 源码目录 web/src/ 不变；打包 workflow 与仓内路径引用同步更新；新增浮动标签参数演示 web/src/components/文档/浮动标签参数演示.html
 - fix: |frontend| /user 登录卡类名碰撞修复：外层居中容器与卡内 UserLogin 根元素同名 center，Vue scoped 下容器 min-height 泄漏进卡内把卡片顶满全高、表单在卡内居中；容器改独有类名 login-center 切断泄漏，卡片高度贴合内容、整卡在顶栏与页脚之间居中
 - fix: |frontend| /user 登录卡在 Y 轴居中：容器占满顶栏与页脚之间的剩余高度（100dvh 减 131px）并垂直居中，不再贴顶、下方留大片空白
 - fix: |frontend| /user 登录卡收紧与去空白闪现：整块标签页不再等 userOpenSettings 接口返回才渲染（登录表单不依赖该接口，注册页签与第三方按钮仍按设置出现），进页直接出表单；选中标签字重 400 提到 600；卡片上内边距 19px 收至 10px、标签行上下内边距 14px 收至 12px（顶部合计 33px→22px），卡片下内边距 20px 收至 14px

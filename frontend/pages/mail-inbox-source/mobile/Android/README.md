@@ -19,14 +19,14 @@
 
 ### 方式一：GitHub Actions 自动出包（推荐）
 
-将本目录（`frontend/mail-inbox/mobile/Android/`）以及仓库根目录下的 `.github/workflows/build-android-apk.yml` 推送到 `useful-budget` 仓库后，GitHub Actions 会自动编译并在 Actions Artifacts 中产出：
+将本目录（`frontend/pages/mail-inbox-source/mobile/Android/`）以及仓库根目录下的 `.github/workflows/build-android-apk.yml` 推送到 `useful-budget` 仓库后，GitHub Actions 会自动编译并在 Actions Artifacts 中产出：
 
 - `Jmail-debug.apk`（开箱即可安装体验，无需预先配置 Keystore Secrets）
 - `Jmail-release.apk`（若在仓库 Secrets 中配置了 `ANDROID_KEYSTORE_BASE64`、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS`、`ANDROID_KEY_PASSWORD`，自动签名输出正式版 Release APK）
 
 ### 方式二：本地构建
 
-安装 JDK 17 与 Android SDK（API 35）后，在 `frontend/mail-inbox/mobile/Android/` 目录下运行：
+安装 JDK 17 与 Android SDK（API 35）后，在 `frontend/pages/mail-inbox-source/mobile/Android/` 目录下运行：
 
 ```bash
 gradle assembleDebug
@@ -34,4 +34,4 @@ gradle assembleDebug
 gradle assembleRelease
 ```
 
-产物位于 `frontend/mail-inbox/mobile/Android/app/build/outputs/apk/`。
+产物位于 `frontend/pages/mail-inbox-source/mobile/Android/app/build/outputs/apk/`。
