@@ -15,13 +15,13 @@
       skip: '見本の一覧へ移動', navLabel: 'サイト内', navHow: '使い方', navFound: '事例', langLabel: '言語',
       themeToDark: 'ダークモードに切り替える', themeToLight: 'ライトモードに切り替える',
       h1: 'AIを<wbr>指揮する<wbr>クリエイティブ<wbr>ディレクターへ',
-      factMoves: '名前', factPacks: 'パック', factLicense: 'ライセンス',
+      factMoves: '名前', factPacks: 'カテゴリ', factLicense: 'ライセンス',
       installH: '導入',
-      installPrompt: 'https://github.com/showheyohtaki/motion-prompt を読んで、motion-prompt スキルをこの環境に入れてください。入れたら、使い方を3行で教えてください。',
+      installPrompt: 'motion-prompt スキルをこの環境に入れて、使い方を3行で教えてください https://github.com/showheyohtaki/motion-prompt',
       copy: 'コピー', copied: 'コピーしました', copyFailed: 'コピーできませんでした',
       copyCmdLabel: '導入コマンドをコピー', copyInstallLabel: '導入用のプロンプトをコピー',
-      galleryH: '見本の一覧', packFilterLabel: 'パックで絞り込む', catFilterLabel: 'カテゴリで絞り込む',
-      all: 'すべて', allIn: 'このパックすべて',
+      galleryH: '見本の一覧', packFilterLabel: 'カテゴリで絞り込む', catFilterLabel: 'サブカテゴリで絞り込む',
+      all: 'すべて', allIn: 'このカテゴリすべて',
       searchLabel: '見本を探す', searchPh: '名前・番号・タグで探す',
       pause: '一時停止', play: '再生', pauseLabel: 'すべての見本を一時停止', playLabel: 'すべての見本を再生',
       count: '{n}個', countOf: '{n}個（全{total}個）',
@@ -70,13 +70,13 @@
       skip: 'Skip to the gallery', navLabel: 'Site', navHow: 'How to use', navFound: 'Examples', langLabel: 'Language',
       themeToDark: 'Switch to dark mode', themeToLight: 'Switch to light mode',
       h1: 'For the creative directors who direct AI.',
-      factMoves: 'Names', factPacks: 'Packs', factLicense: 'License',
+      factMoves: 'Names', factPacks: 'Categories', factLicense: 'License',
       installH: 'Install',
-      installPrompt: 'Read https://github.com/showheyohtaki/motion-prompt and install the motion-prompt skill in this environment. When it is installed, tell me how to use it in three lines.',
+      installPrompt: 'Install the motion-prompt skill in this environment and tell me how to use it in three lines https://github.com/showheyohtaki/motion-prompt',
       copy: 'Copy', copied: 'Copied', copyFailed: 'Could not copy',
       copyCmdLabel: 'Copy the install command', copyInstallLabel: 'Copy the install prompt',
-      galleryH: 'Gallery', packFilterLabel: 'Filter by pack', catFilterLabel: 'Filter by category',
-      all: 'All', allIn: 'All in this pack',
+      galleryH: 'Gallery', packFilterLabel: 'Filter by category', catFilterLabel: 'Filter by subcategory',
+      all: 'All', allIn: 'All in this category',
       searchLabel: 'Search the gallery', searchPh: 'Name, number or tag',
       pause: 'Pause', play: 'Play', pauseLabel: 'Pause all samples', playLabel: 'Play all samples',
       count: '{n} names', countOf: '{n} of {total} names',
@@ -125,13 +125,13 @@
       skip: '跳到示例列表', navLabel: '站内导航', navHow: '使用方法', navFound: '案例', langLabel: '语言',
       themeToDark: '切换到深色模式', themeToLight: '切换到浅色模式',
       h1: '献给指挥 AI 的创意总监们',
-      factMoves: '名字', factPacks: '包', factLicense: '许可证',
+      factMoves: '名字', factPacks: '大类', factLicense: '许可证',
       installH: '安装',
-      installPrompt: '读一下 https://github.com/showheyohtaki/motion-prompt，把 motion-prompt skill 装到这个环境里，装好后用三行告诉我怎么用',
+      installPrompt: '把 motion-prompt skill 装到这个环境里，装好后用三行告诉我怎么用 https://github.com/showheyohtaki/motion-prompt',
       copy: '复制', copied: '已复制', copyFailed: '复制失败',
       copyCmdLabel: '复制安装命令', copyInstallLabel: '复制安装提示词',
-      galleryH: '画廊', packFilterLabel: '按包筛选', catFilterLabel: '按分类筛选',
-      all: '全部', allIn: '本包全部',
+      galleryH: '画廊', packFilterLabel: '按大类筛选', catFilterLabel: '按小类筛选',
+      all: '全部', allIn: '本类全部',
       searchLabel: '搜索示例', searchPh: '名字、编号或标签',
       pause: '暂停', play: '播放', pauseLabel: '暂停全部示例', playLabel: '播放全部示例',
       count: '共 {n} 个', countOf: '{n} / {total} 个',
@@ -198,22 +198,50 @@
   CAT.packs.forEach(function (p) { packBy[p.pack] = p; });
   CAT.elements.forEach(function (e, i) { elBy[e.id] = e; e._i = i; order.push(e.id); });
 
-  /* The three camera packs are one field split by numbering history, so the
-     gallery shows them as a single 镜头 collection: five categories (the
-     category slugs unified in the packs' meta.json), most-used first inside
-     each. IDs and pack files are untouched; ?pack=camera still filters. */
-  var CAM_PACKS = ['camera', 'camera2', 'camera3'];
-  var CAM_JOIN = CAM_PACKS.join(',');
-  var CAM_TITLE = { 'zh-Hans': '镜头', en: 'Camera' };
-  var CAM_GROUPS = [
-    ['angles-position', ['193', '177', '178', '180', '179', '181', '194', '036']],
-    ['shot-scale', ['196', '195', '198', '197', '184', '183', '199', '185']],
-    ['camera-movement', ['025', '026', '027', '200', '029', '028', '030', '031', '174', '169', '201', '035', '032', '176', '170']],
-    ['shooting-style-time', ['034', '175', '033', '037', '172', '173', '039', '182', '040', '038', '171', '191']],
-    ['transitions-editing', ['041', '044', '187', '042', '047', '048', '043', '046', '189', '192', '045', '186', '190', '188']]
+  /* Packs are numbering history (part 1 / part 2 / part 3), not fields.
+     The gallery shows five top-level categories, each with subcategories
+     underneath: packs of one field merge into one category, same-slug
+     subcategories merge and count together. IDs, pack files and the meta
+     source are untouched; ?pack=motion2 still filters by pack. Inside a
+     subcategory the order is by number, except camera, which keeps its
+     most-used-first order. */
+  var GROUPS = [
+    { packs: ['motion', 'motion2'], cats: ['entrances-text', 'text-shapes', 'transitions-highlights', 'motion-polish', 'techniques'] },
+    { packs: ['camera', 'camera2', 'camera3'], title: { 'zh-Hans': '镜头', en: 'Camera', ja: 'カメラワーク' }, cats: [
+      ['angles-position', ['193', '177', '178', '180', '179', '181', '194', '036']],
+      ['shot-scale', ['196', '195', '198', '197', '184', '183', '199', '185']],
+      ['camera-movement', ['025', '026', '027', '200', '029', '028', '030', '031', '174', '169', '201', '035', '032', '176', '170']],
+      ['shooting-style-time', ['034', '175', '033', '037', '172', '173', '039', '182', '040', '038', '171', '191']],
+      ['transitions-editing', ['041', '044', '187', '042', '047', '048', '043', '046', '189', '192', '045', '186', '190', '188']]
+    ] },
+    { packs: ['ui'] },
+    { packs: ['lp', 'lp2'], cats: ['scroll', 'hover-click', 'mouse-input', 'loading-loops', 'showcase'] },
+    { packs: ['photo'] }
   ];
-  var camHeads = [];
-  function camCat(slug) { return packBy.camera.categories.filter(function (c) { return c.slug === slug; })[0] || {}; }
+  GROUPS.forEach(function (g) {
+    g.join = g.packs.join(',');
+    g.title = g.title || packBy[g.packs[0]].title;
+    g.count = g.packs.reduce(function (a, x) { return a + packBy[x].count; }, 0);
+    if (!g.cats) g.cats = packBy[g.packs[0]].categories.map(function (c) { return c.slug; });
+    g.cats = g.cats.map(function (c) { return Array.isArray(c) ? { slug: c[0], ids: c[1] } : { slug: c, ids: null }; });
+  });
+  var subHeads = [];
+  function catLabel(g, slug) {
+    for (var i = 0; i < g.packs.length; i++) {
+      var c = packBy[g.packs[i]].categories.filter(function (x) { return x.slug === slug; })[0];
+      if (c) return c;
+    }
+    return {};
+  }
+  function groupOf(packs) { // the category a pack selection belongs to, if it sits inside one
+    return GROUPS.filter(function (g) {
+      return packs.every(function (x) { return g.packs.indexOf(x) >= 0; });
+    })[0] || null;
+  }
+  function groupTitleOf(el) {
+    var g = groupOf([el.pack]);
+    return g ? g.title : packBy[el.pack].title;
+  }
 
   function t(key, vars) {
     var s = I18N[state.lang][key];
@@ -286,7 +314,7 @@
     entries.forEach(function (en) {
       if (!en.isIntersecting) return;
       packIO.unobserve(en.target);
-      ensurePack(en.target.getAttribute('data-pack'));
+      en.target.getAttribute('data-packs').split(',').forEach(ensurePack);
     });
   }, { rootMargin: '800px 0px' }) : null;
 
@@ -402,33 +430,26 @@
     if (packIO) packIO.disconnect();
     tiles = [];
     packHeaders = [];
-    camHeads = [];
+    subHeads = [];
     grid.textContent = '';
-    CAT.packs.forEach(function (p) {
-      if (CAM_PACKS.indexOf(p.pack) > 0) return; // camera2/camera3 live in the merged 镜头 section
-      var isCam = p.pack === 'camera';
-      var body;
-      if (isCam) {
-        body = h('div', {});
-        CAM_GROUPS.forEach(function (g) {
-          var list = h('div', { class: 'tiles' });
-          g[1].forEach(function (id) { if (elBy[id]) addTile(elBy[id], list); });
-          var hd = h('h4', { class: 'cam-h', text: camCat(g[0])[clang()] });
-          hd.appendChild(h('small', { text: String(g[1].length) }));
-          camHeads.push({ slug: g[0], h4: hd });
-          body.appendChild(h('div', { class: 'cam-cat' }, [hd, list]));
-        });
-      } else {
-        body = h('div', { class: 'tiles' });
-        CAT.elements.forEach(function (el) { if (el.pack === p.pack) addTile(el, body); });
-      }
-      var title = isCam ? CAM_TITLE : p.title;
-      var ph = h('h3', { id: 'pack-' + p.pack, text: title[clang()] });
-      packHeaders.push({ p: { title: title }, h3: ph });
-      var sec = h('section', { class: 'pack', 'data-pack': p.pack, 'aria-labelledby': 'pack-' + p.pack }, [
+    GROUPS.forEach(function (g) {
+      var body = h('div', {});
+      g.cats.forEach(function (c) {
+        var els = c.ids ? c.ids.map(function (id) { return elBy[id]; }).filter(Boolean)
+          : CAT.elements.filter(function (el) { return g.packs.indexOf(el.pack) >= 0 && el.category === c.slug; });
+        var list = h('div', { class: 'tiles' });
+        els.forEach(function (el) { addTile(el, list); });
+        var hd = h('h4', { class: 'sub-h', text: catLabel(g, c.slug)[clang()] });
+        hd.appendChild(h('small', { text: String(els.length) }));
+        subHeads.push({ g: g, slug: c.slug, h4: hd });
+        body.appendChild(h('div', { class: 'sub-cat' }, [hd, list]));
+      });
+      var ph = h('h3', { id: 'pack-' + g.packs[0], text: g.title[clang()] });
+      packHeaders.push({ title: g.title, h3: ph });
+      var sec = h('section', { class: 'pack', 'data-packs': g.join, 'aria-labelledby': 'pack-' + g.packs[0] }, [
         h('div', { class: 'pack-h' }, [
           ph,
-          h('span', { text: isCam ? '#025–048 · #169–201' : '#' + p.first + '–' + p.last }),
+          h('span', { text: g.packs.map(function (x) { return '#' + packBy[x].first + '–' + packBy[x].last; }).join(' · ') }),
         ]),
         body,
       ]);
@@ -439,8 +460,8 @@
     scheduleFrame();
   }
   function refreshGridLang() {
-    packHeaders.forEach(function (ph) { ph.h3.textContent = ph.p.title[clang()]; });
-    camHeads.forEach(function (ch) { ch.h4.firstChild.textContent = camCat(ch.slug)[clang()]; });
+    packHeaders.forEach(function (ph) { ph.h3.textContent = ph.title[clang()]; });
+    subHeads.forEach(function (sh) { sh.h4.firstChild.textContent = catLabel(sh.g, sh.slug)[clang()]; });
     tiles.forEach(function (tl) {
       var nm = names(tl.el);
       tl.a.setAttribute('aria-label', t('openLabel', { id: tl.el.id, name: nm.main }));
@@ -480,7 +501,7 @@
       if (ok) shown.push(tl.el.id);
     });
     $$('.pack', grid).forEach(function (sec) { sec.hidden = !$('.tile-box:not([hidden])', sec); });
-    $$('.cam-cat', grid).forEach(function (sec) { sec.hidden = !$('.tile-box:not([hidden])', sec); });
+    $$('.sub-cat', grid).forEach(function (sec) { sec.hidden = !$('.tile-box:not([hidden])', sec); });
     $('#empty').hidden = shown.length > 0;
     $('#count').textContent = shown.length === CAT.count ? t('count', { n: CAT.count }) : t('countOf', { n: shown.length, total: CAT.count });
   }
@@ -494,25 +515,20 @@
   function buildChips() {
     var packs = $('#packs'), cats = $('#cats');
     packs.textContent = ''; cats.textContent = '';
+    var sel = state.pack === 'all' ? [] : state.pack.split(',');
     packs.appendChild(chip(t('all'), state.pack === 'all', String(CAT.count), function () { setFilter('all', 'all'); }));
-    CAT.packs.forEach(function (p) {
-      if (CAM_PACKS.indexOf(p.pack) > 0) return;
-      if (p.pack === 'camera') {
-        var n = CAM_PACKS.reduce(function (a, x) { return a + packBy[x].count; }, 0);
-        var on = state.pack.split(',').some(function (x) { return CAM_PACKS.indexOf(x) >= 0; });
-        packs.appendChild(chip(CAM_TITLE[clang()], on, String(n), function () { setFilter(CAM_JOIN, 'all'); }));
-        return;
-      }
-      packs.appendChild(chip(p.title[clang()], state.pack.split(',').indexOf(p.pack) >= 0, String(p.count), function () { setFilter(p.pack, 'all'); }));
+    GROUPS.forEach(function (g) {
+      var on = sel.length > 0 && sel.every(function (x) { return g.packs.indexOf(x) >= 0; });
+      packs.appendChild(chip(g.title[clang()], on, String(g.count), function () { setFilter(g.join, 'all'); }));
     });
-    var isCam = state.pack === CAM_JOIN;
-    var p = isCam ? packBy.camera : packBy[state.pack];
-    cats.hidden = !p;
-    if (!p) return;
+    var g = sel.length ? groupOf(sel) : null;
+    cats.hidden = !g;
+    if (!g) return;
     cats.appendChild(chip(t('allIn'), state.cat === 'all', '', function () { setFilter(state.pack, 'all'); }));
-    (isCam ? CAM_GROUPS.map(function (g) { return camCat(g[0]); }) : p.categories).forEach(function (c) {
-      var n = isCam ? String(CAT.elements.filter(function (e) { return e.category === c.slug && CAM_PACKS.indexOf(e.pack) >= 0; }).length) : '';
-      cats.appendChild(chip(c[clang()], state.cat === c.slug, n, function () { setFilter(state.pack, c.slug); }));
+    g.cats.forEach(function (c) {
+      var n = CAT.elements.filter(function (e) { return e.category === c.slug && sel.indexOf(e.pack) >= 0; }).length;
+      if (!n) return; // a single-pack link (?pack=motion2) only offers its own subcategories
+      cats.appendChild(chip(catLabel(g, c.slug)[clang()], state.cat === c.slug, String(n), function () { setFilter(state.pack, c.slug); }));
     });
   }
   function setFilter(pack, cat) {
@@ -595,7 +611,7 @@
     detail.ctx = detail.canvas.getContext('2d');
     detail.canvas.style.aspectRatio = el.width + '/' + el.height;
     $('#d-id').textContent = '#' + el.id;
-    $('#d-where').textContent = p.title[clang()] + (c ? ' / ' + (c[clang()] || c.en || '') : '');
+    $('#d-where').textContent = groupTitleOf(el)[clang()] + (c ? ' / ' + (c[clang()] || c.en || '') : '');
     $('#d-name').textContent = nm.main;
     $('#d-sub').textContent = nm.sub + ' · ' + t('size', { w: el.width, h: el.height, c: el.cycle });
     var mean = $('#d-meaning'), ask = $('#d-ask'), askH = $('#d-ask-h');
@@ -869,16 +885,16 @@
   function applyText() {
     var lang = state.lang;
     root.lang = lang;
-    $$('[data-t]').forEach(function (n) { n.textContent = t(n.getAttribute('data-t'), { n: CAT.count }); });
-    $$('[data-t-html]').forEach(function (n) { n.innerHTML = t(n.getAttribute('data-t-html')); }); // own strings only
+    $$('[data-t]').forEach(function (n) { var k = n.getAttribute('data-t'); if (I18N.en[k] != null) n.textContent = t(k, { n: CAT.count }); });
+    $$('[data-t-html]').forEach(function (n) { var k = n.getAttribute('data-t-html'); if (I18N.en[k] != null) n.innerHTML = t(k); }); // own strings only
     $$('[data-t-attr]').forEach(function (n) {
       n.getAttribute('data-t-attr').split(',').forEach(function (pair) {
-        var kv = pair.split(':'); n.setAttribute(kv[0].trim(), t(kv[1].trim()));
+        var kv = pair.split(':'); if (I18N.en[kv[1].trim()] != null) n.setAttribute(kv[0].trim(), t(kv[1].trim()));
       });
     });
     $$('[data-lang]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false'); });
     $('#fact-count').textContent = CAT.count;
-    $('#fact-packs').textContent = CAT.packs.length - CAM_PACKS.length + 1; // camera packs show as one 镜头 collection
+    $('#fact-packs').textContent = GROUPS.length; // five top-level categories over nine packs
     $('#tsv-link').href = 'api/v1/' + (lang === 'zh' ? 'en' : lang) + '/catalog.tsv';
     $$('[data-href-' + lang + ']').forEach(function (a) { a.href = a.getAttribute('data-href-' + lang); });
     $('#d-prev').setAttribute('aria-label', t('prev'));

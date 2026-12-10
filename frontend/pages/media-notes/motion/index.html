@@ -52,7 +52,7 @@
   d.lang = l;
 })();
 </script>
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css?v=20261211b">
 <link rel="stylesheet" href="assets/theme.css">
 </head>
 <body>
@@ -95,7 +95,7 @@
       <h1 id="hero-h" data-t-html="h1">AIを<wbr>指揮する<wbr>クリエイティブ<wbr>ディレクターへ</h1>
       <dl class="facts">
         <div><dt data-t="factMoves">名前</dt><dd id="fact-count"></dd></div>
-        <div><dt data-t="factPacks">パック</dt><dd id="fact-packs"></dd></div>
+        <div><dt data-t="factPacks">カテゴリ</dt><dd id="fact-packs"></dd></div>
         <div><dt data-t="factLicense">ライセンス</dt><dd>MIT</dd></div>
       </dl>
     </div>
@@ -106,7 +106,7 @@
           <button type="button" class="btn btn-s" data-copy="#cmd" data-t="copy" data-t-attr="aria-label:copyCmdLabel" aria-label="導入コマンドをコピー">コピー</button>
         </div>
         <div class="copyfield copyfield-text">
-          <p id="install-prompt" data-t="installPrompt">https://github.com/showheyohtaki/motion-prompt を読んで、motion-prompt スキルをこの環境に入れてください。入れたら、使い方を3行で教えてください。</p>
+          <p id="install-prompt" data-t="installPrompt">motion-prompt スキルをこの環境に入れて、使い方を3行で教えてください https://github.com/showheyohtaki/motion-prompt</p>
           <button type="button" class="btn btn-s" data-copy="#install-prompt" data-t="copy" data-t-attr="aria-label:copyInstallLabel" aria-label="導入用のプロンプトをコピー">コピー</button>
         </div>
       </div>
@@ -116,7 +116,7 @@
     <h2 id="gallery-h" class="sr" data-t="galleryH">見本の一覧</h2>
     <div class="tools">
       <div class="wrap tools-in">
-        <div class="chips" id="packs" role="group" aria-label="パックで絞り込む" data-t-attr="aria-label:packFilterLabel"></div>
+        <div class="chips" id="packs" role="group" aria-label="カテゴリで絞り込む" data-t-attr="aria-label:packFilterLabel"></div>
         <div class="tools-side">
           <label class="search">
             <span class="sr" data-t="searchLabel">見本を探す</span>
@@ -129,7 +129,7 @@
             <span id="play-t">一時停止</span>
           </button>
         </div>
-        <div class="chips chips-sub" id="cats" role="group" aria-label="カテゴリで絞り込む" data-t-attr="aria-label:catFilterLabel" hidden></div>
+        <div class="chips chips-sub" id="cats" role="group" aria-label="サブカテゴリで絞り込む" data-t-attr="aria-label:catFilterLabel" hidden></div>
       </div>
     </div>
     <div class="wrap">
@@ -264,8 +264,8 @@
 <p class="sr" id="live" role="status" aria-live="polite"></p>
 
 <script src="assets/runtime.js" defer></script>
-<script src="assets/catalog.js" defer></script>
-<script src="assets/site.js" defer></script>
+<script src="assets/catalog.js?v=20261211b" defer></script>
+<script src="assets/site.js?v=20261211b" defer></script>
 <script src="assets/theme.js" defer></script>
 </body>
 </html>
