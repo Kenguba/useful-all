@@ -7,6 +7,7 @@
 </p>
 
 ## v1.14.0(main)
+- chore: |frontend| Web mailbox directory renamed: outer frontend/mail-inbox/src/ becomes frontend/mail-inbox/web/, paired with mobile, removing the src/src nesting; inner Vite source directory web/src/ unchanged; build workflow and in-repo path references updated; floating-label parameter demo added at web/src/components/文档/浮动标签参数演示.html
 - fix: |frontend| /user login card class-name collision fixed: the outer centering container and the UserLogin root element inside the card shared the class name center, so under Vue scoped CSS the container min-height leaked into the card, stretching it to full height with the form centered inside; the container now uses the unique class login-center, the card height fits its content and the whole card centers between header and footer
 - fix: |frontend| /user login card centered on the Y axis: the container fills the height between header and footer (100dvh minus 131px) and centers the card vertically instead of pinning it to the top
 - fix: |frontend| /user login card tightened and blank flash removed: the tab block no longer waits for the userOpenSettings request before rendering (the sign-in form does not depend on it; the register tab and OAuth buttons still follow the settings), so the form shows immediately; active tab font weight raised from 400 to 600; card top padding 19px to 10px and tab vertical padding 14px to 12px (top total 33px to 22px), card bottom padding 20px to 14px

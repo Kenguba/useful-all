@@ -30,7 +30,7 @@ npm run build
 
 ## mail.jpedu.asia 自动打包部署
 
-- 本目录（`frontend/mail-inbox/src/`）是网页邮箱前端源码，与邮箱 App `frontend/mail-inbox/mobile/` 同归邮箱总文件夹 `frontend/mail-inbox/`；打包成品目录是 `frontend/pages/mail-inbox/`，不要手工改成品哈希文件。
+- 本目录（`frontend/mail-inbox/web/`）是网页邮箱前端源码，与邮箱 App `frontend/mail-inbox/mobile/` 同归邮箱总文件夹 `frontend/mail-inbox/`；打包成品目录是 `frontend/pages/mail-inbox/`，不要手工改成品哈希文件。
 - 源码或 `.github/workflows/build-mail-inbox.yml` 提交到 `main` 后，GitHub Actions 自动执行 `pnpm install --frozen-lockfile` 与 `pnpm run build:pages`，校验通过后把 `dist/` 同步回成品目录并派发 Pages 部署。
 - `public/favicon.ico` 与 `public/logo.png` 是二进制文件，当前由流水线在打包前从成品目录回填；更换图标时须同步更新成品目录中的同名文件，或改走可提交二进制的路径。
 - 部署签名：豆包 → GitHub Actions 自动打包（源码落仓与流水线由 Muse 搭建）

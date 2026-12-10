@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'frontend/mail-inbox/src/**'
+      - 'frontend/mail-inbox/web/**'
       - '.github/workflows/build-mail-inbox.yml'
   workflow_dispatch:
 
@@ -36,27 +36,27 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-          cache-dependency-path: frontend/mail-inbox/src/pnpm-lock.yaml
+          cache-dependency-path: frontend/mail-inbox/web/pnpm-lock.yaml
 
       - name: Restore binary public assets
         run: |
           set -euo pipefail
-          mkdir -p frontend/mail-inbox/src/public
-          cp frontend/pages/mail-inbox/favicon.ico frontend/mail-inbox/src/public/favicon.ico
-          cp frontend/pages/mail-inbox/logo.png frontend/mail-inbox/src/public/logo.png
-          test -s frontend/mail-inbox/src/public/favicon.ico
-          test -s frontend/mail-inbox/src/public/logo.png
+          mkdir -p frontend/mail-inbox/web/public
+          cp frontend/pages/mail-inbox/favicon.ico frontend/mail-inbox/web/public/favicon.ico
+          cp frontend/pages/mail-inbox/logo.png frontend/mail-inbox/web/public/logo.png
+          test -s frontend/mail-inbox/web/public/favicon.ico
+          test -s frontend/mail-inbox/web/public/logo.png
 
       - name: Install dependencies
-        working-directory: frontend/mail-inbox/src
+        working-directory: frontend/mail-inbox/web
         run: pnpm install --frozen-lockfile
 
       - name: Build pages bundle
-        working-directory: frontend/mail-inbox/src
+        working-directory: frontend/mail-inbox/web
         run: pnpm run build:pages
 
       - name: Prepare and verify bundle
-        working-directory: frontend/mail-inbox/src
+        working-directory: frontend/mail-inbox/web
         run: |
           set -euo pipefail
           cp dist/index.html dist/404.html
@@ -80,7 +80,7 @@ jobs:
       - name: Sync bundle to Pages output
         run: |
           set -euo pipefail
-          rsync -a --delete frontend/mail-inbox/src/dist/ frontend/pages/mail-inbox/
+          rsync -a --delete frontend/mail-inbox/web/dist/ frontend/pages/mail-inbox/
           git status --short -- frontend/pages/mail-inbox
 
       - name: Commit bundle if changed

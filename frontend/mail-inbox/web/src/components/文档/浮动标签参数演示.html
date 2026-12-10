@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>浮动标签参数演示</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#101116;color:#e8e9ec}
+.wrap{max-width:640px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:19px;margin:6px 0 4px}
+.sub{font-size:13px;color:#9aa0ab;line-height:1.6;margin-bottom:14px}
+.stage{border-radius:14px;padding:34px 18px 26px;transition:background .25s}
+.stage.dark{background:#17181c}.stage.light{background:#eef3f2}
+.card{border-radius:14px;padding:30px 18px 22px;transition:background .25s}
+.dark .card{background:#232429}.light .card{background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.08)}
+.tabs{display:flex;justify-content:space-around;margin-bottom:26px;font-size:17px}
+.dark .tabs{color:#ddd}.light .tabs{color:#333}
+.tabs b{color:#57b98a;border-bottom:2px solid #57b98a;padding-bottom:6px;font-weight:600}
+.ff{position:relative;text-align:left}
+.ff input{width:100%;height:42px;border:none;outline:none;background:transparent;font-size:15px;padding:0 12px;position:relative;z-index:0}
+.dark .ff input{color:#eee}.light .ff input{color:#222}
+.notch{position:absolute;left:0;right:0;margin:0;padding:0;min-width:0;pointer-events:none;border-style:solid;border-color:#57b98a}
+.notch legend{padding:0;line-height:normal}
+.notch legend>span{display:block;white-space:nowrap}
+.lab{position:absolute;top:0;z-index:1;pointer-events:none;line-height:1.2;color:#8a8f98;transform-origin:left center}
+.lab i,.notch i{font-style:normal;color:#e88080}
+.ff.on .lab{color:#57b98a}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+button{border:1px solid #3a3d46;background:#1d1f26;color:#e8e9ec;border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer}
+button.primary{background:#2f9e6e;color:#fff;border-color:transparent}
+.grp{margin:16px 0 4px;font-size:13px;font-weight:700;color:#9aa0ab}
+.row{display:grid;grid-template-columns:118px 1fr 58px;align-items:center;gap:8px;margin:6px 0;font-size:13px}
+.row output{text-align:right;font-variant-numeric:tabular-nums;color:#9aa0ab}
+input[type=range]{width:100%;accent-color:#2f9e6e}
+pre{background:#17181d;border:1px solid #2c2f38;border-radius:10px;padding:10px;font-size:11.5px;line-height:1.55;overflow-x:auto;white-space:pre}
+.note{font-size:12.5px;color:#9aa0ab;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>浮动标签参数演示</h1>
+<div class="sub">复刻 FloatField 的浮动标签与 fieldset / legend 切口机制，拉动滑杆现场调节，预览与下方代码同步变化</div>
+<div class="stage dark" id="stage"><div class="card">
+<div class="tabs"><span>登录</span><b>注册</b></div>
+<div class="ff" id="ff">
+<input id="inp" autocomplete="off">
+<fieldset class="notch" id="notch"><legend id="legend"><span id="lspan"><i>* </i>用户邮箱</span></legend></fieldset>
+<span class="lab" id="lab"><i>* </i>用户邮箱</span>
+</div>
+</div></div>
+<div class="btns">
+<button class="primary" id="toggle">上浮 / 落回</button>
+<button id="replay">重播动画</button>
+<button id="ruler">显形量尺字</button>
+<button id="surface">切换亮 / 暗卡面</button>
+<button id="reset">恢复定版参数</button>
+</div>
+<div class="note">点输入框也能触发上浮，失焦且为空自动落回；overflow 是开关项，在「切口」组里</div>
+<div id="controls"></div>
+<div class="grp">当前参数对应的代码</div>
+<pre id="code"></pre>
+</div>
+<script>
+const DEF={on:false,ruler:false,dark:true,dur:180,labelSize:14,scale:.82,labelLeft:10,labelPad:5,insideY:9,legendML:9,legendPad:4,notchH:10,radius:8,closedW:.01,borderW:1,overflowHidden:true,x1:.22,y1:.9,x2:.28,y2:1};
+let S={...DEF};
+const GROUPS=[
+['动画',[['dur','时长 ms',0,800,10],['x1','曲线 x1',0,1,.01],['y1','曲线 y1',0,1.5,.01],['x2','曲线 x2',0,1,.01],['y2','曲线 y2',0,1.5,.01]]],
+['标签',[['labelSize','字号 px',10,22,.5],['scale','上浮缩放',.5,1.1,.01],['labelLeft','left px',0,28,1],['labelPad','左右内边距 px',0,14,1],['insideY','框内下移 px',0,22,1]]],
+['切口（legend）',[['legendML','margin-left px',0,28,1],['legendPad','量尺字内边距 px',0,14,1],['closedW','关闭时 max-width px',0,40,.01],['notchH','缺口高 px',0,22,1]]],
+['边框',[['radius','圆角 px',0,24,1],['borderW','边框粗 px',1,4,.5]]]
+];
+const ctl=document.getElementById('controls');const inputs={};
+GROUPS.forEach(([g,items])=>{
+ const h=document.createElement('div');h.className='grp';h.textContent=g;ctl.appendChild(h);
+ items.forEach(([k,label,min,max,step])=>{
+  const r=document.createElement('div');r.className='row';
+  r.innerHTML='<span>'+label+'</span>';
+  const i=document.createElement('input');i.type='range';i.min=min;i.max=max;i.step=step;i.value=S[k];
+  const o=document.createElement('output');o.textContent=S[k];
+  i.addEventListener('input',()=>{S={...S,[k]:parseFloat(i.value)};o.textContent=i.value;apply();});
+  inputs[k]={i,o};r.appendChild(i);r.appendChild(o);ctl.appendChild(r);
+ });
+ if(g.indexOf('切口')===0){const extra=document.createElement('div');extra.className='row';extra.innerHTML='<span>overflow</span>';
+  const b=document.createElement('button');b.id='ovf';
+  b.onclick=()=>{S={...S,overflowHidden:!S.overflowHidden};apply();};
+  extra.appendChild(b);extra.appendChild(document.createElement('span'));ctl.appendChild(extra);}
+});
+function apply(){
+ const ff=document.getElementById('ff'),lab=document.getElementById('lab'),notch=document.getElementById('notch'),legend=document.getElementById('legend'),lspan=document.getElementById('lspan'),stage=document.getElementById('stage');
+ const ease='cubic-bezier('+S.x1+', '+S.y1+', '+S.x2+', '+S.y2+')';
+ ff.classList.toggle('on',!!S.on);
+ stage.className='stage '+(S.dark?'dark':'light');
+ lab.style.left=S.labelLeft+'px';lab.style.padding='0 '+S.labelPad+'px';lab.style.fontSize=S.labelSize+'px';
+ lab.style.transition='transform '+S.dur+'ms '+ease+', color '+S.dur+'ms '+ease;
+ lab.style.transform=S.on?'translateY(-50%) scale('+S.scale+')':'translateY('+S.insideY+'px)';
+ notch.style.top=(-S.notchH/2)+'px';notch.style.bottom='0';notch.style.borderWidth=S.borderW+'px';notch.style.borderRadius=S.radius+'px';
+ legend.style.marginLeft=S.legendML+'px';legend.style.height=S.notchH+'px';
+ legend.style.overflow=S.overflowHidden?'hidden':'visible';
+ legend.style.transition='max-width '+S.dur+'ms '+ease;
+ legend.style.maxWidth=S.on?'100%':S.closedW+'px';
+ lspan.style.padding='0 '+S.legendPad+'px';lspan.style.fontSize=(S.labelSize*S.scale)+'px';
+ lspan.style.visibility=S.ruler?'visible':'hidden';lspan.style.color=S.ruler?'#e8a13a':'';
+ const ovf=document.getElementById('ovf');if(ovf)ovf.textContent=S.overflowHidden?'hidden（定版）':'visible';
+ document.getElementById('code').textContent=
+'.float-label {\n  left: '+S.labelLeft+'px; padding: 0 '+S.labelPad+'px;\n  font-size: '+S.labelSize+'px;\n  transform: translateY('+S.insideY+'px);\n  transition: transform '+S.dur+'ms '+ease+';\n}\n:focus-within / .filled .float-label {\n  transform: translateY(-50%) scale('+S.scale+');\n}\n.float-notch legend {\n  margin-left: '+S.legendML+'px;\n  max-width: '+S.closedW+'px;\n  overflow: '+(S.overflowHidden?'hidden':'visible')+';\n  transition: max-width '+S.dur+'ms '+ease+';\n}\n:focus-within / .filled legend { max-width: 100%; }';
+}
+function sync(){Object.keys(inputs).forEach(k=>{inputs[k].i.value=S[k];inputs[k].o.textContent=S[k];});apply();}
+document.getElementById('toggle').onclick=()=>{S={...S,on:!S.on};apply();};
+document.getElementById('replay').onclick=()=>{S={...S,on:false};apply();setTimeout(()=>{S={...S,on:true};apply();},60);};
+document.getElementById('ruler').onclick=()=>{S={...S,ruler:!S.ruler};apply();};
+document.getElementById('surface').onclick=()=>{S={...S,dark:!S.dark};apply();};
+document.getElementById('reset').onclick=()=>{S={...DEF,on:S.on};sync();};
+const inp=document.getElementById('inp');
+inp.addEventListener('focus',()=>{S={...S,on:true};apply();});
+inp.addEventListener('blur',()=>{if(!inp.value){S={...S,on:false};apply();}});
+apply();
+</script>
+</body>
+</html>
