@@ -31,7 +31,7 @@ const display = computed(() => (props.mask && !revealed.value)
     <div class="float-field" :class="{ filled, 'has-fake': fake }">
         <slot />
         <fieldset class="float-notch" aria-hidden="true">
-            <legend><span><i v-if="required">* </i>{{ label }}</span></legend>
+            <legend><span><i v-if="required" class="float-star">* </i>{{ label }}</span></legend>
         </fieldset>
         <div v-if="fake" class="float-display">
             <span class="float-value">{{ display }}</span>
@@ -48,6 +48,7 @@ const display = computed(() => (props.mask && !revealed.value)
 .float-field {
     --float-label-size: 14px;
     --float-label-scale: .82;
+    --float-notch-h: 10px;
     position: relative;
     margin: 16px 0 18px;
     text-align: left;
@@ -75,7 +76,7 @@ const display = computed(() => (props.mask && !revealed.value)
 
 .float-notch {
     position: absolute;
-    inset: 0;
+    inset: calc(var(--float-notch-h) / -2) 0 0;
     margin: 0;
     padding: 0;
     min-width: 0;
@@ -100,7 +101,7 @@ const display = computed(() => (props.mask && !revealed.value)
 .float-notch legend {
     margin-left: 9px;
     padding: 0;
-    height: 11px;
+    height: var(--float-notch-h);
     line-height: normal;
     max-width: 0.01px;
     overflow: hidden;
