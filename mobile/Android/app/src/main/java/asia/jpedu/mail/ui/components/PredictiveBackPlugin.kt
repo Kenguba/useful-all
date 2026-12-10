@@ -7,6 +7,7 @@ import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.MutableFloatState
 import androidx.compose.runtime.mutableFloatStateOf
@@ -117,11 +118,16 @@ fun PagePredictiveBack(
     state: PagePredictiveBackState,
     springZeta: Float,
     springOmega: Float,
+    layerKey: Any? = null,
     onCommit: () -> Unit
 ) {
     val scope = rememberCoroutineScope()
     val currentOnCommit by rememberUpdatedState(onCommit)
     var inGesture by remember { mutableStateOf(false) }
+    LaunchedEffect(layerKey) {
+        state.progressState.floatValue = 0f
+        state.animatable.snapTo(0f)
+    }
     PredictiveBackHandler(enabled = enabled || inGesture) { progress: Flow<BackEventCompat> ->
         inGesture = true
         state.cancelJob?.cancel()
@@ -131,14 +137,14 @@ fun PagePredictiveBack(
                 sawProgress = true
                 state.progressState.floatValue = ev.progress.coerceIn(0f, 1f)
             }
-            val from = state.progressState.floatValue
-            state.animatable.snapTo(from)
-            state.animatable.animateTo(1f, tween(PredictiveBackSpec.COMMIT_ANIM_MILLIS)) {
-                state.progressState.floatValue = value
+            if (sawProgress) {
+                val from = state.progressState.floatValue
+                state.animatable.snapTo(from)
+                state.animatable.animateTo(1f, tween(PredictiveBackSpec.COMMIT_ANIM_MILLIS)) {
+                    state.progressState.floatValue = value
+                }
             }
             currentOnCommit()
-            state.progressState.floatValue = 0f
-            state.animatable.snapTo(0f)
         } catch (_: CancellationException) {
             if (sawProgress) {
                 val from = state.progressState.floatValue

@@ -1,6 +1,5 @@
 package asia.jpedu.mail.ui.screens
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,7 +18,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AddCircleOutline
 import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.ExpandLess
@@ -53,6 +51,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import asia.jpedu.mail.ui.components.JmailThemeTextField
+import asia.jpedu.mail.ui.components.MyTopAppBar
 import androidx.compose.ui.unit.dp
 import asia.jpedu.mail.data.local.SessionData
 import asia.jpedu.mail.data.model.AdminUserBoundAddressDto
@@ -75,8 +74,7 @@ fun LoginScreen(
     onRegisterUser: suspend (baseUrl: String, email: String, password: String, customAuth: String) -> Result<Unit> = { _, _, _, _ -> Result.failure(IllegalStateException("未配置注册")) },
     onLoginUser: suspend (baseUrl: String, email: String, password: String, customAuth: String) -> Result<Pair<String, List<AdminUserBoundAddressDto>>> = { _, _, _, _ -> Result.failure(IllegalStateException("未配置登录")) },
     onSelectBoundAddress: (baseUrl: String, userJwt: String, addressId: Long, customAuth: String) -> Unit = { _, _, _, _ -> },
-    onBack: (() -> Unit)? = null,
-    hostManagedBack: Boolean = false
+    onBack: (() -> Unit)? = null
 ) {
     var mode by remember { mutableStateOf(initialSession.authMode) }
     var baseUrl by remember { mutableStateOf(initialSession.baseUrl.ifBlank { SessionData.DEFAULT_BASE_URL }) }
@@ -109,10 +107,6 @@ fun LoginScreen(
     val effectiveBusy = loading || userBusy
     val displayError = if (mode == AuthMode.USER) userError ?: error else error
 
-    if (onBack != null && !hostManagedBack) {
-        BackHandler(onBack = onBack)
-    }
-
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
@@ -120,31 +114,12 @@ fun LoginScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .statusBarsPadding()
                 .imePadding()
         ) {
             if (onBack != null) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "返回",
-                            tint = MaterialTheme.colorScheme.onBackground
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = "添加账号",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                }
+                MyTopAppBar(title = "添加账号", onBack = onBack)
+            } else {
+                Spacer(modifier = Modifier.statusBarsPadding())
             }
             Column(
                 modifier = Modifier

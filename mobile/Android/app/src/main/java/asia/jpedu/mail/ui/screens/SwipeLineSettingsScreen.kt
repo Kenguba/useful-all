@@ -9,6 +9,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.DraggableAnchors
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -87,7 +88,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import asia.jpedu.mail.data.local.SessionStore
 import asia.jpedu.mail.data.model.ParsedMail
-import asia.jpedu.mail.ui.components.FollowDrawerState
+import asia.jpedu.mail.ui.components.FollowDrawerValue
+import asia.jpedu.mail.ui.components.rememberFollowDrawerState
 import asia.jpedu.mail.ui.components.MailListRow
 import asia.jpedu.mail.ui.components.MyTopAppBar
 import kotlinx.coroutines.channels.Channel
@@ -110,6 +112,7 @@ import kotlin.math.roundToInt
 // Scaffold 整支(滚动/点按/返回键)根本进不了命中路径——自写事件仲裁写得再对也救不了不在路径上的节点。
 // 拖动目标=起手时已点选中的卡,与落点无关(ken 定版);旧版按落点命中选卡,先点全局卡再在别的卡上起拖会跳选改错卡(ken 真机视频实证)。
 // 线只由整页覆盖层单点绘制,页卡内不再各画一段——双线并存就是残影与对不齐的来源。
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun SwipeLineSettingsScreen(
     globalPercent: Int,
@@ -122,8 +125,7 @@ fun SwipeLineSettingsScreen(
     springOmega: Float,
     onZetaChange: (Float) -> Unit,
     onOmegaChange: (Float) -> Unit,
-    onBack: () -> Unit,
-    drawerState: FollowDrawerState
+    onBack: () -> Unit
 ) {
     var selectedKey by remember { mutableStateOf<String?>(null) }
     var dragging by remember { mutableStateOf(false) }
@@ -200,9 +202,15 @@ fun SwipeLineSettingsScreen(
     val activeShownPercent: () -> Float = { if (dragging) dragPercent else effectivePercent(activePageKey).toFloat() }
     val primary = DrawerAccentBlue
     val onPrimary = Color.White
+    val previewDrawer = rememberFollowDrawerState()
+    val px = with(LocalDensity.current) { 280.dp.toPx() }
+    LaunchedEffect(previewDrawer, px) {
+        previewDrawer.openOffsetPx = px; previewDrawer.fractionState.floatValue = 2f; previewDrawer.velTh = Float.MAX_VALUE
+        previewDrawer.anchoredState.updateAnchors(DraggableAnchors { FollowDrawerValue.Closed at 0f; FollowDrawerValue.Open at px })
+    }
     val scrollState = rememberScrollState()
     val textMeasurer = rememberTextMeasurer()
-    SwipeZoneFeedbackLayer(zoneActive = gateZoneActive, linePercent = globalPercent, drawerState = drawerState) {
+    SwipeZoneFeedbackLayer(zoneActive = gateZoneActive, linePercent = globalPercent, drawerState = previewDrawer) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -221,9 +229,7 @@ fun SwipeLineSettingsScreen(
                     .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { selectedKey = NO_SELECTION }
                     .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp)
                     .verticalScroll(scrollState)
-                    // 本页也挂抽屉闸门(ken 定:按全局触控热区直接呼出真侧边栏试手感):
-                    // 滑块/试拖条互动中或热区长条已抓住时 veto 让行,闸门不抢它们的手势
-                    .swipeDrawerZone(globalPercent, false, drawerState, gateZoneActive, { scrollState.isScrollInProgress }, veto = { sensInteracting || dragging })
+                    .swipeDrawerZone(globalPercent, false, previewDrawer, gateZoneActive, { scrollState.isScrollInProgress }, veto = { sensInteracting || dragging })
                     .onGloballyPositioned { coords ->
                         // 只消费 left/width:滚动时 top 每帧变,无条件写状态会让整页逐帧重组
                         val b = coords.boundsInWindow()

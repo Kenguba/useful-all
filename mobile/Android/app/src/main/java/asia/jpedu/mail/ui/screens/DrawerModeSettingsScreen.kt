@@ -38,7 +38,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.paddingFromBaseline
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -98,6 +97,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import asia.jpedu.mail.ui.components.DrawerSpec
 import asia.jpedu.mail.ui.components.FollowDrawerMode
+import asia.jpedu.mail.ui.components.MyTopAppBar
 import asia.jpedu.mail.ui.components.FollowDrawerMode.*
 import asia.jpedu.mail.ui.components.rememberScreenCornerDp
 import androidx.compose.ui.text.SpanStyle
@@ -384,44 +384,13 @@ fun DrawerModeSettingsScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(palette.page)
-            .statusBarsPadding()
     ) {
-        // 标题栏对正本 createPage:高 44dp、与页底同色无分隔线;返回热区 44×44dp、内 22dp 自绘箭头;
-        // 标题 17sp 粗体、左距 6dp。
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(44.dp)
-                .padding(start = 6.dp, end = 16.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .clickable(onClick = onBack),
-                contentAlignment = Alignment.Center
-            ) {
-                Canvas(modifier = Modifier.size(22.dp)) {
-                    val arrow = Path().apply {
-                        moveTo(size.width * 0.66f, size.height * 0.16f)
-                        lineTo(size.width * 0.32f, size.height * 0.50f)
-                        lineTo(size.width * 0.66f, size.height * 0.84f)
-                    }
-                    drawPath(
-                        path = arrow,
-                        color = palette.ink,
-                        style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
-                    )
-                }
-            }
-            Text(
-                text = "侧边栏模式",
-                fontSize = 17.sp,
-                fontWeight = FontWeight.Bold,
-                color = palette.ink,
-                modifier = Modifier.padding(start = 6.dp)
-            )
-        }
+        MyTopAppBar(
+            title = "侧边栏模式",
+            onBack = onBack,
+            containerColor = palette.page,
+            contentColor = palette.ink
+        )
         Column(
             modifier = Modifier
                 .weight(1f)

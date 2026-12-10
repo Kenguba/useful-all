@@ -8,6 +8,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.AnchoredDraggableState
 import androidx.compose.foundation.gestures.DraggableAnchors
 import androidx.compose.foundation.gestures.animateTo
+import androidx.compose.foundation.gestures.snapTo
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -60,14 +61,18 @@ import kotlin.math.sign
 // 自研抽屉宿主(修改 19.2):material3 1.3.1 的 DrawerState 不开放偏移驱动接口(anchoredDraggableState 为
 // internal),抽屉只能整段动画弹开、无法跟手;这里用 foundation 公开的 AnchoredDraggableState 自建宿主,
 // 对外语义与原 DrawerState 对齐(open/close 走动画、isOpen 看当前锚点值),闸门拖拽改走
-// dispatchDrag/settleDrag 直接驱动偏移,实现 1:1 跟手(修改 19.5 起闸门先读位移、后 consume)。预返回(predictive back)未接。
-/** 灵敏度(0..100,全局一份存 jm_settings 的 ui.drawerSensitivity,分界线页可调、默认 50)到去留位置线的映射:50 → 11/30(2/5 与 1/3 的中间值,ken 定),0 → 0.5、100 → 约 0.233。 */
-internal fun drawerSensitivityFraction(sensitivity: Int): Float =
-    0.5f - (0.5f - 0.2333f) * (sensitivity.coerceIn(0, 100) / 100f)
+// dispatchDrag/settleDrag 直接驱动偏移,实现 1:1 跟手(修改 19.5 起闸门先读位移、后 consume)。
+/** 灵敏度(0..100,默认 50)到去留位置线的分段线性映射:0 → 0.5、50 → 0.32、100 → 0.2333。 */
+internal fun drawerSensitivityFraction(sensitivity: Int): Float {
+    val s = sensitivity.coerceIn(0, 100)
+    return if (s <= 50) 0.5f - 0.0036f * s else 0.32f - 0.001734f * (s - 50)
+}
 
-/** 灵敏度到去留速度线(dp/s):50 → 325(400 与 250 的中间值,ken 定),0 → 500、100 → 150。 */
-internal fun drawerSensitivityVelocityDp(sensitivity: Int): Float =
-    500f - 3.5f * sensitivity.coerceIn(0, 100)
+/** 灵敏度到去留速度线(dp/s)的分段线性映射:0 → 500、50 → 260、100 → 150。 */
+internal fun drawerSensitivityVelocityDp(sensitivity: Int): Float {
+    val s = sensitivity.coerceIn(0, 100)
+    return if (s <= 50) 500f - 4.8f * s else 260f - 2.2f * (s - 50)
+}
 enum class FollowDrawerValue { Closed, Open }
 
 /**
@@ -139,6 +144,12 @@ class FollowDrawerState internal constructor(
     suspend fun open() = settleTo(FollowDrawerValue.Open)
 
     suspend fun close() = settleTo(FollowDrawerValue.Closed)
+
+    suspend fun snapClose() {
+        cancelAnimation()
+        gateDragging = false
+        anchoredState.snapTo(FollowDrawerValue.Closed)
+    }
 
     /** 程序化开合与拖拽落位共用同一弹簧规格(jm_settings 的 ζ/ω),不走框架 animateTo 的构造规格。 */
     private suspend fun settleTo(target: FollowDrawerValue, initV: Float = 0f) {
@@ -276,8 +287,7 @@ private fun Modifier.panelDrawerDrag(state: FollowDrawerState): Modifier {
 @Composable
 fun rememberFollowDrawerState(): FollowDrawerState {
     val density = LocalDensity.current
-    // 速度线初值取灵敏度默认 50 的 325.dp(宿主 SideEffect 按 jm_settings 现值覆盖 state.velTh)。
-    val velocityThresholdPx = with(density) { 325.dp.toPx() }
+    val velocityThresholdPx = with(density) { drawerSensitivityVelocityDp(50).dp.toPx() }
     val fractionState = remember { mutableFloatStateOf(drawerSensitivityFraction(50)) }
     return remember {
         FollowDrawerState(

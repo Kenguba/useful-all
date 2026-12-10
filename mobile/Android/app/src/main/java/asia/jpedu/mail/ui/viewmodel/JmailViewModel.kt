@@ -151,6 +151,7 @@ data class JmailUiState(
     val unknownMailsHasMore: Boolean = false,
     val unknownMailsError: String? = null,
 
+    val allMailState: MailFolderState = MailFolderState(),
     val trashState: MailFolderState = MailFolderState(),
     val spamState: MailFolderState = MailFolderState(),
     val allMailBadgeCount: Int = 0,
@@ -226,7 +227,7 @@ data class JmailUiState(
         get() = selectedMailIds.isNotEmpty()
 
     val unreadCount: Int
-        get() = if (mailsOwnerKey == mailboxKeyOf(activeMailboxFilter)) mails.count { it.isUnread && it.id !in pendingDeleteIds } else 0
+        get() = allMailState.mails.count { it.isUnread && it.id !in pendingDeleteIds }
 
     val hasDraft: Boolean
         get() = draft.toAddress.isNotBlank() || draft.subject.isNotBlank() || draft.body.isNotBlank()
@@ -238,6 +239,7 @@ data class JmailUiState(
             folder == DrawerFolder.TRASH -> if (trashState.ownerKey == key) trashState.mails else emptyList()
             folder == DrawerFolder.SPAM -> if (spamState.ownerKey == key) spamState.mails else emptyList()
             mailsOwnerKey == key -> mails
+            key == ALL_MAILBOX_KEY -> allMailState.mails
             else -> emptyList()
         }
         val q = mailSearchQuery.trim().lowercase()
@@ -495,6 +497,9 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         syncSnapshotsSoon()
     }
 
+    private fun JmailUiState.syncAllMail() = if (mailsOwnerKey == ALL_MAILBOX_KEY) copy(allMailState = MailFolderState(mails, mailsTotal, mailsLoading, mailsRefreshing, mailsLoadingMore, mailsHasMore, mailError, loaded = true)) else this
+    private fun JmailUiState.mapMail(fn: (ParsedMail) -> ParsedMail) = copy(mails = mails.map(fn), allMailState = allMailState.mapMails(fn))
+
     private fun JmailUiState.withMailboxBucket(target: String?, cached: MailboxMailCache?, loadingIfUncached: Boolean): JmailUiState = copy(
         activeMailboxFilter = target,
         mailsOwnerKey = mailboxKeyOf(target),
@@ -505,7 +510,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         mailsRefreshing = false,
         mailsLoadingMore = false,
         mailError = null
-    )
+    ).syncAllMail()
 
     private fun JmailUiState.withStateFolderBucket(folder: DrawerFolder, target: String?, cached: MailboxMailCache?, loadingIfUncached: Boolean): JmailUiState {
         val next = MailFolderState(
@@ -527,6 +532,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         return copy(
             mails = rem,
             mailsTotal = (mailsTotal - (mails.size - rem.size)).coerceAtLeast(0),
+            allMailState = allMailState.removeIds(deletedIds),
             unknownMails = remUnk,
             unknownMailsTotal = (unknownMailsTotal - (unknownMails.size - remUnk.size)).coerceAtLeast(0),
             trashState = nt,
@@ -558,7 +564,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 mailboxCache[ALL_MAILBOX_KEY]?.let { st.copy(mails = it.mails, mailsTotal = it.total, mailsHasMore = it.hasMore) } ?: st
             else -> st
         }
-        return base.copy(trashState = syncSt(base.trashState, MAIL_STATE_TRASH), spamState = syncSt(base.spamState, MAIL_STATE_SPAM))
+        return base.copy(allMailState = mailboxCache[ALL_MAILBOX_KEY]?.let { MailFolderState(it.mails, it.total, hasMore = it.hasMore, loaded = true) } ?: base.allMailState, trashState = syncSt(base.trashState, MAIL_STATE_TRASH), spamState = syncSt(base.spamState, MAIL_STATE_SPAM))
     }
 
     fun loadPublicOpenSettings(baseUrl: String, customAuth: String = "") {
@@ -595,6 +601,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 showSenderBalancesScreen = false,
                 showAdminSystemSettingsScreen = false,
                 showAdminUsersScreen = false,
+                overlayDismissSeq = it.overlayDismissSeq + 1L,
                 unknownMails = emptyList(),
                 unknownMailsTotal = 0,
                 trashState = MailFolderState(),
@@ -863,12 +870,13 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     )
 
     fun switchAccount(account: SavedAccount) {
+        val prevSeq = _uiState.value.overlayDismissSeq
         pendingDeleteJob?.cancel(); stopNotifs(false); resetMailBuckets(); repository.switchToAccount(account)
         val cur = repository.getSession(); val saved = upsertAcct()
         _uiState.value = JmailUiState(
             session = cur, appPreferences = repository.loadPreferences(), currentAccountNotifEnabled = acctNotifOn(cur),
             draft = repository.loadDraft(), starredIds = repository.loadStarredIds(), sentMails = repository.loadSentMails(),
-            savedAccounts = saved, snackbarMessage = "已切换至 ${account.label}"
+            savedAccounts = saved, snackbarMessage = "已切换至 ${account.label}", overlayDismissSeq = prevSeq
         ).withStoredUiConfig()
         bootstrapAfterLogin()
     }
@@ -1010,7 +1018,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
 
     fun openSenderBalances(forceRefresh: Boolean = false) {
         if (_uiState.value.session.authMode != AuthMode.ADMIN) return
-        _uiState.update { it.copy(showSettingsScreen = false, showSenderBalancesScreen = true, showAdminSystemSettingsScreen = false, showAdminUsersScreen = false) }
+        _uiState.update { it.copy(showSettingsScreen = false, showAdminCenterScreen = false, showSenderBalancesScreen = true, showAdminSystemSettingsScreen = false, showAdminUsersScreen = false) }
         if (forceRefresh || (!senderBalancesLoaded && !_uiState.value.senderBalancesLoading && !_uiState.value.senderBalancesRefreshing)) {
             refreshSenderBalances(isRefresh = false)
         }
@@ -1022,7 +1030,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
 
     fun openAdminSystemSettings() {
         if (_uiState.value.session.authMode != AuthMode.ADMIN) return
-        _uiState.update { it.copy(showSettingsScreen = false, showSenderBalancesScreen = false, showAdminSystemSettingsScreen = true, showAdminUsersScreen = false) }
+        _uiState.update { it.copy(showSettingsScreen = false, showAdminCenterScreen = false, showSenderBalancesScreen = false, showAdminSystemSettingsScreen = true, showAdminUsersScreen = false) }
         val s = _uiState.value
         if (!s.userSettings.loaded && !s.userSettings.busy) refreshAdminUserSettings(false)
         if (!s.accountSettings.loaded && !s.accountSettings.busy) refreshAdminAccountSettings(false)
@@ -1031,7 +1039,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
 
     fun openAdminUsers() {
         if (_uiState.value.session.authMode != AuthMode.ADMIN) return
-        _uiState.update { it.copy(showSettingsScreen = false, showSenderBalancesScreen = false, showAdminSystemSettingsScreen = false, showAdminUsersScreen = true) }
+        _uiState.update { it.copy(showSettingsScreen = false, showAdminCenterScreen = false, showSenderBalancesScreen = false, showAdminSystemSettingsScreen = false, showAdminUsersScreen = true) }
         val s = _uiState.value
         if (s.adminUsers.isEmpty() && !s.adminUsersLoading && !s.adminUsersRefreshing) refreshAdminUsers(isRefresh = false)
     }
@@ -1569,6 +1577,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
       st.copy(
         mails = nm, mailsTotal = nt, mailsHasMore = nh,
         mailsLoading = !clrM && st.mailsLoading, mailsRefreshing = !clrM && st.mailsRefreshing, mailsLoadingMore = !clrM && st.mailsLoadingMore,
+        allMailState = mf(st.allMailState, MAIL_STATE_NORMAL, false),
         trashState = mf(st.trashState, MAIL_STATE_TRASH, inT),
         spamState = mf(st.spamState, MAIL_STATE_SPAM, inS),
         allMailBadgeCount = (st.allMailBadgeCount + dOf(MAIL_STATE_NORMAL)).coerceAtLeast(0), trashBadgeCount = (st.trashBadgeCount + dOf(MAIL_STATE_TRASH)).coerceAtLeast(0), spamBadgeCount = (st.spamBadgeCount + dOf(MAIL_STATE_SPAM)).coerceAtLeast(0),
@@ -1728,8 +1737,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             }
             if (updatedIds.isNotEmpty()) { mapCachedMails { if (it.id in updatedIds) it.copy(isUnread = markUnread) else it }; if (!markUnread) dismissNotifs(updatedIds) }
             _uiState.update { st ->
-                st.copy(
-                    mails = st.mails.map { if (it.id in updatedIds) it.copy(isUnread = markUnread) else it },
+                st.mapMail { if (it.id in updatedIds) it.copy(isUnread = markUnread) else it }.copy(
                     unknownMails = st.unknownMails.map { if (it.id in updatedIds) it.copy(isUnread = markUnread) else it },
                     trashState = st.trashState.mapMails { if (it.id in updatedIds) it.copy(isUnread = markUnread) else it },
                     spamState = st.spamState.mapMails { if (it.id in updatedIds) it.copy(isUnread = markUnread) else it },
@@ -1779,6 +1787,8 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         }
         if (fetchAll) refreshMails()
     }
+
+    fun setLayerFilters(q: String = "", f: MailQuickFilter = MailQuickFilter.ALL, bar: Boolean? = null) = _uiState.update { it.copy(mailSearchQuery = q, quickFilter = f, showFilterBar = bar ?: it.showFilterBar, selectedMailIds = emptySet()) }
 
     fun updateMailSearchQuery(query: String) {
         _uiState.update { it.copy(mailSearchQuery = query) }
@@ -1929,7 +1939,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 mailsRefreshing = isPullRefresh,
                 mailsLoadingMore = false,
                 mailError = null
-            )
+            ).syncAllMail()
         }
         mailsFetchJob = viewModelScope.launch {
             repository.fetchMails(limit = limit, offset = 0, addressFilter = addressFilter)
@@ -1954,7 +1964,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                             addresses = if (key.isNotEmpty() && st.addresses.any { mailboxKeyOf(it.name) == key && it.mailCount != total }) {
                                 st.addresses.map { if (mailboxKeyOf(it.name) == key) it.copy(mailCount = total) else it }
                             } else st.addresses
-                        )
+                        ).syncAllMail()
                     }
                 }
                 .onFailure { err ->
@@ -1965,7 +1975,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                             mailsRefreshing = false,
                             mailsLoadingMore = false,
                             mailError = if (!hasCache || isPullRefresh) (err.message ?: "加载邮件失败") else st.mailError
-                        )
+                        ).syncAllMail()
                     }
                 }
         }
@@ -2001,7 +2011,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                             val total = if (serverTotal > 0) serverTotal else st.mailsTotal
                             val hasMore = moreItems.size >= limit && merged.size < total
                             updated = MailboxMailCache(merged, total, hasMore, mailboxCache[key]?.gen ?: ++cacheGen)
-                            st.copy(mails = merged, mailsTotal = total, allMailBadgeCount = if (key == ALL_MAILBOX_KEY) total else st.allMailBadgeCount, mailsHasMore = hasMore, mailsLoadingMore = false)
+                            st.copy(mails = merged, mailsTotal = total, allMailBadgeCount = if (key == ALL_MAILBOX_KEY) total else st.allMailBadgeCount, mailsHasMore = hasMore, mailsLoadingMore = false).syncAllMail()
                         }
                     }
                     updated?.let { putMailboxCache(key, it) }
@@ -2541,10 +2551,9 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 .onSuccess { fresh ->
                     mapCachedMails { if (it.id == fresh.id) fresh else it }
                     _uiState.update { st ->
-                        st.copy(
+                        st.mapMail { if (it.id == fresh.id) fresh else it }.copy(
                             reloadingMailDetail = false,
                             selectedMail = fresh,
-                            mails = st.mails.map { if (it.id == fresh.id) fresh else it },
                             unknownMails = st.unknownMails.map { if (it.id == fresh.id) fresh else it },
                             trashState = st.trashState.mapMails { if (it.id == fresh.id) fresh else it },
                             spamState = st.spamState.mapMails { if (it.id == fresh.id) fresh else it },
@@ -2608,8 +2617,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                     mapCachedMails { if (it.id == mail.id) it.copy(isUnread = markUnread) else it }
                     if (!markUnread) dismissNotifs(setOf(mail.id))
                     _uiState.update { st ->
-                        st.copy(
-                            mails = st.mails.map { if (it.id == mail.id) it.copy(isUnread = markUnread) else it },
+                        st.mapMail { if (it.id == mail.id) it.copy(isUnread = markUnread) else it }.copy(
                             unknownMails = st.unknownMails.map { if (it.id == mail.id) it.copy(isUnread = markUnread) else it },
                             trashState = st.trashState.mapMails { if (it.id == mail.id) it.copy(isUnread = markUnread) else it },
                             spamState = st.spamState.mapMails { if (it.id == mail.id) it.copy(isUnread = markUnread) else it },
