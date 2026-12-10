@@ -53,7 +53,7 @@ const lightThemeOverrides = {
   },
   Card: {
     borderRadius: '12px',
-    color: '#ffffff',
+    color: '#ffffff', colorEmbedded: '#ffffff',
     borderColor: '#e2eae6',
   },
   Message: {
@@ -90,7 +90,7 @@ const darkThemeOverrides = {
   },
   Card: {
     borderRadius: '12px',
-    color: '#151f32',
+    color: '#151f32', colorEmbedded: '#151f32',
     borderColor: 'rgba(255, 255, 255, 0.09)',
   },
   Message: {
@@ -108,7 +108,7 @@ const darkThemeOverrides = {
   Dropdown: { color: '#1b273d' },
 }
 
-const blackThemeOverrides = { ...darkThemeOverrides, common: { ...darkThemeOverrides.common, bodyColor: '#000000', modalColor: '#1C1C1E', popoverColor: '#2C2C2E' }, Card: { ...darkThemeOverrides.Card, color: '#1C1C1E', borderColor: '#38383A' }, Drawer: { color: '#1C1C1E' }, Dialog: { color: '#1C1C1E' }, Popover: { color: '#2C2C2E' }, Dropdown: { color: '#2C2C2E' }, Notification: { color: '#2C2C2E' }, Input: { color: '#2C2C2E', colorFocus: '#2C2C2E' } }
+const blackThemeOverrides = { ...darkThemeOverrides, common: { ...darkThemeOverrides.common, bodyColor: '#000000', modalColor: '#1C1C1E', popoverColor: '#2C2C2E' }, Card: { ...darkThemeOverrides.Card, color: '#1C1C1E', colorEmbedded: '#1C1C1E', borderColor: '#38383A' }, Drawer: { color: '#1C1C1E' }, Dialog: { color: '#1C1C1E' }, Popover: { color: '#2C2C2E' }, Dropdown: { color: '#2C2C2E' }, Notification: { color: '#2C2C2E' }, Input: { color: '#2C2C2E', colorFocus: '#2C2C2E' } }
 const themeOverrides = computed(() => houseMode.value === 'black' ? blackThemeOverrides : isDark.value ? darkThemeOverrides : lightThemeOverrides)
 const localeConfig = computed(() => getNaiveLocaleConfig(isSupportedLocale(locale.value) ? locale.value : DEFAULT_LOCALE))
 const isMobile = useIsMobile()

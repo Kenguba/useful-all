@@ -7,6 +7,7 @@
 </p>
 
 ## v1.14.0(main)
+- fix: |frontend| embedded 卡面颜色按三态区分：补 Card colorEmbedded（浅 #ffffff / 深 #151f32 / 纯黑 #1C1C1E），此前未设导致深色与纯黑卡面同为 Naive 默认值
 - fix: |frontend| 深色态关掉顶部光晕：光晕只在浅色保留，深色与纯黑均为纯净深底，不再泛主题色
 - fix: |frontend| /user 登录卡 Y 轴居中改 flex 列壳（方案 A）：去掉 131px 魔数与 8px 偏心，layout-body 与用户页根容器改 flex column，登录容器 flex: 1 占满剩余高度并恒留上下 16px 安全间距，键盘弹起、短屏与页脚折行不再贴顶或溢出
 - chore: |frontend| 浮动标签参数演示搬移至 jpcard eg 例子库（eg/pages/floating-label/，登录与表单类），本仓删除 web/src/components/文档/浮动标签参数演示.html 及空「文档」文件夹，不再保留
