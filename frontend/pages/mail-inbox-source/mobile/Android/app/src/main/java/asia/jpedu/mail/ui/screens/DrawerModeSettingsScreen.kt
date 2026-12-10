@@ -122,7 +122,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.util.Calendar
 import asia.jpedu.mail.R
-import androidx.compose.runtime.produceState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.withContext
@@ -1854,11 +1853,11 @@ private fun PreviewWaterfallScene(paused: Boolean) {
     val measurer = rememberTextMeasurer()
     val flies = remember { wfBuildFlies() }
     val tint = remember { wfTintNow() }
-    val assets by produceState<Triple<WfPool, Bitmap, List<Bitmap>>?>(null, context) {
-        val v = withContext(Dispatchers.Default) {
+    var assets by remember(context) { mutableStateOf<Triple<WfPool, Bitmap, List<Bitmap>>?>(null) }
+    LaunchedEffect(context) {
+        assets = withContext(Dispatchers.Default) {
             Triple(WfPool(WfNoise(271828)), BitmapFactory.decodeResource(context.resources, R.drawable.drawer_preview_forest), listOf(wfSprite(132, 228, 42, 188, 244, 88, 222, 250, 138), wfSprite(218, 172, 38, 242, 212, 88, 250, 232, 142)))
         }
-        value = v
     }
     var backdrop by remember { mutableStateOf<Bitmap?>(null) }
     var timeSec by remember { mutableFloatStateOf(0f) }
