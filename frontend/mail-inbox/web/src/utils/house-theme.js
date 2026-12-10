@@ -1,38 +1,55 @@
 import { ref } from 'vue'
 
-/* ken 家主题家族：12 套主题逐值对齐公共件 SiteCommon 正本（useful-budget/frontend/shared/site-common.js）。
-   日夜三态：light / dark / black（纯黑底 #000000 + 独立中性黑表面套，见 assets/house.css 的 [data-black] 段，不沿用深色藏青套）。
-   偏好存储家族口径：本站 localStorage（mail-theme-idx / mail-mode，mail-dark 为旧键同步）
-   + 跨子域名 Cookie A 双写，A 优先；A 第 2 位 0 深色 / 1 浅色 / 2 纯黑，主题号只许 1–12。 */
+/* ken 家主题家族：12 套强调色 + 日夜三态单点真源（light 中性 / dark 藏青 / black 苹果阶梯）。
+   12 色仅换强调色，不偏底色与卡面；偏好存储沿用 localStorage + 跨子域名 Cookie A 双写（A 优先）。 */
 
 export const HOUSE_THEMES = [
-    { name: "01 · 冰川晴空", nameEn: "01 · Glacier Sky", orb1: "#BCE0FD", orb2: "#93C5FD", orb3: "#DBEAFE", refreshBg: "#60A5FA", sendCircleBg: "#9CCAF9", accent: "#1989AC", tagBg: "#EBF5FF", tagText: "#1D4ED8", pageBg: "#EEF6FA", glow: "rgba(147, 197, 253, 0.49)" },
-    { name: "02 · 薄荷微风", nameEn: "02 · Mint Breeze", orb1: "#A7F3D0", orb2: "#6EE7B7", orb3: "#D1FAE5", refreshBg: "#34D399", sendCircleBg: "#86EFAC", accent: "#059669", tagBg: "#ECFDF5", tagText: "#047857", pageBg: "#F2FBF7", glow: "rgba(110, 231, 183, 0.47)" },
-    { name: "03 · 极光青蓝", nameEn: "03 · Aurora Cyan", orb1: "#A5F3FC", orb2: "#818CF8", orb3: "#C7D2FE", refreshBg: "#6366F1", sendCircleBg: "#A5B4FC", accent: "#4F46E5", tagBg: "#EEF2FF", tagText: "#4338CA", pageBg: "#F4F6FC", glow: "rgba(129, 140, 248, 0.45)" },
-    { name: "04 · 抹茶森屿", nameEn: "04 · Matcha Isle", orb1: "#D9F99D", orb2: "#86EFAC", orb3: "#BBF7D0", refreshBg: "#4ADE80", sendCircleBg: "#BEF264", accent: "#16A34A", tagBg: "#F0FDF4", tagText: "#15803D", pageBg: "#F6FAF5", glow: "rgba(134, 239, 172, 0.47)" },
-    { name: "05 · 碧海晴空", nameEn: "05 · Azure Lagoon", orb1: "#99F6E4", orb2: "#7DD3FC", orb3: "#BAE6FD", refreshBg: "#2DD4BF", sendCircleBg: "#67E8F9", accent: "#0D9488", tagBg: "#F0FDFA", tagText: "#0F766E", pageBg: "#F2F9FA", glow: "rgba(125, 211, 252, 0.47)" },
-    { name: "06 · 深海星雾", nameEn: "06 · Mist Slate", orb1: "#CBD5E1", orb2: "#93C5FD", orb3: "#E2E8F0", refreshBg: "#64748B", sendCircleBg: "#CBD5E1", accent: "#334155", tagBg: "#F1F5F9", tagText: "#1E293B", pageBg: "#F5F7FA", glow: "rgba(148, 163, 184, 0.43)" },
-    { name: "07 · 星云幻紫", nameEn: "07 · Nebula Violet", orb1: "#E9D5FF", orb2: "#C4B5FD", orb3: "#DDD6FE", refreshBg: "#8B5CF6", sendCircleBg: "#A396F8", accent: "#6D28D9", tagBg: "#F3E8FF", tagText: "#6D28D9", pageBg: "#F8F5FD", glow: "rgba(167, 139, 250, 0.49)" },
-    { name: "08 · 蜜桃乌龙", nameEn: "08 · Peach Oolong", orb1: "#FBCFE8", orb2: "#FDA4AF", orb3: "#FCE7F3", refreshBg: "#F472B6", sendCircleBg: "#F9A8D4", accent: "#DB2777", tagBg: "#FDF2F8", tagText: "#BE185D", pageBg: "#FDF6F9", glow: "rgba(244, 114, 182, 0.45)" },
-    { name: "09 · 晨曦微光", nameEn: "09 · Dawn Amber", orb1: "#FDE68A", orb2: "#FDBA74", orb3: "#FEF3C7", refreshBg: "#FB923C", sendCircleBg: "#FCD34D", accent: "#EA580C", tagBg: "#FFF7ED", tagText: "#C2410C", pageBg: "#FCF9F4", glow: "rgba(251, 146, 60, 0.46)" },
-    { name: "10 · 落日粉紫", nameEn: "10 · Sunset Glow", orb1: "#F5D0FE", orb2: "#FECDD3", orb3: "#FAE8FF", refreshBg: "#C084FC", sendCircleBg: "#F0ABFC", accent: "#9333EA", tagBg: "#FAF5FF", tagText: "#7E22CE", pageBg: "#FAF6FC", glow: "rgba(192, 132, 252, 0.46)" },
-    { name: "11 · 香槟流金", nameEn: "11 · Champagne Gold", orb1: "#FEF08A", orb2: "#FDE047", orb3: "#FEF9C3", refreshBg: "#EAB308", sendCircleBg: "#FDE047", accent: "#CA8A04", tagBg: "#FEFCE8", tagText: "#A16207", pageBg: "#FAF9F2", glow: "rgba(234, 179, 8, 0.43)" },
-    { name: "12 · 幻彩全息", nameEn: "12 · Gemini Holo", isHolo: true, orb1: "#8FDBB8", orb2: "#9CC8F7", orb3: "#B9CFF8", refreshBg: "#4FA8F6", sendCircleBg: "#9EE0C5", accent: "#1989AC", tagBg: "#E6F4EA", tagText: "#137333", pageBg: "#F2F8FA", glow: "rgba(143, 219, 184, 0.54)" },
+    { name: "01 · 冰川晴空", nameEn: "01 · Glacier Sky", orb1: "#BCE0FD", orb2: "#93C5FD", refreshBg: "#60A5FA", accent: "#1989AC" },
+    { name: "02 · 薄荷微风", nameEn: "02 · Mint Breeze", orb1: "#A7F3D0", orb2: "#6EE7B7", refreshBg: "#34D399", accent: "#059669" },
+    { name: "03 · 极光青蓝", nameEn: "03 · Aurora Cyan", orb1: "#A5F3FC", orb2: "#818CF8", refreshBg: "#6366F1", accent: "#4F46E5" },
+    { name: "04 · 抹茶森屿", nameEn: "04 · Matcha Isle", orb1: "#D9F99D", orb2: "#86EFAC", refreshBg: "#4ADE80", accent: "#16A34A" },
+    { name: "05 · 碧海晴空", nameEn: "05 · Azure Lagoon", orb1: "#99F6E4", orb2: "#7DD3FC", refreshBg: "#2DD4BF", accent: "#0D9488" },
+    { name: "06 · 深海星雾", nameEn: "06 · Mist Slate", orb1: "#CBD5E1", orb2: "#93C5FD", refreshBg: "#64748B", accent: "#334155" },
+    { name: "07 · 星云幻紫", nameEn: "07 · Nebula Violet", orb1: "#E9D5FF", orb2: "#C4B5FD", refreshBg: "#8B5CF6", accent: "#6D28D9" },
+    { name: "08 · 蜜桃乌龙", nameEn: "08 · Peach Oolong", orb1: "#FBCFE8", orb2: "#FDA4AF", refreshBg: "#F472B6", accent: "#DB2777" },
+    { name: "09 · 晨曦微光", nameEn: "09 · Dawn Amber", orb1: "#FDE68A", orb2: "#FDBA74", refreshBg: "#FB923C", accent: "#EA580C" },
+    { name: "10 · 落日粉紫", nameEn: "10 · Sunset Glow", orb1: "#F5D0FE", orb2: "#FECDD3", refreshBg: "#C084FC", accent: "#9333EA" },
+    { name: "11 · 香槟流金", nameEn: "11 · Champagne Gold", orb1: "#FEF08A", orb2: "#FDE047", refreshBg: "#EAB308", accent: "#CA8A04" },
+    { name: "12 · 幻彩全息", nameEn: "12 · Gemini Holo", orb1: "#8FDBB8", orb2: "#9CC8F7", refreshBg: "#4FA8F6", accent: "#1989AC" },
 ]
 
-export const DEFAULT_THEME_IDX = 11
+const DEFAULT_THEME_IDX = 11
+const FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif'
+
+export const MODE_SURFACES = {
+    light: {
+        bg: '#F5F7FA', card: '#FFFFFF', sub: '#F6F8FB', input: '#FFFFFF',
+        border: '#E2E8F0', divider: 'rgba(226, 232, 240, 0.9)',
+        notif: 'rgba(255, 255, 255, 0.96)', msgShadow: '0 6px 24px rgba(15, 23, 42, 0.14)',
+    },
+    dark: {
+        bg: '#090D16', card: '#151F32', sub: '#1B273D', input: '#1B273D',
+        border: 'rgba(255, 255, 255, 0.09)', divider: 'rgba(255, 255, 255, 0.09)',
+        notif: 'rgba(21, 31, 50, 0.96)', msgShadow: '0 6px 24px rgba(0, 0, 0, 0.5)',
+    },
+    black: {
+        bg: '#000000', card: '#1C1C1E', sub: '#2C2C2E', input: '#2C2C2E',
+        border: '#38383A', divider: '#38383A',
+        notif: '#2C2C2E', msgShadow: '0 6px 24px rgba(0, 0, 0, 0.7)',
+    },
+}
 
 export const houseThemeIdx = ref(DEFAULT_THEME_IDX)
 
 /* ---------- Cookie A（家族跨子域名偏好：语言位 + 日夜位 + 主题号 1–12） ---------- */
-export function readCookieARaw() {
+function readCookieARaw() {
     try {
         const m = document.cookie.match(/(?:^|;\s*)A=(\d+)(?:;|$)/)
         return m ? m[1] : null
     } catch (e) { return null }
 }
 
-export function readCookieA() {
+function readCookieA() {
     const v = readCookieARaw()
     if (!v || v.length < 3) return null
     const t = parseInt(v.slice(2), 10)
@@ -61,8 +78,6 @@ function writeCookieA({ langBit, mode, dark, idx }) {
     } catch (e) { /* ignore */ }
 }
 
-/* 读取初始偏好：Cookie A 优先，其次 localStorage，最后默认。
-   已存主题号越界（如旧 13）一律回落默认 11，且下一次 persist 会把 A 改写为合法值，不再写出 13 */
 export function readHousePref() {
     let idx = DEFAULT_THEME_IDX, mode = null
     try {
@@ -94,12 +109,35 @@ export function persistHousePref({ idx, dark, mode, locale } = {}) {
         }
     } catch (e) { /* ignore */ }
     const patch = { idx, mode: effMode }
-    /* 语言位只有 0 中 / 1 英：zh 写 0、en 写 1，其他语言不传 langBit，A 语言位保持原值不动 */
     if (locale !== undefined) patch.langBit = locale === "en" ? "1" : (locale === "zh" ? "0" : undefined)
     writeCookieA(patch)
 }
 
-/* ---------- 主题应用：写 CSS 变量（与 ipc applyTheme 同一组变量） ---------- */
+/* ---------- 颜色混合与深色强调色对比度保底 ---------- */
+export function mixHex(hex, target, ratio) {
+    const p = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]
+    try {
+        const a = p(hex), b = p(target)
+        const c = a.map((v, i) => Math.round(v + (b[i] - v) * ratio))
+        return "#" + c.map((v) => v.toString(16).padStart(2, "0")).join("")
+    } catch (e) { return hex }
+}
+
+function relLuminance(hex) {
+    const ch = [1, 3, 5].map((i) => {
+        const v = parseInt(hex.slice(i, i + 2), 16) / 255
+        return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)
+    })
+    return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2]
+}
+
+export function resolveAccent(hex, dark) {
+    if (!dark) return hex
+    const l = relLuminance(hex)
+    return l < 0.08 ? mixHex(hex, "#FFFFFF", 0.45) : l < 0.22 ? mixHex(hex, "#FFFFFF", 0.35) : hex
+}
+
+/* ---------- 主题应用：写 CSS 变量 + Naive UI 单点覆盖 ---------- */
 export const houseMode = ref("light")
 
 export function applyHouseTheme(idx, modeOrDark) {
@@ -107,36 +145,86 @@ export function applyHouseTheme(idx, modeOrDark) {
     if (!t || typeof document === "undefined") return
     const mode = modeOrDark === undefined ? houseMode.value
         : typeof modeOrDark === "string" ? modeOrDark : (modeOrDark ? "dark" : "light")
+    const s = MODE_SURFACES[mode] || MODE_SURFACES.light
+    const dark = mode !== "light"
     const root = document.documentElement
     root.style.setProperty("--orb-color-1", t.orb1)
     root.style.setProperty("--orb-color-2", t.orb2)
-    root.style.setProperty("--orb-color-3", t.orb3 || t.orb1)
-    root.style.setProperty("--refresh-btn-bg", t.refreshBg)
-    root.style.setProperty("--send-circle-bg", t.sendCircleBg)
-    root.style.setProperty("--theme-accent", t.accent)
-    root.style.setProperty("--theme-tag-bg", t.tagBg)
-    root.style.setProperty("--theme-tag-text", t.tagText)
-    root.style.setProperty("--search-glow", t.glow)
-    if (t.isHolo) root.setAttribute("data-holo", "true"); else root.removeAttribute("data-holo")
+    root.style.setProperty("--theme-accent", resolveAccent(t.accent, dark))
+    root.style.setProperty("--page-bg", s.bg)
     if (mode === "black") {
         root.setAttribute("data-dark", "true")
         root.setAttribute("data-black", "true")
-        root.style.setProperty("--page-bg", "#000000")
     } else if (mode === "dark") {
         root.setAttribute("data-dark", "true")
         root.removeAttribute("data-black")
-        root.style.setProperty("--page-bg", "#090D16")
     } else {
         root.removeAttribute("data-dark")
         root.removeAttribute("data-black")
-        root.style.setProperty("--page-bg", t.pageBg)
     }
     const mt = document.querySelector('meta[name="theme-color"]')
     if (mt) {
-        /* 首个 meta 原带 media=(prefers-color-scheme: light)：系统深色时它不生效、会输给第二条静态深色 meta，
-           导致切换三态后浏览器头部不跟色。摘掉 media 让它成为无条件值，切换即同步 */
         mt.removeAttribute("media")
-        mt.setAttribute("content", mode === "black" ? "#000000" : mode === "dark" ? "#090D16" : t.pageBg)
+        mt.setAttribute("content", s.bg)
+    }
+}
+
+export function buildNaiveThemeOverrides(mode, accentHex) {
+    const s = MODE_SURFACES[mode] || MODE_SURFACES.light
+    const dark = mode !== "light"
+    const p = resolveAccent(accentHex || "#1989AC", dark)
+    const pHover = dark ? mixHex(p, "#FFFFFF", 0.14) : mixHex(p, "#000000", 0.12)
+    const pPress = dark ? mixHex(p, "#000000", 0.14) : mixHex(p, "#000000", 0.22)
+    return {
+        common: {
+            primaryColor: p,
+            primaryColorHover: pHover,
+            primaryColorPressed: pPress,
+            primaryColorSuppl: pHover,
+            infoColor: dark ? '#5b93b8' : '#33698c',
+            infoColorHover: dark ? '#6fa5c9' : '#3d7ca6',
+            infoColorPressed: dark ? '#4a7ea3' : '#2a5878',
+            infoColorSuppl: dark ? '#6fa5c9' : '#3d7ca6',
+            successColor: dark ? '#3cb179' : '#1e9e6a',
+            successColorHover: dark ? '#4ec48c' : '#25b47b',
+            successColorPressed: dark ? '#2f9967' : '#178257',
+            successColorSuppl: dark ? '#4ec48c' : '#25b47b',
+            borderRadius: '10px',
+            borderRadiusSmall: '8px',
+            fontFamily: FONT_FAMILY,
+            bodyColor: s.bg,
+            cardColor: s.card,
+            modalColor: s.card,
+            popoverColor: s.sub,
+            tableColor: s.card,
+            tableHeaderColor: s.sub,
+            borderColor: s.border,
+            dividerColor: s.divider,
+        },
+        Card: {
+            borderRadius: '16px',
+            color: s.card,
+            colorEmbedded: s.card,
+            colorModal: s.card,
+            colorEmbeddedModal: s.sub,
+            colorPopover: s.sub,
+            colorEmbeddedPopover: s.sub,
+            borderColor: s.border,
+        },
+        Dialog: { borderRadius: '14px', color: s.card },
+        Modal: { color: s.card },
+        Drawer: { color: s.card },
+        Popover: { borderRadius: '12px', color: s.sub },
+        Dropdown: { borderRadius: '12px', color: s.sub },
+        Notification: { borderRadius: '14px', color: s.notif },
+        Message: {
+            padding: '10px 18px',
+            borderRadius: '12px',
+            maxWidth: 'min(560px, 90vw)',
+            boxShadow: s.msgShadow,
+        },
+        Input: { color: s.input, colorFocus: s.input },
+        Tabs: { colorSegment: s.sub },
     }
 }
 
@@ -150,14 +238,4 @@ export function setHouseMode(mode) {
     if (mode !== "light" && mode !== "dark" && mode !== "black") return
     houseMode.value = mode
     persistHousePref({ mode })
-}
-
-/* 颜色混合（深色模式主色提亮用） */
-export function mixHex(hex, target, ratio) {
-    const p = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]
-    try {
-        const a = p(hex), b = p(target)
-        const c = a.map((v, i) => Math.round(v + (b[i] - v) * ratio))
-        return "#" + c.map((v) => v.toString(16).padStart(2, "0")).join("")
-    } catch (e) { return hex }
 }

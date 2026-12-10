@@ -7,6 +7,7 @@
 </p>
 
 ## v1.14.0(main)
+- feat: |frontend| 全站风格统一 Batch 1：单点设计令牌收口（MODE_SURFACES + buildNaiveThemeOverrides），12 色主题联动 Naive UI 主色且深色/纯黑态暗强调色自动提亮保对比度，浅色底色去偏色统一中性 #F5F7FA，圆角阶梯升级卡片 16px / 弹窗 14px / 按钮输入 10px，补全 Card colorEmbeddedModal/Popover 等全量嵌入式表面色，清理 12 个零引用 CSS 变量与 7 个冗余主题字段，.nav-menu-title 字重 700 改 600
 - fix: |frontend| 规范审计小修：全站等宽数字 tnum、长按抑制原生 callout、下拉刷新抑制，品牌与面板标题字重 800 改 600
 - fix: |frontend| 全站滚动条隐藏收口：house.css 全局规则覆盖横竖滚动、弹窗、面板与表格，滚动保留；删 ipc-panel 局部冗余规则
 - fix: |frontend| embedded 卡面颜色按三态区分：补 Card colorEmbedded（浅 #ffffff / 深 #151f32 / 纯黑 #1C1C1E），此前未设导致深色与纯黑卡面同为 Naive 默认值

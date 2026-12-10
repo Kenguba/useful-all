@@ -13,7 +13,7 @@ import { api } from './api'
 import { getNaiveLocaleConfig } from './i18n/naive-locale'
 import { DEFAULT_LOCALE, isSupportedLocale } from './i18n/utils'
 import { APP_CONFIG } from './config'
-import { HOUSE_THEMES, houseThemeIdx, houseMode, applyHouseTheme, readHousePref, mixHex } from './utils/house-theme'
+import { HOUSE_THEMES, houseThemeIdx, houseMode, applyHouseTheme, readHousePref, buildNaiveThemeOverrides } from './utils/house-theme'
 
 const {
   isDark, useSideMargin, telegramApp, isTelegram
@@ -30,86 +30,7 @@ const adSlot = APP_CONFIG.GOOGLE_AD_SLOT;
 const { locale } = useI18n({ useScope: 'global' });
 const theme = computed(() => isDark.value ? darkTheme : null)
 
-const FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif'
-
-const lightThemeOverrides = {
-  common: {
-    primaryColor: '#0c5a43',
-    primaryColorHover: '#0e6d51',
-    primaryColorPressed: '#084733',
-    primaryColorSuppl: '#0e6d51',
-    infoColor: '#33698c',
-    infoColorHover: '#3d7ca6',
-    infoColorPressed: '#2a5878',
-    infoColorSuppl: '#3d7ca6',
-    successColor: '#1e9e6a',
-    successColorHover: '#25b47b',
-    successColorPressed: '#178257',
-    successColorSuppl: '#25b47b',
-    borderRadius: '8px',
-    borderRadiusSmall: '6px',
-    fontFamily: FONT_FAMILY,
-    bodyColor: '#f3f8fa',
-  },
-  Card: {
-    borderRadius: '12px',
-    color: '#ffffff', colorEmbedded: '#ffffff',
-    borderColor: '#e2eae6',
-  },
-  Message: {
-    padding: '10px 18px',
-    borderRadius: '10px',
-    maxWidth: 'min(560px, 90vw)',
-    boxShadow: '0 6px 24px rgba(6, 32, 24, 0.14)',
-  },
-  Notification: {
-    color: 'rgba(233, 243, 252, 0.94)',
-  },
-}
-
-const darkThemeOverrides = {
-  common: {
-    primaryColor: '#35b184',
-    primaryColorHover: '#4cc298',
-    primaryColorPressed: '#2a9673',
-    primaryColorSuppl: '#4cc298',
-    infoColor: '#5b93b8',
-    infoColorHover: '#6fa5c9',
-    infoColorPressed: '#4a7ea3',
-    infoColorSuppl: '#6fa5c9',
-    successColor: '#3cb179',
-    successColorHover: '#4ec48c',
-    successColorPressed: '#2f9967',
-    successColorSuppl: '#4ec48c',
-    borderRadius: '8px',
-    borderRadiusSmall: '6px',
-    fontFamily: FONT_FAMILY,
-    bodyColor: '#090d16',
-    modalColor: '#151f32',
-    popoverColor: '#1b273d',
-  },
-  Card: {
-    borderRadius: '12px',
-    color: '#151f32', colorEmbedded: '#151f32',
-    borderColor: 'rgba(255, 255, 255, 0.09)',
-  },
-  Message: {
-    padding: '10px 18px',
-    borderRadius: '10px',
-    maxWidth: 'min(560px, 90vw)',
-    boxShadow: '0 6px 24px rgba(0, 0, 0, 0.5)',
-  },
-  Notification: {
-    color: 'rgba(21, 41, 66, 0.94)',
-  },
-  Drawer: { color: '#151f32' },
-  Dialog: { color: '#151f32' },
-  Popover: { color: '#1b273d' },
-  Dropdown: { color: '#1b273d' },
-}
-
-const blackThemeOverrides = { ...darkThemeOverrides, common: { ...darkThemeOverrides.common, bodyColor: '#000000', modalColor: '#1C1C1E', popoverColor: '#2C2C2E' }, Card: { ...darkThemeOverrides.Card, color: '#1C1C1E', colorEmbedded: '#1C1C1E', borderColor: '#38383A' }, Drawer: { color: '#1C1C1E' }, Dialog: { color: '#1C1C1E' }, Popover: { color: '#2C2C2E' }, Dropdown: { color: '#2C2C2E' }, Notification: { color: '#2C2C2E' }, Input: { color: '#2C2C2E', colorFocus: '#2C2C2E' } }
-const themeOverrides = computed(() => houseMode.value === 'black' ? blackThemeOverrides : isDark.value ? darkThemeOverrides : lightThemeOverrides)
+const themeOverrides = computed(() => buildNaiveThemeOverrides(houseMode.value, HOUSE_THEMES[houseThemeIdx.value]?.accent || '#1989AC'))
 const localeConfig = computed(() => getNaiveLocaleConfig(isSupportedLocale(locale.value) ? locale.value : DEFAULT_LOCALE))
 const isMobile = useIsMobile()
 const showSideMargin = computed(() => !isMobile.value && useSideMargin.value);

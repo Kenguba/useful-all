@@ -7,6 +7,7 @@
 </p>
 
 ## v1.14.0(main)
+- feat: |frontend| Site-wide style unification Batch 1: unified single-source design tokens (MODE_SURFACES + buildNaiveThemeOverrides), linked all 12 themes to Naive UI primary colors with dark/pure-black contrast auto-brightening, neutralized light page background to #F5F7FA, adopted 16px card / 14px modal / 10px button-input radius scale, covered all Card colorEmbeddedModal/Popover surfaces, removed 12 zero-ref CSS vars and 7 dead theme fields, aligned .nav-menu-title weight 700 to 600
 - fix: |frontend| Spec-audit small fixes: tabular numerals site-wide, long-press native callout suppressed, pull-to-refresh suppressed, brand and panel title weight 800 to 600
 - fix: |frontend| Scrollbars hidden site-wide: a global house.css rule covers vertical/horizontal scrolling, dialogs, panels and tables while keeping scroll; redundant ipc-panel local rules removed
 - fix: |frontend| Embedded card surface now follows the three modes: Card colorEmbedded set per mode (light #ffffff / dark #151f32 / black #1C1C1E); it was unset, so dark and black cards shared the Naive default

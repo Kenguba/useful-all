@@ -81,7 +81,7 @@ const display = computed(() => (props.mask && !revealed.value)
     padding: 0;
     min-width: 0;
     border: 1px solid color-mix(in srgb, var(--text-muted) 45%, transparent);
-    border-radius: 8px;
+    border-radius: var(--rd-md, 10px);
     pointer-events: none;
     transition: border-color .18s var(--ease-out);
 }
