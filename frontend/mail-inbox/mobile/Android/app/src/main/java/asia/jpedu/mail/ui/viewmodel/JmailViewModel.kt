@@ -421,7 +421,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         if (mailboxCache.size > MAX_MAILBOX_CACHE_SIZE) mailboxCache.keys.firstOrNull()?.let { mailboxCache.remove(it) }
     }
 
-    private fun snapOf(items: List<ParsedMail>, total: Int, hasMore: Boolean) = MailListSnapshot(System.currentTimeMillis(), total, hasMore, items.map(ParsedMail::toListItemSnapshot))
+    private fun snapOf(items: List<ParsedMail>, total: Int, hasMore: Boolean) = MailListSnapshot(savedAt=System.currentTimeMillis(), total, hasMore, items.map(ParsedMail::toListItemSnapshot))
     private fun persistMailSnapshot(bucketKey: String, items: List<ParsedMail>, total: Int, hasMore: Boolean) {
         if (bucketKey.startsWith("s:")) return
         val acct = canonicalKey() ?: return; val ep = sessionEpoch; val s = snapOf(items, total, hasMore)
