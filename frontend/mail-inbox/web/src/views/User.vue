@@ -20,7 +20,7 @@ const { t: userMailT } = useScopedI18n('views.user.UserSendBox')
 </script>
 
 <template>
-    <div v-if="showUserSystem">
+    <div v-if="showUserSystem" class="user-page">
         <UserBar />
         <n-tabs v-if="userSettings.user_email" type="card" v-model:value="userTab" :placement="globalTabplacement">
             <n-tab-pane name="address_management" :tab="t('address_management')">
@@ -44,3 +44,7 @@ const { t: userMailT } = useScopedI18n('views.user.UserSendBox')
         </n-tabs>
     </div>
 </template>
+
+<style scoped>
+.user-page { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+</style>

@@ -25,25 +25,23 @@ onMounted(async () => {
 </script>
 
 <template>
-    <div>
-        <n-card :bordered="false" embedded v-if="!userSettings.fetched">
-            <n-skeleton style="height: 50vh" />
-        </n-card>
-        <div v-else-if="userSettings.user_email">
-            <n-alert type="success" :show-icon="false" :bordered="false">
-                <span>
-                    <b>{{ t('currentUser') }} <b>{{ userSettings.user_email }}</b></b>
-                </span>
+    <n-card :bordered="false" embedded v-if="!userSettings.fetched">
+        <n-skeleton style="height: 50vh" />
+    </n-card>
+    <div v-else-if="userSettings.user_email">
+        <n-alert type="success" :show-icon="false" :bordered="false">
+            <span>
+                <b>{{ t('currentUser') }} <b>{{ userSettings.user_email }}</b></b>
+            </span>
+        </n-alert>
+    </div>
+    <div v-else class="login-center">
+        <n-card :bordered="false" embedded style="max-width: 600px;" content-style="padding: 10px 24px 14px">
+            <n-alert v-if="userJwt && userSettings.fetchFailed" type="warning" :show-icon="false" :bordered="false" closable>
+                <span>{{ t('fetchUserSettingsError') }}</span>
             </n-alert>
-        </div>
-        <div v-else class="login-center">
-            <n-card :bordered="false" embedded style="max-width: 600px;" content-style="padding: 10px 24px 14px">
-                <n-alert v-if="userJwt && userSettings.fetchFailed" type="warning" :show-icon="false" :bordered="false" closable>
-                    <span>{{ t('fetchUserSettingsError') }}</span>
-                </n-alert>
-                <UserLogin />
-            </n-card>
-        </div>
+            <UserLogin />
+        </n-card>
     </div>
 </template>
 
@@ -59,6 +57,8 @@ onMounted(async () => {
     text-align: center;
     place-items: center;
     justify-content: center;
-    min-height: calc(100dvh - 131px);
+    flex: 1;
+    padding: 16px 0;
+    box-sizing: border-box;
 }
 </style>
