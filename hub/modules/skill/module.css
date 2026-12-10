@@ -1,4 +1,0 @@
-/* Hub shell adapter for the skill module — THIN LAYER ONLY.
- * All app styles live in the single shared source, frontend/shared/skill.css;
- * the shell links that file directly, in parallel with this one (hub.js
- * loadCssOnce) — no @import chain. The standalone page links the same file. */
