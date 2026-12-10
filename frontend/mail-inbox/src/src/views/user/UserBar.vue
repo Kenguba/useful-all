@@ -36,7 +36,7 @@ onMounted(async () => {
                 </span>
             </n-alert>
         </div>
-        <div v-else class="center">
+        <div v-else class="login-center">
             <n-card :bordered="false" embedded style="max-width: 600px;" content-style="padding: 10px 24px 14px">
                 <n-alert v-if="userJwt && userSettings.fetchFailed" type="warning" :show-icon="false" :bordered="false" closable>
                     <span>{{ t('fetchUserSettingsError') }}</span>
@@ -54,7 +54,7 @@ onMounted(async () => {
     text-align: center;
 }
 
-.center {
+.login-center {
     display: flex;
     text-align: center;
     place-items: center;
