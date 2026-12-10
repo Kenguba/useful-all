@@ -7,12 +7,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>jpedu 邮箱</title>
   <meta name="description" content="jpedu 邮箱">
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F3F8FA">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F5F7FA">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#090D16">
   <script>
-    /* 首帧防闪（pan/ip 家族同口径）：Vue 接管前先按 Cookie A / localStorage 写好明暗与主题变量 */
+    /* 首帧防闪：Vue 接管前按 Cookie A / localStorage 写好三态中性底色与 12 色强调色 */
     (function () {
-      var T = [["#1989AC", "#EEF6FA"], ["#059669", "#F2FBF7"], ["#4F46E5", "#F4F6FC"], ["#16A34A", "#F6FAF5"], ["#0D9488", "#F2F9FA"], ["#334155", "#F5F7FA"], ["#6D28D9", "#F8F5FD"], ["#DB2777", "#FDF6F9"], ["#EA580C", "#FCF9F4"], ["#9333EA", "#FAF6FC"], ["#CA8A04", "#FAF9F2"], ["#1989AC", "#F2F8FA"]];
+      var T = ["#1989AC", "#059669", "#4F46E5", "#16A34A", "#0D9488", "#334155", "#6D28D9", "#DB2777", "#EA580C", "#9333EA", "#CA8A04", "#1989AC"];
       var idx = 11, dark = null, black = false;
       try {
         var li = localStorage.getItem("mail-theme-idx"); if (li !== null) { var n = parseInt(li, 10); if (n >= 0 && n < 12) idx = n; }
@@ -22,12 +22,12 @@
         if (m) { var v = m[1], t = parseInt(v.slice(2), 10); if (t >= 1 && t <= 12) idx = t - 1; if (v.charAt(1) === "0") { dark = true; black = false; } else if (v.charAt(1) === "2") { dark = true; black = true; } else if (v.charAt(1) === "1") { dark = false; black = false; } }
       } catch (e) { }
       if (dark === null) dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-      var r = document.documentElement, th = T[idx] || T[11];
-      if (black) { r.setAttribute("data-dark", "true"); r.setAttribute("data-black", "true"); r.style.setProperty("--page-bg", "#000000"); }
-      else if (dark) { r.setAttribute("data-dark", "true"); r.style.setProperty("--page-bg", "#090D16"); }
-      else { r.style.setProperty("--page-bg", th[1]); }
-      r.style.setProperty("--theme-accent", th[0]);
-      r.style.backgroundColor = black ? "#000000" : dark ? "#090D16" : th[1];
+      var r = document.documentElement, bg = black ? "#000000" : dark ? "#090D16" : "#F5F7FA";
+      if (black) { r.setAttribute("data-dark", "true"); r.setAttribute("data-black", "true"); }
+      else if (dark) { r.setAttribute("data-dark", "true"); }
+      r.style.setProperty("--page-bg", bg);
+      r.style.setProperty("--theme-accent", T[idx] || T[11]);
+      r.style.backgroundColor = bg;
     })();
   </script>
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -37,8 +37,8 @@
   <link rel="apple-touch-icon" href="/logo.png">
   <script id="app-config" type="application/json">{"API_BASE": "https://mail-api.jpedu.asia", "DEFAULT_LANG": "zh"}</script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script>
-  <script type="module" crossorigin src="/assets/index-DCi-8nQc.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-B_XhvciW.css">
+  <script type="module" crossorigin src="/assets/index-BhkgnwAT.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-BIMaMoiB.css">
 <link rel="manifest" href="/manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="/registerSW.js"></script></head>
 
 <body>
