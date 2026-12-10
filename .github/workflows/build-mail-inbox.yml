@@ -1,0 +1,103 @@
+name: Build mail inbox
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'frontend/mail-inbox-src/**'
+      - '.github/workflows/build-mail-inbox.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: build-mail-inbox
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.10.0
+          run_install: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: frontend/mail-inbox-src/pnpm-lock.yaml
+
+      - name: Restore binary public assets
+        run: |
+          set -euo pipefail
+          mkdir -p frontend/mail-inbox-src/public
+          cp frontend/pages/mail-inbox/favicon.ico frontend/mail-inbox-src/public/favicon.ico
+          cp frontend/pages/mail-inbox/logo.png frontend/mail-inbox-src/public/logo.png
+          test -s frontend/mail-inbox-src/public/favicon.ico
+          test -s frontend/mail-inbox-src/public/logo.png
+
+      - name: Install dependencies
+        working-directory: frontend/mail-inbox-src
+        run: pnpm install --frozen-lockfile
+
+      - name: Build pages bundle
+        working-directory: frontend/mail-inbox-src
+        run: pnpm run build:pages
+
+      - name: Prepare and verify bundle
+        working-directory: frontend/mail-inbox-src
+        run: |
+          set -euo pipefail
+          cp dist/index.html dist/404.html
+          test -s dist/index.html
+          test -s dist/404.html
+          test -s dist/favicon.ico
+          test -s dist/logo.png
+          test -s dist/manifest.webmanifest
+          grep -Fq '"API_BASE": "https://mail-api.jpedu.asia"' dist/index.html
+          entry_js=$(grep -o 'assets/[^" ]*\.js' dist/index.html | head -n 1)
+          entry_css=$(grep -o 'assets/[^" ]*\.css' dist/index.html | head -n 1)
+          test -n "$entry_js"
+          test -n "$entry_css"
+          test -s "dist/$entry_js"
+          test -s "dist/$entry_css"
+          compgen -G 'dist/assets/mail_parser_wasm_bg-*.wasm' > /dev/null
+          echo "entry_js=$entry_js"
+          echo "entry_css=$entry_css"
+          find dist -type f | sort
+
+      - name: Sync bundle to Pages output
+        run: |
+          set -euo pipefail
+          rsync -a --delete frontend/mail-inbox-src/dist/ frontend/pages/mail-inbox/
+          git status --short -- frontend/pages/mail-inbox
+
+      - name: Commit bundle if changed
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- frontend/pages/mail-inbox && [ -z "$(git ls-files --others --exclude-standard -- frontend/pages/mail-inbox)" ]; then
+            echo 'Mail inbox bundle unchanged.'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A -- frontend/pages/mail-inbox
+          git commit -m 'build: mail inbox from source'
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Dispatch Pages deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main
