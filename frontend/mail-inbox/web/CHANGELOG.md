@@ -7,6 +7,7 @@
 </p>
 
 ## v1.14.0(main)
+- chore: |frontend| 浮动标签参数演示搬移至 jpcard eg 例子库（eg/pages/floating-label/，登录与表单类），本仓删除 web/src/components/文档/浮动标签参数演示.html 及空「文档」文件夹，不再保留
 - chore: |frontend| 网页邮箱目录改名：外层 frontend/mail-inbox/src/ 改为 frontend/mail-inbox/web/ 与 mobile 成对，消除 src/src 嵌套，内层 Vite 源码目录 web/src/ 不变；打包 workflow 与仓内路径引用同步更新；新增浮动标签参数演示 web/src/components/文档/浮动标签参数演示.html
 - fix: |frontend| /user 登录卡类名碰撞修复：外层居中容器与卡内 UserLogin 根元素同名 center，Vue scoped 下容器 min-height 泄漏进卡内把卡片顶满全高、表单在卡内居中；容器改独有类名 login-center 切断泄漏，卡片高度贴合内容、整卡在顶栏与页脚之间居中
 - fix: |frontend| /user 登录卡在 Y 轴居中：容器占满顶栏与页脚之间的剩余高度（100dvh 减 131px）并垂直居中，不再贴顶、下方留大片空白
