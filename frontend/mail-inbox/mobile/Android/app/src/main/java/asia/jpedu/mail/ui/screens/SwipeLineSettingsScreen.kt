@@ -193,10 +193,9 @@ fun SwipeLineSettingsScreen(
             dragging = false
         }
     }
-    val glowFade by animateFloatAsState(if (dragging) 1f else 0f, tween(300), label = "swipeLineGlow")
+    val glowFade = animateFloatAsState(if (dragging) 1f else 0f, tween(300), label = "swipeLineGlow")
     val gateZoneActive = remember { mutableStateOf(false) }
     // 整页竖线与设置高亮只跟当前激活长条走;热区呼出抽屉走共享 SwipeZoneFeedbackLayer(同邮件列表,不画竖线)
-    val glowAlpha = if (dragging) 1f else glowFade
     val activePageKey: String? = selectedKey?.takeIf { it != NO_SELECTION }
     val globalShownPercent: () -> Float = { if (dragging && dragTargetKey == null) dragPercent else latestGlobal.value.toFloat() }
     val activeShownPercent: () -> Float = { if (dragging) dragPercent else effectivePercent(activePageKey).toFloat() }
@@ -288,7 +287,7 @@ fun SwipeLineSettingsScreen(
         }
         val rect = previewRect
         val activeStrip: Rect? = if (activePageKey != null) pageStrip?.takeIf { it.first == activePageKey }?.second else globalStripRect
-        val badgeJelly by animateFloatAsState(targetValue = if (dragging) 1.2f else 1f, animationSpec = spring(dampingRatio = 0.42f, stiffness = 380f), label = "stripBadgeJelly")
+        val badgeJelly = animateFloatAsState(targetValue = if (dragging) 1.2f else 1f, animationSpec = spring(dampingRatio = 0.42f, stiffness = 380f), label = "stripBadgeJelly")
         val badgeCache = remember { mutableMapOf<String, TextLayoutResult>() }
         if (rect != null && rect.width > 0f) {
             val localLeft = rect.left - layerOrigin.x
@@ -299,11 +298,12 @@ fun SwipeLineSettingsScreen(
                 // 线位绘制用根层局部坐标:长条拖动及松手淡出期统一按长条窗口框对齐(防松手瞬间横跳),闸门呼出按内容列宽算
                 val lineX = if (!gateZoneActive.value && strip != null) (strip.left - layerOrigin.x) + strip.width * shown / 100f
                     else localLeft + rect.width * shown / 100f
-                if (glowAlpha > 0f) {
+                val ga = if (dragging) 1f else glowFade.value
+                if (ga > 0f) {
                     val pullPx = 24.dp.toPx() + abs(shown - dragStartPercent) / 100f * rect.width
-                    drawSwipeZoneFeedback(stripW = lineX, pullPx = pullPx, alpha = glowAlpha)
+                    drawSwipeZoneFeedback(stripW = lineX, pullPx = pullPx, alpha = ga)
                     drawLine(
-                        color = primary.copy(alpha = glowAlpha),
+                        color = primary.copy(alpha = ga),
                         start = Offset(lineX, 0f),
                         end = Offset(lineX, size.height),
                         strokeWidth = 2.dp.toPx()
@@ -316,7 +316,7 @@ fun SwipeLineSettingsScreen(
                     val badgeCx = stripL + strip.width * shown / 100f
                     val badgeCy = (strip.top + strip.height / 2f) - layerOrigin.y
                     clipRect(left = stripL, top = contentTopLocal, right = stripR, bottom = size.height) {
-                        val r = 13.dp.toPx() * badgeJelly * (if (dragging) 1f else 1f + 0.3f * holdProgress)
+                        val r = 13.dp.toPx() * badgeJelly.value * (if (dragging) 1f else 1f + 0.3f * holdProgress)
                         drawCircle(color = Color.White, radius = r, center = Offset(badgeCx, badgeCy))
                         drawCircle(color = primary, radius = r - 2.dp.toPx(), center = Offset(badgeCx, badgeCy))
                         val label = "${shown.roundToInt()}"
@@ -521,7 +521,7 @@ private fun HotZoneRow(
                             var up = false
                             while (!up) {
                                 val event = awaitPointerEvent()
-                                val change = event.changes.firstOrNull { it.id == down.id } ?: continue
+                                val change = event.changes.firstOrNull { it.id == down.id } ?: break
                                 if (change.upOrCanceled()) {
                                     up = true
                                 } else {
@@ -632,7 +632,7 @@ private fun GlobalSliderRow(
                                 var up = false
                                 while (!up) {
                                     val event = awaitPointerEvent()
-                                    val change = event.changes.firstOrNull { it.id == down.id } ?: continue
+                                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
                                     if (change.upOrCanceled()) {
                                         up = true
                                     } else {
@@ -656,7 +656,7 @@ private fun GlobalSliderRow(
         ) {
             val inactive = MaterialTheme.colorScheme.surfaceVariant
             // 轨道与拇指合为一画布:draft 仅在绘制阶段读(拖动零重组),文字按标签缓存;长按随进度胀到 1.15、认上 1.25 弹簧过渡
-            val jelly by animateFloatAsState(targetValue = if (unlocked) 1.25f else 1f + 0.15f * holdP, animationSpec = spring(dampingRatio = 0.42f, stiffness = 380f), label = "thumbJelly")
+            val jelly = animateFloatAsState(targetValue = if (unlocked) 1.25f else 1f + 0.15f * holdP, animationSpec = spring(dampingRatio = 0.42f, stiffness = 380f), label = "thumbJelly")
             val textCache = remember { mutableMapOf<String, TextLayoutResult>() }
             Canvas(Modifier.fillMaxWidth().height(30.dp)) {
                 val frac = ((draft - range.start) / span).coerceIn(0f, 1f)
@@ -668,7 +668,7 @@ private fun GlobalSliderRow(
                 if (frac > 0f) drawLine(DrawerAccentBlue, Offset(trackH / 2f, cy), Offset(cx, cy), strokeWidth = trackH, cap = StrokeCap.Round)
                 drawCircle(DrawerAccentBlue, radius = 2.dp.toPx(), center = Offset(size.width - 6.dp.toPx(), cy))
                 val center = Offset(cx, cy)
-                val r = 12.dp.toPx() * jelly
+                val r = 12.dp.toPx() * jelly.value
                 drawCircle(color = Color.White, radius = r, center = center)
                 drawCircle(color = DrawerAccentBlue, radius = r - 2.dp.toPx(), center = center)
                 val tl = format(draft)

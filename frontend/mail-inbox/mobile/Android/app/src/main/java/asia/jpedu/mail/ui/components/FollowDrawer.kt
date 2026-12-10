@@ -493,7 +493,7 @@ private fun Modifier.maskGestures(
                     PointerEventType.Scroll -> {
                         if (state.progress > 0f && change.position.x >= rightEdge()) change.consume()
                     }
-                    else -> Unit
+                    else -> if (!change.pressed) { if (change.id == tapId) tapId = null; blocked -= change.id }
                 }
             }
         }

@@ -122,7 +122,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.util.Calendar
 import asia.jpedu.mail.R
+import androidx.compose.runtime.produceState
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
@@ -820,35 +823,36 @@ private fun DrawerPreviewStage(
 
             // 手势层铺满整个舞台(对正本 DrawerPreviewView 铺满舞台):舞台内任意位置拖动擦洗、
             // 点按切换;起始方向门槛、橡皮筋越界、95ms 指速采样三段落点全对正本 DrawerMotionController。
+            val pW by rememberUpdatedState(panelWpx); val gR by rememberUpdatedState(geometryRatio)
+            val onDn by rememberUpdatedState(onGestureDown); val onTp by rememberUpdatedState(onTapToggle); val onRel by rememberUpdatedState(onScrubRelease)
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .semantics { contentDescription = "动态抽屉预览，左右拖动，轻触展开或收起" }
-                    .pointerInput(previewModeKey, panelWpx, geometryRatio) {
-                        val ratioF = geometryRatio / 100f
-                        val stretch = if (geometryRatio == 0) 0f else min(0.065f, 1f - ratioF) / ratioF
-                        val coefficient = if (stretch > 0f) 0.35f / stretch else 0.35f
+                    .pointerInput(travel) {
+                        fun stOf() = if (gR == 0) 0f else min(0.065f, 1f - gR / 100f) / (gR / 100f)
                         fun rubber(raw: Float): Float {
+                            if (raw in 0f..1f) return raw
+                            val st = stOf(); val c = if (st > 0f) 0.35f / st else 0.35f
                             val edge = if (raw < 0f) 0f else 1f
-                            if (raw >= 0f && raw <= 1f) return raw
-                            val s = stretch * (1f - 1f / (1f + abs(raw - edge) * coefficient))
+                            val s = st * (1f - 1f / (1f + abs(raw - edge) * c))
                             return edge + if (raw < edge) -s else s
                         }
                         fun unRubber(shown: Float): Float {
-                            if (stretch <= 0f) return shown.coerceIn(0f, 1f)
+                            val st = stOf(); val c = if (st > 0f) 0.35f / st else 0.35f
+                            if (st <= 0f) return shown.coerceIn(0f, 1f)
+                            if (shown in 0f..1f) return shown
                             val edge = if (shown < 0f) 0f else 1f
-                            if (shown >= 0f && shown <= 1f) return shown
-                            val distance = min(stretch * 0.998f, abs(shown - edge))
-                            val back = (1f / (1f - distance / stretch) - 1f) / coefficient
+                            val d = min(st * 0.998f, abs(shown - edge))
+                            val back = (1f / (1f - d / st) - 1f) / c
                             return edge + if (shown < edge) -back else back
                         }
                         awaitPointerEventScope {
                             var lastDragEndMs = -320L
                             while (true) {
-                                val downEvent = awaitPointerEvent()
-                                val down = downEvent.changes.firstOrNull { it.changedToDown() } ?: continue
-                                onGestureDown(geometryRatio)
-                                touching = true
+                                val down = awaitPointerEvent().changes.firstOrNull { it.changedToDown() } ?: continue
+                                onDn(gR); touching = true
+                                try {
                                 auraPos = down.position
                                 val startValue = travel.value
                                 val rawStart = unRubber(startValue)
@@ -890,13 +894,9 @@ private fun DrawerPreviewStage(
                                                     else -> travel.value > 0.5f
                                                 }
                                                 lastDragEndMs = change.uptimeMillis
-                                                onScrubRelease(
-                                                    openTarget,
-                                                    if (panelWpx > 0f) fingerVel / panelWpx else 0f
-                                                )
-                                            } else if (!verticalCancel) {
-                                                // 拖动结束后 320ms 内的点按被吞(对正本 suppressClickUntil)。
-                                                if (change.uptimeMillis - lastDragEndMs >= 320L) onTapToggle(geometryRatio)
+                                                onRel(openTarget, if (pW > 0f) fingerVel / pW else 0f)
+                                            } else if (!verticalCancel && !change.isConsumed && hypot(change.position.x - down.position.x, change.position.y - down.position.y) <= viewConfiguration.touchSlop) {
+                                                if (change.uptimeMillis - lastDragEndMs >= 320L) onTp(gR)
                                             }
                                         }
                                         change.pressed -> {
@@ -918,9 +918,7 @@ private fun DrawerPreviewStage(
                                             }
                                             if (draggingNow) {
                                                 change.consume()
-                                                if (panelWpx > 0f) {
-                                                    onScrubTo(rubber(rawStart + dxT / panelWpx))
-                                                }
+                                                if (pW > 0f) onScrubTo(rubber(rawStart + dxT / pW))
                                             }
                                         }
                                         else -> {
@@ -930,8 +928,7 @@ private fun DrawerPreviewStage(
                                     }
                                 }
                                 if (cancelled && draggingNow) onScrubCancel(startValue)
-                                dragging = false
-                                touching = false
+                                } finally { dragging = false; touching = false }
                             }
                         }
                     }
@@ -1857,16 +1854,10 @@ private fun PreviewWaterfallScene(paused: Boolean) {
     val measurer = rememberTextMeasurer()
     val flies = remember { wfBuildFlies() }
     val tint = remember { wfTintNow() }
-    val noise = remember { WfNoise(271828) }
-    val pool = remember { WfPool(noise) }
-    val forest = remember {
-        BitmapFactory.decodeResource(context.resources, R.drawable.drawer_preview_forest)
-    }
-    val sprites = remember {
-        listOf(
-            wfSprite(132, 228, 42, 188, 244, 88, 222, 250, 138),
-            wfSprite(218, 172, 38, 242, 212, 88, 250, 232, 142)
-        )
+    val assets by produceState<Triple<WfPool, Bitmap, List<Bitmap>>?>(null, context) {
+        value = withContext(Dispatchers.Default) {
+            Triple(WfPool(WfNoise(271828)), BitmapFactory.decodeResource(context.resources, R.drawable.drawer_preview_forest), listOf(wfSprite(132, 228, 42, 188, 244, 88, 222, 250, 138), wfSprite(218, 172, 38, 242, 212, 88, 250, 232, 142)))
+        }
     }
     var backdrop by remember { mutableStateOf<Bitmap?>(null) }
     var timeSec by remember { mutableFloatStateOf(0f) }
@@ -1874,11 +1865,16 @@ private fun PreviewWaterfallScene(paused: Boolean) {
     var rainAmt by remember { mutableFloatStateOf(0f) }
     DisposableEffect(Unit) {
         onDispose {
-            val recycled = listOfNotNull(pool.image, backdrop, forest) + sprites
-            Handler(Looper.getMainLooper()).postDelayed(
-                { recycled.forEach { if (!it.isRecycled) it.recycle() } },
-                450L
-            )
+            val a = assets
+            val recycled = listOfNotNull(a?.first?.image, backdrop, a?.second) + (a?.third ?: emptyList())
+            Handler(Looper.getMainLooper()).postDelayed({ recycled.forEach { if (!it.isRecycled) it.recycle() } }, 450L)
+        }
+    }
+    val (pool, forest, sprites) = assets ?: return
+    val wfLines = remember(measurer, densityVal) {
+        with(densityVal) {
+            val ts = TextStyle(Color(0xFFF4F6FD), 9.dp.toSp(), FontWeight.Bold, shadow = Shadow(Color(0x990B2125), Offset(0f, 1.dp.toPx()), 4.dp.toPx()))
+            measurer.measure("光落林间", ts) to measurer.measure("开启今日学习", ts)
         }
     }
     LaunchedEffect(paused) {
@@ -1992,16 +1988,7 @@ private fun PreviewWaterfallScene(paused: Boolean) {
             weather.draw(this, t, worldBottom)
         }
 
-        // 文案(正本 drawPage:9sp 粗字、固定色 #F4F6FD + 阴影,基线 高×0.42+字号,第二行 +1.3 倍字号,x=10dp)。
-        val textStyle = TextStyle(
-            color = Color(0xFFF4F6FD),
-            // 正本 drawPage 字号按 density(9dp)非 sp。
-            fontSize = 9.dp.toSp(),
-            fontWeight = FontWeight.Bold,
-            shadow = Shadow(color = Color(0x990B2125), offset = Offset(0f, 1.dp.toPx()), blurRadius = 4.dp.toPx())
-        )
-        val line1 = measurer.measure("光落林间", textStyle)
-        val line2 = measurer.measure("开启今日学习", textStyle)
+        val (line1, line2) = wfLines
         val textX = 10.dp.toPx()
         val baseY = h * 0.42f
         drawText(line1, topLeft = Offset(textX, baseY))

@@ -96,6 +96,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -334,14 +335,11 @@ fun MainScreen(
 
     val syncRouteToVm: (FolderRoute, Boolean) -> Unit = { route, isPop ->
         when (route) {
-            is FolderRoute.Mailboxes -> {
-                if (isPop && state.activeMailboxFilter != null) viewModel.closeMailbox()
-                viewModel.selectTab(MainTab.MAILBOXES)
-            }
+            is FolderRoute.Mailboxes -> viewModel.selectTab(MainTab.MAILBOXES)
             is FolderRoute.Folder -> when {
-                route.mailboxFilter != null -> viewModel.openMailbox(route.mailboxFilter)
+                route.mailboxFilter != null -> viewModel.openMailbox(route.mailboxFilter, !isPop)
                 isPop && route.folder == DrawerFolder.ALL_MAIL -> viewModel.returnToAllMail()
-                else -> viewModel.selectDrawerFolder(route.folder)
+                else -> viewModel.selectDrawerFolder(route.folder, !isPop)
             }
         }
     }
@@ -351,7 +349,7 @@ fun MainScreen(
         closeAccountOverlays()
         if (folderLayerStack.isEmpty()) frozenBaseRoute = cur
         frozenFilters = frozenFilters + Triple(if (cur is FolderRoute.Mailboxes) state.addressSearchQuery else state.mailSearchQuery, state.quickFilter, state.showFilterBar)
-        viewModel.setLayerFilters()
+        viewModel.setLayerFilters(bar = true)
         folderLayerStack = folderLayerStack + route
         syncRouteToVm(route, false)
     }
@@ -361,7 +359,7 @@ fun MainScreen(
             val f = frozenFilters.lastOrNull()
             val target = next.lastOrNull() ?: frozenBaseRoute
             folderLayerStack = next; frozenFilters = frozenFilters.dropLast(1)
-            if (f != null && target !is FolderRoute.Mailboxes) viewModel.setLayerFilters(f.first, f.second, f.third)
+            if (target is FolderRoute.Mailboxes) viewModel.setLayerFilters(bar = true) else if (f != null) viewModel.setLayerFilters(f.first, f.second, f.third)
             syncRouteToVm(target, true)
         }
     }
@@ -1093,13 +1091,15 @@ fun MainScreen(
 
             if (showDrawerModePage) {
                 IndependentLayerHost(pageBackState, backActive = pageBackLayer == "mode") {
+                    val pPaused by remember(showSwipeLinePage, pageBackLayer) { derivedStateOf { showSwipeLinePage || (pageBackLayer == "mode" && pageBackState.progressState.floatValue > 0f) } }
                     DrawerModeSettingsScreen(
                         modeKey = state.drawerMode,
                         ratios = state.drawerRatios,
                         onModeChange = { viewModel.setDrawerMode(it) },
                         onRatioChange = { k, v -> viewModel.setDrawerRatio(k, v) },
                         onExperience = back { showDrawerModePage = false },
-                        onBack = back { showDrawerModePage = false }
+                        onBack = back { showDrawerModePage = false },
+                        paused = pPaused
                     )
                 }
             }
@@ -1274,7 +1274,8 @@ private fun MainScaffoldContent(
                         onDeleteMailbox = onRequestDeleteMailbox,
                         drawerState = drawerState,
                         zoneActive = zoneActive,
-                        swipeLinePct = swipeLinePct
+                        swipeLinePct = swipeLinePct,
+                        isFrozenLayer = isFrozenLayer
                     )
                 }
                 effectiveFolder == DrawerFolder.SENT -> {
@@ -1286,7 +1287,8 @@ private fun MainScaffoldContent(
                         drawerState = drawerState,
                         zoneActive = zoneActive,
                         swipeLinePct = swipeLinePct,
-                        frozenQuery = frozenFilter?.first
+                        frozenQuery = frozenFilter?.first,
+                        isFrozenLayer = isFrozenLayer
                     )
                 }
                 else -> {
@@ -1426,15 +1428,14 @@ private fun swipeLinePageKey(folder: DrawerFolder, isMailboxTab: Boolean): Strin
 
 @Composable
 private fun SwipeZoneFeedbackOverlay(zoneActive: MutableState<Boolean>, linePercent: Int, drawerState: FollowDrawerState) {
-    val active = zoneActive.value
-    val fade by animateFloatAsState(if (active) 1f else 0f, tween(300))
-    val a = if (active) 1f else fade
-    if (active || fade > 0f) {
+    val fade = animateFloatAsState(if (zoneActive.value) 1f else 0f, tween(300))
+    val vis by remember(zoneActive, fade) { derivedStateOf { zoneActive.value || fade.value > 0f } }
+    if (vis) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .drawWithContent {
-                    drawSwipeZoneFeedback(stripW = size.width * linePercent / 100f, pullPx = drawerState.offset, alpha = a)
+                    drawSwipeZoneFeedback(stripW = size.width * linePercent / 100f, pullPx = drawerState.offset, alpha = if (zoneActive.value) 1f else fade.value)
                 }
         )
     }
@@ -1457,6 +1458,7 @@ internal fun SwipeZoneFeedbackLayer(zoneActive: MutableState<Boolean>, linePerce
 @Composable
 internal fun Modifier.swipeDrawerZone(linePercent: Int, blockOnly: Boolean, drawerState: FollowDrawerState, zoneActive: MutableState<Boolean>, scrolling: () -> Boolean = { false }, veto: () -> Boolean = { false }): Modifier {
     val scope = rememberCoroutineScope()
+    val latestScrolling by rememberUpdatedState(scrolling)
     val latestVeto by rememberUpdatedState(veto)
     DisposableEffect(drawerState) { onDispose { drawerState.endGateDrag() } }
     return pointerInput(linePercent, blockOnly, drawerState) {
@@ -1464,7 +1466,7 @@ internal fun Modifier.swipeDrawerZone(linePercent: Int, blockOnly: Boolean, draw
             while (true) {
                 val down = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.changedToDown() } ?: continue
                 // 最左 16px 是系统安全带(ken 定):从这条带起手的滑归系统返回/预返回,闸门不接;热区线位与高亮不变
-                if (down.position.x < 16f || down.position.x >= size.width * linePercent / 100f) continue
+                if (latestScrolling() || down.position.x < 16f || down.position.x >= size.width * linePercent / 100f) continue
                 val pid = down.id
                 var dx = 0f
                 var dy = 0f
@@ -1489,7 +1491,7 @@ internal fun Modifier.swipeDrawerZone(linePercent: Int, blockOnly: Boolean, draw
                             val s = viewConfiguration.touchSlop
                             if (dx * dx + dy * dy >= s * s) {
                                 if (dx > 0f && abs(dy) <= CONE_TAN * dx) {
-                                    if (latestVeto()) break
+                                    if (latestScrolling() || latestVeto()) break
                                     fired = true; zoneActive.value = true
                                     if (!blockOnly) drawerState.dispatchDrag(dx)
                                     ch.consume()
@@ -1556,10 +1558,12 @@ private fun MailListPane(
         DrawerFolder.SPAM -> state.spamState
         else -> if (effectiveMailboxFilter == null) state.allMailState else MailFolderState(state.mails, state.mailsTotal, state.mailsLoading, state.mailsRefreshing, state.mailsLoadingMore, state.mailsHasMore, state.mailError)
     }
-    val liveM = state.filteredMailsFor(effectiveFolder, effectiveMailboxFilter, effQ, effF)
-    var snap by remember(effectiveFolder, effectiveMailboxFilter) { mutableStateOf(liveFs to liveM) }
-    if (!isFrozenLayer) snap = liveFs to liveM
-    val (fs, mails) = if (isFrozenLayer) snap else (liveFs to liveM)
+    var snap by remember(effectiveFolder, effectiveMailboxFilter) { mutableStateOf(liveFs to state.filteredMailsFor(effectiveFolder, effectiveMailboxFilter, effQ, effF)) }
+    val (fs, mails) = if (isFrozenLayer) snap else {
+        val liveM = remember(state, effectiveFolder, effectiveMailboxFilter, effQ, effF) { state.filteredMailsFor(effectiveFolder, effectiveMailboxFilter, effQ, effF) }
+        SideEffect { snap = liveFs to liveM }
+        liveFs to liveM
+    }
     val isRefreshing = fs.refreshing
     val isLoading = fs.loading
     val isLoadingMore = fs.loadingMore
@@ -1834,25 +1838,26 @@ private fun SendboxListPane(
     drawerState: FollowDrawerState,
     zoneActive: MutableState<Boolean>,
     swipeLinePct: Int = state.swipeLinePercentFor(SessionStore.SL_SENT),
-    frozenQuery: String? = null
+    frozenQuery: String? = null,
+    isFrozenLayer: Boolean = false
 ) {
-    val liveItems = state.filteredSendboxMails
-    var snap by remember { mutableStateOf(liveItems) }
-    if (frozenQuery == null) snap = liveItems
-    val items = if (frozenQuery != null) snap else liveItems
+    var snap by remember { mutableStateOf(state) }
+    if (!isFrozenLayer) SideEffect { snap = state }
+    val s = if (isFrozenLayer) snap else state
+    val items = remember(s) { s.filteredSendboxMails }
     PullToRefreshBox(
-        isRefreshing = state.sendboxRefreshing,
+        isRefreshing = s.sendboxRefreshing,
         onRefresh = onRefresh,
         modifier = Modifier.fillMaxSize()
     ) {
         when {
-            state.sendboxLoading -> {
+            s.sendboxLoading -> {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
             }
-            !state.sendboxError.isNullOrBlank() && state.sendboxMails.isEmpty() -> {
-                ErrorEmptyState(message = state.sendboxError, onRetry = onRefresh)
+            !s.sendboxError.isNullOrBlank() && s.sendboxMails.isEmpty() -> {
+                ErrorEmptyState(message = s.sendboxError, onRetry = onRefresh)
             }
             items.isEmpty() -> {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -1871,7 +1876,7 @@ private fun SendboxListPane(
                 ) {
                     item(key = "sent_header") {
                         Text(
-                            text = "已发送（服务端）· 共 ${state.sendboxTotal} 封",
+                            text = "已发送（服务端）· 共 ${s.sendboxTotal} 封",
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
@@ -1940,7 +1945,7 @@ private fun SendboxListPane(
                             }
                         }
                     }
-                    if (state.sendboxHasMore) {
+                    if (s.sendboxHasMore) {
                         item(key = "load_more_sendbox") {
                             Box(
                                 modifier = Modifier
@@ -1948,7 +1953,7 @@ private fun SendboxListPane(
                                     .padding(vertical = 14.dp),
                                 contentAlignment = Alignment.Center
                             ) {
-                                if (state.sendboxLoadingMore) {
+                                if (s.sendboxLoadingMore) {
                                     CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
                                 } else {
                                     TextButton(onClick = onLoadMore) {
@@ -2398,7 +2403,7 @@ private fun AccountPanelDialog(
     val heroName = if (isAdmin) "管理员账号" else state.session.currentAddress.substringBefore("@").ifBlank { "单邮箱凭据" }
     val heroEmail = if (isAdmin) formatAccountHost(state.session.baseUrl) else state.session.currentAddress.ifBlank { formatAccountHost(state.session.baseUrl) }
     val gapColor = MaterialTheme.colorScheme.background
-    val arrowRotation by animateFloatAsState(
+    val arrowRotation = animateFloatAsState(
         targetValue = if (accountsExpanded) 180f else 0f,
         animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing),
         label = "accountsArrowRotation"
@@ -2489,7 +2494,7 @@ private fun AccountPanelDialog(
                                     tint = MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier
                                         .size(18.dp)
-                                        .graphicsLayer { rotationZ = arrowRotation }
+                                        .graphicsLayer { rotationZ = arrowRotation.value }
                                 )
                             }
                         }
@@ -3580,26 +3585,30 @@ private fun MailboxListPane(
     onDeleteMailbox: (AddressItemDto) -> Unit,
     drawerState: FollowDrawerState,
     zoneActive: MutableState<Boolean>,
-    swipeLinePct: Int = state.swipeLinePercentFor(SessionStore.SL_MAILBOXES)
+    swipeLinePct: Int = state.swipeLinePercentFor(SessionStore.SL_MAILBOXES),
+    isFrozenLayer: Boolean = false
 ) {
+    var snap by remember { mutableStateOf(state) }
+    if (!isFrozenLayer) SideEffect { snap = state }
+    val s = if (isFrozenLayer) snap else state
     PullToRefreshBox(
-        isRefreshing = state.addressesRefreshing,
+        isRefreshing = s.addressesRefreshing,
         onRefresh = onRefresh,
         modifier = Modifier.fillMaxSize()
     ) {
         when {
-            state.addressesLoading -> {
+            s.addressesLoading -> {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
             }
-            !state.addressError.isNullOrBlank() && state.addresses.isEmpty() -> {
-                ErrorEmptyState(message = state.addressError, onRetry = onRefresh)
+            !s.addressError.isNullOrBlank() && s.addresses.isEmpty() -> {
+                ErrorEmptyState(message = s.addressError, onRetry = onRefresh)
             }
-            state.addresses.isEmpty() -> {
+            s.addresses.isEmpty() -> {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
-                        text = if (state.addressSearchQuery.isNotBlank()) "未找到匹配的邮箱地址" else "暂无邮箱",
+                        text = if (s.addressSearchQuery.isNotBlank()) "未找到匹配的邮箱地址" else "暂无邮箱",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -3613,13 +3622,13 @@ private fun MailboxListPane(
                 ) {
                     item(key = "addr_header") {
                         Text(
-                            text = "邮箱列表 · 共 ${state.addressesTotal} 个",
+                            text = "邮箱列表 · 共 ${s.addressesTotal} 个",
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
                         )
                     }
-                    items(state.addresses, key = { it.id }) { item ->
+                    items(s.addresses, key = { it.id }) { item ->
                         MailboxListRow(
                             item = item,
                             onClick = { onOpenMailbox(item.name) },
@@ -3631,7 +3640,7 @@ private fun MailboxListPane(
                             onDelete = { onDeleteMailbox(item) }
                         )
                     }
-                    if (state.addressesHasMore) {
+                    if (s.addressesHasMore) {
                         item(key = "load_more_addresses") {
                             Box(
                                 modifier = Modifier
@@ -3639,7 +3648,7 @@ private fun MailboxListPane(
                                     .padding(vertical = 14.dp),
                                 contentAlignment = Alignment.Center
                             ) {
-                                if (state.addressesLoadingMore) {
+                                if (s.addressesLoadingMore) {
                                     CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
                                 } else {
                                     TextButton(onClick = onLoadMore) {

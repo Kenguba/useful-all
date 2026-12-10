@@ -573,6 +573,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun bootstrapAfterLogin() {
+        pendingDeleteJob?.cancel(); pendingDeleteJob = null
         resetMailBuckets()
         val currentSession = repository.getSession()
         var savedAddrs = emptyList<AddressItemDto>()
@@ -588,8 +589,10 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 currentTab = MainTab.ALL_MAILS,
                 drawerFolder = DrawerFolder.ALL_MAIL,
                 selectedMailIds = emptySet(),
-                selectedMail = null,
-                selectedSentMail = null,
+                selectedMail = null, selectedSentMail = null,
+                mailSearchQuery = "", addressSearchQuery = "", quickFilter = MailQuickFilter.ALL, showFilterBar = true,
+                composeOpen = false, pendingDeleteIds = emptySet(),
+                credentialDialogAddress = null, credentialDialogJwt = null, credentialDialogLoading = false,
                 showSettingsScreen = false,
                 showAdminCenterScreen = false,
                 showSenderBalancesScreen = false,
@@ -1368,9 +1371,9 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun selectDrawerFolder(folder: DrawerFolder) {
+    fun selectDrawerFolder(folder: DrawerFolder, refresh: Boolean = true) {
         val cached = mailboxCache[ALL_MAILBOX_KEY]
-        val fetchAll = folder == DrawerFolder.ALL_MAIL || (folder == DrawerFolder.STARRED && cached == null)
+        val fetchAll = refresh && (folder == DrawerFolder.ALL_MAIL || (folder == DrawerFolder.STARRED && cached == null))
         val stMs = folderMailState(folder)
         val sc = stMs?.let { mailboxCache[bucketKey(it, null)] }
         cancelMailRequests()
@@ -1383,8 +1386,9 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 selectedMail = null,
                 selectedSentMail = null
             )
-            if (stMs != null) base.withStateFolderBucket(folder, null, sc, loadingIfUncached = true) else base
+            if (stMs != null) base.withStateFolderBucket(folder, null, sc, loadingIfUncached = refresh) else base
         }
+        if (!refresh) return
         when (folder) {
             DrawerFolder.ALL_MAIL -> refreshMails()
             DrawerFolder.STARRED -> if (cached == null) refreshMails()
@@ -1692,21 +1696,24 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private suspend fun commitPendingDeletes() {
+        val ep = sessionEpoch
         val ids = _uiState.value.pendingDeleteIds
         if (ids.isEmpty()) return
         val deletedIds = mutableSetOf<Long>()
         var failed = 0
-        ids.forEach { id ->
+        for (id in ids) {
+            if (ep != sessionEpoch) return
             repository.deleteMail(id).onSuccess { deletedIds.add(id) }.onFailure { failed++ }
         }
-        removeMailsFromCache(deletedIds)
+        if (ep != sessionEpoch) return
         val newStarred = _uiState.value.starredIds - deletedIds
-        repository.saveStarredIds(newStarred)
+        if (deletedIds.isNotEmpty()) { removeMailsFromCache(deletedIds); dismissNotifs(deletedIds); repository.saveStarredIds(newStarred) }
         _uiState.update { st ->
             st.withoutDeletedMails(deletedIds, newStarred).copy(
-                pendingDeleteIds = emptySet(),
-                snackbarMessage = if (failed > 0) "部分删除失败（$failed 封）" else null,
-                snackbarActionLabel = null
+                pendingDeleteIds = st.pendingDeleteIds - ids,
+                snackbarMessage = if (failed > 0) "部分删除失败（$failed 封），已恢复" else null,
+                snackbarActionLabel = null,
+                snackbarSeq = if (failed > 0) st.snackbarSeq + 1 else st.snackbarSeq
             )
         }
     }
@@ -1748,18 +1755,18 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun openMailbox(address: String) {
+    fun openMailbox(address: String, refresh: Boolean = true) {
         val target = address.trim().takeIf { it.isNotBlank() } ?: return
         cancelMailRequests()
         cancelStateFolderRequests()
         _uiState.update {
-            it.withMailboxBucket(target, mailboxCache[mailboxKeyOf(target)], loadingIfUncached = true).copy(
+            it.withMailboxBucket(target, mailboxCache[mailboxKeyOf(target)], loadingIfUncached = refresh).copy(
                 drawerFolder = DrawerFolder.ALL_MAIL,
-                mailSearchQuery = "",
+                mailSearchQuery = if (refresh) "" else it.mailSearchQuery,
                 selectedMailIds = emptySet()
             )
         }
-        refreshMails()
+        if (refresh) refreshMails()
     }
 
     fun closeMailbox() {
@@ -2540,24 +2547,28 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     fun reloadSelectedMail() {
         val current = _uiState.value.selectedMail ?: return
         if (_uiState.value.reloadingMailDetail) return
+        val ep = sessionEpoch
         viewModelScope.launch {
             _uiState.update { it.copy(reloadingMailDetail = true) }
             repository.fetchSingleMail(current.id)
                 .onSuccess { fresh ->
+                    if (ep != sessionEpoch) return@launch
                     mapCachedMails { if (it.id == fresh.id) fresh else it }
                     _uiState.update { st ->
+                        val keep = st.selectedMail?.id == fresh.id
                         st.mapMail { if (it.id == fresh.id) fresh else it }.copy(
                             reloadingMailDetail = false,
-                            selectedMail = fresh,
+                            selectedMail = if (keep) fresh else st.selectedMail,
                             unknownMails = st.unknownMails.map { if (it.id == fresh.id) fresh else it },
                             trashState = st.trashState.mapMails { if (it.id == fresh.id) fresh else it },
                             spamState = st.spamState.mapMails { if (it.id == fresh.id) fresh else it },
-                            snackbarMessage = "已从服务器重新加载邮件",
-                            snackbarActionLabel = null
+                            snackbarMessage = if (keep) "已从服务器重新加载邮件" else st.snackbarMessage,
+                            snackbarActionLabel = if (keep) null else st.snackbarActionLabel
                         )
                     }
                 }
                 .onFailure { err ->
+                    if (ep != sessionEpoch) return@launch
                     _uiState.update {
                         it.copy(
                             reloadingMailDetail = false,

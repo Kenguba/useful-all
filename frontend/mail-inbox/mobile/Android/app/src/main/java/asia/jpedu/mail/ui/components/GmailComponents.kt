@@ -121,6 +121,10 @@ import asia.jpedu.mail.data.parser.MimeMailParser
 import asia.jpedu.mail.ui.theme.AvatarPalette
 import kotlin.math.abs
 
+private val AvatarRingBrush = Brush.sweepGradient(
+    listOf(Color(0xFF4285F4), Color(0xFF34A853), Color(0xFFFBBC05), Color(0xFFEA4335), Color(0xFF4285F4))
+)
+
 @Composable
 fun SenderAvatar(
     label: String,
@@ -130,15 +134,6 @@ fun SenderAvatar(
     val clean = label.trim()
     val initial = clean.firstOrNull { it.isLetterOrDigit() }?.uppercaseChar()?.toString() ?: "?"
     val bgColor = AvatarPalette[abs(clean.hashCode()) % AvatarPalette.size]
-    val ringBrush = Brush.sweepGradient(
-        listOf(
-            Color(0xFF4285F4),
-            Color(0xFF34A853),
-            Color(0xFFFBBC05),
-            Color(0xFFEA4335),
-            Color(0xFF4285F4)
-        )
-    )
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
@@ -146,7 +141,7 @@ fun SenderAvatar(
             .then(
                 if (showRing) {
                     Modifier
-                        .border(2.dp, ringBrush, CircleShape)
+                        .border(2.dp, AvatarRingBrush, CircleShape)
                         .padding(3.dp)
                 } else {
                     Modifier
