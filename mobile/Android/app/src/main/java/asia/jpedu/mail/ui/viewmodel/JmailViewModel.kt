@@ -153,12 +153,14 @@ data class JmailUiState(
 
     val trashState: MailFolderState = MailFolderState(),
     val spamState: MailFolderState = MailFolderState(),
+    val allMailBadgeCount: Int = 0,
     val trashBadgeCount: Int = 0,
     val spamBadgeCount: Int = 0,
     val emptyingTrash: Boolean = false,
 
     val sendboxMails: List<SentMailItem> = emptyList(),
     val sendboxTotal: Int = 0,
+    val sendboxBadgeCount: Int = 0,
     val sendboxLoading: Boolean = false,
     val sendboxRefreshing: Boolean = false,
     val sendboxLoadingMore: Boolean = false,
@@ -526,6 +528,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             unknownMailsTotal = (unknownMailsTotal - (unknownMails.size - remUnk.size)).coerceAtLeast(0),
             trashState = nt,
             spamState = ns,
+            allMailBadgeCount = (allMailBadgeCount - (mails.size - rem.size)).coerceAtLeast(0),
             trashBadgeCount = (trashBadgeCount - (trashState.mails.size - nt.mails.size)).coerceAtLeast(0),
             spamBadgeCount = (spamBadgeCount - (spamState.mails.size - ns.mails.size)).coerceAtLeast(0),
             starredIds = newStarred
@@ -593,11 +596,13 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 unknownMailsTotal = 0,
                 trashState = MailFolderState(),
                 spamState = MailFolderState(),
+                allMailBadgeCount = 0,
                 trashBadgeCount = 0,
                 spamBadgeCount = 0,
                 emptyingTrash = false,
                 sendboxMails = emptyList(),
                 sendboxTotal = 0,
+                sendboxBadgeCount = 0,
                 addresses = savedAddrs,
                 addressesTotal = savedAddrs.size,
                 adminStatistics = null,
@@ -1563,7 +1568,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         mailsLoading = !clrM && st.mailsLoading, mailsRefreshing = !clrM && st.mailsRefreshing, mailsLoadingMore = !clrM && st.mailsLoadingMore,
         trashState = mf(st.trashState, MAIL_STATE_TRASH, inT),
         spamState = mf(st.spamState, MAIL_STATE_SPAM, inS),
-        trashBadgeCount = (st.trashBadgeCount + dOf(MAIL_STATE_TRASH)).coerceAtLeast(0), spamBadgeCount = (st.spamBadgeCount + dOf(MAIL_STATE_SPAM)).coerceAtLeast(0),
+        allMailBadgeCount = (st.allMailBadgeCount + dOf(MAIL_STATE_NORMAL)).coerceAtLeast(0), trashBadgeCount = (st.trashBadgeCount + dOf(MAIL_STATE_TRASH)).coerceAtLeast(0), spamBadgeCount = (st.spamBadgeCount + dOf(MAIL_STATE_SPAM)).coerceAtLeast(0),
         addresses = if (ac.isEmpty()) st.addresses else st.addresses.map { x -> (ac[mailboxKeyOf(x.name)] ?: 0).let { d -> if (d > 0) x.copy(mailCount = (x.mailCount + sg * d).coerceAtLeast(0)) else x } },
         selectedMailIds = st.selectedMailIds - ids, selectedMail = if (st.selectedMail?.id in ids) null else st.selectedMail,
         snackbarMessage = msg ?: st.snackbarMessage, snackbarActionLabel = if (msg != null) al else st.snackbarActionLabel,
@@ -1814,10 +1819,12 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         val epoch = sessionEpoch
         folderCountsJob?.cancel()
         folderCountsJob = viewModelScope.launch {
+            val a = repository.fetchMails(limit = 1, offset = 0).getOrNull()?.second
             val t = repository.fetchMails(limit = 1, offset = 0, state = "trash").getOrNull()?.second
             val s = repository.fetchMails(limit = 1, offset = 0, state = "spam").getOrNull()?.second
+            val sb = repository.fetchSendbox(limit = 1, offset = 0).getOrNull()?.second
             if (epoch != sessionEpoch) return@launch
-            _uiState.update { it.copy(trashBadgeCount = t ?: it.trashBadgeCount, spamBadgeCount = s ?: it.spamBadgeCount) }
+            _uiState.update { it.copy(allMailBadgeCount = a ?: it.allMailBadgeCount, trashBadgeCount = t ?: it.trashBadgeCount, spamBadgeCount = s ?: it.spamBadgeCount, sendboxBadgeCount = sb ?: it.sendboxBadgeCount) }
         }
     }
 
@@ -1935,6 +1942,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                             mailsOwnerKey = key,
                             mails = items,
                             mailsTotal = total,
+                            allMailBadgeCount = if (key == ALL_MAILBOX_KEY) total else st.allMailBadgeCount,
                             mailsHasMore = hasMore,
                             mailsLoading = false,
                             mailsRefreshing = false,
@@ -1990,7 +1998,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                             val total = if (serverTotal > 0) serverTotal else st.mailsTotal
                             val hasMore = moreItems.size >= limit && merged.size < total
                             updated = MailboxMailCache(merged, total, hasMore, mailboxCache[key]?.gen ?: ++cacheGen)
-                            st.copy(mails = merged, mailsTotal = total, mailsHasMore = hasMore, mailsLoadingMore = false)
+                            st.copy(mails = merged, mailsTotal = total, allMailBadgeCount = if (key == ALL_MAILBOX_KEY) total else st.allMailBadgeCount, mailsHasMore = hasMore, mailsLoadingMore = false)
                         }
                     }
                     updated?.let { putMailboxCache(key, it) }
@@ -2091,6 +2099,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                         it.copy(
                             sendboxMails = items,
                             sendboxTotal = total,
+                            sendboxBadgeCount = if (addressFilter == null) total else it.sendboxBadgeCount,
                             sendboxHasMore = items.size >= limit && items.size < total,
                             sendboxLoading = false,
                             sendboxRefreshing = false,
@@ -2156,6 +2165,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                         st.copy(
                             sendboxMails = st.sendboxMails.filterNot { it.id == item.id },
                             sendboxTotal = (st.sendboxTotal - 1).coerceAtLeast(0),
+                            sendboxBadgeCount = (st.sendboxBadgeCount - 1).coerceAtLeast(0),
                             selectedSentMail = if (st.selectedSentMail?.id == item.id) null else st.selectedSentMail,
                             snackbarMessage = "已删除发件记录",
                             snackbarActionLabel = null

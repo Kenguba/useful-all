@@ -544,10 +544,7 @@ fun MainScreen(
                     NavigationDrawerItem(
                         label = { Text("全部邮件", fontSize = 14.5.sp, fontWeight = if (selAll) FontWeight.SemiBold else FontWeight.Normal) },
                         icon = { DrawerLineIcon(DrawerIconKind.INBOX, if (selAll) brandGreen else itemIconInk) },
-                        badge = {
-                            val total = state.adminStatistics?.mailCount ?: state.mailsTotal
-                            if (total > 0) Text("$total", fontSize = 12.sp, fontWeight = if (selAll) FontWeight.SemiBold else FontWeight.Medium, style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"))
-                        },
+                        badge = { if (state.allMailBadgeCount > 0) Text("${state.allMailBadgeCount}", fontSize = 12.sp, fontWeight = if (selAll) FontWeight.SemiBold else FontWeight.Medium, style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum")) },
                         selected = selAll,
                         onClick = { switchInDrawer { viewModel.selectDrawerFolder(DrawerFolder.ALL_MAIL) } },
                         shape = navShape, colors = navColors, modifier = navMod
@@ -570,9 +567,7 @@ fun MainScreen(
                         label = { Text("已发送", fontSize = 14.5.sp, fontWeight = if (selSent) FontWeight.SemiBold else FontWeight.Normal) },
                         icon = { DrawerLineIcon(DrawerIconKind.SEND, if (selSent) brandGreen else itemIconInk) },
                         badge = {
-                            val count = state.sendboxTotal.takeIf { it > 0 }
-                                ?: state.adminStatistics?.sendMailCount?.takeIf { it > 0 }
-                                ?: state.sentMails.size
+                            val count = state.sendboxBadgeCount.takeIf { it > 0 } ?: state.sentMails.size
                             if (count > 0) Text("$count", fontSize = 12.sp, fontWeight = if (selSent) FontWeight.SemiBold else FontWeight.Medium, style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"))
                         },
                         selected = selSent,
