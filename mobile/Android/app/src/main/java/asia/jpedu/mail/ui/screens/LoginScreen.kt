@@ -151,10 +151,10 @@ fun LoginScreen(
                     .fillMaxWidth()
                     .weight(1f)
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp, vertical = if (onBack != null) 12.dp else 32.dp),
+                    .padding(horizontal = 24.dp, vertical = if (onBack != null) 8.dp else 32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-            Spacer(modifier = Modifier.height(if (onBack != null) 8.dp else 24.dp))
+            Spacer(modifier = Modifier.height(if (onBack != null) 0.dp else 24.dp))
 
             Surface(
                 shape = RoundedCornerShape(20.dp),

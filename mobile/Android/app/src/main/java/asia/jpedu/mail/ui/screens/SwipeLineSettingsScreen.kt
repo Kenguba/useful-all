@@ -219,7 +219,7 @@ fun SwipeLineSettingsScreen(
                     .onGloballyPositioned { val t = it.boundsInWindow().top; if (contentTopWindowY != t) contentTopWindowY = t }
                     // 选中互斥(ken 定):点页面任意空白处(含外侧留白与卡间缝隙)取消全部选中;点别的卡选中转移;点已选中的卡不取消
                     .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { selectedKey = NO_SELECTION }
-                    .padding(start = 16.dp, end = 16.dp, top = 3.dp, bottom = 12.dp)
+                    .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp)
                     .verticalScroll(scrollState)
                     // 本页也挂抽屉闸门(ken 定:按全局触控热区直接呼出真侧边栏试手感):
                     // 滑块/试拖条互动中或热区长条已抓住时 veto 让行,闸门不抢它们的手势

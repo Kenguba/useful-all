@@ -386,13 +386,13 @@ fun DrawerModeSettingsScreen(
             .background(palette.page)
             .statusBarsPadding()
     ) {
-        // 标题栏对正本 createPage:高 48dp、与页底同色无分隔线;返回热区 44×44dp、内 22dp 自绘箭头;
+        // 标题栏对正本 createPage:高 44dp、与页底同色无分隔线;返回热区 44×44dp、内 22dp 自绘箭头;
         // 标题 17sp 粗体、左距 6dp。
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(48.dp)
+                .height(44.dp)
                 .padding(start = 6.dp, end = 16.dp)
         ) {
             Box(
