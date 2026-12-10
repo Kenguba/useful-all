@@ -3,6 +3,7 @@ package asia.jpedu.mail.ui.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import asia.jpedu.mail.data.local.JmSettingsStore
 import asia.jpedu.mail.data.local.LocalSentMail
 import asia.jpedu.mail.data.local.MailListItemSnapshot
 import asia.jpedu.mail.data.local.MailListSnapshot
@@ -328,7 +329,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     private var adminUsersSeq = 0L; private var adminUserAddrsSeq = 0L
     private var senderBalancesLoaded = false
     private var pendingNotifTap: NotificationTapPayload? = null
-    private var sessionEpoch = 0L; private var cacheGen = 0L; private var opSeq = 0L; private var activeOps = 0
+    @Volatile private var sessionEpoch = 0L; private var cacheGen = 0L; private var opSeq = 0L; private var activeOps = 0
     private val mailOp = HashMap<Long, Long>()
     private val mailboxCache = LinkedHashMap<String, MailboxMailCache>()
 
@@ -420,26 +421,18 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         if (mailboxCache.size > MAX_MAILBOX_CACHE_SIZE) mailboxCache.keys.firstOrNull()?.let { mailboxCache.remove(it) }
     }
 
+    private fun snapOf(items: List<ParsedMail>, total: Int, hasMore: Boolean) = MailListSnapshot(System.currentTimeMillis(), total, hasMore, items.map(ParsedMail::toListItemSnapshot))
     private fun persistMailSnapshot(bucketKey: String, items: List<ParsedMail>, total: Int, hasMore: Boolean) {
         if (bucketKey.startsWith("s:")) return
-        val acct = canonicalKey() ?: return
-        sessionStore.saveMailListSnapshot(
-            acct, bucketKey,
-            MailListSnapshot(
-                savedAt = System.currentTimeMillis(),
-                total = total,
-                hasMore = hasMore,
-                items = items.map { it.toListItemSnapshot() }
-            )
-        )
+        val acct = canonicalKey() ?: return; val ep = sessionEpoch; val s = snapOf(items, total, hasMore)
+        JmSettingsStore.io.execute { if (ep == sessionEpoch) sessionStore.saveMailListSnapshot(acct, bucketKey, s) }
     }
-
-    // 本地变更回写:变更落地后防抖 300ms 把内存缓存各桶同步回快照,防杀进程后已删/已读邮件凭旧快照死灰复燃
     private fun syncSnapshotsSoon() {
         snapshotSyncJob?.cancel()
         snapshotSyncJob = viewModelScope.launch {
-            delay(300)
-            for ((k, e) in mailboxCache.toMap()) persistMailSnapshot(k, e.mails, e.total, e.hasMore)
+            delay(300); val acct = canonicalKey() ?: return@launch; val ep = sessionEpoch
+            val batch = mailboxCache.entries.filterNot { it.key.startsWith("s:") }.map { (k, e) -> k to snapOf(e.mails, e.total, e.hasMore) }
+            JmSettingsStore.io.execute { batch.forEach { (k, s) -> if (ep == sessionEpoch) sessionStore.saveMailListSnapshot(acct, k, s, false) }; if (ep == sessionEpoch) sessionStore.pruneMailListSnapshots(acct) }
         }
     }
 
@@ -1425,7 +1418,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update {
             it.withMailboxBucket(target, mailboxCache[mailboxKeyOf(target)], loadingIfUncached = true).copy(
                 currentTab = MainTab.ALL_MAILS,
-                drawerFolder = DrawerFolder.ALL_MAIL,
+                drawerFolder = cur,
                 selectedMailIds = emptySet()
             )
         }
@@ -1626,7 +1619,8 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 selectedMailIds = it.selectedMailIds - ids,
                 pendingDeleteIds = combined,
                 snackbarMessage = "已删除 ${combined.size} 封邮件",
-                snackbarActionLabel = "撤销"
+                snackbarActionLabel = "撤销",
+                snackbarSeq = it.snackbarSeq + 1
             )
         }
         pendingDeleteJob = viewModelScope.launch {
@@ -2680,7 +2674,6 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         repository.saveDraft(newDraft)
         _uiState.update {
             it.copy(
-                selectedMail = null,
                 composeOpen = true,
                 draft = newDraft
             )
@@ -2714,7 +2707,6 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         repository.saveDraft(newDraft)
         _uiState.update {
             it.copy(
-                selectedMail = null,
                 composeOpen = true,
                 draft = newDraft
             )

@@ -459,7 +459,7 @@ fun MainScreen(
         state = pageBackState,
         springZeta = state.springZeta,
         springOmega = state.springOmega,
-        layerKey = pageBackLayer?.let { "$it:${folderLayerStack.size}:$activeOverlay" },
+        layerKey = pageBackLayer?.let { "$it:${folderLayerStack.size}:${folderLayerStack.lastOrNull()}:$activeOverlay" },
         onCommit = pageBackCommit
     )
 
@@ -474,6 +474,7 @@ fun MainScreen(
             avatarLabel = avatarLabel, canToggleRead = canToggleRead,
             routeOverride = routeOvr, isOverlayLayer = isOvr, isFrozenLayer = isFrz, frozenFilter = flt, onOverlayBack = onOvrBack,
             onOpenMailbox = { addr -> pushFolderLayer(FolderRoute.Folder(DrawerFolder.ALL_MAIL, addr)) },
+            onChipMailbox = { a -> (folderLayerStack.lastOrNull() as? FolderRoute.Folder)?.let { folderLayerStack = folderLayerStack.dropLast(1) + it.copy(mailboxFilter = a) }; viewModel.selectMailboxFilterFromChip(a) },
             onOpenCreateDialog = { showCreateDialog = true }, onOpenAccountPanel = { showAccountPanel = true },
             onRequestDeleteMailbox = { pendingDeleteMailbox = it }, onRequestClearInbox = { pendingClearInboxMailbox = it },
             onRequestClearSent = { pendingClearSentMailbox = it }, onRequestPermDeleteMail = { pendingPermDeleteMail = it },
@@ -1223,6 +1224,7 @@ private fun MainScaffoldContent(
     frozenFilter: Triple<String, MailQuickFilter, Boolean>? = null,
     onOverlayBack: () -> Unit = {},
     onOpenMailbox: (String) -> Unit = { viewModel.openMailbox(it) },
+    onChipMailbox: (String?) -> Unit,
     onOpenCreateDialog: () -> Unit,
     onOpenAccountPanel: () -> Unit,
     onRequestDeleteMailbox: (AddressItemDto) -> Unit,
@@ -1408,7 +1410,7 @@ private fun MainScaffoldContent(
                         onToggleSelectAll = { viewModel.toggleSelectAllFiltered() },
                         onToggleFilterBar = { viewModel.toggleFilterBar() },
                         onQuickFilterChange = { viewModel.setQuickFilter(it) },
-                        onSelectMailboxFilter = { addr -> viewModel.selectMailboxFilterFromChip(addr) },
+                        onSelectMailboxFilter = onChipMailbox,
                         swipeResetSignal = swipeResetSignal,
                         effectiveFolder = effectiveFolder,
                         effectiveMailboxFilter = effectiveMailboxFilter,

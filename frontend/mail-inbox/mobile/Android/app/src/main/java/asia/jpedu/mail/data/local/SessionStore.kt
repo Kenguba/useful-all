@@ -238,15 +238,15 @@ class SessionStore(context: Context) {
         return updated
     }
 
-    fun saveMailListSnapshot(accountKey: String, bucketKey: String, snapshot: MailListSnapshot) {
+    fun saveMailListSnapshot(accountKey: String, bucketKey: String, snapshot: MailListSnapshot, prune: Boolean = true) {
         if (accountKey.isBlank()) return
         jSave(mailCacheEntryKey(accountKey, bucketKey), snapshot)
+        if (prune) pruneMailListSnapshots(accountKey)
+    }
+    fun pruneMailListSnapshots(accountKey: String) {
+        if (accountKey.isBlank()) return
         val entries = mailCacheEntries(accountKey)
-        if (entries.size > MAX_SNAPSHOT_BUCKETS) {
-            entries.entries.sortedBy { it.value.savedAt }
-                .take(entries.size - MAX_SNAPSHOT_BUCKETS)
-                .forEach { jSave(mailCacheEntryKey(accountKey, it.key), null) }
-        }
+        if (entries.size > MAX_SNAPSHOT_BUCKETS) entries.entries.sortedBy { it.value.savedAt }.take(entries.size - MAX_SNAPSHOT_BUCKETS).forEach { jSave(mailCacheEntryKey(accountKey, it.key), null) }
     }
 
     fun loadMailListSnapshots(accountKey: String): Map<String, MailListSnapshot> {
@@ -327,8 +327,8 @@ class SessionStore(context: Context) {
     fun isNotifPermissionPrompted(): Boolean = notifPrefs.getBoolean(KEY_NOTIF_PROMPTED, false)
     fun setNotifPermissionPrompted(v: Boolean) { notifPrefs.edit().putBoolean(KEY_NOTIF_PROMPTED, v).apply() }
     fun getMailWatermark(key: String): Long = notifPrefs.getLong(KEY_WM + key, -1L)
-    fun setMailWatermark(key: String, id: Long) { notifPrefs.edit().putLong(KEY_WM + key, id).commit() }
-    fun clearMailWatermark(key: String) { notifPrefs.edit().remove(KEY_WM + key).commit() }
+    fun setMailWatermark(key: String, id: Long) { notifPrefs.edit().putLong(KEY_WM + key, id).apply() }
+    fun clearMailWatermark(key: String) { notifPrefs.edit().remove(KEY_WM + key).apply() }
 
     fun loadActiveNotices(key: String): List<ActiveNoticeRecord> = notifPrefs.getString(KEY_ACTIVE + key, null)?.let {
         runCatching { gson.fromJson<List<ActiveNoticeRecord>>(it, object : TypeToken<List<ActiveNoticeRecord>>() {}.type) }.getOrNull()
@@ -338,8 +338,8 @@ class SessionStore(context: Context) {
         notifPrefs.edit().apply { if (r.isEmpty()) remove(KEY_ACTIVE + key) else putString(KEY_ACTIVE + key, gson.toJson(r)) }.commit()
     }
     fun isAccountNotifEnabled(k: String) = if (notifPrefs.contains(KEY_NA + k)) notifPrefs.getBoolean(KEY_NA + k, true) else prefs.getBoolean(KEY_PREF_NOTIF_ENABLED, true)
-    fun setAccountNotifEnabled(k: String, v: Boolean) { notifPrefs.edit().putBoolean(KEY_NA + k, v).commit() }
-    fun clearAccountNotifPref(k: String) { notifPrefs.edit().remove(KEY_NA + k).commit() }
+    fun setAccountNotifEnabled(k: String, v: Boolean) { notifPrefs.edit().putBoolean(KEY_NA + k, v).apply() }
+    fun clearAccountNotifPref(k: String) { notifPrefs.edit().remove(KEY_NA + k).apply() }
     fun predictiveBack() = jmSettings.getBoolean("ui.predictiveBack", true)
     fun setPredictiveBack(v: Boolean) { jmSettings.put("ui.predictiveBack", v) }
     fun isAccountsExpanded() = jmSettings.getBoolean("ui.accountsPanelExpanded", false)

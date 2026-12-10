@@ -89,15 +89,14 @@ class JmSettingsStore(context: Context) {
     }
 
     private fun persist(root: JSONObject) {
-        try {
-            val tmp = File(app.filesDir, "jm_settings.json.tmp")
-            tmp.writeText(root.toString())
-            if (!tmp.renameTo(file)) {
-                file.writeText(root.toString())
-                tmp.delete()
-            }
-        } catch (e: Exception) {
-            // 落盘失败不阻断功能:内存值本次运行仍生效,下次启动回退到已落盘值
+        val snap = root.toString()
+        io.execute {
+            try {
+                val tmp = File(app.filesDir, "jm_settings.json.tmp")
+                tmp.writeText(snap)
+                if (!tmp.renameTo(file)) { file.writeText(snap); tmp.delete() }
+            } catch (_: Exception) {}
         }
     }
+    companion object { internal val io = java.util.concurrent.Executors.newSingleThreadExecutor() }
 }
