@@ -117,6 +117,13 @@ h1 { font-size: clamp(24px, 3vw, 36px); line-height: 1.08; letter-spacing: -.035
 .chips::-webkit-scrollbar { display: none; }
 .chips-sub { grid-column: 1 / -1; }
 @media (min-width: 1021px) { .chips { flex-wrap: wrap; overflow: visible; } .tools-in { align-items: start; } }
+/* big categories: segmented control (variant 10), subcategories stay chips */
+.seg-filter { display: flex; gap: 2px; overflow-x: auto; max-width: 100%; min-width: 0; scrollbar-width: none; padding: 3px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.seg-filter::-webkit-scrollbar { display: none; }
+.seg-filter-b { flex: 1 0 auto; border: 0; border-radius: 8px; background: transparent; padding: 7px 10px; font-size: 13.5px; line-height: 1.4; white-space: nowrap; color: var(--muted); }
+.seg-filter-b:hover { color: var(--ink); }
+.seg-filter-b[aria-pressed="true"] { background: var(--bg); color: var(--ink); font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+.seg-filter-b small { font: 11px var(--mono); opacity: .6; margin-left: 5px; font-weight: 400; }
 .chip { flex: none; border: 1px solid var(--line-strong); border-radius: 999px; background: transparent; padding: 6px 14px; font-size: 13.5px; line-height: 1.5; white-space: nowrap; color: var(--ink); }
 .chip:hover { border-color: var(--ink); }
 .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
@@ -297,8 +304,12 @@ html.has-tray { scroll-padding-bottom: calc(var(--tray-h, 0px) + 16px); }
   .install-h { font-size: 14px; }
   .copyfield { margin-top: 6px; }
   .tools-in { grid-template-columns: minmax(0, 1fr) auto; padding-block: 6px; gap: 6px 10px; }
-  .tools-side { order: 0; width: auto; }
-  .search { width: 132px; }
+  .seg-filter { grid-column: 1 / -1; }
+  .seg-filter-b { padding: 6px 4px; font-size: 13px; }
+  .seg-filter-b small { display: none; }
+  .chips-sub { grid-column: 1; grid-row: 2; }
+  .tools-side { order: 0; width: auto; grid-column: 2; grid-row: 2; }
+  .search { width: 104px; }
   .playtoggle span { display: none; }
   .count { padding-top: 8px; min-height: 26px; }
   .pack { padding-block: 8px 24px; }

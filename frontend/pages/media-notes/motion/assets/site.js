@@ -206,17 +206,17 @@
      subcategory the order is by number, except camera, which keeps its
      most-used-first order. */
   var GROUPS = [
-    { packs: ['motion', 'motion2'], cats: ['entrances-text', 'text-shapes', 'transitions-highlights', 'motion-polish', 'techniques'] },
-    { packs: ['camera', 'camera2', 'camera3'], title: { 'zh-Hans': '镜头', en: 'Camera', ja: 'カメラワーク' }, cats: [
+    { packs: ['motion', 'motion2'], seg: { 'zh-Hans': '动态图形', en: 'Motion', ja: 'モーション' }, cats: ['entrances-text', 'text-shapes', 'transitions-highlights', 'motion-polish', 'techniques'] },
+    { packs: ['camera', 'camera2', 'camera3'], title: { 'zh-Hans': '镜头', en: 'Camera', ja: 'カメラワーク' }, seg: { 'zh-Hans': '镜头', en: 'Camera', ja: 'カメラ' }, cats: [
       ['angles-position', ['193', '177', '178', '180', '179', '181', '194', '036']],
       ['shot-scale', ['196', '195', '198', '197', '184', '183', '199', '185']],
       ['camera-movement', ['025', '026', '027', '200', '029', '028', '030', '031', '174', '169', '201', '035', '032', '176', '170']],
       ['shooting-style-time', ['034', '175', '033', '037', '172', '173', '039', '182', '040', '038', '171', '191']],
       ['transitions-editing', ['041', '044', '187', '042', '047', '048', '043', '046', '189', '192', '045', '186', '190', '188']]
     ] },
-    { packs: ['ui'] },
-    { packs: ['lp', 'lp2'], cats: ['scroll', 'hover-click', 'mouse-input', 'loading-loops', 'showcase'] },
-    { packs: ['photo'] }
+    { packs: ['ui'], seg: { 'zh-Hans': 'UI 组件', en: 'UI', ja: 'UI' } },
+    { packs: ['lp', 'lp2'], seg: { 'zh-Hans': '落地页', en: 'Landing', ja: 'LP' }, cats: ['scroll', 'hover-click', 'mouse-input', 'loading-loops', 'showcase'] },
+    { packs: ['photo'], seg: { 'zh-Hans': '摄影', en: 'Photo', ja: '写真' } }
   ];
   GROUPS.forEach(function (g) {
     g.join = g.packs.join(',');
@@ -506,8 +506,8 @@
     $('#count').textContent = shown.length === CAT.count ? t('count', { n: CAT.count }) : t('countOf', { n: shown.length, total: CAT.count });
   }
 
-  function chip(label, pressed, small, onClick) {
-    var b = h('button', { type: 'button', class: 'chip', 'aria-pressed': pressed ? 'true' : 'false', text: label });
+  function chip(label, pressed, small, onClick, cls) {
+    var b = h('button', { type: 'button', class: cls || 'chip', 'aria-pressed': pressed ? 'true' : 'false', text: label });
     if (small) b.appendChild(h('small', { text: small }));
     b.addEventListener('click', onClick);
     return b;
@@ -516,10 +516,10 @@
     var packs = $('#packs'), cats = $('#cats');
     packs.textContent = ''; cats.textContent = '';
     var sel = state.pack === 'all' ? [] : state.pack.split(',');
-    packs.appendChild(chip(t('all'), state.pack === 'all', String(CAT.count), function () { setFilter('all', 'all'); }));
+    packs.appendChild(chip(t('all'), state.pack === 'all', String(CAT.count), function () { setFilter('all', 'all'); }, 'seg-filter-b'));
     GROUPS.forEach(function (g) {
       var on = sel.length > 0 && sel.every(function (x) { return g.packs.indexOf(x) >= 0; });
-      packs.appendChild(chip(g.title[clang()], on, String(g.count), function () { setFilter(g.join, 'all'); }));
+      packs.appendChild(chip(g.seg[clang()], on, String(g.count), function () { setFilter(g.join, 'all'); }, 'seg-filter-b'));
     });
     var g = sel.length ? groupOf(sel) : null;
     cats.hidden = !g;
@@ -532,11 +532,11 @@
     });
   }
   function setFilter(pack, cat) {
-    var focusIndex = $$('.chip').indexOf(document.activeElement);
+    var focusIndex = $$('.seg-filter-b, .chip').indexOf(document.activeElement);
     state.pack = pack; state.cat = cat;
     buildChips();
     applyFilter();
-    var again = $$('.chip')[focusIndex]; // the chips were rebuilt: keep keyboard focus where it was
+    var again = $$('.seg-filter-b, .chip')[focusIndex]; // the filter was rebuilt: keep keyboard focus where it was
     if (focusIndex >= 0 && again) again.focus();
   }
 
