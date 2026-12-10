@@ -1,0 +1,24 @@
+// Motion Prompt #201 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#201
+//
+// ドローンショット／空撮 / Drone shot / Aerial shot
+// パック: camera3 (カメラワークと切り替え 第3弾) · element 09 · カテゴリ: カメラの動き
+// 何が起きるか: 上空から斜めに見下ろしながら前へ進み、屋根・道・木の並びが流れていく。
+// 動きの仕様:
+//   - カメラ: 高さ 14m → 26m、ピッチ約 -49°、前へ 14m 進む。0.3〜4.2秒、3次イーズインアウト
+//   - 真下90°の #181 バーズアイと違い斜め俯瞰で、建物の側面と影が見える
+//   - #035 FPVドローンは低空・高速・一人称。こちらは高空・低速の空撮（aerial shot）
+//   - 戻り: 最後の0.5秒で開始状態へクロスフェード（1周4.7秒）
+//   - 右上の表示: AERIAL 高度（m）
+// 使いどころ: 場所の全貌、移動の経路、壮大な導入や締めの空撮に。
+// タグ: drone shot, aerial shot, drone, aerial, camera move, overhead
+// サイズ: 539x208 px · 1周: 9.4 s
+// Needs: kit camera3 -> https://motion.jpedu.asia/api/v1/kit/camera3.js
+// 動く見本: https://motion.jpedu.asia/#201
+//
+// cells[i](k, w, h, u) … k = CanvasRenderingContext2D（呼ぶ側でクリアと save/restore 済み）、w・h = サイズ、u = 秒（0 以上 1周 未満）。u だけで絵が決まる。
+// ここから要素のコード。CELLS や定数・補助関数は kit にある。
+
+// @element 09
+// 09 ドローンショット／空撮: 高空から斜め俯瞰でゆっくり前進（#035 FPV は低空高速、#181 は真下90°）
+CELLS[8] = shot(camCell((k, w, h, p) => world(k, w, h, cam({ y: lerp(14, 26, p), pitch: -0.855, z: lerp(-7, 7, p) }), { city: true, tower: [14, 40], person: { x: -2, z: 22 }, gridX: 60 }),
+  p => `AERIAL ${Math.round(lerp(14, 26, p))}m`, 0.3, 4.2));

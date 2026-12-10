@@ -1,0 +1,24 @@
+// Motion Prompt #195 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#195
+//
+// クローズアップ（CU） / Close-up (CU)
+// パック: camera3 (カメラワークと切り替え 第3弾) · element 03 · カテゴリ: アングル・画づくり
+// 何が起きるか: 中景から寄っていき、人物の顔と肩が画面いっぱいになる。
+// 動きの仕様:
+//   - カメラ: 高さ1.55m、人物までの距離 2.2m → 1.35m。0.5〜3.0秒、3次イーズインアウト
+//   - 終わりは頭と肩だけが入り、表情が読み取れる大きさ（#184 エクストリームクローズアップは目だけ）
+//   - 景別は距離ではなく画面内の占有率で決まる。焦点距離を変えれば同じCUでも距離は変わる
+//   - 戻り: 3.4〜4.2秒止め、最後の0.5秒で開始状態へクロスフェード（1周4.7秒）
+//   - 右上の表示: CU · 距離（m）
+// 使いどころ: 表情・感情・細部を観客に届けたいときに。
+// タグ: close-up, close up, cu, face, framing, shot scale
+// サイズ: 539x208 px · 1周: 9.4 s
+// Needs: kit camera3 -> https://motion.jpedu.asia/api/v1/kit/camera3.js
+// 動く見本: https://motion.jpedu.asia/#195
+//
+// cells[i](k, w, h, u) … k = CanvasRenderingContext2D（呼ぶ側でクリアと save/restore 済み）、w・h = サイズ、u = 秒（0 以上 1周 未満）。u だけで絵が決まる。
+// ここから要素のコード。CELLS や定数・補助関数は kit にある。
+
+// @element 03
+// 03 クローズアップ（CU）: 顔と肩が画面いっぱいになるまで寄る（#184 ECU は目だけ）
+CELLS[2] = shot(camCell((k, w, h, p) => world(k, w, h, cam({ y: 1.55, z: lerp(-0.85, 0, p) }), { person: { z: 1.35, fg: true }, blurBg: 2.5, trees: true }),
+  p => `CU · ${lerp(2.2, 1.35, p).toFixed(1)}m`, 0.5, 3.0));

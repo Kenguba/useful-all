@@ -1,0 +1,16 @@
+Please use "Extreme wide shot (EWS/ELS)" (エクストリームワイドショット（EWS）), one of the names in "Camera moves & transitions, part 3".
+Motion Prompt #199
+
+What it is: Pull back until the person is a speck and the landscape is the subject
+What the sample shows: A high, wide view shows the whole town, with the person a small speck inside it.
+Spec:
+- Camera: focal length 220 px (about 16 mm), height 6 m, pitch -5°, moving 4 m forward over 0.3-4.2 s
+- The person is 28 m away and about 20 px tall; wider than the wide shot (#198), the place tells the story
+- In English: extreme wide shot (EWS), also extreme long shot (ELS); extreme wide alone is the short form
+- Return: cross-fade back to the start over the last 0.5 s (one pass = 4.7 s)
+- Top-right readout: EWS with the focal length in mm
+When to use it: For vast landscapes, the start of a journey, and emphasising how small or alone someone is.
+
+Reference implementation (Canvas 2D, a function whose picture depends only on the time): https://motion.jpedu.asia/api/v1/en/e/199.txt
+Shared helper code: https://motion.jpedu.asia/api/v1/kit/camera3.js
+Keep the shapes, timing and easing values of the reference implementation as they are, and change only the text, colours and assets to fit what I am making.

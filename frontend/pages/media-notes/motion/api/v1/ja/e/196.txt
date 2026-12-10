@@ -1,0 +1,24 @@
+// Motion Prompt #196 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#196
+//
+// ミディアムショット（MS） / Medium shot (MS)
+// パック: camera3 (カメラワークと切り替え 第3弾) · element 04 · カテゴリ: アングル・画づくり
+// 何が起きるか: 引きの画から寄り、人物の腰から上が画面に収まる位置で止まる。
+// 動きの仕様:
+//   - カメラ: 高さ1.45m、人物までの距離 4.5m → 2.6m。0.5〜3.0秒、3次イーズインアウト
+//   - 終わりは腰（約0.86m）が画面下端近くに来て、頭の上に少し余白が残る
+//   - クローズアップ（#195）より引き、フルショット（#197）より寄りの中間の景別
+//   - 戻り: 3.4〜4.2秒止め、最後の0.5秒で開始状態へクロスフェード（1周4.7秒）
+//   - 右上の表示: MS · 距離（m）
+// 使いどころ: 対話・説明・身振りと表情を同時に見せたいときに。
+// タグ: medium shot, ms, waist up, dialogue, framing, shot scale
+// サイズ: 539x208 px · 1周: 9.4 s
+// Needs: kit camera3 -> https://motion.jpedu.asia/api/v1/kit/camera3.js
+// 動く見本: https://motion.jpedu.asia/#196
+//
+// cells[i](k, w, h, u) … k = CanvasRenderingContext2D（呼ぶ側でクリアと save/restore 済み）、w・h = サイズ、u = 秒（0 以上 1周 未満）。u だけで絵が決まる。
+// ここから要素のコード。CELLS や定数・補助関数は kit にある。
+
+// @element 04
+// 04 ミディアムショット（MS）: 腰から上が収まる位置で止まる対話の基本景別
+CELLS[3] = shot(camCell((k, w, h, p) => world(k, w, h, cam({ y: 1.45, z: lerp(-1.9, 0, p) }), { person: { z: 2.6 } }),
+  p => `MS · ${lerp(4.5, 2.6, p).toFixed(1)}m`, 0.5, 3.0));

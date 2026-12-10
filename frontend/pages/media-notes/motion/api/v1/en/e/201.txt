@@ -1,0 +1,24 @@
+// Motion Prompt #201 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#201
+//
+// Drone shot / Aerial shot / ドローンショット／空撮
+// Pack: camera3 (Camera moves & transitions, part 3) · element 09 · Category: Camera Movement
+// What happens: High above and looking down at an angle, the camera moves forward over roofs, roads and rows of trees.
+// Motion spec:
+//   - Camera: height 14 m to 26 m, pitch about -49°, moving 14 m forward over 0.3-4.2 s, cubic ease-in-out
+//   - An angled look-down, not the straight-down 90° of #181 Bird's-eye view, so building sides and shadows show
+//   - #035 FPV drone shot is low, fast and first-person; this is the high, slow aerial shot
+//   - Return: cross-fade back to the start over the last 0.5 s (one pass = 4.7 s)
+//   - Top-right readout: AERIAL with the altitude in metres
+// When to use it: For the lay of the land, a journey's route, and grand aerial openings or closings.
+// Tags: drone shot, aerial shot, drone, aerial, camera move, overhead
+// Size: 539x208 px · Cycle: 9.4 s
+// Needs: kit camera3 -> https://motion.jpedu.asia/api/v1/kit/camera3.js
+// Live demo: https://motion.jpedu.asia/#201
+//
+// cells[i](k, w, h, u): k = CanvasRenderingContext2D (already cleared and wrapped in save/restore by the caller), w,h = size, u = seconds in [0, cycle). The picture depends only on u.
+// Element code starts here. CELLS, constants and helpers live in the kit.
+
+// @element 09
+// 09 ドローンショット／空撮: 高空から斜め俯瞰でゆっくり前進（#035 FPV は低空高速、#181 は真下90°）
+CELLS[8] = shot(camCell((k, w, h, p) => world(k, w, h, cam({ y: lerp(14, 26, p), pitch: -0.855, z: lerp(-7, 7, p) }), { city: true, tower: [14, 40], person: { x: -2, z: 22 }, gridX: 60 }),
+  p => `AERIAL ${Math.round(lerp(14, 26, p))}m`, 0.3, 4.2));

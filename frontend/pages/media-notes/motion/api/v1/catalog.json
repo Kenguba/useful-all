@@ -1,8 +1,8 @@
 {
- "version": "1.6950972783",
+ "version": "1.1ae36306a6",
  "site": "https://motion.jpedu.asia/",
  "repo": "https://github.com/showheyohtaki/motion-prompt",
- "count": 192,
+ "count": 201,
  "packs": [
   {
    "pack": "motion",
@@ -414,6 +414,50 @@
    "count": 24,
    "first": "169",
    "last": "192",
+   "width": 539,
+   "height": 208,
+   "cycle": 9.4,
+   "fonts": [],
+   "scalable": false
+  },
+  {
+   "pack": "camera3",
+   "order": 9,
+   "title": {
+    "ja": "カメラワークと切り替え 第3弾",
+    "en": "Camera moves & transitions, part 3",
+    "es": "Movimientos de cámara y transiciones, parte 3",
+    "zh-Hans": "镜头运动与转场（第 3 弹）",
+    "zh-Hant": "運鏡與轉場 第 3 彈"
+   },
+   "langs": [
+    "en",
+    "es",
+    "ja",
+    "zh-Hans",
+    "zh-Hant"
+   ],
+   "categories": [
+    {
+     "slug": "angles-framing",
+     "ja": "アングル・画づくり",
+     "en": "Angles & Framing",
+     "es": "Ángulos y encuadre",
+     "zh-Hans": "角度与构图",
+     "zh-Hant": "角度與構圖"
+    },
+    {
+     "slug": "camera-movement",
+     "ja": "カメラの動き",
+     "en": "Camera Movement",
+     "es": "Movimientos de cámara",
+     "zh-Hans": "镜头运动",
+     "zh-Hant": "鏡頭運動"
+    }
+   ],
+   "count": 9,
+   "first": "193",
+   "last": "201",
    "width": 539,
    "height": 208,
    "cycle": 9.4,
@@ -12616,6 +12660,573 @@
     "time passing",
     "quick cuts",
     "edit"
+   ]
+  },
+  {
+   "id": "193",
+   "pack": "camera3",
+   "no": "01",
+   "slug": "eye-level-shot",
+   "category": "angles-framing",
+   "width": 539,
+   "height": 208,
+   "cycle": 9.4,
+   "name": {
+    "ja": "アイレベルショット",
+    "en": "Eye-level shot",
+    "es": "Plano a la altura de los ojos",
+    "zh-Hans": "平视镜头",
+    "zh-Hant": "平視鏡頭"
+   },
+   "meaning": {
+    "ja": "被写体の目の高さから水平に撮る",
+    "en": "Shoot level with the subject's eyes, neither looking up nor down",
+    "es": "Filmar a la altura de los ojos del sujeto, sin picado ni contrapicado",
+    "zh-Hans": "与被摄者眼睛同高、水平拍摄，不仰不俯",
+    "zh-Hant": "與被攝者眼睛同高、水平拍攝，不仰不俯"
+   },
+   "ask": {
+    "ja": "アイレベルショットで、人物の目の高さにカメラを置いて水平に撮って。",
+    "en": "Use an eye-level shot: put the camera at the subject's eye height and keep it level.",
+    "es": "Usa un plano a la altura de los ojos: cámara a la altura de la mirada y nivelada.",
+    "zh-Hans": "用平视镜头：相机与人物眼睛同高，保持水平。",
+    "zh-Hant": "用平視鏡頭：攝影機與人物眼睛同高，保持水平。"
+   },
+   "summary": {
+    "ja": "カメラが少し高い位置から下がって人物の目の高さで止まり、地平線が画面の中央に水平に通る。",
+    "en": "The camera settles from slightly high to the person's eye height and stops level, with the horizon running straight through the centre of the frame."
+   },
+   "spec": {
+    "ja": [
+     "カメラ: 高さ 2.4m → 1.63m（人物の目の高さ）へ下がり、ピッチ -10° → 0°。0.5〜2.6秒、3次イーズインアウト",
+     "人物は5m先。目の高さに破線の水平ガイドが通り、地平線と重なる",
+     "仰角（#177 ローアングル）でも俯角（#178 ハイアングル）でもない中立な視点",
+     "戻り: 3.4〜4.2秒止め、最後の0.5秒で開始状態へクロスフェード（1周4.7秒）",
+     "右上の表示: EYE 0°"
+    ],
+    "en": [
+     "Camera: lowers from 2.4 m to 1.63 m (the person's eye height), pitch -10° to 0°, over 0.5-2.6 s with cubic ease-in-out",
+     "The person stands 5 m ahead; a dashed guide at eye height lines up with the horizon",
+     "The neutral viewpoint: neither the low angle of #177 nor the high angle of #178",
+     "Return: hold 3.4-4.2 s, then cross-fade back to the start over the last 0.5 s (one pass = 4.7 s)",
+     "Top-right readout: EYE 0°"
+    ]
+   },
+   "use": {
+    "ja": "対等で自然な印象にしたい対話・説明・日常の場面に。",
+    "en": "For dialogue, explanation and everyday scenes that should feel equal and natural."
+   },
+   "tags": [
+    "eye-level shot",
+    "eye level",
+    "level",
+    "neutral angle",
+    "framing",
+    "angle"
+   ]
+  },
+  {
+   "id": "194",
+   "pack": "camera3",
+   "no": "02",
+   "slug": "worms-eye-view",
+   "category": "angles-framing",
+   "width": 539,
+   "height": 208,
+   "cycle": 9.4,
+   "name": {
+    "ja": "ワームズアイビュー",
+    "en": "Worm's-eye view",
+    "es": "Vista de gusano (worm's-eye view)",
+    "zh-Hans": "虫视镜头",
+    "zh-Hant": "蟲視鏡頭"
+   },
+   "meaning": {
+    "ja": "地面すれすれから真上近くを見上げる極端なローアングル",
+    "en": "An extreme low angle from ground level, looking almost straight up",
+    "es": "Un contrapicado extremo desde el suelo, mirando casi hacia arriba",
+    "zh-Hans": "贴近地面、近乎垂直向上仰拍的极端低角度",
+    "zh-Hant": "貼近地面、近乎垂直向上仰拍的極端低角度"
+   },
+   "ask": {
+    "ja": "ワームズアイビューで、地面すれすれから人物と建物を見上げて。",
+    "en": "Use a worm's-eye view: shoot from ground level, looking up at the person and the buildings.",
+    "es": "Usa una vista de gusano: desde el suelo, mirando hacia arriba a la persona y los edificios.",
+    "zh-Hans": "用虫视镜头：贴地仰拍人物与建筑。",
+    "zh-Hant": "用蟲視鏡頭：貼地仰拍人物與建築。"
+   },
+   "summary": {
+    "ja": "カメラが目の高さから地面すれすれまで下がり、人物の顎と建物が空へそびえる。",
+    "en": "The camera drops from eye height to almost ground level, so the person's chin and the buildings tower into the sky."
+   },
+   "spec": {
+    "ja": [
+     "カメラ: 高さ 1.5m → 0.12m、ピッチ 0° → +32°。0.6〜2.4秒、3次イーズインアウト",
+     "人物は3.2m先。#177 ローアングル（0.35m・+18°）よりさらに低く、顎と靴底が主役になる",
+     "地面の格子が画面下端を占め、建物と塔が空へ収束する",
+     "戻り: 3.4〜4.2秒止め、最後の0.5秒で開始状態へクロスフェード（1周4.7秒）",
+     "右上の表示: WORM · 高さ（m）"
+    ],
+    "en": [
+     "Camera: drops from 1.5 m to 0.12 m, pitch 0° to +32°, over 0.6-2.4 s with cubic ease-in-out",
+     "The person stands 3.2 m ahead; lower than #177 Low angle (0.35 m, +18°), so chin and soles dominate",
+     "The ground grid fills the bottom edge while buildings and the tower converge into the sky",
+     "Return: hold 3.4-4.2 s, then cross-fade back to the start over the last 0.5 s (one pass = 4.7 s)",
+     "Top-right readout: WORM with the camera height in metres"
+    ]
+   },
+   "use": {
+    "ja": "人物や建物を圧倒的に大きく、威圧感や高さの誇張を見せたいときに。",
+    "en": "To make a person or building feel overwhelming, powerful or exaggeratedly tall."
+   },
+   "tags": [
+    "worm's-eye view",
+    "worm's eye",
+    "ground level",
+    "extreme low angle",
+    "look up",
+    "angle"
+   ]
+  },
+  {
+   "id": "195",
+   "pack": "camera3",
+   "no": "03",
+   "slug": "close-up",
+   "category": "angles-framing",
+   "width": 539,
+   "height": 208,
+   "cycle": 9.4,
+   "name": {
+    "ja": "クローズアップ（CU）",
+    "en": "Close-up (CU)",
+    "es": "Primer plano (CU)",
+    "zh-Hans": "特写",
+    "zh-Hant": "特寫"
+   },
+   "meaning": {
+    "ja": "顔や対象を大きく写し、画面の主役にする画角",
+    "en": "Frame the face or subject large so it fills the shot",
+    "es": "Encuadrar el rostro o el sujeto en grande, llenando el plano",
+    "zh-Hans": "把脸或主体拍大，占据画面主体",
+    "zh-Hant": "把臉或主體拍大，佔據畫面主體"
+   },
+   "ask": {
+    "ja": "クローズアップ（CU）で、人物の顔を画面いっぱいに撮って。",
+    "en": "Use a close-up (CU): fill the frame with the person's face.",
+    "es": "Usa un primer plano (CU): que el rostro llene el encuadre.",
+    "zh-Hans": "用特写（CU）：让人物面部占满画面。",
+    "zh-Hant": "用特寫（CU）：讓人物面部佔滿畫面。"
+   },
+   "summary": {
+    "ja": "中景から寄っていき、人物の顔と肩が画面いっぱいになる。",
+    "en": "The shot moves in from a medium framing until the person's face and shoulders fill the frame."
+   },
+   "spec": {
+    "ja": [
+     "カメラ: 高さ1.55m、人物までの距離 2.2m → 1.35m。0.5〜3.0秒、3次イーズインアウト",
+     "終わりは頭と肩だけが入り、表情が読み取れる大きさ（#184 エクストリームクローズアップは目だけ）",
+     "景別は距離ではなく画面内の占有率で決まる。焦点距離を変えれば同じCUでも距離は変わる",
+     "戻り: 3.4〜4.2秒止め、最後の0.5秒で開始状態へクロスフェード（1周4.7秒）",
+     "右上の表示: CU · 距離（m）"
+    ],
+    "en": [
+     "Camera: height 1.55 m, distance to the person 2.2 m to 1.35 m, over 0.5-3.0 s with cubic ease-in-out",
+     "It ends on head and shoulders with the expression readable (#184 Extreme close-up goes to the eyes only)",
+     "Shot scale is set by how much of the frame the subject fills, not by metres; change the focal length and the same CU sits at another distance",
+     "Return: hold 3.4-4.2 s, then cross-fade back to the start over the last 0.5 s (one pass = 4.7 s)",
+     "Top-right readout: CU with the distance in metres"
+    ]
+   },
+   "use": {
+    "ja": "表情・感情・細部を観客に届けたいときに。",
+    "en": "When the expression, emotion or a detail has to reach the viewer."
+   },
+   "tags": [
+    "close-up",
+    "close up",
+    "cu",
+    "face",
+    "framing",
+    "shot scale"
+   ]
+  },
+  {
+   "id": "196",
+   "pack": "camera3",
+   "no": "04",
+   "slug": "medium-shot",
+   "category": "angles-framing",
+   "width": 539,
+   "height": 208,
+   "cycle": 9.4,
+   "name": {
+    "ja": "ミディアムショット（MS）",
+    "en": "Medium shot (MS)",
+    "es": "Plano medio (MS)",
+    "zh-Hans": "中景",
+    "zh-Hant": "中景"
+   },
+   "meaning": {
+    "ja": "腰から上を写す、対話の基本になる画角",
+    "en": "Frame the subject from the waist up, the basic dialogue shot",
+    "es": "Encuadrar de la cintura para arriba, el plano básico de diálogo",
+    "zh-Hans": "拍腰部以上，是对话戏的基本景别",
+    "zh-Hant": "拍腰部以上，是對話戲的基本景別"
+   },
+   "ask": {
+    "ja": "ミディアムショット（MS）で、人物を腰から上だけ撮って。",
+    "en": "Use a medium shot (MS): frame the person from the waist up.",
+    "es": "Usa un plano medio (MS): encuadra a la persona de la cintura para arriba.",
+    "zh-Hans": "用中景（MS）：只拍人物腰部以上。",
+    "zh-Hant": "用中景（MS）：只拍人物腰部以上。"
+   },
+   "summary": {
+    "ja": "引きの画から寄り、人物の腰から上が画面に収まる位置で止まる。",
+    "en": "The shot moves in from wider and stops with the person framed from the waist up."
+   },
+   "spec": {
+    "ja": [
+     "カメラ: 高さ1.45m、人物までの距離 4.5m → 2.6m。0.5〜3.0秒、3次イーズインアウト",
+     "終わりは腰（約0.86m）が画面下端近くに来て、頭の上に少し余白が残る",
+     "クローズアップ（#195）より引き、フルショット（#197）より寄りの中間の景別",
+     "戻り: 3.4〜4.2秒止め、最後の0.5秒で開始状態へクロスフェード（1周4.7秒）",
+     "右上の表示: MS · 距離（m）"
+    ],
+    "en": [
+     "Camera: height 1.45 m, distance to the person 4.5 m to 2.6 m, over 0.5-3.0 s with cubic ease-in-out",
+     "It ends with the waist (about 0.86 m) near the bottom edge and a little headroom above",
+     "The middle scale: wider than the close-up (#195), tighter than the full shot (#197)",
+     "Return: hold 3.4-4.2 s, then cross-fade back to the start over the last 0.5 s (one pass = 4.7 s)",
+     "Top-right readout: MS with the distance in metres"
+    ]
+   },
+   "use": {
+    "ja": "対話・説明・身振りと表情を同時に見せたいときに。",
+    "en": "For dialogue and explanation, when gesture and expression both need to read."
+   },
+   "tags": [
+    "medium shot",
+    "ms",
+    "waist up",
+    "dialogue",
+    "framing",
+    "shot scale"
+   ]
+  },
+  {
+   "id": "197",
+   "pack": "camera3",
+   "no": "05",
+   "slug": "full-shot",
+   "category": "angles-framing",
+   "width": 539,
+   "height": 208,
+   "cycle": 9.4,
+   "name": {
+    "ja": "フルショット（FS）",
+    "en": "Full shot (FS)",
+    "es": "Plano entero (FS)",
+    "zh-Hans": "全身镜头",
+    "zh-Hant": "全身鏡頭"
+   },
+   "meaning": {
+    "ja": "頭から足先まで全身が画面に入る画角",
+    "en": "Frame the whole body, head to feet, inside the shot",
+    "es": "Encuadrar el cuerpo entero, de la cabeza a los pies",
+    "zh-Hans": "头到脚全身都进入画面",
+    "zh-Hant": "頭到腳全身都進入畫面"
+   },
+   "ask": {
+    "ja": "フルショット（FS）で、人物の全身が頭から足先まで入るように撮って。",
+    "en": "Use a full shot (FS): keep the person's whole body, head to feet, in frame.",
+    "es": "Usa un plano entero (FS): que se vea el cuerpo completo, de la cabeza a los pies.",
+    "zh-Hans": "用全身镜头（FS）：人物从头到脚完整入画。",
+    "zh-Hant": "用全身鏡頭（FS）：人物從頭到腳完整入畫。"
+   },
+   "summary": {
+    "ja": "寄りの画から引いて、人物の全身が上下に余白を残して画面に収まる。",
+    "en": "The shot pulls back from tighter until the whole body fits with headroom above and floor below."
+   },
+   "spec": {
+    "ja": [
+     "カメラ: 高さ0.95m（体の中央）、人物までの距離 3.2m → 4.6m。0.5〜3.0秒、3次イーズインアウト",
+     "終わりは頭上と足下に余白があり、衣装と姿勢・全身の動きが読める",
+     "英語の規範語は full shot。full body はAIプロンプトで通じる言い方で、タグに残してある",
+     "戻り: 3.4〜4.2秒止め、最後の0.5秒で開始状態へクロスフェード（1周4.7秒）",
+     "右上の表示: FS · 距離（m）"
+    ],
+    "en": [
+     "Camera: height 0.95 m (mid-body), distance to the person 3.2 m to 4.6 m, over 0.5-3.0 s with cubic ease-in-out",
+     "It ends with headroom and floor to spare, so costume, posture and full-body movement read clearly",
+     "The standard English term is full shot; full body is the AI-prompt wording, kept in the tags",
+     "Return: hold 3.4-4.2 s, then cross-fade back to the start over the last 0.5 s (one pass = 4.7 s)",
+     "Top-right readout: FS with the distance in metres"
+    ]
+   },
+   "use": {
+    "ja": "衣装・ダンス・アクションなど全身の動きを見せたいときに。",
+    "en": "For costume, dance and action, when the whole body's movement matters."
+   },
+   "tags": [
+    "full shot",
+    "fs",
+    "full body",
+    "full-body shot",
+    "framing",
+    "shot scale"
+   ]
+  },
+  {
+   "id": "198",
+   "pack": "camera3",
+   "no": "06",
+   "slug": "wide-shot",
+   "category": "angles-framing",
+   "width": 539,
+   "height": 208,
+   "cycle": 9.4,
+   "name": {
+    "ja": "ワイドショット（WS）",
+    "en": "Wide shot (WS)",
+    "es": "Plano general (WS)",
+    "zh-Hans": "远景",
+    "zh-Hant": "遠景"
+   },
+   "meaning": {
+    "ja": "人物を小さく入れ、場所と状況を見せる引きの画角",
+    "en": "Pull back so the person is small and the place and situation read",
+    "es": "Alejar el encuadre: la persona pequeña y el lugar legible",
+    "zh-Hans": "人物拍小，交代地点与环境",
+    "zh-Hant": "人物拍小，交代地點與環境"
+   },
+   "ask": {
+    "ja": "ワイドショット（WS）で、人物を小さく入れて場所全体を見せて。",
+    "en": "Use a wide shot (WS): keep the person small and show the whole place.",
+    "es": "Usa un plano general (WS): la persona pequeña y todo el lugar visible.",
+    "zh-Hans": "用远景（WS）：人物拍小，把整个地点交代清楚。",
+    "zh-Hant": "用遠景（WS）：人物拍小，把整個地點交代清楚。"
+   },
+   "summary": {
+    "ja": "人物の近くから引いていき、街並みの中の小さな人物になる。",
+    "en": "The shot pulls back from near the person until they are a small figure inside the streetscape."
+   },
+   "spec": {
+    "ja": [
+     "カメラ: 高さ1.6m、人物までの距離 6m → 12m。0.5〜3.2秒、3次イーズインアウト",
+     "終わりは建物・木・山が主役で、人物は場所の中の一点になる",
+     "#183 エスタブリッシングショットはこの引き画を場面の冒頭に置く使い方。景別そのものがWS",
+     "戻り: 3.4〜4.2秒止め、最後の0.5秒で開始状態へクロスフェード（1周4.7秒）",
+     "右上の表示: WS · 距離（m）"
+    ],
+    "en": [
+     "Camera: height 1.6 m, distance to the person 6 m to 12 m, over 0.5-3.2 s with cubic ease-in-out",
+     "It ends with buildings, trees and mountains dominant and the person one point inside the place",
+     "#183 Establishing shot is this wide framing used to open a scene; the scale itself is the WS",
+     "Return: hold 3.4-4.2 s, then cross-fade back to the start over the last 0.5 s (one pass = 4.7 s)",
+     "Top-right readout: WS with the distance in metres"
+    ]
+   },
+   "use": {
+    "ja": "場所の説明、人物と環境の関係、孤独や広がりを見せたいときに。",
+    "en": "To establish place, show the person against their environment, or a sense of space and solitude."
+   },
+   "tags": [
+    "wide shot",
+    "ws",
+    "long shot",
+    "establishing",
+    "framing",
+    "shot scale"
+   ]
+  },
+  {
+   "id": "199",
+   "pack": "camera3",
+   "no": "07",
+   "slug": "extreme-wide-shot",
+   "category": "angles-framing",
+   "width": 539,
+   "height": 208,
+   "cycle": 9.4,
+   "name": {
+    "ja": "エクストリームワイドショット（EWS）",
+    "en": "Extreme wide shot (EWS/ELS)",
+    "es": "Gran plano general (EWS/ELS)",
+    "zh-Hans": "大远景",
+    "zh-Hant": "大遠景"
+   },
+   "meaning": {
+    "ja": "人物が点になるほど引いた、景色そのものが主役の画角",
+    "en": "Pull back until the person is a speck and the landscape is the subject",
+    "es": "Alejar hasta que la persona sea un punto y el paisaje sea el sujeto",
+    "zh-Hans": "退到人物只剩一个点，风景本身成为主体",
+    "zh-Hant": "退到人物只剩一個點，風景本身成為主體"
+   },
+   "ask": {
+    "ja": "エクストリームワイドショット（EWS）で、人物が点になるまで引いて景色を見せて。",
+    "en": "Use an extreme wide shot (EWS): pull back until the person is a speck in the landscape.",
+    "es": "Usa un gran plano general (EWS): aleja hasta que la persona sea un punto en el paisaje.",
+    "zh-Hans": "用大远景（EWS）：退到人物只剩一个点，让风景做主体。",
+    "zh-Hant": "用大遠景（EWS）：退到人物只剩一個點，讓風景做主體。"
+   },
+   "summary": {
+    "ja": "高い位置の広角で街全体を見せ、人物はその中の小さな点になる。",
+    "en": "A high, wide view shows the whole town, with the person a small speck inside it."
+   },
+   "spec": {
+    "ja": [
+     "カメラ: 焦点距離220px（約16mm相当）、高さ6m、ピッチ -5°、前へ 4m 進む。0.3〜4.2秒",
+     "人物は28m先で高さ約20px。ワイドショット（#198）よりさらに引き、場所が物語を語る",
+     "英語は extreme wide shot（EWS）または extreme long shot（ELS）。extreme wide だけは略称",
+     "戻り: 最後の0.5秒で開始状態へクロスフェード（1周4.7秒）",
+     "右上の表示: EWS · 焦点距離（mm）"
+    ],
+    "en": [
+     "Camera: focal length 220 px (about 16 mm), height 6 m, pitch -5°, moving 4 m forward over 0.3-4.2 s",
+     "The person is 28 m away and about 20 px tall; wider than the wide shot (#198), the place tells the story",
+     "In English: extreme wide shot (EWS), also extreme long shot (ELS); extreme wide alone is the short form",
+     "Return: cross-fade back to the start over the last 0.5 s (one pass = 4.7 s)",
+     "Top-right readout: EWS with the focal length in mm"
+    ]
+   },
+   "use": {
+    "ja": "壮大な景色、旅の始まり、人物の小ささや孤独を強調したいときに。",
+    "en": "For vast landscapes, the start of a journey, and emphasising how small or alone someone is."
+   },
+   "tags": [
+    "extreme wide shot",
+    "ews",
+    "els",
+    "extreme wide",
+    "extreme long shot",
+    "shot scale"
+   ]
+  },
+  {
+   "id": "200",
+   "pack": "camera3",
+   "no": "08",
+   "slug": "dolly-out",
+   "category": "camera-movement",
+   "width": 539,
+   "height": 208,
+   "cycle": 9.4,
+   "name": {
+    "ja": "ドリーアウト",
+    "en": "Dolly out",
+    "es": "Dolly out (retroceso de cámara)",
+    "zh-Hans": "拉远镜头",
+    "zh-Hant": "拉遠鏡頭"
+   },
+   "meaning": {
+    "ja": "カメラ自体が被写体から後退する動き",
+    "en": "Move the camera itself backwards, away from the subject",
+    "es": "Alejar la cámara misma del sujeto, hacia atrás",
+    "zh-Hans": "相机机身本身向后退，远离被摄者",
+    "zh-Hant": "攝影機機身本身向後退，遠離被攝者"
+   },
+   "ask": {
+    "ja": "ドリーアウトで、カメラを人物から後ろへ引いて周りを見せて。",
+    "en": "Dolly out: pull the camera back from the person and reveal the surroundings.",
+    "es": "Dolly out: retrocede la cámara desde la persona y revela el entorno.",
+    "zh-Hans": "用拉远镜头：相机从人物向后退，露出周围环境。",
+    "zh-Hant": "用拉遠鏡頭：攝影機從人物向後退，露出周圍環境。"
+   },
+   "summary": {
+    "ja": "人物の近くからカメラが後退し、手前の柱が速く、遠くの山が遅く小さくなる視差が出る。",
+    "en": "The camera retreats from near the person; near posts shrink fast, distant mountains barely change, and the parallax shows."
+   },
+   "spec": {
+    "ja": [
+     "カメラ: 高さ1.5m、人物までの距離 4.5m → 10.5m へ後退。0.5〜3.4秒、3次イーズインアウト",
+     "#027 ドリーインの逆向き。ズームアウト（焦点距離を短くする）と違い、近景と遠景の縮み方が違う",
+     "英語は dolly out が規範語。dolly back / pull back も同義、pull out は口語寄り",
+     "戻り: 3.4〜4.2秒止め、最後の0.5秒で開始状態へクロスフェード（1周4.7秒）",
+     "右上の表示: OUT · 距離（m）"
+    ],
+    "en": [
+     "Camera: height 1.5 m, retreating from 4.5 m to 10.5 m from the person over 0.5-3.4 s, cubic ease-in-out",
+     "The reverse of #027 Dolly in; unlike zooming out (shorter focal length), near and far layers shrink at different rates",
+     "Dolly out is the standard term; dolly back and pull back mean the same, pull out is the colloquial form",
+     "Return: hold 3.4-4.2 s, then cross-fade back to the start over the last 0.5 s (one pass = 4.7 s)",
+     "Top-right readout: OUT with the distance in metres"
+    ]
+   },
+   "use": {
+    "ja": "場面の終わり、人物を環境の中へ戻す、孤独や余韻を残したいときに。",
+    "en": "To end a scene, return the person to their environment, or leave a sense of distance and afterglow."
+   },
+   "tags": [
+    "dolly out",
+    "dolly back",
+    "pull back",
+    "pull out",
+    "camera move",
+    "parallax"
+   ]
+  },
+  {
+   "id": "201",
+   "pack": "camera3",
+   "no": "09",
+   "slug": "drone-shot",
+   "category": "camera-movement",
+   "width": 539,
+   "height": 208,
+   "cycle": 9.4,
+   "name": {
+    "ja": "ドローンショット／空撮",
+    "en": "Drone shot / Aerial shot",
+    "es": "Plano aéreo con dron",
+    "zh-Hans": "无人机航拍",
+    "zh-Hant": "無人機航拍"
+   },
+   "meaning": {
+    "ja": "ドローンで上空から撮る空撮。低空を高速で抜けるFPVとは別",
+    "en": "An aerial shot from a drone high above; not the low, fast FPV fly-through",
+    "es": "Un plano aéreo con dron desde gran altura; no es el vuelo FPV bajo y rápido",
+    "zh-Hans": "无人机在高空拍摄的航拍；与低空高速穿越的 FPV 不同",
+    "zh-Hant": "無人機在高空拍攝的航拍；與低空高速穿越的 FPV 不同"
+   },
+   "ask": {
+    "ja": "ドローンショットで、上空から街並みをゆっくり前へ進みながら撮って。",
+    "en": "Use a drone shot: move slowly forward high above the town, looking down at an angle.",
+    "es": "Usa un plano aéreo con dron: avanza despacio sobre la ciudad, mirando hacia abajo en ángulo.",
+    "zh-Hans": "用无人机航拍：在城镇上空斜俯瞰，缓慢向前推进。",
+    "zh-Hant": "用無人機航拍：在城鎮上空斜俯瞰，緩慢向前推進。"
+   },
+   "summary": {
+    "ja": "上空から斜めに見下ろしながら前へ進み、屋根・道・木の並びが流れていく。",
+    "en": "High above and looking down at an angle, the camera moves forward over roofs, roads and rows of trees."
+   },
+   "spec": {
+    "ja": [
+     "カメラ: 高さ 14m → 26m、ピッチ約 -49°、前へ 14m 進む。0.3〜4.2秒、3次イーズインアウト",
+     "真下90°の #181 バーズアイと違い斜め俯瞰で、建物の側面と影が見える",
+     "#035 FPVドローンは低空・高速・一人称。こちらは高空・低速の空撮（aerial shot）",
+     "戻り: 最後の0.5秒で開始状態へクロスフェード（1周4.7秒）",
+     "右上の表示: AERIAL 高度（m）"
+    ],
+    "en": [
+     "Camera: height 14 m to 26 m, pitch about -49°, moving 14 m forward over 0.3-4.2 s, cubic ease-in-out",
+     "An angled look-down, not the straight-down 90° of #181 Bird's-eye view, so building sides and shadows show",
+     "#035 FPV drone shot is low, fast and first-person; this is the high, slow aerial shot",
+     "Return: cross-fade back to the start over the last 0.5 s (one pass = 4.7 s)",
+     "Top-right readout: AERIAL with the altitude in metres"
+    ]
+   },
+   "use": {
+    "ja": "場所の全貌、移動の経路、壮大な導入や締めの空撮に。",
+    "en": "For the lay of the land, a journey's route, and grand aerial openings or closings."
+   },
+   "tags": [
+    "drone shot",
+    "aerial shot",
+    "drone",
+    "aerial",
+    "camera move",
+    "overhead"
    ]
   }
  ]

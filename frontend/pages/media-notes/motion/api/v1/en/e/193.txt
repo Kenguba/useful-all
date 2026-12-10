@@ -1,0 +1,26 @@
+// Motion Prompt #193 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#193
+//
+// Eye-level shot / アイレベルショット
+// Pack: camera3 (Camera moves & transitions, part 3) · element 01 · Category: Angles & Framing
+// What happens: The camera settles from slightly high to the person's eye height and stops level, with the horizon running straight through the centre of the frame.
+// Motion spec:
+//   - Camera: lowers from 2.4 m to 1.63 m (the person's eye height), pitch -10° to 0°, over 0.5-2.6 s with cubic ease-in-out
+//   - The person stands 5 m ahead; a dashed guide at eye height lines up with the horizon
+//   - The neutral viewpoint: neither the low angle of #177 nor the high angle of #178
+//   - Return: hold 3.4-4.2 s, then cross-fade back to the start over the last 0.5 s (one pass = 4.7 s)
+//   - Top-right readout: EYE 0°
+// When to use it: For dialogue, explanation and everyday scenes that should feel equal and natural.
+// Tags: eye-level shot, eye level, level, neutral angle, framing, angle
+// Size: 539x208 px · Cycle: 9.4 s
+// Needs: kit camera3 -> https://motion.jpedu.asia/api/v1/kit/camera3.js
+// Live demo: https://motion.jpedu.asia/#193
+//
+// cells[i](k, w, h, u): k = CanvasRenderingContext2D (already cleared and wrapped in save/restore by the caller), w,h = size, u = seconds in [0, cycle). The picture depends only on u.
+// Element code starts here. CELLS, constants and helpers live in the kit.
+
+// @element 01
+// 01 アイレベルショット: 高い位置から人物の目の高さへ下がって水平で止まる。地平線が画面中央を通る（#177/#178 の中立）
+CELLS[0] = shot(camCell((k, w, h, p) => world(k, w, h, cam({ y: lerp(2.4, 1.63, p), pitch: lerp(-0.175, 0, p) }), {
+    person: { z: 5 }, tower: [3.5, 26],
+    after: (kk, cc) => { kk.strokeStyle = C.blue; kk.lineWidth = 1.6; kk.setLineDash([6, 5]); kk.beginPath(); seg(kk, cc, [-6, 1.63, 5], [6, 1.63, 5]); kk.stroke(); kk.setLineDash([]); }
+  }), p => `EYE ${Math.round(lerp(-10, 0, p))}°`, 0.5, 2.6));

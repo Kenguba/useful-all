@@ -1,0 +1,26 @@
+// Motion Prompt #193 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#193
+//
+// アイレベルショット / Eye-level shot
+// パック: camera3 (カメラワークと切り替え 第3弾) · element 01 · カテゴリ: アングル・画づくり
+// 何が起きるか: カメラが少し高い位置から下がって人物の目の高さで止まり、地平線が画面の中央に水平に通る。
+// 動きの仕様:
+//   - カメラ: 高さ 2.4m → 1.63m（人物の目の高さ）へ下がり、ピッチ -10° → 0°。0.5〜2.6秒、3次イーズインアウト
+//   - 人物は5m先。目の高さに破線の水平ガイドが通り、地平線と重なる
+//   - 仰角（#177 ローアングル）でも俯角（#178 ハイアングル）でもない中立な視点
+//   - 戻り: 3.4〜4.2秒止め、最後の0.5秒で開始状態へクロスフェード（1周4.7秒）
+//   - 右上の表示: EYE 0°
+// 使いどころ: 対等で自然な印象にしたい対話・説明・日常の場面に。
+// タグ: eye-level shot, eye level, level, neutral angle, framing, angle
+// サイズ: 539x208 px · 1周: 9.4 s
+// Needs: kit camera3 -> https://motion.jpedu.asia/api/v1/kit/camera3.js
+// 動く見本: https://motion.jpedu.asia/#193
+//
+// cells[i](k, w, h, u) … k = CanvasRenderingContext2D（呼ぶ側でクリアと save/restore 済み）、w・h = サイズ、u = 秒（0 以上 1周 未満）。u だけで絵が決まる。
+// ここから要素のコード。CELLS や定数・補助関数は kit にある。
+
+// @element 01
+// 01 アイレベルショット: 高い位置から人物の目の高さへ下がって水平で止まる。地平線が画面中央を通る（#177/#178 の中立）
+CELLS[0] = shot(camCell((k, w, h, p) => world(k, w, h, cam({ y: lerp(2.4, 1.63, p), pitch: lerp(-0.175, 0, p) }), {
+    person: { z: 5 }, tower: [3.5, 26],
+    after: (kk, cc) => { kk.strokeStyle = C.blue; kk.lineWidth = 1.6; kk.setLineDash([6, 5]); kk.beginPath(); seg(kk, cc, [-6, 1.63, 5], [6, 1.63, 5]); kk.stroke(); kk.setLineDash([]); }
+  }), p => `EYE ${Math.round(lerp(-10, 0, p))}°`, 0.5, 2.6));

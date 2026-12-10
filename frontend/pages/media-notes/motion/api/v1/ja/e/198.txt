@@ -1,0 +1,24 @@
+// Motion Prompt #198 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#198
+//
+// ワイドショット（WS） / Wide shot (WS)
+// パック: camera3 (カメラワークと切り替え 第3弾) · element 06 · カテゴリ: アングル・画づくり
+// 何が起きるか: 人物の近くから引いていき、街並みの中の小さな人物になる。
+// 動きの仕様:
+//   - カメラ: 高さ1.6m、人物までの距離 6m → 12m。0.5〜3.2秒、3次イーズインアウト
+//   - 終わりは建物・木・山が主役で、人物は場所の中の一点になる
+//   - #183 エスタブリッシングショットはこの引き画を場面の冒頭に置く使い方。景別そのものがWS
+//   - 戻り: 3.4〜4.2秒止め、最後の0.5秒で開始状態へクロスフェード（1周4.7秒）
+//   - 右上の表示: WS · 距離（m）
+// 使いどころ: 場所の説明、人物と環境の関係、孤独や広がりを見せたいときに。
+// タグ: wide shot, ws, long shot, establishing, framing, shot scale
+// サイズ: 539x208 px · 1周: 9.4 s
+// Needs: kit camera3 -> https://motion.jpedu.asia/api/v1/kit/camera3.js
+// 動く見本: https://motion.jpedu.asia/#198
+//
+// cells[i](k, w, h, u) … k = CanvasRenderingContext2D（呼ぶ側でクリアと save/restore 済み）、w・h = サイズ、u = 秒（0 以上 1周 未満）。u だけで絵が決まる。
+// ここから要素のコード。CELLS や定数・補助関数は kit にある。
+
+// @element 06
+// 06 ワイドショット（WS）: 人物が街並みの中の一点になるまで引く（#183 はその冒頭での使い方）
+CELLS[5] = shot(camCell((k, w, h, p) => world(k, w, h, cam({ y: 1.6, z: lerp(6, 0, p) }), { person: { z: 12 }, tower: [4, 30] }),
+  p => `WS · ${Math.round(lerp(6, 12, p))}m`, 0.5, 3.2));

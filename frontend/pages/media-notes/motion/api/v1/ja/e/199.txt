@@ -1,0 +1,24 @@
+// Motion Prompt #199 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#199
+//
+// エクストリームワイドショット（EWS） / Extreme wide shot (EWS/ELS)
+// パック: camera3 (カメラワークと切り替え 第3弾) · element 07 · カテゴリ: アングル・画づくり
+// 何が起きるか: 高い位置の広角で街全体を見せ、人物はその中の小さな点になる。
+// 動きの仕様:
+//   - カメラ: 焦点距離220px（約16mm相当）、高さ6m、ピッチ -5°、前へ 4m 進む。0.3〜4.2秒
+//   - 人物は28m先で高さ約20px。ワイドショット（#198）よりさらに引き、場所が物語を語る
+//   - 英語は extreme wide shot（EWS）または extreme long shot（ELS）。extreme wide だけは略称
+//   - 戻り: 最後の0.5秒で開始状態へクロスフェード（1周4.7秒）
+//   - 右上の表示: EWS · 焦点距離（mm）
+// 使いどころ: 壮大な景色、旅の始まり、人物の小ささや孤独を強調したいときに。
+// タグ: extreme wide shot, ews, els, extreme wide, extreme long shot, shot scale
+// サイズ: 539x208 px · 1周: 9.4 s
+// Needs: kit camera3 -> https://motion.jpedu.asia/api/v1/kit/camera3.js
+// 動く見本: https://motion.jpedu.asia/#199
+//
+// cells[i](k, w, h, u) … k = CanvasRenderingContext2D（呼ぶ側でクリアと save/restore 済み）、w・h = サイズ、u = 秒（0 以上 1周 未満）。u だけで絵が決まる。
+// ここから要素のコード。CELLS や定数・補助関数は kit にある。
+
+// @element 07
+// 07 エクストリームワイドショット（EWS/ELS）: 高い広角で街全体、人物は点。景色が主役
+CELLS[6] = shot(camCell((k, w, h, p) => world(k, w, h, cam({ f: 220, y: 6, pitch: -0.087, z: lerp(-4, 0, p) }), { city: true, tower: [16, 36], person: { x: -1, z: 28 }, clouds: [[-30, 20, 110, 2.6], [25, 26, 150, 3.2]] }),
+  p => `EWS · ${mm(220)}`, 0.3, 4.2));

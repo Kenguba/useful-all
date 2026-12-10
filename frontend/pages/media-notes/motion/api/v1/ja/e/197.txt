@@ -1,0 +1,24 @@
+// Motion Prompt #197 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#197
+//
+// フルショット（FS） / Full shot (FS)
+// パック: camera3 (カメラワークと切り替え 第3弾) · element 05 · カテゴリ: アングル・画づくり
+// 何が起きるか: 寄りの画から引いて、人物の全身が上下に余白を残して画面に収まる。
+// 動きの仕様:
+//   - カメラ: 高さ0.95m（体の中央）、人物までの距離 3.2m → 4.6m。0.5〜3.0秒、3次イーズインアウト
+//   - 終わりは頭上と足下に余白があり、衣装と姿勢・全身の動きが読める
+//   - 英語の規範語は full shot。full body はAIプロンプトで通じる言い方で、タグに残してある
+//   - 戻り: 3.4〜4.2秒止め、最後の0.5秒で開始状態へクロスフェード（1周4.7秒）
+//   - 右上の表示: FS · 距離（m）
+// 使いどころ: 衣装・ダンス・アクションなど全身の動きを見せたいときに。
+// タグ: full shot, fs, full body, full-body shot, framing, shot scale
+// サイズ: 539x208 px · 1周: 9.4 s
+// Needs: kit camera3 -> https://motion.jpedu.asia/api/v1/kit/camera3.js
+// 動く見本: https://motion.jpedu.asia/#197
+//
+// cells[i](k, w, h, u) … k = CanvasRenderingContext2D（呼ぶ側でクリアと save/restore 済み）、w・h = サイズ、u = 秒（0 以上 1周 未満）。u だけで絵が決まる。
+// ここから要素のコード。CELLS や定数・補助関数は kit にある。
+
+// @element 05
+// 05 フルショット（FS）: 頭から足先まで全身が余白付きで入るまで引く
+CELLS[4] = shot(camCell((k, w, h, p) => world(k, w, h, cam({ y: 0.95, z: lerp(1.4, 0, p) }), { person: { z: 4.6 } }),
+  p => `FS · ${lerp(3.2, 4.6, p).toFixed(1)}m`, 0.5, 3.0));

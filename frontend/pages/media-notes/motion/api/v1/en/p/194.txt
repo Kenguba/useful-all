@@ -1,0 +1,16 @@
+Please use "Worm's-eye view" (ワームズアイビュー), one of the names in "Camera moves & transitions, part 3".
+Motion Prompt #194
+
+What it is: An extreme low angle from ground level, looking almost straight up
+What the sample shows: The camera drops from eye height to almost ground level, so the person's chin and the buildings tower into the sky.
+Spec:
+- Camera: drops from 1.5 m to 0.12 m, pitch 0° to +32°, over 0.6-2.4 s with cubic ease-in-out
+- The person stands 3.2 m ahead; lower than #177 Low angle (0.35 m, +18°), so chin and soles dominate
+- The ground grid fills the bottom edge while buildings and the tower converge into the sky
+- Return: hold 3.4-4.2 s, then cross-fade back to the start over the last 0.5 s (one pass = 4.7 s)
+- Top-right readout: WORM with the camera height in metres
+When to use it: To make a person or building feel overwhelming, powerful or exaggeratedly tall.
+
+Reference implementation (Canvas 2D, a function whose picture depends only on the time): https://motion.jpedu.asia/api/v1/en/e/194.txt
+Shared helper code: https://motion.jpedu.asia/api/v1/kit/camera3.js
+Keep the shapes, timing and easing values of the reference implementation as they are, and change only the text, colours and assets to fit what I am making.

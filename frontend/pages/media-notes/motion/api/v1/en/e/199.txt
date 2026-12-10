@@ -1,0 +1,24 @@
+// Motion Prompt #199 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#199
+//
+// Extreme wide shot (EWS/ELS) / エクストリームワイドショット（EWS）
+// Pack: camera3 (Camera moves & transitions, part 3) · element 07 · Category: Angles & Framing
+// What happens: A high, wide view shows the whole town, with the person a small speck inside it.
+// Motion spec:
+//   - Camera: focal length 220 px (about 16 mm), height 6 m, pitch -5°, moving 4 m forward over 0.3-4.2 s
+//   - The person is 28 m away and about 20 px tall; wider than the wide shot (#198), the place tells the story
+//   - In English: extreme wide shot (EWS), also extreme long shot (ELS); extreme wide alone is the short form
+//   - Return: cross-fade back to the start over the last 0.5 s (one pass = 4.7 s)
+//   - Top-right readout: EWS with the focal length in mm
+// When to use it: For vast landscapes, the start of a journey, and emphasising how small or alone someone is.
+// Tags: extreme wide shot, ews, els, extreme wide, extreme long shot, shot scale
+// Size: 539x208 px · Cycle: 9.4 s
+// Needs: kit camera3 -> https://motion.jpedu.asia/api/v1/kit/camera3.js
+// Live demo: https://motion.jpedu.asia/#199
+//
+// cells[i](k, w, h, u): k = CanvasRenderingContext2D (already cleared and wrapped in save/restore by the caller), w,h = size, u = seconds in [0, cycle). The picture depends only on u.
+// Element code starts here. CELLS, constants and helpers live in the kit.
+
+// @element 07
+// 07 エクストリームワイドショット（EWS/ELS）: 高い広角で街全体、人物は点。景色が主役
+CELLS[6] = shot(camCell((k, w, h, p) => world(k, w, h, cam({ f: 220, y: 6, pitch: -0.087, z: lerp(-4, 0, p) }), { city: true, tower: [16, 36], person: { x: -1, z: 28 }, clouds: [[-30, 20, 110, 2.6], [25, 26, 150, 3.2]] }),
+  p => `EWS · ${mm(220)}`, 0.3, 4.2));

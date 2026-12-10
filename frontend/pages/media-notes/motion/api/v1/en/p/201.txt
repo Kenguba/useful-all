@@ -1,0 +1,16 @@
+Please use "Drone shot / Aerial shot" (ドローンショット／空撮), one of the names in "Camera moves & transitions, part 3".
+Motion Prompt #201
+
+What it is: An aerial shot from a drone high above; not the low, fast FPV fly-through
+What the sample shows: High above and looking down at an angle, the camera moves forward over roofs, roads and rows of trees.
+Spec:
+- Camera: height 14 m to 26 m, pitch about -49°, moving 14 m forward over 0.3-4.2 s, cubic ease-in-out
+- An angled look-down, not the straight-down 90° of #181 Bird's-eye view, so building sides and shadows show
+- #035 FPV drone shot is low, fast and first-person; this is the high, slow aerial shot
+- Return: cross-fade back to the start over the last 0.5 s (one pass = 4.7 s)
+- Top-right readout: AERIAL with the altitude in metres
+When to use it: For the lay of the land, a journey's route, and grand aerial openings or closings.
+
+Reference implementation (Canvas 2D, a function whose picture depends only on the time): https://motion.jpedu.asia/api/v1/en/e/201.txt
+Shared helper code: https://motion.jpedu.asia/api/v1/kit/camera3.js
+Keep the shapes, timing and easing values of the reference implementation as they are, and change only the text, colours and assets to fit what I am making.

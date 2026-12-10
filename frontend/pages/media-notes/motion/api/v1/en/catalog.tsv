@@ -1,4 +1,4 @@
-# Motion Prompt catalog (en) · 192 elements · https://motion.jpedu.asia/ · columns: id	pack	category	title	tags	summary
+# Motion Prompt catalog (en) · 201 elements · https://motion.jpedu.asia/ · columns: id	pack	category	title	tags	summary
 001	motion	Entrances & text	Pop-in (ポップイン)	pop,pop-in,spring,bounce,scale,icon,badge,entrance	An app icon pops in with a bounce, then a notification badge pops in a moment later.
 002	motion	Entrances & text	Stagger (スタガー)	stagger,sequence,delay,cascade,bar-chart,list,entrance	Chart bars rise one after another from the left, each slightly delayed.
 003	motion	Entrances & text	Burst (バースト)	burst,explosion,radial,like,heart,celebrate,accent,sparkle	A like heart fills in, and a ring, lines and dots burst outward at the same moment.
@@ -191,3 +191,12 @@
 190	camera2	Transitions & Editing	Cross-cutting (クロスカッティング)	cross-cutting,parallel editing,intercut,parallel action,chase,edit	Two scenes happening at the same time, a runner and a car, alternate in shorter and shorter cuts.
 191	camera2	Transitions & Editing	Bullet time (バレットタイム)	bullet time,time slice,frozen moment,orbit,slow motion,matrix,effect	Time nearly stops at the top of a jump while the camera circles around the person.
 192	camera2	Transitions & Editing	Montage (モンタージュ)	montage,sequence,training montage,time passing,quick cuts,edit	Seven short shots show thirty days of training; straight cuts, with the date jumping at top right.
+193	camera3	Angles & Framing	Eye-level shot (アイレベルショット)	eye-level shot,eye level,level,neutral angle,framing,angle	The camera settles from slightly high to the person's eye height and stops level, with the horizon running straight through the centre of the frame.
+194	camera3	Angles & Framing	Worm's-eye view (ワームズアイビュー)	worm's-eye view,worm's eye,ground level,extreme low angle,look up,angle	The camera drops from eye height to almost ground level, so the person's chin and the buildings tower into the sky.
+195	camera3	Angles & Framing	Close-up (CU) (クローズアップ（CU）)	close-up,close up,cu,face,framing,shot scale	The shot moves in from a medium framing until the person's face and shoulders fill the frame.
+196	camera3	Angles & Framing	Medium shot (MS) (ミディアムショット（MS）)	medium shot,ms,waist up,dialogue,framing,shot scale	The shot moves in from wider and stops with the person framed from the waist up.
+197	camera3	Angles & Framing	Full shot (FS) (フルショット（FS）)	full shot,fs,full body,full-body shot,framing,shot scale	The shot pulls back from tighter until the whole body fits with headroom above and floor below.
+198	camera3	Angles & Framing	Wide shot (WS) (ワイドショット（WS）)	wide shot,ws,long shot,establishing,framing,shot scale	The shot pulls back from near the person until they are a small figure inside the streetscape.
+199	camera3	Angles & Framing	Extreme wide shot (EWS/ELS) (エクストリームワイドショット（EWS）)	extreme wide shot,ews,els,extreme wide,extreme long shot,shot scale	A high, wide view shows the whole town, with the person a small speck inside it.
+200	camera3	Camera Movement	Dolly out (ドリーアウト)	dolly out,dolly back,pull back,pull out,camera move,parallax	The camera retreats from near the person; near posts shrink fast, distant mountains barely change, and the parallax shows.
+201	camera3	Camera Movement	Drone shot / Aerial shot (ドローンショット／空撮)	drone shot,aerial shot,drone,aerial,camera move,overhead	High above and looking down at an angle, the camera moves forward over roofs, roads and rows of trees.

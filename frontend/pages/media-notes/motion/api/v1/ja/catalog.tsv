@@ -1,4 +1,4 @@
-# Motion Prompt catalog (ja) · 192 elements · https://motion.jpedu.asia/ · columns: id	pack	category	title	tags	summary
+# Motion Prompt catalog (ja) · 201 elements · https://motion.jpedu.asia/ · columns: id	pack	category	title	tags	summary
 001	motion	登場・文字の演出	ポップイン (Pop-in)	pop,pop-in,spring,bounce,scale,icon,badge,entrance	アプリのアイコンがポンと弾んで現れ、通知バッジが遅れてポンと出る。
 002	motion	登場・文字の演出	スタガー (Stagger)	stagger,sequence,delay,cascade,bar-chart,list,entrance	グラフの棒が、少しずつ時間をずらして左から順に立ち上がる。
 003	motion	登場・文字の演出	バースト (Burst)	burst,explosion,radial,like,heart,celebrate,accent,sparkle	「いいね」のハートが点くと同時に、まわりに輪・線・粒が弾ける。
@@ -191,3 +191,12 @@
 190	camera2	切り替え・編集	クロスカッティング (Cross-cutting)	cross-cutting,parallel editing,intercut,parallel action,chase,edit	同時に進む2つの場面（走る人物と走る車）を、だんだん短く交互に見せる。
 191	camera2	切り替え・編集	バレットタイム (Bullet time)	bullet time,time slice,frozen moment,orbit,slow motion,matrix,effect	跳躍の頂点で時間がほぼ止まり、その間にカメラが人物の周りを回り込む。
 192	camera2	切り替え・編集	モンタージュ (Montage)	montage,sequence,training montage,time passing,quick cuts,edit	7つの短いカットで30日分の練習を見せる。つなぎは直結で、右上の日付が飛ぶ。
+193	camera3	アングル・画づくり	アイレベルショット (Eye-level shot)	eye-level shot,eye level,level,neutral angle,framing,angle	カメラが少し高い位置から下がって人物の目の高さで止まり、地平線が画面の中央に水平に通る。
+194	camera3	アングル・画づくり	ワームズアイビュー (Worm's-eye view)	worm's-eye view,worm's eye,ground level,extreme low angle,look up,angle	カメラが目の高さから地面すれすれまで下がり、人物の顎と建物が空へそびえる。
+195	camera3	アングル・画づくり	クローズアップ（CU） (Close-up (CU))	close-up,close up,cu,face,framing,shot scale	中景から寄っていき、人物の顔と肩が画面いっぱいになる。
+196	camera3	アングル・画づくり	ミディアムショット（MS） (Medium shot (MS))	medium shot,ms,waist up,dialogue,framing,shot scale	引きの画から寄り、人物の腰から上が画面に収まる位置で止まる。
+197	camera3	アングル・画づくり	フルショット（FS） (Full shot (FS))	full shot,fs,full body,full-body shot,framing,shot scale	寄りの画から引いて、人物の全身が上下に余白を残して画面に収まる。
+198	camera3	アングル・画づくり	ワイドショット（WS） (Wide shot (WS))	wide shot,ws,long shot,establishing,framing,shot scale	人物の近くから引いていき、街並みの中の小さな人物になる。
+199	camera3	アングル・画づくり	エクストリームワイドショット（EWS） (Extreme wide shot (EWS/ELS))	extreme wide shot,ews,els,extreme wide,extreme long shot,shot scale	高い位置の広角で街全体を見せ、人物はその中の小さな点になる。
+200	camera3	カメラの動き	ドリーアウト (Dolly out)	dolly out,dolly back,pull back,pull out,camera move,parallax	人物の近くからカメラが後退し、手前の柱が速く、遠くの山が遅く小さくなる視差が出る。
+201	camera3	カメラの動き	ドローンショット／空撮 (Drone shot / Aerial shot)	drone shot,aerial shot,drone,aerial,camera move,overhead	上空から斜めに見下ろしながら前へ進み、屋根・道・木の並びが流れていく。

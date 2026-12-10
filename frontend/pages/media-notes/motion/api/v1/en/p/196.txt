@@ -1,0 +1,16 @@
+Please use "Medium shot (MS)" (ミディアムショット（MS）), one of the names in "Camera moves & transitions, part 3".
+Motion Prompt #196
+
+What it is: Frame the subject from the waist up, the basic dialogue shot
+What the sample shows: The shot moves in from wider and stops with the person framed from the waist up.
+Spec:
+- Camera: height 1.45 m, distance to the person 4.5 m to 2.6 m, over 0.5-3.0 s with cubic ease-in-out
+- It ends with the waist (about 0.86 m) near the bottom edge and a little headroom above
+- The middle scale: wider than the close-up (#195), tighter than the full shot (#197)
+- Return: hold 3.4-4.2 s, then cross-fade back to the start over the last 0.5 s (one pass = 4.7 s)
+- Top-right readout: MS with the distance in metres
+When to use it: For dialogue and explanation, when gesture and expression both need to read.
+
+Reference implementation (Canvas 2D, a function whose picture depends only on the time): https://motion.jpedu.asia/api/v1/en/e/196.txt
+Shared helper code: https://motion.jpedu.asia/api/v1/kit/camera3.js
+Keep the shapes, timing and easing values of the reference implementation as they are, and change only the text, colours and assets to fit what I am making.

@@ -1,0 +1,24 @@
+// Motion Prompt #200 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#200
+//
+// Dolly out / ドリーアウト
+// Pack: camera3 (Camera moves & transitions, part 3) · element 08 · Category: Camera Movement
+// What happens: The camera retreats from near the person; near posts shrink fast, distant mountains barely change, and the parallax shows.
+// Motion spec:
+//   - Camera: height 1.5 m, retreating from 4.5 m to 10.5 m from the person over 0.5-3.4 s, cubic ease-in-out
+//   - The reverse of #027 Dolly in; unlike zooming out (shorter focal length), near and far layers shrink at different rates
+//   - Dolly out is the standard term; dolly back and pull back mean the same, pull out is the colloquial form
+//   - Return: hold 3.4-4.2 s, then cross-fade back to the start over the last 0.5 s (one pass = 4.7 s)
+//   - Top-right readout: OUT with the distance in metres
+// When to use it: To end a scene, return the person to their environment, or leave a sense of distance and afterglow.
+// Tags: dolly out, dolly back, pull back, pull out, camera move, parallax
+// Size: 539x208 px · Cycle: 9.4 s
+// Needs: kit camera3 -> https://motion.jpedu.asia/api/v1/kit/camera3.js
+// Live demo: https://motion.jpedu.asia/#200
+//
+// cells[i](k, w, h, u): k = CanvasRenderingContext2D (already cleared and wrapped in save/restore by the caller), w,h = size, u = seconds in [0, cycle). The picture depends only on u.
+// Element code starts here. CELLS, constants and helpers live in the kit.
+
+// @element 08
+// 08 ドリーアウト: カメラ自体が後退する（#027 ドリーインの逆）。近景と遠景で縮み方が違う視差が出る
+CELLS[7] = shot(camCell((k, w, h, p) => world(k, w, h, cam({ y: 1.5, z: lerp(6, 0, p) }), { person: { z: 10.5 }, fg: [[-2.4, 4.5], [2.6, 6, 'rock'], [-3.2, 8]] }),
+  p => `OUT · ${lerp(4.5, 10.5, p).toFixed(1)}m`, 0.5, 3.4));

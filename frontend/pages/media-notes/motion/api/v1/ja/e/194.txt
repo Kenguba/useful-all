@@ -1,0 +1,24 @@
+// Motion Prompt #194 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#194
+//
+// ワームズアイビュー / Worm's-eye view
+// パック: camera3 (カメラワークと切り替え 第3弾) · element 02 · カテゴリ: アングル・画づくり
+// 何が起きるか: カメラが目の高さから地面すれすれまで下がり、人物の顎と建物が空へそびえる。
+// 動きの仕様:
+//   - カメラ: 高さ 1.5m → 0.12m、ピッチ 0° → +32°。0.6〜2.4秒、3次イーズインアウト
+//   - 人物は3.2m先。#177 ローアングル（0.35m・+18°）よりさらに低く、顎と靴底が主役になる
+//   - 地面の格子が画面下端を占め、建物と塔が空へ収束する
+//   - 戻り: 3.4〜4.2秒止め、最後の0.5秒で開始状態へクロスフェード（1周4.7秒）
+//   - 右上の表示: WORM · 高さ（m）
+// 使いどころ: 人物や建物を圧倒的に大きく、威圧感や高さの誇張を見せたいときに。
+// タグ: worm's-eye view, worm's eye, ground level, extreme low angle, look up, angle
+// サイズ: 539x208 px · 1周: 9.4 s
+// Needs: kit camera3 -> https://motion.jpedu.asia/api/v1/kit/camera3.js
+// 動く見本: https://motion.jpedu.asia/#194
+//
+// cells[i](k, w, h, u) … k = CanvasRenderingContext2D（呼ぶ側でクリアと save/restore 済み）、w・h = サイズ、u = 秒（0 以上 1周 未満）。u だけで絵が決まる。
+// ここから要素のコード。CELLS や定数・補助関数は kit にある。
+
+// @element 02
+// 02 ワームズアイビュー: 地面すれすれ（0.12m）から +32° 見上げる。#177 ローアングルよりさらに低い極端形
+CELLS[1] = shot(camCell((k, w, h, p) => world(k, w, h, cam({ y: lerp(1.5, 0.12, p), pitch: lerp(0, 0.56, p) }), { person: { z: 3.2 }, tower: [-3, 22] }),
+  p => `WORM · ${lerp(1.5, 0.12, p).toFixed(1)}m`, 0.6, 2.4));

@@ -1,0 +1,24 @@
+// Motion Prompt #198 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#198
+//
+// Wide shot (WS) / ワイドショット（WS）
+// Pack: camera3 (Camera moves & transitions, part 3) · element 06 · Category: Angles & Framing
+// What happens: The shot pulls back from near the person until they are a small figure inside the streetscape.
+// Motion spec:
+//   - Camera: height 1.6 m, distance to the person 6 m to 12 m, over 0.5-3.2 s with cubic ease-in-out
+//   - It ends with buildings, trees and mountains dominant and the person one point inside the place
+//   - #183 Establishing shot is this wide framing used to open a scene; the scale itself is the WS
+//   - Return: hold 3.4-4.2 s, then cross-fade back to the start over the last 0.5 s (one pass = 4.7 s)
+//   - Top-right readout: WS with the distance in metres
+// When to use it: To establish place, show the person against their environment, or a sense of space and solitude.
+// Tags: wide shot, ws, long shot, establishing, framing, shot scale
+// Size: 539x208 px · Cycle: 9.4 s
+// Needs: kit camera3 -> https://motion.jpedu.asia/api/v1/kit/camera3.js
+// Live demo: https://motion.jpedu.asia/#198
+//
+// cells[i](k, w, h, u): k = CanvasRenderingContext2D (already cleared and wrapped in save/restore by the caller), w,h = size, u = seconds in [0, cycle). The picture depends only on u.
+// Element code starts here. CELLS, constants and helpers live in the kit.
+
+// @element 06
+// 06 ワイドショット（WS）: 人物が街並みの中の一点になるまで引く（#183 はその冒頭での使い方）
+CELLS[5] = shot(camCell((k, w, h, p) => world(k, w, h, cam({ y: 1.6, z: lerp(6, 0, p) }), { person: { z: 12 }, tower: [4, 30] }),
+  p => `WS · ${Math.round(lerp(6, 12, p))}m`, 0.5, 3.2));

@@ -1,0 +1,24 @@
+// Motion Prompt #194 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#194
+//
+// Worm's-eye view / ワームズアイビュー
+// Pack: camera3 (Camera moves & transitions, part 3) · element 02 · Category: Angles & Framing
+// What happens: The camera drops from eye height to almost ground level, so the person's chin and the buildings tower into the sky.
+// Motion spec:
+//   - Camera: drops from 1.5 m to 0.12 m, pitch 0° to +32°, over 0.6-2.4 s with cubic ease-in-out
+//   - The person stands 3.2 m ahead; lower than #177 Low angle (0.35 m, +18°), so chin and soles dominate
+//   - The ground grid fills the bottom edge while buildings and the tower converge into the sky
+//   - Return: hold 3.4-4.2 s, then cross-fade back to the start over the last 0.5 s (one pass = 4.7 s)
+//   - Top-right readout: WORM with the camera height in metres
+// When to use it: To make a person or building feel overwhelming, powerful or exaggeratedly tall.
+// Tags: worm's-eye view, worm's eye, ground level, extreme low angle, look up, angle
+// Size: 539x208 px · Cycle: 9.4 s
+// Needs: kit camera3 -> https://motion.jpedu.asia/api/v1/kit/camera3.js
+// Live demo: https://motion.jpedu.asia/#194
+//
+// cells[i](k, w, h, u): k = CanvasRenderingContext2D (already cleared and wrapped in save/restore by the caller), w,h = size, u = seconds in [0, cycle). The picture depends only on u.
+// Element code starts here. CELLS, constants and helpers live in the kit.
+
+// @element 02
+// 02 ワームズアイビュー: 地面すれすれ（0.12m）から +32° 見上げる。#177 ローアングルよりさらに低い極端形
+CELLS[1] = shot(camCell((k, w, h, p) => world(k, w, h, cam({ y: lerp(1.5, 0.12, p), pitch: lerp(0, 0.56, p) }), { person: { z: 3.2 }, tower: [-3, 22] }),
+  p => `WORM · ${lerp(1.5, 0.12, p).toFixed(1)}m`, 0.6, 2.4));

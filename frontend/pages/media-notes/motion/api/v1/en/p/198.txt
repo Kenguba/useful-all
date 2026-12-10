@@ -1,0 +1,16 @@
+Please use "Wide shot (WS)" (ワイドショット（WS）), one of the names in "Camera moves & transitions, part 3".
+Motion Prompt #198
+
+What it is: Pull back so the person is small and the place and situation read
+What the sample shows: The shot pulls back from near the person until they are a small figure inside the streetscape.
+Spec:
+- Camera: height 1.6 m, distance to the person 6 m to 12 m, over 0.5-3.2 s with cubic ease-in-out
+- It ends with buildings, trees and mountains dominant and the person one point inside the place
+- #183 Establishing shot is this wide framing used to open a scene; the scale itself is the WS
+- Return: hold 3.4-4.2 s, then cross-fade back to the start over the last 0.5 s (one pass = 4.7 s)
+- Top-right readout: WS with the distance in metres
+When to use it: To establish place, show the person against their environment, or a sense of space and solitude.
+
+Reference implementation (Canvas 2D, a function whose picture depends only on the time): https://motion.jpedu.asia/api/v1/en/e/198.txt
+Shared helper code: https://motion.jpedu.asia/api/v1/kit/camera3.js
+Keep the shapes, timing and easing values of the reference implementation as they are, and change only the text, colours and assets to fit what I am making.
