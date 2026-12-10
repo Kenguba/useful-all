@@ -59,6 +59,6 @@ onMounted(async () => {
     text-align: center;
     place-items: center;
     justify-content: center;
-    margin: 20px 0;
+    min-height: calc(100dvh - 131px);
 }
 </style>
