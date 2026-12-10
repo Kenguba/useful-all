@@ -1,7 +1,7 @@
 // Motion Prompt #026 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#026
 //
 // Tilt / ティルト
-// Pack: camera (Camera moves & transitions) · element 02 · Category: Camera Movement
+// Pack: camera (Camera moves & transitions) · element 02 · Category: Camera movement
 // What happens: The camera stays in place and pivots upward, from a person at ground level up to the top of a tower.
 // Motion spec:
 //   - Camera: position fixed (height 1.4 m); pitch only, -0.06 rad → +0.36 rad (-3° → +21°, about 24° in total)

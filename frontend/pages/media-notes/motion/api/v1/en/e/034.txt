@@ -1,7 +1,7 @@
 // Motion Prompt #034 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#034
 //
 // Handheld / 手持ち
-// Pack: camera (Camera moves & transitions) · element 10 · Category: Shooting Style & Time
+// Pack: camera (Camera moves & transitions) · element 10 · Category: Shooting style & time
 // What happens: Adds a small, irregular shake to the whole frame, as if the camera were held by hand instead of on a tripod.
 // Motion spec:
 //   - Camera: position almost fixed; yaw, pitch, roll and height each get a sum of sine waves with different periods (T = 2π×u/4.7)

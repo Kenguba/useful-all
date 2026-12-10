@@ -9,28 +9,17 @@
     "zh-Hant": "運鏡與轉場 第 3 彈"
   },
   "categories": [
-    {
-      "slug": "angles-framing",
-      "ja": "アングル・画づくり",
-      "en": "Angles & Framing",
-      "es": "Ángulos y encuadre",
-      "zh-Hans": "角度与构图",
-      "zh-Hant": "角度與構圖"
-    },
-    {
-      "slug": "camera-movement",
-      "ja": "カメラの動き",
-      "en": "Camera Movement",
-      "es": "Movimientos de cámara",
-      "zh-Hans": "镜头运动",
-      "zh-Hant": "鏡頭運動"
-    }
+    { "slug": "angles-position", "ja": "アングル・カメラ位置", "en": "Angles & camera position", "zh-Hant": "角度與機位", "es": "Ángulos y posición de cámara", "zh-Hans": "角度与机位" },
+    { "slug": "shot-scale", "ja": "ショットサイズ", "en": "Shot scale", "zh-Hant": "景別", "es": "Escala de plano", "zh-Hans": "景别" },
+    { "slug": "camera-movement", "ja": "カメラの動き", "en": "Camera movement", "zh-Hant": "運鏡", "es": "Movimiento de cámara", "zh-Hans": "运镜" },
+    { "slug": "shooting-style-time", "ja": "撮り方・時間", "en": "Shooting style & time", "zh-Hant": "拍攝方式與時間", "es": "Estilo y tiempo", "zh-Hans": "拍摄方式与时间" },
+    { "slug": "transitions-editing", "ja": "切り替え・編集", "en": "Transitions & editing", "zh-Hant": "轉場與剪接", "es": "Transiciones y edición", "zh-Hans": "转场与剪辑" }
   ],
   "elements": [
     {
       "no": "01",
       "slug": "eye-level-shot",
-      "category": "angles-framing",
+      "category": "angles-position",
       "name": {
         "ja": "アイレベルショット",
         "en": "Eye-level shot",
@@ -88,7 +77,7 @@
     {
       "no": "02",
       "slug": "worms-eye-view",
-      "category": "angles-framing",
+      "category": "angles-position",
       "name": {
         "ja": "ワームズアイビュー",
         "en": "Worm's-eye view",
@@ -146,7 +135,7 @@
     {
       "no": "03",
       "slug": "close-up",
-      "category": "angles-framing",
+      "category": "shot-scale",
       "name": {
         "ja": "クローズアップ（CU）",
         "en": "Close-up (CU)",
@@ -204,7 +193,7 @@
     {
       "no": "04",
       "slug": "medium-shot",
-      "category": "angles-framing",
+      "category": "shot-scale",
       "name": {
         "ja": "ミディアムショット（MS）",
         "en": "Medium shot (MS)",
@@ -262,7 +251,7 @@
     {
       "no": "05",
       "slug": "full-shot",
-      "category": "angles-framing",
+      "category": "shot-scale",
       "name": {
         "ja": "フルショット（FS）",
         "en": "Full shot (FS)",
@@ -320,7 +309,7 @@
     {
       "no": "06",
       "slug": "wide-shot",
-      "category": "angles-framing",
+      "category": "shot-scale",
       "name": {
         "ja": "ワイドショット（WS）",
         "en": "Wide shot (WS)",
@@ -370,15 +359,14 @@
         "wide shot",
         "ws",
         "long shot",
-        "establishing",
-        "framing",
+                "framing",
         "shot scale"
       ]
     },
     {
       "no": "07",
       "slug": "extreme-wide-shot",
-      "category": "angles-framing",
+      "category": "shot-scale",
       "name": {
         "ja": "エクストリームワイドショット（EWS）",
         "en": "Extreme wide shot (EWS/ELS)",

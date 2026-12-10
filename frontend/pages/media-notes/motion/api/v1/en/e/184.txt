@@ -1,7 +1,7 @@
 // Motion Prompt #184 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#184
 //
 // Extreme close-up / エクストリームクローズアップ
-// Pack: camera2 (Camera moves & transitions, part 2) · element 16 · Category: Angles & Framing
+// Pack: camera2 (Camera moves & transitions, part 2) · element 16 · Category: Shot scale
 // What happens: From a close-up of the face to a frame filled by nothing but the eyes.
 // Motion spec:
 //   - Camera: the face's right eye (0.06 m left of centre, 1.66 m high) 1.3 m ahead is placed at the centre of frame; the camera does not move
@@ -10,7 +10,7 @@
 //   - Background: trees and buildings blurred 3 px, leaving the frame as the lens closes in
 //   - Return: hold 3.4–4.2 s, then cross-fade back to the start over the last 0.5 s; top-right readout shows the focal length and the abbreviation (44mm CU → 148mm ECU)
 // When to use it: For the emotional peak, or to make the viewer notice one small detail.
-// Tags: extreme close-up, ecu, close-up, eye, detail, macro, framing
+// Tags: extreme close-up, ecu, eye, detail, macro, framing
 // Size: 539x208 px · Cycle: 9.4 s
 // Needs: kit camera2 -> https://motion.jpedu.asia/api/v1/kit/camera2.js
 // Live demo: https://motion.jpedu.asia/#184

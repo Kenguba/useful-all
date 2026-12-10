@@ -1,7 +1,7 @@
 // Motion Prompt #173 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#173
 //
 // Steadicam / ステディカム
-// Pack: camera2 (Camera moves & transitions, part 2) · element 05 · Category: Camera Movement
+// Pack: camera2 (Camera moves & transitions, part 2) · element 05 · Category: Shooting style & time
 // What happens: The camera glides forward after a walking person with only a slow, gentle sway and no jitter, unlike handheld.
 // Motion spec:
 //   - Camera: moves forward at a constant 1.7 m/s (8 m per 4.7 s); height 1.45 m, pitch -0.02 rad; no easing

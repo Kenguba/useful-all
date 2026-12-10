@@ -1,7 +1,7 @@
 // Motion Prompt #032 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#032
 //
 // Dolly zoom (Vertigo) / ドリーズーム
-// Pack: camera (Camera moves & transitions) · element 08 · Category: Camera Movement
+// Pack: camera (Camera moves & transitions) · element 08 · Category: Camera movement
 // What happens: The camera pulls back while zooming in by the same ratio; the person keeps the same size and only the background closes in.
 // Motion spec:
 //   - Camera: distance d to the person (8 m ahead) widens from 3.2 m → 8 m (a 4.8 m pull-back); height 1.3 m

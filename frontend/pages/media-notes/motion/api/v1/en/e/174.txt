@@ -1,7 +1,7 @@
 // Motion Prompt #174 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#174
 //
 // Follow shot / フォローショット
-// Pack: camera2 (Camera moves & transitions, part 2) · element 06 · Category: Camera Movement
+// Pack: camera2 (Camera moves & transitions, part 2) · element 06 · Category: Camera movement
 // What happens: The camera trails a weaving walker along the same path a few metres behind; the person stays near the centre, seen from the back.
 // Motion spec:
 //   - Path: the person walks the curve x = 1.8·sin(2.2s), depth z = 4 + 9s (s from 0 to 1), from 4 m to 13 m away

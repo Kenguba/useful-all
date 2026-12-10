@@ -1,7 +1,7 @@
 // Motion Prompt #187 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#187
 //
 // Fade to black / フェードアウト
-// Pack: camera2 (Camera moves & transitions, part 2) · element 19 · Category: Transitions & Editing
+// Pack: camera2 (Camera moves & transitions, part 2) · element 19 · Category: Transitions & editing
 // What happens: The whole picture sinks to black, and the next scene brightens out of the black.
 // Motion spec:
 //   - Fade out: from 1.4 s to 2.6 s (1.2 s) black (rgb(20,20,24)) is laid over the outgoing picture with opacity 0 → 100%, quadratic ease-in-out (about cubic-bezier(0.45,0,0.55,1))

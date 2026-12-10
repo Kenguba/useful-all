@@ -1,7 +1,7 @@
 // Motion Prompt #042 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#042
 //
 // Match cut / マッチカット
-// Pack: camera (Camera moves & transitions) · element 18 · Category: Transitions
+// Pack: camera (Camera moves & transitions) · element 18 · Category: Transitions & editing
 // What happens: A thrown ball becomes, in the next shot, a sun at the same position and size; two different scenes are joined on a matching shape.
 // Motion spec:
 //   - Join: a straight cut at 2.3 s (0 frames); the blue circle has the same position (120 px right, 46 px above centre) and radius 17 px on both sides

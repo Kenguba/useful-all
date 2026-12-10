@@ -1,7 +1,7 @@
 // Motion Prompt #170 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#170
 //
 // Barrel roll / バレルロール
-// Pack: camera2 (Camera moves & transitions, part 2) · element 02 · Category: Camera Movement
+// Pack: camera2 (Camera moves & transitions, part 2) · element 02 · Category: Camera movement
 // What happens: The camera rolls a full turn around its lens axis; the horizon goes all the way round and comes back level.
 // Motion spec:
 //   - Camera: position fixed (height 1.5 m); roll only, 0 → 2π rad (360°); the whole picture turns around the frame centre

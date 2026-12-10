@@ -1,7 +1,7 @@
 // Motion Prompt #039 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#039
 //
 // タイムラプス / Time-lapse
-// パック: camera (カメラワークと切り替え) · element 15 · カテゴリ: 撮り方・時間の演出
+// パック: camera (カメラワークと切り替え) · element 15 · カテゴリ: 撮り方・時間
 // 何が起きるか: 固定カメラのまま、朝6時から夕方18時までを数秒に縮める。太陽・雲・人・影が早送りで動く。
 // 動きの仕様:
 //   - カメラ: 完全に固定（高さ1.6m、ピッチ +0.08rad＝約5°上向き）

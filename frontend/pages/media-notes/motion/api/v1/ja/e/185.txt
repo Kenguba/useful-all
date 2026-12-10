@@ -1,7 +1,7 @@
 // Motion Prompt #185 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#185
 //
 // インサートショット / Insert shot
-// パック: camera2 (カメラワークと切り替え 第2弾) · element 17 · カテゴリ: 切り替え・編集
+// パック: camera2 (カメラワークと切り替え 第2弾) · element 17 · カテゴリ: ショットサイズ
 // 何が起きるか: 人物の場面に、同じ場面の手元の時計の大写しを1.3秒だけ差し込み、元の画へ戻る。
 // 動きの仕様:
 //   - つなぎ方: 直結（0フレーム）が2回。1.6秒で細部へ、2.9秒で元の画へ戻る（細部は1.3秒）
@@ -10,7 +10,7 @@
 //   - 画面下の帯: A（灰）・細部（青）・A（灰）の3区間と再生ヘッド。同じ場面の一部を差し込んでいる（21 カットアウェイは別の対象）
 //   - 右上に「SHOT A」→「INSERT」→「SHOT A」。4.7秒で直結で最初に戻る
 // 使いどころ: 小さな物や手元の動作を見せるとき、重要な小道具を強調するとき。
-// タグ: insert shot, insert, detail, close-up, cut in, prop, edit
+// タグ: insert shot, insert, detail, cut in, prop, edit
 // サイズ: 539x208 px · 1周: 9.4 s
 // Needs: kit camera2 -> https://motion.jpedu.asia/api/v1/kit/camera2.js
 // 動く見本: https://motion.jpedu.asia/#185

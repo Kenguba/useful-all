@@ -1,7 +1,7 @@
 // Motion Prompt #031 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#031
 //
 // Crane up / クレーンアップ
-// Pack: camera (Camera moves & transitions) · element 07 · Category: Camera Movement
+// Pack: camera (Camera moves & transitions) · element 07 · Category: Camera movement
 // What happens: The camera rises while tilting down until it looks down on the person.
 // Motion spec:
 //   - Camera: rises from 1.4 m to 9 m while moving forward 0 m → 1.5 m

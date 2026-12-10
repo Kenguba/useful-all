@@ -1,7 +1,7 @@
 // Motion Prompt #171 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#171
 //
 // Hyperlapse / ハイパーラプス
-// Pack: camera2 (Camera moves & transitions, part 2) · element 03 · Category: Camera Movement
+// Pack: camera2 (Camera moves & transitions, part 2) · element 03 · Category: Shooting style & time
 // What happens: The camera travels forward along a street while the sun, clouds and passers-by run in fast forward: a time-lapse that moves.
 // Motion spec:
 //   - Camera: moves forward 0 m → 22 m (height 1.6 m, pitch +0.05 rad) while the sun, clouds and figures fast-forward through 12 hours (#039 Time-lapse keeps the camera still)

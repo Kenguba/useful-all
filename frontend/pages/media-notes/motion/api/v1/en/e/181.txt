@@ -1,7 +1,7 @@
 // Motion Prompt #181 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#181
 //
 // Bird's-eye view / バーズアイ
-// Pack: camera2 (Camera moves & transitions, part 2) · element 13 · Category: Angles & Framing
+// Pack: camera2 (Camera moves & transitions, part 2) · element 13 · Category: Angles & camera position
 // What happens: Looking straight down from overhead: road, people, cars and trees appear as top-down shapes, and more comes into view as the camera rises.
 // Motion spec:
 //   - Camera: points straight down (pitch -π/2 = -90°) and rises from 9 m to 15 m, directly above the origin

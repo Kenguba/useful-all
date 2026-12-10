@@ -1,7 +1,7 @@
 // Motion Prompt #180 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#180
 //
 // Over-the-shoulder / オーバーザショルダー
-// Pack: camera2 (Camera moves & transitions, part 2) · element 12 · Category: Angles & Framing
+// Pack: camera2 (Camera moves & transitions, part 2) · element 12 · Category: Angles & camera position
 // What happens: The back of one person's head and shoulder sit at the edge of frame and the other person is seen past them; the foreground is soft, the subject sharp.
 // Motion spec:
 //   - Framing: the back of the foreground person's head and shoulder (grey, 0.62 m left, 1.15 m away) fill the left edge; the other person (blue, 0.32 m right, 3.1 m away) is seen past the shoulder

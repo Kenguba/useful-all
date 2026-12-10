@@ -1,7 +1,7 @@
 // Motion Prompt #191 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#191
 //
 // Bullet time / バレットタイム
-// Pack: camera2 (Camera moves & transitions, part 2) · element 23 · Category: Transitions & Editing
+// Pack: camera2 (Camera moves & transitions, part 2) · element 23 · Category: Shooting style & time
 // What happens: Time nearly stops at the top of a jump while the camera circles around the person.
 // Motion spec:
 //   - Footage time: runs normally for 0–1.5 s, at 0.1× from 1.5 s to 3.3 s (only 0.18 s of footage in 1.8 s), then normally again (footage time = u - 1.62)

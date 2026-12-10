@@ -1,7 +1,7 @@
 // Motion Prompt #185 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#185
 //
 // Insert shot / インサートショット
-// Pack: camera2 (Camera moves & transitions, part 2) · element 17 · Category: Transitions & Editing
+// Pack: camera2 (Camera moves & transitions, part 2) · element 17 · Category: Shot scale
 // What happens: A big close-up of the watch on the person's wrist is cut into the scene for 1.3 s, then it returns to the same shot.
 // Motion spec:
 //   - Join: two straight cuts (0 frames); to the detail at 1.6 s and back to the scene at 2.9 s (the detail lasts 1.3 s)
@@ -10,7 +10,7 @@
 //   - Bottom strip: three sections A (grey), detail (blue), A (grey) with a playhead; what is cut in belongs to the same scene (21 Cutaway shows a different subject)
 //   - Top-right readout shows "SHOT A" → "INSERT" → "SHOT A"; at 4.7 s it cuts straight back to the start
 // When to use it: To show a small object or a hand action, or to point out an important prop.
-// Tags: insert shot, insert, detail, close-up, cut in, prop, edit
+// Tags: insert shot, insert, detail, cut in, prop, edit
 // Size: 539x208 px · Cycle: 9.4 s
 // Needs: kit camera2 -> https://motion.jpedu.asia/api/v1/kit/camera2.js
 // Live demo: https://motion.jpedu.asia/#185

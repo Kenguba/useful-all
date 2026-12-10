@@ -1,7 +1,7 @@
 // Motion Prompt #190 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#190
 //
 // Cross-cutting / クロスカッティング
-// Pack: camera2 (Camera moves & transitions, part 2) · element 22 · Category: Transitions & Editing
+// Pack: camera2 (Camera moves & transitions, part 2) · element 22 · Category: Transitions & editing
 // What happens: Two scenes happening at the same time, a runner and a car, alternate in shorter and shorter cuts.
 // Motion spec:
 //   - Two scenes share one clock: A is a runner (0.3 m left, depth 15 m → 4.5 m, legs at u×12), B is a car in the city (1 m right, depth 17 m → 4.5 m); both close in over 4.7 s

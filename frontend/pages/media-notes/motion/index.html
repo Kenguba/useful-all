@@ -92,33 +92,24 @@
 <main>
   <section class="hero wrap" aria-labelledby="hero-h">
     <div class="hero-copy">
-      <p class="eyebrow" data-t="eyebrow">AIに頼むための「名前」のライブラリ</p>
       <h1 id="hero-h" data-t-html="h1">AIを<wbr>指揮する<wbr>クリエイティブ<wbr>ディレクターへ</h1>
-      <p class="lead" data-t="lead">モーショングラフィックス、カメラワーク、UIパーツ、LP・Webサイトの演出、写真の表現の名前を、動く見本つきで並べました。プロンプトをコピーすれば、動きの仕様と参考実装も一緒に渡せます。</p>
       <dl class="facts">
         <div><dt data-t="factMoves">名前</dt><dd id="fact-count"></dd></div>
         <div><dt data-t="factPacks">パック</dt><dd id="fact-packs"></dd></div>
         <div><dt data-t="factLicense">ライセンス</dt><dd>MIT</dd></div>
       </dl>
     </div>
-    <div class="hero-install">
-      <div class="install">
-        <h2 class="install-h" data-t="installSkillH">スキルで導入</h2>
-        <p class="install-p" data-t="installSkillP">ターミナルで実行します。入れたあとは、AIに「motion-prompt のライブラリ出して」と頼むと、このギャラリーが開きます。選んで「AIに渡す」を押すと、AIに届きます。</p>
+    <div class="install">
+        <h2 class="install-h" data-t="installH">導入</h2>
         <div class="copyfield">
           <code id="cmd">npx skills add showheyohtaki/motion-prompt</code>
           <button type="button" class="btn btn-s" data-copy="#cmd" data-t="copy" data-t-attr="aria-label:copyCmdLabel" aria-label="導入コマンドをコピー">コピー</button>
         </div>
-      </div>
-      <div class="install">
-        <h2 class="install-h" data-t="installPromptH">プロンプトで導入</h2>
-        <p class="install-p" data-t="installPromptP">下の文を Claude Code や Codex に貼ると、AIがスキルを入れて使い方を教えてくれます。</p>
         <div class="copyfield copyfield-text">
           <p id="install-prompt" data-t="installPrompt">https://github.com/showheyohtaki/motion-prompt を読んで、motion-prompt スキルをこの環境に入れてください。入れたら、使い方を3行で教えてください。</p>
           <button type="button" class="btn btn-s" data-copy="#install-prompt" data-t="copy" data-t-attr="aria-label:copyInstallLabel" aria-label="導入用のプロンプトをコピー">コピー</button>
         </div>
       </div>
-    </div>
   </section>
 
   <section id="gallery" class="gallery" aria-labelledby="gallery-h">

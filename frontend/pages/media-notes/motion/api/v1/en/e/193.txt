@@ -1,7 +1,7 @@
 // Motion Prompt #193 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#193
 //
 // Eye-level shot / アイレベルショット
-// Pack: camera3 (Camera moves & transitions, part 3) · element 01 · Category: Angles & Framing
+// Pack: camera3 (Camera moves & transitions, part 3) · element 01 · Category: Angles & camera position
 // What happens: The camera settles from slightly high to the person's eye height and stops level, with the horizon running straight through the centre of the frame.
 // Motion spec:
 //   - Camera: lowers from 2.4 m to 1.63 m (the person's eye height), pitch -10° to 0°, over 0.5-2.6 s with cubic ease-in-out

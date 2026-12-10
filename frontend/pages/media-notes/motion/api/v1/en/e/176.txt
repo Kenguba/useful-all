@@ -1,7 +1,7 @@
 // Motion Prompt #176 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#176
 //
 // Fly-through / フライスルー
-// Pack: camera2 (Camera moves & transitions, part 2) · element 08 · Category: Camera Movement
+// Pack: camera2 (Camera moves & transitions, part 2) · element 08 · Category: Camera movement
 // What happens: The camera flies toward a wall with a window, passes through the opening and comes out into the place beyond.
 // Motion spec:
 //   - Camera: moves forward 0 m → 12.5 m (height 1.3 m, direction fixed); a wall with a window stands 8 m ahead and the camera passes through it

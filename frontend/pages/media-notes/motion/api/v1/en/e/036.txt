@@ -1,7 +1,7 @@
 // Motion Prompt #036 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#036
 //
 // Dutch angle / ダッチアングル
-// Pack: camera (Camera moves & transitions) · element 12 · Category: Shooting Style & Time
+// Pack: camera (Camera moves & transitions) · element 12 · Category: Angles & camera position
 // What happens: A level camera rolls around its lens axis and holds with the horizon on a diagonal.
 // Motion spec:
 //   - Camera: position fixed (height 1.5 m); roll only, 0 → 0.36 rad (about 21°); the whole picture turns around the frame centre

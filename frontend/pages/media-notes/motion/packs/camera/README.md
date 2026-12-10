@@ -8,7 +8,13 @@ Find the name, then say it to your AI. Add how long, how strong and what moves, 
 
 ![Camera moves & transitions — preview](../../assets/preview-camera.gif)
 
-## Camera Movement
+## Angles & camera position
+
+| # | Name | What it is | How to ask an AI |
+|---|---|---|---|
+| [#036](https://motion.jpedu.asia/#036) | **Dutch angle** | Tilt the frame diagonally | Use a Dutch angle of about 15 degrees for this uneasy scene. |
+
+## Camera movement
 
 | # | Name | What it is | How to ask an AI |
 |---|---|---|---|
@@ -20,21 +26,20 @@ Find the name, then say it to your AI. Add how long, how strong and what moves, 
 | [#030](https://motion.jpedu.asia/#030) | **Orbit (Arc shot)** | Circle around the subject | Half orbit around the standing person, keeping them in the center of the frame. |
 | [#031](https://motion.jpedu.asia/#031) | **Crane up** | Lift the camera up | Crane up from eye level until the whole town comes into view. |
 | [#032](https://motion.jpedu.asia/#032) | **Dolly zoom (Vertigo)** | Subject stays, background warps | Dolly zoom on his face at the moment he realizes: he stays the same size while the background stretches away. |
+| [#035](https://motion.jpedu.asia/#035) | **FPV drone shot** | Fast, immersive fly-through | FPV drone shot weaving between the trees and out over the river. |
 
-## Shooting Style & Time
+## Shooting style & time
 
 | # | Name | What it is | How to ask an AI |
 |---|---|---|---|
 | [#033](https://motion.jpedu.asia/#033) | **Rack focus** | Shift focus between near and far | Rack focus from the cup in the foreground to the person behind it, in 1 second. |
 | [#034](https://motion.jpedu.asia/#034) | **Handheld** | A slight shake, as if the camera were held by hand | Handheld shot following behind the walking person, with only a slight shake. |
-| [#035](https://motion.jpedu.asia/#035) | **FPV drone shot** | Fast, immersive fly-through | FPV drone shot weaving between the trees and out over the river. |
-| [#036](https://motion.jpedu.asia/#036) | **Dutch angle** | Tilt the frame diagonally | Use a Dutch angle of about 15 degrees for this uneasy scene. |
 | [#037](https://motion.jpedu.asia/#037) | **Slow motion** | Play the action slower | Show the moment of the splash in slow motion. |
 | [#038](https://motion.jpedu.asia/#038) | **Speed ramp** | Change speed mid-shot | Speed ramp: normal speed, slowing at the top of the jump, then back to normal. |
 | [#039](https://motion.jpedu.asia/#039) | **Time-lapse** | Compress hours into seconds | Time-lapse of the city from dusk to night as the lights come on. |
 | [#040](https://motion.jpedu.asia/#040) | **Freeze frame** | Pause the action for a beat | Freeze frame at the moment she turns around; hold for 1 second and show her name. |
 
-## Transitions
+## Transitions & editing
 
 | # | Name | What it is | How to ask an AI |
 |---|---|---|---|

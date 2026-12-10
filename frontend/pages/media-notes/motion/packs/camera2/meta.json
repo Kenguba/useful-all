@@ -3,9 +3,11 @@
   "order": 8,
   "title": { "ja": "カメラワークと切り替え 第2弾", "en": "Camera moves & transitions, part 2", "es": "Movimientos de cámara y transiciones, parte 2", "zh-Hans": "镜头运动与转场（第 2 弹）", "zh-Hant": "運鏡與轉場 第 2 彈" },
   "categories": [
-    { "slug": "camera-movement", "ja": "カメラの動き", "en": "Camera Movement", "es": "Movimientos de cámara", "zh-Hans": "镜头运动", "zh-Hant": "鏡頭運動" },
-    { "slug": "angles-framing", "ja": "アングル・画づくり", "en": "Angles & Framing", "es": "Ángulos y encuadre", "zh-Hans": "角度与构图", "zh-Hant": "角度與構圖" },
-    { "slug": "transitions-editing", "ja": "切り替え・編集", "en": "Transitions & Editing", "es": "Transiciones y edición", "zh-Hans": "转场与剪辑", "zh-Hant": "轉場與剪接" }
+    { "slug": "angles-position", "ja": "アングル・カメラ位置", "en": "Angles & camera position", "zh-Hant": "角度與機位", "es": "Ángulos y posición de cámara", "zh-Hans": "角度与机位" },
+    { "slug": "shot-scale", "ja": "ショットサイズ", "en": "Shot scale", "zh-Hant": "景別", "es": "Escala de plano", "zh-Hans": "景别" },
+    { "slug": "camera-movement", "ja": "カメラの動き", "en": "Camera movement", "zh-Hant": "運鏡", "es": "Movimiento de cámara", "zh-Hans": "运镜" },
+    { "slug": "shooting-style-time", "ja": "撮り方・時間", "en": "Shooting style & time", "zh-Hant": "拍攝方式與時間", "es": "Estilo y tiempo", "zh-Hans": "拍摄方式与时间" },
+    { "slug": "transitions-editing", "ja": "切り替え・編集", "en": "Transitions & editing", "zh-Hant": "轉場與剪接", "es": "Transiciones y edición", "zh-Hans": "转场与剪辑" }
   ],
   "elements": [
     {
@@ -73,7 +75,7 @@
       "tags": ["barrel roll", "roll", "360", "rotate", "spin", "aerial", "camera move"]
     },
     {
-      "no": "03", "slug": "hyperlapse", "category": "camera-movement",
+      "no": "03", "slug": "hyperlapse", "category": "shooting-style-time",
       "name": { "ja": "ハイパーラプス", "en": "Hyperlapse", "es": "Hyperlapse", "zh-Hans": "移动延时", "zh-Hant": "移動縮時" },
       "meaning": { "ja": "移動しながら撮るタイムラプス", "en": "A time-lapse shot while the camera travels", "es": "Un time-lapse grabado mientras la cámara avanza", "zh-Hans": "相机边移动边拍的延时摄影", "zh-Hant": "攝影機邊移動邊拍的縮時攝影" },
       "ask": { "ja": "駅から公園まで歩きながらのハイパーラプス。雲が流れて、人が早送りで動くように。", "en": "Hyperlapse walking from the station to the park, clouds streaming and people in fast forward.", "es": "Hyperlapse caminando de la estación al parque, con las nubes pasando rápido y la gente en cámara rápida.", "zh-Hans": "拍一段从车站走到公园的移动延时：云朵流动，行人像快进一样移动。", "zh-Hant": "用移動縮時拍從車站走到公園的過程，雲快速飄過，路人像快轉一樣移動。" },
@@ -106,7 +108,7 @@
       "tags": ["hyperlapse", "time-lapse", "moving timelapse", "fast forward", "travel", "city", "camera move"]
     },
     {
-      "no": "04", "slug": "long-take", "category": "camera-movement",
+      "no": "04", "slug": "long-take", "category": "shooting-style-time",
       "name": { "ja": "長回し", "en": "Long take", "es": "Plano secuencia (long take)", "zh-Hans": "长镜头", "zh-Hant": "一鏡到底" },
       "meaning": { "ja": "カットを割らず1ショットで撮り続ける", "en": "One continuous shot with no cuts", "es": "Una sola toma continua, sin cortes", "zh-Hans": "不切换，一个镜头连续拍到底", "zh-Hant": "不剪接，一個鏡頭拍到底" },
       "ask": { "ja": "準備から出発までを長回しで。カットを割らずに人物についていって。", "en": "Shoot from the preparation to the departure as one long take, following the person without a cut.", "es": "Graba desde la preparación hasta la salida en un plano secuencia, siguiendo a la persona sin cortar.", "zh-Hans": "从准备到出发用一个长镜头拍完，跟着人物，中间不切镜头。", "zh-Hant": "從準備到出發用一鏡到底拍完，中間不剪接，一路跟著人物。" },
@@ -139,7 +141,7 @@
       "tags": ["long take", "oner", "one shot", "continuous", "no cut", "sequence shot", "camera move"]
     },
     {
-      "no": "05", "slug": "steadicam", "category": "camera-movement",
+      "no": "05", "slug": "steadicam", "category": "shooting-style-time",
       "name": { "ja": "ステディカム", "en": "Steadicam", "es": "Steadicam", "zh-Hans": "斯坦尼康", "zh-Hant": "Steadicam" },
       "meaning": { "ja": "揺れを抑えてなめらかに移動", "en": "Smooth, floating movement with no shake", "es": "Un movimiento suave y flotante, sin temblor", "zh-Hans": "消除抖动，平稳流畅地移动", "zh-Hant": "不晃動、平順地移動" },
       "ask": { "ja": "廊下を歩く人物の後ろをステディカムで。揺れなしでなめらかに。", "en": "Follow the person down the corridor with a Steadicam: smooth, no shake.", "es": "Sigue con Steadicam a la persona por el pasillo: suave, sin temblor.", "zh-Hans": "用斯坦尼康跟拍走廊里人物的背后，平稳无晃动。", "zh-Hant": "用 Steadicam 跟在走過走廊的人物後方，不晃動、平順地移動。" },
@@ -201,7 +203,7 @@
       "tags": ["follow shot", "follow", "behind", "third person", "trail", "walk", "camera move"]
     },
     {
-      "no": "07", "slug": "locked-off-shot", "category": "camera-movement",
+      "no": "07", "slug": "locked-off-shot", "category": "shooting-style-time",
       "name": { "ja": "ロックオフ", "en": "Locked-off shot", "es": "Plano fijo (locked-off shot)", "zh-Hans": "固定镜头", "zh-Hant": "固定鏡頭" },
       "meaning": { "ja": "カメラは固定で被写体だけ動く", "en": "Camera fixed; only the subject moves", "es": "La cámara queda fija; solo se mueve el sujeto", "zh-Hans": "相机固定不动，只有主体移动", "zh-Hant": "攝影機固定，只有被攝體在動" },
       "ask": { "ja": "交差点をロックオフで。カメラは三脚で固定して、人や車だけが通り過ぎるように。", "en": "Locked-off shot of the crossing: camera fixed on a tripod, only the people and cars pass through.", "es": "Plano fijo de la intersección: la cámara fija en un trípode, y que solo pasen las personas y los carros.", "zh-Hans": "用固定镜头拍十字路口：相机固定在三脚架上，只有行人和车辆经过。", "zh-Hant": "十字路口用固定鏡頭拍：攝影機架在三腳架上固定不動，只有行人和車輛經過。" },
@@ -265,7 +267,7 @@
       "tags": ["fly-through", "flythrough", "through the window", "pass through", "drone", "interior", "camera move"]
     },
     {
-      "no": "09", "slug": "low-angle", "category": "angles-framing",
+      "no": "09", "slug": "low-angle", "category": "angles-position",
       "name": { "ja": "ローアングル", "en": "Low angle", "es": "Contrapicado (low angle)", "zh-Hans": "低角度镜头", "zh-Hant": "仰角鏡頭" },
       "meaning": { "ja": "低い位置から見上げて撮る", "en": "Shoot from low down, looking up", "es": "Grabar desde abajo, mirando hacia arriba", "zh-Hans": "从低处向上拍", "zh-Hant": "從低處往上拍" },
       "ask": { "ja": "ヒーローの登場はローアングルで。地面近くから見上げて。", "en": "Shoot the hero's entrance from a low angle, looking up from near the ground.", "es": "Graba la entrada del héroe en contrapicado, mirando hacia arriba desde cerca del suelo.", "zh-Hans": "英雄登场用低角度镜头，从贴近地面处向上拍。", "zh-Hant": "英雄登場用仰角鏡頭，從靠近地面的位置往上拍。" },
@@ -293,10 +295,10 @@
         "ja": "人物を強く・大きく見せたいとき、建物の高さを強調するとき。",
         "en": "To make a person look powerful or large, or to emphasise the height of a building."
       },
-      "tags": ["low angle", "worm's eye", "look up", "from below", "power", "heroic", "angle"]
+      "tags": ["low angle", "look up", "from below", "power", "heroic", "angle"]
     },
     {
-      "no": "10", "slug": "high-angle", "category": "angles-framing",
+      "no": "10", "slug": "high-angle", "category": "angles-position",
       "name": { "ja": "ハイアングル", "en": "High angle", "es": "Picado (high angle)", "zh-Hans": "高角度镜头", "zh-Hant": "俯角鏡頭" },
       "meaning": { "ja": "高い位置から見下ろして撮る", "en": "Shoot from above, looking down", "es": "Grabar desde arriba, mirando hacia abajo", "zh-Hans": "从高处向下拍", "zh-Hant": "從高處往下拍" },
       "ask": { "ja": "迷子の場面はハイアングルで。少し上から見下ろして小さく見せて。", "en": "Use a high angle for the lost-child scene, looking down from above so they look small.", "es": "Usa un picado para la escena del niño perdido, mirando desde arriba para que se vea pequeño.", "zh-Hans": "迷路孩子的场景用高角度镜头，从稍高处向下拍，让孩子显得很小。", "zh-Hant": "迷路小孩的場景用俯角鏡頭，從稍高的地方往下拍，讓他看起來很渺小。" },
@@ -327,7 +329,7 @@
       "tags": ["high angle", "look down", "from above", "overhead", "vulnerable", "angle"]
     },
     {
-      "no": "11", "slug": "pov-shot", "category": "angles-framing",
+      "no": "11", "slug": "pov-shot", "category": "angles-position",
       "name": { "ja": "POVショット", "en": "POV shot", "es": "Plano subjetivo (POV)", "zh-Hans": "POV 镜头", "zh-Hant": "POV 主觀鏡頭" },
       "meaning": { "ja": "登場人物の目線で見る", "en": "See through a character's eyes", "es": "Ver a través de los ojos de un personaje", "zh-Hans": "以角色的视线观看", "zh-Hant": "透過角色的眼睛看" },
       "ask": { "ja": "ドアを開けて部屋に入る瞬間はPOVショットで。本人の目線で。", "en": "The moment of opening the door and entering the room as a POV shot, through their eyes.", "es": "El momento de abrir la puerta y entrar al cuarto en plano subjetivo, a través de sus ojos.", "zh-Hans": "开门走进房间的那一刻用 POV 镜头，以角色本人的视线拍摄。", "zh-Hant": "打開門走進房間的那一刻用 POV 主觀鏡頭，以本人的視線拍攝。" },
@@ -358,7 +360,7 @@
       "tags": ["pov", "point of view", "first person", "subjective", "eyes", "hands", "angle"]
     },
     {
-      "no": "12", "slug": "over-the-shoulder", "category": "angles-framing",
+      "no": "12", "slug": "over-the-shoulder", "category": "angles-position",
       "name": { "ja": "オーバーザショルダー", "en": "Over-the-shoulder", "es": "Plano sobre el hombro (over-the-shoulder)", "zh-Hans": "过肩镜头", "zh-Hant": "過肩鏡頭" },
       "meaning": { "ja": "肩越しに相手を撮る", "en": "Frame one person over another's shoulder", "es": "Encuadrar a una persona por encima del hombro de otra", "zh-Hans": "越过一人的肩膀拍另一人", "zh-Hant": "越過一個人的肩膀拍另一個人" },
       "ask": { "ja": "会話は肩越しのオーバーザショルダーで。手前の肩は少しぼかして。", "en": "Shoot the conversation over the shoulder, with the foreground shoulder slightly out of focus.", "es": "Graba la conversación en plano sobre el hombro, con el hombro en primer plano un poco desenfocado.", "zh-Hans": "对话用过肩镜头拍摄，前景的肩膀稍微虚化。", "zh-Hant": "對話用過肩鏡頭拍，前景的肩膀稍微模糊。" },
@@ -389,7 +391,7 @@
       "tags": ["over-the-shoulder", "ots", "dialogue", "conversation", "shoulder", "two shot", "angle"]
     },
     {
-      "no": "13", "slug": "birds-eye-view", "category": "angles-framing",
+      "no": "13", "slug": "birds-eye-view", "category": "angles-position",
       "name": { "ja": "バーズアイ", "en": "Bird's-eye view", "es": "Plano cenital (bird's-eye view)", "zh-Hans": "鸟瞰镜头", "zh-Hant": "鳥瞰鏡頭" },
       "meaning": { "ja": "真上から真下を見下ろす", "en": "Straight down from directly overhead", "es": "Directo hacia abajo, desde justo encima", "zh-Hans": "从正上方垂直向下拍", "zh-Hant": "從正上方垂直往下拍" },
       "ask": { "ja": "交差点を真上からのバーズアイで。人と車が上から見た形で動くように。", "en": "Bird's-eye view of the crossing from directly above, people and cars moving as seen from the top.", "es": "Plano cenital de la intersección, justo desde arriba, con las personas y los carros moviéndose vistos desde lo alto.", "zh-Hans": "从正上方用鸟瞰镜头拍十字路口，人和车以从上往下看的样子移动。", "zh-Hant": "十字路口用正上方的鳥瞰鏡頭拍，讓行人和車輛以從上往下看的樣子移動。" },
@@ -422,7 +424,7 @@
       "tags": ["bird's-eye", "birds eye", "top-down", "overhead", "straight down", "aerial", "angle"]
     },
     {
-      "no": "14", "slug": "deep-focus", "category": "angles-framing",
+      "no": "14", "slug": "deep-focus", "category": "shooting-style-time",
       "name": { "ja": "ディープフォーカス", "en": "Deep focus", "es": "Foco profundo (deep focus)", "zh-Hans": "深焦镜头", "zh-Hant": "深焦" },
       "meaning": { "ja": "手前から奥まで全部にピント", "en": "Near and far all in sharp focus", "es": "Todo nítido, de lo cercano a lo lejano", "zh-Hans": "从近处到远处全部清晰", "zh-Hant": "從前景到背景全部清楚對焦" },
       "ask": { "ja": "手前のカップも奥の人物もはっきり見せたいので、ディープフォーカスで。", "en": "Deep focus, so the cup in front and the person behind are both sharp.", "es": "Foco profundo, para que la taza de adelante y la persona de atrás se vean nítidas.", "zh-Hans": "前景的杯子和后方的人物都要清晰，所以用深焦镜头。", "zh-Hant": "前景的杯子和後方的人物都要拍清楚，請用深焦。" },
@@ -453,7 +455,7 @@
       "tags": ["deep focus", "depth of field", "everything sharp", "f/16", "small aperture", "pan focus", "focus"]
     },
     {
-      "no": "15", "slug": "establishing-shot", "category": "angles-framing",
+      "no": "15", "slug": "establishing-shot", "category": "shot-scale",
       "name": { "ja": "エスタブリッシングショット", "en": "Establishing shot", "es": "Plano de establecimiento (establishing shot)", "zh-Hans": "定场镜头", "zh-Hant": "定場鏡頭" },
       "meaning": { "ja": "場面の最初に場所を見せる引きの画", "en": "A wide opening shot that shows the place", "es": "Un plano abierto al inicio que muestra el lugar", "zh-Hans": "开场交代地点的远景", "zh-Hant": "場景一開始交代地點的遠景" },
       "ask": { "ja": "冒頭は街全体が見えるエスタブリッシングショットから。場所の名前も出して。", "en": "Open with an establishing shot of the whole town, with the location name on screen.", "es": "Abre con un plano de establecimiento de todo el pueblo, con el nombre del lugar en pantalla.", "zh-Hans": "开头先用能看到整个城镇的定场镜头，同时显示地名。", "zh-Hant": "開場先用看得到整座城鎮的定場鏡頭，並打上地點名稱。" },
@@ -481,10 +483,10 @@
         "ja": "場面の冒頭でどこにいるかを伝えるとき、場所や時間が変わったとき。",
         "en": "At the start of a scene to say where we are, or whenever the place or time changes."
       },
-      "tags": ["establishing shot", "wide shot", "location", "opening", "scene setting", "aerial", "framing"]
+      "tags": ["establishing shot", "location", "opening", "scene setting", "aerial", "framing"]
     },
     {
-      "no": "16", "slug": "extreme-close-up", "category": "angles-framing",
+      "no": "16", "slug": "extreme-close-up", "category": "shot-scale",
       "name": { "ja": "エクストリームクローズアップ", "en": "Extreme close-up", "es": "Primerísimo primer plano (extreme close-up)", "zh-Hans": "大特写", "zh-Hant": "大特寫" },
       "meaning": { "ja": "目や指先など一部だけを大写し", "en": "Fill the frame with one small detail", "es": "Llenar el cuadro con un detalle pequeño", "zh-Hans": "只放大眼睛或指尖等局部", "zh-Hant": "只把眼睛、指尖等局部拍滿畫面" },
       "ask": { "ja": "涙がこぼれる瞬間は、目だけのエクストリームクローズアップで。", "en": "Extreme close-up on just the eye at the moment the tear falls.", "es": "Primerísimo primer plano solo del ojo en el momento en que cae la lágrima.", "zh-Hans": "眼泪落下的瞬间，用只拍眼睛的大特写。", "zh-Hant": "眼淚滑落的瞬間，用只拍眼睛的大特寫。" },
@@ -512,10 +514,10 @@
         "ja": "感情の一番の山場、小さな細部に注目させたいとき。",
         "en": "For the emotional peak, or to make the viewer notice one small detail."
       },
-      "tags": ["extreme close-up", "ecu", "close-up", "eye", "detail", "macro", "framing"]
+      "tags": ["extreme close-up", "ecu", "eye", "detail", "macro", "framing"]
     },
     {
-      "no": "17", "slug": "insert-shot", "category": "transitions-editing",
+      "no": "17", "slug": "insert-shot", "category": "shot-scale",
       "name": { "ja": "インサートショット", "en": "Insert shot", "es": "Inserto (insert shot)", "zh-Hans": "插入镜头", "zh-Hant": "插入鏡頭" },
       "meaning": { "ja": "同じ場面の細部を差し込む", "en": "Cut in to a detail of the same scene", "es": "Cortar a un detalle de la misma escena", "zh-Hans": "插入同一场景中的细节", "zh-Hant": "插入同一場景的細節畫面" },
       "ask": { "ja": "鍵を回すところはインサートショットで手元に寄って、すぐ戻して。", "en": "Insert shot of the hand turning the key, then straight back to the scene.", "es": "Inserto de la mano girando la llave, y de vuelta a la escena enseguida.", "zh-Hans": "转动钥匙时用插入镜头拍手部特写，然后马上切回。", "zh-Hant": "轉鑰匙的地方用插入鏡頭拍手部特寫，接著馬上回到原本的畫面。" },
@@ -543,7 +545,7 @@
         "ja": "小さな物や手元の動作を見せるとき、重要な小道具を強調するとき。",
         "en": "To show a small object or a hand action, or to point out an important prop."
       },
-      "tags": ["insert shot", "insert", "detail", "close-up", "cut in", "prop", "edit"]
+      "tags": ["insert shot", "insert", "detail", "cut in", "prop", "edit"]
     },
     {
       "no": "18", "slug": "morph-cut", "category": "transitions-editing",
@@ -705,7 +707,7 @@
       "tags": ["cross-cutting", "parallel editing", "intercut", "parallel action", "chase", "edit"]
     },
     {
-      "no": "23", "slug": "bullet-time", "category": "transitions-editing",
+      "no": "23", "slug": "bullet-time", "category": "shooting-style-time",
       "name": { "ja": "バレットタイム", "en": "Bullet time", "es": "Bullet time", "zh-Hans": "子弹时间", "zh-Hant": "子彈時間" },
       "meaning": { "ja": "止まった時間の中をカメラが回る", "en": "Time stands still while the camera circles", "es": "El tiempo se detiene mientras la cámara gira alrededor", "zh-Hans": "时间静止，相机绕主体旋转", "zh-Hant": "時間停住，只有攝影機繞著轉" },
       "ask": { "ja": "跳んだ頂点でバレットタイム。時間を止めてカメラだけ回り込んで。", "en": "Bullet time at the top of the jump: freeze the moment and circle the camera around.", "es": "Bullet time en lo más alto del salto: congela el momento y haz que la cámara gire alrededor.", "zh-Hans": "在跳跃最高点用子弹时间：让时间停住，只有相机绕着人物转。", "zh-Hant": "跳到最高點時用子彈時間：時間停住，只有攝影機繞著人物轉。" },

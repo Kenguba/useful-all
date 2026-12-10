@@ -1,7 +1,7 @@
 // Motion Prompt #198 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#198
 //
 // ワイドショット（WS） / Wide shot (WS)
-// パック: camera3 (カメラワークと切り替え 第3弾) · element 06 · カテゴリ: アングル・画づくり
+// パック: camera3 (カメラワークと切り替え 第3弾) · element 06 · カテゴリ: ショットサイズ
 // 何が起きるか: 人物の近くから引いていき、街並みの中の小さな人物になる。
 // 動きの仕様:
 //   - カメラ: 高さ1.6m、人物までの距離 6m → 12m。0.5〜3.2秒、3次イーズインアウト
@@ -10,7 +10,7 @@
 //   - 戻り: 3.4〜4.2秒止め、最後の0.5秒で開始状態へクロスフェード（1周4.7秒）
 //   - 右上の表示: WS · 距離（m）
 // 使いどころ: 場所の説明、人物と環境の関係、孤独や広がりを見せたいときに。
-// タグ: wide shot, ws, long shot, establishing, framing, shot scale
+// タグ: wide shot, ws, long shot, framing, shot scale
 // サイズ: 539x208 px · 1周: 9.4 s
 // Needs: kit camera3 -> https://motion.jpedu.asia/api/v1/kit/camera3.js
 // 動く見本: https://motion.jpedu.asia/#198

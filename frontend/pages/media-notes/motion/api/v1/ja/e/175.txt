@@ -1,7 +1,7 @@
 // Motion Prompt #175 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#175
 //
 // ロックオフ / Locked-off shot
-// パック: camera2 (カメラワークと切り替え 第2弾) · element 07 · カテゴリ: カメラの動き
+// パック: camera2 (カメラワークと切り替え 第2弾) · element 07 · カテゴリ: 撮り方・時間
 // 何が起きるか: 三脚で固定したカメラの前を人物が横切り、奥を車が通る。カメラは1pxも動かない。
 // 動きの仕様:
 //   - カメラ: 完全に固定（高さ1.4m、正面向き、焦点距離330px）。動くのは被写体だけ

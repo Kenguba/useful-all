@@ -1,7 +1,7 @@
 // Motion Prompt #043 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#043
 //
 // Whip pan / ホイップパン
-// Pack: camera (Camera moves & transitions) · element 19 · Category: Transitions
+// Pack: camera (Camera moves & transitions) · element 19 · Category: Transitions & editing
 // What happens: The camera swings sideways very fast and the next scene is swapped in during the streaked blur.
 // Motion spec:
 //   - Join: 0.8 s, from 1.7 s to 2.5 s; in the first 0.4 s the outgoing shot swings away, in the last 0.4 s the incoming shot swings in and settles

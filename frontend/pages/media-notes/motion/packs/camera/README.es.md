@@ -8,7 +8,13 @@ Encuentra el nombre y díselo a tu IA. Si agregas cuánto dura, con qué intensi
 
 ![Movimientos de cámara y transiciones — muestra](../../assets/preview-camera.gif)
 
-## Movimientos de cámara
+## Ángulos y posición de cámara
+
+| # | Nombre | Inglés | Qué es | Cómo pedírselo a una IA |
+|---|---|---|---|---|
+| [#036](https://motion.jpedu.asia/#036) | **Plano holandés (dutch angle)** | Dutch angle | Inclinar el cuadro en diagonal | Usa un plano holandés de unos 15 grados para esta escena inquietante. |
+
+## Movimiento de cámara
 
 | # | Nombre | Inglés | Qué es | Cómo pedírselo a una IA |
 |---|---|---|---|---|
@@ -20,21 +26,20 @@ Encuentra el nombre y díselo a tu IA. Si agregas cuánto dura, con qué intensi
 | [#030](https://motion.jpedu.asia/#030) | **Órbita (plano en arco)** | Orbit (Arc shot) | Rodear al sujeto | Media órbita alrededor de la persona de pie, manteniéndola en el centro del cuadro. |
 | [#031](https://motion.jpedu.asia/#031) | **Grúa ascendente (crane up)** | Crane up | Elevar la cámara | Grúa ascendente desde la altura de los ojos hasta que se vea todo el pueblo. |
 | [#032](https://motion.jpedu.asia/#032) | **Dolly zoom (efecto vértigo)** | Dolly zoom (Vertigo) | El sujeto se queda igual y el fondo se deforma | Dolly zoom sobre su cara en el momento en que se da cuenta: él queda del mismo tamaño y el fondo se estira. |
+| [#035](https://motion.jpedu.asia/#035) | **Toma FPV con dron** | FPV drone shot | Un vuelo rápido e inmersivo | Toma FPV con dron zigzagueando entre los árboles y saliendo sobre el río. |
 
-## Estilo de toma y tiempo
+## Estilo y tiempo
 
 | # | Nombre | Inglés | Qué es | Cómo pedírselo a una IA |
 |---|---|---|---|---|
 | [#033](https://motion.jpedu.asia/#033) | **Cambio de foco (rack focus)** | Rack focus | Pasar el foco de cerca a lejos | Cambio de foco de la taza en primer plano a la persona detrás, en 1 segundo. |
 | [#034](https://motion.jpedu.asia/#034) | **Cámara en mano** | Handheld | Un leve temblor, como si alguien sostuviera la cámara | Toma con cámara en mano siguiendo por detrás a la persona que camina, con apenas un leve temblor. |
-| [#035](https://motion.jpedu.asia/#035) | **Toma FPV con dron** | FPV drone shot | Un vuelo rápido e inmersivo | Toma FPV con dron zigzagueando entre los árboles y saliendo sobre el río. |
-| [#036](https://motion.jpedu.asia/#036) | **Plano holandés (dutch angle)** | Dutch angle | Inclinar el cuadro en diagonal | Usa un plano holandés de unos 15 grados para esta escena inquietante. |
 | [#037](https://motion.jpedu.asia/#037) | **Cámara lenta** | Slow motion | Reproducir la acción más despacio | Muestra el momento del salpicón en cámara lenta. |
 | [#038](https://motion.jpedu.asia/#038) | **Rampa de velocidad (speed ramp)** | Speed ramp | Cambiar la velocidad en medio de la toma | Rampa de velocidad: velocidad normal, frena en lo más alto del salto y vuelve a la normal. |
 | [#039](https://motion.jpedu.asia/#039) | **Time-lapse** | Time-lapse | Comprimir horas en segundos | Time-lapse de la ciudad del atardecer a la noche mientras se encienden las luces. |
 | [#040](https://motion.jpedu.asia/#040) | **Congelado (freeze frame)** | Freeze frame | Detener la acción un momento | Congela el cuadro cuando ella se da vuelta; sostenlo 1 segundo y muestra su nombre. |
 
-## Transiciones
+## Transiciones y edición
 
 | # | Nombre | Inglés | Qué es | Cómo pedírselo a una IA |
 |---|---|---|---|---|

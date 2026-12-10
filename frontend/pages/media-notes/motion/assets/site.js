@@ -14,14 +14,9 @@
       title: 'Motion Prompt｜AIに頼むための「名前」のライブラリ',
       skip: '見本の一覧へ移動', navLabel: 'サイト内', navHow: '使い方', navFound: '事例', langLabel: '言語',
       themeToDark: 'ダークモードに切り替える', themeToLight: 'ライトモードに切り替える',
-      eyebrow: 'AIに頼むための「名前」のライブラリ',
       h1: 'AIを<wbr>指揮する<wbr>クリエイティブ<wbr>ディレクターへ',
-      lead: 'モーショングラフィックス、カメラワーク、UIパーツ、LP・Webサイトの演出、写真の表現の名前を{n}個、動く見本つきで並べました。プロンプトをコピーすれば、動きの仕様と参考実装も一緒に渡せます。',
       factMoves: '名前', factPacks: 'パック', factLicense: 'ライセンス',
-      installSkillH: 'スキルで導入',
-      installSkillP: 'ターミナルで実行します。入れたあとは、AIに「motion-prompt のライブラリ出して」と頼むと、このギャラリーが開きます。選んで「AIに渡す」を押すと、AIに届きます。',
-      installPromptH: 'プロンプトで導入',
-      installPromptP: '下の文を Claude Code や Codex に貼ると、AIがスキルを入れて使い方を教えてくれます。',
+      installH: '導入',
       installPrompt: 'https://github.com/showheyohtaki/motion-prompt を読んで、motion-prompt スキルをこの環境に入れてください。入れたら、使い方を3行で教えてください。',
       copy: 'コピー', copied: 'コピーしました', copyFailed: 'コピーできませんでした',
       copyCmdLabel: '導入コマンドをコピー', copyInstallLabel: '導入用のプロンプトをコピー',
@@ -74,14 +69,9 @@
       title: 'Motion Prompt — a library of names for the things you ask an AI to make',
       skip: 'Skip to the gallery', navLabel: 'Site', navHow: 'How to use', navFound: 'Examples', langLabel: 'Language',
       themeToDark: 'Switch to dark mode', themeToLight: 'Switch to light mode',
-      eyebrow: 'A library of names to use with AI',
       h1: 'For the creative directors who direct AI.',
-      lead: '{n} names from motion graphics, camera work, UI components, landing pages and photography, each with a moving sample. Copy the prompt, and the motion spec and a reference implementation go with it.',
       factMoves: 'Names', factPacks: 'Packs', factLicense: 'License',
-      installSkillH: 'Install as a skill',
-      installSkillP: 'Run this in a terminal. After that, say "open the motion-prompt library" to your AI and this gallery opens. Pick what you want and press "Send to AI".',
-      installPromptH: 'Install with a prompt',
-      installPromptP: 'Paste the text below into Claude Code or Codex. The AI installs the skill and tells you how to use it.',
+      installH: 'Install',
       installPrompt: 'Read https://github.com/showheyohtaki/motion-prompt and install the motion-prompt skill in this environment. When it is installed, tell me how to use it in three lines.',
       copy: 'Copy', copied: 'Copied', copyFailed: 'Could not copy',
       copyCmdLabel: 'Copy the install command', copyInstallLabel: 'Copy the install prompt',
@@ -134,14 +124,9 @@
       title: 'Motion Prompt — 给 AI 下指令用的「名字」库',
       skip: '跳到示例列表', navLabel: '站内导航', navHow: '使用方法', navFound: '案例', langLabel: '语言',
       themeToDark: '切换到深色模式', themeToLight: '切换到浅色模式',
-      eyebrow: '给 AI 下指令用的「名字」库',
       h1: '献给指挥 AI 的创意总监们',
-      lead: '来自动态图形、镜头运动、UI 组件、落地页和摄影的 {n} 个名字，每个都带动态示例；复制提示词时，动效规格和参考实现会一并带上',
       factMoves: '名字', factPacks: '包', factLicense: '许可证',
-      installSkillH: '用 skill 安装',
-      installSkillP: '在终端运行这一条；装好后对 AI 说「打开 motion-prompt 库」，这个画廊就会打开，挑好后点「发送给 AI」',
-      installPromptH: '用提示词安装',
-      installPromptP: '把下面这段话粘进 Claude Code 或 Codex，AI 会装好 skill 并告诉你怎么用',
+      installH: '安装',
       installPrompt: '读一下 https://github.com/showheyohtaki/motion-prompt，把 motion-prompt skill 装到这个环境里，装好后用三行告诉我怎么用',
       copy: '复制', copied: '已复制', copyFailed: '复制失败',
       copyCmdLabel: '复制安装命令', copyInstallLabel: '复制安装提示词',
@@ -212,6 +197,23 @@
   var packBy = {}, elBy = {}, order = [];
   CAT.packs.forEach(function (p) { packBy[p.pack] = p; });
   CAT.elements.forEach(function (e, i) { elBy[e.id] = e; e._i = i; order.push(e.id); });
+
+  /* The three camera packs are one field split by numbering history, so the
+     gallery shows them as a single 镜头 collection: five categories (the
+     category slugs unified in the packs' meta.json), most-used first inside
+     each. IDs and pack files are untouched; ?pack=camera still filters. */
+  var CAM_PACKS = ['camera', 'camera2', 'camera3'];
+  var CAM_JOIN = CAM_PACKS.join(',');
+  var CAM_TITLE = { 'zh-Hans': '镜头', en: 'Camera' };
+  var CAM_GROUPS = [
+    ['angles-position', ['193', '177', '178', '180', '179', '181', '194', '036']],
+    ['shot-scale', ['196', '195', '198', '197', '184', '183', '199', '185']],
+    ['camera-movement', ['025', '026', '027', '200', '029', '028', '030', '031', '174', '169', '201', '035', '032', '176', '170']],
+    ['shooting-style-time', ['034', '175', '033', '037', '172', '173', '039', '182', '040', '038', '171', '191']],
+    ['transitions-editing', ['041', '044', '187', '042', '047', '048', '043', '046', '189', '192', '045', '186', '190', '188']]
+  ];
+  var camHeads = [];
+  function camCat(slug) { return packBy.camera.categories.filter(function (c) { return c.slug === slug; })[0] || {}; }
 
   function t(key, vars) {
     var s = I18N[state.lang][key];
@@ -364,54 +366,71 @@
 
   // ------------------------------------------------------------------ gallery
   var grid = $('#grid');
+  function addTile(el, list) {
+    var nm = names(el);
+    var canvas = h('canvas', { width: el.width, height: el.height, 'aria-hidden': 'true' });
+    var nameEl = h('span', { class: 'tile-name', text: nm.main });
+    var subEl = h('span', { class: 'tile-sub', text: nm.sub });
+    var a = h('a', { class: 'tile', href: '#' + el.id, 'data-id': el.id, 'aria-label': t('openLabel', { id: el.id, name: nm.main }) }, [
+      h('span', { class: 'tile-stage', style: 'aspect-ratio:' + el.width + '/' + el.height }, [canvas]),
+      h('span', { class: 'tile-cap' }, [
+        h('span', { class: 'tile-id', text: el.id }),
+        nameEl,
+        subEl,
+      ]),
+    ]);
+    var pb = h('button', { type: 'button', class: 'tile-pick', 'aria-pressed': 'false', 'data-pick': el.id }, [
+      pickBox(), h('span', { class: 'tile-pick-t' }),
+    ]);
+    var box = h('div', { class: 'tile-box' }, [a, pb]);
+    var tl = { el: el, a: a, box: box, pick: pb, nameEl: nameEl, subEl: subEl, canvas: canvas, ctx: null, visible: !io, dirty: true, broken: false,
+      offset: reduceMotion.matches ? STILL : (el._i * 0.6180339887) % 1 };
+    a._tile = tl;
+    pb.addEventListener('click', function () { togglePick(el.id); });
+    markTile(tl);
+    a.addEventListener('click', function (ev) {
+      if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button) return;
+      state.internalNav += 1; // the hash change that follows adds one history entry
+    });
+    if (ready[el.pack] === 'failed') breakTile(tl);
+    tiles.push(tl);
+    list.appendChild(box);
+    if (io) io.observe(a);
+  }
   function buildGrid() {
     if (io) io.disconnect();
     if (packIO) packIO.disconnect();
     tiles = [];
     packHeaders = [];
+    camHeads = [];
     grid.textContent = '';
     CAT.packs.forEach(function (p) {
-      var list = h('div', { class: 'tiles' });
-      CAT.elements.forEach(function (el) {
-        if (el.pack !== p.pack) return;
-        var nm = names(el);
-        var canvas = h('canvas', { width: el.width, height: el.height, 'aria-hidden': 'true' });
-        var nameEl = h('span', { class: 'tile-name', text: nm.main });
-        var subEl = h('span', { class: 'tile-sub', text: nm.sub });
-        var a = h('a', { class: 'tile', href: '#' + el.id, 'data-id': el.id, 'aria-label': t('openLabel', { id: el.id, name: nm.main }) }, [
-          h('span', { class: 'tile-stage', style: 'aspect-ratio:' + el.width + '/' + el.height }, [canvas]),
-          h('span', { class: 'tile-cap' }, [
-            h('span', { class: 'tile-id', text: el.id }),
-            nameEl,
-            subEl,
-          ]),
-        ]);
-        var pb = h('button', { type: 'button', class: 'tile-pick', 'aria-pressed': 'false', 'data-pick': el.id }, [
-          pickBox(), h('span', { class: 'tile-pick-t' }),
-        ]);
-        var box = h('div', { class: 'tile-box' }, [a, pb]);
-        var tl = { el: el, a: a, box: box, pick: pb, nameEl: nameEl, subEl: subEl, canvas: canvas, ctx: null, visible: !io, dirty: true, broken: false,
-          offset: reduceMotion.matches ? STILL : (el._i * 0.6180339887) % 1 };
-        a._tile = tl;
-        pb.addEventListener('click', function () { togglePick(el.id); });
-        markTile(tl);
-        a.addEventListener('click', function (ev) {
-          if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button) return;
-          state.internalNav += 1; // the hash change that follows adds one history entry
+      if (CAM_PACKS.indexOf(p.pack) > 0) return; // camera2/camera3 live in the merged 镜头 section
+      var isCam = p.pack === 'camera';
+      var body;
+      if (isCam) {
+        body = h('div', {});
+        CAM_GROUPS.forEach(function (g) {
+          var list = h('div', { class: 'tiles' });
+          g[1].forEach(function (id) { if (elBy[id]) addTile(elBy[id], list); });
+          var hd = h('h4', { class: 'cam-h', text: camCat(g[0])[clang()] });
+          hd.appendChild(h('small', { text: String(g[1].length) }));
+          camHeads.push({ slug: g[0], h4: hd });
+          body.appendChild(h('div', { class: 'cam-cat' }, [hd, list]));
         });
-        if (ready[el.pack] === 'failed') breakTile(tl);
-        tiles.push(tl);
-        list.appendChild(box);
-        if (io) io.observe(a);
-      });
-      var ph = h('h3', { id: 'pack-' + p.pack, text: p.title[clang()] });
-      packHeaders.push({ p: p, h3: ph });
+      } else {
+        body = h('div', { class: 'tiles' });
+        CAT.elements.forEach(function (el) { if (el.pack === p.pack) addTile(el, body); });
+      }
+      var title = isCam ? CAM_TITLE : p.title;
+      var ph = h('h3', { id: 'pack-' + p.pack, text: title[clang()] });
+      packHeaders.push({ p: { title: title }, h3: ph });
       var sec = h('section', { class: 'pack', 'data-pack': p.pack, 'aria-labelledby': 'pack-' + p.pack }, [
         h('div', { class: 'pack-h' }, [
           ph,
-          h('span', { text: '#' + p.first + '–' + p.last }),
+          h('span', { text: isCam ? '#025–048 · #169–201' : '#' + p.first + '–' + p.last }),
         ]),
-        list,
+        body,
       ]);
       grid.appendChild(sec);
       if (packIO) packIO.observe(sec);
@@ -421,6 +440,7 @@
   }
   function refreshGridLang() {
     packHeaders.forEach(function (ph) { ph.h3.textContent = ph.p.title[clang()]; });
+    camHeads.forEach(function (ch) { ch.h4.firstChild.textContent = camCat(ch.slug)[clang()]; });
     tiles.forEach(function (tl) {
       var nm = names(tl.el);
       tl.a.setAttribute('aria-label', t('openLabel', { id: tl.el.id, name: nm.main }));
@@ -460,6 +480,7 @@
       if (ok) shown.push(tl.el.id);
     });
     $$('.pack', grid).forEach(function (sec) { sec.hidden = !$('.tile-box:not([hidden])', sec); });
+    $$('.cam-cat', grid).forEach(function (sec) { sec.hidden = !$('.tile-box:not([hidden])', sec); });
     $('#empty').hidden = shown.length > 0;
     $('#count').textContent = shown.length === CAT.count ? t('count', { n: CAT.count }) : t('countOf', { n: shown.length, total: CAT.count });
   }
@@ -475,14 +496,23 @@
     packs.textContent = ''; cats.textContent = '';
     packs.appendChild(chip(t('all'), state.pack === 'all', String(CAT.count), function () { setFilter('all', 'all'); }));
     CAT.packs.forEach(function (p) {
+      if (CAM_PACKS.indexOf(p.pack) > 0) return;
+      if (p.pack === 'camera') {
+        var n = CAM_PACKS.reduce(function (a, x) { return a + packBy[x].count; }, 0);
+        var on = state.pack.split(',').some(function (x) { return CAM_PACKS.indexOf(x) >= 0; });
+        packs.appendChild(chip(CAM_TITLE[clang()], on, String(n), function () { setFilter(CAM_JOIN, 'all'); }));
+        return;
+      }
       packs.appendChild(chip(p.title[clang()], state.pack.split(',').indexOf(p.pack) >= 0, String(p.count), function () { setFilter(p.pack, 'all'); }));
     });
-    var p = packBy[state.pack];
+    var isCam = state.pack === CAM_JOIN;
+    var p = isCam ? packBy.camera : packBy[state.pack];
     cats.hidden = !p;
     if (!p) return;
     cats.appendChild(chip(t('allIn'), state.cat === 'all', '', function () { setFilter(state.pack, 'all'); }));
-    p.categories.forEach(function (c) {
-      cats.appendChild(chip(c[clang()], state.cat === c.slug, '', function () { setFilter(state.pack, c.slug); }));
+    (isCam ? CAM_GROUPS.map(function (g) { return camCat(g[0]); }) : p.categories).forEach(function (c) {
+      var n = isCam ? String(CAT.elements.filter(function (e) { return e.category === c.slug && CAM_PACKS.indexOf(e.pack) >= 0; }).length) : '';
+      cats.appendChild(chip(c[clang()], state.cat === c.slug, n, function () { setFilter(state.pack, c.slug); }));
     });
   }
   function setFilter(pack, cat) {
@@ -848,7 +878,7 @@
     });
     $$('[data-lang]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false'); });
     $('#fact-count').textContent = CAT.count;
-    $('#fact-packs').textContent = CAT.packs.length;
+    $('#fact-packs').textContent = CAT.packs.length - CAM_PACKS.length + 1; // camera packs show as one 镜头 collection
     $('#tsv-link').href = 'api/v1/' + (lang === 'zh' ? 'en' : lang) + '/catalog.tsv';
     $$('[data-href-' + lang + ']').forEach(function (a) { a.href = a.getAttribute('data-href-' + lang); });
     $('#d-prev').setAttribute('aria-label', t('prev'));

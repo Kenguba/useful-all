@@ -1,7 +1,7 @@
 // Motion Prompt #035 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#035
 //
 // FPV drone shot / FPV
-// Pack: camera (Camera moves & transitions) · element 11 · Category: Shooting Style & Time
+// Pack: camera (Camera moves & transitions) · element 11 · Category: Camera movement
 // What happens: A first-person view flying low and fast between two rows of trees, banking from side to side.
 // Motion spec:
 //   - Camera: flies forward at a constant 14 m/s (shown as 50km/h) with no easing; pitch fixed at -0.05 rad

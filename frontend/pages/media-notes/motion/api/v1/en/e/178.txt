@@ -1,7 +1,7 @@
 // Motion Prompt #178 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#178
 //
 // High angle / ハイアングル
-// Pack: camera2 (Camera moves & transitions, part 2) · element 10 · Category: Angles & Framing
+// Pack: camera2 (Camera moves & transitions, part 2) · element 10 · Category: Angles & camera position
 // What happens: The camera rises and looks down; the person looks small and the ground fills most of the frame.
 // Motion spec:
 //   - Camera: rises from 1.5 m to 4.5 m while the pitch goes 0 → -0.5 rad (about 29° down); no movement forward or back

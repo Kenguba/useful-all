@@ -1,7 +1,7 @@
 // Motion Prompt #169 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#169
 //
 // Pedestal / ペデスタル
-// Pack: camera2 (Camera moves & transitions, part 2) · element 01 · Category: Camera Movement
+// Pack: camera2 (Camera moves & transitions, part 2) · element 01 · Category: Camera movement
 // What happens: The camera moves straight up without changing its direction; the horizon stays centred while the person and buildings slide down.
 // Motion spec:
 //   - Camera: moves straight up from 1.0 m to 3.2 m; direction (yaw, pitch) and focal length (330 px) stay fixed

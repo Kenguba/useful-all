@@ -1,7 +1,7 @@
 // Motion Prompt #035 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#035
 //
 // FPV / FPV drone shot
-// パック: camera (カメラワークと切り替え) · element 11 · カテゴリ: 撮り方・時間の演出
+// パック: camera (カメラワークと切り替え) · element 11 · カテゴリ: カメラの動き
 // 何が起きるか: 並木の間を低空・高速で前進しながら、機体を左右に傾けて蛇行する一人称視点。
 // 動きの仕様:
 //   - カメラ: 前へ等速 14m/s（50km/h表示）。イージングなしで進み続ける。ピッチは -0.05rad で固定

@@ -1,7 +1,7 @@
 // Motion Prompt #200 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#200
 //
 // Dolly out / ドリーアウト
-// Pack: camera3 (Camera moves & transitions, part 3) · element 08 · Category: Camera Movement
+// Pack: camera3 (Camera moves & transitions, part 3) · element 08 · Category: Camera movement
 // What happens: The camera retreats from near the person; near posts shrink fast, distant mountains barely change, and the parallax shows.
 // Motion spec:
 //   - Camera: height 1.5 m, retreating from 4.5 m to 10.5 m from the person over 0.5-3.4 s, cubic ease-in-out

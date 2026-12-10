@@ -1,7 +1,7 @@
 // Motion Prompt #201 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#201
 //
 // Drone shot / Aerial shot / ドローンショット／空撮
-// Pack: camera3 (Camera moves & transitions, part 3) · element 09 · Category: Camera Movement
+// Pack: camera3 (Camera moves & transitions, part 3) · element 09 · Category: Camera movement
 // What happens: High above and looking down at an angle, the camera moves forward over roofs, roads and rows of trees.
 // Motion spec:
 //   - Camera: height 14 m to 26 m, pitch about -49°, moving 14 m forward over 0.3-4.2 s, cubic ease-in-out

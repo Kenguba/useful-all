@@ -1,7 +1,7 @@
 // Motion Prompt #186 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#186
 //
 // Morph cut / モーフカット
-// Pack: camera2 (Camera moves & transitions, part 2) · element 18 · Category: Transitions & Editing
+// Pack: camera2 (Camera moves & transitions, part 2) · element 18 · Category: Transitions & editing
 // What happens: Two takes of the same person are joined by smoothly interpolating position and pose, so nothing jumps as in a jump cut.
 // Motion spec:
 //   - Take 1 (0–2.0 s): fixed camera (height 1.45 m); the person stands 0.4 m left, 3.3 m away, arms and legs at -0.45 rad. Take 2 (from 2.45 s): 0.35 m right, +0.55 rad. Both sway slightly by 0.12·sin(t×3) rad

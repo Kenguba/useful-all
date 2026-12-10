@@ -1,7 +1,7 @@
 // Motion Prompt #040 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#040
 //
 // フリーズフレーム / Freeze frame
-// パック: camera (カメラワークと切り替え) · element 16 · カテゴリ: 撮り方・時間の演出
+// パック: camera (カメラワークと切り替え) · element 16 · カテゴリ: 撮り方・時間
 // 何が起きるか: 跳び上がった人物が頂点に来た瞬間に映像を止め、1.4秒後に続きから再開する。
 // 動きの仕様:
 //   - カメラ: 完全に固定（高さ1.3m）。止まるのは映像の時間

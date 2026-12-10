@@ -1,7 +1,7 @@
 // Motion Prompt #048 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#048
 //
 // L-cut / Lカット
-// Pack: camera (Camera moves & transitions) · element 24 · Category: Transitions
+// Pack: camera (Camera moves & transitions) · element 24 · Category: Transitions & editing
 // What happens: The previous scene's audio carries on for a while after the picture has changed; the picture is shown on top with video and audio timelines below.
 // Motion spec:
 //   - Join: the picture is a straight cut; only the audio switches to the next scene (B) after the picture does. The offset is 20% of the timeline (0.72 s)

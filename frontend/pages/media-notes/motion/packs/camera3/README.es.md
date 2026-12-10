@@ -6,19 +6,24 @@
 
 Encuentra el nombre y díselo a tu IA. Si agregas cuánto dura, con qué intensidad y qué se mueve, el resultado se acerca más a lo que imaginabas.
 
-## Ángulos y encuadre
+## Ángulos y posición de cámara
 
 | # | Nombre | Inglés | Qué es | Cómo pedírselo a una IA |
 |---|---|---|---|---|
 | [#193](https://motion.jpedu.asia/#193) | **Plano a la altura de los ojos** | Eye-level shot | Filmar a la altura de los ojos del sujeto, sin picado ni contrapicado | Usa un plano a la altura de los ojos: cámara a la altura de la mirada y nivelada. |
 | [#194](https://motion.jpedu.asia/#194) | **Vista de gusano (worm's-eye view)** | Worm's-eye view | Un contrapicado extremo desde el suelo, mirando casi hacia arriba | Usa una vista de gusano: desde el suelo, mirando hacia arriba a la persona y los edificios. |
+
+## Escala de plano
+
+| # | Nombre | Inglés | Qué es | Cómo pedírselo a una IA |
+|---|---|---|---|---|
 | [#195](https://motion.jpedu.asia/#195) | **Primer plano (CU)** | Close-up (CU) | Encuadrar el rostro o el sujeto en grande, llenando el plano | Usa un primer plano (CU): que el rostro llene el encuadre. |
 | [#196](https://motion.jpedu.asia/#196) | **Plano medio (MS)** | Medium shot (MS) | Encuadrar de la cintura para arriba, el plano básico de diálogo | Usa un plano medio (MS): encuadra a la persona de la cintura para arriba. |
 | [#197](https://motion.jpedu.asia/#197) | **Plano entero (FS)** | Full shot (FS) | Encuadrar el cuerpo entero, de la cabeza a los pies | Usa un plano entero (FS): que se vea el cuerpo completo, de la cabeza a los pies. |
 | [#198](https://motion.jpedu.asia/#198) | **Plano general (WS)** | Wide shot (WS) | Alejar el encuadre: la persona pequeña y el lugar legible | Usa un plano general (WS): la persona pequeña y todo el lugar visible. |
 | [#199](https://motion.jpedu.asia/#199) | **Gran plano general (EWS/ELS)** | Extreme wide shot (EWS/ELS) | Alejar hasta que la persona sea un punto y el paisaje sea el sujeto | Usa un gran plano general (EWS): aleja hasta que la persona sea un punto en el paisaje. |
 
-## Movimientos de cámara
+## Movimiento de cámara
 
 | # | Nombre | Inglés | Qué es | Cómo pedírselo a una IA |
 |---|---|---|---|---|

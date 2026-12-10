@@ -1,7 +1,7 @@
 // Motion Prompt #197 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#197
 //
 // Full shot (FS) / フルショット（FS）
-// Pack: camera3 (Camera moves & transitions, part 3) · element 05 · Category: Angles & Framing
+// Pack: camera3 (Camera moves & transitions, part 3) · element 05 · Category: Shot scale
 // What happens: The shot pulls back from tighter until the whole body fits with headroom above and floor below.
 // Motion spec:
 //   - Camera: height 0.95 m (mid-body), distance to the person 3.2 m to 4.6 m, over 0.5-3.0 s with cubic ease-in-out

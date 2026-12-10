@@ -1,7 +1,7 @@
 // Motion Prompt #033 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#033
 //
 // Rack focus / ラックフォーカス
-// Pack: camera (Camera moves & transitions) · element 09 · Category: Shooting Style & Time
+// Pack: camera (Camera moves & transitions) · element 09 · Category: Shooting style & time
 // What happens: The camera does not move; focus shifts from a flower in the foreground to a person behind it, swapping which one is blurred.
 // Motion spec:
 //   - Camera: position, direction and focal length all fixed (height 1.1 m); only the blur amounts change

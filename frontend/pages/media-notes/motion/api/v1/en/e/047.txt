@@ -1,7 +1,7 @@
 // Motion Prompt #047 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#047
 //
 // J-cut / Jカット
-// Pack: camera (Camera moves & transitions) · element 23 · Category: Transitions
+// Pack: camera (Camera moves & transitions) · element 23 · Category: Transitions & editing
 // What happens: The next scene's audio starts before the picture changes; the picture is shown on top with video and audio timelines below.
 // Motion spec:
 //   - Join: the picture is a straight cut; only the audio switches to the next scene (B) before the picture does. The offset is 20% of the timeline (0.72 s)

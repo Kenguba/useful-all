@@ -2,9 +2,11 @@
   "pack": "camera", "order": 2,
   "title": { "ja": "カメラワークと切り替え", "en": "Camera moves & transitions", "zh-Hant": "運鏡與轉場", "es": "Movimientos de cámara y transiciones", "zh-Hans": "镜头运动与转场" },
   "categories": [
-    { "slug": "camera-movement", "ja": "カメラの動き", "en": "Camera Movement", "zh-Hant": "鏡頭運動", "es": "Movimientos de cámara", "zh-Hans": "镜头运动" },
-    { "slug": "shooting-style-time", "ja": "撮り方・時間の演出", "en": "Shooting Style & Time", "zh-Hant": "拍攝手法與時間效果", "es": "Estilo de toma y tiempo", "zh-Hans": "拍摄方式与时间效果" },
-    { "slug": "transitions", "ja": "切り替え（トランジション）", "en": "Transitions", "zh-Hant": "轉場", "es": "Transiciones", "zh-Hans": "转场" }
+    { "slug": "angles-position", "ja": "アングル・カメラ位置", "en": "Angles & camera position", "zh-Hant": "角度與機位", "es": "Ángulos y posición de cámara", "zh-Hans": "角度与机位" },
+    { "slug": "shot-scale", "ja": "ショットサイズ", "en": "Shot scale", "zh-Hant": "景別", "es": "Escala de plano", "zh-Hans": "景别" },
+    { "slug": "camera-movement", "ja": "カメラの動き", "en": "Camera movement", "zh-Hant": "運鏡", "es": "Movimiento de cámara", "zh-Hans": "运镜" },
+    { "slug": "shooting-style-time", "ja": "撮り方・時間", "en": "Shooting style & time", "zh-Hant": "拍攝方式與時間", "es": "Estilo y tiempo", "zh-Hans": "拍摄方式与时间" },
+    { "slug": "transitions-editing", "ja": "切り替え・編集", "en": "Transitions & editing", "zh-Hant": "轉場與剪接", "es": "Transiciones y edición", "zh-Hans": "转场与剪辑" }
   ],
   "elements": [
     { "no": "01", "slug": "pan", "category": "camera-movement",
@@ -127,7 +129,7 @@
       "use": { "ja": "ドキュメンタリーのような臨場感や、その場にいる感じを出すとき。", "en": "To give a documentary feel or the sense of being present in the scene." },
       "tags": ["handheld", "camera shake", "shaky", "documentary", "wobble", "noise", "realism"] },
 
-    { "no": "11", "slug": "fpv-drone-shot", "category": "shooting-style-time",
+    { "no": "11", "slug": "fpv-drone-shot", "category": "camera-movement",
       "name": { "ja": "FPV", "en": "FPV drone shot", "zh-Hant": "FPV 穿越機", "es": "Toma FPV con dron", "zh-Hans": "FPV 穿越机镜头" },
       "meaning": { "ja": "ドローンで突き進む疾走感", "en": "Fast, immersive fly-through", "zh-Hant": "高速、身歷其境的穿梭飛行", "es": "Un vuelo rápido e inmersivo", "zh-Hans": "以第一人称快速穿越场景" },
       "ask": { "ja": "FPVドローンで、森の木々の間をすり抜けて川の上へ出る。", "en": "FPV drone shot weaving between the trees and out over the river.", "zh-Hant": "用 FPV 穿越機鏡頭在樹林間高速穿梭，再飛出樹林、來到河面上方。", "es": "Toma FPV con dron zigzagueando entre los árboles y saliendo sobre el río.", "zh-Hans": "用 FPV 穿越机镜头从树林间穿过，飞向河面。" },
@@ -139,7 +141,7 @@
       "use": { "ja": "スピード感と没入感を出すとき。場所の中を一気に通り抜けて見せるとき。", "en": "For speed and immersion, or to fly through a location in one continuous move." },
       "tags": ["fpv", "drone", "fly through", "first person", "banking", "speed", "aerial"] },
 
-    { "no": "12", "slug": "dutch-angle", "category": "shooting-style-time",
+    { "no": "12", "slug": "dutch-angle", "category": "angles-position",
       "name": { "ja": "ダッチアングル", "en": "Dutch angle", "zh-Hant": "荷蘭角", "es": "Plano holandés (dutch angle)", "zh-Hans": "荷兰角" },
       "meaning": { "ja": "画面を斜めに傾ける", "en": "Tilt the frame diagonally", "zh-Hant": "讓畫面沿鏡頭軸向歪斜一邊", "es": "Inclinar el cuadro en diagonal", "zh-Hans": "倾斜相机，使地平线呈对角线" },
       "ask": { "ja": "不安な場面なので、ダッチアングルで15度ほど傾けて。", "en": "Use a Dutch angle of about 15 degrees for this uneasy scene.", "zh-Hant": "這場戲氣氛不安，請用荷蘭角，讓畫面歪斜約 15 度。", "es": "Usa un plano holandés de unos 15 grados para esta escena inquietante.", "zh-Hans": "给这个不安的场景使用约 15° 的荷兰角。" },
@@ -199,7 +201,7 @@
       "use": { "ja": "決定的な瞬間を強調するとき、止めた画に名前や説明のテロップを載せるとき。", "en": "To emphasise a decisive moment, or to pause so a name or caption can be placed over the frame." },
       "tags": ["freeze frame", "still frame", "pause", "hold", "stop motion", "highlight"] },
 
-    { "no": "17", "slug": "jump-cut", "category": "transitions",
+    { "no": "17", "slug": "jump-cut", "category": "transitions-editing",
       "name": { "ja": "ジャンプカット", "en": "Jump cut", "zh-Hant": "跳接", "es": "Jump cut", "zh-Hans": "跳切" },
       "meaning": { "ja": "同じ画角のまま時間を飛ばす", "en": "Same framing, skip ahead in time", "zh-Hant": "同樣的構圖，時間往前跳", "es": "Mismo encuadre, saltando adelante en el tiempo", "zh-Hans": "构图不变，跳过一段时间" },
       "ask": { "ja": "同じ画角のままジャンプカットでつないで、準備の様子をテンポよく見せる。", "en": "Use jump cuts from the same framing to move quickly through the preparation.", "zh-Hant": "維持同一個構圖，用跳接節奏明快地帶過準備的過程。", "es": "Usa jump cuts con el mismo encuadre para pasar rápido por la preparación.", "zh-Hans": "用相同构图的跳切快速略过准备过程。" },
@@ -211,7 +213,7 @@
       "use": { "ja": "話や作業の間を詰めてテンポを上げるとき、時間の経過を短く示すとき。", "en": "To tighten pauses in talk or work and raise the pace, or to show time passing quickly." },
       "tags": ["jump cut", "cut", "time skip", "same framing", "vlog", "ellipsis", "edit"] },
 
-    { "no": "18", "slug": "match-cut", "category": "transitions",
+    { "no": "18", "slug": "match-cut", "category": "transitions-editing",
       "name": { "ja": "マッチカット", "en": "Match cut", "zh-Hant": "匹配剪接", "es": "Match cut (corte por coincidencia)", "zh-Hans": "匹配剪辑" },
       "meaning": { "ja": "形や動きをそろえて場面を変える", "en": "Cut on a matching shape or motion", "zh-Hant": "用相同的形狀或動作接到下一個鏡頭", "es": "Cortar sobre una forma o movimiento que coincide", "zh-Hans": "利用相似形状或动作衔接镜头" },
       "ask": { "ja": "丸いコーヒーカップから、同じ位置にある満月へマッチカット。", "en": "Match cut from the round coffee cup to a full moon in the same position.", "zh-Hant": "用匹配剪接，從圓形的咖啡杯接到滿月，兩者在畫面中的位置相同。", "es": "Match cut de la taza de café redonda a una luna llena en la misma posición.", "zh-Hans": "从圆咖啡杯匹配剪辑到相同位置的满月。" },
@@ -223,7 +225,7 @@
       "use": { "ja": "時間や場所が大きく離れた2つの場面を、形や動きの共通点で意味を持たせてつなぐとき。", "en": "To link two scenes far apart in time or place through a shared shape or motion." },
       "tags": ["match cut", "graphic match", "shape match", "cut", "transition", "edit"] },
 
-    { "no": "19", "slug": "whip-pan", "category": "transitions",
+    { "no": "19", "slug": "whip-pan", "category": "transitions-editing",
       "name": { "ja": "ホイップパン", "en": "Whip pan", "zh-Hant": "甩鏡", "es": "Whip pan (barrido rápido)", "zh-Hans": "甩镜头转场" },
       "meaning": { "ja": "素早く振ってブレで次へ", "en": "Fast pan blur into the next shot", "zh-Hant": "快速橫搖，在動態模糊中接到下一個鏡頭", "es": "Un paneo rápido con desenfoque hacia la toma siguiente", "zh-Hans": "快速横摇形成模糊并切入下一镜头" },
       "ask": { "ja": "ホイップパンで右へ素早く振って、次の場所へつなぐ。", "en": "Whip pan to the right and land in the next location.", "zh-Hant": "攝影機原地快速往右甩鏡，在動態模糊中接到下一個地點。", "es": "Whip pan hacia la derecha y caer en la siguiente locación.", "zh-Hans": "向右甩镜头，落到下一个地点。" },
@@ -235,7 +237,7 @@
       "use": { "ja": "勢いを保ったまま場所や話題を切り替えるとき。", "en": "To change location or topic while keeping the energy up." },
       "tags": ["whip pan", "swish pan", "motion blur", "fast pan", "transition", "energy"] },
 
-    { "no": "20", "slug": "cross-dissolve", "category": "transitions",
+    { "no": "20", "slug": "cross-dissolve", "category": "transitions-editing",
       "name": { "ja": "クロスディゾルブ", "en": "Cross dissolve", "zh-Hant": "交叉溶解", "es": "Fundido encadenado", "zh-Hans": "交叉溶解" },
       "meaning": { "ja": "前後の映像を重ねて溶かす", "en": "Blend one shot into the next", "zh-Hant": "一個鏡頭漸漸疊化成下一個", "es": "Mezclar una toma con la siguiente", "zh-Hans": "两个镜头逐渐叠化切换" },
       "ask": { "ja": "朝の部屋から夜の同じ部屋へ、1秒のクロスディゾルブ。", "en": "Cross dissolve from the room in the morning to the same room at night, 1 second.", "zh-Hant": "用 1 秒的交叉溶解，從早晨的房間轉到同一個房間的夜晚。", "es": "Fundido encadenado del cuarto en la mañana al mismo cuarto de noche, 1 segundo.", "zh-Hans": "用 1 s 的交叉溶解，从清晨房间切换到同一房间的夜景。" },
@@ -247,7 +249,7 @@
       "use": { "ja": "時間の経過や場所の移動を穏やかに伝えるとき、回想へ入るとき。", "en": "To convey a gentle passage of time or change of place, or to move into a memory." },
       "tags": ["cross dissolve", "dissolve", "crossfade", "fade", "opacity", "blend", "transition"] },
 
-    { "no": "21", "slug": "wipe", "category": "transitions",
+    { "no": "21", "slug": "wipe", "category": "transitions-editing",
       "name": { "ja": "ワイプ", "en": "Wipe", "zh-Hant": "擦除轉場", "es": "Cortinilla (wipe)", "zh-Hans": "划像转场" },
       "meaning": { "ja": "境目が横切って画面が入れ替わる", "en": "A moving edge replaces the shot", "zh-Hant": "一條移動的邊界把畫面換掉", "es": "Un borde que avanza reemplaza la toma", "zh-Hans": "移动的边界逐步替换画面" },
       "ask": { "ja": "左から右へのワイプで、次の場面に入れ替える。", "en": "Wipe from left to right into the next scene.", "zh-Hant": "用由左往右的擦除轉場，讓畫面換成下一個場景。", "es": "Cortinilla de izquierda a derecha hacia la siguiente escena.", "zh-Hans": "从左向右划像，切换到下一场景。" },
@@ -259,7 +261,7 @@
       "use": { "ja": "場面や話題の区切りをはっきり見せたいとき、比較の前後を切り替えるとき。", "en": "To mark a clear change of scene or topic, or to switch between the two sides of a comparison." },
       "tags": ["wipe", "linear wipe", "reveal", "clip", "edge", "left to right", "transition"] },
 
-    { "no": "22", "slug": "smash-cut", "category": "transitions",
+    { "no": "22", "slug": "smash-cut", "category": "transitions-editing",
       "name": { "ja": "スマッシュカット", "en": "Smash cut", "zh-Hant": "Smash cut", "es": "Smash cut (corte brusco)", "zh-Hans": "突切" },
       "meaning": { "ja": "対照的な場面へ前触れなく切り替える", "en": "Abrupt cut to a contrasting scene", "zh-Hant": "突然切到反差很大的場景", "es": "Corte abrupto a una escena que contrasta", "zh-Hans": "突然切到反差强烈的场景" },
       "ask": { "ja": "静かな寝室から、騒がしい交差点へスマッシュカット。", "en": "Smash cut from the quiet bedroom to a noisy intersection.", "zh-Hant": "用 Smash cut 從安靜的臥室直接切到吵雜的十字路口。", "es": "Smash cut del dormitorio silencioso a una intersección ruidosa.", "zh-Hans": "从安静的卧室突切到嘈杂的路口。" },
@@ -271,7 +273,7 @@
       "use": { "ja": "笑いや驚きを作るとき。静と動、予想と現実の落差を一瞬で見せるとき。", "en": "For comedy or shock, showing in an instant the gap between calm and chaos or between expectation and reality." },
       "tags": ["smash cut", "hard cut", "abrupt", "contrast", "quiet to loud", "comedy", "transition"] },
 
-    { "no": "23", "slug": "j-cut", "category": "transitions",
+    { "no": "23", "slug": "j-cut", "category": "transitions-editing",
       "name": { "ja": "Jカット", "en": "J-cut", "zh-Hant": "J-cut", "es": "Corte J (J-cut)", "zh-Hans": "J 型剪辑" },
       "meaning": { "ja": "次の場面の音が先に聞こえる", "en": "Next scene's audio starts first", "zh-Hant": "下一場的聲音先進來", "es": "El audio de la escena siguiente empieza antes", "zh-Hans": "下一场景的声音先于画面进入" },
       "ask": { "ja": "Jカットで、次の場面の波の音を先に聞かせてから、海の映像に切り替える。", "en": "J-cut: let the sound of waves from the next scene start before cutting to the sea.", "zh-Hant": "J-cut：先讓下一場的海浪聲響起，再切到海的畫面。", "es": "Corte J: que el sonido de las olas de la siguiente escena empiece antes de cortar al mar.", "zh-Hans": "用 J 型剪辑先引入下一场景的海浪声，再切换到海面。" },
@@ -283,7 +285,7 @@
       "use": { "ja": "次の場面への期待を先に作りたいとき、会話や場面転換を自然につなぐとき。", "en": "To build anticipation for the next scene, or to make a change of scene or speaker feel natural." },
       "tags": ["j-cut", "j cut", "split edit", "audio lead", "sound first", "audio transition", "edit"] },
 
-    { "no": "24", "slug": "l-cut", "category": "transitions",
+    { "no": "24", "slug": "l-cut", "category": "transitions-editing",
       "name": { "ja": "Lカット", "en": "L-cut", "zh-Hant": "L-cut", "es": "Corte L (L-cut)", "zh-Hans": "L 型剪辑" },
       "meaning": { "ja": "前の場面の音が後まで残る", "en": "Previous scene's audio carries over", "zh-Hant": "上一場的聲音延續過來", "es": "El audio de la escena anterior sigue sonando", "zh-Hans": "前一场景的声音延续到下一画面" },
       "ask": { "ja": "Lカットで、彼女の話し声を残したまま、聞き手の顔に切り替える。", "en": "L-cut: keep her voice going while cutting to the listener's face.", "zh-Hant": "L-cut：切到聽她說話的人的臉，同時讓她的聲音繼續播放。", "es": "Corte L: que su voz siga mientras cortamos a la cara de quien escucha.", "zh-Hans": "用 L 型剪辑保留她的说话声，同时切到听者的脸。" },
