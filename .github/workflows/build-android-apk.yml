@@ -4,11 +4,11 @@ on:
   push:
     branches: [ main ]
     paths:
-      - 'frontend/mobile/Android/**'
+      - 'frontend/mail-inbox/mobile/Android/**'
       - '.github/workflows/build-android-apk.yml'
   pull_request:
     paths:
-      - 'frontend/mobile/Android/**'
+      - 'frontend/mail-inbox/mobile/Android/**'
       - '.github/workflows/build-android-apk.yml'
   workflow_dispatch:
 
@@ -35,15 +35,15 @@ jobs:
           gradle-version: '8.10.2'
 
       - name: Compile Debug Kotlin
-        working-directory: frontend/mobile/Android
+        working-directory: frontend/mail-inbox/mobile/Android
         run: gradle compileDebugKotlin --no-daemon
 
       - name: Run Unit Tests
-        working-directory: frontend/mobile/Android
+        working-directory: frontend/mail-inbox/mobile/Android
         run: gradle testDebugUnitTest --no-daemon
 
       - name: Run Android Lint
-        working-directory: frontend/mobile/Android
+        working-directory: frontend/mail-inbox/mobile/Android
         run: gradle lintDebug --no-daemon
 
   build:
@@ -93,11 +93,11 @@ jobs:
           fi
 
       - name: Build Debug APK
-        working-directory: frontend/mobile/Android
+        working-directory: frontend/mail-inbox/mobile/Android
         run: gradle assembleDebug --no-daemon
 
       - name: Build Release APK
-        working-directory: frontend/mobile/Android
+        working-directory: frontend/mail-inbox/mobile/Android
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -107,9 +107,9 @@ jobs:
       - name: Collect APKs
         run: |
           mkdir -p dist-apk
-          cp frontend/mobile/Android/app/build/outputs/apk/debug/*.apk dist-apk/Jmail-${VERSION_NAME}-debug.apk
-          if ls frontend/mobile/Android/app/build/outputs/apk/release/*.apk 1> /dev/null 2>&1; then
-            cp frontend/mobile/Android/app/build/outputs/apk/release/*.apk dist-apk/Jmail-${VERSION_NAME}-release.apk
+          cp frontend/mail-inbox/mobile/Android/app/build/outputs/apk/debug/*.apk dist-apk/Jmail-${VERSION_NAME}-debug.apk
+          if ls frontend/mail-inbox/mobile/Android/app/build/outputs/apk/release/*.apk 1> /dev/null 2>&1; then
+            cp frontend/mail-inbox/mobile/Android/app/build/outputs/apk/release/*.apk dist-apk/Jmail-${VERSION_NAME}-release.apk
           fi
           ls -lh dist-apk/
 
