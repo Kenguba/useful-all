@@ -178,7 +178,7 @@ N.forEach(n=>{byId[n.id]=n;const d=document.createElement('article');
 d.className='tbl '+n.kind;d.id='n-'+n.id;d.style.left=n.x+'px';d.style.top=n.y+'px';
 d.innerHTML=`<div class="thead"><h3>${n.name}</h3></div>`+
 n.fields.map(f=>`<div class="frow" data-f="${f[0]}"><span class="fn">${f[0]}${f[2]?`<span class="badge ${f[2].toLowerCase()}">${f[2]}</span>`:''}</span><span class="ft">${f[1]}</span></div>`).join('');
-d.onclick=()=>select(n.id);nodesEl.appendChild(d);
+d.onclick=()=>select(n.id,null,true);nodesEl.appendChild(d);
 d.querySelectorAll('.frow').forEach(r=>rowEl[n.id+'|'+r.dataset.f]={row:r});});
 function anchor(tid,field,side){const o=rowEl[tid+'|'+field],n=byId[tid];
 return[side=='r'?n.x+300:n.x,n.y+o.row.offsetTop+o.row.offsetHeight/2];}
@@ -192,7 +192,7 @@ const glow=type=='solid'?`<path class="edge glow" data-a="${a}" data-af="${af}" 
 return glow+`<path class="edge ${cls}" data-a="${a}" data-af="${af}" data-b="${b}" data-bf="${bf}" d="${d}"/>`+
 `<circle class="dot ${cls}" data-a="${a}" data-af="${af}" data-b="${b}" data-bf="${bf}" cx="${x1}" cy="${y1}" r="2.8"/>`+
 `<circle class="dot ${cls}" data-a="${a}" data-af="${af}" data-b="${b}" data-bf="${bf}" cx="${x2}" cy="${y2}" r="2.8"/>`;}).join('');}
-function select(id,field){document.querySelectorAll('.tbl').forEach(e=>e.classList.remove('sel'));
+function select(id,field,fromGraph){document.querySelectorAll('.tbl').forEach(e=>e.classList.remove('sel'));
 document.getElementById('n-'+id).classList.add('sel');
 document.querySelectorAll('.frow').forEach(r=>r.classList.remove('hot'));
 const hit=([a,af,b,bf])=>field?(a==id&&af==field)||(b==id&&bf==field):(a==id||b==id);
@@ -203,7 +203,12 @@ p.classList.toggle('hot',on&&!p.classList.contains('glow'));
 p.classList.toggle('dim',!on);});
 document.querySelectorAll('.psec').forEach(x=>x.classList.toggle('sel',x.dataset.id==id));
 document.querySelectorAll('.prow').forEach(x=>x.classList.toggle('on',
-x.dataset.id==id&&(!field||x.dataset.f==field)));}
+x.dataset.id==id&&(!field||x.dataset.f==field)));
+if(fromGraph){const sec=document.querySelector('.psec[data-id="'+id+'"]');
+if(sec){sec.classList.remove('closed');
+if(panel.offsetHeight<40)panel.style.height=(innerWidth<=640?30:38)+'dvh';
+requestAnimationFrame(()=>panel.scrollTo({top:panel.scrollTop+
+sec.getBoundingClientRect().top-panel.getBoundingClientRect().top,behavior:'smooth'}));}}}
 
 const GROUPS=[['账号层',['accounts','bindings'],'rgba(36,86,166,.13)','#3b5a8f'],
 ['存档审计层',['saves','audit'],'rgba(46,125,107,.13)','#2e7d6b'],
