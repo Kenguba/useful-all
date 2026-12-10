@@ -7,6 +7,7 @@
 </p>
 
 ## v1.14.0(main)
+- fix: |frontend| /user 登录卡收紧与去空白闪现：整块标签页不再等 userOpenSettings 接口返回才渲染（登录表单不依赖该接口，注册页签与第三方按钮仍按设置出现），进页直接出表单；选中标签字重 400 提到 600；卡片上内边距 19px 收至 10px、标签行上下内边距 14px 收至 12px（顶部合计 33px→22px），卡片下内边距 20px 收至 14px
 - fix: |frontend| 浮动标签边框与框体对齐修复：fieldset 上边框原画在 legend 中线、比填充顶边低半个 legend 高，顶部冒出错位帽檐且上浮标签悬空；现以单点变量 --float-notch-h (10px) 统一 legend 高并将 fieldset 上移半高，边框与框体顶边严丝合缝，legend 星号补 float-star 类与可见标签同宽
 - fix: |frontend| 浮动标签单框双边框修复：Naive 自带的两个边框子元素（__border/__state-border）与聚焦阴影环在浮动框内直接关掉，边框只由 fieldset 一家绘制、缺口不再被另一条边框穿过；标签字号与缩放倍数收为组件根上两个变量，legend 量宽字按公式取缩小字号，两份字共用一个源头
 - fix: |frontend| 浮动标签缺口改市面通用做法：边框由 fieldset 绘制、legend 随标签上浮在边框上真实挖缺口，标签不再带背景垫片；随之删去 --float-bg 全套垫片色定义与弹窗面类（零引用）

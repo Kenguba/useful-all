@@ -181,7 +181,7 @@ onMounted(async () => {
 
 <template>
     <div class="center">
-        <n-tabs v-model:value="tabValue" size="large" v-if="userOpenSettings.fetched" justify-content="space-evenly">
+        <n-tabs v-model:value="tabValue" size="large" justify-content="space-evenly">
             <n-tab-pane name="signin" :tab="t('login')">
                 <n-form>
                     <FloatField :label="t('email')" required :filled="!!user.email" :value="user.email">
@@ -284,6 +284,14 @@ onMounted(async () => {
 
 .n-button {
     margin-top: 10px;
+}
+
+.center :deep(.n-tabs-tab) {
+    padding: 12px 0;
+}
+
+.center :deep(.n-tabs-tab--active) {
+    font-weight: 600;
 }
 
 .oauth2-icon {

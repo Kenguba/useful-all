@@ -37,7 +37,7 @@ onMounted(async () => {
             </n-alert>
         </div>
         <div v-else class="center">
-            <n-card :bordered="false" embedded style="max-width: 600px;">
+            <n-card :bordered="false" embedded style="max-width: 600px;" content-style="padding: 10px 24px 14px">
                 <n-alert v-if="userJwt && userSettings.fetchFailed" type="warning" :show-icon="false" :bordered="false" closable>
                     <span>{{ t('fetchUserSettingsError') }}</span>
                 </n-alert>
