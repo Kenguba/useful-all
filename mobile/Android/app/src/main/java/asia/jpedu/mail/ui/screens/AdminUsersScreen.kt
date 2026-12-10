@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import asia.jpedu.mail.data.model.AdminUserItemDto
 import asia.jpedu.mail.ui.components.JmailSearchPillField
+import asia.jpedu.mail.ui.components.JmailThemeTextField
 import asia.jpedu.mail.ui.components.JmailSnackbarHost
 import asia.jpedu.mail.ui.components.MyTopAppBar
 import asia.jpedu.mail.ui.viewmodel.JmailUiState
@@ -177,8 +178,8 @@ internal fun AdminUsersScreen(
       title = { Text("新建用户") },
       text = {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-          OutlinedTextField(em, { em = it; err = null }, label = { Text("用户邮箱") }, singleLine = true, enabled = !state.adminUsersSubmitting, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), modifier = Modifier.fillMaxWidth())
-          OutlinedTextField(pw, { pw = it; err = null }, label = { Text("初始密码") }, singleLine = true, enabled = !state.adminUsersSubmitting, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), modifier = Modifier.fillMaxWidth())
+          JmailThemeTextField(em, { em = it; err = null }, Modifier.fillMaxWidth(), label = "用户邮箱", enabled = !state.adminUsersSubmitting, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), containerColor = MaterialTheme.colorScheme.surfaceVariant)
+          JmailThemeTextField(pw, { pw = it; err = null }, Modifier.fillMaxWidth(), label = "初始密码", enabled = !state.adminUsersSubmitting, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), containerColor = MaterialTheme.colorScheme.surfaceVariant)
           err?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
         }
       },
@@ -198,7 +199,7 @@ internal fun AdminUsersScreen(
       text = {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
           Text("目标用户：${u.user_email ?: "#${u.id}"}", style = MaterialTheme.typography.bodySmall)
-          OutlinedTextField(pw, { pw = it; err = null }, label = { Text("新密码") }, singleLine = true, enabled = !state.adminUsersSubmitting, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), modifier = Modifier.fillMaxWidth())
+          JmailThemeTextField(pw, { pw = it; err = null }, Modifier.fillMaxWidth(), label = "新密码", enabled = !state.adminUsersSubmitting, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), containerColor = MaterialTheme.colorScheme.surfaceVariant)
           err?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
         }
       },
@@ -218,7 +219,7 @@ internal fun AdminUsersScreen(
       text = {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
           Text("目标用户：${u.user_email ?: "#${u.id}"}", style = MaterialTheme.typography.bodySmall)
-          OutlinedTextField(addr, { addr = it; err = null }, label = { Text("邮箱地址") }, placeholder = { Text("例如 ai@jpedu.asia") }, singleLine = true, enabled = !state.adminUsersSubmitting, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), modifier = Modifier.fillMaxWidth())
+          JmailThemeTextField(addr, { addr = it; err = null }, Modifier.fillMaxWidth(), label = "邮箱地址", placeholder = "例如 ai@jpedu.asia", enabled = !state.adminUsersSubmitting, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), containerColor = MaterialTheme.colorScheme.surfaceVariant)
           err?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
         }
       },

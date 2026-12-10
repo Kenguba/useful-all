@@ -37,7 +37,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -53,6 +52,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import asia.jpedu.mail.ui.components.JmailThemeTextField
 import androidx.compose.ui.unit.dp
 import asia.jpedu.mail.data.local.SessionData
 import asia.jpedu.mail.data.model.AdminUserBoundAddressDto
@@ -216,28 +216,29 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(20.dp))
 
             if (mode == AuthMode.ADMIN) {
-                OutlinedTextField(
+                JmailThemeTextField(
                     value = adminPassword,
                     onValueChange = { adminPassword = it },
-                    label = { Text("管理员密码 (x-admin-auth)") },
-                    singleLine = true,
+                    label = "管理员密码 (x-admin-auth)",
                     visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                     trailingIcon = {
-                        IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                        IconButton(onClick = { passwordVisible = !passwordVisible }, modifier = Modifier.size(32.dp)) {
                             Icon(
                                 imageVector = if (passwordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                                contentDescription = "显示或隐藏密码"
+                                contentDescription = "显示或隐藏密码",
+                                modifier = Modifier.size(20.dp)
                             )
                         }
                     },
                     modifier = Modifier.fillMaxWidth()
                 )
             } else if (mode == AuthMode.ADDRESS_JWT) {
-                OutlinedTextField(
+                JmailThemeTextField(
                     value = addressJwt,
                     onValueChange = { addressJwt = it },
-                    label = { Text("邮箱地址凭据 (JWT)") },
-                    placeholder = { Text("粘贴单个邮箱的 JWT 凭据") },
+                    label = "邮箱地址凭据 (JWT)",
+                    placeholder = "粘贴单个邮箱的 JWT 凭据",
+                    singleLine = false,
                     minLines = 3,
                     maxLines = 5,
                     modifier = Modifier.fillMaxWidth()
@@ -277,12 +278,12 @@ fun LoginScreen(
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Medium
                                 )
-                                OutlinedTextField(
+                                JmailThemeTextField(
                                     value = newAddressName,
                                     onValueChange = { newAddressName = it },
-                                    label = { Text("邮箱前缀（字母/数字）") },
-                                    suffix = { Text("@$selectedDomain") },
-                                    singleLine = true,
+                                    label = "邮箱前缀（字母/数字）",
+                                    suffix = "@$selectedDomain",
+                                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
                                     modifier = Modifier.fillMaxWidth()
                                 )
                                 if (availableDomains.size > 1) {
@@ -356,28 +357,26 @@ fun LoginScreen(
                         }
                         Spacer(modifier = Modifier.height(12.dp))
                     }
-                    OutlinedTextField(value = userEmail, onValueChange = { userEmail = it }, label = { Text("用户邮箱") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    JmailThemeTextField(value = userEmail, onValueChange = { userEmail = it }, label = "用户邮箱", modifier = Modifier.fillMaxWidth())
                     Spacer(modifier = Modifier.height(12.dp))
-                    OutlinedTextField(
+                    JmailThemeTextField(
                         value = userPassword,
                         onValueChange = { userPassword = it },
-                        label = { Text("密码") },
-                        singleLine = true,
+                        label = "密码",
                         visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                         trailingIcon = {
-                            IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                                Icon(if (passwordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility, "显示或隐藏密码")
+                            IconButton(onClick = { passwordVisible = !passwordVisible }, modifier = Modifier.size(32.dp)) {
+                                Icon(if (passwordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility, "显示或隐藏密码", modifier = Modifier.size(20.dp))
                             }
                         },
                         modifier = Modifier.fillMaxWidth()
                     )
                     if (userRegisterMode && userRegisterEnabled) {
                         Spacer(modifier = Modifier.height(12.dp))
-                        OutlinedTextField(
+                        JmailThemeTextField(
                             value = userConfirmPassword,
                             onValueChange = { userConfirmPassword = it },
-                            label = { Text("确认密码") },
-                            singleLine = true,
+                            label = "确认密码",
                             visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -405,18 +404,16 @@ fun LoginScreen(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    OutlinedTextField(
+                    JmailThemeTextField(
                         value = baseUrl,
                         onValueChange = { baseUrl = it },
-                        label = { Text("后端接口地址") },
-                        singleLine = true,
+                        label = "后端接口地址",
                         modifier = Modifier.fillMaxWidth()
                     )
-                    OutlinedTextField(
+                    JmailThemeTextField(
                         value = customAuth,
                         onValueChange = { customAuth = it },
-                        label = { Text("站点访问密码（可选，x-custom-auth）") },
-                        singleLine = true,
+                        label = "站点访问密码（可选，x-custom-auth）",
                         modifier = Modifier.fillMaxWidth()
                     )
                 }

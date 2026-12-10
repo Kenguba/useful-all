@@ -28,6 +28,7 @@ import asia.jpedu.mail.data.model.AdminSettingsSlot
 import asia.jpedu.mail.data.model.AdminUserSettingsForm
 import asia.jpedu.mail.ui.components.GmailCompactFilterChip
 import asia.jpedu.mail.ui.components.JmailSnackbarHost
+import asia.jpedu.mail.ui.components.JmailThemeTextField
 import asia.jpedu.mail.ui.components.MyTopAppBar
 import asia.jpedu.mail.ui.viewmodel.JmailUiState
 import asia.jpedu.mail.ui.viewmodel.validateVerifyMailSender
@@ -233,12 +234,11 @@ private fun AdminTextField(
   value: String, onValue: (String) -> Unit, label: String, placeholder: String?,
   enabled: Boolean, err: String?, hint: String?, kb: KeyboardType
 ) {
-  val ph: (@Composable () -> Unit)? = placeholder?.let { p -> { Text(p, maxLines = 1, overflow = TextOverflow.Ellipsis) } }
-  val sup: (@Composable () -> Unit)? = (err ?: hint)?.let { m -> { Text(m) } }
-  OutlinedTextField(
-    value = value, onValueChange = onValue, label = { Text(label) }, placeholder = ph,
-    singleLine = true, enabled = enabled, isError = err != null, supportingText = sup,
+  JmailThemeTextField(
+    value = value, onValueChange = onValue, label = label, placeholder = placeholder,
+    enabled = enabled, isError = err != null, supportingText = err ?: hint,
     keyboardOptions = KeyboardOptions(keyboardType = kb, imeAction = ImeAction.Done),
+    containerColor = MaterialTheme.colorScheme.surfaceVariant,
     modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
   )
 }
@@ -332,16 +332,15 @@ internal fun AdminStringListEditor(
       }
     }
     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.Top) {
-      val sup: (@Composable () -> Unit)? = err?.let { m -> { Text(m) } }
-      OutlinedTextField(
+      JmailThemeTextField(
         value = draft, onValueChange = { draft = it; if (err != null) err = null },
-        placeholder = { Text(placeholder, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        singleLine = true, enabled = enabled && !full, isError = err != null, supportingText = sup,
+        placeholder = placeholder, enabled = enabled && !full, isError = err != null, supportingText = err,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { if (enabled && !full) tryAdd() }),
+        containerColor = MaterialTheme.colorScheme.surfaceVariant,
         modifier = Modifier.weight(1f)
       )
-      FilledTonalButton({ tryAdd() }, Modifier.padding(top = 4.dp), enabled && !full && draft.trim().isNotEmpty()) {
+      FilledTonalButton({ tryAdd() }, enabled = enabled && !full && draft.trim().isNotEmpty()) {
         Icon(Icons.Default.Add, null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text("添加")
       }
     }

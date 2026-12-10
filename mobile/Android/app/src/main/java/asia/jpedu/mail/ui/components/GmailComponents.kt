@@ -105,6 +105,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -251,63 +252,14 @@ fun GmailSearchTopBar(
             )
         }
 
-        Surface(
-            shape = RoundedCornerShape(20.dp),
-            color = MaterialTheme.colorScheme.surface,
-            shadowElevation = 0.5.dp,
-            tonalElevation = 1.dp,
-            modifier = Modifier
-                .weight(1f)
-                .height(40.dp)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-            ) {
-                Box(
-                    modifier = Modifier.weight(1f),
-                    contentAlignment = Alignment.CenterStart
-                ) {
-                    if (query.isEmpty()) {
-                        Text(
-                            text = placeholder,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                    BasicTextField(
-                        value = query,
-                        onValueChange = onQueryChange,
-                        singleLine = true,
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(
-                            color = MaterialTheme.colorScheme.onSurface
-                        ),
-                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                        keyboardActions = KeyboardActions(onSearch = { onSearchAction() }),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-
-                if (query.isNotEmpty()) {
-                    IconButton(
-                        onClick = onClearQuery,
-                        modifier = Modifier.size(32.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Close,
-                            contentDescription = "清空搜索",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
-            }
-        }
+        JmailSearchPillField(
+            value = query,
+            placeholder = placeholder,
+            onValueChange = onQueryChange,
+            onSearch = onSearchAction,
+            onClear = onClearQuery,
+            modifier = Modifier.weight(1f)
+        )
 
         Box(
             modifier = Modifier
@@ -327,14 +279,15 @@ fun JmailSearchPillField(
     onValueChange: (String) -> Unit,
     onSearch: () -> Unit,
     onClear: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    containerColor: Color = MaterialTheme.colorScheme.surface
 ) {
-    // 与主列表搜索栏(GmailSearchTopBar)同配方:圆角 20dp 胶囊、surface 色、40dp 高,全 App 搜索框统一走这一份
+    val onSurfaceBg = containerColor == MaterialTheme.colorScheme.surface
     Surface(
         shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 0.5.dp,
-        tonalElevation = 1.dp,
+        color = containerColor,
+        shadowElevation = if (onSurfaceBg) 0.5.dp else 0.dp,
+        tonalElevation = if (onSurfaceBg) 1.dp else 0.dp,
         modifier = modifier.height(40.dp)
     ) {
         Row(
@@ -380,6 +333,107 @@ fun JmailSearchPillField(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+fun JmailThemeTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    label: String? = null,
+    placeholder: String? = null,
+    supportingText: String? = null,
+    suffix: String? = null,
+    enabled: Boolean = true,
+    readOnly: Boolean = false,
+    isError: Boolean = false,
+    singleLine: Boolean = true,
+    minLines: Int = 1,
+    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    trailingIcon: (@Composable () -> Unit)? = null,
+    containerColor: Color = MaterialTheme.colorScheme.surface
+) {
+    val onSurfaceBg = containerColor == MaterialTheme.colorScheme.surface
+    val textColor = MaterialTheme.colorScheme.onSurface.let { if (enabled) it else it.copy(alpha = 0.5f) }
+    val hintColor = MaterialTheme.colorScheme.onSurfaceVariant.let { if (enabled) it else it.copy(alpha = 0.5f) }
+    Column(modifier = modifier) {
+        if (!label.isNullOrBlank()) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = if (isError) MaterialTheme.colorScheme.error else hintColor,
+                modifier = Modifier.padding(start = 4.dp, bottom = 4.dp)
+            )
+        }
+        Surface(
+            shape = RoundedCornerShape(if (singleLine) 20.dp else 16.dp),
+            color = containerColor,
+            shadowElevation = if (onSurfaceBg) 0.5.dp else 0.dp,
+            tonalElevation = if (onSurfaceBg) 1.dp else 0.dp,
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(if (singleLine) Modifier.height(40.dp) else Modifier.heightIn(min = 40.dp))
+        ) {
+            Row(
+                verticalAlignment = if (singleLine) Alignment.CenterVertically else Alignment.Top,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = if (singleLine) 0.dp else 10.dp)
+            ) {
+                Box(
+                    modifier = Modifier.weight(1f),
+                    contentAlignment = if (singleLine) Alignment.CenterStart else Alignment.TopStart
+                ) {
+                    if (value.isEmpty() && !placeholder.isNullOrEmpty()) {
+                        Text(
+                            text = placeholder,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = hintColor,
+                            maxLines = if (singleLine) 1 else maxLines,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    BasicTextField(
+                        value = value,
+                        onValueChange = onValueChange,
+                        enabled = enabled,
+                        readOnly = readOnly,
+                        singleLine = singleLine,
+                        minLines = minLines,
+                        maxLines = maxLines,
+                        visualTransformation = visualTransformation,
+                        keyboardOptions = keyboardOptions,
+                        keyboardActions = keyboardActions,
+                        textStyle = MaterialTheme.typography.bodyLarge.copy(color = textColor),
+                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+                if (!suffix.isNullOrEmpty()) {
+                    Text(
+                        text = suffix,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = hintColor,
+                        modifier = Modifier.padding(start = 4.dp)
+                    )
+                }
+                if (trailingIcon != null) {
+                    Box(modifier = Modifier.padding(start = 4.dp)) { trailingIcon() }
+                }
+            }
+        }
+        if (!supportingText.isNullOrBlank()) {
+            Text(
+                text = supportingText,
+                style = MaterialTheme.typography.labelSmall,
+                color = if (isError) MaterialTheme.colorScheme.error else hintColor,
+                modifier = Modifier.padding(start = 4.dp, top = 4.dp)
+            )
         }
     }
 }

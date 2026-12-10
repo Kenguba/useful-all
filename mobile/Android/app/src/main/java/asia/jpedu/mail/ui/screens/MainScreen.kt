@@ -66,7 +66,6 @@ import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CleaningServices
-import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.DeleteForever
@@ -80,7 +79,6 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.ReportGmailerrorred
 import androidx.compose.material.icons.filled.RestoreFromTrash
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
@@ -94,7 +92,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -187,7 +184,9 @@ import asia.jpedu.mail.ui.components.JmailCompactBottomBar
 import asia.jpedu.mail.ui.components.JmailDropdownMenu
 import asia.jpedu.mail.ui.components.JmailDropdownMenuItem
 import asia.jpedu.mail.ui.components.JmailMenuDivider
+import asia.jpedu.mail.ui.components.JmailSearchPillField
 import asia.jpedu.mail.ui.components.JmailSnackbarHost
+import asia.jpedu.mail.ui.components.JmailThemeTextField
 import asia.jpedu.mail.ui.components.MailboxListRow
 import asia.jpedu.mail.ui.components.SelectionTopBar
 import asia.jpedu.mail.ui.components.SenderAvatar
@@ -3351,16 +3350,6 @@ private fun SenderBalanceListScreen(
             else -> queryMatched
         }
     }
-    val clearSearchIcon: (@Composable () -> Unit)? = if (query.isNotEmpty()) {
-        {
-            IconButton(onClick = { query = "" }) {
-                Icon(Icons.Default.Clear, contentDescription = "清空搜索")
-            }
-        }
-    } else {
-        null
-    }
-
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { JmailSnackbarHost(hostState = snackbarHostState) },
@@ -3391,14 +3380,13 @@ private fun SenderBalanceListScreen(
                     .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                OutlinedTextField(
+                JmailSearchPillField(
                     value = query,
+                    placeholder = "按邮箱地址本地搜索",
                     onValueChange = { query = it },
-                    placeholder = { Text("按邮箱地址本地搜索") },
-                    singleLine = true,
-                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                    trailingIcon = clearSearchIcon,
-                    shape = RoundedCornerShape(14.dp),
+                    onSearch = {},
+                    onClear = { query = "" },
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
                     modifier = Modifier.fillMaxWidth()
                 )
                 Row(
@@ -3605,13 +3593,13 @@ private fun SenderConfigDialog(
                         Text("允许发信", style = MaterialTheme.typography.bodyMedium)
                         Switch(checked = enabled, onCheckedChange = { enabled = it }, enabled = !saving)
                     }
-                    OutlinedTextField(
+                    JmailThemeTextField(
                         value = balanceText,
                         onValueChange = { input -> balanceText = input.filter { it in '0'..'9' }.take(9) },
-                        label = { Text("剩余发信额度") },
+                        label = "剩余发信额度",
                         enabled = !saving,
-                        singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -3760,11 +3748,11 @@ private fun CreateMailboxDialog(
         title = { Text("新建邮箱地址") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(
+                JmailThemeTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("邮箱名称（不含 @域名）") },
-                    singleLine = true,
+                    label = "邮箱名称（不含 @域名）",
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
                     modifier = Modifier.fillMaxWidth()
                 )
                 if (domains.size > 1) {

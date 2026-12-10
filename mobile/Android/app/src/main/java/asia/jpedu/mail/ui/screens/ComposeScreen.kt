@@ -1,7 +1,6 @@
 package asia.jpedu.mail.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,14 +8,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
@@ -28,7 +25,6 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -45,7 +41,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
 import asia.jpedu.mail.data.model.AuthMode
 import asia.jpedu.mail.data.model.LocalDraft
@@ -53,6 +48,7 @@ import asia.jpedu.mail.ui.components.JmailDropdownMenu
 import asia.jpedu.mail.ui.components.MyTopAppBar
 import asia.jpedu.mail.ui.components.JmailDropdownMenuItem
 import asia.jpedu.mail.ui.components.JmailMenuDivider
+import asia.jpedu.mail.ui.components.JmailThemeTextField
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -163,53 +159,27 @@ fun ComposeScreen(
 
             // From row with dropdown picker in Admin mode
             Box(modifier = Modifier.fillMaxWidth()) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 13.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "发件人",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.width(60.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    BasicTextField(
-                        value = draft.fromAddress,
-                        onValueChange = { onDraftChange(draft.copy(fromAddress = it)) },
-                        singleLine = true,
-                        readOnly = authMode == AuthMode.ADDRESS_JWT && draft.fromAddress.isNotBlank(),
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(
-                            color = MaterialTheme.colorScheme.onSurface
-                        ),
-                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                        decorationBox = { inner ->
-                            if (draft.fromAddress.isEmpty()) {
-                                Text(
-                                    text = "选择或输入发件邮箱（如 ai@jpedu.asia）",
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                ComposeFieldRow(
+                    label = "发件人",
+                    value = draft.fromAddress,
+                    placeholder = "选择或输入发件邮箱（如 ai@jpedu.asia）",
+                    readOnly = authMode == AuthMode.ADDRESS_JWT && draft.fromAddress.isNotBlank(),
+                    onValueChange = { onDraftChange(draft.copy(fromAddress = it)) },
+                    trailingIcon = if (authMode == AuthMode.ADMIN && availableFromAddresses.isNotEmpty()) {
+                        {
+                            IconButton(
+                                onClick = { fromMenuExpanded = true },
+                                modifier = Modifier.size(32.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.ArrowDropDown,
+                                    contentDescription = "选择发件邮箱",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            inner()
-                        },
-                        modifier = Modifier.weight(1f)
-                    )
-                    if (authMode == AuthMode.ADMIN && availableFromAddresses.isNotEmpty()) {
-                        IconButton(
-                            onClick = { fromMenuExpanded = true },
-                            modifier = Modifier.size(32.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.ArrowDropDown,
-                                contentDescription = "选择发件邮箱",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
                         }
-                    }
-                }
+                    } else null
+                )
                 JmailDropdownMenu(
                     expanded = fromMenuExpanded,
                     onDismissRequest = { fromMenuExpanded = false }
@@ -227,63 +197,34 @@ fun ComposeScreen(
                     }
                 }
             }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 13.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "收件人",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.width(60.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                BasicTextField(
-                    value = draft.toAddress,
-                    onValueChange = { onDraftChange(draft.copy(toAddress = it)) },
-                    singleLine = true,
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(
-                        color = MaterialTheme.colorScheme.onSurface
-                    ),
-                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                    decorationBox = { inner ->
-                        if (draft.toAddress.isEmpty()) {
-                            Text(
-                                text = "输入收件人邮箱地址",
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                            )
-                        }
-                        inner()
-                    },
-                    modifier = Modifier.weight(1f)
-                )
-                IconButton(
-                    onClick = { showDisplayNames = !showDisplayNames },
-                    modifier = Modifier.size(32.dp)
-                ) {
-                    Icon(
-                        imageVector = if (showDisplayNames) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                        contentDescription = "展开或收起显示名",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+            ComposeFieldRow(
+                label = "收件人",
+                value = draft.toAddress,
+                placeholder = "输入收件人邮箱地址",
+                onValueChange = { onDraftChange(draft.copy(toAddress = it)) },
+                trailingIcon = {
+                    IconButton(
+                        onClick = { showDisplayNames = !showDisplayNames },
+                        modifier = Modifier.size(32.dp)
+                    ) {
+                        Icon(
+                            imageVector = if (showDisplayNames) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                            contentDescription = "展开或收起显示名",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
-            }
+            )
 
             AnimatedVisibility(visible = showDisplayNames) {
                 Column(modifier = Modifier.fillMaxWidth()) {
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                     ComposeFieldRow(
                         label = "发件名",
                         value = draft.fromName,
                         placeholder = "可选，发件人显示名称",
                         onValueChange = { onDraftChange(draft.copy(fromName = it)) }
                     )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                     ComposeFieldRow(
                         label = "收件名",
                         value = draft.toName,
@@ -292,7 +233,6 @@ fun ComposeScreen(
                     )
                 }
             }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
 
             ComposeFieldRow(
                 label = "主题",
@@ -300,7 +240,6 @@ fun ComposeScreen(
                 placeholder = "邮件主题",
                 onValueChange = { onDraftChange(draft.copy(subject = it)) }
             )
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
 
             if (draft.isHtml) {
                 Surface(
@@ -308,7 +247,7 @@ fun ComposeScreen(
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                        .padding(horizontal = 16.dp, vertical = 6.dp)
                 ) {
                     Text(
                         text = "当前为 HTML 发信模式（is_html = true），可直接输入 HTML 标签",
@@ -319,27 +258,16 @@ fun ComposeScreen(
                 }
             }
 
-            BasicTextField(
+            JmailThemeTextField(
                 value = draft.body,
                 onValueChange = { onDraftChange(draft.copy(body = it)) },
-                textStyle = MaterialTheme.typography.bodyLarge.copy(
-                    color = MaterialTheme.colorScheme.onSurface
-                ),
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                decorationBox = { innerTextField ->
-                    if (draft.body.isEmpty()) {
-                        Text(
-                            text = if (draft.isHtml) "撰写 HTML 邮件内容..." else "撰写邮件正文...",
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    innerTextField()
-                },
+                placeholder = if (draft.isHtml) "撰写 HTML 邮件内容..." else "撰写邮件正文...",
+                singleLine = false,
+                minLines = 12,
+                containerColor = MaterialTheme.colorScheme.surfaceVariant,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(380.dp)
-                    .padding(16.dp)
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
             )
         }
     }
@@ -350,39 +278,30 @@ private fun ComposeFieldRow(
     label: String,
     value: String,
     placeholder: String,
-    onValueChange: (String) -> Unit
+    onValueChange: (String) -> Unit,
+    readOnly: Boolean = false,
+    trailingIcon: (@Composable () -> Unit)? = null
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 13.dp),
+            .padding(horizontal = 16.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.width(60.dp)
+            modifier = Modifier.width(56.dp)
         )
         Spacer(modifier = Modifier.width(8.dp))
-        BasicTextField(
+        JmailThemeTextField(
             value = value,
             onValueChange = onValueChange,
-            singleLine = true,
-            textStyle = MaterialTheme.typography.bodyLarge.copy(
-                color = MaterialTheme.colorScheme.onSurface
-            ),
-            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-            decorationBox = { inner ->
-                if (value.isEmpty()) {
-                    Text(
-                        text = placeholder,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                    )
-                }
-                inner()
-            },
+            placeholder = placeholder,
+            readOnly = readOnly,
+            trailingIcon = trailingIcon,
+            containerColor = MaterialTheme.colorScheme.surfaceVariant,
             modifier = Modifier.weight(1f)
         )
     }
