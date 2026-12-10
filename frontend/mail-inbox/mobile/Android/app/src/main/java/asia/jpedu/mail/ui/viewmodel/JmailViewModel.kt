@@ -232,7 +232,7 @@ data class JmailUiState(
     val hasDraft: Boolean
         get() = draft.toAddress.isNotBlank() || draft.subject.isNotBlank() || draft.body.isNotBlank()
 
-    fun filteredMailsFor(folder: DrawerFolder, mailboxFilter: String? = null): List<ParsedMail> {
+    fun filteredMailsFor(folder: DrawerFolder, mailboxFilter: String? = null, query: String = mailSearchQuery, qf: MailQuickFilter = quickFilter): List<ParsedMail> {
         val key = mailboxKeyOf(mailboxFilter)
         val sourceList = when {
             folder == DrawerFolder.UNKNOWN_MAILS -> unknownMails
@@ -242,11 +242,11 @@ data class JmailUiState(
             key == ALL_MAILBOX_KEY -> allMailState.mails
             else -> emptyList()
         }
-        val q = mailSearchQuery.trim().lowercase()
+        val q = query.trim().lowercase()
         return sourceList.filter { mail ->
             if (mail.id in pendingDeleteIds) return@filter false
             if (folder == DrawerFolder.STARRED && mail.id !in starredIds) return@filter false
-            when (quickFilter) {
+            when (qf) {
                 MailQuickFilter.UNREAD -> if (!mail.isUnread) return@filter false
                 MailQuickFilter.HAS_ATTACHMENT -> if (mail.attachments.isEmpty()) return@filter false
                 MailQuickFilter.ALL -> Unit

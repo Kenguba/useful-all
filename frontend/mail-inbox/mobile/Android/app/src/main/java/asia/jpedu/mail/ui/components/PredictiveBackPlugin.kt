@@ -132,11 +132,12 @@ fun PagePredictiveBack(
     val scope = rememberCoroutineScope()
     val currentOnCommit by rememberUpdatedState(onCommit)
     var inGesture by remember { mutableStateOf(false) }
+    fun finish() { currentOnCommit(); state.progressState.floatValue = 0f; state.committing = false }
     SideEffect {
         state.onTriggerCommit = if (enabled) ({
             if (!state.committing) {
                 state.committing = true; state.cancelJob?.cancel()
-                state.commitJob = scope.launch { state.animateSpring(1f, springZeta, springOmega); currentOnCommit() }
+                state.commitJob = scope.launch { state.animateSpring(1f, springZeta, springOmega); finish() }
             }
         }) else null
     }
@@ -154,7 +155,7 @@ fun PagePredictiveBack(
                 state.progressState.floatValue = ev.progress.coerceIn(0f, 1f) * s
             }
             if (!state.committing) {
-                state.committing = true; state.animateSpring(1f, springZeta, springOmega); currentOnCommit()
+                state.committing = true; state.animateSpring(1f, springZeta, springOmega); finish()
             }
         } catch (_: CancellationException) {
             if (sawProgress) state.cancelJob = scope.launch { state.animateSpring(0f, springZeta, springOmega) }

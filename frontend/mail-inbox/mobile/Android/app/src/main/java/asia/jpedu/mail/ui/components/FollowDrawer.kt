@@ -73,6 +73,8 @@ internal fun drawerSensitivityVelocityDp(sensitivity: Int): Float {
     val s = sensitivity.coerceIn(0, 100)
     return if (s <= 50) 500f - 8.8f * s else 60f - 0.6f * (s - 50)
 }
+internal const val CONE_TAN = 1.7320508f
+private const val SETTLE_EPS = 0.5f
 enum class FollowDrawerValue { Closed, Open }
 
 /**
@@ -101,11 +103,12 @@ class FollowDrawerState internal constructor(
     val posFraction: Float get() = fractionState.floatValue
 
     /** 当前弹簧规格(宿主按 jm_settings 的 ζ/ω 写入,k=ω²;settleDrag 与 open/close 共用,不走框架构造规格)。 */
-    internal var springSpec: AnimationSpec<Float> = spring(dampingRatio = 0.88f, stiffness = 50f)
+    internal var springSpec: AnimationSpec<Float> = spring(dampingRatio = 0.88f, stiffness = 50f, visibilityThreshold = SETTLE_EPS)
     internal var openOffsetPx: Float = 0f
     internal var screenWidthPx: Float = 0f
     internal var gateDragging: Boolean by mutableStateOf(false)
     internal var activeAnimJob: Job? = null
+    internal var dragStartOpen: Boolean? = null
 
     internal fun cancelAnimation() {
         activeAnimJob?.cancel()
@@ -147,7 +150,7 @@ class FollowDrawerState internal constructor(
 
     suspend fun snapClose() {
         cancelAnimation()
-        gateDragging = false
+        gateDragging = false; dragStartOpen = null
         anchoredState.snapTo(FollowDrawerValue.Closed)
     }
 
@@ -156,7 +159,7 @@ class FollowDrawerState internal constructor(
         cancelAnimation()
         val job = currentCoroutineContext()[Job]
         activeAnimJob = job
-        gateDragging = false
+        gateDragging = false; dragStartOpen = null
         try {
             anchoredState.anchoredDrag(target) { a, t ->
                 a.positionOf(t).takeIf { !it.isNaN() }?.let { animate(offset, it, initV, springSpec) { v, u -> dragTo(v.coerceIn(0f, openOffsetPx), u) } }
@@ -169,13 +172,14 @@ class FollowDrawerState internal constructor(
     /** 拖拽位移直喂,抽屉跟随手指移动。fromGate 仅闸门拖拽传 true:置位 gateDragging 冻结 Push 命中框;面板直拖不抑制 pushHitShift,命中框随抽屉同步。 */
     fun dispatchDrag(delta: Float, fromGate: Boolean = true): Float {
         cancelAnimation()
+        if (dragStartOpen == null) dragStartOpen = progress >= 0.5f
         if (fromGate) gateDragging = true
         return anchoredState.dispatchRawDelta(delta)
     }
 
     /** 按起点对称落实先到先算(位置/速度任一先达即翻页,反向速度不否决已过线位置),落位初速 ×0.2 封顶 ±1000 px/s 且与落点同向。 */
     suspend fun settleDrag(velocity: Float) {
-        val fromOpen = anchoredState.settledValue == FollowDrawerValue.Open
+        val fromOpen = dragStartOpen ?: (progress >= 0.5f); dragStartOpen = null
         val target = if (fromOpen) {
             if (progress <= 1f - posFraction || velocity <= -velTh) FollowDrawerValue.Closed else FollowDrawerValue.Open
         } else {
@@ -188,7 +192,7 @@ class FollowDrawerState internal constructor(
 }
 
 
-/** 甩速取松手前 80ms 净位移同向的 25–90ms 峰值(位移不低于 24px 防抬指微抖误触),不被慢起手稀释。 */
+/** 甩速取松手前 100ms 净位移同向的 25–90ms 峰值(位移不低于 6px 防抬指微抖误触),不被慢起手稀释。 */
 internal class LastSegmentVelocity {
     private val samples = ArrayDeque<Pair<Long, Float>>()
     fun add(t: Long, x: Float) {
@@ -199,9 +203,10 @@ internal class LastSegmentVelocity {
         if (samples.size < 2) return 0f
         val (t1, x1) = samples.last()
         var start = samples.first()
-        for (sm in samples) { if (t1 - sm.first <= 80L) { start = sm; break } }
+        for (sm in samples) { if (t1 - sm.first <= 100L) { start = sm; break } }
+        val minDx = 6f
         val netDx = x1 - start.second
-        if (abs(netDx) < 24f) return 0f
+        if (abs(netDx) < minDx) return 0f
         val dir = sign(netDx)
         var best = 0f
         for (j in 1 until samples.size) {
@@ -213,7 +218,7 @@ internal class LastSegmentVelocity {
                 if (dt > 90f) break
                 if (dt >= 25f) {
                     val segDx = xj - xi
-                    if (segDx * dir > 0f && abs(segDx) >= 24f) {
+                    if (segDx * dir > 0f && abs(segDx) >= minDx) {
                         val v = segDx / dt * 1000f
                         if (abs(v) > abs(best)) best = v
                     }
@@ -255,16 +260,11 @@ private fun Modifier.panelDrawerDrag(state: FollowDrawerState): Modifier {
                             state.dispatchDrag(ch.positionChange().x, fromGate = false)
                             ch.consume()
                         } else {
-                            val d = ch.positionChange()
-                            dx += d.x
-                            dy += d.y
-                            val adx = abs(dx)
-                            val ady = abs(dy)
-                            if (adx > viewConfiguration.touchSlop || ady > viewConfiguration.touchSlop) {
-                                if (adx > ady) {
-                                    fired = true
-                                    state.dispatchDrag(dx - sign(dx) * viewConfiguration.touchSlop, fromGate = false)
-                                    ch.consume()
+                            val d = ch.positionChange(); dx += d.x; dy += d.y
+                            val s = viewConfiguration.touchSlop
+                            if (dx * dx + dy * dy >= s * s) {
+                                if (abs(dy) <= CONE_TAN * abs(dx)) {
+                                    fired = true; state.dispatchDrag(dx, fromGate = false); ch.consume()
                                 } else break
                             }
                         }
@@ -362,7 +362,7 @@ fun FollowNavigationDrawer(
             state.fractionState.floatValue = drawerSensitivityFraction(sensitivity)
             val z = if (springZeta.isFinite()) springZeta.coerceIn(0.2f, 1.2f) else 0.88f
             val w = if (springOmega.isFinite()) springOmega.coerceIn(3f, 14f) else 7.1f
-            state.springSpec = spring(dampingRatio = z, stiffness = w * w)
+            state.springSpec = spring(dampingRatio = z, stiffness = w * w, visibilityThreshold = SETTLE_EPS)
             state.openOffsetPx = widthPx
             state.screenWidthPx = with(density) { maxWidth.toPx() }
             if (widthPx > 0f && widthPx != anchorW) {
@@ -404,12 +404,13 @@ fun FollowNavigationDrawer(
         val pushHitShift: () -> Int = {
             if (mode == FollowDrawerMode.Push && state.offset > 0f && !state.gateDragging) state.offset.roundToInt() else 0
         }
+        val placed = remember { IntArray(1) }
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .offset { IntOffset(pushHitShift(), 0) }
+                .offset { IntOffset(pushHitShift().also { placed[0] = it }, 0) }
                 .drawWithContent {
-                    val shift = pushHitShift().toFloat()
+                    val shift = placed[0].toFloat()
                     val tx = (if (mode == FollowDrawerMode.Overlay) 0f else state.offset) - shift
                     withDrawerCardTransform(tx, mode, state.ratio) {
                         drawContent()
@@ -505,8 +506,8 @@ private fun Modifier.maskGestures(
 /** 推动档的点按关闭层:透明层随内容层右移同幅覆盖内容区(对位正本 dismiss 层跟随 pageX)。 */
 @Composable
 private fun FollowDrawerPushDismiss(state: FollowDrawerState, onClose: () -> Unit) {
-    // 直判 offset > 0f(无非快照宽度守卫短路),首帧必订阅 anchoredState.offset 且仅在 0↔>0 边界重组。
-    val visible by remember(state) { derivedStateOf { state.offset > 0f } }
+    // 对齐 SETTLE_EPS,尾段不拦热区触控。
+    val visible by remember(state) { derivedStateOf { state.offset >= SETTLE_EPS } }
     if (!visible) return
     Box(
         modifier = Modifier
@@ -523,8 +524,8 @@ private fun FollowDrawerScrim(
     screenCornerDp: Dp,
     onClose: () -> Unit
 ) {
-    // 同 FollowDrawerPushDismiss:无短路守卫,首帧必订阅 offset 且避免拖拽逐帧重组。
-    val visible by remember(state) { derivedStateOf { state.offset > 0f } }
+    // 对齐 SETTLE_EPS,尾段不拦热区触控。
+    val visible by remember(state) { derivedStateOf { state.offset >= SETTLE_EPS } }
     if (!visible) return
     Box(
         modifier = Modifier
