@@ -1855,9 +1855,10 @@ private fun PreviewWaterfallScene(paused: Boolean) {
     val flies = remember { wfBuildFlies() }
     val tint = remember { wfTintNow() }
     val assets by produceState<Triple<WfPool, Bitmap, List<Bitmap>>?>(null, context) {
-        withContext(Dispatchers.Default) {
-            value = Triple(WfPool(WfNoise(271828)), BitmapFactory.decodeResource(context.resources, R.drawable.drawer_preview_forest), listOf(wfSprite(132, 228, 42, 188, 244, 88, 222, 250, 138), wfSprite(218, 172, 38, 242, 212, 88, 250, 232, 142)))
+        val v = withContext(Dispatchers.Default) {
+            Triple(WfPool(WfNoise(271828)), BitmapFactory.decodeResource(context.resources, R.drawable.drawer_preview_forest), listOf(wfSprite(132, 228, 42, 188, 244, 88, 222, 250, 138), wfSprite(218, 172, 38, 242, 212, 88, 250, 232, 142)))
         }
+        value = v
     }
     var backdrop by remember { mutableStateOf<Bitmap?>(null) }
     var timeSec by remember { mutableFloatStateOf(0f) }
