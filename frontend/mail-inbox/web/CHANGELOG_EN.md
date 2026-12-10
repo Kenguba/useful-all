@@ -7,6 +7,7 @@
 </p>
 
 ## v1.14.0(main)
+- fix: |frontend| Top glow removed in dark mode: the orb glow now shows only in light mode; dark and pure-black keep a clean dark background with no theme tint
 - fix: |frontend| /user login card Y-centering moved to the flex column shell (plan A): the 131px magic number and its 8px offset are gone, layout-body and the user page root are flex columns, and the login container flexes to fill the remaining height with a constant 16px top/bottom safety gap, so keyboard-open, short screens and footer wrapping no longer pin or overflow
 - chore: |frontend| Floating-label parameter demo moved to the jpcard eg example library (eg/pages/floating-label/, Login & Forms); this repo deletes web/src/components/文档/浮动标签参数演示.html and the empty 文档 folder, no longer keeping a copy
 - chore: |frontend| Web mailbox directory renamed: outer frontend/mail-inbox/src/ becomes frontend/mail-inbox/web/, paired with mobile, removing the src/src nesting; inner Vite source directory web/src/ unchanged; build workflow and in-repo path references updated; floating-label parameter demo added at web/src/components/文档/浮动标签参数演示.html

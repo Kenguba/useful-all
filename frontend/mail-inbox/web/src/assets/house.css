@@ -259,8 +259,7 @@ body.ipc-lock .brand-text {
     --theme-tab-text: #FFFFFF;
 }
 
-[data-black="true"] body {
-    background-color: #000000;
+[data-dark="true"] body {
     background-image: none;
 }
 
