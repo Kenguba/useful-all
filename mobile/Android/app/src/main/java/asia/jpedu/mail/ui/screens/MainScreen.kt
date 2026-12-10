@@ -8,6 +8,8 @@ import android.webkit.WebView
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -229,7 +231,7 @@ fun MainScreen(
     val drawerState = rememberFollowDrawerState()
     val snackbarHostState = remember { SnackbarHostState() }
     var swipeResetSignal by remember { mutableIntStateOf(0) }
-    val mailListState = rememberLazyListState()
+    val allMailListState = rememberLazyListState()
 
     var showCreateDialog by remember { mutableStateOf(false) }
     var showAccountPanel by remember { mutableStateOf(false) }
@@ -252,17 +254,10 @@ fun MainScreen(
     var showBatchPermDeleteConfirm by remember { mutableStateOf(false) }
     var showEmptyTrashConfirm by remember { mutableStateOf(false) }
     var backToDrawer by remember { mutableStateOf(false) }
-    var unknownBackToDrawer by remember { mutableStateOf(false) }
     var showSwipeLinePage by remember { mutableStateOf(false) }
     var showDrawerModePage by remember { mutableStateOf(false) }
     var closingDrawerModePage by remember { mutableStateOf(false) }
     val closeDrawerModePage: () -> Unit = { if (showDrawerModePage && !closingDrawerModePage) closingDrawerModePage = true }
-
-    val fabExpanded by remember {
-        derivedStateOf {
-            mailListState.firstVisibleItemIndex == 0 && mailListState.firstVisibleItemScrollOffset < 60
-        }
-    }
 
     LaunchedEffect(state.overlayDismissSeq) { if (state.overlayDismissSeq > 0L) { closeAccountOverlays(); showCreateDialog = false; showSwipeLinePage = false; showDrawerModePage = false; closingDrawerModePage = false; pendingDeleteMailbox = null; pendingClearInboxMailbox = null; pendingClearSentMailbox = null; showDeleteCurrentAddressConfirm = false; pendingPermDeleteMail = null; showBatchPermDeleteConfirm = false; showEmptyTrashConfirm = false; backToDrawer = false; drawerState.close() } }
     LaunchedEffect(showAddAccount, state.authLoading, state.authError) {
@@ -306,6 +301,10 @@ fun MainScreen(
 
     val isAdmin = state.session.authMode == AuthMode.ADMIN
     val inSingleMailboxView = isAdmin && state.activeMailboxFilter != null
+    val isMailboxTab = isAdmin && state.currentTab == MainTab.MAILBOXES && !inSingleMailboxView
+    val folderListState = remember(state.drawerFolder, state.activeMailboxFilter) { LazyListState() }
+    val activeMailListState = if (state.drawerFolder == DrawerFolder.ALL_MAIL && !inSingleMailboxView) allMailListState else folderListState
+    val fabExpanded by remember(activeMailListState) { derivedStateOf { activeMailListState.firstVisibleItemIndex == 0 && activeMailListState.firstVisibleItemScrollOffset < 60 } }
     val avatarLabel = if (isAdmin) "A" else state.session.currentAddress.ifBlank { "J" }
     val canToggleRead = state.openSettings?.enableMailReadStatus == true
 
@@ -338,6 +337,7 @@ fun MainScreen(
             activeOverlay != TopOverlayScreen.MAIN ||
             state.isSelectionMode ||
             inSingleMailboxView ||
+            isMailboxTab ||
             state.drawerFolder != DrawerFolder.ALL_MAIL ||
             (drawerState.isOpen && !predictiveHandlesDrawer)
     ) {
@@ -359,10 +359,7 @@ fun MainScreen(
             showAccountPanel -> showAccountPanel = false
             state.isSelectionMode -> viewModel.clearSelection()
             inSingleMailboxView -> viewModel.closeMailbox()
-            state.drawerFolder != DrawerFolder.ALL_MAIL -> {
-                viewModel.selectDrawerFolder(DrawerFolder.ALL_MAIL)
-                if (unknownBackToDrawer) { unknownBackToDrawer = false; scope.launch { drawerState.open() } }
-            }
+            isMailboxTab || state.drawerFolder != DrawerFolder.ALL_MAIL -> viewModel.returnToAllMail()
         }
     }
 
@@ -429,16 +426,11 @@ fun MainScreen(
             drawerState.open()
         }
     }
-    LaunchedEffect(state.drawerFolder, state.currentTab) {
-        if (state.drawerFolder != DrawerFolder.UNKNOWN_MAILS || state.currentTab != MainTab.ALL_MAILS) unknownBackToDrawer = false
-    }
 
 
     // 侧边栏宿主仅包主内容/账号面板/分界线页;其余浮层与弹窗上提至同级上层,openFromDrawer 不关抽屉、下层全程静止,返回直落原抽屉
     val openFromDrawer: (() -> Unit) -> Unit = { open -> closeAccountOverlays(); open() }
-    val openUnknownFromDrawer: (() -> Unit) -> Unit = { open -> scope.launch { drawerState.close() }; unknownBackToDrawer = true; closeAccountOverlays(); open() }
     val switchInDrawer: (() -> Unit) -> Unit = { act -> scope.launch { drawerState.close() }; closeAccountOverlays(); act() }
-    val isMailboxTab = isAdmin && state.currentTab == MainTab.MAILBOXES && !inSingleMailboxView
     // 面板宽按当前模式的宽度比例×屏宽(三档统一比例驱动,整页档默认 100 即全宽);FollowDrawer 锚点与 r 随此宽走。
     val drawerMode = FollowDrawerMode.fromKey(state.drawerMode)
     val drawerRatio = state.drawerRatios[drawerMode.key] ?: drawerMode.defaultRatio
@@ -647,7 +639,7 @@ fun MainScreen(
                                 "未知邮件",
                                 state.unknownMailsTotal.takeIf { it > 0 }?.toString(),
                                 selUnknown,
-                                { openUnknownFromDrawer { viewModel.selectDrawerFolder(DrawerFolder.UNKNOWN_MAILS) } }
+                                { switchInDrawer { viewModel.selectDrawerFolder(DrawerFolder.UNKNOWN_MAILS) } }
                             ) {
                                 DrawerLineIcon(DrawerIconKind.UNKNOWN, if (selUnknown) brandGreen else gridIconInk, 20.dp)
                             },
@@ -736,7 +728,7 @@ fun MainScreen(
                 drawerState = drawerState,
                 snackbarHostState = snackbarHostState,
                 swipeResetSignal = swipeResetSignal,
-                mailListState = mailListState,
+                mailListState = activeMailListState,
                 fabExpanded = fabExpanded,
                 isAdmin = isAdmin,
                 inSingleMailboxView = inSingleMailboxView,
@@ -754,7 +746,7 @@ fun MainScreen(
             AnimatedVisibility(
                 visible = showAccountPanel,
                 enter = fadeIn() + slideInVertically { it / 20 },
-                exit = fadeOut() + slideOutVertically { it / 20 }
+                exit = if (pageBackState.suppressExit) ExitTransition.None else fadeOut() + slideOutVertically { it / 20 }
             ) {
                 Box(modifier = Modifier.predictiveBackTransform(pageBackState, VerticalPageTransform, active = pageBackLayer == "panel")) {
                 AccountPanelDialog(
@@ -812,7 +804,8 @@ fun MainScreen(
                 if (isForward) {
                     (slideInHorizontally { it / 6 } + fadeIn()) togetherWith fadeOut()
                 } else if (isBackward) {
-                    fadeIn() togetherWith (slideOutHorizontally { it / 6 } + fadeOut())
+                    if (pageBackState.suppressExit) EnterTransition.None togetherWith ExitTransition.None
+                    else fadeIn() togetherWith (slideOutHorizontally { it / 6 } + fadeOut())
                 } else {
                     fadeIn() togetherWith fadeOut()
                 }
@@ -1116,10 +1109,11 @@ fun MainScreen(
             )
         }
 
+            val subExit = if (pageBackState.suppressExit) ExitTransition.None else fadeOut() + slideOutHorizontally { it / 6 }
             AnimatedVisibility(
                 visible = showManageAccounts,
                 enter = fadeIn() + slideInHorizontally { it / 6 },
-                exit = fadeOut() + slideOutHorizontally { it / 6 }
+                exit = subExit
             ) {
                 Box(modifier = Modifier.predictiveBackTransform(pageBackState, HorizontalPageTransform, active = pageBackLayer == "manage")) {
                 ManageAccountsScreen(
@@ -1138,7 +1132,7 @@ fun MainScreen(
             AnimatedVisibility(
                 visible = showAccountSettings,
                 enter = fadeIn() + slideInHorizontally { it / 6 },
-                exit = fadeOut() + slideOutHorizontally { it / 6 }
+                exit = subExit
             ) {
                 Box(modifier = Modifier.predictiveBackTransform(pageBackState, HorizontalPageTransform, active = pageBackLayer == "accset")) {
                 AccountSettingsScreen(
@@ -1158,7 +1152,7 @@ fun MainScreen(
             AnimatedVisibility(
                 visible = showAddAccount,
                 enter = fadeIn() + slideInHorizontally { it / 6 },
-                exit = fadeOut() + slideOutHorizontally { it / 6 }
+                exit = subExit
             ) {
                 val blankSession = remember(state.session.baseUrl, state.session.customAuth, state.session.authMode) {
                     SessionData(

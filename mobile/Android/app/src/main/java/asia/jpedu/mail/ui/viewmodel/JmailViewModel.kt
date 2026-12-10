@@ -1339,7 +1339,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
 
     fun selectTab(tab: MainTab) {
         val prev = _uiState.value
-        val nextFolder = if (tab == MainTab.ALL_MAILS && prev.drawerFolder in setOf(DrawerFolder.SENT, DrawerFolder.TRASH, DrawerFolder.SPAM)) DrawerFolder.ALL_MAIL else prev.drawerFolder
+        val nextFolder = if (tab == MainTab.ALL_MAILS) DrawerFolder.ALL_MAIL else prev.drawerFolder
         val fetchAll = tab == MainTab.ALL_MAILS
         if (prev.activeMailboxFilter != null || fetchAll) cancelMailRequests()
         if (prev.drawerFolder == DrawerFolder.TRASH || prev.drawerFolder == DrawerFolder.SPAM) cancelStateFolderRequests()
@@ -1381,6 +1381,15 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             DrawerFolder.SENT -> refreshSendbox()
             DrawerFolder.TRASH, DrawerFolder.SPAM -> refreshStateFolder(folder)
             DrawerFolder.UNKNOWN_MAILS -> refreshUnknownMails()
+        }
+    }
+
+    fun returnToAllMail() {
+        val cached = mailboxCache[ALL_MAILBOX_KEY]
+        cancelStateFolderRequests()
+        _uiState.update { st ->
+            val b = if (st.activeMailboxFilter != null || st.mailsOwnerKey != ALL_MAILBOX_KEY) st.withMailboxBucket(null, cached, false) else st
+            b.copy(currentTab = MainTab.ALL_MAILS, drawerFolder = DrawerFolder.ALL_MAIL, selectedMailIds = emptySet(), selectedMail = null, selectedSentMail = null)
         }
     }
 
