@@ -7,6 +7,7 @@
 </p>
 
 ## v1.14.0(main)
+- fix: |frontend| Spec-audit small fixes: tabular numerals site-wide, long-press native callout suppressed, pull-to-refresh suppressed, brand and panel title weight 800 to 600
 - fix: |frontend| Scrollbars hidden site-wide: a global house.css rule covers vertical/horizontal scrolling, dialogs, panels and tables while keeping scroll; redundant ipc-panel local rules removed
 - fix: |frontend| Embedded card surface now follows the three modes: Card colorEmbedded set per mode (light #ffffff / dark #151f32 / black #1C1C1E); it was unset, so dark and black cards shared the Naive default
 - fix: |frontend| Top glow removed in dark mode: the orb glow now shows only in light mode; dark and pure-black keep a clean dark background with no theme tint

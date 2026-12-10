@@ -7,6 +7,7 @@
 </p>
 
 ## v1.14.0(main)
+- fix: |frontend| 规范审计小修：全站等宽数字 tnum、长按抑制原生 callout、下拉刷新抑制，品牌与面板标题字重 800 改 600
 - fix: |frontend| 全站滚动条隐藏收口：house.css 全局规则覆盖横竖滚动、弹窗、面板与表格，滚动保留；删 ipc-panel 局部冗余规则
 - fix: |frontend| embedded 卡面颜色按三态区分：补 Card colorEmbedded（浅 #ffffff / 深 #151f32 / 纯黑 #1C1C1E），此前未设导致深色与纯黑卡面同为 Naive 默认值
 - fix: |frontend| 深色态关掉顶部光晕：光晕只在浅色保留，深色与纯黑均为纯净深底，不再泛主题色
