@@ -11,8 +11,6 @@ val GmailBlue = Color(0xFF0B6B53)
 val GmailBlueContainer = Color(0xFFC2ECE1)
 val GmailOnBlueContainer = Color(0xFF002019)
 val GmailRed = Color(0xFFC5221F)
-val GmailSearchBgLight = Color(0xFFFFFFFF)
-val GmailSearchBgDark = Color(0xFF222A27)
 
 private val LightColorScheme = lightColorScheme(
     primary = GmailBlue,

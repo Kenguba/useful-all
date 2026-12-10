@@ -955,25 +955,6 @@ private fun DrawerPreviewStage(
 }
 
 
-// 预览滑块拇指的统一画法(光晕 + 外环 + 主题色实心圆 + 圆内数值);
-// 保留原 5 参签名供滑动分界线页 SwipeLineSettingsScreen 零改动复用。
-internal fun DrawScope.drawDrawerSliderThumb(
-    center: Offset,
-    label: String,
-    primary: Color,
-    onPrimary: Color,
-    textMeasurer: TextMeasurer
-) {
-    drawDrawerSliderThumbInternal(
-        center = center,
-        label = label,
-        primary = primary,
-        onPrimary = onPrimary,
-        ringColor = Color.White,
-        textMeasurer = textMeasurer
-    )
-}
-
 private fun DrawScope.drawDrawerSliderThumbInternal(
     center: Offset,
     label: String,
@@ -1298,7 +1279,6 @@ private fun DrawerPreviewScene(
                     PreviewPanelContent(
                         palette = palette,
                         panelWpx = panelWpx,
-                        sceneWpx = sceneWpx,
                         travel = travel,
                         mini = mini
                     )
@@ -1352,7 +1332,6 @@ private fun DrawerPreviewScene(
                     PreviewPanelContent(
                         palette = palette,
                         panelWpx = panelWpx,
-                        sceneWpx = sceneWpx,
                         travel = travel,
                         mini = mini
                     )
@@ -1379,7 +1358,6 @@ private fun Modifier.drawPreviewMask(travel: Animatable<Float, *>, afterContent:
 private fun PreviewPanelContent(
     palette: DrawerSettingsPalette,
     panelWpx: Float,
-    sceneWpx: Float,
     travel: Animatable<Float, *>,
     mini: Float
 ) {
@@ -2226,80 +2204,36 @@ private fun DrawerModeThumbnail(
     modifier: Modifier = Modifier
 ) {
     val lineBrush = Brush.horizontalGradient(palette.thumbLines)
+    val homeBg = Modifier.drawBehind { drawRect(brush = angledGradientBrush(palette.thumbHome, listOf(0f, 0.6f, 1f), 160f, size.width, size.height)) }
+    val menuBg = Modifier.drawBehind { drawRect(brush = angledGradientBrush(palette.thumbMenu, listOf(0f, 0.64f, 1f), 156f, size.width, size.height)) }
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(11.dp))
-            .drawBehind {
-                drawRect(brush = angledGradientBrush(listOf(palette.thumbFrameStart, palette.thumbFrameEnd), null, 160f, size.width, size.height))
-            }
+            .drawBehind { drawRect(brush = angledGradientBrush(listOf(palette.thumbFrameStart, palette.thumbFrameEnd), null, 160f, size.width, size.height)) }
             .border(BorderStroke(1.dp, palette.thumbFrameStroke), RoundedCornerShape(11.dp))
             .padding(if (compact) 6.dp else 7.dp)
     ) {
-        BoxWithConstraints(
-            modifier = Modifier
-                .fillMaxSize()
-                .clip(RoundedCornerShape(7.dp))
-                .drawBehind {
-                    drawRect(brush = angledGradientBrush(palette.thumbHome, listOf(0f, 0.6f, 1f), 160f, size.width, size.height))
-                }
-        ) {
+        BoxWithConstraints(modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(7.dp)).then(homeBg)) {
             val mode = FollowDrawerMode.fromKey(modeKey)
             val w = maxWidth
             val reveal = w * 0.2f
             if (mode == Push) {
                 // 菜单在下层全幅,主页卡被推到右侧只露 20%。
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .drawBehind {
-                            drawRect(brush = angledGradientBrush(palette.thumbMenu, listOf(0f, 0.64f, 1f), 156f, size.width, size.height))
-                        }
-                ) {
+                Box(modifier = Modifier.fillMaxSize().then(menuBg)) {
                     ThumbnailMenuLines(lineBrush = lineBrush, startPad = 13.dp, modifier = Modifier.fillMaxSize())
                 }
                 // 主页卡方向阴影:偏移 (−4dp, 0)。
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .offset(x = w * 0.8f - 4.dp)
-                        .drawBehind { drawThumbShadow() }
-                )
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .offset(x = w * 0.8f)
-                        .clip(RoundedCornerShape(6.dp))
-                        .drawBehind {
-                            drawRect(brush = angledGradientBrush(palette.thumbHome, listOf(0f, 0.6f, 1f), 160f, size.width, size.height))
-                        }
-                )
+                Box(modifier = Modifier.fillMaxSize().offset(x = w * 0.8f - 4.dp).drawBehind { drawThumbShadow() })
+                Box(modifier = Modifier.fillMaxSize().offset(x = w * 0.8f).clip(RoundedCornerShape(6.dp)).then(homeBg))
             } else {
                 // 主页在下层全幅;菜单自左滑入,右侧露 20% 主页。
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .offset(x = -reveal)
-                ) {
+                Box(modifier = Modifier.fillMaxSize().offset(x = -reveal)) {
                     if (mode == Overlay) {
                         // 菜单方向阴影:偏移 (+4dp, 0)。
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .offset(x = 4.dp)
-                                .drawBehind { drawThumbShadow() }
-                        )
+                        Box(modifier = Modifier.fillMaxSize().offset(x = 4.dp).drawBehind { drawThumbShadow() })
                     }
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .clip(
-                                if (mode == FullPage) RoundedCornerShape(0.dp)
-                                else RoundedCornerShape(topEnd = 6.dp, bottomEnd = 6.dp)
-                            )
-                            .drawBehind {
-                                drawRect(brush = angledGradientBrush(palette.thumbMenu, listOf(0f, 0.64f, 1f), 156f, size.width, size.height))
-                            }
-                    ) {
+                    val shape = if (mode == FullPage) RoundedCornerShape(0.dp) else RoundedCornerShape(topEnd = 6.dp, bottomEnd = 6.dp)
+                    Box(modifier = Modifier.fillMaxSize().clip(shape).then(menuBg)) {
                         ThumbnailMenuLines(lineBrush = lineBrush, startPad = 13.dp + reveal, modifier = Modifier.fillMaxSize())
                     }
                 }

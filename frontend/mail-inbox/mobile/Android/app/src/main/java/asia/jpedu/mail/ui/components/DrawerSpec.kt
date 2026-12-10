@@ -17,6 +17,8 @@ object DrawerSpec {
     val PUSH_CORNER = 28.dp
     val CORNER_MAX = 40.dp
     val CORNER_FALLBACK = 25.dp
+    fun clampZeta(v: Float): Float = if (v.isFinite()) v.coerceIn(0.2f, 1.2f) else 0.88f
+    fun clampOmega(v: Float): Float = if (v.isFinite()) v.coerceIn(3f, 14f) else 7.1f
 }
 
 @Composable

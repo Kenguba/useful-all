@@ -598,7 +598,7 @@ fun MainScreen(
                     NavigationDrawerItem(
                         label = { Text("全部邮件", fontSize = 14.5.sp, fontWeight = if (selAll) FontWeight.SemiBold else FontWeight.Normal) },
                         icon = { DrawerLineIcon(DrawerIconKind.INBOX, if (selAll) brandGreen else itemIconInk) },
-                        badge = { if (state.allMailBadgeCount > 0) Text("${state.allMailBadgeCount}", fontSize = 12.sp, fontWeight = if (selAll) FontWeight.SemiBold else FontWeight.Medium, style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum")) },
+                        badge = { DrawerCountBadge(state.allMailBadgeCount, selAll) },
                         selected = selAll,
                         onClick = { pushFolderLayer(FolderRoute.Folder(DrawerFolder.ALL_MAIL)) },
                         shape = navShape, colors = navColors, modifier = navMod
@@ -608,9 +608,7 @@ fun MainScreen(
                     NavigationDrawerItem(
                         label = { Text("星标邮件", fontSize = 14.5.sp, fontWeight = if (selStar) FontWeight.SemiBold else FontWeight.Normal) },
                         icon = { DrawerLineIcon(DrawerIconKind.STAR, if (selStar) brandGreen else itemIconInk) },
-                        badge = {
-                            if (state.starredIds.isNotEmpty()) Text("${state.starredIds.size}", fontSize = 12.sp, fontWeight = if (selStar) FontWeight.SemiBold else FontWeight.Medium, style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"))
-                        },
+                        badge = { DrawerCountBadge(state.starredIds.size, selStar) },
                         selected = selStar,
                         onClick = { pushFolderLayer(FolderRoute.Folder(DrawerFolder.STARRED)) },
                         shape = navShape, colors = navColors, modifier = navMod
@@ -620,10 +618,7 @@ fun MainScreen(
                     NavigationDrawerItem(
                         label = { Text("已发送", fontSize = 14.5.sp, fontWeight = if (selSent) FontWeight.SemiBold else FontWeight.Normal) },
                         icon = { DrawerLineIcon(DrawerIconKind.SEND, if (selSent) brandGreen else itemIconInk) },
-                        badge = {
-                            val count = state.sendboxBadgeCount.takeIf { it > 0 } ?: state.sentMails.size
-                            if (count > 0) Text("$count", fontSize = 12.sp, fontWeight = if (selSent) FontWeight.SemiBold else FontWeight.Medium, style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"))
-                        },
+                        badge = { DrawerCountBadge(state.sendboxBadgeCount.takeIf { it > 0 } ?: state.sentMails.size, selSent) },
                         selected = selSent,
                         onClick = { pushFolderLayer(FolderRoute.Folder(DrawerFolder.SENT)) },
                         shape = navShape, colors = navColors, modifier = navMod
@@ -632,7 +627,7 @@ fun MainScreen(
                     NavigationDrawerItem(
                         label = { Text("草稿箱", fontSize = 14.5.sp, fontWeight = FontWeight.Normal) },
                         icon = { DrawerLineIcon(DrawerIconKind.DRAFT, itemIconInk) },
-                        badge = { if (state.hasDraft) Text("1", fontSize = 12.sp, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum")) },
+                        badge = { DrawerCountBadge(if (state.hasDraft) 1 else 0, false) },
                         selected = false,
                         onClick = { openFromDrawer { viewModel.openCompose() } },
                         shape = navShape, colors = navColors, modifier = navMod
@@ -641,7 +636,7 @@ fun MainScreen(
                     NavigationDrawerItem(
                         label = { Text("垃圾邮件", fontSize = 14.5.sp, fontWeight = if (selSpam) FontWeight.SemiBold else FontWeight.Normal) },
                         icon = { DrawerLineIcon(DrawerIconKind.SPAM, if (selSpam) brandGreen else itemIconInk) },
-                        badge = { if (state.spamBadgeCount > 0) Text("${state.spamBadgeCount}", fontSize = 12.sp, fontWeight = if (selSpam) FontWeight.SemiBold else FontWeight.Medium, style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum")) },
+                        badge = { DrawerCountBadge(state.spamBadgeCount, selSpam) },
                         selected = selSpam,
                         onClick = { pushFolderLayer(FolderRoute.Folder(DrawerFolder.SPAM)) },
                         shape = navShape, colors = navColors, modifier = navMod
@@ -650,7 +645,7 @@ fun MainScreen(
                     NavigationDrawerItem(
                         label = { Text("垃圾箱", fontSize = 14.5.sp, fontWeight = if (selTrash) FontWeight.SemiBold else FontWeight.Normal) },
                         icon = { DrawerLineIcon(DrawerIconKind.TRASH, if (selTrash) brandGreen else itemIconInk) },
-                        badge = { if (state.trashBadgeCount > 0) Text("${state.trashBadgeCount}", fontSize = 12.sp, fontWeight = if (selTrash) FontWeight.SemiBold else FontWeight.Medium, style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum")) },
+                        badge = { DrawerCountBadge(state.trashBadgeCount, selTrash) },
                         selected = selTrash,
                         onClick = { pushFolderLayer(FolderRoute.Folder(DrawerFolder.TRASH)) },
                         shape = navShape, colors = navColors, modifier = navMod
@@ -767,10 +762,8 @@ fun MainScreen(
             }
         }
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            // 主内容常驻底层(预返回第二批偷看前提):内容层打开时列表不销毁、滚动位置不丢
-            renderScaffold(allMailListState, fabExpanded, if (folderLayerStack.isNotEmpty()) frozenBaseRoute else null, false, folderLayerStack.isNotEmpty(), frozenFilters.getOrNull(0)) {}
-        }
+        // 主内容常驻底层(预返回第二批偷看前提):内容层打开时列表不销毁、滚动位置不丢
+        renderScaffold(allMailListState, fabExpanded, if (folderLayerStack.isNotEmpty()) frozenBaseRoute else null, false, folderLayerStack.isNotEmpty(), frozenFilters.getOrNull(0)) {}
     }
             folderLayerStack.forEachIndexed { idx, route ->
                 val isTopFolder = idx == folderLayerStack.lastIndex
@@ -802,9 +795,9 @@ fun MainScreen(
                 }
                 TopOverlayScreen.ADMIN_SYSTEM_SETTINGS -> AdminSystemSettingsScreen(
                     state, snackbarHostState, back { viewModel.closeAdminSystemSettings() },
-                    { viewModel.refreshAdminUserSettings(it) }, { viewModel.saveAdminUserSettings(it) },
-                    { viewModel.refreshAdminAccountSettings(it) }, { viewModel.saveAdminAccountSettings(it) },
-                    { viewModel.refreshAdminIpBlacklistSettings(it) }, { viewModel.saveAdminIpBlacklistSettings(it) }
+                    { _ -> viewModel.refreshAdminUserSettings() }, { viewModel.saveAdminUserSettings(it) },
+                    { _ -> viewModel.refreshAdminAccountSettings() }, { viewModel.saveAdminAccountSettings(it) },
+                    { _ -> viewModel.refreshAdminIpBlacklistSettings() }, { viewModel.saveAdminIpBlacklistSettings(it) }
                 )
                 TopOverlayScreen.ADMIN_USERS -> AdminUsersScreen(state, snackbarHostState, viewModel, back { viewModel.closeAdminUsers() })
                 TopOverlayScreen.SETTINGS -> {
@@ -834,7 +827,6 @@ fun MainScreen(
                         val dUnknown = state.drawerFolder == DrawerFolder.UNKNOWN_MAILS
                         MailDetailScreen(
                             mail = selected,
-                            authMode = state.session.authMode,
                             readStatusEnabled = state.openSettings?.enableMailReadStatus == true,
                             isStarred = selected.id in state.starredIds,
                             defaultMailView = state.appPreferences.defaultMailView,
@@ -897,72 +889,19 @@ fun MainScreen(
         }
 
         pendingDeleteMailbox?.let { target ->
-            AlertDialog(
-                onDismissRequest = { pendingDeleteMailbox = null },
-                title = { Text("删除邮箱？") },
-                text = { Text("确定删除 ${target.name}？该邮箱下所有邮件与发件权限都会被一并清除，无法恢复。") },
-                confirmButton = {
-                    TextButton(
-                        onClick = {
-                            pendingDeleteMailbox = null
-                            viewModel.deleteMailbox(target)
-                        }
-                    ) {
-                        Text("删除", color = MaterialTheme.colorScheme.error)
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { pendingDeleteMailbox = null }) {
-                        Text("取消")
-                    }
-                }
-            )
+            ConfirmDangerDialog("删除邮箱？", "确定删除 ${target.name}？该邮箱下所有邮件与发件权限都会被一并清除，无法恢复。", "删除", {
+                pendingDeleteMailbox = null; viewModel.deleteMailbox(target)
+            }, { pendingDeleteMailbox = null })
         }
-
         pendingClearInboxMailbox?.let { target ->
-            AlertDialog(
-                onDismissRequest = { pendingClearInboxMailbox = null },
-                title = { Text("清空收件箱？") },
-                text = { Text("确定清空 ${target.name} 的全部收件？此操作不可恢复，邮箱地址本身将保留。") },
-                confirmButton = {
-                    TextButton(
-                        onClick = {
-                            pendingClearInboxMailbox = null
-                            viewModel.clearMailboxInbox(target)
-                        }
-                    ) {
-                        Text("清空收件箱", color = MaterialTheme.colorScheme.error)
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { pendingClearInboxMailbox = null }) {
-                        Text("取消")
-                    }
-                }
-            )
+            ConfirmDangerDialog("清空收件箱？", "确定清空 ${target.name} 的全部收件？此操作不可恢复，邮箱地址本身将保留。", "清空收件箱", {
+                pendingClearInboxMailbox = null; viewModel.clearMailboxInbox(target)
+            }, { pendingClearInboxMailbox = null })
         }
-
         pendingClearSentMailbox?.let { target ->
-            AlertDialog(
-                onDismissRequest = { pendingClearSentMailbox = null },
-                title = { Text("清空发件箱？") },
-                text = { Text("确定清空 ${target.name} 的全部发件记录？此操作不可恢复。") },
-                confirmButton = {
-                    TextButton(
-                        onClick = {
-                            pendingClearSentMailbox = null
-                            viewModel.clearMailboxSentItems(target)
-                        }
-                    ) {
-                        Text("清空发件箱", color = MaterialTheme.colorScheme.error)
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { pendingClearSentMailbox = null }) {
-                        Text("取消")
-                    }
-                }
-            )
+            ConfirmDangerDialog("清空发件箱？", "确定清空 ${target.name} 的全部发件记录？此操作不可恢复。", "清空发件箱", {
+                pendingClearSentMailbox = null; viewModel.clearMailboxSentItems(target)
+            }, { pendingClearSentMailbox = null })
         }
 
         pendingPermDeleteMail?.let { target ->
@@ -983,27 +922,9 @@ fun MainScreen(
         }
 
         if (showDeleteCurrentAddressConfirm) {
-            AlertDialog(
-                onDismissRequest = { showDeleteCurrentAddressConfirm = false },
-                title = { Text("注销当前邮箱？") },
-                text = { Text("确定永久注销 ${state.session.currentAddress}？所有邮件将被删除且无法恢复。") },
-                confirmButton = {
-                    TextButton(
-                        onClick = {
-                            showDeleteCurrentAddressConfirm = false
-                            closeAccountOverlays()
-                            viewModel.deleteCurrentAddress()
-                        }
-                    ) {
-                        Text("确认注销", color = MaterialTheme.colorScheme.error)
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { showDeleteCurrentAddressConfirm = false }) {
-                        Text("取消")
-                    }
-                }
-            )
+            ConfirmDangerDialog("注销当前邮箱？", "确定永久注销 ${state.session.currentAddress}？所有邮件将被删除且无法恢复。", "确认注销", {
+                showDeleteCurrentAddressConfirm = false; closeAccountOverlays(); viewModel.deleteCurrentAddress()
+            }, { showDeleteCurrentAddressConfirm = false })
         }
 
         if (state.senderConfigAddress != null) {
@@ -1859,7 +1780,6 @@ private fun MailListPane(
                                 }
                                 SwipeableMailListRow(
                                     mail = mail,
-                                    showRecipientBadge = false,
                                     isStarred = mail.id in state.starredIds,
                                     isSelected = effectiveSel && mail.id in state.selectedMailIds,
                                     isSelectionMode = effectiveSel,
@@ -3821,6 +3741,11 @@ private fun CreateMailboxDialog(
 private fun copyToClipboard(context: Context, label: String, text: String) {
     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
     cm.setPrimaryClip(ClipData.newPlainText(label, text))
+}
+
+@Composable
+private fun DrawerCountBadge(count: Int, selected: Boolean) {
+    if (count > 0) Text("$count", fontSize = 12.sp, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium, style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"))
 }
 
 @Composable

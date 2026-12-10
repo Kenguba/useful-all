@@ -7,7 +7,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.AnchoredDraggableState
 import androidx.compose.foundation.gestures.DraggableAnchors
-import androidx.compose.foundation.gestures.animateTo
 import androidx.compose.foundation.gestures.snapTo
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -34,7 +33,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -50,7 +48,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.launch
@@ -360,8 +357,8 @@ fun FollowNavigationDrawer(
         SideEffect {
             state.velTh = with(density) { drawerSensitivityVelocityDp(sensitivity).dp.toPx() }
             state.fractionState.floatValue = drawerSensitivityFraction(sensitivity)
-            val z = if (springZeta.isFinite()) springZeta.coerceIn(0.2f, 1.2f) else 0.88f
-            val w = if (springOmega.isFinite()) springOmega.coerceIn(3f, 14f) else 7.1f
+            val z = DrawerSpec.clampZeta(springZeta)
+            val w = DrawerSpec.clampOmega(springOmega)
             state.springSpec = spring(dampingRatio = z, stiffness = w * w, visibilityThreshold = SETTLE_EPS)
             state.openOffsetPx = widthPx
             state.screenWidthPx = with(density) { maxWidth.toPx() }

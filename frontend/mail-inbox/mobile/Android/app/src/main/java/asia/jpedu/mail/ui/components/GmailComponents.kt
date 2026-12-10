@@ -519,7 +519,6 @@ fun SelectionTopBar(
 @Composable
 fun SwipeableMailListRow(
     mail: ParsedMail,
-    showRecipientBadge: Boolean,
     isStarred: Boolean,
     isSelected: Boolean,
     isSelectionMode: Boolean,
@@ -690,7 +689,6 @@ fun SwipeableMailListRow(
         ) {
             MailListRow(
                 mail = mail,
-                showRecipientBadge = showRecipientBadge,
                 isStarred = isStarred,
                 isSelected = isSelected,
                 isSelectionMode = isSelectionMode,
@@ -708,7 +706,6 @@ fun SwipeableMailListRow(
 @Composable
 fun MailListRow(
     mail: ParsedMail,
-    showRecipientBadge: Boolean,
     isStarred: Boolean,
     isSelected: Boolean,
     isSelectionMode: Boolean,
@@ -917,22 +914,6 @@ fun MailListRow(
                     }
                 }
 
-                if (showRecipientBadge && mail.recipientAddress.isNotBlank()) {
-                    Spacer(modifier = Modifier.height(5.dp))
-                    Surface(
-                        shape = RoundedCornerShape(6.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f)
-                    ) {
-                        Text(
-                            text = "收件：${mail.recipientAddress}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
-                        )
-                    }
-                }
             }
         }
     }

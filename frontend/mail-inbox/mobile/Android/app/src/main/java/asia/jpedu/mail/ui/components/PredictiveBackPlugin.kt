@@ -98,8 +98,8 @@ class PagePredictiveBackState {
 private suspend fun PagePredictiveBackState.animateSpring(target: Float, zeta: Float, omega: Float) {
     animatable.snapTo(progressState.floatValue)
     animatable.animateTo(target, if (vertical && target >= 1f) tween(230, easing = FastOutLinearInEasing) else {
-        val z = if (zeta.isFinite()) zeta.coerceIn(0.2f, 1.2f) else 0.88f
-        val w = if (omega.isFinite()) omega.coerceIn(3f, 14f) else 7.1f
+        val z = DrawerSpec.clampZeta(zeta)
+        val w = DrawerSpec.clampOmega(omega)
         spring(dampingRatio = z, stiffness = w * w, visibilityThreshold = 0.002f)
     }) { progressState.floatValue = value }
 }

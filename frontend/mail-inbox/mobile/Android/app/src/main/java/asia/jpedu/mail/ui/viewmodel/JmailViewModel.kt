@@ -32,6 +32,7 @@ import asia.jpedu.mail.data.model.SendMailRequest
 import asia.jpedu.mail.data.model.SentMailItem
 import asia.jpedu.mail.data.repository.JmailRepository
 import asia.jpedu.mail.notification.*
+import asia.jpedu.mail.ui.components.DrawerSpec
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -421,7 +422,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         if (mailboxCache.size > MAX_MAILBOX_CACHE_SIZE) mailboxCache.keys.firstOrNull()?.let { mailboxCache.remove(it) }
     }
 
-    private fun snapOf(items: List<ParsedMail>, total: Int, hasMore: Boolean) = MailListSnapshot(1, System.currentTimeMillis(), total, hasMore, items.map(ParsedMail::toListItemSnapshot))
+    private fun snapOf(items: List<ParsedMail>, total: Int, hasMore: Boolean) = MailListSnapshot(SessionStore.MAIL_SNAPSHOT_VERSION, System.currentTimeMillis(), total, hasMore, items.map(ParsedMail::toListItemSnapshot))
     private fun persistMailSnapshot(bucketKey: String, items: List<ParsedMail>, total: Int, hasMore: Boolean) {
         if (bucketKey.startsWith("s:")) return
         val acct = canonicalKey() ?: return; val ep = sessionEpoch; val s = snapOf(items, total, hasMore)
@@ -925,11 +926,11 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(drawerSensitivity = c) }
     }
     fun setSpringZeta(v: Float) {
-        val c = if (v.isFinite()) v.coerceIn(0.2f, 1.2f) else 0.88f; sessionStore.setSpringZeta(c)
+        val c = DrawerSpec.clampZeta(v); sessionStore.setSpringZeta(c)
         _uiState.update { it.copy(springZeta = c) }
     }
     fun setSpringOmega(v: Float) {
-        val c = if (v.isFinite()) v.coerceIn(3f, 14f) else 7.1f; sessionStore.setSpringOmega(c)
+        val c = DrawerSpec.clampOmega(v); sessionStore.setSpringOmega(c)
         _uiState.update { it.copy(springOmega = c) }
     }
     fun consumeNotifPermPrompt(): Boolean = if (sessionStore.isNotifPermissionPrompted()) false else { sessionStore.setNotifPermissionPrompted(true); true }
@@ -1025,9 +1026,9 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         if (_uiState.value.session.authMode != AuthMode.ADMIN) return
         _uiState.update { it.copy(showSettingsScreen = false, showAdminCenterScreen = false, showSenderBalancesScreen = false, showAdminSystemSettingsScreen = true, showAdminUsersScreen = false) }
         val s = _uiState.value
-        if (!s.userSettings.loaded && !s.userSettings.busy) refreshAdminUserSettings(false)
-        if (!s.accountSettings.loaded && !s.accountSettings.busy) refreshAdminAccountSettings(false)
-        if (!s.ipBlacklistSettings.loaded && !s.ipBlacklistSettings.busy) refreshAdminIpBlacklistSettings(false)
+        if (!s.userSettings.loaded && !s.userSettings.busy) refreshAdminUserSettings()
+        if (!s.accountSettings.loaded && !s.accountSettings.busy) refreshAdminAccountSettings()
+        if (!s.ipBlacklistSettings.loaded && !s.ipBlacklistSettings.busy) refreshAdminIpBlacklistSettings()
     }
 
     fun openAdminUsers() {
@@ -1043,7 +1044,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     }
     fun closeAdminSystemSettings() { _uiState.update { it.copy(showAdminSystemSettingsScreen = false) } }
 
-    fun refreshAdminUserSettings(isRefresh: Boolean = false, postSave: Boolean = false) {
+    fun refreshAdminUserSettings(postSave: Boolean = false) {
         if (_uiState.value.session.authMode != AuthMode.ADMIN || _uiState.value.userSettings.saving) return
         val seq = ++userSettingsSeq; userSettingsJob?.cancel()
         userSettingsJob = fetchSlot("注册设置", postSave, { seq == userSettingsSeq }, { it.userSettings }, { s, v -> s.copy(userSettings = v) }, repository::fetchAdminUserSettings)
@@ -1054,14 +1055,14 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         val err = validateVerifyMailSender(form.enableMailVerify, form.verifyMailSender, if (st.openSettings != null) st.availableDomains else emptyList()) ?: if (form.maxAddressCount < 0) "单用户最大邮箱数不能为负数" else null
         if (err != null) { _uiState.update { it.toast(err) }; return }
         userSettingsJob?.cancel(); userSettingsJob = null; userSettingsSeq++
-        userSaveJob = saveSlot("注册设置", { it.userSettings }, { s, v -> s.copy(userSettings = v) }, { repository.saveAdminUserSettings(raw, form) }) { refreshAdminUserSettings(true, true) }
+        userSaveJob = saveSlot("注册设置", { it.userSettings }, { s, v -> s.copy(userSettings = v) }, { repository.saveAdminUserSettings(raw, form) }) { refreshAdminUserSettings(postSave = true) }
     }
-    fun refreshAdminAccountSettings(isRefresh: Boolean = false, postSave: Boolean = false) {
+    fun refreshAdminAccountSettings(postSave: Boolean = false) {
         if (_uiState.value.session.authMode != AuthMode.ADMIN || _uiState.value.accountSettings.saving) return
         val seq = ++accountSettingsSeq; accountSettingsJob?.cancel()
         accountSettingsJob = fetchSlot("账号设置", postSave, { seq == accountSettingsSeq }, { it.accountSettings }, { s, v -> s.copy(accountSettings = v) }, repository::fetchAdminAccountSettings)
     }
-    fun refreshAdminIpBlacklistSettings(isRefresh: Boolean = false, postSave: Boolean = false) {
+    fun refreshAdminIpBlacklistSettings(postSave: Boolean = false) {
         if (_uiState.value.session.authMode != AuthMode.ADMIN || _uiState.value.ipBlacklistSettings.saving) return
         val seq = ++ipBlacklistSeq; ipBlacklistJob?.cancel()
         ipBlacklistJob = fetchSlot("IP 黑名单", postSave, { seq == ipBlacklistSeq }, { it.ipBlacklistSettings }, { s, v -> s.copy(ipBlacklistSettings = v) }, repository::fetchAdminIpBlacklistSettings)
@@ -1072,7 +1073,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         if (st.session.authMode != AuthMode.ADMIN || st.ipBlacklistSettings.saving) return
         if (form.dailyRequestLimit !in 1..1_000_000) { _uiState.update { it.toast("每日请求上限须在 1 至 1,000,000 之间") }; return }
         ipBlacklistJob?.cancel(); ipBlacklistJob = null; ipBlacklistSeq++
-        ipBlacklistSaveJob = saveSlot("IP 黑名单", { it.ipBlacklistSettings }, { s, v -> s.copy(ipBlacklistSettings = v) }, { repository.saveAdminIpBlacklistSettings(raw, form) }) { refreshAdminIpBlacklistSettings(true, true) }
+        ipBlacklistSaveJob = saveSlot("IP 黑名单", { it.ipBlacklistSettings }, { s, v -> s.copy(ipBlacklistSettings = v) }, { repository.saveAdminIpBlacklistSettings(raw, form) }) { refreshAdminIpBlacklistSettings(postSave = true) }
     }
 
     fun refreshAdminUsers(isRefresh: Boolean = false, query: String = _uiState.value.adminUsersQuery) {
@@ -1246,7 +1247,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         val st = _uiState.value; val raw = st.accountSettings.rawJson ?: return
         if (st.session.authMode != AuthMode.ADMIN || st.accountSettings.saving) return
         accountSettingsJob?.cancel(); accountSettingsJob = null; accountSettingsSeq++
-        accountSaveJob = saveSlot("账号设置", { it.accountSettings }, { s, v -> s.copy(accountSettings = v) }, { repository.saveAdminAccountSettings(raw, form) }) { refreshAdminAccountSettings(true, true) }
+        accountSaveJob = saveSlot("账号设置", { it.accountSettings }, { s, v -> s.copy(accountSettings = v) }, { repository.saveAdminAccountSettings(raw, form) }) { refreshAdminAccountSettings(postSave = true) }
     }
     private fun JmailUiState.toast(m: String) = copy(snackbarMessage = m, snackbarActionLabel = null, snackbarSeq = snackbarSeq + 1L)
     private fun <T> fetchSlot(

@@ -11,6 +11,7 @@ import asia.jpedu.mail.data.model.DefaultMailView
 import asia.jpedu.mail.data.model.LocalDraft
 import asia.jpedu.mail.data.model.ThemeMode
 import asia.jpedu.mail.notification.ActiveNoticeRecord
+import asia.jpedu.mail.ui.components.DrawerSpec
 import asia.jpedu.mail.ui.components.FollowDrawerMode
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
@@ -365,10 +366,10 @@ class SessionStore(context: Context) {
     fun drawerSensitivity(): Int = jmSettings.getInt("ui.drawerSensitivity", 50).coerceIn(0, 100)
     fun setDrawerSensitivity(v: Int) { jmSettings.put("ui.drawerSensitivity", v.coerceIn(0, 100)) }
     // 弹簧物理量(全局一份):ζ 阻尼比 0.2..1.2 默认 0.88;ω 弹力(固有频率)3..14 默认 7.1,框架刚度 k=ω²
-    fun springZeta(): Float = jmSettings.getDouble("ui.springZeta", 0.88).toFloat().let { if (it.isFinite()) it.coerceIn(0.2f, 1.2f) else 0.88f }
-    fun setSpringZeta(v: Float) { jmSettings.put("ui.springZeta", (if (v.isFinite()) v.coerceIn(0.2f, 1.2f) else 0.88f).toDouble()) }
-    fun springOmega(): Float = jmSettings.getDouble("ui.springOmega", 7.1).toFloat().let { if (it.isFinite()) it.coerceIn(3f, 14f) else 7.1f }
-    fun setSpringOmega(v: Float) { jmSettings.put("ui.springOmega", (if (v.isFinite()) v.coerceIn(3f, 14f) else 7.1f).toDouble()) }
+    fun springZeta(): Float = DrawerSpec.clampZeta(jmSettings.getDouble("ui.springZeta", 0.88).toFloat())
+    fun setSpringZeta(v: Float) { jmSettings.put("ui.springZeta", DrawerSpec.clampZeta(v).toDouble()) }
+    fun springOmega(): Float = DrawerSpec.clampOmega(jmSettings.getDouble("ui.springOmega", 7.1).toFloat())
+    fun setSpringOmega(v: Float) { jmSettings.put("ui.springOmega", DrawerSpec.clampOmega(v).toDouble()) }
     fun setLo(k: String, o: Boolean) { if (k.isNotBlank()) updMeta { if (o == (k in it.lo)) it else it.copy(lo = if (o) it.lo + k else it.lo - k) } }
     fun updMeta(f: (FcmMeta) -> FcmMeta): FcmMeta = synchronized(ML) { f(fcmMeta()).also { notifPrefs.edit().putString("fcm_m", gson.toJson(it)).commit() } }
     fun activeSessions(): LinkedHashMap<String, SessionData> = LinkedHashMap<String, SessionData>().apply {
@@ -436,7 +437,7 @@ class SessionStore(context: Context) {
         private const val KEY_SENT_MAILS = "local_sent_mails"
         private const val KEY_MAILCACHE = "mailcache|"
         private const val KEY_ADDRBOOK = "addrbook|"
-        private const val MAIL_SNAPSHOT_VERSION = 1
+        internal const val MAIL_SNAPSHOT_VERSION = 1
         private const val MAX_SNAPSHOT_BUCKETS = 8
         private const val MAIL_SNAPSHOT_TTL_MS = 7L * 24 * 60 * 60 * 1000
         private const val KEY_SAVED_ACCOUNTS = "saved_accounts"

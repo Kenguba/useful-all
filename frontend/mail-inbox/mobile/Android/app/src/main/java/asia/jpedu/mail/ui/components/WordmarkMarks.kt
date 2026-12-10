@@ -40,25 +40,22 @@ private class WElem(
 
 private class WMark(val grads: List<WGrad>, val elems: List<WElem>, val centerX: Float)
 
+private fun parseGrads(gLine: String): List<WGrad> = if (gLine.isBlank()) emptyList() else gLine.split(';').map { g ->
+    val parts = g.split(',')
+    val stops = parts.drop(4).map { val kv = it.split(':'); kv[0].toFloat() to Color(("FF" + kv[1]).toLong(16).toInt()) }
+    WGrad(parts[0].toFloat(), parts[1].toFloat(), parts[2].toFloat(), parts[3].toFloat(), stops)
+}
+
+private val defaultGrads: List<WGrad> by lazy { parseGrads(WORDMARK_DEFAULT_GRADS) }
 private val markCache = arrayOfNulls<WMark>(WORDMARK_MARKS.size)
 
 private fun parseMark(index: Int): WMark {
     markCache[index]?.let { return it }
     val lines = WORDMARK_MARKS[index].trim().split('\n')
-    val grads = mutableListOf<WGrad>()
-    val gLine = lines.first()
-    if (gLine.isNotBlank()) {
-        for (g in gLine.split(';')) {
-            val parts = g.split(',')
-            val stops = parts.drop(4).map {
-                val kv = it.split(':')
-                kv[0].toFloat() to Color(("FF" + kv[1]).toLong(16).toInt())
-            }
-            grads += WGrad(parts[0].toFloat(), parts[1].toFloat(), parts[2].toFloat(), parts[3].toFloat(), stops)
-        }
-    }
+    val hasCustomGrad = lines.first().let { it.isNotEmpty() && '\t' !in it }
+    val grads = if (hasCustomGrad) parseGrads(lines.first()) else defaultGrads
     val elems = mutableListOf<WElem>()
-    for (line in lines.drop(1)) {
+    for (line in if (hasCustomGrad) lines.drop(1) else lines) {
         if (line.isBlank()) continue
         val f = line.split('\t')
         fun numArr(s: String) = s.split(',').map { it.toFloat() }.toFloatArray()

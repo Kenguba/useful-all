@@ -815,7 +815,7 @@ private fun SwipeLinePageCard(
         Column(modifier = Modifier.combinedClickable(onClick = onTap, onLongClick = onTap)) {
             Box(modifier = Modifier.fillMaxWidth()) {
                 MailListRow(
-                    mail = sample.copy(senderName = title, isUnread = false), showRecipientBadge = false, isStarred = false, isSelected = false,
+                    mail = sample.copy(senderName = title, isUnread = false), isStarred = false, isSelected = false,
                     isSelectionMode = false, onClick = onTap, onLongClick = onTap, onAvatarClick = {}, onStarClick = {}, sampleMode = true
                 )
                 if (ownPercent != null && !selected) {

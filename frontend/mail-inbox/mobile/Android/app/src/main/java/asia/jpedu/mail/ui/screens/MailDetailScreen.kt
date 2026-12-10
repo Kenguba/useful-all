@@ -94,7 +94,6 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.FileProvider
-import asia.jpedu.mail.data.model.AuthMode
 import asia.jpedu.mail.data.model.DefaultMailView
 import asia.jpedu.mail.data.model.MailAttachment
 import asia.jpedu.mail.data.model.ParsedMail
@@ -116,7 +115,6 @@ private enum class BodyViewMode {
 @Composable
 fun MailDetailScreen(
     mail: ParsedMail,
-    authMode: AuthMode,
     readStatusEnabled: Boolean,
     isStarred: Boolean,
     defaultMailView: DefaultMailView,
