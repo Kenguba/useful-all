@@ -62,16 +62,16 @@ import kotlin.math.sign
 // internal),抽屉只能整段动画弹开、无法跟手;这里用 foundation 公开的 AnchoredDraggableState 自建宿主,
 // 对外语义与原 DrawerState 对齐(open/close 走动画、isOpen 看当前锚点值),闸门拖拽改走
 // dispatchDrag/settleDrag 直接驱动偏移,实现 1:1 跟手(修改 19.5 起闸门先读位移、后 consume)。
-/** 灵敏度(0..100,默认 50)到去留位置线的分段线性映射:0 → 0.5、50 → 0.32、100 → 0.2333。 */
+/** 灵敏度(0..100,默认 50)到去留位置线的分段线性映射:0 → 0.5、50 → 0.06、100 → 0.03。 */
 internal fun drawerSensitivityFraction(sensitivity: Int): Float {
     val s = sensitivity.coerceIn(0, 100)
-    return if (s <= 50) 0.5f - 0.0036f * s else 0.32f - 0.001734f * (s - 50)
+    return if (s <= 50) 0.5f - 0.0088f * s else 0.06f - 0.0006f * (s - 50)
 }
 
-/** 灵敏度到去留速度线(dp/s)的分段线性映射:0 → 500、50 → 260、100 → 150。 */
+/** 灵敏度到去留速度线(dp/s)的分段线性映射:0 → 500、50 → 60、100 → 30。 */
 internal fun drawerSensitivityVelocityDp(sensitivity: Int): Float {
     val s = sensitivity.coerceIn(0, 100)
-    return if (s <= 50) 500f - 4.8f * s else 260f - 2.2f * (s - 50)
+    return if (s <= 50) 500f - 8.8f * s else 60f - 0.6f * (s - 50)
 }
 enum class FollowDrawerValue { Closed, Open }
 

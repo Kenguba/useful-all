@@ -452,12 +452,13 @@ fun MainScreen(
         })
         else -> ({})
     }
+    val back: (() -> Unit) -> () -> Unit = { fn -> { pageBackState.triggerCommit(fn) } }
     PagePredictiveBack(
         enabled = pageBackLayer != null,
         state = pageBackState,
         springZeta = state.springZeta,
         springOmega = state.springOmega,
-        layerKey = pageBackLayer,
+        layerKey = pageBackLayer?.let { "$it:${folderLayerStack.size}:$activeOverlay" },
         onCommit = pageBackCommit
     )
 
@@ -774,7 +775,7 @@ fun MainScreen(
                 val layerListState = remember(idx, route) { LazyListState() }
                 val layerFabExpanded by remember(layerListState) { derivedStateOf { layerListState.firstVisibleItemIndex == 0 && layerListState.firstVisibleItemScrollOffset < 60 } }
                 IndependentLayerHost(pageBackState, backActive = pageBackLayer == "folder" && isTopFolder) {
-                    renderScaffold(layerListState, layerFabExpanded, route, true, !isTopFolder, popFolderLayer)
+                    renderScaffold(layerListState, layerFabExpanded, route, true, !isTopFolder, back(popFolderLayer))
                 }
             }
             if (activeOverlay != TopOverlayScreen.MAIN) {
@@ -784,7 +785,7 @@ fun MainScreen(
                     DataPreviewScreen(
                         state = state,
                         snackbarHostState = snackbarHostState,
-                        onBack = { viewModel.closeAdminCenter() },
+                        onBack = back { viewModel.closeAdminCenter() },
                         onRefreshStats = { viewModel.refreshAdminStatistics(userInitiated = true) }
                     )
                 }
@@ -792,23 +793,23 @@ fun MainScreen(
                     SenderBalanceListScreen(
                         state = state,
                         snackbarHostState = snackbarHostState,
-                        onBack = { viewModel.closeSenderBalances() },
+                        onBack = back { viewModel.closeSenderBalances() },
                         onRefresh = { viewModel.refreshSenderBalances(isRefresh = true) },
                         onEditSender = { item -> viewModel.openSenderConfig(item.address, item) }
                     )
                 }
                 TopOverlayScreen.ADMIN_SYSTEM_SETTINGS -> AdminSystemSettingsScreen(
-                    state, snackbarHostState, { viewModel.closeAdminSystemSettings() },
+                    state, snackbarHostState, back { viewModel.closeAdminSystemSettings() },
                     { viewModel.refreshAdminUserSettings(it) }, { viewModel.saveAdminUserSettings(it) },
                     { viewModel.refreshAdminAccountSettings(it) }, { viewModel.saveAdminAccountSettings(it) },
                     { viewModel.refreshAdminIpBlacklistSettings(it) }, { viewModel.saveAdminIpBlacklistSettings(it) }
                 )
-                TopOverlayScreen.ADMIN_USERS -> AdminUsersScreen(state, snackbarHostState, viewModel)
+                TopOverlayScreen.ADMIN_USERS -> AdminUsersScreen(state, snackbarHostState, viewModel, back { viewModel.closeAdminUsers() })
                 TopOverlayScreen.SETTINGS -> {
                     SettingsScreen(
                         state = state,
                         snackbarHostState = snackbarHostState,
-                        onBack = { viewModel.closeSettings() },
+                        onBack = back { viewModel.closeSettings() },
                         onUpdatePreferences = { viewModel.updatePreferences(it) },
                         onClearAttachmentCache = { viewModel.clearAttachmentCache(context.cacheDir) }
                     )
@@ -825,7 +826,7 @@ fun MainScreen(
                         onDraftChange = { viewModel.updateDraft(it) },
                         onRequestSendAccess = { viewModel.requestSendMailAccess() },
                         onSend = { viewModel.sendMail() },
-                        onBack = { viewModel.closeCompose(saveCurrent = true) },
+                        onBack = back { viewModel.closeCompose(saveCurrent = true) },
                         onDiscard = { viewModel.discardDraft() }
                     )
                 }
@@ -834,7 +835,7 @@ fun MainScreen(
                     if (sent != null) {
                         SentMailDetailScreen(
                             item = sent,
-                            onBack = { viewModel.closeSentMail() },
+                            onBack = back { viewModel.closeSentMail() },
                             onDelete = { viewModel.deleteSentMail(sent) }
                         )
                     }
@@ -852,7 +853,7 @@ fun MainScreen(
                             isStarred = selected.id in state.starredIds,
                             defaultMailView = state.appPreferences.defaultMailView,
                             reloading = state.reloadingMailDetail,
-                            onBack = { viewModel.closeMailDetail() },
+                            onBack = back { viewModel.closeMailDetail() },
                             onDelete = {
                                 when {
                                     dTrash || dSpam -> viewModel.permanentlyDeleteMail(selected)
@@ -1076,7 +1077,7 @@ fun MainScreen(
                         avatarLabel = avatarLabel,
                         initialAccountsExpanded = viewModel.isAccountsExpanded(),
                         onAccountsExpandedChange = viewModel::setAccountsExpanded,
-                        onDismiss = closeAccountOverlays,
+                        onDismiss = back(closeAccountOverlays),
                         onSwitchAccount = { acc ->
                             closeAccountOverlays()
                             viewModel.switchAccount(acc)
@@ -1098,7 +1099,7 @@ fun MainScreen(
                 IndependentLayerHost(pageBackState, backActive = pageBackLayer == "manage") {
                     ManageAccountsScreen(
                         state = state,
-                        onBack = { showManageAccounts = false },
+                        onBack = back { showManageAccounts = false },
                         onAddAccount = {
                             addAccountAttempted = false
                             addAccountWasLoading = false
@@ -1114,7 +1115,7 @@ fun MainScreen(
                     AccountSettingsScreen(
                         state = state,
                         avatarLabel = avatarLabel,
-                        onBack = { showAccountSettings = false },
+                        onBack = back { showAccountSettings = false },
                         onToggleNotif = viewModel::setCurrentAccountNotifEnabled,
                         onLogout = {
                             closeAccountOverlays()
@@ -1160,7 +1161,7 @@ fun MainScreen(
                             addAccountAttempted = true
                             viewModel.loginUserBoundAddress(b, u, id, c)
                         },
-                        onBack = { showAddAccount = false }
+                        onBack = back { showAddAccount = false }
                     )
                 }
             }
@@ -1172,8 +1173,8 @@ fun MainScreen(
                         ratios = state.drawerRatios,
                         onModeChange = { viewModel.setDrawerMode(it) },
                         onRatioChange = { k, v -> viewModel.setDrawerRatio(k, v) },
-                        onExperience = { showDrawerModePage = false },
-                        onBack = { showDrawerModePage = false }
+                        onExperience = back { showDrawerModePage = false },
+                        onBack = back { showDrawerModePage = false }
                     )
                 }
             }
@@ -1191,7 +1192,7 @@ fun MainScreen(
                         springOmega = state.springOmega,
                         onZetaChange = { viewModel.setSpringZeta(it) },
                         onOmegaChange = { viewModel.setSpringOmega(it) },
-                        onBack = { showSwipeLinePage = false }
+                        onBack = back { showSwipeLinePage = false }
                     )
                 }
             }

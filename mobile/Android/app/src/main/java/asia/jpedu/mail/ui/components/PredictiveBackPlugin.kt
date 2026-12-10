@@ -5,7 +5,6 @@ import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -14,6 +13,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -67,11 +67,7 @@ fun DrawerPredictiveBack(
 
 /** 批次二:页面层。参数单点＋位移策略＋进度状态＋托管器,与抽屉层同一手势契约。 */
 object PredictiveBackSpec {
-    /** 全屏页偷看推满时原页剩余可见宽度(物理像素,共用口径,ken 定 32px;与间距档位的 dp 不是一回事)。 */
     const val PEEK_REMAIN_PX: Float = 32f
-
-    /** 提交补完时长(毫秒):松手后先把进度顺势补满再切换状态,消除回弹闪跳。 */
-    const val COMMIT_ANIM_MILLIS: Int = 150
     const val VERTICAL_FRACTION: Float = 0.5f
 }
 
@@ -81,8 +77,7 @@ interface PageBackTransform {
 }
 
 object HorizontalPageTransform : PageBackTransform {
-    override fun dx(progress: Float, width: Float): Float =
-        progress * (width - PredictiveBackSpec.PEEK_REMAIN_PX).coerceAtLeast(0f)
+    override fun dx(progress: Float, width: Float): Float = progress * width
 }
 
 object VerticalPageTransform : PageBackTransform {
@@ -94,6 +89,18 @@ class PagePredictiveBackState {
     val progressState: MutableFloatState = mutableFloatStateOf(0f)
     internal val animatable: Animatable<Float, AnimationVector1D> = Animatable(0f)
     internal var cancelJob: Job? = null
+    internal var commitJob: Job? = null
+    internal var widthPx: Float = 0f
+    internal var committing: Boolean = false
+    internal var onTriggerCommit: (() -> Unit)? = null
+    fun triggerCommit(fallback: () -> Unit) { onTriggerCommit?.invoke() ?: fallback() }
+}
+
+private suspend fun PagePredictiveBackState.animateSpring(target: Float, zeta: Float, omega: Float) {
+    animatable.snapTo(progressState.floatValue)
+    val z = if (zeta.isFinite()) zeta.coerceIn(0.2f, 1.2f) else 0.88f
+    val w = if (omega.isFinite()) omega.coerceIn(3f, 14f) else 7.1f
+    animatable.animateTo(target, spring(dampingRatio = z, stiffness = w * w)) { progressState.floatValue = value }
 }
 
 @Composable
@@ -106,9 +113,10 @@ fun Modifier.predictiveBackTransform(
 ): Modifier {
     if (!active) return this
     return graphicsLayer {
+        state.widthPx = size.width
         val p = state.progressState.floatValue
-        translationX = transform.dx(p, size.width.toFloat())
-        translationY = transform.dy(p, size.height.toFloat())
+        translationX = transform.dx(p, size.width)
+        translationY = transform.dy(p, size.height)
     }
 }
 
@@ -124,42 +132,33 @@ fun PagePredictiveBack(
     val scope = rememberCoroutineScope()
     val currentOnCommit by rememberUpdatedState(onCommit)
     var inGesture by remember { mutableStateOf(false) }
+    SideEffect {
+        state.onTriggerCommit = if (enabled) ({
+            if (!state.committing) {
+                state.committing = true; state.cancelJob?.cancel()
+                state.commitJob = scope.launch { state.animateSpring(1f, springZeta, springOmega); currentOnCommit() }
+            }
+        }) else null
+    }
     LaunchedEffect(layerKey) {
-        state.progressState.floatValue = 0f
-        state.animatable.snapTo(0f)
+        state.commitJob?.cancel(); state.cancelJob?.cancel(); state.committing = false
+        state.progressState.floatValue = 0f; state.animatable.snapTo(0f)
     }
     PredictiveBackHandler(enabled = enabled || inGesture) { progress: Flow<BackEventCompat> ->
-        inGesture = true
-        state.cancelJob?.cancel()
+        inGesture = true; state.cancelJob?.cancel()
         var sawProgress = false
         try {
             progress.collect { ev ->
                 sawProgress = true
-                state.progressState.floatValue = ev.progress.coerceIn(0f, 1f)
+                val s = if (state.widthPx > 0f) (1f - PredictiveBackSpec.PEEK_REMAIN_PX / state.widthPx).coerceAtLeast(0f) else 1f
+                state.progressState.floatValue = ev.progress.coerceIn(0f, 1f) * s
             }
-            if (sawProgress) {
-                val from = state.progressState.floatValue
-                state.animatable.snapTo(from)
-                state.animatable.animateTo(1f, tween(PredictiveBackSpec.COMMIT_ANIM_MILLIS)) {
-                    state.progressState.floatValue = value
-                }
+            if (!state.committing) {
+                state.committing = true; state.animateSpring(1f, springZeta, springOmega); currentOnCommit()
             }
-            currentOnCommit()
         } catch (_: CancellationException) {
-            if (sawProgress) {
-                val from = state.progressState.floatValue
-                state.cancelJob = scope.launch {
-                    state.animatable.snapTo(from)
-                    val z = if (springZeta.isFinite()) springZeta.coerceIn(0.2f, 1.2f) else 0.88f
-                    val w = if (springOmega.isFinite()) springOmega.coerceIn(3f, 14f) else 7.1f
-                    state.animatable.animateTo(
-                        0f,
-                        spring(dampingRatio = z, stiffness = w * w)
-                    ) { state.progressState.floatValue = value }
-                }
-            } else {
-                state.progressState.floatValue = 0f
-            }
+            if (sawProgress) state.cancelJob = scope.launch { state.animateSpring(0f, springZeta, springOmega) }
+            else state.progressState.floatValue = 0f
         } finally {
             inGesture = false
         }

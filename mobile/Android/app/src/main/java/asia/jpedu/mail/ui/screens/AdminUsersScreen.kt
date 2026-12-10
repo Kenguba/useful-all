@@ -37,7 +37,8 @@ import asia.jpedu.mail.ui.viewmodel.JmailViewModel
 internal fun AdminUsersScreen(
   state: JmailUiState,
   snackbarHostState: SnackbarHostState,
-  viewModel: JmailViewModel
+  viewModel: JmailViewModel,
+  onBack: () -> Unit
 ) {
   var queryDraft by remember { mutableStateOf(state.adminUsersQuery) }
   var showCreateDialog by remember { mutableStateOf(false) }
@@ -51,7 +52,7 @@ internal fun AdminUsersScreen(
     topBar = {
       MyTopAppBar(
         title = "用户管理",
-        onBack = { viewModel.closeAdminUsers() },
+        onBack = onBack,
         actions = {
           IconButton(enabled = !state.adminUsersLoading && !state.adminUsersRefreshing, onClick = { viewModel.refreshAdminUsers(true, queryDraft) }) {
             Icon(Icons.Default.Refresh, "刷新用户")
