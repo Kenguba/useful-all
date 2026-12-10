@@ -6,10 +6,7 @@ import android.content.Context
 import android.webkit.WebSettings
 import android.webkit.WebView
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -20,11 +17,6 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -115,7 +107,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -168,6 +159,8 @@ import asia.jpedu.mail.ui.components.drawWordmarkMark
 import asia.jpedu.mail.ui.components.DrawerSpec
 import asia.jpedu.mail.ui.components.DrawerPredictiveBack
 import asia.jpedu.mail.ui.components.HorizontalPageTransform
+import asia.jpedu.mail.ui.components.PageBackTransform
+import asia.jpedu.mail.ui.components.PagePredictiveBackState
 import asia.jpedu.mail.ui.components.PagePredictiveBack
 import asia.jpedu.mail.ui.components.VerticalPageTransform
 import asia.jpedu.mail.ui.components.predictiveBackTransform
@@ -199,7 +192,6 @@ import asia.jpedu.mail.ui.viewmodel.MailFolderState
 import asia.jpedu.mail.ui.viewmodel.MailQuickFilter
 import asia.jpedu.mail.ui.viewmodel.MainTab
 import asia.jpedu.mail.ui.viewmodel.swipeLinePercentFor
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.PI
@@ -217,6 +209,29 @@ private enum class TopOverlayScreen {
     COMPOSE,
     MAIL_DETAIL,
     SENT_DETAIL
+}
+
+private sealed interface FolderRoute {
+    data class Folder(val folder: DrawerFolder, val mailboxFilter: String? = null) : FolderRoute
+    data object Mailboxes : FolderRoute
+}
+
+@Composable
+private fun IndependentLayerHost(
+    pageBackState: PagePredictiveBackState,
+    backActive: Boolean,
+    transform: PageBackTransform = HorizontalPageTransform,
+    content: @Composable () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .predictiveBackTransform(pageBackState, transform, active = backActive)
+            .pointerInput(Unit) {}
+    ) {
+        content()
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -252,13 +267,12 @@ fun MainScreen(
     var pendingPermDeleteMail by remember { mutableStateOf<ParsedMail?>(null) }
     var showBatchPermDeleteConfirm by remember { mutableStateOf(false) }
     var showEmptyTrashConfirm by remember { mutableStateOf(false) }
-    var backToDrawer by remember { mutableStateOf(false) }
     var showSwipeLinePage by remember { mutableStateOf(false) }
     var showDrawerModePage by remember { mutableStateOf(false) }
-    var closingDrawerModePage by remember { mutableStateOf(false) }
-    val closeDrawerModePage: () -> Unit = { if (showDrawerModePage && !closingDrawerModePage) closingDrawerModePage = true }
+    var folderLayerStack by remember { mutableStateOf<List<FolderRoute>>(emptyList()) }
+    var frozenBaseRoute by remember { mutableStateOf<FolderRoute>(FolderRoute.Folder(DrawerFolder.ALL_MAIL)) }
 
-    LaunchedEffect(state.overlayDismissSeq) { if (state.overlayDismissSeq > 0L) { closeAccountOverlays(); showCreateDialog = false; showSwipeLinePage = false; showDrawerModePage = false; closingDrawerModePage = false; pendingDeleteMailbox = null; pendingClearInboxMailbox = null; pendingClearSentMailbox = null; showDeleteCurrentAddressConfirm = false; pendingPermDeleteMail = null; showBatchPermDeleteConfirm = false; showEmptyTrashConfirm = false; backToDrawer = false; drawerState.close() } }
+    LaunchedEffect(state.overlayDismissSeq) { if (state.overlayDismissSeq > 0L) { closeAccountOverlays(); folderLayerStack = emptyList(); showCreateDialog = false; showSwipeLinePage = false; showDrawerModePage = false; pendingDeleteMailbox = null; pendingClearInboxMailbox = null; pendingClearSentMailbox = null; showDeleteCurrentAddressConfirm = false; pendingPermDeleteMail = null; showBatchPermDeleteConfirm = false; showEmptyTrashConfirm = false; drawerState.close() } }
     LaunchedEffect(showAddAccount, state.authLoading, state.authError) {
         if (!showAddAccount) {
             addAccountWasLoading = false
@@ -321,10 +335,39 @@ fun MainScreen(
 
     val pageBackState = rememberPagePredictiveBackState()
 
+    val syncRouteToVm: (FolderRoute, Boolean) -> Unit = { route, isPop ->
+        when (route) {
+            is FolderRoute.Mailboxes -> {
+                if (isPop && state.activeMailboxFilter != null) viewModel.closeMailbox()
+                viewModel.selectTab(MainTab.MAILBOXES)
+            }
+            is FolderRoute.Folder -> when {
+                route.mailboxFilter != null -> viewModel.openMailbox(route.mailboxFilter)
+                isPop && route.folder == DrawerFolder.ALL_MAIL -> viewModel.returnToAllMail()
+                else -> viewModel.selectDrawerFolder(route.folder)
+            }
+        }
+    }
+    val pushFolderLayer: (FolderRoute) -> Unit = { route ->
+        closeAccountOverlays()
+        if (folderLayerStack.isEmpty()) {
+            frozenBaseRoute = if (isMailboxTab) FolderRoute.Mailboxes else FolderRoute.Folder(state.drawerFolder, state.activeMailboxFilter)
+        }
+        folderLayerStack = folderLayerStack + route
+        syncRouteToVm(route, false)
+    }
+    val popFolderLayer: () -> Unit = {
+        if (folderLayerStack.isNotEmpty()) {
+            val next = folderLayerStack.dropLast(1)
+            folderLayerStack = next
+            syncRouteToVm(next.lastOrNull() ?: frozenBaseRoute, true)
+        }
+    }
+
     // 预返回插件挂载条件(插件本体在 PredictiveBackPlugin.kt,手势闩锁收口在插件内):开关开、抽屉在场、且无更高层挡前
     val predictiveHandlesDrawer = state.predictiveBack && drawerState.isOpen &&
         !showSwipeLinePage && !showDrawerModePage && !showAddAccount && !showAccountSettings && !showManageAccounts &&
-        activeOverlay == TopOverlayScreen.MAIN
+        activeOverlay == TopOverlayScreen.MAIN && folderLayerStack.isEmpty()
 
     BackHandler(
         enabled = showSwipeLinePage ||
@@ -334,6 +377,7 @@ fun MainScreen(
             showManageAccounts ||
             showAccountPanel ||
             activeOverlay != TopOverlayScreen.MAIN ||
+            folderLayerStack.isNotEmpty() ||
             state.isSelectionMode ||
             inSingleMailboxView ||
             isMailboxTab ||
@@ -342,7 +386,7 @@ fun MainScreen(
     ) {
         when {
             showSwipeLinePage -> showSwipeLinePage = false
-            showDrawerModePage -> closeDrawerModePage()
+            showDrawerModePage -> showDrawerModePage = false
             showAddAccount -> showAddAccount = false
             showAccountSettings -> showAccountSettings = false
             showManageAccounts -> showManageAccounts = false
@@ -354,9 +398,10 @@ fun MainScreen(
             isAdmin && state.showAdminSystemSettingsScreen -> viewModel.closeAdminSystemSettings()
             isAdmin && state.showSenderBalancesScreen -> viewModel.closeSenderBalances()
             isAdmin && state.showAdminCenterScreen -> viewModel.closeAdminCenter()
+            state.isSelectionMode -> viewModel.clearSelection()
+            folderLayerStack.isNotEmpty() -> popFolderLayer()
             drawerState.isOpen -> scope.launch { drawerState.close() }
             showAccountPanel -> showAccountPanel = false
-            state.isSelectionMode -> viewModel.clearSelection()
             inSingleMailboxView -> viewModel.closeMailbox()
             isMailboxTab || state.drawerFolder != DrawerFolder.ALL_MAIL -> viewModel.returnToAllMail()
         }
@@ -368,6 +413,7 @@ fun MainScreen(
         onCommit = { scope.launch { drawerState.close() } }
     )
 
+    val drawerMoved by remember(drawerState) { derivedStateOf { drawerState.offset > 0f } }
     // 页面层预返回目标(插件第二批):与中央返回分支同序派生;抽屉在场且目标为面板/内容层时让位抽屉层
     val pageBackLayer = when {
         !state.predictiveBack -> null
@@ -377,16 +423,18 @@ fun MainScreen(
         showAccountSettings -> "accset"
         showManageAccounts -> "manage"
         activeOverlay != TopOverlayScreen.MAIN -> "overlay"
-        drawerState.offset > 0f -> null
+        folderLayerStack.isNotEmpty() && !state.isSelectionMode -> "folder"
+        drawerMoved -> null
         showAccountPanel -> "panel"
         else -> null
     }
     val pageBackCommit: () -> Unit = when (pageBackLayer) {
         "swipe" -> ({ showSwipeLinePage = false })
-        "mode" -> ({ closeDrawerModePage() })
+        "mode" -> ({ showDrawerModePage = false })
         "add" -> ({ showAddAccount = false })
         "accset" -> ({ showAccountSettings = false })
         "manage" -> ({ showManageAccounts = false })
+        "folder" -> popFolderLayer
         "panel" -> ({ showAccountPanel = false })
         "overlay" -> ({
             when (activeOverlay) {
@@ -411,25 +459,23 @@ fun MainScreen(
         onCommit = pageBackCommit
     )
 
-    LaunchedEffect(closingDrawerModePage) {
-        if (closingDrawerModePage) {
-            withFrameNanos { }
-            showDrawerModePage = false
-            closingDrawerModePage = false
-        }
-    }
-    LaunchedEffect(activeOverlay, showAccountPanel, showCreateDialog, showSwipeLinePage, showDrawerModePage) {
-        if (backToDrawer && activeOverlay == TopOverlayScreen.MAIN && !showAccountPanel && !showCreateDialog && !showSwipeLinePage && !showDrawerModePage) {
-            backToDrawer = false
-            withFrameNanos { }
-            drawerState.open()
-        }
-    }
-
-
-    // 侧边栏宿主仅包主内容/账号面板/分界线页;其余浮层与弹窗上提至同级上层,openFromDrawer 不关抽屉、下层全程静止,返回直落原抽屉
+    // 侧边栏宿主仅包主内容与账号面板;所有文件夹/列表/设置/分界线/管理页均上提至独立不透明上层,进页不关抽屉、下层全程静止,返回直落原抽屉
     val openFromDrawer: (() -> Unit) -> Unit = { open -> closeAccountOverlays(); open() }
-    val switchInDrawer: (() -> Unit) -> Unit = { act -> scope.launch { drawerState.close() }; closeAccountOverlays(); act() }
+    val renderScaffold: @Composable (LazyListState, Boolean, FolderRoute?, Boolean, Boolean, () -> Unit) -> Unit = { listSt, fabExp, routeOvr, isOvr, isFrz, onOvrBack ->
+        MainScaffoldContent(
+            context = context, state = state, viewModel = viewModel, drawerState = drawerState,
+            snackbarHostState = snackbarHostState, swipeResetSignal = swipeResetSignal,
+            mailListState = listSt, fabExpanded = fabExp, isAdmin = isAdmin,
+            inSingleMailboxView = if (routeOvr != null) routeOvr is FolderRoute.Folder && routeOvr.mailboxFilter != null else inSingleMailboxView,
+            avatarLabel = avatarLabel, canToggleRead = canToggleRead,
+            routeOverride = routeOvr, isOverlayLayer = isOvr, isFrozenLayer = isFrz, onOverlayBack = onOvrBack,
+            onOpenMailbox = { addr -> pushFolderLayer(FolderRoute.Folder(DrawerFolder.ALL_MAIL, addr)) },
+            onOpenCreateDialog = { showCreateDialog = true }, onOpenAccountPanel = { showAccountPanel = true },
+            onRequestDeleteMailbox = { pendingDeleteMailbox = it }, onRequestClearInbox = { pendingClearInboxMailbox = it },
+            onRequestClearSent = { pendingClearSentMailbox = it }, onRequestPermDeleteMail = { pendingPermDeleteMail = it },
+            onRequestBatchPermDelete = { showBatchPermDeleteConfirm = true }, onRequestEmptyTrash = { showEmptyTrashConfirm = true }
+        )
+    }
     // 面板宽按当前模式的宽度比例×屏宽(三档统一比例驱动,整页档默认 100 即全宽);FollowDrawer 锚点与 r 随此宽走。
     val drawerMode = FollowDrawerMode.fromKey(state.drawerMode)
     val drawerRatio = state.drawerRatios[drawerMode.key] ?: drawerMode.defaultRatio
@@ -546,7 +592,7 @@ fun MainScreen(
                         icon = { DrawerLineIcon(DrawerIconKind.INBOX, if (selAll) brandGreen else itemIconInk) },
                         badge = { if (state.allMailBadgeCount > 0) Text("${state.allMailBadgeCount}", fontSize = 12.sp, fontWeight = if (selAll) FontWeight.SemiBold else FontWeight.Medium, style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum")) },
                         selected = selAll,
-                        onClick = { switchInDrawer { viewModel.selectDrawerFolder(DrawerFolder.ALL_MAIL) } },
+                        onClick = { pushFolderLayer(FolderRoute.Folder(DrawerFolder.ALL_MAIL)) },
                         shape = navShape, colors = navColors, modifier = navMod
                     )
 
@@ -558,7 +604,7 @@ fun MainScreen(
                             if (state.starredIds.isNotEmpty()) Text("${state.starredIds.size}", fontSize = 12.sp, fontWeight = if (selStar) FontWeight.SemiBold else FontWeight.Medium, style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"))
                         },
                         selected = selStar,
-                        onClick = { switchInDrawer { viewModel.selectDrawerFolder(DrawerFolder.STARRED) } },
+                        onClick = { pushFolderLayer(FolderRoute.Folder(DrawerFolder.STARRED)) },
                         shape = navShape, colors = navColors, modifier = navMod
                     )
 
@@ -571,7 +617,7 @@ fun MainScreen(
                             if (count > 0) Text("$count", fontSize = 12.sp, fontWeight = if (selSent) FontWeight.SemiBold else FontWeight.Medium, style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"))
                         },
                         selected = selSent,
-                        onClick = { switchInDrawer { viewModel.selectDrawerFolder(DrawerFolder.SENT) } },
+                        onClick = { pushFolderLayer(FolderRoute.Folder(DrawerFolder.SENT)) },
                         shape = navShape, colors = navColors, modifier = navMod
                     )
 
@@ -589,7 +635,7 @@ fun MainScreen(
                         icon = { DrawerLineIcon(DrawerIconKind.SPAM, if (selSpam) brandGreen else itemIconInk) },
                         badge = { if (state.spamBadgeCount > 0) Text("${state.spamBadgeCount}", fontSize = 12.sp, fontWeight = if (selSpam) FontWeight.SemiBold else FontWeight.Medium, style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum")) },
                         selected = selSpam,
-                        onClick = { switchInDrawer { viewModel.selectDrawerFolder(DrawerFolder.SPAM) } },
+                        onClick = { pushFolderLayer(FolderRoute.Folder(DrawerFolder.SPAM)) },
                         shape = navShape, colors = navColors, modifier = navMod
                     )
                     val selTrash = !isMailboxTab && state.drawerFolder == DrawerFolder.TRASH
@@ -598,7 +644,7 @@ fun MainScreen(
                         icon = { DrawerLineIcon(DrawerIconKind.TRASH, if (selTrash) brandGreen else itemIconInk) },
                         badge = { if (state.trashBadgeCount > 0) Text("${state.trashBadgeCount}", fontSize = 12.sp, fontWeight = if (selTrash) FontWeight.SemiBold else FontWeight.Medium, style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum")) },
                         selected = selTrash,
-                        onClick = { switchInDrawer { viewModel.selectDrawerFolder(DrawerFolder.TRASH) } },
+                        onClick = { pushFolderLayer(FolderRoute.Folder(DrawerFolder.TRASH)) },
                         shape = navShape, colors = navColors, modifier = navMod
                     )
 
@@ -625,7 +671,7 @@ fun MainScreen(
                                 "邮箱列表",
                                 (state.adminStatistics?.addressCount ?: state.addressesTotal).takeIf { it > 0 }?.toString(),
                                 isMailboxTab,
-                                { switchInDrawer { viewModel.selectTab(MainTab.MAILBOXES) } }
+                                { pushFolderLayer(FolderRoute.Mailboxes) }
                             ) {
                                 DrawerLineIcon(DrawerIconKind.AT_SIGN, if (isMailboxTab) brandGreen else gridIconInk, 20.dp)
                             },
@@ -633,7 +679,7 @@ fun MainScreen(
                                 "未知邮件",
                                 state.unknownMailsTotal.takeIf { it > 0 }?.toString(),
                                 selUnknown,
-                                { switchInDrawer { viewModel.selectDrawerFolder(DrawerFolder.UNKNOWN_MAILS) } }
+                                { pushFolderLayer(FolderRoute.Folder(DrawerFolder.UNKNOWN_MAILS)) }
                             ) {
                                 DrawerLineIcon(DrawerIconKind.UNKNOWN, if (selUnknown) brandGreen else gridIconInk, 20.dp)
                             },
@@ -690,7 +736,7 @@ fun MainScreen(
                         label = { Text("滑动分界线", fontSize = 14.5.sp, fontWeight = FontWeight.Normal) },
                         icon = { DrawerLineIcon(DrawerIconKind.SWIPE_LINE, itemIconInk) },
                         selected = false,
-                        onClick = { scope.launch { drawerState.close(); backToDrawer = true; closeAccountOverlays(); showSwipeLinePage = true } },
+                        onClick = { openFromDrawer { showSwipeLinePage = true } },
                         shape = navShape, colors = navColors, modifier = navMod
                     )
 
@@ -715,103 +761,45 @@ fun MainScreen(
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             // 主内容常驻底层(预返回第二批偷看前提):内容层打开时列表不销毁、滚动位置不丢
-            MainScaffoldContent(
-                context = context,
-                state = state,
-                viewModel = viewModel,
-                drawerState = drawerState,
-                snackbarHostState = snackbarHostState,
-                swipeResetSignal = swipeResetSignal,
-                mailListState = activeMailListState,
-                fabExpanded = fabExpanded,
-                isAdmin = isAdmin,
-                inSingleMailboxView = inSingleMailboxView,
-                avatarLabel = avatarLabel,
-                canToggleRead = canToggleRead,
-                onOpenCreateDialog = { showCreateDialog = true },
-                onOpenAccountPanel = { showAccountPanel = true },
-                onRequestDeleteMailbox = { pendingDeleteMailbox = it },
-                onRequestClearInbox = { pendingClearInboxMailbox = it },
-                onRequestClearSent = { pendingClearSentMailbox = it },
-                onRequestPermDeleteMail = { pendingPermDeleteMail = it },
-                onRequestBatchPermDelete = { showBatchPermDeleteConfirm = true },
-                onRequestEmptyTrash = { showEmptyTrashConfirm = true }
-            )
-            AnimatedVisibility(
-                visible = showAccountPanel,
-                enter = fadeIn() + slideInVertically { it / 20 },
-                exit = if (pageBackState.suppressExit) ExitTransition.None else fadeOut() + slideOutVertically { it / 20 }
-            ) {
-                Box(modifier = Modifier.predictiveBackTransform(pageBackState, VerticalPageTransform, active = pageBackLayer == "panel")) {
-                AccountPanelDialog(
-                    state = state,
-                    drawerState = drawerState,
-                    avatarLabel = avatarLabel,
-                    initialAccountsExpanded = viewModel.isAccountsExpanded(),
-                    onAccountsExpandedChange = viewModel::setAccountsExpanded,
-                    onDismiss = closeAccountOverlays,
-                    onSwitchAccount = { acc ->
-                        closeAccountOverlays()
-                        viewModel.switchAccount(acc)
-                    },
-                    onAddAccount = {
-                        addAccountAttempted = false
-                        addAccountWasLoading = false
-                        showAddAccount = true
-                    },
-                    onOpenManageAccounts = { showManageAccounts = true },
-                    onOpenAccountSettings = { showAccountSettings = true },
-                    onRefreshStats = { viewModel.refreshAdminStatistics(userInitiated = true) },
-                    onRequestSendAccess = { viewModel.requestSendMailAccess() }
-                )
+            renderScaffold(activeMailListState, fabExpanded, if (folderLayerStack.isNotEmpty()) frozenBaseRoute else null, false, folderLayerStack.isNotEmpty()) {}
+            if (showAccountPanel) {
+                IndependentLayerHost(pageBackState, backActive = pageBackLayer == "panel", transform = VerticalPageTransform) {
+                    AccountPanelDialog(
+                        state = state,
+                        drawerState = drawerState,
+                        avatarLabel = avatarLabel,
+                        initialAccountsExpanded = viewModel.isAccountsExpanded(),
+                        onAccountsExpandedChange = viewModel::setAccountsExpanded,
+                        onDismiss = closeAccountOverlays,
+                        onSwitchAccount = { acc ->
+                            closeAccountOverlays()
+                            viewModel.switchAccount(acc)
+                        },
+                        onAddAccount = {
+                            addAccountAttempted = false
+                            addAccountWasLoading = false
+                            showAddAccount = true
+                        },
+                        onOpenManageAccounts = { showManageAccounts = true },
+                        onOpenAccountSettings = { showAccountSettings = true },
+                        onRefreshStats = { viewModel.refreshAdminStatistics(userInitiated = true) },
+                        onRequestSendAccess = { viewModel.requestSendMailAccess() }
+                    )
                 }
             }
-
-            if (showSwipeLinePage) {
-                Box(modifier = Modifier.predictiveBackTransform(pageBackState, HorizontalPageTransform, active = pageBackLayer == "swipe")) {
-                SwipeLineSettingsScreen(
-                    globalPercent = state.swipeLinePercent,
-                    pagePercents = state.swipeLinePercents,
-                    onPercentChange = { pageKey, v -> viewModel.setSwipeLinePercent(pageKey, v) },
-                    onClearPagePercent = { viewModel.clearSwipeLinePercent(it) },
-                    sensitivity = state.drawerSensitivity,
-                    onSensitivityChange = { viewModel.setDrawerSensitivity(it) },
-                    springZeta = state.springZeta,
-                    springOmega = state.springOmega,
-                    onZetaChange = { viewModel.setSpringZeta(it) },
-                    onOmegaChange = { viewModel.setSpringOmega(it) },
-                    onBack = { showSwipeLinePage = false },
-                    drawerState = drawerState
-                )
-                }
-            }
-
         }
     }
-            AnimatedContent(
-            targetState = activeOverlay,
-            transitionSpec = {
-                val isForward = (targetState != TopOverlayScreen.MAIN && initialState == TopOverlayScreen.MAIN) ||
-                    (initialState == TopOverlayScreen.DATA_PREVIEW && (targetState == TopOverlayScreen.SENDER_BALANCES || targetState == TopOverlayScreen.ADMIN_SYSTEM_SETTINGS || targetState == TopOverlayScreen.ADMIN_USERS))
-                val isBackward = (targetState == TopOverlayScreen.MAIN && initialState != TopOverlayScreen.MAIN) ||
-                    ((initialState == TopOverlayScreen.SENDER_BALANCES || initialState == TopOverlayScreen.ADMIN_SYSTEM_SETTINGS || initialState == TopOverlayScreen.ADMIN_USERS) && targetState == TopOverlayScreen.DATA_PREVIEW)
-                if (isForward) {
-                    (slideInHorizontally { it / 6 } + fadeIn()) togetherWith fadeOut()
-                } else if (isBackward) {
-                    if (pageBackState.suppressExit) EnterTransition.None togetherWith ExitTransition.None
-                    else fadeIn() togetherWith (slideOutHorizontally { it / 6 } + fadeOut())
-                } else {
-                    fadeIn() togetherWith fadeOut()
+            folderLayerStack.forEachIndexed { idx, route ->
+                val isTopFolder = idx == folderLayerStack.lastIndex
+                val layerListState = remember(idx, route) { LazyListState() }
+                val layerFabExpanded by remember(layerListState) { derivedStateOf { layerListState.firstVisibleItemIndex == 0 && layerListState.firstVisibleItemScrollOffset < 60 } }
+                IndependentLayerHost(pageBackState, backActive = pageBackLayer == "folder" && isTopFolder) {
+                    renderScaffold(layerListState, layerFabExpanded, route, true, !isTopFolder, popFolderLayer)
                 }
-            },
-            label = "jmail_overlay_transition"
-        ) { screen ->
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .predictiveBackTransform(pageBackState, HorizontalPageTransform, active = pageBackLayer == "overlay" && screen != TopOverlayScreen.MAIN)
-            ) {
-            when (screen) {
+            }
+            if (activeOverlay != TopOverlayScreen.MAIN) {
+                IndependentLayerHost(pageBackState, backActive = pageBackLayer == "overlay") {
+            when (activeOverlay) {
                 TopOverlayScreen.DATA_PREVIEW -> {
                     DataPreviewScreen(
                         state = state,
@@ -906,12 +894,10 @@ fun MainScreen(
                         )
                     }
                 }
-                TopOverlayScreen.MAIN -> {
-                    // 主内容已常驻底层,本层不重复渲染
+                TopOverlayScreen.MAIN -> Unit
+            }
                 }
             }
-            }
-        }
 
         if (showCreateDialog) {
             CreateMailboxDialog(
@@ -1103,51 +1089,38 @@ fun MainScreen(
             )
         }
 
-            val subExit = if (pageBackState.suppressExit) ExitTransition.None else fadeOut() + slideOutHorizontally { it / 6 }
-            AnimatedVisibility(
-                visible = showManageAccounts,
-                enter = fadeIn() + slideInHorizontally { it / 6 },
-                exit = subExit
-            ) {
-                Box(modifier = Modifier.predictiveBackTransform(pageBackState, HorizontalPageTransform, active = pageBackLayer == "manage")) {
-                ManageAccountsScreen(
-                    state = state,
-                    onBack = { showManageAccounts = false },
-                    onAddAccount = {
-                        addAccountAttempted = false
-                        addAccountWasLoading = false
-                        showAddAccount = true
-                    },
-                    onRemoveAccount = { acc, isCurrent -> if (isCurrent) closeAccountOverlays(); viewModel.removeSavedAccount(acc.id) }
-                )
+            if (showManageAccounts) {
+                IndependentLayerHost(pageBackState, backActive = pageBackLayer == "manage") {
+                    ManageAccountsScreen(
+                        state = state,
+                        onBack = { showManageAccounts = false },
+                        onAddAccount = {
+                            addAccountAttempted = false
+                            addAccountWasLoading = false
+                            showAddAccount = true
+                        },
+                        onRemoveAccount = { acc, isCurrent -> if (isCurrent) closeAccountOverlays(); viewModel.removeSavedAccount(acc.id) }
+                    )
                 }
             }
 
-            AnimatedVisibility(
-                visible = showAccountSettings,
-                enter = fadeIn() + slideInHorizontally { it / 6 },
-                exit = subExit
-            ) {
-                Box(modifier = Modifier.predictiveBackTransform(pageBackState, HorizontalPageTransform, active = pageBackLayer == "accset")) {
-                AccountSettingsScreen(
-                    state = state,
-                    avatarLabel = avatarLabel,
-                    onBack = { showAccountSettings = false },
-                    onToggleNotif = viewModel::setCurrentAccountNotifEnabled,
-                    onLogout = {
-                        closeAccountOverlays()
-                        viewModel.logout()
-                    },
-                    onDeleteCurrentAddress = { showDeleteCurrentAddressConfirm = true }
-                )
+            if (showAccountSettings) {
+                IndependentLayerHost(pageBackState, backActive = pageBackLayer == "accset") {
+                    AccountSettingsScreen(
+                        state = state,
+                        avatarLabel = avatarLabel,
+                        onBack = { showAccountSettings = false },
+                        onToggleNotif = viewModel::setCurrentAccountNotifEnabled,
+                        onLogout = {
+                            closeAccountOverlays()
+                            viewModel.logout()
+                        },
+                        onDeleteCurrentAddress = { showDeleteCurrentAddressConfirm = true }
+                    )
                 }
             }
 
-            AnimatedVisibility(
-                visible = showAddAccount,
-                enter = fadeIn() + slideInHorizontally { it / 6 },
-                exit = subExit
-            ) {
+            if (showAddAccount) {
                 val blankSession = remember(state.session.baseUrl, state.session.customAuth, state.session.authMode) {
                     SessionData(
                         authMode = state.session.authMode,
@@ -1155,12 +1128,7 @@ fun MainScreen(
                         customAuth = state.session.customAuth
                     )
                 }
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .predictiveBackTransform(pageBackState, HorizontalPageTransform, active = pageBackLayer == "add")
-                        .clickable(remember { MutableInteractionSource() }, null) {}
-                ) {
+                IndependentLayerHost(pageBackState, backActive = pageBackLayer == "add") {
                     LoginScreen(
                         initialSession = blankSession,
                         openSettings = state.openSettings,
@@ -1194,16 +1162,34 @@ fun MainScreen(
             }
 
             if (showDrawerModePage) {
-                Box(modifier = Modifier.predictiveBackTransform(pageBackState, HorizontalPageTransform, active = pageBackLayer == "mode")) {
-                DrawerModeSettingsScreen(
-                    modeKey = state.drawerMode,
-                    ratios = state.drawerRatios,
-                    onModeChange = { viewModel.setDrawerMode(it) },
-                    onRatioChange = { k, v -> viewModel.setDrawerRatio(k, v) },
-                    onExperience = closeDrawerModePage,
-                    onBack = closeDrawerModePage,
-                    paused = closingDrawerModePage
-                )
+                IndependentLayerHost(pageBackState, backActive = pageBackLayer == "mode") {
+                    DrawerModeSettingsScreen(
+                        modeKey = state.drawerMode,
+                        ratios = state.drawerRatios,
+                        onModeChange = { viewModel.setDrawerMode(it) },
+                        onRatioChange = { k, v -> viewModel.setDrawerRatio(k, v) },
+                        onExperience = { showDrawerModePage = false },
+                        onBack = { showDrawerModePage = false }
+                    )
+                }
+            }
+
+            if (showSwipeLinePage) {
+                IndependentLayerHost(pageBackState, backActive = pageBackLayer == "swipe") {
+                    SwipeLineSettingsScreen(
+                        globalPercent = state.swipeLinePercent,
+                        pagePercents = state.swipeLinePercents,
+                        onPercentChange = { pageKey, v -> viewModel.setSwipeLinePercent(pageKey, v) },
+                        onClearPagePercent = { viewModel.clearSwipeLinePercent(it) },
+                        sensitivity = state.drawerSensitivity,
+                        onSensitivityChange = { viewModel.setDrawerSensitivity(it) },
+                        springZeta = state.springZeta,
+                        springOmega = state.springOmega,
+                        onZetaChange = { viewModel.setSpringZeta(it) },
+                        onOmegaChange = { viewModel.setSpringOmega(it) },
+                        onBack = { showSwipeLinePage = false },
+                        drawerState = drawerState
+                    )
                 }
             }
     }
@@ -1224,6 +1210,11 @@ private fun MainScaffoldContent(
     inSingleMailboxView: Boolean,
     avatarLabel: String,
     canToggleRead: Boolean,
+    routeOverride: FolderRoute? = null,
+    isOverlayLayer: Boolean = false,
+    isFrozenLayer: Boolean = false,
+    onOverlayBack: () -> Unit = {},
+    onOpenMailbox: (String) -> Unit = { viewModel.openMailbox(it) },
     onOpenCreateDialog: () -> Unit,
     onOpenAccountPanel: () -> Unit,
     onRequestDeleteMailbox: (AddressItemDto) -> Unit,
@@ -1234,18 +1225,26 @@ private fun MainScaffoldContent(
     onRequestEmptyTrash: () -> Unit
 ) {
     val scope = rememberCoroutineScope()
-    val isMailboxTab = isAdmin && state.currentTab == MainTab.MAILBOXES && !inSingleMailboxView
+    val effectiveFolder = (routeOverride as? FolderRoute.Folder)?.folder ?: state.drawerFolder
+    val effectiveMailboxFilter = when (routeOverride) {
+        is FolderRoute.Folder -> routeOverride.mailboxFilter ?: if (isFrozenLayer) null else state.activeMailboxFilter
+        is FolderRoute.Mailboxes -> null
+        null -> state.activeMailboxFilter
+    }
+    val effectiveSingleMailbox = isAdmin && effectiveMailboxFilter != null
+    val isMailboxTab = if (routeOverride != null) routeOverride is FolderRoute.Mailboxes else (isAdmin && state.currentTab == MainTab.MAILBOXES && !inSingleMailboxView)
+    val swipeLinePct = if (isOverlayLayer) 0 else state.swipeLinePercentFor(swipeLinePageKey(effectiveFolder, isMailboxTab))
     val zoneActive = remember { mutableStateOf(false) }
 
-    SwipeZoneFeedbackLayer(zoneActive = zoneActive, linePercent = state.swipeLinePercentFor(swipeLinePageKey(state.drawerFolder, isMailboxTab)), drawerState = drawerState) {
+    SwipeZoneFeedbackLayer(zoneActive = zoneActive, linePercent = swipeLinePct, drawerState = drawerState) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            if (state.isSelectionMode) {
-                val hasUnreadSelected = state.filteredMails.any { it.id in state.selectedMailIds && it.isUnread }
-                val isTrash = state.drawerFolder == DrawerFolder.TRASH
-                val isSpam = state.drawerFolder == DrawerFolder.SPAM
-                val isUnknown = state.drawerFolder == DrawerFolder.UNKNOWN_MAILS
+            if (state.isSelectionMode && !isFrozenLayer) {
+                val hasUnreadSelected = state.filteredMailsFor(effectiveFolder, effectiveMailboxFilter).any { it.id in state.selectedMailIds && it.isUnread }
+                val isTrash = effectiveFolder == DrawerFolder.TRASH
+                val isSpam = effectiveFolder == DrawerFolder.SPAM
+                val isUnknown = effectiveFolder == DrawerFolder.UNKNOWN_MAILS
                 val selectionMenuContent: (@Composable (dismiss: () -> Unit) -> Unit)? = if (isUnknown) null else { dismiss ->
                     MailStateMenuItems(
                         isTrash = isTrash, isSpam = isSpam, dismiss = dismiss,
@@ -1269,21 +1268,21 @@ private fun MainScaffoldContent(
                     query = if (isMailboxTab) state.addressSearchQuery else state.mailSearchQuery,
                     placeholder = when {
                         isMailboxTab -> "按地址关键字搜索邮箱"
-                        state.drawerFolder == DrawerFolder.SPAM -> "搜索垃圾邮件"
-                        state.drawerFolder == DrawerFolder.TRASH -> "搜索垃圾箱"
-                        inSingleMailboxView -> "在 ${state.activeMailboxFilter} 中搜索"
-                        state.drawerFolder == DrawerFolder.STARRED -> "搜索星标邮件"
-                        state.drawerFolder == DrawerFolder.SENT -> "搜索已发邮件"
-                        state.drawerFolder == DrawerFolder.UNKNOWN_MAILS -> "搜索未知邮件"
+                        effectiveFolder == DrawerFolder.SPAM -> "搜索垃圾邮件"
+                        effectiveFolder == DrawerFolder.TRASH -> "搜索垃圾箱"
+                        effectiveSingleMailbox -> "在 $effectiveMailboxFilter 中搜索"
+                        effectiveFolder == DrawerFolder.STARRED -> "搜索星标邮件"
+                        effectiveFolder == DrawerFolder.SENT -> "搜索已发邮件"
+                        effectiveFolder == DrawerFolder.UNKNOWN_MAILS -> "搜索未知邮件"
                         else -> "在邮件中搜索"
                     },
                     avatarLabel = avatarLabel,
-                    showBackButton = inSingleMailboxView,
+                    showBackButton = isOverlayLayer || effectiveSingleMailbox,
                     onMenuOrBackClick = {
-                        if (inSingleMailboxView) {
-                            viewModel.closeMailbox()
-                        } else {
-                            scope.launch { drawerState.open() }
+                        when {
+                            isOverlayLayer -> onOverlayBack()
+                            effectiveSingleMailbox -> viewModel.closeMailbox()
+                            else -> scope.launch { drawerState.open() }
                         }
                     },
                     onQueryChange = { q ->
@@ -1311,9 +1310,9 @@ private fun MainScaffoldContent(
             }
         },
         bottomBar = {
-            if (isAdmin && !inSingleMailboxView && !state.isSelectionMode) {
+            if (isAdmin && !isOverlayLayer && !effectiveSingleMailbox && !state.isSelectionMode) {
                 JmailCompactBottomBar(
-                    isAllMails = state.currentTab == MainTab.ALL_MAILS,
+                    isAllMails = !isMailboxTab,
                     unreadCount = state.unreadCount,
                     onSelectAllMails = { viewModel.selectTab(MainTab.ALL_MAILS) },
                     onSelectMailboxes = { viewModel.selectTab(MainTab.MAILBOXES) }
@@ -1332,7 +1331,7 @@ private fun MainScaffoldContent(
                         state = state,
                         onRefresh = { viewModel.refreshAddresses(isPullRefresh = true) },
                         onLoadMore = { viewModel.loadMoreAddresses() },
-                        onOpenMailbox = { addr -> viewModel.openMailbox(addr) },
+                        onOpenMailbox = onOpenMailbox,
                         onCopyAddress = { addr ->
                             copyToClipboard(context, "Jmail Address", addr)
                             viewModel.showMessage("已复制：$addr")
@@ -1343,17 +1342,19 @@ private fun MainScaffoldContent(
                         onClearSentItems = onRequestClearSent,
                         onDeleteMailbox = onRequestDeleteMailbox,
                         drawerState = drawerState,
-                        zoneActive = zoneActive
+                        zoneActive = zoneActive,
+                        swipeLinePct = swipeLinePct
                     )
                 }
-                state.drawerFolder == DrawerFolder.SENT -> {
+                effectiveFolder == DrawerFolder.SENT -> {
                     SendboxListPane(
                         state = state,
                         onRefresh = { viewModel.refreshSendbox(isPullRefresh = true) },
                         onLoadMore = { viewModel.loadMoreSendbox() },
                         onSelectSentMail = { viewModel.selectSentMail(it) },
                         drawerState = drawerState,
-                        zoneActive = zoneActive
+                        zoneActive = zoneActive,
+                        swipeLinePct = swipeLinePct
                     )
                 }
                 else -> {
@@ -1362,10 +1363,10 @@ private fun MainScaffoldContent(
                         listState = mailListState,
                         isAdmin = isAdmin,
                         onRefresh = {
-                            when (state.drawerFolder) {
+                            when (effectiveFolder) {
                                 DrawerFolder.UNKNOWN_MAILS -> viewModel.refreshUnknownMails(isPullRefresh = true)
                                 DrawerFolder.TRASH, DrawerFolder.SPAM -> {
-                                    viewModel.refreshStateFolder(state.drawerFolder, isPullRefresh = true)
+                                    viewModel.refreshStateFolder(effectiveFolder, isPullRefresh = true)
                                     viewModel.refreshFolderCounts()
                                 }
                                 else -> {
@@ -1386,7 +1387,7 @@ private fun MainScaffoldContent(
                         onAvatarClickMail = { mail -> viewModel.toggleMailSelection(mail.id) },
                         onStarClick = { mail -> viewModel.toggleStar(mail.id) },
                         onSwipeDelete = { mail ->
-                            if (state.drawerFolder == DrawerFolder.TRASH || state.drawerFolder == DrawerFolder.SPAM) onRequestPermDeleteMail(mail)
+                            if (effectiveFolder == DrawerFolder.TRASH || effectiveFolder == DrawerFolder.SPAM) onRequestPermDeleteMail(mail)
                             else viewModel.swipeDeleteMail(mail)
                         },
                         drawerState = drawerState,
@@ -1399,7 +1400,10 @@ private fun MainScaffoldContent(
                         onToggleFilterBar = { viewModel.toggleFilterBar() },
                         onQuickFilterChange = { viewModel.setQuickFilter(it) },
                         onSelectMailboxFilter = { addr -> viewModel.selectMailboxFilterFromChip(addr) },
-                        swipeResetSignal = swipeResetSignal
+                        swipeResetSignal = swipeResetSignal,
+                        effectiveFolder = effectiveFolder,
+                        effectiveMailboxFilter = effectiveMailboxFilter,
+                        swipeLinePct = swipeLinePct
                     )
                 }
             }
@@ -1487,20 +1491,26 @@ private fun swipeLinePageKey(folder: DrawerFolder, isMailboxTab: Boolean): Strin
 }
 
 @Composable
+private fun SwipeZoneFeedbackOverlay(zoneActive: MutableState<Boolean>, linePercent: Int, drawerState: FollowDrawerState) {
+    val active = zoneActive.value
+    val fade by animateFloatAsState(if (active) 1f else 0f, tween(300))
+    val a = if (active) 1f else fade
+    if (active || fade > 0f) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .drawWithContent {
+                    drawSwipeZoneFeedback(stripW = size.width * linePercent / 100f, pullPx = drawerState.offset, alpha = a)
+                }
+        )
+    }
+}
+
+@Composable
 internal fun SwipeZoneFeedbackLayer(zoneActive: MutableState<Boolean>, linePercent: Int, drawerState: FollowDrawerState, content: @Composable () -> Unit) {
     Box(modifier = Modifier.fillMaxSize()) {
         content()
-        val fade by animateFloatAsState(if (zoneActive.value) 1f else 0f, tween(300))
-        val a = if (zoneActive.value) 1f else fade
-        if (zoneActive.value || fade > 0f) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .drawWithContent {
-                        drawSwipeZoneFeedback(stripW = size.width * linePercent / 100f, pullPx = drawerState.offset, alpha = a)
-                    }
-            )
-        }
+        SwipeZoneFeedbackOverlay(zoneActive = zoneActive, linePercent = linePercent, drawerState = drawerState)
     }
 }
 
@@ -1515,7 +1525,7 @@ internal fun Modifier.swipeDrawerZone(linePercent: Int, blockOnly: Boolean, draw
     val scope = rememberCoroutineScope()
     val latestScrolling by rememberUpdatedState(scrolling)
     val latestVeto by rememberUpdatedState(veto)
-    var settleJob by remember { mutableStateOf<Job?>(null) }
+    DisposableEffect(drawerState) { onDispose { drawerState.endGateDrag() } }
     return pointerInput(linePercent, blockOnly, drawerState) {
         awaitPointerEventScope {
             while (true) {
@@ -1553,8 +1563,7 @@ internal fun Modifier.swipeDrawerZone(linePercent: Int, blockOnly: Boolean, draw
                                     fired = true
                                     zoneActive.value = true
                                     if (!blockOnly) {
-                                        settleJob?.cancel()
-                                        drawerState.dispatchDrag(dx - viewConfiguration.touchSlop)
+                                        drawerState.dispatchDrag(dx)
                                     }
                                     ch.consume()
                                 } else break
@@ -1565,10 +1574,11 @@ internal fun Modifier.swipeDrawerZone(linePercent: Int, blockOnly: Boolean, draw
                     if (fired && !blockOnly) {
                         settled = true
                         val velocityX = seg.velocity()
-                        settleJob = scope.launch { drawerState.settleDrag(velocityX) }
+                        scope.launch { drawerState.settleDrag(velocityX) }
                     }
                 } finally {
-                    if (fired && !blockOnly && !settled) settleJob = scope.launch { drawerState.settleDrag(0f) }
+                    drawerState.endGateDrag()
+                    if (fired && !blockOnly && !settled) scope.launch { drawerState.settleDrag(0f) }
                     zoneActive.value = false
                 }
             }
@@ -1599,12 +1609,15 @@ private fun MailListPane(
     onSelectMailboxFilter: (String?) -> Unit,
     drawerState: FollowDrawerState,
     zoneActive: MutableState<Boolean>,
-    swipeResetSignal: Int = 0
+    swipeResetSignal: Int = 0,
+    effectiveFolder: DrawerFolder = state.drawerFolder,
+    effectiveMailboxFilter: String? = state.activeMailboxFilter,
+    swipeLinePct: Int = state.swipeLinePercentFor(swipeLinePageKey(effectiveFolder, false))
 ) {
-    val isUnknownFolder = state.drawerFolder == DrawerFolder.UNKNOWN_MAILS
-    val isTrashFolder = state.drawerFolder == DrawerFolder.TRASH
-    val isSpamFolder = state.drawerFolder == DrawerFolder.SPAM
-    val fs = when (state.drawerFolder) {
+    val isUnknownFolder = effectiveFolder == DrawerFolder.UNKNOWN_MAILS
+    val isTrashFolder = effectiveFolder == DrawerFolder.TRASH
+    val isSpamFolder = effectiveFolder == DrawerFolder.SPAM
+    val fs = when (effectiveFolder) {
         DrawerFolder.UNKNOWN_MAILS -> MailFolderState(state.unknownMails, state.unknownMailsTotal, state.unknownMailsLoading, state.unknownMailsRefreshing, state.unknownMailsLoadingMore, state.unknownMailsHasMore, state.unknownMailsError)
         DrawerFolder.TRASH -> state.trashState
         DrawerFolder.SPAM -> state.spamState
@@ -1618,7 +1631,7 @@ private fun MailListPane(
     val rawListEmpty = fs.mails.isEmpty()
     val totalCount = fs.total
 
-    val mails = state.filteredMails
+    val mails = state.filteredMailsFor(effectiveFolder, effectiveMailboxFilter)
     val allSelected = mails.isNotEmpty() && mails.all { it.id in state.selectedMailIds }
     var mailboxFilterMenuExpanded by remember { mutableStateOf(false) }
 
@@ -1657,10 +1670,10 @@ private fun MailListPane(
                 ) {
                     if (isAdmin && !isUnknownFolder && state.addresses.isNotEmpty()) {
                         Box {
-                            val label = state.activeMailboxFilter?.substringBefore("@")?.let { "邮箱: $it" } ?: "收件邮箱"
+                            val label = effectiveMailboxFilter?.substringBefore("@")?.let { "邮箱: $it" } ?: "收件邮箱"
                             GmailCompactFilterChip(
                                 label = label,
-                                selected = state.activeMailboxFilter != null,
+                                selected = effectiveMailboxFilter != null,
                                 showDropdownArrow = true,
                                 onClick = { mailboxFilterMenuExpanded = true }
                             )
@@ -1670,7 +1683,7 @@ private fun MailListPane(
                             ) {
                                 JmailDropdownMenuItem(
                                     text = "全部邮箱",
-                                    selected = state.activeMailboxFilter == null,
+                                    selected = effectiveMailboxFilter == null,
                                     onClick = {
                                         mailboxFilterMenuExpanded = false
                                         onSelectMailboxFilter(null)
@@ -1680,7 +1693,7 @@ private fun MailListPane(
                                     JmailMenuDivider()
                                     JmailDropdownMenuItem(
                                         text = "${addr.name} (${addr.mailCount})",
-                                        selected = addr.name == state.activeMailboxFilter,
+                                        selected = addr.name == effectiveMailboxFilter,
                                         onClick = {
                                             mailboxFilterMenuExpanded = false
                                             onSelectMailboxFilter(addr.name)
@@ -1724,7 +1737,7 @@ private fun MailListPane(
                         contentPadding = PaddingValues(bottom = 88.dp, top = 0.dp),
                         modifier = Modifier
                             .fillMaxSize()
-                            .swipeDrawerZone(state.swipeLinePercentFor(swipeLinePageKey(state.drawerFolder, false)), state.isSelectionMode, drawerState, zoneActive) { listState.isScrollInProgress }
+                            .swipeDrawerZone(swipeLinePct, state.isSelectionMode, drawerState, zoneActive) { listState.isScrollInProgress }
                     ) {
                         item(key = "section_header") {
                             Row(
@@ -1733,7 +1746,7 @@ private fun MailListPane(
                                     .padding(horizontal = 16.dp, vertical = 2.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                val headerTitle = when (state.drawerFolder) {
+                                val headerTitle = when (effectiveFolder) {
                                     DrawerFolder.STARRED -> "星标邮件 · ${mails.size} 封"
                                     DrawerFolder.SPAM -> "垃圾邮件 · 共 $totalCount 封"
                                     DrawerFolder.TRASH -> "垃圾箱 · 共 $totalCount 封"
@@ -1794,10 +1807,10 @@ private fun MailListPane(
                                 ) {
                                     Text(
                                         text = when {
-                                            state.drawerFolder == DrawerFolder.STARRED -> "暂无星标邮件，点击卡片右侧星标即可收藏"
-                                            state.drawerFolder == DrawerFolder.SPAM -> "暂无垃圾邮件"
-                                            state.drawerFolder == DrawerFolder.TRASH -> "垃圾箱为空"
-                                            state.drawerFolder == DrawerFolder.UNKNOWN_MAILS -> "暂无未知收件人邮件"
+                                            effectiveFolder == DrawerFolder.STARRED -> "暂无星标邮件，点击卡片右侧星标即可收藏"
+                                            effectiveFolder == DrawerFolder.SPAM -> "暂无垃圾邮件"
+                                            effectiveFolder == DrawerFolder.TRASH -> "垃圾箱为空"
+                                            effectiveFolder == DrawerFolder.UNKNOWN_MAILS -> "暂无未知收件人邮件"
                                             state.mailSearchQuery.isNotBlank() || state.quickFilter != MailQuickFilter.ALL ->
                                                 "当前已加载页中未找到匹配邮件"
                                             else -> "暂无邮件"
@@ -1885,7 +1898,8 @@ private fun SendboxListPane(
     onLoadMore: () -> Unit,
     onSelectSentMail: (SentMailItem) -> Unit,
     drawerState: FollowDrawerState,
-    zoneActive: MutableState<Boolean>
+    zoneActive: MutableState<Boolean>,
+    swipeLinePct: Int = state.swipeLinePercentFor(SessionStore.SL_SENT)
 ) {
     val items = state.filteredSendboxMails
     PullToRefreshBox(
@@ -1915,7 +1929,7 @@ private fun SendboxListPane(
                 val sentSt = rememberLazyListState()
                 LazyColumn(
                     state = sentSt, contentPadding = PaddingValues(bottom = 88.dp, top = 4.dp),
-                    modifier = Modifier.fillMaxSize().swipeDrawerZone(state.swipeLinePercentFor(SessionStore.SL_SENT), false, drawerState, zoneActive) { sentSt.isScrollInProgress }
+                    modifier = Modifier.fillMaxSize().swipeDrawerZone(swipeLinePct, false, drawerState, zoneActive) { sentSt.isScrollInProgress }
                 ) {
                     item(key = "sent_header") {
                         Text(
@@ -3632,7 +3646,8 @@ private fun MailboxListPane(
     onClearSentItems: (AddressItemDto) -> Unit,
     onDeleteMailbox: (AddressItemDto) -> Unit,
     drawerState: FollowDrawerState,
-    zoneActive: MutableState<Boolean>
+    zoneActive: MutableState<Boolean>,
+    swipeLinePct: Int = state.swipeLinePercentFor(SessionStore.SL_MAILBOXES)
 ) {
     PullToRefreshBox(
         isRefreshing = state.addressesRefreshing,
@@ -3661,7 +3676,7 @@ private fun MailboxListPane(
                 val addrSt = rememberLazyListState()
                 LazyColumn(
                     state = addrSt, contentPadding = PaddingValues(bottom = 88.dp, top = 4.dp),
-                    modifier = Modifier.fillMaxSize().swipeDrawerZone(state.swipeLinePercentFor(SessionStore.SL_MAILBOXES), false, drawerState, zoneActive) { addrSt.isScrollInProgress }
+                    modifier = Modifier.fillMaxSize().swipeDrawerZone(swipeLinePct, false, drawerState, zoneActive) { addrSt.isScrollInProgress }
                 ) {
                     item(key = "addr_header") {
                         Text(

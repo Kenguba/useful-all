@@ -231,32 +231,35 @@ data class JmailUiState(
     val hasDraft: Boolean
         get() = draft.toAddress.isNotBlank() || draft.subject.isNotBlank() || draft.body.isNotBlank()
 
-    val filteredMails: List<ParsedMail>
-        get() {
-            val sourceList = when {
-                drawerFolder == DrawerFolder.UNKNOWN_MAILS -> unknownMails
-                drawerFolder == DrawerFolder.TRASH -> if (trashState.ownerKey == mailboxKeyOf(activeMailboxFilter)) trashState.mails else emptyList()
-                drawerFolder == DrawerFolder.SPAM -> if (spamState.ownerKey == mailboxKeyOf(activeMailboxFilter)) spamState.mails else emptyList()
-                mailsOwnerKey == mailboxKeyOf(activeMailboxFilter) -> mails
-                else -> emptyList()
-            }
-            val q = mailSearchQuery.trim().lowercase()
-            return sourceList.filter { mail ->
-                if (mail.id in pendingDeleteIds) return@filter false
-                if (drawerFolder == DrawerFolder.STARRED && mail.id !in starredIds) return@filter false
-                when (quickFilter) {
-                    MailQuickFilter.UNREAD -> if (!mail.isUnread) return@filter false
-                    MailQuickFilter.HAS_ATTACHMENT -> if (mail.attachments.isEmpty()) return@filter false
-                    MailQuickFilter.ALL -> Unit
-                }
-                if (q.isEmpty()) return@filter true
-                mail.subject.lowercase().contains(q) ||
-                    mail.senderName.lowercase().contains(q) ||
-                    mail.senderEmail.lowercase().contains(q) ||
-                    mail.snippet.lowercase().contains(q) ||
-                    mail.recipientAddress.lowercase().contains(q)
-            }
+    fun filteredMailsFor(folder: DrawerFolder, mailboxFilter: String? = null): List<ParsedMail> {
+        val key = mailboxKeyOf(mailboxFilter)
+        val sourceList = when {
+            folder == DrawerFolder.UNKNOWN_MAILS -> unknownMails
+            folder == DrawerFolder.TRASH -> if (trashState.ownerKey == key) trashState.mails else emptyList()
+            folder == DrawerFolder.SPAM -> if (spamState.ownerKey == key) spamState.mails else emptyList()
+            mailsOwnerKey == key -> mails
+            else -> emptyList()
         }
+        val q = mailSearchQuery.trim().lowercase()
+        return sourceList.filter { mail ->
+            if (mail.id in pendingDeleteIds) return@filter false
+            if (folder == DrawerFolder.STARRED && mail.id !in starredIds) return@filter false
+            when (quickFilter) {
+                MailQuickFilter.UNREAD -> if (!mail.isUnread) return@filter false
+                MailQuickFilter.HAS_ATTACHMENT -> if (mail.attachments.isEmpty()) return@filter false
+                MailQuickFilter.ALL -> Unit
+            }
+            if (q.isEmpty()) return@filter true
+            mail.subject.lowercase().contains(q) ||
+                mail.senderName.lowercase().contains(q) ||
+                mail.senderEmail.lowercase().contains(q) ||
+                mail.snippet.lowercase().contains(q) ||
+                mail.recipientAddress.lowercase().contains(q)
+        }
+    }
+
+    val filteredMails: List<ParsedMail>
+        get() = filteredMailsFor(drawerFolder, activeMailboxFilter)
 
     val filteredSendboxMails: List<SentMailItem>
         get() {

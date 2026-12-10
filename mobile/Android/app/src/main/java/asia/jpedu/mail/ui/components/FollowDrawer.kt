@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
@@ -29,7 +28,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -53,7 +51,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -102,8 +100,16 @@ class FollowDrawerState internal constructor(
     internal var openOffsetPx: Float = 0f
     internal var screenWidthPx: Float = 0f
     internal var gateDragging: Boolean by mutableStateOf(false)
-    /** 最近一次闸门喂入时刻(兜底静默判据,非快照量)。 */
-    internal var lastGateDragMs: Long = 0L
+    internal var activeAnimJob: Job? = null
+
+    internal fun cancelAnimation() {
+        activeAnimJob?.cancel()
+        activeAnimJob = null
+    }
+
+    internal fun endGateDrag() {
+        gateDragging = false
+    }
 
     /** 与原 DrawerState.isOpen 对齐:当前锚点值是否为 Open(拖拽过半即翻转)。 */
     val isOpen: Boolean
@@ -135,25 +141,29 @@ class FollowDrawerState internal constructor(
     suspend fun close() = settleTo(FollowDrawerValue.Closed)
 
     /** 程序化开合与拖拽落位共用同一弹簧规格(jm_settings 的 ζ/ω),不走框架 animateTo 的构造规格。 */
-    private suspend fun settleTo(target: FollowDrawerValue) {
+    private suspend fun settleTo(target: FollowDrawerValue, initV: Float = 0f) {
+        cancelAnimation()
+        val job = currentCoroutineContext()[Job]
+        activeAnimJob = job
         gateDragging = false
-        anchoredState.anchoredDrag(target) { a, t ->
-            a.positionOf(t).takeIf { !it.isNaN() }?.let { animate(offset, it, 0f, springSpec) { v, u -> dragTo(v.coerceIn(0f, openOffsetPx), u) } }
+        try {
+            anchoredState.anchoredDrag(target) { a, t ->
+                a.positionOf(t).takeIf { !it.isNaN() }?.let { animate(offset, it, initV, springSpec) { v, u -> dragTo(v.coerceIn(0f, openOffsetPx), u) } }
+            }
+        } finally {
+            if (activeAnimJob == job) activeAnimJob = null
         }
     }
 
     /** 拖拽位移直喂,抽屉跟随手指移动。fromGate 仅闸门拖拽传 true:置位 gateDragging 冻结 Push 命中框;面板直拖不抑制 pushHitShift,命中框随抽屉同步。 */
     fun dispatchDrag(delta: Float, fromGate: Boolean = true): Float {
-        if (fromGate) {
-            gateDragging = true
-            lastGateDragMs = System.currentTimeMillis()
-        }
+        cancelAnimation()
+        if (fromGate) gateDragging = true
         return anchoredState.dispatchRawDelta(delta)
     }
 
     /** 按起点对称落实先到先算(位置/速度任一先达即翻页,反向速度不否决已过线位置),落位初速 ×0.2 封顶 ±1000 px/s 且与落点同向。 */
     suspend fun settleDrag(velocity: Float) {
-        gateDragging = false
         val fromOpen = anchoredState.settledValue == FollowDrawerValue.Open
         val target = if (fromOpen) {
             if (progress <= 1f - posFraction || velocity <= -velTh) FollowDrawerValue.Closed else FollowDrawerValue.Open
@@ -162,9 +172,7 @@ class FollowDrawerState internal constructor(
         }
         val rawV = (velocity * 0.2f).coerceIn(-1000f, 1000f)
         val initV = if ((target == FollowDrawerValue.Open && rawV < 0f) || (target == FollowDrawerValue.Closed && rawV > 0f)) 0f else rawV
-        anchoredState.anchoredDrag(target) { a, t ->
-            a.positionOf(t).takeIf { !it.isNaN() }?.let { animate(offset, it, initV, springSpec) { v, u -> dragTo(v.coerceIn(0f, openOffsetPx), u) } }
-        }
+        settleTo(target, initV)
     }
 }
 
@@ -212,7 +220,6 @@ internal class LastSegmentVelocity {
 @Composable
 private fun Modifier.panelDrawerDrag(state: FollowDrawerState): Modifier {
     val scope = rememberCoroutineScope()
-    var settleJob by remember { mutableStateOf<Job?>(null) }
     return pointerInput(state) {
         awaitPointerEventScope {
             while (true) {
@@ -245,7 +252,6 @@ private fun Modifier.panelDrawerDrag(state: FollowDrawerState): Modifier {
                             if (adx > viewConfiguration.touchSlop || ady > viewConfiguration.touchSlop) {
                                 if (adx > ady) {
                                     fired = true
-                                    settleJob?.cancel()
                                     state.dispatchDrag(dx - sign(dx) * viewConfiguration.touchSlop, fromGate = false)
                                     ch.consume()
                                 } else break
@@ -256,10 +262,10 @@ private fun Modifier.panelDrawerDrag(state: FollowDrawerState): Modifier {
                     if (fired) {
                         settled = true
                         val velocityX = seg.velocity()
-                        settleJob = scope.launch { state.settleDrag(velocityX) }
+                        scope.launch { state.settleDrag(velocityX) }
                     }
                 } finally {
-                    if (fired && !settled) settleJob = scope.launch { state.settleDrag(0f) }
+                    if (fired && !settled) scope.launch { state.settleDrag(0f) }
                 }
             }
         }
@@ -356,19 +362,7 @@ fun FollowNavigationDrawer(
                 })
             }
         }
-        // gateDragging 卡死兜底:手势取消漏走 settleDrag 时滞留 true 令 Push 命中框永不右移、穿透复现;
-        // 偏移静止于任一锚点且喂入静默满 500ms 即自动复位(拖拽中喂入持续刷新,兜底不触发、shift 恒 0)。
-        LaunchedEffect(state) {
-            snapshotFlow { state.gateDragging }.collect { dragging ->
-                if (!dragging) return@collect
-                while (state.gateDragging) {
-                    delay(100)
-                    val o = state.offset
-                    val atAnchor = o <= 0f || (state.openOffsetPx > 0f && o >= state.openOffsetPx)
-                    if (atAnchor && System.currentTimeMillis() - state.lastGateDragMs >= 500L) state.gateDragging = false
-                }
-            }
-        }
+        val drawerVisible by remember(state) { derivedStateOf { state.offset > 0f } }
         val panel: @Composable () -> Unit = {
             Box(
                 modifier = Modifier
@@ -386,7 +380,7 @@ fun FollowNavigationDrawer(
                     .pointerInput(Unit) {}
                     .panelDrawerDrag(state)
                     .semantics {
-                        if (state.offset <= 0f) invisibleToUser()
+                        if (!drawerVisible) invisibleToUser()
                     }
             ) {
                 drawerContent(screenCornerDp)
@@ -541,6 +535,3 @@ private fun FollowDrawerScrim(
             }
     )
 }
-
-// 注:本行仅为补触发 CI 构建而加,无功能变更(推动 mask 罩卡面版,前版 tag 撞号顺延)。
-// 构建触发:Tag 撞号顺延重跑,本行无功能变化

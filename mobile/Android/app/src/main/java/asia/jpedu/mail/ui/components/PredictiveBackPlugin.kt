@@ -15,7 +15,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import kotlinx.coroutines.CancellationException
@@ -94,7 +93,6 @@ class PagePredictiveBackState {
     val progressState: MutableFloatState = mutableFloatStateOf(0f)
     internal val animatable: Animatable<Float, AnimationVector1D> = Animatable(0f)
     internal var cancelJob: Job? = null
-    internal var suppressExit by mutableStateOf(false)
 }
 
 @Composable
@@ -127,7 +125,6 @@ fun PagePredictiveBack(
     PredictiveBackHandler(enabled = enabled || inGesture) { progress: Flow<BackEventCompat> ->
         inGesture = true
         state.cancelJob?.cancel()
-        state.suppressExit = false
         var sawProgress = false
         try {
             progress.collect { ev ->
@@ -139,11 +136,9 @@ fun PagePredictiveBack(
             state.animatable.animateTo(1f, tween(PredictiveBackSpec.COMMIT_ANIM_MILLIS)) {
                 state.progressState.floatValue = value
             }
-            state.suppressExit = true
             currentOnCommit()
             state.progressState.floatValue = 0f
             state.animatable.snapTo(0f)
-            scope.launch { withFrameNanos {}; withFrameNanos {}; state.suppressExit = false }
         } catch (_: CancellationException) {
             if (sawProgress) {
                 val from = state.progressState.floatValue
