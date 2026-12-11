@@ -23,6 +23,8 @@
 .ex { display: grid; gap: 12px; border: .5px solid var(--line); border-radius: var(--rd-lg); background: var(--surface); box-shadow: var(--sh-1); padding: 16px; min-width: 0; }
 .ex-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .ex-author { font: 600 15px/1.5 var(--mono); text-decoration: none; overflow-wrap: anywhere; }
+.ex-author, .ex-x { display: inline-flex; align-items: center; min-height: 40px; margin-block: -8px; }
+.xnote-links a, .f-more a { padding-block: 11px; margin-block: -11px; }
 .ex-author:hover { text-decoration: underline; }
 .ex-lang { flex: none; font: 12px/1.5 var(--mono); color: var(--muted); background: var(--surface-2); border-radius: var(--rd-sm); padding: 2px 8px; }
 .ex-intro { font-size: 15px; line-height: 1.7; }

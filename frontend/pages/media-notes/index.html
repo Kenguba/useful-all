@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" id="tcMeta" content="#090D16">
 <meta name="color-scheme" content="light dark" />
+<link rel="icon" href="favicon.ico" sizes="any" />
 <link rel="icon" href="favicon.svg" type="image/svg+xml" />
 <title>媒体笔记</title>
 <script src="https://jpedu.asia/frontend/shared/site-common.js" onerror="document.write('<script src=\'site-common.js\'><\/script>')"></script>
@@ -263,7 +264,6 @@
   }
   /* 主题面板与语言接线（实现委托公共件 site-common，本站只留样式接线） */
   html.ipc-lock,body.ipc-lock{overflow:hidden}
-  .topbar button{-webkit-touch-callout:none}
   .ipc-backdrop{position:fixed;inset:0;z-index:98;background:rgba(15,23,42,.82);opacity:0;pointer-events:none}
   .ipc-backdrop.open{opacity:1;pointer-events:auto}
   html[data-theme="dark"] .ipc-backdrop{background:rgba(3,7,18,.9)}
@@ -285,7 +285,7 @@
   /* 纯黑态 black：独立标记 data-mode="black"（data-theme 同时为 dark 共用深色卡面），body 背景变量直接置 #000000，无渐变罩 */
   html[data-mode="black"]{--bg:#000000;--bg-soft:#1C1C1E;--surface:#1C1C1E;--surface-2:#2C2C2E;--line:#38383A;--code-bg:#000000;--ink:#FFFFFF;--ink-2:#8D8D93}
 /* 长按禁原生复制面板（ken 定版）：控件层全局，正文与输入区不列 */
-button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
+button,a,[role="button"],summary,label,select,[onclick]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 </style>
 </head>
 <body>
@@ -1770,18 +1770,16 @@ var themeStack=SC.createStack();
 loadPrefs();applyMode(false);applyLang(false);
 SC.pressDrag({el:themeBtn,itemSelector:".swatch-item",onTap:function(){if(themeStack.isOpen(G("themePopover")))themeStack.requestClose();else{MODE=MODE==="light"?"dark":MODE==="dark"?"black":"light";applyMode(true)}},onOpen:function(){themeStack.open(G("themePopover"))},onSlide:function(item){if(item){THEME_IDX=Number(item.getAttribute("data-theme-idx"));applyThemeVars();savePrefs()}},onSelect:function(){themeStack.requestClose()}});
 G("langBtn").addEventListener("click",function(){LANG=LANG==="zh"?"en":"zh";applyLang(true)});
-G("langBtn").addEventListener("contextmenu",function(e){e.preventDefault()});
 
 /* ---------- 启动 ---------- */
 renderShelf();
-(function () {
-  var m = (location.hash || "").match(/^#\/(.+)$/);
-  if (m) {
-    for (var i = 0; i < ARTICLES.length; i++) {
-      if (ARTICLES[i].id === m[1]) { openArticle(i); break; }
-    }
-  }
-})();
+function routeFromHash(){
+  var m=(location.hash||"").match(/^#\/(.+)$/);
+  if(!m){if(current>=0)closeArticle();return}
+  for(var i=0;i<ARTICLES.length;i++)if(ARTICLES[i].id===m[1]&&i!==current)openArticle(i);
+}
+addEventListener("hashchange",routeFromHash);
+routeFromHash();
 </script>
 <script>
 /* 长按禁原生菜单（ken 定版）：控件 contextmenu 全局委托拦截，输入区放行 */

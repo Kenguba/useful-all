@@ -22,11 +22,12 @@ canvas{width:100%;display:block;background:var(--hatch-widget-surface);border:1p
 .chip{flex:1 1 48%;min-width:0;background:var(--hatch-widget-surface);border:1px solid var(--hatch-widget-border);border-radius:10px;padding:6px 6px}
 .chip .k{font-size:9px;color:var(--hatch-widget-muted);white-space:nowrap}
 .chip .v{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ctl{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px;flex-wrap:nowrap}
+.ctl{display:flex;align-items:center;gap:8px;margin:0;font-size:13px;flex-wrap:nowrap}
 .ctl label{width:86px;color:var(--hatch-widget-muted);flex:none;white-space:nowrap}
-.ctl input[type=range]{flex:1;min-width:0;accent-color:var(--hatch-widget-accent)}
+.ctl input[type=range]{flex:1;min-width:0;height:40px;accent-color:var(--hatch-widget-accent)}
 .ctl .val{width:86px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 button{background:var(--hatch-widget-accent);color:var(--hatch-widget-on-accent);border:none;border-radius:8px;padding:8px 16px;font-size:14px;font-weight:600;cursor:pointer}
+button,input[type=range],.ctl label{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .btnrow{display:flex;gap:4px;flex-wrap:nowrap;margin:8px 0}
 .btnrow button{flex:1 1 0;min-width:0;padding:9px 2px;font-size:12.5px;white-space:nowrap}
 .bsub{display:block;font-size:9.5px;font-weight:400;opacity:.75;margin-top:1px}

@@ -85,7 +85,7 @@ h1, h2, h3, .sec-h, .f-h1, .pack-h h3, .d-head h2 { font-weight: 500; }
   border-radius: var(--rd-lg); padding: 16px;
   box-shadow: var(--sh-2);
   opacity: 0; transform: translateY(-10px) scale(.95); transform-origin: top right;
-  pointer-events: none; user-select: none; -webkit-user-select: none;
+  pointer-events: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   overscroll-behavior: none;
   transition: opacity var(--du-n) var(--ez), transform var(--du-n) var(--ez-s);
 }
@@ -136,8 +136,7 @@ h1, h2, h3, .sec-h, .f-h1, .pack-h h3, .d-head h2 { font-weight: 500; }
 
 @media (max-width: 480px) {
   .seg-b { padding: 4px; }
-  .icon-b { width: 32px; height: 32px; }
-  .logo { font-size: 16px; }
+  .logo { font-size: 15px; }
 }
 
 /* three icons for three modes, switched by mode value (light sun, dark half-solid circle, black full solid moon); no mode name shown */

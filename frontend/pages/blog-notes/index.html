@@ -121,6 +121,7 @@
       background-color: rgba(9, 13, 22, 0.92);
     }
     .header-inner {
+      position: relative;
       max-width: 1152px;
       margin: 0 auto;
       padding: 10px 16px;
@@ -178,7 +179,8 @@
       align-items: center;
       gap: 6px;
       order: 2;
-      flex-shrink: 0;
+      flex-wrap: wrap;
+      max-width: 100%;
     }
     @media (min-width: 960px) {
       .header-actions {
@@ -399,13 +401,12 @@
       position: relative;
       padding-left: 1.35rem;
     }
+    .spark{width:1em;height:1em;display:inline-block;vertical-align:-.12em;flex:none}
     .diamond-list li::before {
-      content: "✦";
+      content: ""; width:.45em; height:.45em; background:var(--accent-gold); transform:rotate(45deg);
       position: absolute;
       left: 0;
-      top: 0.05rem;
-      color: var(--accent-gold);
-      font-size: 0.85em;
+      top: .55em;
     }
 
     /* =====================================================================
@@ -755,12 +756,12 @@
 
     /* 主题面板与语言接线（实现委托公共件 site-common，本站只留样式接线） */
     html.ipc-lock,body.ipc-lock{overflow:hidden}
-    .site-header button{-webkit-touch-callout:none}
+    .site-header:has(.theme-popover-panel.open){z-index:100}
     .ipc-backdrop{position:fixed;inset:0;z-index:98;background:rgba(15,23,42,.82);opacity:0;pointer-events:none}
     .ipc-backdrop.open{opacity:1;pointer-events:auto}
     html.dark .ipc-backdrop{background:rgba(3,7,18,.9)}
-    .header-actions{position:relative}
-    .theme-popover-panel{position:absolute;top:calc(100% + 10px);right:0;width:min(360px,calc(100vw - 16px));background:var(--bg-elevated);border-radius:22px;padding:14px;box-shadow:0 22px 44px rgba(0,0,0,.35);z-index:101;opacity:0;pointer-events:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+    .theme-popover-panel{position:absolute;top:calc(100% + 8px);right:16px;width:min(360px,calc(100vw - 32px));background:var(--bg-elevated);border-radius:22px;padding:14px;box-shadow:0 22px 44px rgba(0,0,0,.35);z-index:101;opacity:0;pointer-events:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+    @media (min-width:640px){.theme-popover-panel{right:24px}}
     .theme-popover-panel.open{opacity:1;pointer-events:auto}
     .panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 4px}
     .panel-title{font-size:12px;font-weight:800;color:var(--text-main)}
@@ -780,7 +781,8 @@
     html[data-mode="black"] .theme-popover-panel .swatch-item{background:#2C2C2E}
     html[data-mode="black"] body{background-color:#000000;background-image:none}
 /* 长按禁原生复制面板（ken 定版）：控件层全局，正文与输入区不列 */
-button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
+button,a,[role="button"],summary,label,select,[onclick]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+@media (max-width:860px){button{min-height:40px}footer a,footer button{display:inline-flex;align-items:center;min-height:40px}#theme-toggle-btn{min-width:40px}}
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-amber-200/60 dark:selection:bg-amber-700/40">
@@ -819,9 +821,9 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
         <button type="button" id="nav-home" onclick="navigateTo('/')" class="px-2.5 py-1 text-xs sm:text-sm font-medium rounded-md transition-colors" data-i18n="navHome">首页</button>
         <button type="button" id="nav-articles" onclick="navigateTo('/articles')" class="px-2.5 py-1 text-xs sm:text-sm font-medium rounded-md transition-colors" data-i18n="navOrig">原创</button>
         <button type="button" id="nav-curated" onclick="navigateTo('/curated')" class="px-2.5 py-1 text-xs sm:text-sm font-medium rounded-md transition-colors" data-i18n="navCur">精选收录</button>
-        <button type="button" id="nav-routes" onclick="navigateTo('/routes')" class="px-2.5 py-1 text-xs sm:text-sm font-medium rounded-md transition-colors inline-flex items-center gap-1" title="查看 blog.jpedu.asia 全站 8 条子孙路由索引">
+        <button type="button" id="nav-routes" onclick="navigateTo('/routes')" class="px-2.5 py-1 text-xs sm:text-sm font-medium rounded-md transition-colors inline-flex items-center gap-1" title="查看 blog.jpedu.asia 全站路由索引">
           <span data-i18n="navRoutes">全站路由</span>
-          <span class="text-[10px] px-1.5 py-0.2 rounded-full pro-badge font-semibold">8</span>
+          <span id="nav-routes-count" class="text-[10px] px-1.5 py-0.2 rounded-full pro-badge font-semibold"></span>
         </button>
       </nav>
 
@@ -840,7 +842,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
         <button type="button" onclick="openModal('login')" id="header-login-btn" class="px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-medium paper-card hover:border-[var(--border-strong)] text-[var(--text-main)]" data-i18n="login">登录
         </button>
         <button type="button" onclick="openModal('pro')" id="header-pro-btn" class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold gold-btn shadow-xs">
-          <span>✦</span>
+          <svg class="spark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>
           <span id="header-pro-text" data-i18n="pro">订阅 Pro</span>
         </button>
       </div>
@@ -861,9 +863,9 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
       </div>
       <div class="flex flex-wrap items-center justify-center gap-4">
         <button type="button" onclick="navigateTo('/')" class="hover:text-[var(--text-main)]" data-i18n="navHome">首页</button>
-        <button type="button" onclick="navigateTo('/articles')" class="hover:text-[var(--text-main)]">原创 (3)</button>
-        <button type="button" onclick="navigateTo('/curated')" class="hover:text-[var(--text-main)]">精选收录 (1)</button>
-        <button type="button" onclick="navigateTo('/routes')" class="hover:text-[var(--text-main)]">全站子孙路由表 (8)</button>
+        <button type="button" onclick="navigateTo('/articles')" class="hover:text-[var(--text-main)]" id="foot-orig"></button>
+        <button type="button" onclick="navigateTo('/curated')" class="hover:text-[var(--text-main)]" id="foot-cur"></button>
+        <button type="button" onclick="navigateTo('/routes')" class="hover:text-[var(--text-main)]" id="foot-routes"></button>
         <a href="https://book.oiloil.org/" target="_blank" rel="noopener noreferrer" class="hover:text-[var(--text-main)]">精选出处 · Oil Book ↗</a>
       </div>
     </div>
@@ -876,7 +878,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
 
   <!-- 轻提示 Toast -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-stone-900 text-stone-100 text-xs font-medium shadow-lg flex items-center gap-2 max-w-[90vw]">
-    <span class="text-amber-400 shrink-0">✦</span>
+    <span class="text-amber-400 shrink-0"><svg class="spark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg></span>
     <span id="toast-message" class="truncate"></span>
   </div>
 
@@ -887,6 +889,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
     // 1. 全站核心数据源 — 内容为本站现有文章与分工数据（data/articles.js + data/roles.js），结构按新版 UI 的数据契约组装
     // =========================================================================
     const OIL_BOOK_DATA = Object.assign({}, window.BLOG_ARTICLES, window.BLOG_ROLES);
+    const SPARK = '<svg class="spark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>';
 
     // =========================================================================
     // 2. 应用全局状态 (STATE)
@@ -1152,6 +1155,8 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
           : "hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--bg-card)] border border-dashed border-[var(--border-strong)] text-[var(--text-secondary)] whitespace-nowrap";
       }
 
+      const artN = OIL_BOOK_DATA.articles.length, origN = OIL_BOOK_DATA.articles.filter(a => a.type === "original").length;
+      [["nav-routes-count", artN + 4], ["foot-orig", `原创 (${origN})`], ["foot-cur", `精选收录 (${artN - origN})`], ["foot-routes", `全站子孙路由表 (${artN + 4})`]].forEach(([id, t]) => document.getElementById(id).textContent = t);
       // 更新 Pro 按钮与登录状态显示
       const proText = document.getElementById("header-pro-text");
       if (proText) {
@@ -1316,7 +1321,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
             <div>
               <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-main)]">原创</h2>
-              <p class="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">把日常实测和项目经验整理成能直接照着做的博客笔记。</p>
+              <p class="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">把日常实测和项目经验整理成能直接照着做的博客笔记</p>
             </div>
             <button type="button" onclick="navigateTo('/articles')" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[var(--accent-gold)] hover:underline self-start sm:self-auto">
               <span>共 ${OIL_BOOK_DATA.articles.filter(a => a.type === 'original').length} 篇</span>
@@ -1334,7 +1339,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
             <div>
               <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-main)]">精选收录</h2>
-              <p class="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">收录与翻译值得一读的文章，保留原作者与原文来源。</p>
+              <p class="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">收录与翻译值得一读的文章，保留原作者与原文来源</p>
             </div>
             <button type="button" onclick="navigateTo('/curated')" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[var(--accent-gold)] hover:underline self-start sm:self-auto">
               <span>共 ${OIL_BOOK_DATA.articles.filter(a => a.type === 'curated').length} 篇</span>
@@ -1436,7 +1441,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[var(--border-subtle)]">
             <div>
               <h1 class="text-2xl sm:text-3xl font-bold text-[var(--text-main)]">原创</h1>
-              <p class="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">把日常实测和项目经验整理成能直接照着做的博客笔记。共 ${allOriginals.length} 篇</p>
+              <p class="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">把日常实测和项目经验整理成能直接照着做的博客笔记；共 ${allOriginals.length} 篇</p>
             </div>
 
             <div class="w-full sm:w-64">
@@ -1520,7 +1525,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[var(--border-subtle)]">
             <div>
               <h1 class="text-2xl sm:text-3xl font-bold text-[var(--text-main)]">精选收录</h1>
-              <p class="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">收录与翻译值得一读的文章，保留原作者与原文来源。共 ${allCurated.length} 篇</p>
+              <p class="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">收录与翻译值得一读的文章，保留原作者与原文来源；共 ${allCurated.length} 篇</p>
             </div>
 
             <div class="w-full sm:w-64">
@@ -1684,7 +1689,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
                   onclick="toggleProPreviewMode()"
                   class="w-full py-2 px-2.5 rounded-xl text-[11px] font-semibold pro-badge hover:opacity-90 transition-opacity flex items-center justify-center gap-1"
                 >
-                  <span>✦</span>
+                  ${SPARK}
                   <span>${state.proUnlocked ? 'Pro 已解锁 (点击切换)' : '切换 Pro 解锁预览'}</span>
                 </button>
               </div>
@@ -1705,7 +1710,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
                   <div class="flex-1 min-w-0 space-y-2.5">
                     <div class="flex flex-wrap items-center gap-1.5">
                       ${art.chapter ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-stone-500/10 text-[var(--text-secondary)]">${art.chapter}</span>` : ""}
-                      ${art.isPro ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full pro-badge">✦ Pro 专享 ${state.proUnlocked ? '· 已解锁' : ''}</span>` : `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">免费全文</span>`}
+                      ${art.isPro ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full pro-badge">${SPARK} Pro 专享 ${state.proUnlocked ? '· 已解锁' : ''}</span>` : `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">免费全文</span>`}
                     </div>
 
                     <h1 class="text-lg sm:text-2xl md:text-3xl font-bold text-[var(--text-main)] leading-snug break-words">
@@ -1743,7 +1748,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
                             <div class="flex flex-wrap items-center gap-1.5">
                               <span class="text-xs font-semibold text-[var(--text-main)]">听文章</span>
                               <span class="text-xs font-mono text-[var(--text-secondary)]"><span id="audio-progress-time">${isPlaying ? formatSec(state.audioProgressSec) + ' / ' : ''}</span>${art.audioTime}</span>
-                              <span class="text-[10px] font-bold px-1.5 py-0.2 rounded pro-badge">✦ Pro</span>
+                              <span class="text-[10px] font-bold px-1.5 py-0.2 rounded pro-badge">${SPARK} Pro</span>
                             </div>
                           </div>
                         </div>
@@ -1781,7 +1786,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
               <!-- 精选说明卡片（针对精选收录文章） -->
               ${art.oilNote ? `
                 <div class="mb-6 p-4 rounded-xl bg-amber-500/5 border border-[var(--accent-gold-border)] text-xs sm:text-sm text-[var(--text-main)] leading-relaxed">
-                  <div class="font-bold text-[var(--accent-gold)] mb-1">✦ 精选说明</div>
+                  <div class="font-bold text-[var(--accent-gold)] mb-1">${SPARK} 精选说明</div>
                   <p>${art.oilNote}</p>
                 </div>
               ` : ""}
@@ -1808,13 +1813,13 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
                         <!-- PRO 锁后章节解锁引导卡片 -->
                         <div class="mt-6 p-5 sm:p-8 rounded-2xl paper-card border-2 border-[var(--accent-gold-border)] text-center space-y-4 font-sans-reader">
                           <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold pro-badge">
-                            <span>✦ 博客笔记 Pro 专享章节</span>
+                            <span>${SPARK} 博客笔记 Pro 专享章节</span>
                           </div>
                           <h3 class="text-lg sm:text-xl font-bold text-[var(--text-main)]">
                             升级博客笔记 Pro 继续阅读余下内容
                           </h3>
                           <p class="text-xs sm:text-sm text-[var(--text-secondary)] max-w-lg mx-auto">
-                            一次开通，永久解锁全站所有 Pro 专享实战长文、全文语音伴读（约 ${art.audioTime}）与后续全部上新内容。
+                            一次开通，永久解锁全站所有 Pro 专享实战长文、全文语音伴读（约 ${art.audioTime}）与后续全部上新内容
                           </p>
                           <div class="flex flex-wrap items-center justify-center gap-2 text-xs">
                             <span class="px-2.5 py-1 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">余下实操小节完整解锁</span>
@@ -1833,7 +1838,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
                               onclick="toggleProPreviewMode()"
                               class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold paper-card-elevated hover:border-[var(--accent-gold)] text-[var(--accent-gold)]"
                             >
-                              ✦ 免登录直接解锁本篇预览
+                              ${SPARK} 免登录直接解锁本篇预览
                             </button>
                           </div>
                         </div>
@@ -1848,7 +1853,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
             <div class="paper-card rounded-2xl p-5 sm:p-7 space-y-4">
               <div>
                 <h3 class="text-base sm:text-lg font-bold text-[var(--text-main)]">读完这一章有什么想法？</h3>
-                <p class="text-xs sm:text-sm text-[var(--text-secondary)] mt-0.5">哪处没看懂、有勘误或想补充，都可以直接告诉我。</p>
+                <p class="text-xs sm:text-sm text-[var(--text-secondary)] mt-0.5">哪处没看懂、有勘误或想补充，都可以直接告诉我</p>
               </div>
               <div class="flex flex-wrap gap-2">
                 ${["很有启发", "某处没看懂", "勘误与补充", "延伸想法"].map(tag => `
@@ -1895,7 +1900,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
                       </div>
                       <div class="min-w-0 flex-1">
                         <div class="flex items-center gap-1.5 mb-1">
-                          <span class="text-xs sm:text-sm font-bold text-[var(--text-main)] truncate">${rel.title}</span>
+                          <span class="text-xs sm:text-sm font-bold text-[var(--text-main)] break-words leading-snug">${rel.title}</span>
                           ${rel.isPro ? `<span class="text-[10px] px-1.5 py-0.2 rounded font-bold pro-badge shrink-0">Pro</span>` : ""}
                         </div>
                         <p class="text-xs text-[var(--text-secondary)] line-clamp-2">${rel.summary}</p>
@@ -1911,12 +1916,13 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
       `;
     }
 
-    // 渲染全站 8 条同域名子孙路由总表视图 (#/routes)
+    // 渲染全站同域名子孙路由总表视图 (#/routes)，计数按数据实数
     function renderRoutesDirectoryView() {
+      const artN = OIL_BOOK_DATA.articles.length, origN = OIL_BOOK_DATA.articles.filter(a => a.type === "original").length;
       const staticRoutes = [
         { path: "/", url: "https://blog.jpedu.asia/", type: "主路由", title: "博客笔记首页（我平时使用的模型 + 原创/收录精选实体书架）" },
-        { path: "/articles", url: "https://blog.jpedu.asia/#/articles", type: "一级子路由", title: "原创列表页（1 大分类 · 共 3 册实体书卡片）" },
-        { path: "/curated", url: "https://blog.jpedu.asia/#/curated", type: "一级子路由", title: "精选收录列表页（1 大分类 · 共 1 册实体书卡片）" },
+        { path: "/articles", url: "https://blog.jpedu.asia/#/articles", type: "一级子路由", title: `原创列表页（${OIL_BOOK_DATA.originalCategories.length} 大分类 · 共 ${origN} 册实体书卡片）` },
+        { path: "/curated", url: "https://blog.jpedu.asia/#/curated", type: "一级子路由", title: `精选收录列表页（${OIL_BOOK_DATA.curatedCategories.length} 大分类 · 共 ${artN - origN} 册实体书卡片）` },
         { path: "/routes", url: "https://blog.jpedu.asia/#/routes", type: "一级子路由", title: "全站路由索引页（主导航路由 + 全部文章子路由）" }
       ];
 
@@ -1924,20 +1930,20 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
         <div class="space-y-8">
           <div class="paper-card rounded-2xl p-5 sm:p-8">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold pro-badge mb-2">
-              <span>✦ 全站同域名 URL 路由完整索引</span>
+              <span>${SPARK} 全站同域名 URL 路由完整索引</span>
             </div>
             <h1 class="text-xl sm:text-3xl font-bold text-[var(--text-main)]">
-              blog.jpedu.asia 全站 8 条路由一览表
+              blog.jpedu.asia 全站 ${staticRoutes.length + artN} 条路由一览表
             </h1>
             <p class="text-xs sm:text-sm text-[var(--text-secondary)] mt-1.5">
-              包含 4 条主导航路由与全部 4 条 <code class="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono">/articles/&lt;slug&gt;</code> 子孙路由，点击任意一行即可在当前单页应用（SPA）内直接跳转阅读。
+              包含 ${staticRoutes.length} 条主导航路由与全部 ${artN} 条 <code class="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono">/articles/&lt;slug&gt;</code> 子孙路由，点击任意一行即可在当前单页应用（SPA）内直接跳转阅读
             </p>
           </div>
 
-          <!-- 核心主路由 (3 条) -->
+          <!-- 核心主路由 -->
           <div class="paper-card-elevated rounded-2xl overflow-hidden">
             <div class="px-4 sm:px-5 py-3.5 bg-[var(--bg-card)] border-b border-[var(--border-subtle)] flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider text-[var(--text-main)]">一、核心主导航路由 (4 条)</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-[var(--text-main)]">一、核心主导航路由 (${staticRoutes.length} 条)</span>
               <span class="text-xs text-[var(--text-muted)]">点击路径页内直达</span>
             </div>
             <div class="divide-y divide-[var(--border-subtle)]">
@@ -1958,11 +1964,11 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
             </div>
           </div>
 
-          <!-- 子孙路由：38 篇文章详情页 (/articles/<slug>) -->
+          <!-- 子孙路由：文章详情页 (/articles/<slug>) -->
           <div class="paper-card-elevated rounded-2xl overflow-hidden">
             <div class="px-4 sm:px-5 py-3.5 bg-[var(--bg-card)] border-b border-[var(--border-subtle)] flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider text-[var(--text-main)]">二、全部子孙文章路由 /articles/&lt;slug&gt; (4 条)</span>
-              <span class="text-xs text-[var(--text-muted)]">3 篇原创 + 1 篇收录</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-[var(--text-main)]">二、全部子孙文章路由 /articles/&lt;slug&gt; (${artN} 条)</span>
+              <span class="text-xs text-[var(--text-muted)]">${origN} 篇原创 + ${artN - origN} 篇收录</span>
             </div>
             <div class="divide-y divide-[var(--border-subtle)]">
               ${OIL_BOOK_DATA.articles.map((art, i) => `
@@ -2234,7 +2240,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
               <div>
                 <h3 class="text-xl font-bold text-[var(--text-main)]">投稿</h3>
                 <p class="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">
-                  想看什么课程，或有好文和博主想推荐，都可以告诉我。
+                  想看什么课程，或有好文和博主想推荐，都可以告诉我
                 </p>
               </div>
               <button type="button" onclick="closeModal()" class="text-[var(--text-muted)] hover:text-[var(--text-main)] text-lg leading-none">✕</button>
@@ -2305,21 +2311,21 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
                 <span class="text-xs font-mono font-bold text-[var(--accent-gold)] mt-0.5">01</span>
                 <div>
                   <div class="text-xs sm:text-sm font-bold text-[var(--text-main)]">全站 Pro 实战长文与语音伴读解锁</div>
-                  <p class="text-xs text-[var(--text-secondary)] mt-0.5">涵盖 Agent 工程、Skill 开发、产品设计与商业化专享内容，支持全文音色伴读。</p>
+                  <p class="text-xs text-[var(--text-secondary)] mt-0.5">涵盖 Agent 工程、Skill 开发、产品设计与商业化专享内容，支持全文音色伴读</p>
                 </div>
               </div>
               <div class="p-3.5 rounded-xl paper-card flex gap-3">
                 <span class="text-xs font-mono font-bold text-[var(--accent-gold)] mt-0.5">02</span>
                 <div>
                   <div class="text-xs sm:text-sm font-bold text-[var(--text-main)]">未来新增 Pro 长文永久免费更新</div>
-                  <p class="text-xs text-[var(--text-secondary)] mt-0.5">限时两周内开通直接锁定终身权益，后续所有上新内容无需再付任何年费。</p>
+                  <p class="text-xs text-[var(--text-secondary)] mt-0.5">限时两周内开通直接锁定终身权益，后续所有上新内容无需再付任何年费</p>
                 </div>
               </div>
               <div class="p-3.5 rounded-xl paper-card flex gap-3">
                 <span class="text-xs font-mono font-bold text-[var(--accent-gold)] mt-0.5">03</span>
                 <div>
                   <div class="text-xs sm:text-sm font-bold text-[var(--text-main)]">永久版最后两周开放，到期改为 ¥199 / 年</div>
-                  <p class="text-xs text-[var(--text-secondary)] mt-0.5">支持微信与支付宝单次付款，绝无自动扣费；倒计时结束后永久买断正式下架。</p>
+                  <p class="text-xs text-[var(--text-secondary)] mt-0.5">支持微信与支付宝单次付款，绝无自动扣费；倒计时结束后永久买断正式下架</p>
                 </div>
               </div>
             </div>
@@ -2340,7 +2346,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
                 onclick="activateProInSpa()"
                 class="w-full py-3 rounded-xl text-xs sm:text-sm font-bold gold-btn shadow-md"
               >
-                ${state.proUnlocked ? '✦ 已解锁全站 Pro 永久版权益 (点击关闭)' : '立即开通博客笔记 Pro · ¥199 永久版 (点击解锁全站预览)'}
+                ${state.proUnlocked ? SPARK + ' 已解锁全站 Pro 永久版权益 (点击关闭)' : '立即开通博客笔记 Pro · ¥199 永久版 (点击解锁全站预览)'}
               </button>
               <div class="text-center">
                 <button type="button" onclick="openModal('login')" class="text-xs text-[var(--text-secondary)] hover:text-[var(--text-main)] underline">
@@ -2357,7 +2363,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
               <div>
                 <div class="text-xs font-bold text-[var(--accent-gold)]">✦ 博客笔记</div>
                 <h3 class="text-xl font-bold text-[var(--text-main)] mt-0.5">登录博客笔记</h3>
-                <p class="text-xs text-[var(--text-secondary)] mt-1">使用 Google 账号，或通过邮箱验证码登录。</p>
+                <p class="text-xs text-[var(--text-secondary)] mt-1">使用 Google 账号，或通过邮箱验证码登录</p>
               </div>
               <button type="button" onclick="closeModal()" class="text-[var(--text-muted)] hover:text-[var(--text-main)] text-lg leading-none">✕</button>
             </div>
@@ -2395,7 +2401,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
               <button type="submit" class="w-full py-2.5 rounded-xl text-xs sm:text-sm font-bold gold-btn">
                 发送验证码 →
               </button>
-              <p class="text-[11px] text-center text-[var(--text-muted)]">验证码 30 分钟内有效，不设密码。</p>
+              <p class="text-[11px] text-center text-[var(--text-muted)]">验证码 30 分钟内有效，不设密码</p>
             </form>
           </div>
         `;
