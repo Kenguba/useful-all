@@ -153,7 +153,7 @@
       align-items: center;
       justify-content: center;
       gap: 4px;
-      order: 3;
+      order: 4;
       width: 100%;
       padding-top: 8px;
       margin-top: 2px;
@@ -166,7 +166,7 @@
     }
     @media (min-width: 960px) {
       .header-nav {
-        order: 2;
+        order: 3;
         width: auto;
         padding-top: 0;
         margin-top: 0;
@@ -174,19 +174,20 @@
         gap: 6px;
       }
     }
+    .header-brand{flex:1 1 auto;order:1}
+    .header-top-actions{display:flex;align-items:center;gap:6px;order:2;margin-left:auto;flex-shrink:0}
+    .header-top-actions button{white-space:nowrap}
     .header-actions {
       display: flex;
       align-items: center;
       gap: 6px;
-      order: 2;
+      order: 3;
+      width: 100%;
       flex-wrap: wrap;
       max-width: 100%;
     }
     @media (min-width: 960px) {
-      .header-actions {
-        order: 3;
-        gap: 8px;
-      }
+      .header-actions{order:4;width:auto;margin-left:auto}
     }
     .header-actions button {
       white-space: nowrap;
@@ -760,14 +761,16 @@
     .ipc-backdrop{position:fixed;inset:0;z-index:98;background:rgba(15,23,42,.82);opacity:0;pointer-events:none}
     .ipc-backdrop.open{opacity:1;pointer-events:auto}
     html.dark .ipc-backdrop{background:rgba(3,7,18,.9)}
-    .theme-popover-panel{position:absolute;top:calc(100% + 8px);right:16px;width:min(360px,calc(100vw - 32px));background:var(--bg-elevated);border-radius:22px;padding:14px;box-shadow:0 22px 44px rgba(0,0,0,.35);z-index:101;opacity:0;pointer-events:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+    .theme-popover-panel{position:absolute;top:calc(100% + 8px);right:16px;width:min(360px,calc(100vw - 32px));background:rgba(255,255,255,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.9);border-radius:22px;padding:14px;box-shadow:0 20px 40px -10px rgba(15,23,42,.18);z-index:101;opacity:0;pointer-events:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+    html.dark .theme-popover-panel{background:rgba(21,31,50,.94);border-color:rgba(255,255,255,.12)}
     @media (min-width:640px){.theme-popover-panel{right:24px}}
     .theme-popover-panel.open{opacity:1;pointer-events:auto}
     .panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 4px}
     .panel-title{font-size:12px;font-weight:800;color:var(--text-main)}
     .panel-hint{font-size:11px}
     .theme-swatch-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-    .swatch-item{min-width:0;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:var(--bg-card);border:1.5px solid transparent;cursor:pointer;user-select:none;-webkit-touch-callout:none}
+    .swatch-item{min-width:0;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:rgba(248,250,252,.75);border:1.5px solid transparent;cursor:pointer;user-select:none;-webkit-touch-callout:none}
+    html.dark .swatch-item{background:rgba(30,41,59,.75)}
     .swatch-item.active{background:var(--accent-gold-bg);border-color:var(--accent-gold)}
     .swatch-item.sliding-hover{background:var(--bg-card-hover)}
     .swatch-orb{width:22px;height:22px;border-radius:50%}
@@ -828,10 +831,12 @@ button,a,[role="button"],summary,label,select,[onclick]{-webkit-touch-callout:no
       </nav>
 
       <!-- 右侧功能按钮区 -->
-      <div class="header-actions">
+      <div class="header-top-actions">
         <button type="button" id="langBtn" class="lang-pill-btn paper-card text-[var(--text-main)]" aria-label="切换语言 / Switch language"></button>
         <button type="button" id="theme-toggle-btn" class="p-1.5 sm:p-2 rounded-lg paper-card hover:border-[var(--border-strong)] text-[var(--text-secondary)]" title="单击切换三态，长按滑动选 12 色主题" aria-label="切换三态模式，长按选择主题"><svg id="theme-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></svg></button>
         <div class="theme-popover-panel" id="themePopover"><div class="panel-header"><span class="panel-title" id="panelTitle">12色弥散主题</span><span class="panel-hint" id="panelHint">长按滑动或点击选择</span></div><div class="theme-swatch-grid" id="themeSwatchGrid"></div></div>
+      </div>
+      <div class="header-actions">
         <button type="button" onclick="openModal('submit')" class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-medium paper-card hover:border-[var(--border-strong)] text-[var(--text-main)]">
           <svg class="w-3.5 h-3.5 text-[var(--text-secondary)] hidden sm:inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="2" y="4" width="20" height="16" rx="2"></rect>

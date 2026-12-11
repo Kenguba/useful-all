@@ -268,13 +268,18 @@
   .ipc-backdrop.open{opacity:1;pointer-events:auto}
   html[data-theme="dark"] .ipc-backdrop{background:rgba(3,7,18,.9)}
   .topbar-in{position:relative}
-  .theme-popover-panel{position:absolute;top:calc(100% + 6px);right:12px;width:min(360px,calc(100vw - 16px));background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:0 22px 44px rgba(0,0,0,.3);z-index:101;opacity:0;pointer-events:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+  .topbar:has(.theme-popover-panel.open){z-index:100}
+  .theme-popover-panel{position:absolute;top:calc(100% + 6px);right:12px;width:min(360px,calc(100vw - 16px));background:rgba(255,255,255,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.9);border-radius:22px;padding:14px;box-shadow:0 20px 40px -10px rgba(15,23,42,.18);z-index:101;opacity:0;pointer-events:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
   .theme-popover-panel.open{opacity:1;pointer-events:auto}
+  html[data-theme="dark"] .theme-popover-panel{background:rgba(21,31,50,.94);border-color:rgba(255,255,255,.12)}
+  html[data-mode="black"] .theme-popover-panel{background:rgba(28,28,30,.97);border-color:#38383A}
   .panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 4px}
   .panel-title{font-size:12px;font-weight:800;color:var(--ink)}
   .panel-hint{font-size:11px;color:var(--ink-2)}
   .theme-swatch-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-  .swatch-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:var(--surface-2);border:1.5px solid transparent;cursor:pointer;user-select:none;-webkit-touch-callout:none}
+  .swatch-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:rgba(248,250,252,.75);border:1.5px solid transparent;cursor:pointer;user-select:none;-webkit-touch-callout:none}
+  html[data-theme="dark"] .swatch-item{background:rgba(30,41,59,.75)}
+  html[data-mode="black"] .swatch-item{background:#2C2C2E}
   .swatch-item.active{background:var(--accent-soft);border-color:var(--accent)}
   .swatch-item.sliding-hover{background:var(--accent-soft)}
   .swatch-orb{width:22px;height:22px;border-radius:50%}
@@ -298,8 +303,8 @@ button,a,[role="button"],summary,label,select,[onclick]{-webkit-touch-callout:no
     </button>
     <div class="spacer"></div>
     <span class="count-chip" id="countChip"></span>
-    <button class="icon-btn" id="themeBtn" type="button" aria-label="切换三态模式，长按选择主题"></button>
     <button class="lang-pill-btn" id="langBtn" type="button" aria-label="切换语言 / Switch language"></button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="切换三态模式，长按选择主题"></button>
     <div class="theme-popover-panel" id="themePopover"><div class="panel-header"><span class="panel-title" id="panelTitle">12色弥散主题</span><span class="panel-hint" id="panelHint">长按滑动或点击选择</span></div><div class="theme-swatch-grid" id="themeSwatchGrid"></div></div>
   </div>
 </header>
