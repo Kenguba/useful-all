@@ -69,7 +69,7 @@ h1, h2, h3, .sec-h, .f-h1, .pack-h h3, .d-head h2 { font-weight: 500; }
 /* ---------- theme picker (panel style follows the other sites) ---------- */
 .top-nav { position: relative; gap: 10px; }
 .top .wrap { padding-inline: 18px; }
-.top:has(.theme-popover-panel.open) { z-index: 56; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.top:has(.theme-popover-panel.open) { z-index: 56; background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
 .top:has(.theme-popover-panel.open) :is(.logo, .top-link, .seg) { position: relative; z-index: 61; }
 .seg { width: 87px; height: 38px; align-items: center; padding: 2px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--sh-1); }
 .seg-b { flex: 1; min-width: 0; min-height: 32px; padding: 4px 0; border-radius: 999px; font-size: 13.5px; }
