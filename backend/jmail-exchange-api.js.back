@@ -11,12 +11,13 @@ const TASKS = [
   { id: 3, slogan: "jmail", title: "推动主卡圆角", body: "推动主卡左上/左下圆角未贴手机R角。查设备圆角采样值/density换算/钳位/fallback，先回根因证据再修，圆角=设备R角原值不放大。" },
   { id: 4, slogan: "jmail", title: "侧边栏模式页滑块振动", body: "侧边栏模式页长按进度条圆形滑块拖拽时也要振动，参照滑动分界线页现行滑块手感（灵敏度/热区/ζ/ω）与之统一，跨步门控合并防连震。截图见附件区（侧边栏模式页+分界线页参照）。" },
   { id: 5, slogan: "jmail", title: "重发 14:38 批准开工四件", body: "重发：批准开工四件——①持久化施工（策略模式+增量备忘录，见任务1）②圆角钳位修复（下限改4dp+取非零最小角，圆角=设备R角原值，见任务3）③设置页底部固定搜索索引跳转（见任务2）④侧边栏模式页滑块振动（见任务4）。请连MCP报口号jmail拉取施工，或下载附件区jmail_reply_bundle.zip，二选一；交付完整文件+字节账传回附件区（line=jmail）。基线 af088074。" },
+  { id: 6, slogan: "jmail", title: "发信额度保存报无效的 address_id", body: "根因：后端 POST /admin/address_sender 校验 address_id，取 address_sender 表 id（bb=2、ai=1），不是 address 表 id（4/3）；mobile 的 AddressSenderUpdateRequest 只有 address/balance/enabled，没带 address_id，保存必报无效。修复：请求模型加 address_id 字段，saveSenderConfig 传 senderConfigCurrent.id（列表 DTO 已有 id），repository 透传；预计约 +150 B。基线 af088074，交付完整文件+字节账+回归（bb 改 50 保存成功、ai 同验、禁用开关），传回附件区（line=jmail）。截图见附件区 148427_11_4vbq.jpg。" },
 ];
 const EXT_TYPES = { mp4: "video/mp4", mov: "video/quicktime", webm: "video/webm", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", gif: "image/gif", webp: "image/webp", pdf: "application/pdf", zip: "application/zip", md: "text/markdown", txt: "text/plain", json: "application/json" };
 const TOOLS = [
   { name: "list_by_slogan", description: "以交接口号为钥匙：按口号查该线最近任务+附件（时间倒序），先报口号再查该线。limit默认20，cursor为上一页返回的next_cursor", inputSchema: { type: "object", properties: { slogan: { type: "string", description: "交接口号，如 jmail" }, limit: { type: "integer", minimum: 1, maximum: 100, default: 20 }, cursor: { type: "string", description: "翻页游标，填上一页 next_cursor" } }, required: ["slogan"], additionalProperties: false } },
-  { name: "list_tasks", description: "按口号列出该线全部待做任务全文（jmail共5件，含重发条目）", inputSchema: { type: "object", properties: { slogan: { type: "string", default: "jmail" } }, additionalProperties: false } },
-  { name: "get_task", description: "按编号取一件待做任务全文", inputSchema: { type: "object", properties: { slogan: { type: "string", default: "jmail", description: "交接口号" }, id: { type: "integer", minimum: 1, maximum: 5, description: "任务编号 1-5（5为重发条目）" } }, required: ["id"], additionalProperties: false } },
+  { name: "list_tasks", description: "按口号列出该线全部待做任务全文（jmail共6件，含重发条目与待做6）", inputSchema: { type: "object", properties: { slogan: { type: "string", default: "jmail" } }, additionalProperties: false } },
+  { name: "get_task", description: "按编号取一件待做任务全文", inputSchema: { type: "object", properties: { slogan: { type: "string", default: "jmail", description: "交接口号" }, id: { type: "integer", minimum: 1, maximum: 6, description: "任务编号 1-6（5为重发条目、6为发信额度 address_id）" } }, required: ["id"], additionalProperties: false } },
   { name: "list_files", description: "按口号列出该线附件（截图/录屏/交付文件），时间倒序，支持limit/cursor", inputSchema: { type: "object", properties: { slogan: { type: "string", default: "jmail" }, line: { type: "string", description: "slogan的别名" }, limit: { type: "integer", minimum: 1, maximum: 100, default: 20 }, cursor: { type: "string" } }, additionalProperties: false } },
   { name: "upload_file", description: "上传附件（交付文件/截图/录屏），单件上限20MB，类型限 video/image/pdf/zip/text/json", inputSchema: { type: "object", properties: { name: { type: "string", description: "文件名含扩展名" }, title: { type: "string", description: "标题说明" }, slogan: { type: "string", default: "jmail", description: "交接口号，文件归该线" }, line: { type: "string", description: "slogan的别名" }, type: { type: "string", description: "MIME类型，可省略按扩展名推断" }, content_base64: { type: "string", description: "文件内容 base64" } }, required: ["name", "content_base64"], additionalProperties: false } },
   { name: "download_file", description: "取附件下载地址；include_base64=true 时同时返回 base64 内容（上限10MB，超限只给URL）", inputSchema: { type: "object", properties: { slogan: { type: "string", description: "交接口号，须与附件所属线一致" }, id: { type: "string", description: "附件 id（list_files 返回）" }, include_base64: { type: "boolean", default: false } }, required: ["id"], additionalProperties: false } },
@@ -77,7 +78,7 @@ async function callTool(name, args, env, origin) {
   if (name === "list_tasks") return toolOk({ slogan, tasks: TASKS.filter(t => t.slogan === slogan) });
   if (name === "get_task") {
     const t = TASKS.find(t => t.id === Number(args.id) && t.slogan === slogan);
-    return t ? toolOk({ task: t }) : toolErr("该口号下任务编号不存在，应为 1-5");
+    return t ? toolOk({ task: t }) : toolErr("该口号下任务编号不存在，应为 1-6");
   }
   if (name === "list_files") {
     const files = (await listItems(env, origin)).filter(it => (it.line || "jmail") === slogan);
