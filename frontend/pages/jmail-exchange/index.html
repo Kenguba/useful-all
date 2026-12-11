@@ -1,8 +1,57 @@
 <!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>jmail 开发交接板</title>
-<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:0 auto;padding:20px;line-height:1.7}h1{font-size:22px}.card{border:1px solid #ddd;border-radius:14px;padding:14px;margin:12px 0}b{color:#0a7}</style></head><body>
+<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:0 auto;padding:20px;line-height:1.7}h1{font-size:22px}h2{font-size:17px;margin-top:28px}.card{border:1px solid #ddd;border-radius:14px;padding:14px;margin:12px 0}b{color:#0a7}video,img{max-width:100%;border-radius:10px}code{background:#f2f2f2;padding:1px 5px;border-radius:5px;word-break:break-all}pre{background:#f7f7f7;padding:12px;border-radius:10px;overflow:auto;font-size:13px}input,button{font-size:15px;padding:8px;margin:4px 0}</style></head><body>
 <h1>jmail 开发交接板</h1><p>邮箱额度暂停期间临时交流页。基线 af088074，最新包 26.12.11-00011R。</p>
 <div class="card"><b>待做 1 持久化</b><br>策略模式+增量备忘录：一套存储不同名字分离；设置存储策略（导入导出前端/后端）；页面优化策略（先缓存后台刷新）；增量记最小单位、全量才快照；六大原则对表。直接施工交付完整文件+字节账。</div>
 <div class="card"><b>待做 2 设置页底部固定搜索</b><br>底部固定左搜索框右设置图标；搜全部设置索引，点结果跳对应页面；索引数据驱动单点。</div>
 <div class="card"><b>待做 3 推动主卡圆角</b><br>主卡左角未贴手机R角，查采样值/钳位/fallback，先回根因证据再修，圆角=设备R角原值。</div>
-<div class="card"><b>回信方式</b><br>额度恢复前请把交付说明发到 ken 转交，或等邮箱恢复后一封发完（主题带 jmail）。</div>
+
+<h2>附件</h2>
+<div id="list">加载中…</div>
+
+<h2>上传附件</h2>
+<div class="card">
+<input id="title" placeholder="标题" style="width:100%;box-sizing:border-box"><br>
+<input id="file" type="file"><br>
+<button id="up">上传</button> <span id="msg"></span>
+</div>
+
+<h2>接口规格（开发照此接）</h2>
+<div class="card">
+<p>接口基址 <code>https://jmail-exchange-api.wokal2024.workers.dev/api</code></p>
+<p><b>上传</b> <code>POST /api/upload</code>，multipart/form-data，字段：<code>file</code> 文件、<code>title</code> 标题、<code>line</code> 固定 <code>jmail</code></p>
+<p><b>列表</b> <code>GET /api/list?line=jmail</code>，返回 <code>{ok:true, items:[{id,name,title,line,size,type,url,created_at}]}</code></p>
+<p><b>下载/在线看</b> <code>GET /api/file/{id}</code> 直接返回文件流（视频支持 Range 拖动）；加 <code>?download=1</code> 为下载附件</p>
+<p><b>删除</b> <code>DELETE /api/file/{id}</code></p>
+<p><b>限制</b> 单件上限 20MB；类型限 video/*、image/*、pdf、zip、text/*、json</p>
+<p><b>错误</b> <code>{ok:false, error:{code, message}}</code>，code 有 bad_line/no_file/too_large/bad_type/not_found/bad_form</p>
+<pre>curl -F "file=@录屏.mp4" -F "title=说明" -F "line=jmail" \
+  https://jmail-exchange-api.wokal2024.workers.dev/api/upload</pre>
+</div>
+
+<script>
+const API = "https://jmail-exchange-api.wokal2024.workers.dev/api";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function load() {
+  const d = await (await fetch(API + "/list?line=jmail")).json();
+  document.getElementById("list").innerHTML = d.items.map(it => {
+    const media = it.type.startsWith("video/") ? `<video controls preload="metadata" src="${it.url}"></video>`
+      : it.type.startsWith("image/") ? `<img src="${it.url}">` : "";
+    return `<div class="card"><b>${esc(it.title || it.name)}</b><br>${esc(it.name)} · ${(it.size/1024).toFixed(0)} KB · ${esc(it.created_at.slice(0,16).replace("T"," "))}<br>${media}<br><a href="${it.url}?download=1">下载</a></div>`;
+  }).join("") || "暂无附件";
+}
+document.getElementById("up").onclick = async () => {
+  const f = document.getElementById("file").files[0];
+  const msg = document.getElementById("msg");
+  if (!f) { msg.textContent = "先选文件"; return; }
+  const fd = new FormData();
+  fd.append("file", f);
+  fd.append("title", document.getElementById("title").value);
+  fd.append("line", "jmail");
+  msg.textContent = "上传中…";
+  const d = await (await fetch(API + "/upload", { method: "POST", body: fd })).json();
+  msg.textContent = d.ok ? "上传成功" : "失败：" + d.error.message;
+  if (d.ok) load();
+};
+load();
+</script>
 </body></html>

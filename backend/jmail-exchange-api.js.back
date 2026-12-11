@@ -1,0 +1,66 @@
+const MAX = 20 * 1024 * 1024;
+const TYPES = /^(video\/|image\/|application\/pdf|application\/zip|text\/|application\/json|application\/octet-stream)/;
+const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*" } });
+const err = (code, message, s = 400) => json({ ok: false, error: { code, message } }, s);
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const path = url.pathname.replace(/^.*\/api/, "");
+    if (request.method === "OPTIONS") return new Response(null, { headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "Content-Type" } });
+
+    if (path === "/upload" && request.method === "POST") {
+      let form;
+      try { form = await request.formData(); } catch { return err("bad_form", "需要 multipart/form-data"); }
+      const file = form.get("file");
+      const title = String(form.get("title") || "");
+      const line = String(form.get("line") || "");
+      if (line !== "jmail") return err("bad_line", "line 必须是 jmail");
+      if (!file || typeof file === "string") return err("no_file", "缺少 file 字段");
+      if (file.size > MAX) return err("too_large", "单件上限 20MB", 413);
+      let type = file.type || "application/octet-stream";
+      if (type === "application/octet-stream") { const ext = (file.name || "").split(".").pop().toLowerCase();
+        type = { mp4: "video/mp4", mov: "video/quicktime", webm: "video/webm", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", pdf: "application/pdf", zip: "application/zip", md: "text/markdown", txt: "text/plain", json: "application/json" }[ext] || type; }
+      if (!TYPES.test(type)) return err("bad_type", "不支持的类型 " + type, 415);
+      const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      const meta = { id, name: file.name || id, title, line, size: file.size, type, created_at: new Date().toISOString() };
+      await env.FILES.put("file:" + id, await file.arrayBuffer(), { metadata: meta });
+      return json({ ok: true, item: { ...meta, url: url.origin + url.pathname.replace(/\/upload$/, "") + "/file/" + id } });
+    }
+
+    if (path === "/list" && request.method === "GET") {
+      const line = url.searchParams.get("line") || "jmail";
+      if (line !== "jmail") return err("bad_line", "line 必须是 jmail");
+      const base = url.origin + url.pathname.replace(/\/list$/, "");
+      const { keys } = await env.FILES.list({ prefix: "file:" });
+      const items = keys.map(k => ({ ...k.metadata, url: base + "/file/" + k.metadata.id }))
+        .sort((a, b) => b.created_at.localeCompare(a.created_at));
+      return json({ ok: true, items });
+    }
+
+    const dm = path.match(/^\/file\/([A-Za-z0-9]+)$/);
+    if (dm && request.method === "DELETE") { await env.FILES.delete("file:" + dm[1]); return json({ ok: true }); }
+    const m = dm;
+    if (m && request.method === "GET") {
+      const { value, metadata } = await env.FILES.getWithMetadata("file:" + m[1], { type: "arrayBuffer" });
+      if (!value) return err("not_found", "附件不存在", 404);
+      const headers = { "Content-Type": metadata.type, "Accept-Ranges": "bytes", "Access-Control-Allow-Origin": "*" };
+      const range = request.headers.get("Range");
+      if (range) {
+        const mm = range.match(/bytes=(\d*)-(\d*)/);
+        if (mm) {
+          const start = mm[1] ? +mm[1] : 0;
+          const end = mm[2] ? Math.min(+mm[2], value.byteLength - 1) : value.byteLength - 1;
+          headers["Content-Range"] = `bytes ${start}-${end}/${value.byteLength}`;
+          headers["Content-Length"] = String(end - start + 1);
+          return new Response(value.slice(start, end + 1), { status: 206, headers });
+        }
+      }
+      headers["Content-Length"] = String(value.byteLength);
+      if (url.searchParams.get("download") === "1") headers["Content-Disposition"] = `attachment; filename*=UTF-8''${encodeURIComponent(metadata.name)}`;
+      return new Response(value, { headers });
+    }
+
+    return err("not_found", "接口不存在", 404);
+  }
+};
