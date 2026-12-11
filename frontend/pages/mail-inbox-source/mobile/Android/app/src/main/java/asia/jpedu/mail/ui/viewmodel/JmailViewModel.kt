@@ -3,6 +3,7 @@ package asia.jpedu.mail.ui.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import asia.jpedu.mail.data.local.AdminUsersCache
 import asia.jpedu.mail.data.local.JmSettingsStore
 import asia.jpedu.mail.data.local.LocalSentMail
 import asia.jpedu.mail.data.local.MailListItemSnapshot
@@ -1049,8 +1050,9 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     fun openAdminUsers() {
         if (_uiState.value.session.authMode != AuthMode.ADMIN) return
         _uiState.update { it.copy(showSettingsScreen = false, showAdminCenterScreen = false, showSenderBalancesScreen = false, showAdminSystemSettingsScreen = false, showAdminUsersScreen = true) }
+        if (_uiState.value.adminUsers.isEmpty()) canonicalKey()?.let { a -> sessionStore.loadAdminUsersCache(a)?.let { c -> _uiState.update { it.copy(adminUsers = c.items, adminUsersTotal = c.total, adminUsersHasMore = c.hasMore, adminUsersActiveQuery = "") } } }
         val s = _uiState.value
-        if (s.adminUsers.isEmpty() && !s.adminUsersLoading && !s.adminUsersRefreshing) refreshAdminUsers(isRefresh = false)
+        if (!s.adminUsersLoading && !s.adminUsersRefreshing) refreshAdminUsers(isRefresh = s.adminUsers.isNotEmpty(), silent = s.adminUsers.isNotEmpty())
     }
 
     fun closeAdminUsers() {
@@ -1091,23 +1093,35 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         ipBlacklistSaveJob = saveSlot("IP 黑名单", { it.ipBlacklistSettings }, { s, v -> s.copy(ipBlacklistSettings = v) }, { repository.saveAdminIpBlacklistSettings(raw, form) }) { refreshAdminIpBlacklistSettings(postSave = true) }
     }
 
-    fun refreshAdminUsers(isRefresh: Boolean = false, query: String = _uiState.value.adminUsersQuery) {
+    // 后台刷新合并:已显示原序原地更新,新用户按服务端序追加尾部;整页不满20即全量,已删不复活
+    private fun mergeAdminUsers(old: List<AdminUserItemDto>, fresh: List<AdminUserItemDto>): List<AdminUserItemDto> {
+        val byId = fresh.associateBy { it.id }; val seen = old.mapTo(HashSet(old.size * 2)) { it.id }
+        val kept = old.mapNotNull { byId[it.id] ?: it.takeIf { fresh.size >= 20 } }
+        return kept + fresh.filter { it.id !in seen }
+    }
+    private fun persistAdminUsersCache() {
+        val a = canonicalKey() ?: return; val ep = sessionEpoch; val s = _uiState.value
+        val c = AdminUsersCache(s.adminUsersTotal, s.adminUsersHasMore, s.adminUsers)
+        JmSettingsStore.io.execute { if (ep == sessionEpoch) sessionStore.saveAdminUsersCache(a, c) }
+    }
+    fun refreshAdminUsers(isRefresh: Boolean = false, query: String = _uiState.value.adminUsersQuery, silent: Boolean = false) {
         if (_uiState.value.session.authMode != AuthMode.ADMIN) return
         val q = query.trim()
         val ep = sessionEpoch
         val seq = ++adminUsersSeq
         adminUsersJob?.cancel(); adminUsersLoadMoreJob?.cancel()
         val showFull = !isRefresh && _uiState.value.adminUsers.isEmpty()
-        _uiState.update { it.copy(adminUsersQuery = query, adminUsersLoading = showFull, adminUsersRefreshing = !showFull, adminUsersLoadingMore = false, adminUsersError = null) }
+        _uiState.update { it.copy(adminUsersQuery = query, adminUsersLoading = showFull, adminUsersRefreshing = !showFull && !silent, adminUsersLoadingMore = false, adminUsersError = null) }
         adminUsersJob = viewModelScope.launch {
             repository.fetchAdminUsers(limit = 20, offset = 0, query = q).onSuccess { page ->
                 if (ep != sessionEpoch || seq != adminUsersSeq) return@onSuccess
                 adminUsersLoadMoreJob?.cancel()
-                val hasMore = page.results.size >= 20 && page.results.size < page.count
                 _uiState.update { s ->
-                    val sel = s.selectedAdminUser?.let { cur -> page.results.firstOrNull { it.id == cur.id } ?: cur }
-                    s.copy(adminUsers = page.results, adminUsersTotal = page.count, adminUsersHasMore = hasMore, adminUsersActiveQuery = q, adminUsersLoading = false, adminUsersRefreshing = false, adminUsersError = null, selectedAdminUser = sel)
+                    val merged = if (q == s.adminUsersActiveQuery && s.adminUsers.isNotEmpty()) mergeAdminUsers(s.adminUsers, page.results) else page.results
+                    val sel = s.selectedAdminUser?.let { cur -> merged.firstOrNull { it.id == cur.id } ?: cur }
+                    s.copy(adminUsers = merged, adminUsersTotal = page.count, adminUsersHasMore = merged.size < page.count, adminUsersActiveQuery = q, adminUsersLoading = false, adminUsersRefreshing = false, adminUsersError = null, selectedAdminUser = sel)
                 }
+                if (q.isEmpty()) persistAdminUsersCache()
             }.onFailure { e ->
                 if (ep != sessionEpoch || seq != adminUsersSeq) return@onFailure
                 val m = e.message ?: "加载用户列表失败"
@@ -1133,6 +1147,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                     val total = if (page.count > 0) page.count else s.adminUsersTotal
                     s.copy(adminUsers = merged, adminUsersTotal = total, adminUsersHasMore = page.results.size >= 20 && merged.size < total, adminUsersLoadingMore = false)
                 }
+                if (q.isEmpty()) persistAdminUsersCache()
             }.onFailure { e ->
                 if (ep != sessionEpoch || seq != adminUsersSeq) return@onFailure
                 _uiState.update { it.copy(adminUsersLoadingMore = false).toast(e.message ?: "加载更多用户失败") }
@@ -1250,6 +1265,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                         selectedUserAddresses = if (s.selectedAdminUser?.id == userId) emptyList() else s.selectedUserAddresses
                     ).toast("已删除用户")
                 }
+                if (_uiState.value.adminUsersActiveQuery.isEmpty()) persistAdminUsersCache()
                 refreshAdminStatistics()
             }.onFailure { e ->
                 if (ep != sessionEpoch) return@onFailure
