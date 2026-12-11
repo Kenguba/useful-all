@@ -1,5 +1,7 @@
 package asia.jpedu.mail.ui.screens
 
+import asia.jpedu.mail.ui.theme.*
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -130,7 +132,7 @@ fun LoginScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
             Surface(
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(rd18),
                 color = MaterialTheme.colorScheme.primaryContainer,
                 modifier = Modifier.size(68.dp)
             ) {
@@ -224,7 +226,7 @@ fun LoginScreen(
                     OutlinedButton(
                         onClick = { showQuickCreate = !showQuickCreate },
                         enabled = !loading,
-                        shape = RoundedCornerShape(20.dp),
+                        shape = RoundedCornerShape(rd18),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Icon(
@@ -238,7 +240,7 @@ fun LoginScreen(
 
                     AnimatedVisibility(visible = showQuickCreate) {
                         Surface(
-                            shape = RoundedCornerShape(16.dp),
+                            shape = RoundedCornerShape(rd16),
                             color = MaterialTheme.colorScheme.surface,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -277,7 +279,7 @@ fun LoginScreen(
                                         onCreatePublicAddress(baseUrl, newAddressName, selectedDomain, customAuth)
                                     },
                                     enabled = !loading && newAddressName.isNotBlank(),
-                                    shape = RoundedCornerShape(20.dp),
+                                    shape = RoundedCornerShape(rd18),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Text("创建并登录")
@@ -289,7 +291,7 @@ fun LoginScreen(
             } else {
                 val activeJwt = userJwt
                 if (activeJwt != null) {
-                    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
+                    Surface(shape = RoundedCornerShape(rd16), color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                                 Text("选择绑定邮箱", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium)
@@ -327,7 +329,7 @@ fun LoginScreen(
                         Spacer(modifier = Modifier.height(12.dp))
                     }
                     if (!userNotice.isNullOrBlank()) {
-                        Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth()) {
+                        Surface(shape = RoundedCornerShape(rd10), color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth()) {
                             Text(userNotice!!, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.padding(12.dp))
                         }
                         Spacer(modifier = Modifier.height(12.dp))
@@ -397,7 +399,7 @@ fun LoginScreen(
             if (!displayError.isNullOrBlank()) {
                 Spacer(modifier = Modifier.height(12.dp))
                 Surface(
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(rd10),
                     color = MaterialTheme.colorScheme.errorContainer,
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -450,7 +452,7 @@ fun LoginScreen(
                         }
                     },
                     enabled = !effectiveBusy,
-                    shape = RoundedCornerShape(24.dp),
+                    shape = RoundedCornerShape(rd24),
                     modifier = Modifier.fillMaxWidth().height(48.dp)
                 ) {
                     if (effectiveBusy) {

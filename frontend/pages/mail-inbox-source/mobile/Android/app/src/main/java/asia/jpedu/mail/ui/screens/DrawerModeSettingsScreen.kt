@@ -1,5 +1,7 @@
 package asia.jpedu.mail.ui.screens
 
+import asia.jpedu.mail.ui.theme.*
+
 // 侧边栏模式页:三轮 1:1 全修落地(森林原版位图/Noise 池面/正本手势物理与弹簧/固定色板/雨幕与缩略图细节)
 
 import android.content.Context
@@ -99,7 +101,6 @@ import asia.jpedu.mail.ui.components.DrawerSpec
 import asia.jpedu.mail.ui.components.FollowDrawerMode
 import asia.jpedu.mail.ui.components.MyTopAppBar
 import asia.jpedu.mail.ui.components.FollowDrawerMode.*
-import asia.jpedu.mail.ui.components.rememberScreenCornerDp
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -510,7 +511,7 @@ fun DrawerModeSettingsScreen(
         Spacer(modifier = Modifier.height(10.dp))
         // 体验按钮对正本:斜向渐变(浅色 #408FFF→#006BFF / 深色 #FFCE4B→#FFA500)、圆角 20dp、
         // 高 52dp、6dp 柔和阴影、空心圆角三角 ActionGlyph(1.5dp) + 12dp 间距 + 居中粗体文案。
-        val ctaShape = RoundedCornerShape(20.dp)
+        val ctaShape = RoundedCornerShape(rd18)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -662,7 +663,7 @@ private fun DrawerPreviewStage(
     val panelWpx = with(density) { (outerWDp - 12.dp).toPx() } * geometryRatio / 100f
 
     Surface(
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(rd24),
         color = palette.stage,
         border = BorderStroke(1.dp, palette.line),
         modifier = Modifier
@@ -1218,8 +1219,8 @@ private fun DrawerPreviewScene(
     val innerHDp = outerHDp - 12.dp
     val mini = innerWDp.value / screenWDp
     val mode = FollowDrawerMode.fromKey(modeKey)
-    val screenCornerDp = rememberScreenCornerDp()
-    val cornerBaseF = if (mode == Push) DrawerSpec.PUSH_CORNER.value else screenCornerDp.value
+    val screenCornerDp = deviceCornerDp()
+    val cornerBaseF = screenCornerDp.value
     val rimShadowColor = if (palette.dark) Color(0x44030B15) else Color(0x20426388)
     val rimEdgeColor = if (palette.dark) Color(0x38435E7C) else Color(0x28405F8F)
     Box(
@@ -1230,7 +1231,7 @@ private fun DrawerPreviewScene(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .clip(RoundedCornerShape(30.dp))
+                .clip(RoundedCornerShape(rd30))
                 .background(rimEdgeColor)
         )
         Box(
@@ -1238,18 +1239,18 @@ private fun DrawerPreviewScene(
                 .size(outerWDp, outerHDp)
                 .shadow(
                     elevation = 6.dp,
-                    shape = RoundedCornerShape(29.dp),
+                    shape = RoundedCornerShape(rd30),
                     ambientColor = rimShadowColor,
                     spotColor = rimShadowColor
                 )
-                .clip(RoundedCornerShape(29.dp))
+                .clip(RoundedCornerShape(rd30))
                 .background(palette.rim),
             contentAlignment = Alignment.Center
         ) {
         BoxWithConstraints(
             modifier = Modifier
                 .size(innerWDp, innerHDp)
-                .clip(RoundedCornerShape(23.dp))
+                .clip(RoundedCornerShape(rd24))
                 .background(palette.stage)
         ) {
             val sceneWpx = constraints.maxWidth.toFloat()
@@ -1399,7 +1400,7 @@ private fun PreviewPanelContent(
                         }
                         .width(pw - 20.dp)
                         .height(rowH)
-                        .clip(RoundedCornerShape(6.dp))
+                        .clip(RoundedCornerShape(rd6))
                         .background(rowBg)
                 )
                 Box(
@@ -1411,7 +1412,7 @@ private fun PreviewPanelContent(
                             )
                         }
                         .size(7.dp)
-                        .clip(RoundedCornerShape(2.dp))
+                        .clip(RoundedCornerShape(rd6))
                         .background(chipColor)
                 )
                 Box(
@@ -1424,7 +1425,7 @@ private fun PreviewPanelContent(
                         }
                         .width((pw * frac - 31.dp).coerceAtLeast(0.dp))
                         .height(4.dp)
-                        .clip(RoundedCornerShape(3.dp))
+                        .clip(RoundedCornerShape(rd6))
                         .background(lineColor)
                 )
             }
@@ -2014,7 +2015,7 @@ private fun DrawerModeCard(
 ) {
     val descDensity = LocalDensity.current
     val descLineHeight = with(descDensity) { (12.sp.toPx() + 1.dp.toPx()).toSp() }
-    val cardShape = RoundedCornerShape(22.dp)
+    val cardShape = RoundedCornerShape(rd24)
     val cardGradient = if (checked) {
         Brush.verticalGradient(listOf(palette.cardSelTop, palette.cardSelBottom))
     } else {
@@ -2133,7 +2134,7 @@ private fun DrawerModeCard(
 @Composable
 private fun DrawerModeTag(palette: DrawerSettingsPalette, text: String, checked: Boolean) {
     Surface(
-        shape = RoundedCornerShape(7.dp),
+        shape = RoundedCornerShape(rd6),
         color = if (checked) palette.accentPale else palette.stage,
         border = BorderStroke(
             1.dp,
@@ -2195,12 +2196,12 @@ private fun DrawerModeThumbnail(
     val menuBg = Modifier.drawBehind { drawRect(brush = angledGradientBrush(palette.thumbMenu, listOf(0f, 0.64f, 1f), 156f, size.width, size.height)) }
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(11.dp))
+            .clip(RoundedCornerShape(rd10))
             .drawBehind { drawRect(brush = angledGradientBrush(listOf(palette.thumbFrameStart, palette.thumbFrameEnd), null, 160f, size.width, size.height)) }
-            .border(BorderStroke(1.dp, palette.thumbFrameStroke), RoundedCornerShape(11.dp))
+            .border(BorderStroke(1.dp, palette.thumbFrameStroke), RoundedCornerShape(rd10))
             .padding(if (compact) 6.dp else 7.dp)
     ) {
-        BoxWithConstraints(modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(7.dp)).then(homeBg)) {
+        BoxWithConstraints(modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(rd6)).then(homeBg)) {
             val mode = FollowDrawerMode.fromKey(modeKey)
             val w = maxWidth
             val reveal = w * 0.2f
@@ -2211,7 +2212,7 @@ private fun DrawerModeThumbnail(
                 }
                 // 主页卡方向阴影:偏移 (−4dp, 0)。
                 Box(modifier = Modifier.fillMaxSize().offset(x = w * 0.8f - 4.dp).drawBehind { drawThumbShadow() })
-                Box(modifier = Modifier.fillMaxSize().offset(x = w * 0.8f).clip(RoundedCornerShape(6.dp)).then(homeBg))
+                Box(modifier = Modifier.fillMaxSize().offset(x = w * 0.8f).clip(RoundedCornerShape(rd6)).then(homeBg))
             } else {
                 // 主页在下层全幅;菜单自左滑入,右侧露 20% 主页。
                 Box(modifier = Modifier.fillMaxSize().offset(x = -reveal)) {
@@ -2219,7 +2220,7 @@ private fun DrawerModeThumbnail(
                         // 菜单方向阴影:偏移 (+4dp, 0)。
                         Box(modifier = Modifier.fillMaxSize().offset(x = 4.dp).drawBehind { drawThumbShadow() })
                     }
-                    val shape = if (mode == FullPage) RoundedCornerShape(0.dp) else RoundedCornerShape(topEnd = 6.dp, bottomEnd = 6.dp)
+                    val shape = if (mode == FullPage) RoundedCornerShape(rd0) else RoundedCornerShape(topEnd = rd6, bottomEnd = rd6)
                     Box(modifier = Modifier.fillMaxSize().clip(shape).then(menuBg)) {
                         ThumbnailMenuLines(lineBrush = lineBrush, startPad = 13.dp + reveal, modifier = Modifier.fillMaxSize())
                     }
@@ -2240,7 +2241,7 @@ private fun ThumbnailMenuLines(lineBrush: Brush, startPad: Dp, modifier: Modifie
                 modifier = Modifier
                     .fillMaxWidth(frac)
                     .height(5.dp)
-                    .clip(RoundedCornerShape(2.5.dp))
+                    .clip(RoundedCornerShape(rd6))
                     .background(lineBrush)
             )
             Spacer(modifier = Modifier.height(6.dp))

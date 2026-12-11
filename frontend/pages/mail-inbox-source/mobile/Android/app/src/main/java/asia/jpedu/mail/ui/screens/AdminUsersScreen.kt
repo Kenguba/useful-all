@@ -1,5 +1,7 @@
 package asia.jpedu.mail.ui.screens
 
+import asia.jpedu.mail.ui.theme.*
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -98,7 +100,7 @@ internal fun AdminUsersScreen(
           ) {
             items(state.adminUsers, key = { it.id }) { user ->
               Surface(
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(rd16),
                 color = MaterialTheme.colorScheme.surface,
                 modifier = Modifier.fillMaxWidth().clickable { viewModel.openAdminUserActions(user) }
               ) {
@@ -141,7 +143,7 @@ internal fun AdminUsersScreen(
           u.role_text?.takeIf { it.isNotBlank() } ?: "普通用户",
           style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold,
           color = MaterialTheme.colorScheme.onPrimaryContainer,
-          modifier = Modifier.background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 4.dp)
+          modifier = Modifier.background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(rdChip)).padding(horizontal = 12.dp, vertical = 4.dp)
         )
       }
       val cntText = if (state.selectedUserAddressesLoading) u.address_count else state.selectedUserAddresses.size
@@ -152,7 +154,7 @@ internal fun AdminUsersScreen(
           !state.selectedUserAddressesError.isNullOrBlank() -> Text(state.selectedUserAddressesError, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
           state.selectedUserAddresses.isEmpty() -> Text("暂无绑定邮箱", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
           else -> state.selectedUserAddresses.forEach { a ->
-            Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), modifier = Modifier.fillMaxWidth()) {
+            Surface(shape = RoundedCornerShape(rd18), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), modifier = Modifier.fillMaxWidth()) {
               Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
                 Text(a.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text("收 ${a.mail_count} · 发 ${a.send_count}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

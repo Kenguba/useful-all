@@ -1,5 +1,7 @@
 package asia.jpedu.mail.ui.components
 
+import asia.jpedu.mail.ui.theme.*
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -46,13 +48,13 @@ fun MyTopAppBar(
                 .fillMaxWidth()
                 .background(containerColor)
                 .statusBarsPadding()
-                .height(44.dp)
+                .height(ht44)
                 .padding(horizontal = 4.dp)
         ) {
             IconButton(onClick = onBack) {
                 Icon(imageVector = backIcon, contentDescription = backDescription)
             }
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(spBar))
             if (title.isNotEmpty()) {
                 Text(
                     text = title,

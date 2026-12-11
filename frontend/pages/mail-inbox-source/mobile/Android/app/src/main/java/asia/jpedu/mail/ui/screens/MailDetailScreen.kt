@@ -1,5 +1,7 @@
 package asia.jpedu.mail.ui.screens
 
+import asia.jpedu.mail.ui.theme.*
+
 import android.content.ClipData
 import android.content.ContentValues
 import android.content.Context
@@ -341,7 +343,7 @@ fun MailDetailScreen(
                 ) {
                     OutlinedButton(
                         onClick = onReply,
-                        shape = RoundedCornerShape(24.dp),
+                        shape = RoundedCornerShape(rd24),
                         modifier = Modifier.weight(1f)
                     ) {
                         Icon(
@@ -354,7 +356,7 @@ fun MailDetailScreen(
                     }
                     OutlinedButton(
                         onClick = onForward,
-                        shape = RoundedCornerShape(24.dp),
+                        shape = RoundedCornerShape(rd24),
                         modifier = Modifier.weight(1f)
                     ) {
                         Icon(
@@ -402,7 +404,7 @@ fun MailDetailScreen(
             if (mail.recipientAddress.isNotBlank()) {
                 Spacer(modifier = Modifier.height(6.dp))
                 Surface(
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(rd10),
                     color = MaterialTheme.colorScheme.surfaceVariant
                 ) {
                     Text(
@@ -462,7 +464,7 @@ fun MailDetailScreen(
 
             AnimatedVisibility(visible = headerExpanded) {
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(rd10),
                     color = MaterialTheme.colorScheme.surfaceVariant,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -578,7 +580,7 @@ fun MailDetailScreen(
                 }
                 BodyViewMode.RAW -> {
                     Surface(
-                        shape = RoundedCornerShape(10.dp),
+                        shape = RoundedCornerShape(rd10),
                         color = MaterialTheme.colorScheme.surfaceVariant,
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -745,7 +747,7 @@ private fun AttachmentCard(
     }
 
     Surface(
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(rd16),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth()
@@ -767,7 +769,7 @@ private fun AttachmentCard(
                         contentScale = ContentScale.Fit,
                         modifier = Modifier
                             .fillMaxSize()
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(rd10))
                     )
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.8f))

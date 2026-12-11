@@ -1,5 +1,7 @@
 package asia.jpedu.mail.ui.screens
 
+import asia.jpedu.mail.ui.theme.*
+
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.Animatable
@@ -410,7 +412,7 @@ private fun GlobalSettingsCard(
 ) {
     val onTap = onSelect
     Surface(
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(rd10),
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = if (selected) 6.dp else 0.dp,
         border = if (selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -503,7 +505,7 @@ private fun HotZoneRow(
         modifier = Modifier
             .fillMaxWidth()
             .height(48.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(rd10))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
             .onGloballyPositioned { val b = it.boundsInWindow(); stripLeft = b.left; onStripRect(b) }
             .pointerInput(enabled) {
@@ -717,7 +719,7 @@ private fun SpringTrial(zeta: Float, omega: Float, onInteractionChange: (Boolean
             .fillMaxWidth()
             .height(48.dp)
             .padding(vertical = 4.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(rd10))
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .onSizeChanged { trackW = it.width.toFloat() }
             .claimDrawerVeto(true, onInteractionChange)
@@ -736,7 +738,7 @@ private fun SpringTrial(zeta: Float, omega: Float, onInteractionChange: (Boolean
                 .offset { IntOffset(offset.value.roundToInt(), 0) }
                 .fillMaxHeight()
                 .fillMaxWidth(0.38f)
-                .clip(RoundedCornerShape(10.dp))
+                .clip(RoundedCornerShape(rd10))
                 .background(DrawerAccentBlue),
             contentAlignment = Alignment.Center
         ) {
@@ -806,7 +808,7 @@ private fun SwipeLinePageCard(
 ) {
     val onTap = onSelect
     Surface(
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(rd10),
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = if (selected) 6.dp else 0.dp,
         border = if (selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -833,7 +835,7 @@ private fun SwipeLinePageCard(
                             .align(Alignment.Center)
                             .fillMaxWidth()
                             .padding(horizontal = 12.dp)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(rd10))
                             .background(MaterialTheme.colorScheme.surface)
                     ) {
                         HotZoneRow(

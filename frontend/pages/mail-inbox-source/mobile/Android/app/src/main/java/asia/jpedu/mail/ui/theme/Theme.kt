@@ -2,6 +2,7 @@ package asia.jpedu.mail.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -77,12 +78,27 @@ val AvatarPalette = listOf(
     Color(0xFF3949AB)
 )
 
+// shareStyle corner tokens (single source; values align shareStyle/readme rd scale).
+val rd0 = 0.dp; val rd6 = 6.dp; val rd10 = 10.dp; val rd16 = 16.dp
+val rd18 = 18.dp; val rd24 = 24.dp; val rd28 = 28.dp; val rd30 = 30.dp
+val rdFull = 999.dp
+val rdBtn = rdFull; val rdChip = rdFull
+val ht44 = 44.dp; val spBar = 8.dp
+val JmailShapes = Shapes(
+    extraSmall = RoundedCornerShape(rd6), small = RoundedCornerShape(rd10),
+    medium = RoundedCornerShape(rd16), large = RoundedCornerShape(rd24),
+    extraLarge = RoundedCornerShape(rd28)
+)
+
 // Device screen corner radius (dp), captured once at app startup; null = unavailable.
+// Single source for large containers: dialog / push card / overlay / sheet (rdSheet=rdDlg=device).
 object DeviceCorner { var radiusDp: Float? by mutableStateOf(null) }
 
 @Composable
-fun jmailDialogShape(): Shape =
-    DeviceCorner.radiusDp?.let { RoundedCornerShape(it.coerceIn(16f, 36f).dp) } ?: MaterialTheme.shapes.extraLarge
+fun deviceCornerDp() = DeviceCorner.radiusDp?.coerceIn(16f, 36f)?.dp ?: rd28
+
+@Composable
+fun jmailDialogShape(): Shape = RoundedCornerShape(deviceCornerDp())
 
 @Composable
 fun JmailTheme(
@@ -92,6 +108,7 @@ fun JmailTheme(
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
     MaterialTheme(
         colorScheme = colorScheme,
+        shapes = JmailShapes,
         content = content
     )
 }
