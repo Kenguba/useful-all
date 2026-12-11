@@ -42,7 +42,7 @@ class MainActivity : ComponentActivity() {
                 override fun onGlobalLayout() {
                     val ins = dv.rootWindowInsets ?: return
                     dv.viewTreeObserver.removeOnGlobalLayoutListener(this)
-                    val px = intArrayOf(RoundedCorner.POSITION_TOP_LEFT, RoundedCorner.POSITION_TOP_RIGHT, RoundedCorner.POSITION_BOTTOM_RIGHT, RoundedCorner.POSITION_BOTTOM_LEFT).mapNotNull { ins.getRoundedCorner(it)?.radius?.takeIf { r -> r > 0 } }.minOrNull() ?: 0
+                    val px = arrayOf(RoundedCorner.POSITION_TOP_LEFT, RoundedCorner.POSITION_TOP_RIGHT, RoundedCorner.POSITION_BOTTOM_RIGHT, RoundedCorner.POSITION_BOTTOM_LEFT).mapNotNull { ins.getRoundedCorner(it)?.radius?.takeIf { r -> r > 0 } }.minOrNull() ?: 0
                     if (px > 0) DeviceCorner.radiusDp = px / resources.displayMetrics.density
                 }
             })
