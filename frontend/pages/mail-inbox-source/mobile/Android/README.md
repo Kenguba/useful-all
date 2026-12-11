@@ -35,3 +35,5 @@ gradle assembleRelease
 ```
 
 产物位于 `frontend/pages/mail-inbox-source/mobile/Android/app/build/outputs/apk/`。
+
+- 云端备份条目左滑删除加撤回走通用组件 JmailSwipeActionRow/DeferredDeleteController，后端 DELETE /api/backup?key= 已上线（2026-12-12）
