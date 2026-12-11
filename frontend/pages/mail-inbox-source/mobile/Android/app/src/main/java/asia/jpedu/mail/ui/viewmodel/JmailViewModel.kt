@@ -2465,7 +2465,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         val enabledInt = if (enabled) 1 else 0
         viewModelScope.launch {
             _uiState.update { it.copy(senderConfigSaving = true) }
-            repository.updateAddressSender(trimmed, safeBalance, enabled)
+            repository.updateAddressSender(_uiState.value.senderConfigCurrent?.id ?: 0L, trimmed, safeBalance, enabled)
                 .onSuccess {
                     if (epoch != sessionEpoch) return@onSuccess
                     senderBalancesJob?.cancel()

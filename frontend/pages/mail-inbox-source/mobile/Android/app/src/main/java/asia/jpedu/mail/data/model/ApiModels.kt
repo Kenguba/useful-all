@@ -176,7 +176,8 @@ data class AddressSenderDto(
 data class AddressSenderUpdateRequest(
     val address: String,
     val balance: Int,
-    val enabled: Int
+    val enabled: Int,
+    val address_id: Long
 )
 
 const val MAIL_STATE_NORMAL = 0

@@ -400,14 +400,14 @@ class JmailRepository(private val sessionStore: SessionStore) {
         }
     }
 
-    suspend fun updateAddressSender(address: String, balance: Int, enabled: Boolean): Result<Unit> =
+    suspend fun updateAddressSender(id: Long, address: String, balance: Int, enabled: Boolean): Result<Unit> =
         withContext(Dispatchers.IO) {
             runCatching {
                 val res = api.updateAdminAddressSender(
                     AddressSenderUpdateRequest(
                         address = address.trim(),
                         balance = balance.coerceAtLeast(0),
-                        enabled = if (enabled) 1 else 0
+                        enabled = if (enabled) 1 else 0, address_id = id
                     )
                 )
                 if (!res.isSuccessful) {
