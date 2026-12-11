@@ -174,7 +174,7 @@
         gap: 6px;
       }
     }
-    .header-brand{flex:1 1 auto;order:1}
+    .header-brand{flex:1 1 auto;order:1;height:38px}.header-brand button{min-height:38px}
     .header-top-actions{display:flex;align-items:center;gap:10px;order:2;margin-left:auto;flex-shrink:0}
     .header-top-actions button{white-space:nowrap}
     .header-actions {
@@ -757,7 +757,7 @@
 
     /* 主题面板与语言接线（实现委托公共件 site-common，本站只留样式接线） */
     html.ipc-lock,body.ipc-lock{overflow:hidden}
-    .site-header:has(.theme-popover-panel.open){z-index:100}
+    .site-header:has(.theme-popover-panel.open){z-index:100;backdrop-filter:none;-webkit-backdrop-filter:none}
     .ipc-backdrop{position:fixed;inset:0;z-index:98;background:rgba(15,23,42,.82);opacity:0;pointer-events:none}
     .ipc-backdrop.open{opacity:1;pointer-events:auto}
     html.dark .ipc-backdrop{background:rgba(3,7,18,.9)}
@@ -777,7 +777,7 @@
     .swatch-label{font-size:11.5px;font-weight:600;color:var(--text-main);white-space:nowrap;pointer-events:none}
     .lang-pill-btn{display:inline-flex;align-items:center;gap:7px;height:38px;min-height:38px;padding:0 16px;border-radius:999px;background:var(--bg-elevated);border:1px solid var(--border-subtle);box-shadow:0 6px 20px rgba(15,23,42,.06),0 2px 6px rgba(15,23,42,.03);font-size:13.5px;font-weight:600;letter-spacing:.5px;cursor:pointer}
     .lang-pill-btn svg{width:18px;height:18px;flex:none;stroke:var(--accent-gold);fill:none;stroke-width:1.9}
-    #theme-toggle-btn{touch-action:none;width:38px;height:38px;min-width:38px;min-height:38px;padding:0;border-radius:50%;background:var(--bg-elevated);border:1px solid var(--border-subtle);box-shadow:0 6px 20px rgba(15,23,42,.06),0 2px 6px rgba(15,23,42,.03);display:inline-flex;align-items:center;justify-content:center;color:var(--text-main)}
+    #theme-toggle-btn{touch-action:none;position:relative;z-index:102;width:38px;height:38px;min-width:38px;min-height:38px;padding:0;border-radius:50%;background:var(--bg-elevated);border:1px solid var(--border-subtle);box-shadow:0 6px 20px rgba(15,23,42,.06),0 2px 6px rgba(15,23,42,.03);display:inline-flex;align-items:center;justify-content:center;color:var(--text-main)}
     #theme-toggle-btn svg{width:19px;height:19px}
     /* 纯黑态 black：独立标记 data-mode="black"（同时带 dark 类共用深色卡面），关掉 body 网格渐变罩，只剩 #000000 底 */
     html[data-mode="black"]{--bg-paper:#000000;--bg-card:#1C1C1E;--bg-card-hover:#2C2C2E;--bg-elevated:#2C2C2E;--text-main:#FFFFFF;--text-secondary:#8D8D93;--border-subtle:#38383A;--border-strong:#38383A}
@@ -835,7 +835,7 @@ button,a,[role="button"],summary,label,select,[onclick]{-webkit-touch-callout:no
       <div class="header-top-actions">
         <button type="button" id="langBtn" class="lang-pill-btn paper-card text-[var(--text-main)]" aria-label="切换语言 / Switch language"></button>
         <button type="button" id="theme-toggle-btn" class="p-1.5 sm:p-2 rounded-lg paper-card hover:border-[var(--border-strong)] text-[var(--text-secondary)]" title="单击切换三态，长按滑动选 12 色主题" aria-label="切换三态模式，长按选择主题"><svg id="theme-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></svg></button>
-        <div class="theme-popover-panel" id="themePopover"><div class="panel-header"><span class="panel-title" id="panelTitle">12色弥散主题</span><span class="panel-hint" id="panelHint">长按滑动或点击选择</span></div><div class="theme-swatch-grid" id="themeSwatchGrid"></div></div>
+        <div class="ipc-backdrop"></div><div class="theme-popover-panel" id="themePopover"><div class="panel-header"><span class="panel-title" id="panelTitle">12色弥散主题</span><span class="panel-hint" id="panelHint">长按滑动或点击选择</span></div><div class="theme-swatch-grid" id="themeSwatchGrid"></div></div>
       </div>
       <div class="header-actions">
         <button type="button" onclick="openModal('submit')" class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-medium paper-card hover:border-[var(--border-strong)] text-[var(--text-main)]">

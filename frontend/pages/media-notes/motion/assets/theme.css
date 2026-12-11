@@ -69,10 +69,10 @@ h1, h2, h3, .sec-h, .f-h1, .pack-h h3, .d-head h2 { font-weight: 500; }
 /* ---------- theme picker (panel style follows the other sites) ---------- */
 .top-nav { position: relative; gap: 10px; }
 .top .wrap { padding-inline: 18px; }
-.top:has(.theme-popover-panel.open) { z-index: 56; }
-.seg { height: 38px; align-items: center; padding: 2px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--sh-1); }
-.seg-b { min-width: 0; min-height: 32px; padding: 4px 10px; border-radius: 999px; font-size: 13.5px; }
-#theme { width: 38px; height: 38px; border-radius: 50%; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--sh-1); touch-action: none; }
+.top:has(.theme-popover-panel.open) { z-index: 56; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.seg { width: 87px; height: 38px; align-items: center; padding: 2px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--sh-1); }
+.seg-b { flex: 1; min-width: 0; min-height: 32px; padding: 4px 0; border-radius: 999px; font-size: 13.5px; }
+#theme { position: relative; z-index: 62; width: 38px; height: 38px; border-radius: 50%; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--sh-1); touch-action: none; }
 #theme svg { width: 19px; height: 19px; }
 .theme-panel-backdrop {
   position: fixed; inset: 0; z-index: 55;
@@ -84,6 +84,7 @@ h1, h2, h3, .sec-h, .f-h1, .pack-h h3, .d-head h2 { font-weight: 500; }
 .theme-panel-backdrop.open { opacity: 1; pointer-events: auto; }
 :root[data-theme="dark"] .theme-panel-backdrop { background: rgba(3, 7, 18, .9); }
 .theme-popover-panel {
+  line-height: 1.45;
   position: absolute; top: 48px; right: 0; z-index: 60;
   width: min(360px, calc(100vw - 24px));
   background: rgba(255, 255, 255, .94);

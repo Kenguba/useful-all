@@ -311,7 +311,7 @@ html.has-tray { scroll-padding-bottom: calc(var(--tray-h, 0px) + 16px); }
 @media (max-width: 720px) {
   .wrap { padding-inline: 16px; }
   .top-how { display: none; }
-  :root { --top-h: 48px; }
+  :root { --top-h: 70px; }
   .hero { padding-block: 10px 8px; gap: 8px; }
   .facts div { display: flex; align-items: baseline; gap: 5px; }
   h1 { font-size: 22px; line-height: 1.18; }

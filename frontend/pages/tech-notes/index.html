@@ -44,7 +44,7 @@ button{font-family:inherit;cursor:pointer}
   border-bottom:1px solid var(--line2);
 }
 .topbar-in{max-width:1120px;margin:0 auto;padding:0 20px;height:58px;display:flex;align-items:center;gap:14px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:.02em;white-space:nowrap;min-height:40px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:.02em;white-space:nowrap;height:38px;min-height:38px}
 .brand svg{flex:none}
 .topnav{display:flex;gap:4px;margin-left:8px;overflow-x:auto;scrollbar-width:none;min-width:0}
 .topnav::-webkit-scrollbar{display:none}
@@ -361,10 +361,11 @@ html[data-mode="light"] .codecard pre .tk-str{color:#0A3069}
 html[data-mode="light"] .codecard pre .tk-fn{color:#8250DF}
 html.ipc-lock,body.ipc-lock{overflow:hidden}
 .topbar-in{position:relative}
+.topbar:has(.theme-popover-panel.open){backdrop-filter:none;-webkit-backdrop-filter:none}
 .ipc-backdrop{position:fixed;inset:0;z-index:98;background:rgba(15,23,42,.82);opacity:0;pointer-events:none}
 .ipc-backdrop.open{opacity:1;pointer-events:auto}
 html:not([data-mode="light"]) .ipc-backdrop{background:rgba(3,7,18,.9)}
-.theme-popover-panel{position:absolute;top:64px;right:18px;max-height:calc(100dvh - 78px);overflow-y:auto;overscroll-behavior:none;width:min(360px,calc(100vw - 24px));background:rgba(255,255,255,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.9);border-radius:22px;padding:14px;box-shadow:0 20px 40px -10px rgba(15,23,42,.18);z-index:111;opacity:0;pointer-events:none}
+.theme-popover-panel{line-height:1.45;position:absolute;top:64px;right:18px;max-height:calc(100dvh - 78px);overflow-y:auto;overscroll-behavior:none;width:min(360px,calc(100vw - 24px));background:rgba(255,255,255,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.9);border-radius:22px;padding:14px;box-shadow:0 20px 40px -10px rgba(15,23,42,.18);z-index:111;opacity:0;pointer-events:none}
 .theme-popover-panel.open{opacity:1;pointer-events:auto}
 html[data-mode="dark"] .theme-popover-panel{background:rgba(21,31,50,.94);border-color:rgba(255,255,255,.12)}
 html[data-mode="black"] .theme-popover-panel{background:rgba(28,28,30,.97);border-color:#38383A}
@@ -384,7 +385,7 @@ html[data-mode="black"] .swatch-item.active,html[data-mode="black"] .swatch-item
 .lang-btn:active{transform:scale(.96)}
 .lang-btn svg{width:18px;height:18px;fill:none;stroke:var(--th-accent,#1989AC);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .lang-btn #langText{font-size:13.5px;font-weight:600;white-space:nowrap}
-#themeBtn{touch-action:none;position:relative;width:38px;height:38px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--t100);box-shadow:0 6px 20px rgba(15,23,42,.06),0 2px 6px rgba(15,23,42,.03);display:inline-flex;align-items:center;justify-content:center}
+#themeBtn{touch-action:none;position:relative;z-index:102;width:38px;height:38px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--t100);box-shadow:0 6px 20px rgba(15,23,42,.06),0 2px 6px rgba(15,23,42,.03);display:inline-flex;align-items:center;justify-content:center}
 #themeBtn svg{width:19px;height:19px;display:block}
 /* 长按禁原生复制面板（ken 定版）：控件层全局——按钮/胶囊/药丸/页签/卡片一律，正文与输入框不列 */
 a,button,[role="button"],.chip,.theme-popover-panel,.swatch-item{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
@@ -1412,7 +1413,7 @@ var state = { cat: "全部", q: "" };
 /* ---------- 中英双语：界面文案走 L10N 与 applyLang，文档数据（DOCS）不译；语言存 Cookie A 语言位 ---------- */
 var LANG = "zh";
 try { var __am = document.cookie.match(/(?:^|;\s*)A=(\d+)(?:;|$)/); if (__am && __am[1].charAt(0) === "1") LANG = "en"; } catch (e) {}
-document.querySelector(".topbar-in").insertAdjacentHTML("beforeend", (window.SiteCommon && SiteCommon.themePanelHTML) ? SiteCommon.themePanelHTML(LANG) : "<div class='theme-popover-panel' id='themePopover'><div class='panel-header'><span class='panel-title' id='ptTitle'>12色弥散主题</span><span class='panel-hint' id='ptHint'>长按滑动或点击选择</span></div><div class='theme-swatch-grid' id='themeSwatchGrid'></div></div>");
+document.querySelector(".topbar-in").insertAdjacentHTML("beforeend", "<div class='ipc-backdrop'></div>" + ((window.SiteCommon && SiteCommon.themePanelHTML) ? SiteCommon.themePanelHTML(LANG) : "<div class='theme-popover-panel' id='themePopover'><div class='panel-header'><span class='panel-title' id='ptTitle'>12色弥散主题</span><span class='panel-hint' id='ptHint'>长按滑动或点击选择</span></div><div class='theme-swatch-grid' id='themeSwatchGrid'></div></div>"));
 var L10N_ZH = { back: "返回书架", all: "全部", count: function(n){ return "共 " + n + " 篇"; }, shown: function(n){ return "已展示全部 " + n + " 篇"; } };
 var L10N_EN = { back: "Back to shelf", all: "All", count: function(n){ return n + (n === 1 ? " doc" : " docs"); }, shown: function(n){ return "All " + n + " shown"; } };
 var L10N = L10N_ZH;
