@@ -2893,36 +2893,33 @@ private fun AccountIdentityColumn(
 
 @Composable
 private fun JBrandBadgeIcon(sizeDp: Dp = 20.dp) {
-    val hookPath = remember { Path() }
+    val bodyPath = remember { Path() }
     Canvas(modifier = Modifier.size(sizeDp)) {
         val w = size.width
         val h = size.height
-        val sw = w * 0.19f
-        val xMid = w * 0.55f
-        val yTop = h * 0.185f
-        val arcR = w * 0.185f
-        val yArcC = h * 0.635f
-        val brush = Brush.sweepGradient(
-            0.00f to Color(0xFF4285F4),
-            0.36f to Color(0xFF4285F4),
-            0.47f to Color(0xFF34A853),
-            0.60f to Color(0xFFFBBC05),
-            0.76f to Color(0xFFEA4335),
-            0.92f to Color(0xFFEA4335),
-            1.00f to Color(0xFF4285F4),
-            center = Offset(w * 0.72f, h * 0.54f)
+        val sw = w * 0.171f
+        val topBrush = Brush.linearGradient(
+            0.00f to Color(0xFFFBBC05),
+            0.30f to Color(0xFFFBBC05),
+            0.54f to Color(0xFFEA4335),
+            1.00f to Color(0xFFEA4335),
+            start = Offset(w * 0.27f, h * 0.14f),
+            end = Offset(w * 0.73f, h * 0.14f)
         )
-        hookPath.reset()
-        hookPath.moveTo(xMid, yTop)
-        hookPath.lineTo(xMid, yArcC)
-        hookPath.arcTo(
-            rect = Rect(xMid - arcR * 2f, yArcC - arcR, xMid, yArcC + arcR),
-            startAngleDegrees = 0f,
-            sweepAngleDegrees = 162f,
-            forceMoveTo = false
+        val bodyBrush = Brush.linearGradient(
+            0.00f to Color(0xFFEA4335),
+            0.34f to Color(0xFF4285F4),
+            0.68f to Color(0xFF4285F4),
+            1.00f to Color(0xFF34A853),
+            start = Offset(w * 0.73f, h * 0.14f),
+            end = Offset(w * 0.29f, h * 0.85f)
         )
-        drawPath(path = hookPath, brush = brush, style = Stroke(width = sw, cap = StrokeCap.Butt))
-        drawLine(brush = brush, start = Offset(w * 0.25f, yTop), end = Offset(w * 0.89f, yTop), strokeWidth = sw, cap = StrokeCap.Butt)
+        bodyPath.reset()
+        bodyPath.moveTo(w * 0.73f, h * 0.14f)
+        bodyPath.lineTo(w * 0.73f, h * 0.65f)
+        bodyPath.cubicTo(w * 0.73f, h * 0.85f, w * 0.33f, h * 0.85f, w * 0.29f, h * 0.61f)
+        drawPath(path = bodyPath, brush = bodyBrush, style = Stroke(width = sw, cap = StrokeCap.Round))
+        drawLine(brush = topBrush, start = Offset(w * 0.27f, h * 0.14f), end = Offset(w * 0.73f, h * 0.14f), strokeWidth = sw, cap = StrokeCap.Round)
     }
 }
 
