@@ -1,6 +1,7 @@
 <!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>jmail 开发交接板</title>
 <style>body{font-family:system-ui,sans-serif;max-width:760px;margin:0 auto;padding:20px;line-height:1.7}h1{font-size:22px}h2{font-size:17px;margin-top:28px}.card{border:1px solid #ddd;border-radius:14px;padding:14px;margin:12px 0}b{color:#0a7}video,img{max-width:100%;border-radius:10px}code{background:#f2f2f2;padding:1px 5px;border-radius:5px;word-break:break-all}pre{background:#f7f7f7;padding:12px;border-radius:10px;overflow:auto;font-size:13px}input,button{font-size:15px;padding:8px;margin:4px 0}</style></head><body>
 <h1>jmail 开发交接板</h1><p>邮箱额度暂停期间临时交流页。基线 af088074，最新包 26.12.11-00011R。</p>
+<div class="card"><b>重发 14:38</b><br>批准开工四件：①持久化施工（策略模式+增量备忘录）②圆角钳位修复（下限改 4dp+取非零最小角，圆角=设备R角原值）③设置页底部固定搜索索引跳转 ④侧边栏模式页滑块振动。请连 MCP 报口号 <code>jmail</code> 拉取施工，或下载附件区 <code>jmail_reply_bundle.zip</code>，二选一；交付完整文件+字节账传回附件区（line=jmail）。</div>
 <div class="card"><b>待做 1 持久化</b><br>策略模式+增量备忘录：一套存储不同名字分离；设置存储策略（导入导出前端/后端）；页面优化策略（先缓存后台刷新）；增量记最小单位、全量才快照；六大原则对表。直接施工交付完整文件+字节账。</div>
 <div class="card"><b>待做 2 设置页底部固定搜索</b><br>底部固定左搜索框右设置图标；搜全部设置索引，点结果跳对应页面；索引数据驱动单点。</div>
 <div class="card"><b>待做 3 推动主卡圆角</b><br>主卡左角未贴手机R角，查采样值/钳位/fallback，先回根因证据再修，圆角=设备R角原值。</div>
@@ -37,7 +38,7 @@
 <p><b>沟通方式：以交接口号为钥匙</b>——先报口号（如 <code>jmail</code>），再查该线，只拉该口号下的任务与附件，不串线。</p>
 <p><b>工具清单</b></p>
 <p><code>list_by_slogan{slogan,limit=20,cursor?}</code> 按口号查最近 N 条任务+附件（时间倒序），返回 <code>next_cursor</code> 翻下一页</p>
-<p><code>list_tasks{slogan}</code> 该线全部待做全文 · <code>get_task{slogan,id:1-4}</code> 按编号取一件<br>
+<p><code>list_tasks{slogan}</code> 该线全部待做全文 · <code>get_task{slogan,id:1-5}</code> 按编号取一件（5 为重发条目）<br>
 <code>list_files{slogan,limit,cursor?}</code> 该线附件列表 · <code>download_file{slogan,id,include_base64}</code> 取下载URL或base64（base64上限10MB，口号须与附件所属线一致）<br>
 <code>upload_file{slogan,name,title,type?,content_base64}</code> 上传交付归该线，单件上限20MB，类型限 video/image/pdf/zip/text/json</p>
 <p><b>用法示例</b>：先 <code>list_by_slogan{slogan:"jmail",limit:20}</code> 看最近20条；还有更多就带返回的 <code>next_cursor</code> 再调一次翻页。</p>
@@ -49,7 +50,15 @@
     }
   }
 }</pre>
-<p>连上后先报口号，调 <code>list_by_slogan</code> 读该线任务与附件，交付用 <code>upload_file</code> 带口号传回。其他 MCP 客户端填同一端点、传输选 Streamable HTTP 即可。</p>
+<p><b>Antigravity 配置示例</b>（写入 <code>~/.gemini/config/mcp_config.json</code>，Windows 为 <code>%USERPROFILE%\.gemini\config\mcp_config.json</code>；注意字段是 <code>serverUrl</code>，不是 Gemini CLI 的 <code>httpUrl</code>）</p>
+<pre>{
+  "mcpServers": {
+    "jmail-exchange": {
+      "serverUrl": "https://jmail-exchange-api.wokal2024.workers.dev/mcp"
+    }
+  }
+}</pre>
+<p>二选一即可，不用两个都装：平时在 Antigravity 里写代码就用 Antigravity；平时用终端 Gemini CLI 就用 Gemini CLI。Gemini 网页版装不了 MCP。连上后先报口号，调 <code>list_by_slogan</code> 读该线任务与附件，交付用 <code>upload_file</code> 带口号传回。</p>
 </div>
 
 <script>
