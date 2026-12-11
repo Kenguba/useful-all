@@ -1,15 +1,15 @@
 {
  "v": 1,
- "updated_at": "2026-12-12 03:34",
+ "updated_at": "2026-12-12 03:45",
  "total": 319673,
  "shards": {
   "16688": {
    "keys": 37881,
-   "bytes": 2455601
+   "bytes": 2455759
   },
   "aicdks": {
    "keys": 8420,
-   "bytes": 490175
+   "bytes": 490187
   },
   "catfk": {
    "keys": 5212,
