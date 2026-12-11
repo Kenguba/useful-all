@@ -95,6 +95,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import asia.jpedu.mail.ui.components.DrawerSpec
 import asia.jpedu.mail.ui.components.FollowDrawerMode
 import asia.jpedu.mail.ui.components.MyTopAppBar
@@ -996,6 +998,8 @@ private fun DrawerRatioSlider(
     modifier: Modifier = Modifier
 ) {
     val density = LocalDensity.current
+    val haptic = LocalHapticFeedback.current
+    val stepHaptic = rememberStepHaptic()
     // 轨道/拇指/百分比用色对正本 RatioSlider:AppTheme.color(BLUE)(浅 #006BFF / 深 #246BC8)。
     val primary = palette.selectionBlue
     val onPrimary = palette.accentInk
@@ -1063,6 +1067,7 @@ private fun DrawerRatioSlider(
                             val thumbXNow = leftPx + (rightPx - leftPx) * startRatio / 100f
                             val isThumb = abs(down.position.x - thumbXNow) <= with(density) { 20.dp.toPx() }
                             var ratioActive = false
+                            var lastTickRatio = startRatio
                             var cancelled = false
                             var scrubbing = false
                             if (!isThumb) {
@@ -1074,6 +1079,7 @@ private fun DrawerRatioSlider(
                             }
                             var lastChange = down
                             var done = false
+                            var endedNormally = false
                             while (!done) {
                                 // 拇指长按静止唤醒:未激活时等待包剩余时长超时,满 700ms 无事件也到点激活。
                                 val waitMs = if (isThumb && !ratioActive && !cancelled) (700L - (lastChange.uptimeMillis - down.uptimeMillis)).coerceAtLeast(0L) else -1L
@@ -1081,6 +1087,8 @@ private fun DrawerRatioSlider(
                                 if (event == null) {
                                     if (lastChange.pressed) {
                                         ratioActive = true
+                                        lastTickRatio = startRatio
+                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                         onScrubStart()
                                         onScrubTo(1f)
                                     } else done = true
@@ -1091,10 +1099,13 @@ private fun DrawerRatioSlider(
                                 when {
                                     change.changedToUp() -> {
                                         done = true
+                                        endedNormally = true
                                         val heldMs = change.uptimeMillis - down.uptimeMillis
                                         if (ratioActive) {
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                             onRatioSave(ratioState.value)
                                         } else if (isThumb && !cancelled && heldMs >= 700) {
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                             onRatioSave(ratioState.value)
                                         } else if (scrubbing) {
                                             onScrubRelease()
@@ -1107,6 +1118,8 @@ private fun DrawerRatioSlider(
                                         if (isThumb && !ratioActive && !cancelled) {
                                             if (heldMs >= 700) {
                                                 ratioActive = true
+                                                lastTickRatio = startRatio
+                                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                                 onScrubStart()
                                                 onScrubTo(1f)
                                             } else if (moved) {
@@ -1117,7 +1130,11 @@ private fun DrawerRatioSlider(
                                             change.consume()
                                             val v = ((change.position.x - leftPx) / (rightPx - leftPx) * 100f)
                                                 .roundToInt().coerceIn(0, 100)
-                                            onRatioLive(v)
+                                            if (v != lastTickRatio) {
+                                                lastTickRatio = v
+                                                stepHaptic()
+                                                onRatioLive(v)
+                                            }
                                         } else if (scrubbing) {
                                             change.consume()
                                             val p = ((change.position.x - leftPx) / (rightPx - leftPx) * 100f)
@@ -1130,7 +1147,16 @@ private fun DrawerRatioSlider(
                                     else -> done = true
                                 }
                             }
-                            if (lastChange.pressed.not() && ratioActive.not() && isThumb && cancelled) {
+                            if (!endedNormally) {
+                                if (ratioActive) {
+                                    onRatioLive(startRatio)
+                                    onScrubRelease()
+                                } else if (scrubbing) {
+                                    onScrubRelease()
+                                } else if (isThumb && cancelled) {
+                                    onRatioLive(startRatio)
+                                }
+                            } else if (lastChange.pressed.not() && ratioActive.not() && isThumb && cancelled) {
                                 onRatioLive(startRatio)
                             }
                         }

@@ -1,0 +1,418 @@
+package asia.jpedu.mail.data.persistence
+
+import com.google.gson.Gson
+import org.json.JSONObject
+import java.lang.reflect.Type
+
+/** ISP 接口隔离：基础持久化读写契约。 */
+interface PersistenceStrategy<T> {
+    fun load(): T?
+    fun save(value: T)
+    fun clear()
+}
+
+/** ISP 接口隔离：仅设置命名空间实现导入导出，缓存绝不实现。 */
+interface ExportableSettings {
+    fun exportJson(): String
+    fun importJson(payload: String): Result<Unit>
+}
+
+/** ISP 接口隔离：仅设置命名空间实现自适应备忘录撤销。 */
+interface UndoableMemento {
+    fun canUndo(): Boolean
+    fun undo(): Boolean
+    fun clearHistory()
+}
+
+/**
+ * 策略一：设置存储策略（命名空间 `settings.*`）。
+ * 组合持有 KeyValueStore 与 AdaptiveDeltaMemento（CRP）；
+ * 导出直接打包同一命名空间，导入校验后写回同一命名空间；
+ * 严格拒绝凭据字段进入设置存储与导出包。
+ */
+class SettingsStorageStrategy(
+    private val store: KeyValueStore,
+    private val defaultsProvider: () -> JSONObject = { JSONObject() },
+    private val legacyLoader: (() -> JSONObject?)? = null,
+    private val memento: AdaptiveDeltaMemento = AdaptiveDeltaMemento(),
+    private val namespaceKey: String = SETTINGS_BUNDLE_KEY
+) : PersistenceStrategy<JSONObject>, ExportableSettings, UndoableMemento {
+
+    @Volatile private var cachedRoot: JSONObject? = null
+    private val defaults: JSONObject by lazy { runCatching { defaultsProvider() }.getOrElse { JSONObject() } }
+
+    @Synchronized
+    private fun root(): JSONObject {
+        cachedRoot?.let { return it }
+        val raw = store.getString(namespaceKey)
+        val loaded = if (!raw.isNullOrBlank()) {
+            runCatching { JSONObject(raw) }.getOrElse { JSONObject() }
+        } else {
+            runCatching { legacyLoader?.invoke() }.getOrNull() ?: JSONObject()
+        }
+        cachedRoot = loaded
+        return loaded
+    }
+
+    @Synchronized
+    override fun load(): JSONObject = JSONObject(root().toString())
+
+    @Synchronized
+    override fun save(value: JSONObject) {
+        val clean = sanitize(value)
+        clean.put("schemaVersion", SCHEMA_VERSION)
+        cachedRoot = clean
+        store.putString(namespaceKey, clean.toString())
+    }
+
+    @Synchronized
+    override fun clear() {
+        memento.recordBeforeBatchChange(
+            oldValues = emptyMap(),
+            totalLeafCount = countLeaves(root()),
+            forceFullSnapshot = true,
+            fullSnapshotProvider = { root().toString() }
+        )
+        val empty = JSONObject().put("schemaVersion", SCHEMA_VERSION)
+        cachedRoot = empty
+        store.remove(namespaceKey)
+    }
+
+    @Synchronized
+    fun has(path: String): Boolean = find(root(), path) != null
+
+    @Synchronized
+    fun getInt(path: String, fallback: Int): Int =
+        (find(root(), path) as? Number)?.toInt()
+            ?: (find(defaults, path) as? Number)?.toInt()
+            ?: fallback
+
+    @Synchronized
+    fun getIntOrNull(path: String): Int? =
+        (find(root(), path) as? Number)?.toInt()
+            ?: (find(defaults, path) as? Number)?.toInt()
+
+    @Synchronized
+    fun getDouble(path: String, fallback: Double): Double =
+        (find(root(), path) as? Number)?.toDouble()
+            ?: (find(defaults, path) as? Number)?.toDouble()
+            ?: fallback
+
+    @Synchronized
+    fun getString(path: String, fallback: String): String =
+        (find(root(), path) as? String)
+            ?: (find(defaults, path) as? String)
+            ?: fallback
+
+    @Synchronized
+    fun getBoolean(path: String, fallback: Boolean): Boolean =
+        (find(root(), path) as? Boolean)
+            ?: (find(defaults, path) as? Boolean)
+            ?: fallback
+
+    @Synchronized
+    fun putPath(path: String, value: Any?) {
+        if (isForbiddenPath(path)) return
+        val r = root()
+        val oldVal = find(r, path)
+        if (oldVal == value) return
+        memento.recordBeforeSingleChange(
+            path = path,
+            oldValue = oldVal,
+            totalLeafCount = countLeaves(r).coerceAtLeast(countLeaves(defaults)),
+            fullSnapshotProvider = { r.toString() }
+        )
+        writePath(r, path, value)
+        r.put("schemaVersion", SCHEMA_VERSION)
+        store.putString(namespaceKey, r.toString())
+    }
+
+    @Synchronized
+    fun applyBatch(changes: Map<String, Any?>, forceFullSnapshot: Boolean = false) {
+        val filtered = changes.filterKeys { !isForbiddenPath(it) }
+        if (filtered.isEmpty()) return
+        val r = root()
+        val oldMap = LinkedHashMap<String, Any?>(filtered.size)
+        for ((k, v) in filtered) {
+            val prev = find(r, k)
+            if (prev != v) oldMap[k] = prev
+        }
+        if (oldMap.isEmpty() && !forceFullSnapshot) return
+        memento.recordBeforeBatchChange(
+            oldValues = oldMap,
+            totalLeafCount = countLeaves(r).coerceAtLeast(countLeaves(defaults)),
+            forceFullSnapshot = forceFullSnapshot,
+            fullSnapshotProvider = { r.toString() }
+        )
+        for ((k, v) in filtered) writePath(r, k, v)
+        r.put("schemaVersion", SCHEMA_VERSION)
+        store.putString(namespaceKey, r.toString())
+    }
+
+    @Synchronized
+    fun removePath(path: String) = putPath(path, null)
+
+    @Synchronized
+    override fun exportJson(): String {
+        val merged = deepCopy(defaults)
+        mergeInto(merged, root())
+        val clean = sanitize(merged)
+        clean.put("schemaVersion", SCHEMA_VERSION)
+        return clean.toString(2)
+    }
+
+    @Synchronized
+    override fun importJson(payload: String): Result<Unit> = runCatching {
+        val parsed = JSONObject(payload.trim())
+        val version = parsed.optInt("schemaVersion", SCHEMA_VERSION)
+        require(version in 1..SCHEMA_VERSION) { "不支持的配置版本: $version" }
+        val r = root()
+        memento.recordBeforeBatchChange(
+            oldValues = emptyMap(),
+            totalLeafCount = countLeaves(r),
+            forceFullSnapshot = true,
+            fullSnapshotProvider = { r.toString() }
+        )
+        save(parsed)
+    }
+
+    override fun canUndo(): Boolean = memento.canUndo()
+
+    @Synchronized
+    override fun undo(): Boolean {
+        val entry = memento.popUndo() ?: return false
+        when (entry) {
+            is MementoEntry.DeltaEntry -> {
+                val r = root()
+                for ((path, oldVal) in entry.oldValues) writePath(r, path, oldVal)
+                r.put("schemaVersion", SCHEMA_VERSION)
+                store.putString(namespaceKey, r.toString())
+            }
+            is MementoEntry.FullSnapshot -> {
+                val restored = runCatching { JSONObject(entry.snapshotJson) }.getOrElse { JSONObject() }
+                cachedRoot = restored
+                store.putString(namespaceKey, restored.toString())
+            }
+        }
+        return true
+    }
+
+    override fun clearHistory() = memento.clear()
+
+    private fun find(root: JSONObject, path: String): Any? {
+        var cur: Any? = root
+        for (seg in path.split('.')) {
+            cur = (cur as? JSONObject)?.opt(seg) ?: return null
+        }
+        return if (cur === JSONObject.NULL) null else cur
+    }
+
+    private fun writePath(root: JSONObject, path: String, value: Any?) {
+        val segs = path.split('.')
+        if (segs.isEmpty()) return
+        if (value == null) {
+            var cur: JSONObject? = root
+            for (seg in segs.dropLast(1)) cur = cur?.optJSONObject(seg) ?: return
+            cur?.remove(segs.last())
+            return
+        }
+        var cur = root
+        for (seg in segs.dropLast(1)) {
+            cur = cur.optJSONObject(seg) ?: JSONObject().also { cur.put(seg, it) }
+        }
+        cur.put(segs.last(), value)
+    }
+
+    private fun countLeaves(obj: JSONObject): Int {
+        var count = 0
+        val it = obj.keys()
+        while (it.hasNext()) {
+            val k = it.next()
+            if (k == "schemaVersion") continue
+            val v = obj.opt(k)
+            count += if (v is JSONObject) countLeaves(v) else 1
+        }
+        return count
+    }
+
+    private fun deepCopy(src: JSONObject): JSONObject = JSONObject(src.toString())
+
+    private fun mergeInto(target: JSONObject, overlay: JSONObject) {
+        val it = overlay.keys()
+        while (it.hasNext()) {
+            val k = it.next()
+            val v = overlay.opt(k)
+            val existing = target.opt(k)
+            if (v is JSONObject && existing is JSONObject) mergeInto(existing, v)
+            else if (v != null && v !== JSONObject.NULL) target.put(k, v)
+        }
+    }
+
+    private fun sanitize(src: JSONObject): JSONObject {
+        val out = JSONObject()
+        val it = src.keys()
+        while (it.hasNext()) {
+            val k = it.next()
+            if (isForbiddenSegment(k)) continue
+            val v = src.opt(k)
+            if (v is JSONObject) out.put(k, sanitize(v))
+            else if (v != null && v !== JSONObject.NULL) out.put(k, v)
+        }
+        return out
+    }
+
+    private fun isForbiddenPath(path: String): Boolean =
+        path.split('.').any(::isForbiddenSegment)
+
+    private fun isForbiddenSegment(seg: String): Boolean {
+        val low = seg.lowercase()
+        return low in FORBIDDEN_KEYS || low.startsWith("cache.")
+    }
+
+    companion object {
+        const val SCHEMA_VERSION = 1
+        const val SETTINGS_BUNDLE_KEY = "settings.bundle"
+        private val FORBIDDEN_KEYS = setOf(
+            "admin_password", "adminpassword", "address_jwt", "addressjwt",
+            "custom_auth", "customauth", "saved_accounts", "savedaccounts",
+            "password", "token", "jwt", "fcm_u", "secret"
+        )
+    }
+}
+
+/** 页面缓存信封：统一承载 Schema 版本、写入时间戳、分页元数据与业务载荷。 */
+data class CacheEnvelope<T>(
+    val v: Int = 1,
+    val savedAt: Long = 0L,
+    val total: Int = 0,
+    val hasMore: Boolean = false,
+    val data: T
+)
+
+/**
+ * 策略二：单键页面缓存策略（实现基础 PersistenceStrategy，严守 ISP 不实现导出与撤销）。
+ */
+class PageCacheStrategy<T>(
+    private val store: KeyValueStore,
+    private val gson: Gson,
+    private val envelopeType: Type,
+    private val key: String,
+    private val schemaVersion: Int = 1,
+    private val ttlMs: Long = DEFAULT_TTL_MS,
+    private val legacyReader: (() -> CacheEnvelope<T>?)? = null
+) : PersistenceStrategy<CacheEnvelope<T>> {
+
+    override fun load(): CacheEnvelope<T>? {
+        val raw = store.getString(key)
+        if (!raw.isNullOrBlank()) {
+            val env = runCatching { gson.fromJson<CacheEnvelope<T>>(raw, envelopeType) }.getOrNull()
+            if (env != null && isValid(env)) return env
+            store.remove(key)
+            return null
+        }
+        return legacyReader?.invoke()?.takeIf(::isValid)
+    }
+
+    override fun save(value: CacheEnvelope<T>) {
+        store.putString(key, gson.toJson(value))
+    }
+
+    override fun clear() {
+        store.remove(key)
+    }
+
+    private fun isValid(env: CacheEnvelope<T>): Boolean =
+        (env.data as Any?) != null && env.v == schemaVersion && env.savedAt > 0L && (System.currentTimeMillis() - env.savedAt) <= ttlMs
+
+    companion object {
+        const val DEFAULT_TTL_MS = 7L * 24 * 60 * 60 * 1000L
+    }
+}
+
+/**
+ * 统一页面缓存仓库（CRP 组合 KeyValueStore + MergeStrategy）：
+ * 命名空间严格隔离：`cache.<accountKey>.<pageKey>[.<subKey>]`。
+ * 登出/删号时调用 clearAccount(store, accountKey) 一键清除该账号全部 5 类页面缓存。
+ */
+class PageCacheRepository<T>(
+    private val store: KeyValueStore,
+    private val gson: Gson,
+    private val envelopeType: Type,
+    private val pageKey: String,
+    val mergeStrategy: MergeStrategy<T>,
+    private val schemaVersion: Int = 1,
+    private val ttlMs: Long = PageCacheStrategy.DEFAULT_TTL_MS,
+    private val maxBuckets: Int = 0,
+    private val bucketed: Boolean = false
+) {
+    private fun keyPrefix(accountKey: String): String = "cache.$accountKey|$pageKey|"
+    private fun fullKey(accountKey: String, subKey: String): String =
+        if (bucketed || subKey.isNotEmpty()) "${keyPrefix(accountKey)}$subKey" else "cache.$accountKey|$pageKey"
+
+    private fun strategyFor(
+        accountKey: String,
+        subKey: String = "",
+        legacyReader: (() -> CacheEnvelope<T>?)? = null
+    ) = PageCacheStrategy(store, gson, envelopeType, fullKey(accountKey, subKey), schemaVersion, ttlMs, legacyReader)
+
+    fun load(
+        accountKey: String,
+        subKey: String = "",
+        legacyReader: (() -> CacheEnvelope<T>?)? = null
+    ): CacheEnvelope<T>? {
+        if (accountKey.isBlank()) return null
+        return strategyFor(accountKey, subKey, legacyReader).load()
+    }
+
+    fun loadAllBuckets(accountKey: String): Map<String, CacheEnvelope<T>> {
+        if (accountKey.isBlank()) return emptyMap()
+        val prefix = keyPrefix(accountKey)
+        val out = LinkedHashMap<String, CacheEnvelope<T>>()
+        for (k in store.keysByPrefix(prefix)) {
+            val sub = k.removePrefix(prefix)
+            strategyFor(accountKey, sub).load()?.let { out[sub] = it }
+        }
+        return out
+    }
+
+    fun save(
+        accountKey: String,
+        data: T,
+        total: Int = 0,
+        hasMore: Boolean = false,
+        subKey: String = "",
+        prune: Boolean = true,
+        keepPredicate: (String) -> Boolean = { false }
+    ) {
+        if (accountKey.isBlank()) return
+        strategyFor(accountKey, subKey).save(
+            CacheEnvelope(v = schemaVersion, savedAt = System.currentTimeMillis(), total = total, hasMore = hasMore, data = data)
+        )
+        if (prune && maxBuckets > 0) pruneBuckets(accountKey, keepPredicate)
+    }
+
+    fun merge(cached: T?, fresh: T, ctx: MergeContext = MergeContext()): T =
+        mergeStrategy.merge(cached, fresh, ctx)
+
+    fun remove(accountKey: String, subKey: String = "") {
+        if (accountKey.isBlank()) return
+        strategyFor(accountKey, subKey).clear()
+    }
+
+    fun pruneBuckets(accountKey: String, keepPredicate: (String) -> Boolean = { false }) {
+        if (accountKey.isBlank() || maxBuckets <= 0) return
+        val all = loadAllBuckets(accountKey)
+        if (all.size <= maxBuckets) return
+        all.entries
+            .filterNot { keepPredicate(it.key) }
+            .sortedBy { it.value.savedAt }
+            .take(all.size - maxBuckets)
+            .forEach { remove(accountKey, it.key) }
+    }
+
+    companion object {
+        fun clearAccount(store: KeyValueStore, accountKey: String) {
+            if (accountKey.isNotBlank()) store.removeByPrefix("cache.$accountKey|")
+        }
+    }
+}

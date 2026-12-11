@@ -5,6 +5,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import asia.jpedu.mail.data.local.AdminUsersCache
 import asia.jpedu.mail.data.local.JmSettingsStore
+import asia.jpedu.mail.data.persistence.AdminUsersTailMerge
+import asia.jpedu.mail.data.persistence.MailHeadMerge
+import asia.jpedu.mail.data.persistence.MergeContext
 import asia.jpedu.mail.data.local.LocalSentMail
 import asia.jpedu.mail.data.local.MailListItemSnapshot
 import asia.jpedu.mail.data.local.MailListSnapshot
@@ -425,8 +428,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun mergeHead(old: MailboxMailCache?, f: List<ParsedMail>, lim: Int, tot: Int): MailboxMailCache {
-        val cap = (tot - f.size).coerceAtLeast(0)
-        val m = if (old == null || old.mails.isEmpty() || f.size < lim || cap == 0) f else { val s = f.mapTo(HashSet(f.size * 2)) { it.id }; val lo = f.minOfOrNull { it.id } ?: Long.MIN_VALUE; f + old.mails.filter { it.id !in s && it.id < lo }.take(cap) }
+        val m = MailHeadMerge.merge(old?.mails, f, MergeContext(limit = lim, total = tot))
         return MailboxMailCache(m, tot, f.size >= lim && m.size < tot, ++cacheGen, off = m.size)
     }
     private fun appendTail(c: List<ParsedMail>, more: List<ParsedMail>): List<ParsedMail> { val s = c.mapTo(HashSet(c.size * 2)) { it.id }; return c + more.filter { it.id !in s } }
@@ -807,7 +809,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         val prev = repository.getSession(); val pk = canonicalKey(prev); val saved = repository.loadSavedAccounts()
         val keepLo = !deleted && pk != null && saved.any { canonicalKey(it.toSession()) == pk }
         pendingDeleteJob?.cancel(); stopNotifs(true); resetMailBuckets(); repository.logout()
-        pk?.let { acctCache.remove(it); sessionStore.clearMailListSnapshots(it) }
+        pk?.let { acctCache.remove(it); sessionStore.clearMailListSnapshots(it); JmSettingsStore.io.execute { sessionStore.clearMailListSnapshots(it) } }
         FcmDeviceSyncManager.onLogout(appCtx, prev, deleted, keepLo)
         val session = repository.getSession()
         _uiState.value = JmailUiState(
@@ -895,7 +897,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         val rem = repository.loadSavedAccounts().firstOrNull { it.id == accountId }
         val rk = rem?.let { canonicalKey(it.toSession()) }; val curMatch = rem != null && repository.getSession().let { it.isLoggedIn && SessionStore.accountKey(rem.toSession()) == SessionStore.accountKey(it) }
         val upd = repository.removeSavedAccount(accountId)
-        rk?.let { acctCache.remove(it); sessionStore.setLo(it, false); sessionStore.clearAccountNotifPref(it); sessionStore.clearMailListSnapshots(it) }
+        rk?.let { acctCache.remove(it); sessionStore.setLo(it, false); sessionStore.clearAccountNotifPref(it); sessionStore.clearMailListSnapshots(it); JmSettingsStore.io.execute { sessionStore.clearMailListSnapshots(it) } }
         if (curMatch) logoutInternal(false)
         else if (rem != null && rk != null) { MailNotificationDispatcher.dismissAll(appCtx, rk); FcmDeviceSyncManager.onLogout(appCtx, rem.toSession()) }
         _uiState.update { it.copy(savedAccounts = upd, snackbarMessage = "已从本机移除该账号", snackbarActionLabel = null) }
@@ -1026,11 +1028,28 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun exportSettingsJson(): String = sessionStore.exportSettingsJson()
+
+    fun importSettingsJson(payload: String): Result<Unit> =
+        sessionStore.importSettingsJson(payload).onSuccess { reloadSettingsUiState() }
+
+    fun canUndoSettings(): Boolean = sessionStore.canUndoSettings()
+
+    fun undoSettings(): Boolean = sessionStore.undoSettings().also { if (it) reloadSettingsUiState() }
+
+    private fun reloadSettingsUiState() {
+        _uiState.update { it.copy(appPreferences = repository.loadPreferences()).withStoredUiConfig() }
+    }
+
     fun openSenderBalances(forceRefresh: Boolean = false) {
         if (_uiState.value.session.authMode != AuthMode.ADMIN) return
         _uiState.update { it.copy(showSettingsScreen = false, showAdminCenterScreen = false, showSenderBalancesScreen = true, showAdminSystemSettingsScreen = false, showAdminUsersScreen = false) }
+        if (_uiState.value.senderBalances.isEmpty()) {
+            canonicalKey()?.let { a -> sessionStore.loadSenderBalances(a)?.let { cached -> _uiState.update { it.copy(senderBalances = cached, senderBalancesError = null) } } }
+        }
+        val hasCached = _uiState.value.senderBalances.isNotEmpty()
         if (forceRefresh || (!senderBalancesLoaded && !_uiState.value.senderBalancesLoading && !_uiState.value.senderBalancesRefreshing)) {
-            refreshSenderBalances(isRefresh = false)
+            refreshSenderBalances(isRefresh = hasCached, silent = hasCached && !forceRefresh)
         }
     }
 
@@ -1095,12 +1114,8 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         ipBlacklistSaveJob = saveSlot("IP 黑名单", { it.ipBlacklistSettings }, { s, v -> s.copy(ipBlacklistSettings = v) }, { repository.saveAdminIpBlacklistSettings(raw, form) }) { refreshAdminIpBlacklistSettings(postSave = true) }
     }
 
-    private fun mergeAdminUsers(old: List<AdminUserItemDto>, fresh: List<AdminUserItemDto>, total: Int): List<AdminUserItemDto> {
-        val byId = fresh.associateBy { it.id }; val seen = old.mapTo(HashSet(old.size * 2)) { it.id }
-        var extra = if (fresh.size >= 20) (total - fresh.size).coerceAtLeast(0) else 0
-        val kept = old.mapNotNull { byId[it.id] ?: if (extra > 0) { extra--; it } else null }
-        return kept + fresh.filter { it.id !in seen }
-    }
+    private fun mergeAdminUsers(old: List<AdminUserItemDto>, fresh: List<AdminUserItemDto>, total: Int): List<AdminUserItemDto> =
+        AdminUsersTailMerge.merge(old, fresh, MergeContext(limit = 20, total = total, isDefaultQuery = true))
     private fun persistAdminUsersCache() {
         val a = canonicalKey() ?: return; val ep = sessionEpoch; val s = _uiState.value
         val c = AdminUsersCache(System.currentTimeMillis(), s.adminUsersTotal, s.adminUsersHasMore, s.adminUsers)
@@ -1158,8 +1173,16 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun openAdminUserActions(user: AdminUserItemDto) {
-        _uiState.update { it.copy(selectedAdminUser = user, selectedUserAddresses = emptyList(), selectedUserAddressesLoading = true, selectedUserAddressesError = null) }
-        refreshAdminUserBoundAddresses(user.id)
+        val cached = canonicalKey()?.let { sessionStore.loadAdminUserBoundAddresses(it, user.id) }
+        _uiState.update {
+            it.copy(
+                selectedAdminUser = user,
+                selectedUserAddresses = cached ?: emptyList(),
+                selectedUserAddressesLoading = cached == null,
+                selectedUserAddressesError = null
+            )
+        }
+        refreshAdminUserBoundAddresses(user.id, silent = cached != null)
     }
 
     fun closeAdminUserActions() {
@@ -1167,18 +1190,22 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(selectedAdminUser = null, selectedUserAddresses = emptyList(), selectedUserAddressesLoading = false, selectedUserAddressesError = null) }
     }
 
-    fun refreshAdminUserBoundAddresses(userId: Long) {
+    fun refreshAdminUserBoundAddresses(userId: Long, silent: Boolean = false) {
         if (_uiState.value.session.authMode != AuthMode.ADMIN) return
         val ep = sessionEpoch; val seq = ++adminUserAddrsSeq
         adminUserAddrsJob?.cancel()
-        _uiState.update { it.copy(selectedUserAddressesLoading = true, selectedUserAddressesError = null) }
+        if (!silent) _uiState.update { it.copy(selectedUserAddressesLoading = true, selectedUserAddressesError = null) }
         adminUserAddrsJob = viewModelScope.launch {
             repository.fetchAdminUserBoundAddresses(userId).onSuccess { list ->
                 if (ep != sessionEpoch || seq != adminUserAddrsSeq || _uiState.value.selectedAdminUser?.id != userId) return@onSuccess
                 _uiState.update { it.copy(selectedUserAddresses = list, selectedUserAddressesLoading = false, selectedUserAddressesError = null) }
+                canonicalKey()?.let { a -> JmSettingsStore.io.execute { if (ep == sessionEpoch) sessionStore.saveAdminUserBoundAddresses(a, userId, list) } }
             }.onFailure { e ->
                 if (ep != sessionEpoch || seq != adminUserAddrsSeq || _uiState.value.selectedAdminUser?.id != userId) return@onFailure
-                _uiState.update { it.copy(selectedUserAddressesLoading = false, selectedUserAddressesError = e.message ?: "加载已绑定地址失败") }
+                _uiState.update { st ->
+                    if (silent && st.selectedUserAddresses.isNotEmpty()) st.copy(selectedUserAddressesLoading = false)
+                    else st.copy(selectedUserAddressesLoading = false, selectedUserAddressesError = e.message ?: "加载已绑定地址失败")
+                }
             }
         }
     }
@@ -1267,6 +1294,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                         selectedUserAddresses = if (s.selectedAdminUser?.id == userId) emptyList() else s.selectedUserAddresses
                     ).toast("已删除用户")
                 }
+                canonicalKey()?.let { a -> JmSettingsStore.io.execute { if (ep == sessionEpoch) sessionStore.removeAdminUserBoundAddresses(a, userId) } }
                 if (_uiState.value.adminUsersActiveQuery.isEmpty()) persistAdminUsersCache()
                 else canonicalKey()?.let { a -> JmSettingsStore.io.execute { if (ep == sessionEpoch) sessionStore.loadAdminUsersCache(a)?.let { c -> val k = c.items.filterNot { it.id == userId }; if (k.size != c.items.size) sessionStore.saveAdminUsersCache(a, c.copy(items = k, total = (c.total - 1).coerceAtLeast(k.size))) } } }
                 refreshAdminStatistics()
@@ -1319,7 +1347,12 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun refreshSenderBalances(isRefresh: Boolean = false) {
+    private fun persistSenderBalances(list: List<AddressSenderDto>) {
+        val a = canonicalKey() ?: return; val ep = sessionEpoch
+        JmSettingsStore.io.execute { if (ep == sessionEpoch) sessionStore.saveSenderBalances(a, list) }
+    }
+
+    fun refreshSenderBalances(isRefresh: Boolean = false, silent: Boolean = false) {
         if (_uiState.value.session.authMode != AuthMode.ADMIN) return
         val epoch = sessionEpoch
         val seq = ++senderBalancesRequestSeq
@@ -1328,7 +1361,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update {
             it.copy(
                 senderBalancesLoading = showFullLoading,
-                senderBalancesRefreshing = !showFullLoading,
+                senderBalancesRefreshing = !showFullLoading && !silent,
                 senderBalancesError = null
             )
         }
@@ -1345,6 +1378,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                             senderBalancesError = null
                         )
                     }
+                    persistSenderBalances(list)
                 }
                 .onFailure { err ->
                     if (epoch != sessionEpoch || seq != senderBalancesRequestSeq) return@onFailure
@@ -1356,6 +1390,8 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                                 senderBalancesRefreshing = false,
                                 senderBalancesError = msg
                             )
+                        } else if (silent) {
+                            st.copy(senderBalancesLoading = false, senderBalancesRefreshing = false)
                         } else {
                             st.copy(
                                 senderBalancesLoading = false,
@@ -2344,6 +2380,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                             snackbarActionLabel = null
                         )
                     }
+                    if (_uiState.value.senderBalances.isNotEmpty() || senderBalancesLoaded) persistSenderBalances(_uiState.value.senderBalances)
                     if (wasViewing) {
                         val cf = _uiState.value.drawerFolder
                         if (cf == DrawerFolder.TRASH || cf == DrawerFolder.SPAM) refreshStateFolder(cf) else refreshMails()
@@ -2498,6 +2535,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                             snackbarSeq = st.snackbarSeq + 1
                         )
                     }
+                    if (_uiState.value.senderBalances.isNotEmpty() || senderBalancesLoaded) persistSenderBalances(_uiState.value.senderBalances)
                 }
                 .onFailure { err ->
                     if (epoch != sessionEpoch) return@onFailure

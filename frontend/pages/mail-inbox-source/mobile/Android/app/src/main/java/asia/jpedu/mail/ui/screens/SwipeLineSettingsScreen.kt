@@ -370,7 +370,7 @@ private suspend fun AwaitPointerEventScope.awaitOriginLongPress(down: PointerInp
 
 // 跨步震动脱离手势循环:CONFLATED 通道自动合并积压、45ms 节流、零协程分配,避免主线程震动 IPC 阻塞手势队列导致重放滞后
 @Composable
-private fun rememberStepHaptic(): () -> Unit {
+internal fun rememberStepHaptic(): () -> Unit {
     val haptic = LocalHapticFeedback.current
     val ch = remember { Channel<Unit>(Channel.CONFLATED) }
     LaunchedEffect(ch) { for (u in ch) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }

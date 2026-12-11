@@ -135,7 +135,7 @@ object DeviceCorner { var radiusDp: Float? by mutableStateOf(null) }
 
 @Composable
 fun deviceCornerDp(max: Dp = 40.dp): Dp =
-    DeviceCorner.radiusDp?.dp?.coerceIn(16.dp, max) ?: LocalJmailStyle.current.rdDlg
+    DeviceCorner.radiusDp?.dp?.coerceIn(4.dp, max) ?: LocalJmailStyle.current.rdDlg
 
 @Composable
 fun jmailDialogShape(): Shape = RoundedCornerShape(deviceCornerDp(36.dp))

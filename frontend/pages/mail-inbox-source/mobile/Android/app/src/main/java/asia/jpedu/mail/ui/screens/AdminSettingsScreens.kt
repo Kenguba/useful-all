@@ -44,9 +44,10 @@ internal fun AdminSystemSettingsScreen(
   onRefreshAccount: (Boolean) -> Unit,
   onSaveAccount: (AdminAccountSettingsForm) -> Unit,
   onRefreshIp: (Boolean) -> Unit,
-  onSaveIp: (AdminIpBlacklistForm) -> Unit
+  onSaveIp: (AdminIpBlacklistForm) -> Unit,
+  initialTab: Int = 0
 ) {
-  var tab by rememberSaveable { mutableIntStateOf(0) }
+  var tab by rememberSaveable(initialTab) { mutableIntStateOf(initialTab.coerceIn(0, 2)) }
   val uSlot = state.userSettings
   val aSlot = state.accountSettings
   val ipSlot = state.ipBlacklistSettings

@@ -39,6 +39,18 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material.icons.automirrored.filled.ChevronRight
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBars
@@ -256,6 +268,7 @@ fun MainScreen(
     var showAccountPanel by remember { mutableStateOf(false) }
     var showManageAccounts by remember { mutableStateOf(false) }
     var showAccountSettings by remember { mutableStateOf(false) }
+    var adminSettingsInitialTab by remember { mutableIntStateOf(0) }
     var showAddAccount by remember { mutableStateOf(false) }
     val closeAccountOverlays = {
         showAddAccount = false
@@ -708,7 +721,7 @@ fun MainScreen(
                             ) {
                                 DrawerLineIcon(DrawerIconKind.USERS, gridIconInk, 20.dp)
                             },
-                            DrawerGridTileData("管理设置", null, false, { openFromDrawer { viewModel.openAdminSystemSettings() } }) {
+                            DrawerGridTileData("管理设置", null, false, { adminSettingsInitialTab = 0; openFromDrawer { viewModel.openAdminSystemSettings() } }) {
                                 DrawerLineIcon(DrawerIconKind.SLIDERS, gridIconInk, 20.dp)
                             }
                         )
@@ -797,10 +810,11 @@ fun MainScreen(
                     )
                 }
                 TopOverlayScreen.ADMIN_SYSTEM_SETTINGS -> AdminSystemSettingsScreen(
-                    state, snackbarHostState, back { viewModel.closeAdminSystemSettings() },
+                    state, snackbarHostState, back { adminSettingsInitialTab = 0; viewModel.closeAdminSystemSettings() },
                     { _ -> viewModel.refreshAdminUserSettings() }, { viewModel.saveAdminUserSettings(it) },
                     { _ -> viewModel.refreshAdminAccountSettings() }, { viewModel.saveAdminAccountSettings(it) },
-                    { _ -> viewModel.refreshAdminIpBlacklistSettings() }, { viewModel.saveAdminIpBlacklistSettings(it) }
+                    { _ -> viewModel.refreshAdminIpBlacklistSettings() }, { viewModel.saveAdminIpBlacklistSettings(it) },
+                    initialTab = adminSettingsInitialTab
                 )
                 TopOverlayScreen.ADMIN_USERS -> AdminUsersScreen(state, snackbarHostState, viewModel, back { viewModel.closeAdminUsers() })
                 TopOverlayScreen.SETTINGS -> {
@@ -809,7 +823,28 @@ fun MainScreen(
                         snackbarHostState = snackbarHostState,
                         onBack = back { viewModel.closeSettings() },
                         onUpdatePreferences = { viewModel.updatePreferences(it) },
-                        onClearAttachmentCache = { viewModel.clearAttachmentCache(context.cacheDir) }
+                        onClearAttachmentCache = { viewModel.clearAttachmentCache(context.cacheDir) },
+                        onNavigateDestination = { dest ->
+                            when (dest) {
+                                SettingsDestination.SWIPE_LINE -> showSwipeLinePage = true
+                                SettingsDestination.DRAWER_MODE -> showDrawerModePage = true
+                                SettingsDestination.ACCOUNT_SETTINGS -> showAccountSettings = true
+                                SettingsDestination.MANAGE_ACCOUNTS -> showManageAccounts = true
+                                SettingsDestination.ADMIN_USER_SETTINGS -> {
+                                    adminSettingsInitialTab = 0
+                                    viewModel.openAdminSystemSettings()
+                                }
+                                SettingsDestination.ADMIN_ACCOUNT_SETTINGS -> {
+                                    adminSettingsInitialTab = 1
+                                    viewModel.openAdminSystemSettings()
+                                }
+                                SettingsDestination.ADMIN_IP_BLACKLIST -> {
+                                    adminSettingsInitialTab = 2
+                                    viewModel.openAdminSystemSettings()
+                                }
+                                else -> Unit
+                            }
+                        }
                     )
                 }
                 TopOverlayScreen.SENT_DETAIL -> {
@@ -2111,19 +2146,140 @@ private fun SettingsScreen(
     snackbarHostState: SnackbarHostState,
     onBack: () -> Unit,
     onUpdatePreferences: (AppPreferences) -> Unit,
-    onClearAttachmentCache: () -> Unit
+    onClearAttachmentCache: () -> Unit,
+    onNavigateDestination: (SettingsDestination) -> Unit = {}
 ) {
     val prefs = state.appPreferences
+    val isAdmin = state.session.authMode == AuthMode.ADMIN
+    val scrollState = rememberScrollState()
+    val keyboard = LocalSoftwareKeyboardController.current
+    var searchQuery by remember { mutableStateOf("") }
+    var pendingLocalTarget by remember { mutableStateOf<SettingsDestination?>(null) }
+    val sectionOffsets = remember { mutableMapOf<SettingsDestination, Int>() }
+    val matches = remember(searchQuery, isAdmin) { SettingsSearchIndex.search(searchQuery, isAdmin) }
+
+    LaunchedEffect(pendingLocalTarget, searchQuery) {
+        val target = pendingLocalTarget ?: return@LaunchedEffect
+        if (searchQuery.isBlank()) {
+            withFrameNanos {}
+            sectionOffsets[target]?.let { scrollState.animateScrollTo(it) }
+            pendingLocalTarget = null
+        }
+    }
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        topBar = { MyTopAppBar(title = "设置", onBack = onBack) }
+        topBar = {
+            MyTopAppBar(
+                title = "设置",
+                onBack = {
+                    if (searchQuery.isNotBlank()) {
+                        keyboard?.hide()
+                        searchQuery = ""
+                    } else onBack()
+                }
+            )
+        },
+        bottomBar = {
+            SettingsBottomSearchBar(
+                query = searchQuery,
+                onQueryChange = { searchQuery = it },
+                onClear = { searchQuery = "" },
+                onSettingsIconClick = {
+                    keyboard?.hide()
+                    searchQuery = ""
+                    onNavigateDestination(
+                        if (isAdmin) SettingsDestination.ADMIN_USER_SETTINGS
+                        else SettingsDestination.ACCOUNT_SETTINGS
+                    )
+                }
+            )
+        }
     ) { innerPadding ->
+        if (searchQuery.isNotBlank()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                if (matches.isEmpty()) {
+                    Box(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "未找到匹配的设置项",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                } else {
+                    matches.forEach { item ->
+                        Surface(
+                            shape = JmailTokens.current.sRd16,
+                            color = MaterialTheme.colorScheme.surface,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(JmailTokens.current.sRd16)
+                                .clickable {
+                                    keyboard?.hide()
+                                    searchQuery = ""
+                                    when (item.destination) {
+                                        SettingsDestination.APPEARANCE,
+                                        SettingsDestination.CACHE,
+                                        SettingsDestination.SERVER_INFO -> pendingLocalTarget = item.destination
+                                        else -> onNavigateDestination(item.destination)
+                                    }
+                                }
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Text(
+                                        text = item.category,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                    Text(
+                                        text = item.title,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.Medium,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = item.subtitle,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ChevronRight,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        } else {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
                 .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -2131,7 +2287,9 @@ private fun SettingsScreen(
             Surface(
                 shape = JmailTokens.current.sRd16,
                 color = MaterialTheme.colorScheme.surface,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .onGloballyPositioned { sectionOffsets[SettingsDestination.APPEARANCE] = it.positionInParent().y.toInt() }
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -2201,6 +2359,7 @@ private fun SettingsScreen(
                 color = MaterialTheme.colorScheme.surface,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .onGloballyPositioned { sectionOffsets[SettingsDestination.CACHE] = it.positionInParent().y.toInt() }
                     .clip(JmailTokens.current.sRd16)
                     .clickable(onClick = onClearAttachmentCache)
             ) {
@@ -2225,7 +2384,9 @@ private fun SettingsScreen(
             Surface(
                 shape = JmailTokens.current.sRd16,
                 color = MaterialTheme.colorScheme.surface,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .onGloballyPositioned { sectionOffsets[SettingsDestination.SERVER_INFO] = it.positionInParent().y.toInt() }
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -2256,6 +2417,105 @@ private fun SettingsScreen(
                         }
                     }
                 }
+            }
+        }
+        }
+    }
+}
+
+@Composable
+private fun SettingsBottomSearchBar(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onClear: () -> Unit,
+    onSettingsIconClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.background)
+            .navigationBarsPadding()
+            .imePadding()
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Surface(
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 1.dp,
+            shadowElevation = 1.dp,
+            modifier = Modifier
+                .weight(1f)
+                .height(48.dp)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Search,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp)
+                )
+                Box(
+                    modifier = Modifier.weight(1f),
+                    contentAlignment = Alignment.CenterStart
+                ) {
+                    if (query.isEmpty()) {
+                        Text(
+                            text = "搜索设置",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    BasicTextField(
+                        value = query,
+                        onValueChange = onQueryChange,
+                        singleLine = true,
+                        textStyle = MaterialTheme.typography.bodyMedium.copy(
+                            color = MaterialTheme.colorScheme.onSurface
+                        ),
+                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+                if (query.isNotEmpty()) {
+                    IconButton(onClick = onClear, modifier = Modifier.size(32.dp)) {
+                        Icon(
+                            imageVector = Icons.Default.Clear,
+                            contentDescription = "清空搜索",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+            }
+        }
+        Surface(
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 1.dp,
+            shadowElevation = 1.dp,
+            modifier = Modifier
+                .size(48.dp)
+                .clip(CircleShape)
+                .clickable(onClick = onSettingsIconClick)
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = Icons.Default.Settings,
+                    contentDescription = "快捷设置",
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(22.dp)
+                )
             }
         }
     }

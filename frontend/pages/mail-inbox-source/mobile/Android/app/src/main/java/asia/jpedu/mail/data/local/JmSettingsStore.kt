@@ -1,102 +1,87 @@
 package asia.jpedu.mail.data.local
 
 import android.content.Context
+import android.content.SharedPreferences
+import asia.jpedu.mail.data.persistence.ExportableSettings
+import asia.jpedu.mail.data.persistence.KeyValueStore
+import asia.jpedu.mail.data.persistence.SettingsStorageStrategy
+import asia.jpedu.mail.data.persistence.SharedPrefsKeyValueStore
+import asia.jpedu.mail.data.persistence.UndoableMemento
+import asia.jpedu.mail.ui.components.FollowDrawerMode
 import org.json.JSONObject
 import java.io.File
+import java.util.concurrent.Executors
 
-// jm_settings:全 App 共用的 JSON 配置层(页面设置与 UI 参数,各页共用一份)。
-// 默认值在 assets/jm_settings.json;用户值落 filesDir/jm_settings.json,整份覆盖、临时文件改名原子落盘。
-// 读取顺序:用户文件 → assets 默认 → 调用方兜底;文件缺失或损坏回退默认、不抛异常。严禁存凭据(凭据仍走加密存储)。
-class JmSettingsStore(context: Context) {
+// jm_settings: 全 App 共用设置存储层（委托给 SettingsStorageStrategy + AdaptiveDeltaMemento）。
+// 底层与页面缓存共享同一 KeyValueStore（按 settings.* vs cache.<acct>.* 命名空间分离），
+// 构造与 init 阶段零写盘；首次读取无损兼容旧 filesDir/jm_settings.json 与旧 notifPrefs 键。
+class JmSettingsStore(
+    context: Context,
+    store: KeyValueStore? = null,
+    private val legacyNotifPrefs: SharedPreferences? = null
+) : ExportableSettings, UndoableMemento {
 
     private val app = context.applicationContext
-    private val file = File(app.filesDir, "jm_settings.json")
-    private val defaults: JSONObject by lazy {
-        try {
-            app.assets.open("jm_settings.json").bufferedReader().use { JSONObject(it.readText()) }
-        } catch (e: Exception) {
-            JSONObject()
-        }
-    }
-    @Volatile private var user: JSONObject? = null
-
-    private fun userRoot(): JSONObject {
-        user?.let { return it }
-        val loaded = try {
-            if (file.exists()) JSONObject(file.readText()) else JSONObject()
-        } catch (e: Exception) {
-            JSONObject()
-        }
-        user = loaded
-        return loaded
+    private val legacyFile = File(app.filesDir, "jm_settings.json")
+    private val kv: KeyValueStore = store ?: SharedPrefsKeyValueStore {
+        app.getSharedPreferences("jmail_settings_kv", Context.MODE_PRIVATE)
     }
 
-    private fun find(root: JSONObject, path: String): Any? {
-        var cur: Any? = root
-        for (seg in path.split('.')) {
-            cur = (cur as? JSONObject)?.opt(seg) ?: return null
+    val strategy = SettingsStorageStrategy(
+        store = kv,
+        defaultsProvider = {
+            runCatching {
+                app.assets.open("jm_settings.json").bufferedReader().use { JSONObject(it.readText()) }
+            }.getOrElse { JSONObject() }
+        },
+        legacyLoader = { loadLegacySettings() }
+    )
+
+    private fun loadLegacySettings(): JSONObject? {
+        val fromFile = runCatching {
+            if (legacyFile.exists()) JSONObject(legacyFile.readText()) else null
+        }.getOrNull()
+        if (fromFile != null) return fromFile
+        val np = legacyNotifPrefs ?: return null
+        val ui = JSONObject()
+        np.getString("drawer_mode", null)?.let { ui.put("drawerMode", it) }
+        val ratios = JSONObject()
+        for (m in listOf("full_page", "overlay", "push")) {
+            if (np.contains("${m}_ratio")) ratios.put(m, np.getInt("${m}_ratio", FollowDrawerMode.fromKey(m).defaultRatio))
         }
-        return cur
+        if (ratios.length() > 0) ui.put("drawerRatios", ratios)
+        if (np.contains("swipe_line_percent")) ui.put("swipeLinePercent", np.getInt("swipe_line_percent", 30))
+        if (np.contains("accounts_panel_expanded")) ui.put("accountsPanelExpanded", np.getBoolean("accounts_panel_expanded", false))
+        val pageLines = JSONObject()
+        for ((k, v) in np.all) {
+            if (k.startsWith("swipe_line_percent|") && v is Int) {
+                pageLines.put(k.substring("swipe_line_percent|".length), v)
+            }
+        }
+        val root = JSONObject()
+        if (ui.length() > 0) root.put("ui", ui)
+        if (pageLines.length() > 0) root.put("pages", JSONObject().put("swipeLinePercents", pageLines))
+        return if (root.length() > 0) root else null
     }
 
-    fun has(path: String): Boolean = find(userRoot(), path) != null
+    fun has(path: String): Boolean = strategy.has(path)
+    fun getInt(path: String, fallback: Int): Int = strategy.getInt(path, fallback)
+    fun getDouble(path: String, fallback: Double): Double = strategy.getDouble(path, fallback)
+    fun getIntOrNull(path: String): Int? = strategy.getIntOrNull(path)
+    fun getString(path: String, fallback: String): String = strategy.getString(path, fallback)
+    fun getBoolean(path: String, fallback: Boolean): Boolean = strategy.getBoolean(path, fallback)
+    fun put(path: String, value: Any) = strategy.putPath(path, value)
+    fun remove(path: String) = strategy.removePath(path)
+    fun applyBatch(changes: Map<String, Any?>, forceFullSnapshot: Boolean = false) =
+        strategy.applyBatch(changes, forceFullSnapshot)
 
-    fun getInt(path: String, fallback: Int): Int =
-        (find(userRoot(), path) as? Number)?.toInt()
-            ?: (find(defaults, path) as? Number)?.toInt()
-            ?: fallback
+    override fun exportJson(): String = strategy.exportJson()
+    override fun importJson(payload: String): Result<Unit> = strategy.importJson(payload)
+    override fun canUndo(): Boolean = strategy.canUndo()
+    override fun undo(): Boolean = strategy.undo()
+    override fun clearHistory() = strategy.clearHistory()
 
-    fun getDouble(path: String, fallback: Double): Double =
-        (find(userRoot(), path) as? Number)?.toDouble()
-            ?: (find(defaults, path) as? Number)?.toDouble()
-            ?: fallback
-
-    fun getIntOrNull(path: String): Int? =
-        (find(userRoot(), path) as? Number)?.toInt()
-            ?: (find(defaults, path) as? Number)?.toInt()
-
-    fun getString(path: String, fallback: String): String =
-        (find(userRoot(), path) as? String)
-            ?: (find(defaults, path) as? String)
-            ?: fallback
-
-    fun getBoolean(path: String, fallback: Boolean): Boolean =
-        (find(userRoot(), path) as? Boolean)
-            ?: (find(defaults, path) as? Boolean)
-            ?: fallback
-
-    @Synchronized
-    fun put(path: String, value: Any) {
-        val root = userRoot()
-        val segs = path.split('.')
-        var cur = root
-        for (seg in segs.dropLast(1)) {
-            cur = cur.optJSONObject(seg) ?: JSONObject().also { cur.put(seg, it) }
-        }
-        cur.put(segs.last(), value)
-        persist(root)
+    companion object {
+        internal val io = Executors.newSingleThreadExecutor()
     }
-
-    @Synchronized
-    fun remove(path: String) {
-        val segs = path.split('.')
-        var cur: JSONObject? = userRoot()
-        for (seg in segs.dropLast(1)) {
-            cur = cur?.optJSONObject(seg) ?: return
-        }
-        cur?.remove(segs.last())
-        persist(userRoot())
-    }
-
-    private fun persist(root: JSONObject) {
-        val snap = root.toString()
-        io.execute {
-            try {
-                val tmp = File(app.filesDir, "jm_settings.json.tmp")
-                tmp.writeText(snap)
-                if (!tmp.renameTo(file)) { file.writeText(snap); tmp.delete() }
-            } catch (_: Exception) {}
-        }
-    }
-    companion object { internal val io = java.util.concurrent.Executors.newSingleThreadExecutor() }
 }
