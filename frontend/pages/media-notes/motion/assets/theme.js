@@ -146,6 +146,7 @@
   }, true);
   if (window.SiteCommon && SiteCommon.pressDrag) {
     SiteCommon.pressDrag({ el: pickBtn, itemSelector: '.theme-swatch-item',
+      onTap: function () { if (pop.classList.contains('open')) { longOpened = true; close(false); } },
       onOpen: function () { longOpened = true; open(); },
       onSlide: function (item) { if (item) applyVisual(Number(item.getAttribute('data-theme-idx'))); },
       onSelect: function (item) { commit(Number(item.getAttribute('data-theme-idx'))); },
