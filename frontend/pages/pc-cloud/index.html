@@ -324,7 +324,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
   html.scroll-locked,body.scroll-locked{overflow:hidden !important;overscroll-behavior:none}
   .panel-backdrop{position:fixed;inset:0;z-index:98;background:rgba(15,23,42,.82);opacity:0;pointer-events:none;transition:opacity .3s var(--ease);touch-action:none;overscroll-behavior:none}
   .panel-backdrop.open{opacity:1;pointer-events:auto}
-  .top-row:has(.theme-panel.open) .title-lockup{color:#F8FAFC}
+  body.scroll-locked .title-lockup h1{color:#F8FAFC}
   .theme-panel{
     position:fixed;z-index:101;
     width:min(360px, calc(100vw - 16px));max-width:calc(100vw - 16px);
