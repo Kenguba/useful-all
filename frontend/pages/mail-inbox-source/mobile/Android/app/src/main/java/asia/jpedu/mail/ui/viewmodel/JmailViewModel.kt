@@ -324,6 +324,9 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     val uiState: StateFlow<JmailUiState> = _uiState.asStateFlow()
 
     private var pendingDeleteJob: Job? = null
+    private var pendingTrashJob: Job? = null
+    private var pendingTrashAction: UndoMailStateAction? = null
+    private var pendingTrashSeqs: Map<Long, Long> = emptyMap()
     private var snapshotSyncJob: Job? = null
     private var lastUndoStateAction: UndoMailStateAction? = null
     private val cloudBackupClient = CloudBackupClient()
@@ -397,6 +400,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         senderBalancesRequestSeq++
         senderConfigRequestSeq++
         senderBalancesLoaded = false
+        pendingTrashJob?.cancel(); pendingTrashJob = null; pendingTrashAction = null; pendingTrashSeqs = emptyMap()
         lastUndoStateAction = null; activeOps = 0; mailOp.clear(); if (clear) mailboxCache.clear()
     }
 
@@ -1723,12 +1727,19 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     }
     syncSnapshotsSoon()
   }
-  private fun moveMailsToState(ids: Set<Long>, targetState: Int, revertState: Int, successMsg: String, allowUndo: Boolean = true, opt: Boolean = targetState == MAIL_STATE_NORMAL, preset: UndoMailStateAction? = null) {
-    if (ids.isEmpty()) return
-    val ep = sessionEpoch; val sn = preset ?: snapState(_uiState.value, ids, revertState, targetState)
-    val sq = ids.associateWith { id -> val v = ++opSeq; mailOp[id] = v; v }
-    activeOps++; val ur = if (allowUndo) sn else null
-    if (opt) { lastUndoStateAction = ur; applyLocalMove(ids, targetState, revertState, sn, successMsg, if (allowUndo) "撤销" else null) }
+  private fun flushPendingTrash(cancelTimer: Boolean = true) {
+    val act = pendingTrashAction ?: return
+    val sq = pendingTrashSeqs
+    pendingTrashAction = null; pendingTrashSeqs = emptyMap()
+    if (cancelTimer) pendingTrashJob?.cancel()
+    pendingTrashJob = null
+    val keepUndo = if (!cancelTimer) act else null
+    if (keepUndo != null) lastUndoStateAction = keepUndo
+    commitStateMove(act, sq, sessionEpoch, act.fromState, act.revertState, "移入垃圾箱", allowUndo = false, opt = true, ur = keepUndo, successMsg = "")
+  }
+  private fun commitStateMove(sn: UndoMailStateAction, sq: Map<Long, Long>, ep: Long, targetState: Int, revertState: Int, failLabel: String, allowUndo: Boolean, opt: Boolean, ur: UndoMailStateAction?, successMsg: String) {
+    val ids = sn.ids
+    activeOps++
     viewModelScope.launch {
       try {
         val ok = mutableSetOf<Long>(); var err: String? = null
@@ -1738,8 +1749,8 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         if (opt && bad.isNotEmpty()) {
           if (ur != null && lastUndoStateAction === ur) lastUndoStateAction = if (ok.isEmpty()) null else ur.copy(ids = ok.toSet())
           val mine = bad.filter { mailOp[it] == sq[it] }.toSet()
-          val lb = if (allowUndo) "还原" else "撤销"; val em = err ?: "${lb}失败"
-          val tip = if (bad.size == ids.size) em else "${lb}部分失败（${bad.size} 封）：$em"
+          val em = err ?: "${failLabel}失败"
+          val tip = if (bad.size == ids.size) em else "${failLabel}部分失败（${bad.size} 封）：$em"
           if (mine.isNotEmpty()) applyLocalMove(mine, revertState, targetState, sn, tip, null)
           else _uiState.update { it.copy(snackbarMessage = tip, snackbarActionLabel = null, snackbarSeq = it.snackbarSeq + 1) }
         } else if (!opt) {
@@ -1750,9 +1761,25 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
       } finally { if (ep == sessionEpoch && --activeOps == 0) { refreshFolderCounts(); if (_uiState.value.session.authMode == AuthMode.ADMIN) refreshAdminStatistics() } }
     }
   }
+  private fun moveMailsToState(ids: Set<Long>, targetState: Int, revertState: Int, successMsg: String, allowUndo: Boolean = true, opt: Boolean = targetState == MAIL_STATE_NORMAL, preset: UndoMailStateAction? = null) {
+    if (ids.isEmpty()) return
+    flushPendingTrash()
+    val ep = sessionEpoch; val sn = preset ?: snapState(_uiState.value, ids, revertState, targetState)
+    val sq = ids.associateWith { id -> val v = ++opSeq; mailOp[id] = v; v }
+    if (allowUndo && targetState == MAIL_STATE_TRASH) {
+      lastUndoStateAction = null; pendingTrashAction = sn; pendingTrashSeqs = sq
+      applyLocalMove(ids, targetState, revertState, sn, successMsg, "撤销")
+      pendingTrashJob = viewModelScope.launch { delay(10500L); if (ep == sessionEpoch && pendingTrashAction === sn) flushPendingTrash(false) }
+      return
+    }
+    val ur = if (allowUndo) sn else null
+    if (opt) { lastUndoStateAction = ur; applyLocalMove(ids, targetState, revertState, sn, successMsg, if (allowUndo) "撤销" else null) }
+    commitStateMove(sn, sq, ep, targetState, revertState, if (allowUndo) "还原" else "撤销", allowUndo, opt, ur, successMsg)
+  }
 
     private fun schedulePendingDelete(ids: Set<Long>) {
         if (ids.isEmpty()) return
+        flushPendingTrash()
         pendingDeleteJob?.cancel()
         val combined = _uiState.value.pendingDeleteIds + ids
         _uiState.update {
@@ -1777,6 +1804,13 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             _uiState.update { it.copy(pendingDeleteIds = emptySet(), snackbarMessage = "已撤销删除", snackbarActionLabel = null, snackbarSeq = it.snackbarSeq + 1) }
             return
         }
+        pendingTrashAction?.let { pt ->
+            pendingTrashAction = null; pendingTrashSeqs = emptyMap()
+            pendingTrashJob?.cancel(); pendingTrashJob = null
+            pt.ids.forEach { mailOp[it] = ++opSeq }
+            applyLocalMove(pt.ids, pt.revertState, pt.fromState, pt, "已撤销", null)
+            return
+        }
         val act = lastUndoStateAction ?: return
         lastUndoStateAction = null
         moveMailsToState(act.ids, act.revertState, act.fromState, "已撤销", allowUndo = false, opt = true, preset = act)
@@ -1799,6 +1833,12 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun permanentlyDeleteIds(ids: Set<Long>, successMsg: String, isEmptyTrash: Boolean = false) {
+        pendingTrashAction?.let { pt ->
+            val rem = pt.ids - ids
+            if (rem.isEmpty()) { pendingTrashAction = null; pendingTrashSeqs = emptyMap(); pendingTrashJob?.cancel(); pendingTrashJob = null }
+            else if (rem.size != pt.ids.size) { pendingTrashAction = pt.copy(ids = rem); pendingTrashSeqs = pendingTrashSeqs - ids }
+        }
+        ids.forEach { mailOp[it] = ++opSeq }
         val epoch = sessionEpoch
         viewModelScope.launch {
             if (isEmptyTrash) _uiState.update { it.copy(emptyingTrash = true) }
@@ -1969,7 +2009,8 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             val s = repository.fetchMails(limit = 1, offset = 0, state = "spam").getOrNull()?.second
             val sb = repository.fetchSendbox(limit = 1, offset = 0).getOrNull()?.second
             if (epoch != sessionEpoch) return@launch
-            _uiState.update { it.copy(allMailBadgeCount = a ?: it.allMailBadgeCount, trashBadgeCount = t ?: it.trashBadgeCount, spamBadgeCount = s ?: it.spamBadgeCount, sendboxBadgeCount = sb ?: it.sendboxBadgeCount) }
+            val ptN = pendingTrashAction?.ids?.size ?: 0
+            _uiState.update { it.copy(allMailBadgeCount = a?.let { v -> (v - ptN).coerceAtLeast(0) } ?: it.allMailBadgeCount, trashBadgeCount = t?.let { v -> v + ptN } ?: it.trashBadgeCount, spamBadgeCount = s ?: it.spamBadgeCount, sendboxBadgeCount = sb ?: it.sendboxBadgeCount) }
         }
     }
 
@@ -1992,9 +2033,11 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 .onSuccess { (items, total) ->
                     if (isStaleStateReq(epoch, seq)) return@onSuccess
                     stateFolderLoadMoreJob?.cancel()
-                    val c = mergeHead(mailboxCache[bKey], items, limit, total)
-                    putMailboxCache(bKey, c); persistMailSnapshot(bKey, c.mails, total, c.hasMore)
-                    val entry = MailFolderState(c.mails, total, hasMore = c.hasMore, ownerKey = addrKey, loaded = true)
+                    val pt = if (ms == MAIL_STATE_TRASH) pendingTrashAction else null
+                    val base = mergeHead(mailboxCache[bKey], items, limit, total)
+                    val c = if (pt == null) base else insBkt(base.mails, base.hasMore, MAIL_STATE_TRASH, pt.ids, pt.ids.mapNotNull(pt.mails::get), addrKey, null, -1L, pt.fbAddr).let { (nl, d) -> base.copy(mails = nl, total = base.total + d) }
+                    putMailboxCache(bKey, c); persistMailSnapshot(bKey, c.mails, c.total, c.hasMore)
+                    val entry = MailFolderState(c.mails, c.total, hasMore = c.hasMore, ownerKey = addrKey, loaded = true)
                     _uiState.update { st ->
                         if (isStaleStateReq(epoch, seq, folder, addrKey, st)) st else {
                             val next = st.withStateFolder(folder) { entry }
@@ -2077,8 +2120,11 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             repository.fetchMails(limit = limit, offset = 0, addressFilter = addressFilter)
                 .onSuccess { (items, total) ->
                     if (isStaleMailReq(epoch, seq)) return@onSuccess
-                    val c = mergeHead(mailboxCache[key], items, limit, total)
-                    putMailboxCache(key, c); persistMailSnapshot(key, c.mails, total, c.hasMore)
+                    val ptIds = pendingTrashAction?.ids.orEmpty()
+                    val filt = if (ptIds.isEmpty()) items else items.filterNot { it.id in ptIds }
+                    val adjTot = if (ptIds.isEmpty()) total else (total - (items.size - filt.size)).coerceAtLeast(filt.size)
+                    val c = mergeHead(mailboxCache[key], filt, limit, adjTot)
+                    putMailboxCache(key, c); persistMailSnapshot(key, c.mails, c.total, c.hasMore)
                     if (_uiState.value.openSettings?.enableMailReadStatus == true) dismissNotifs(items.filterNot { it.isUnread }.map { it.id }.toSet())
                     if (key == ALL_MAILBOX_KEY) recordInboxWm(_uiState.value.session, items, true)
                     _uiState.update { st ->
@@ -2968,6 +3014,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun consumeSnackbar() {
+        flushPendingTrash()
         lastUndoStateAction = null
         _uiState.update { it.copy(snackbarMessage = null, snackbarActionLabel = null) }
     }
