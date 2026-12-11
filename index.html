@@ -443,6 +443,7 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
 /* 12色面板打开态第一行整行在蒙层上（ken 2026-12-11 定版照 ip 图二）：蒙层98<底带99<面板101<第一行102 */
 #masterPhoneChassis .hero-header:has(.theme-popover-panel.open)::before{content:"";position:absolute;inset:0 0 auto;height:62px;background:var(--hero-bg-base);z-index:99}
 #masterPhoneChassis .brand-tag,#masterPhoneChassis .lang-pill-btn{position:relative;z-index:102}
+#masterPhoneChassis .hero-header:has(.theme-popover-panel.open) .top-right-widgets{z-index:auto}
 [data-dark="true"] .theme-panel-backdrop{background:rgba(3,7,18,.9)}
 #masterPhoneChassis .theme-popover-panel{
       position: absolute;
