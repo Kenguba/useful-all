@@ -1,5 +1,7 @@
 package asia.jpedu.mail.ui.screens
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -10,8 +12,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
@@ -27,7 +27,9 @@ import androidx.compose.ui.unit.dp
 import asia.jpedu.mail.data.model.AdminUserItemDto
 import asia.jpedu.mail.ui.components.JmailSearchPillField
 import asia.jpedu.mail.ui.components.JmailThemeTextField
+import asia.jpedu.mail.ui.components.JmailDialog
 import asia.jpedu.mail.ui.components.JmailSnackbarHost
+import asia.jpedu.mail.ui.components.SenderAvatar
 import asia.jpedu.mail.ui.components.MyTopAppBar
 import asia.jpedu.mail.ui.viewmodel.JmailUiState
 import asia.jpedu.mail.ui.viewmodel.JmailViewModel
@@ -127,47 +129,54 @@ internal fun AdminUsersScreen(
   }
 
   state.selectedAdminUser?.let { u ->
-    AlertDialog(
-      onDismissRequest = { if (!state.adminUsersSubmitting) viewModel.closeAdminUserActions() },
-      title = { Text(u.user_email ?: "用户 #${u.id}", maxLines = 1, overflow = TextOverflow.Ellipsis) },
-      text = {
-        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-          Text("用户 ID：${u.id}  |  角色：${u.role_text?.takeIf { it.isNotBlank() } ?: "普通用户"}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-          val cntText = if (state.selectedUserAddressesLoading) u.address_count else state.selectedUserAddresses.size
-          Text("已绑定邮箱（$cntText）：", style = MaterialTheme.typography.labelLarge)
-          when {
-            state.selectedUserAddressesLoading -> LinearProgressIndicator(Modifier.fillMaxWidth())
-            !state.selectedUserAddressesError.isNullOrBlank() -> Text(state.selectedUserAddressesError, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-            state.selectedUserAddresses.isEmpty() -> Text("暂无绑定邮箱", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            else -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-              state.selectedUserAddresses.take(12).forEach { a ->
-                Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f), modifier = Modifier.fillMaxWidth()) {
-                  Text("${a.name}（收 ${a.mail_count} / 发 ${a.send_count}）", Modifier.padding(horizontal = 10.dp, vertical = 6.dp), style = MaterialTheme.typography.bodySmall)
-                }
+    JmailDialog(onDismiss = { if (!state.adminUsersSubmitting) viewModel.closeAdminUserActions() }) {
+      Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        SenderAvatar(u.user_email ?: "用户 #${u.id}", 56.dp, showRing = true)
+        Column(Modifier.weight(1f)) {
+          Text(u.user_email ?: "用户 #${u.id}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+          Text("用户 ID ${u.id}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Text(
+          u.role_text?.takeIf { it.isNotBlank() } ?: "普通用户",
+          style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold,
+          color = MaterialTheme.colorScheme.onPrimaryContainer,
+          modifier = Modifier.background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 4.dp)
+        )
+      }
+      val cntText = if (state.selectedUserAddressesLoading) u.address_count else state.selectedUserAddresses.size
+      Text("已绑定邮箱 · $cntText", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 24.dp, bottom = 8.dp))
+      Column(Modifier.heightIn(max = 220.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        when {
+          state.selectedUserAddressesLoading -> LinearProgressIndicator(Modifier.fillMaxWidth())
+          !state.selectedUserAddressesError.isNullOrBlank() -> Text(state.selectedUserAddressesError, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+          state.selectedUserAddresses.isEmpty() -> Text("暂无绑定邮箱", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+          else -> state.selectedUserAddresses.forEach { a ->
+            Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), modifier = Modifier.fillMaxWidth()) {
+              Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+                Text(a.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("收 ${a.mail_count} · 发 ${a.send_count}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
               }
-              if (state.selectedUserAddresses.size > 12) Text("仅显示前 12 条，共 ${state.selectedUserAddresses.size} 条", style = MaterialTheme.typography.labelSmall)
             }
-          }
-          Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilledTonalButton({ showBindAddrFor = u }, Modifier.weight(1f), enabled = !state.adminUsersSubmitting) {
-              Icon(Icons.Default.Add, null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text("绑定邮箱")
-            }
-            OutlinedButton({ showResetPwdFor = u }, Modifier.weight(1f), enabled = !state.adminUsersSubmitting) {
-              Icon(Icons.Default.Lock, null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text("重置密码")
-            }
-          }
-          TextButton(
-            onClick = { confirmDeleteUser = u },
-            enabled = !state.adminUsersSubmitting,
-            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-            modifier = Modifier.align(Alignment.End)
-          ) {
-            Icon(Icons.Default.Delete, null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text("删除用户")
           }
         }
-      },
-      confirmButton = { TextButton(enabled = !state.adminUsersSubmitting, onClick = { viewModel.closeAdminUserActions() }) { Text("关闭") } }
-    )
+      }
+      Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        OutlinedButton(
+          { confirmDeleteUser = u }, Modifier.weight(1f), enabled = !state.adminUsersSubmitting,
+          border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
+          colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+          contentPadding = PaddingValues(vertical = 13.dp)
+        ) { Text("删除用户", fontWeight = FontWeight.Bold, maxLines = 1) }
+        Button(
+          { showBindAddrFor = u }, Modifier.weight(1f), enabled = !state.adminUsersSubmitting,
+          contentPadding = PaddingValues(vertical = 13.dp)
+        ) { Text("+ 绑定邮箱", fontWeight = FontWeight.Bold, maxLines = 1) }
+        OutlinedButton(
+          { showResetPwdFor = u }, Modifier.weight(1f), enabled = !state.adminUsersSubmitting,
+          contentPadding = PaddingValues(vertical = 13.dp)
+        ) { Text("重置密码", fontWeight = FontWeight.Bold, maxLines = 1) }
+      }
+    }
   }
 
   if (showCreateDialog) {

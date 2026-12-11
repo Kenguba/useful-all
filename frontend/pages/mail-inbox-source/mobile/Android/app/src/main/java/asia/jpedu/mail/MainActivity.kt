@@ -17,6 +17,8 @@ import asia.jpedu.mail.data.model.ThemeMode
 import asia.jpedu.mail.notification.MailNotificationDispatcher
 import asia.jpedu.mail.ui.screens.LoginScreen
 import asia.jpedu.mail.ui.screens.MainScreen
+import android.view.RoundedCorner
+import asia.jpedu.mail.ui.theme.DeviceCorner
 import asia.jpedu.mail.ui.theme.JmailTheme
 import asia.jpedu.mail.ui.viewmodel.JmailViewModel
 
@@ -33,6 +35,12 @@ class MainActivity : ComponentActivity() {
             MailNotificationDispatcher.extractTapPayload(intent)?.let { vm.handleNotificationTap(it) }
         }
         enableEdgeToEdge()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            window.decorView.post {
+                window.decorView.rootWindowInsets?.getRoundedCorner(RoundedCorner.POSITION_TOP_LEFT)?.radius
+                    ?.takeIf { it > 0 }?.let { DeviceCorner.radiusDp = it / resources.displayMetrics.density }
+            }
+        }
         setContent {
             val state by vm.uiState.collectAsStateWithLifecycle()
             val darkTheme = when (state.appPreferences.themeMode) {

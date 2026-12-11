@@ -4,8 +4,11 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.dp
 
 val GmailBlue = Color(0xFF0B6B53)
 val GmailBlueContainer = Color(0xFFC2ECE1)
@@ -70,6 +73,13 @@ val AvatarPalette = listOf(
     Color(0xFFC2185B),
     Color(0xFF3949AB)
 )
+
+// Device screen corner radius (dp), captured once at app startup; null = unavailable.
+object DeviceCorner { var radiusDp: Float? = null }
+
+@Composable
+fun jmailDialogShape(): Shape =
+    DeviceCorner.radiusDp?.let { RoundedCornerShape(it.dp) } ?: MaterialTheme.shapes.extraLarge
 
 @Composable
 fun JmailTheme(

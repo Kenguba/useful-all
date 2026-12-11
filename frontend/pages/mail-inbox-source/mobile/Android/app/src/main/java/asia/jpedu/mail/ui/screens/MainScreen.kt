@@ -17,6 +17,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -171,6 +172,7 @@ import asia.jpedu.mail.ui.components.LastSegmentVelocity
 import asia.jpedu.mail.ui.components.FollowDrawerMode
 import asia.jpedu.mail.ui.components.FollowDrawerMode.*
 import asia.jpedu.mail.ui.components.FollowNavigationDrawer
+import asia.jpedu.mail.ui.components.JmailDialog
 import asia.jpedu.mail.ui.components.MyTopAppBar
 import asia.jpedu.mail.ui.components.GmailCompactFilterChip
 import asia.jpedu.mail.ui.components.GmailSearchTopBar
@@ -3517,57 +3519,51 @@ private fun SenderConfigDialog(
     var enabled by remember(address, initialEnabled, loading) { mutableStateOf(initialEnabled) }
     var balanceText by remember(address, initialBalance, loading) { mutableStateOf(initialBalance.toString()) }
 
-    AlertDialog(
-        onDismissRequest = { if (!saving) onDismiss() },
-        title = { Text("发信权限与额度") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(address, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                if (loading) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                        Text("正在读取当前配置...")
-                    }
-                } else {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text("允许发信", style = MaterialTheme.typography.bodyMedium)
-                        Switch(checked = enabled, onCheckedChange = { enabled = it }, enabled = !saving)
-                    }
-                    JmailThemeTextField(
-                        value = balanceText,
-                        onValueChange = { input -> balanceText = input.filter { it in '0'..'9' }.take(9) },
-                        label = "剩余发信额度",
-                        enabled = !saving,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
+    JmailDialog(onDismiss = { if (!saving) onDismiss() }) {
+        Text("发信权限与额度", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(address, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+        if (loading) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(top = 20.dp)
+            ) {
+                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                Text("正在读取当前配置...")
             }
-        },
-        confirmButton = {
-            if (!loading) {
-                TextButton(
-                    onClick = { onSave(balanceText.toIntOrNull() ?: 0, enabled) },
-                    enabled = !saving
+        } else {
+            Surface(
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier.fillMaxWidth().padding(top = 20.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(if (saving) "保存中..." else "保存")
+                    Text("允许发信", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                    Switch(checked = enabled, onCheckedChange = { enabled = it }, enabled = !saving)
                 }
             }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !saving) {
-                Text("取消")
-            }
+            Text("剩余发信额度", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 20.dp, bottom = 8.dp))
+            JmailThemeTextField(
+                value = balanceText,
+                onValueChange = { input -> balanceText = input.filter { it in '0'..'9' }.take(9) },
+                enabled = !saving,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Button(
+                onClick = { onSave(balanceText.toIntOrNull() ?: 0, enabled) },
+                enabled = !saving,
+                modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
+                contentPadding = PaddingValues(vertical = 13.dp)
+            ) { Text(if (saving) "保存中..." else "保存", fontWeight = FontWeight.Bold) }
         }
-    )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

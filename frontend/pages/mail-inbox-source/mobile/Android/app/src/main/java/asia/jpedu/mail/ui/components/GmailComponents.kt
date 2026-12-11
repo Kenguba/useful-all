@@ -115,6 +115,8 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import asia.jpedu.mail.ui.theme.jmailDialogShape
 import asia.jpedu.mail.data.model.AddressItemDto
 import asia.jpedu.mail.data.model.ParsedMail
 import asia.jpedu.mail.data.parser.MimeMailParser
@@ -124,6 +126,15 @@ import kotlin.math.abs
 private val AvatarRingBrush = Brush.sweepGradient(
     listOf(Color(0xFF4285F4), Color(0xFF34A853), Color(0xFFFBBC05), Color(0xFFEA4335), Color(0xFF4285F4))
 )
+
+@Composable
+fun JmailDialog(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(shape = jmailDialogShape(), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+            Column(Modifier.padding(24.dp), content = content)
+        }
+    }
+}
 
 @Composable
 fun SenderAvatar(
