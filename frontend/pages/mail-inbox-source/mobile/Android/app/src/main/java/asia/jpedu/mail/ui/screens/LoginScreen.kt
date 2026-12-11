@@ -30,7 +30,7 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
+import asia.jpedu.mail.ui.components.GmailCompactFilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -211,27 +211,9 @@ fun LoginScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                FilterChip(
-                    selected = mode == AuthMode.ADMIN,
-                    onClick = { mode = AuthMode.ADMIN; userError = null },
-                    label = { Text("管理员") },
-                    leadingIcon = { Icon(Icons.Default.AdminPanelSettings, null, Modifier.size(18.dp)) },
-                    modifier = Modifier.weight(1f)
-                )
-                FilterChip(
-                    selected = mode == AuthMode.ADDRESS_JWT,
-                    onClick = { mode = AuthMode.ADDRESS_JWT; userError = null },
-                    label = { Text("单邮箱") },
-                    leadingIcon = { Icon(Icons.Default.Key, null, Modifier.size(18.dp)) },
-                    modifier = Modifier.weight(1f)
-                )
-                FilterChip(
-                    selected = mode == AuthMode.USER,
-                    onClick = { mode = AuthMode.USER; userError = null },
-                    label = { Text("用户") },
-                    leadingIcon = { Icon(Icons.Default.Person, null, Modifier.size(18.dp)) },
-                    modifier = Modifier.weight(1f)
-                )
+                GmailCompactFilterChip("管理员", mode == AuthMode.ADMIN, modifier = Modifier.weight(1f), leadingIcon = Icons.Default.AdminPanelSettings) { mode = AuthMode.ADMIN; userError = null }
+                GmailCompactFilterChip("单邮箱", mode == AuthMode.ADDRESS_JWT, modifier = Modifier.weight(1f), leadingIcon = Icons.Default.Key) { mode = AuthMode.ADDRESS_JWT; userError = null }
+                GmailCompactFilterChip("用户", mode == AuthMode.USER, modifier = Modifier.weight(1f), leadingIcon = Icons.Default.Person) { mode = AuthMode.USER; userError = null }
             }
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -318,11 +300,7 @@ fun LoginScreen(
                                 if (availableDomains.size > 1) {
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         availableDomains.forEach { domain ->
-                                            FilterChip(
-                                                selected = selectedDomain == domain,
-                                                onClick = { selectedDomain = domain },
-                                                label = { Text(domain) }
-                                            )
+                                            GmailCompactFilterChip(domain, selectedDomain == domain) { selectedDomain = domain }
                                         }
                                     }
                                 }
@@ -375,8 +353,8 @@ fun LoginScreen(
                 } else {
                     if (userRegisterEnabled) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilterChip(selected = !userRegisterMode, onClick = { userRegisterMode = false; userError = null }, label = { Text("用户登录") }, modifier = Modifier.weight(1f))
-                            FilterChip(selected = userRegisterMode, onClick = { userRegisterMode = true; userError = null; userNotice = null }, label = { Text("注册账号") }, modifier = Modifier.weight(1f))
+                            GmailCompactFilterChip("用户登录", !userRegisterMode, modifier = Modifier.weight(1f)) { userRegisterMode = false; userError = null }
+                            GmailCompactFilterChip("注册账号", userRegisterMode, modifier = Modifier.weight(1f)) { userRegisterMode = true; userError = null; userNotice = null }
                         }
                         Spacer(modifier = Modifier.height(12.dp))
                     }

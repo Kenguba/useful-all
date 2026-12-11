@@ -325,34 +325,33 @@ fun GmailCompactFilterChip(
     label: String,
     selected: Boolean,
     showDropdownArrow: Boolean = false,
+    modifier: Modifier = Modifier,
+    leadingIcon: ImageVector? = null,
     onClick: () -> Unit
 ) {
-    val bgColor = if (selected) {
-        MaterialTheme.colorScheme.secondaryContainer
-    } else {
-        MaterialTheme.colorScheme.surface
-    }
-    val contentColor = if (selected) {
-        MaterialTheme.colorScheme.onSecondaryContainer
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    val border = if (selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    val cs = MaterialTheme.colorScheme
+    val shape = JmailTokens.current.sRdChip
+    val bgColor = if (selected) cs.secondaryContainer else cs.surface
+    val contentColor = if (selected) cs.onSecondaryContainer else cs.onSurfaceVariant
+    val border = if (selected) null else BorderStroke(1.dp, cs.outlineVariant)
 
     Surface(
-        shape = JmailTokens.current.sRd10,
+        shape = shape,
         color = bgColor,
         border = border,
-        modifier = Modifier
-            .height(28.dp)
-            .clip(JmailTokens.current.sRd10)
+        modifier = modifier
+            .height(32.dp)
+            .clip(shape)
             .clickable(onClick = onClick)
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp),
+            modifier = Modifier.padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp)
+            horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)
         ) {
+            leadingIcon?.let {
+                Icon(it, contentDescription = null, tint = contentColor, modifier = Modifier.size(16.dp))
+            }
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelMedium,
@@ -362,12 +361,7 @@ fun GmailCompactFilterChip(
                 overflow = TextOverflow.Ellipsis
             )
             if (showDropdownArrow) {
-                Icon(
-                    imageVector = Icons.Default.ArrowDropDown,
-                    contentDescription = null,
-                    tint = contentColor,
-                    modifier = Modifier.size(18.dp)
-                )
+                Icon(Icons.Default.ArrowDropDown, contentDescription = null, tint = contentColor, modifier = Modifier.size(18.dp))
             }
         }
     }
@@ -436,21 +430,27 @@ fun JmailSearchPillField(
     onSearch: () -> Unit,
     onClear: () -> Unit,
     modifier: Modifier = Modifier,
-    containerColor: Color = MaterialTheme.colorScheme.surface
+    containerColor: Color = MaterialTheme.colorScheme.surface,
+    leadingIcon: ImageVector? = null,
+    height: Dp = 40.dp
 ) {
     val onSurfaceBg = containerColor == MaterialTheme.colorScheme.surface
     val keyboard = LocalSoftwareKeyboardController.current
     Surface(
-        shape = JmailTokens.current.sRd16,
+        shape = CircleShape,
         color = containerColor,
-        shadowElevation = if (onSurfaceBg) 0.5.dp else 0.dp,
+        shadowElevation = 0.dp,
         tonalElevation = if (onSurfaceBg) 1.dp else 0.dp,
-        modifier = modifier.height(40.dp)
+        modifier = modifier.height(height)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
         ) {
+            leadingIcon?.let {
+                Icon(it, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(19.dp))
+            }
             Box(
                 modifier = Modifier.weight(1f),
                 contentAlignment = Alignment.CenterStart
@@ -609,14 +609,14 @@ fun SelectionTopBar(
     var moreExpanded by remember { mutableStateOf(false) }
     Surface(
         color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 2.dp,
+        shadowElevation = 0.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .statusBarsPadding()
-                .height(50.dp)
+                .height(JmailTokens.current.ht44)
                 .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -630,8 +630,8 @@ fun SelectionTopBar(
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = "$selectedCount",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Medium,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)
             )

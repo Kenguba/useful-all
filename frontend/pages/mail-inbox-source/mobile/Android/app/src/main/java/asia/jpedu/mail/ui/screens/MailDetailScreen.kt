@@ -61,7 +61,7 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import asia.jpedu.mail.ui.components.GmailCompactFilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -473,21 +473,9 @@ fun MailDetailScreen(
 
             if (!mail.htmlBody.isNullOrBlank()) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(
-                        selected = viewMode == BodyViewMode.HTML,
-                        onClick = { viewMode = BodyViewMode.HTML },
-                        label = { Text("网页视图") }
-                    )
-                    FilterChip(
-                        selected = viewMode == BodyViewMode.TEXT,
-                        onClick = { viewMode = BodyViewMode.TEXT },
-                        label = { Text("纯文本") }
-                    )
-                    FilterChip(
-                        selected = viewMode == BodyViewMode.RAW,
-                        onClick = { viewMode = BodyViewMode.RAW },
-                        label = { Text("原始报文") }
-                    )
+                    GmailCompactFilterChip("网页视图", viewMode == BodyViewMode.HTML) { viewMode = BodyViewMode.HTML }
+                    GmailCompactFilterChip("纯文本", viewMode == BodyViewMode.TEXT) { viewMode = BodyViewMode.TEXT }
+                    GmailCompactFilterChip("原始报文", viewMode == BodyViewMode.RAW) { viewMode = BodyViewMode.RAW }
                 }
                 Spacer(modifier = Modifier.height(8.dp))
             }

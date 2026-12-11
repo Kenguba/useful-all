@@ -55,14 +55,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Clear
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -104,7 +101,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -539,16 +535,17 @@ fun MainScreen(
         springOmega = state.springOmega,
         drawerContent = { panelCornerDp ->
             // 自有 Surface 替代 ModalDrawerSheet(其 sizeIn 上限 360.dp 会把整页档钳住);Push 档方角衔接底衬不留缝,其余跟随屏幕圆角。
-            val drawerDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-            val brandGreen = MaterialTheme.colorScheme.primary
-            val drawerBg = if (drawerDark) MaterialTheme.colorScheme.surface else Color.White
-            val titleInk = if (drawerDark) Color(0xFFF3F4F6) else Color(0xFF111827)
-            val subInk = if (drawerDark) Color(0xFF9CA3AF) else Color(0xFF6B7280)
-            val sectionInk = if (drawerDark) Color(0xFF858D99) else Color(0xFF8E95A0)
-            val itemTextInk = if (drawerDark) Color(0xFFE5E7EB) else Color(0xFF1F2937)
-            val itemIconInk = if (drawerDark) Color(0xFFB4BBC6) else Color(0xFF4B5563)
-            val gridIconInk = if (drawerDark) Color(0xFFCBD2DC) else Color(0xFF374151)
-            val hairline = if (drawerDark) MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f) else Color(0xFFECEEF1)
+            val cs = MaterialTheme.colorScheme
+            val drawerDark = cs.background.luminance() < 0.5f
+            val brandGreen = cs.primary
+            val drawerBg = cs.surface
+            val titleInk = cs.onSurface
+            val subInk = cs.onSurfaceVariant
+            val sectionInk = cs.onSurfaceVariant
+            val itemTextInk = cs.onSurface
+            val itemIconInk = cs.onSurfaceVariant
+            val gridIconInk = cs.onSurfaceVariant
+            val hairline = cs.outlineVariant.copy(alpha = if (drawerDark) 0.45f else 0.7f)
             val selBg = brandGreen.copy(alpha = if (drawerDark) 0.18f else 0.10f)
             val navColors = NavigationDrawerItemDefaults.colors(
                 selectedContainerColor = selBg,
@@ -1506,9 +1503,9 @@ private fun MainScaffoldContent(
                                 onClick = onOpenCreateDialog,
                                 icon = { Icon(Icons.Default.Add, contentDescription = null) },
                                 text = { Text("新建邮箱") },
-                                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                shape = JmailTokens.current.sRd16
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                                shape = CircleShape
                             )
                         } else {
                             ExtendedFloatingActionButton(
@@ -1516,9 +1513,9 @@ private fun MainScaffoldContent(
                                 expanded = fabExpanded,
                                 icon = { Icon(Icons.Default.Edit, contentDescription = "写邮件") },
                                 text = { Text("写邮件") },
-                                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                shape = JmailTokens.current.sRd16
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                                shape = CircleShape
                             )
                         }
                     }
@@ -1963,7 +1960,7 @@ private fun MailListPane(
                                     if (isLoadingMore) {
                                         CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
                                     } else {
-                                        TextButton(onClick = onLoadMore) {
+                                        OutlinedButton(onClick = onLoadMore, shape = CircleShape) {
                                             Text(
                                                 if (effQ.isNotBlank()) "加载更多以继续查找"
                                                 else "加载更多邮件"
@@ -2108,7 +2105,7 @@ private fun SendboxListPane(
                                 if (s.sendboxLoadingMore) {
                                     CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
                                 } else {
-                                    TextButton(onClick = onLoadMore) {
+                                    OutlinedButton(onClick = onLoadMore, shape = CircleShape) {
                                         Text("加载更多已发邮件")
                                     }
                                 }
@@ -2338,21 +2335,9 @@ private fun SettingsScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("主题模式", style = MaterialTheme.typography.bodyMedium)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilterChip(
-                                selected = prefs.themeMode == ThemeMode.SYSTEM,
-                                onClick = { onUpdatePreferences(prefs.copy(themeMode = ThemeMode.SYSTEM)) },
-                                label = { Text("跟随系统") }
-                            )
-                            FilterChip(
-                                selected = prefs.themeMode == ThemeMode.LIGHT,
-                                onClick = { onUpdatePreferences(prefs.copy(themeMode = ThemeMode.LIGHT)) },
-                                label = { Text("浅色") }
-                            )
-                            FilterChip(
-                                selected = prefs.themeMode == ThemeMode.DARK,
-                                onClick = { onUpdatePreferences(prefs.copy(themeMode = ThemeMode.DARK)) },
-                                label = { Text("深色") }
-                            )
+                            GmailCompactFilterChip("跟随系统", prefs.themeMode == ThemeMode.SYSTEM) { onUpdatePreferences(prefs.copy(themeMode = ThemeMode.SYSTEM)) }
+                            GmailCompactFilterChip("浅色", prefs.themeMode == ThemeMode.LIGHT) { onUpdatePreferences(prefs.copy(themeMode = ThemeMode.LIGHT)) }
+                            GmailCompactFilterChip("深色", prefs.themeMode == ThemeMode.DARK) { onUpdatePreferences(prefs.copy(themeMode = ThemeMode.DARK)) }
                         }
                     }
 
@@ -2361,16 +2346,8 @@ private fun SettingsScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("邮件详情默认视图", style = MaterialTheme.typography.bodyMedium)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilterChip(
-                                selected = prefs.defaultMailView == DefaultMailView.HTML,
-                                onClick = { onUpdatePreferences(prefs.copy(defaultMailView = DefaultMailView.HTML)) },
-                                label = { Text("网页视图 (HTML)") }
-                            )
-                            FilterChip(
-                                selected = prefs.defaultMailView == DefaultMailView.TEXT,
-                                onClick = { onUpdatePreferences(prefs.copy(defaultMailView = DefaultMailView.TEXT)) },
-                                label = { Text("纯文本") }
-                            )
+                            GmailCompactFilterChip("网页视图 (HTML)", prefs.defaultMailView == DefaultMailView.HTML) { onUpdatePreferences(prefs.copy(defaultMailView = DefaultMailView.HTML)) }
+                            GmailCompactFilterChip("纯文本", prefs.defaultMailView == DefaultMailView.TEXT) { onUpdatePreferences(prefs.copy(defaultMailView = DefaultMailView.TEXT)) }
                         }
                     }
 
@@ -2380,11 +2357,7 @@ private fun SettingsScreen(
                         Text("单页拉取条数", style = MaterialTheme.typography.bodyMedium)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf(10, 20, 30, 50).forEach { size ->
-                                FilterChip(
-                                    selected = prefs.pageSize == size,
-                                    onClick = { onUpdatePreferences(prefs.copy(pageSize = size)) },
-                                    label = { Text("$size 条") }
-                                )
+                                GmailCompactFilterChip("$size 条", prefs.pageSize == size) { onUpdatePreferences(prefs.copy(pageSize = size)) }
                             }
                         }
                     }
@@ -2692,28 +2665,22 @@ private fun SettingsBackupActionTile(label: String, icon: androidx.compose.ui.gr
 
 @Composable
 private fun DrawerSettingsSearchBar(query: String, onQueryChange: (String) -> Unit, onClear: () -> Unit, onSettingsClick: () -> Unit) {
-    val keyboard = LocalSoftwareKeyboardController.current
+    val cs = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().imePadding().padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f), modifier = Modifier.size(44.dp).clip(CircleShape).clickable(onClickLabel = "设置", onClick = onSettingsClick)) {
-            Box(contentAlignment = Alignment.Center) { DrawerLineIcon(DrawerIconKind.GEAR, MaterialTheme.colorScheme.onSurfaceVariant, 21.dp) }
+        Surface(shape = CircleShape, color = cs.surfaceVariant, modifier = Modifier.size(JmailTokens.current.ht44).clip(CircleShape).clickable(onClickLabel = "设置", onClick = onSettingsClick)) {
+            Box(contentAlignment = Alignment.Center) { DrawerLineIcon(DrawerIconKind.GEAR, cs.onSurfaceVariant, 21.dp) }
         }
-        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f), modifier = Modifier.weight(1f).height(44.dp)) {
-            Row(Modifier.fillMaxSize().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Default.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(19.dp))
-                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                    if (query.isEmpty()) Text("搜索设置", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    BasicTextField(
-                        value = query, onValueChange = onQueryChange, singleLine = true,
-                        textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
-                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Search),
-                        keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-                if (query.isNotEmpty()) IconButton(onClick = onClear, modifier = Modifier.size(28.dp)) { Icon(Icons.Default.Clear, "清空搜索", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(17.dp)) }
-            }
-        }
+        JmailSearchPillField(
+            value = query,
+            placeholder = "搜索设置",
+            onValueChange = onQueryChange,
+            onSearch = {},
+            onClear = onClear,
+            modifier = Modifier.weight(1f),
+            containerColor = cs.surfaceVariant,
+            leadingIcon = Icons.Default.Search,
+            height = JmailTokens.current.ht44
+        )
     }
 }
 
@@ -3489,18 +3456,11 @@ private data class DrawerGridTileData(
 
 @Composable
 private fun DrawerGridTile(tile: DrawerGridTileData, modifier: Modifier = Modifier) {
-    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val brand = MaterialTheme.colorScheme.primary
-    val bg = when {
-        tile.selected -> brand.copy(alpha = if (dark) 0.18f else 0.10f)
-        dark -> Color(0xFF23272F)
-        else -> Color(0xFFF4F6F8)
-    }
-    val labelColor = when {
-        tile.selected -> brand
-        dark -> Color(0xFFE5E7EB)
-        else -> Color(0xFF1F2937)
-    }
+    val cs = MaterialTheme.colorScheme
+    val dark = cs.background.luminance() < 0.5f
+    val brand = cs.primary
+    val bg = if (tile.selected) brand.copy(alpha = if (dark) 0.18f else 0.10f) else cs.surfaceVariant
+    val labelColor = if (tile.selected) brand else cs.onSurface
     Surface(
         shape = JmailTokens.current.sRd10,
         color = bg,
@@ -3525,8 +3485,8 @@ private fun DrawerGridTile(tile: DrawerGridTileData, modifier: Modifier = Modifi
                 )
             }
             if (!tile.badge.isNullOrBlank()) {
-                val badgeBg = if (tile.selected) brand else if (dark) Color(0xFF343A46) else Color(0xFFE5E8EC)
-                val badgeFg = if (tile.selected) MaterialTheme.colorScheme.onPrimary else if (dark) Color(0xFFE5E7EB) else Color(0xFF374151)
+                val badgeBg = if (tile.selected) brand else cs.outlineVariant
+                val badgeFg = if (tile.selected) cs.onPrimary else cs.onSurface
                 Surface(
                     shape = JmailTokens.current.sRd10,
                     color = badgeBg,
@@ -3949,7 +3909,7 @@ private fun SenderBalanceListScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Spacer(modifier = Modifier.height(8.dp))
-                            TextButton(onClick = { query = ""; statusFilter = 0 }) {
+                            OutlinedButton(onClick = { query = ""; statusFilter = 0 }, shape = CircleShape) {
                                 Text("重置筛选")
                             }
                         }
@@ -4191,7 +4151,7 @@ private fun MailboxListPane(
                                 if (s.addressesLoadingMore) {
                                     CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
                                 } else {
-                                    TextButton(onClick = onLoadMore) {
+                                    OutlinedButton(onClick = onLoadMore, shape = CircleShape) {
                                         Text("加载更多邮箱")
                                     }
                                 }
@@ -4219,7 +4179,7 @@ internal fun ErrorEmptyState(message: String, onRetry: () -> Unit) {
             color = MaterialTheme.colorScheme.error
         )
         Spacer(modifier = Modifier.height(12.dp))
-        TextButton(onClick = onRetry) {
+        OutlinedButton(onClick = onRetry, shape = CircleShape) {
             Text("重试")
         }
     }
@@ -4250,7 +4210,7 @@ private fun CreateMailboxDialog(
             )
             if (domains.size > 1) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    domains.forEach { domain -> FilterChip(selected = selectedDomain == domain, onClick = { selectedDomain = domain }, label = { Text(domain) }) }
+                    domains.forEach { domain -> GmailCompactFilterChip(domain, selectedDomain == domain) { selectedDomain = domain } }
                 }
             } else {
                 Text("域名：@$selectedDomain", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -342,7 +342,7 @@ internal fun AdminStringListEditor(
         containerColor = MaterialTheme.colorScheme.surfaceVariant,
         modifier = Modifier.weight(1f)
       )
-      FilledTonalButton({ tryAdd() }, enabled = enabled && !full && draft.trim().isNotEmpty()) {
+      Button({ tryAdd() }, enabled = enabled && !full && draft.trim().isNotEmpty(), shape = JmailTokens.current.rdFull) {
         Icon(Icons.Default.Add, null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text("添加")
       }
     }

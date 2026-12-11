@@ -24,7 +24,7 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import asia.jpedu.mail.ui.components.GmailCompactFilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -83,21 +83,12 @@ fun ComposeScreen(
                 onBack = onBack,
                 backDescription = "返回并保存草稿",
                 actions = {
-                    FilterChip(
+                    GmailCompactFilterChip(
+                        label = if (draft.isHtml) "HTML" else "纯文本",
                         selected = draft.isHtml,
-                        onClick = { onDraftChange(draft.copy(isHtml = !draft.isHtml)) },
-                        label = { Text(if (draft.isHtml) "HTML" else "纯文本", style = MaterialTheme.typography.labelMedium) },
-                        leadingIcon = if (draft.isHtml) {
-                            {
-                                Icon(
-                                    imageVector = Icons.Default.Code,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(15.dp)
-                                )
-                            }
-                        } else null,
-                        modifier = Modifier.padding(end = 4.dp)
-                    )
+                        modifier = Modifier.padding(end = 4.dp),
+                        leadingIcon = if (draft.isHtml) Icons.Default.Code else null
+                    ) { onDraftChange(draft.copy(isHtml = !draft.isHtml)) }
                     IconButton(onClick = onDiscard, enabled = !sending) {
                         Icon(
                             imageVector = Icons.Default.DeleteOutline,
