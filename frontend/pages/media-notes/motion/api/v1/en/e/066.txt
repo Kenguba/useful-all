@@ -1,4 +1,4 @@
-// Motion Prompt #066 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#066
+// Motion Prompt #066 · MIT License (c) 2026 Shohei Ohtaki · https://media.jpedu.asia/motion/#066
 //
 // Breadcrumbs / パンくずリスト
 // Pack: ui (UI component names) · element 18 · Category: Navigation & status
@@ -12,8 +12,8 @@
 // When to use it: Use it on sites with deep hierarchies to show where the page is and give a way back up.
 // Tags: breadcrumbs, breadcrumb, trail, hierarchy, navigation, path
 // Size: 542x191 px · Cycle: 4.5 s
-// Needs: kit ui -> https://motion.jpedu.asia/api/v1/kit/ui.js
-// Live demo: https://motion.jpedu.asia/#066
+// Needs: kit ui -> https://media.jpedu.asia/motion/api/v1/kit/ui.js
+// Live demo: https://media.jpedu.asia/motion/#066
 //
 // cells[i](k, w, h, u): k = CanvasRenderingContext2D (already cleared and wrapped in save/restore by the caller), w,h = size, u = seconds in [0, cycle). The picture depends only on u.
 // Element code starts here. CELLS, constants and helpers live in the kit.

@@ -1,4 +1,4 @@
-// Motion Prompt #196 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#196
+// Motion Prompt #196 · MIT License (c) 2026 Shohei Ohtaki · https://media.jpedu.asia/motion/#196
 //
 // Medium shot (MS) / ミディアムショット（MS）
 // Pack: camera3 (Camera moves & transitions, part 3) · element 04 · Category: Shot scale
@@ -12,8 +12,8 @@
 // When to use it: For dialogue and explanation, when gesture and expression both need to read.
 // Tags: medium shot, ms, waist up, dialogue, framing, shot scale
 // Size: 539x208 px · Cycle: 9.4 s
-// Needs: kit camera3 -> https://motion.jpedu.asia/api/v1/kit/camera3.js
-// Live demo: https://motion.jpedu.asia/#196
+// Needs: kit camera3 -> https://media.jpedu.asia/motion/api/v1/kit/camera3.js
+// Live demo: https://media.jpedu.asia/motion/#196
 //
 // cells[i](k, w, h, u): k = CanvasRenderingContext2D (already cleared and wrapped in save/restore by the caller), w,h = size, u = seconds in [0, cycle). The picture depends only on u.
 // Element code starts here. CELLS, constants and helpers live in the kit.

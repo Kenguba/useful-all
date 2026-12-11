@@ -1,4 +1,4 @@
-// Motion Prompt #195 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#195
+// Motion Prompt #195 · MIT License (c) 2026 Shohei Ohtaki · https://media.jpedu.asia/motion/#195
 //
 // クローズアップ（CU） / Close-up (CU)
 // パック: camera3 (カメラワークと切り替え 第3弾) · element 03 · カテゴリ: ショットサイズ
@@ -12,8 +12,8 @@
 // 使いどころ: 表情・感情・細部を観客に届けたいときに。
 // タグ: close-up, close up, cu, face, framing, shot scale
 // サイズ: 539x208 px · 1周: 9.4 s
-// Needs: kit camera3 -> https://motion.jpedu.asia/api/v1/kit/camera3.js
-// 動く見本: https://motion.jpedu.asia/#195
+// Needs: kit camera3 -> https://media.jpedu.asia/motion/api/v1/kit/camera3.js
+// 動く見本: https://media.jpedu.asia/motion/#195
 //
 // cells[i](k, w, h, u) … k = CanvasRenderingContext2D（呼ぶ側でクリアと save/restore 済み）、w・h = サイズ、u = 秒（0 以上 1周 未満）。u だけで絵が決まる。
 // ここから要素のコード。CELLS や定数・補助関数は kit にある。

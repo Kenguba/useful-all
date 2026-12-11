@@ -1,4 +1,4 @@
-// Motion Prompt #161 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#161
+// Motion Prompt #161 · MIT License (c) 2026 Shohei Ohtaki · https://media.jpedu.asia/motion/#161
 //
 // View transition (shared element) / ビュートランジション
 // Pack: lp2 (Landing page & web effects, part 2) · element 17 · Category: Showcase effects
@@ -12,8 +12,8 @@
 // When to use it: Use it on galleries or product pages that go back and forth between a list and a detail view, so people never lose track of what they opened.
 // Tags: view-transition, shared-element, page-transition, morph, gallery, navigation
 // Size: 539x208 px · Cycle: 9.4 s
-// Needs: kit lp2 -> https://motion.jpedu.asia/api/v1/kit/lp2.js
-// Live demo: https://motion.jpedu.asia/#161
+// Needs: kit lp2 -> https://media.jpedu.asia/motion/api/v1/kit/lp2.js
+// Live demo: https://media.jpedu.asia/motion/#161
 //
 // cells[i](k, w, h, u): k = CanvasRenderingContext2D (already cleared and wrapped in save/restore by the caller), w,h = size, u = seconds in [0, cycle). The picture depends only on u.
 // Element code starts here. CELLS, constants and helpers live in the kit.

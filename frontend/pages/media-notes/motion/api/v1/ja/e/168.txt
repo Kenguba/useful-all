@@ -1,4 +1,4 @@
-// Motion Prompt #168 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#168
+// Motion Prompt #168 · MIT License (c) 2026 Shohei Ohtaki · https://media.jpedu.asia/motion/#168
 //
 // 背景動画 / Background video
 // パック: lp2 (LP・Webサイトの演出 第2弾) · element 24 · カテゴリ: 見せ場の演出
@@ -12,8 +12,8 @@
 // 使いどころ: 旅・ホテル・飲食・採用など、写真1枚より空気感や動きで印象を伝えたいファーストビューに。
 // タグ: background-video, hero, video, autoplay, loop, first-view
 // サイズ: 539x208 px · 1周: 9.4 s
-// Needs: kit lp2 -> https://motion.jpedu.asia/api/v1/kit/lp2.js
-// 動く見本: https://motion.jpedu.asia/#168
+// Needs: kit lp2 -> https://media.jpedu.asia/motion/api/v1/kit/lp2.js
+// 動く見本: https://media.jpedu.asia/motion/#168
 //
 // cells[i](k, w, h, u) … k = CanvasRenderingContext2D（呼ぶ側でクリアと save/restore 済み）、w・h = サイズ、u = 秒（0 以上 1周 未満）。u だけで絵が決まる。
 // ここから要素のコード。CELLS や定数・補助関数は kit にある。

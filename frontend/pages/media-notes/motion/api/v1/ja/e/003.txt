@@ -1,4 +1,4 @@
-// Motion Prompt #003 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#003
+// Motion Prompt #003 · MIT License (c) 2026 Shohei Ohtaki · https://media.jpedu.asia/motion/#003
 //
 // バースト / Burst
 // パック: motion (モーショングラフィックスの動き) · element 03 · カテゴリ: 登場・文字の演出
@@ -13,8 +13,8 @@
 // 使いどころ: いいね・達成・正解など、押した瞬間や決まった瞬間を強調したいとき。
 // タグ: burst, explosion, radial, like, heart, celebrate, accent, sparkle
 // サイズ: 539x208 px · 1周: 4.7 s
-// Needs: kit motion -> https://motion.jpedu.asia/api/v1/kit/motion.js
-// 動く見本: https://motion.jpedu.asia/#003
+// Needs: kit motion -> https://media.jpedu.asia/motion/api/v1/kit/motion.js
+// 動く見本: https://media.jpedu.asia/motion/#003
 //
 // cells[i](k, w, h, u) … k = CanvasRenderingContext2D（呼ぶ側でクリアと save/restore 済み）、w・h = サイズ、u = 秒（0 以上 1周 未満）。u だけで絵が決まる。
 // ここから要素のコード。CELLS や定数・補助関数は kit にある。

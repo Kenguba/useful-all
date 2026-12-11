@@ -1,4 +1,4 @@
-// Motion Prompt #179 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#179
+// Motion Prompt #179 · MIT License (c) 2026 Shohei Ohtaki · https://media.jpedu.asia/motion/#179
 //
 // POVショット / POV shot
 // パック: camera2 (カメラワークと切り替え 第2弾) · element 11 · カテゴリ: アングル・カメラ位置
@@ -12,8 +12,8 @@
 // 使いどころ: 観客に登場人物と同じ体験をさせたいとき、ゲームやVR風の見せ方。
 // タグ: pov, point of view, first person, subjective, eyes, hands, angle
 // サイズ: 539x208 px · 1周: 9.4 s
-// Needs: kit camera2 -> https://motion.jpedu.asia/api/v1/kit/camera2.js
-// 動く見本: https://motion.jpedu.asia/#179
+// Needs: kit camera2 -> https://media.jpedu.asia/motion/api/v1/kit/camera2.js
+// 動く見本: https://media.jpedu.asia/motion/#179
 //
 // cells[i](k, w, h, u) … k = CanvasRenderingContext2D（呼ぶ側でクリアと save/restore 済み）、w・h = サイズ、u = 秒（0 以上 1周 未満）。u だけで絵が決まる。
 // ここから要素のコード。CELLS や定数・補助関数は kit にある。

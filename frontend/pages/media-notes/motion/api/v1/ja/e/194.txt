@@ -1,4 +1,4 @@
-// Motion Prompt #194 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#194
+// Motion Prompt #194 · MIT License (c) 2026 Shohei Ohtaki · https://media.jpedu.asia/motion/#194
 //
 // ワームズアイビュー / Worm's-eye view
 // パック: camera3 (カメラワークと切り替え 第3弾) · element 02 · カテゴリ: アングル・カメラ位置
@@ -12,8 +12,8 @@
 // 使いどころ: 人物や建物を圧倒的に大きく、威圧感や高さの誇張を見せたいときに。
 // タグ: worm's-eye view, worm's eye, ground level, extreme low angle, look up, angle
 // サイズ: 539x208 px · 1周: 9.4 s
-// Needs: kit camera3 -> https://motion.jpedu.asia/api/v1/kit/camera3.js
-// 動く見本: https://motion.jpedu.asia/#194
+// Needs: kit camera3 -> https://media.jpedu.asia/motion/api/v1/kit/camera3.js
+// 動く見本: https://media.jpedu.asia/motion/#194
 //
 // cells[i](k, w, h, u) … k = CanvasRenderingContext2D（呼ぶ側でクリアと save/restore 済み）、w・h = サイズ、u = 秒（0 以上 1周 未満）。u だけで絵が決まる。
 // ここから要素のコード。CELLS や定数・補助関数は kit にある。

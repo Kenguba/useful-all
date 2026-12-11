@@ -1,4 +1,4 @@
-// Motion Prompt #200 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#200
+// Motion Prompt #200 · MIT License (c) 2026 Shohei Ohtaki · https://media.jpedu.asia/motion/#200
 //
 // Dolly out / ドリーアウト
 // Pack: camera3 (Camera moves & transitions, part 3) · element 08 · Category: Camera movement
@@ -12,8 +12,8 @@
 // When to use it: To end a scene, return the person to their environment, or leave a sense of distance and afterglow.
 // Tags: dolly out, dolly back, pull back, pull out, camera move, parallax
 // Size: 539x208 px · Cycle: 9.4 s
-// Needs: kit camera3 -> https://motion.jpedu.asia/api/v1/kit/camera3.js
-// Live demo: https://motion.jpedu.asia/#200
+// Needs: kit camera3 -> https://media.jpedu.asia/motion/api/v1/kit/camera3.js
+// Live demo: https://media.jpedu.asia/motion/#200
 //
 // cells[i](k, w, h, u): k = CanvasRenderingContext2D (already cleared and wrapped in save/restore by the caller), w,h = size, u = seconds in [0, cycle). The picture depends only on u.
 // Element code starts here. CELLS, constants and helpers live in the kit.

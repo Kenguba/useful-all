@@ -1,4 +1,4 @@
-// Motion Prompt #130 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#130
+// Motion Prompt #130 · MIT License (c) 2026 Shohei Ohtaki · https://media.jpedu.asia/motion/#130
 //
 // ウェーブテキスト / Wave text
 // パック: motion2 (モーショングラフィックスの演出 第2弾) · element 10 · カテゴリ: 文字・図形の演出
@@ -11,8 +11,8 @@
 // 使いどころ: ロゴ・短い見出し・BGMに合わせたテロップに。楽しさやリズム感を出したいとき。
 // タグ: wave-text, wave, text, letters, stagger, bounce, kinetic-type
 // サイズ: 539x208 px · 1周: 4.7 s
-// Needs: kit motion2 -> https://motion.jpedu.asia/api/v1/kit/motion2.js
-// 動く見本: https://motion.jpedu.asia/#130
+// Needs: kit motion2 -> https://media.jpedu.asia/motion/api/v1/kit/motion2.js
+// 動く見本: https://media.jpedu.asia/motion/#130
 //
 // cells[i](k, w, h, u) … k = CanvasRenderingContext2D（呼ぶ側でクリアと save/restore 済み）、w・h = サイズ、u = 秒（0 以上 1周 未満）。u だけで絵が決まる。
 // ここから要素のコード。CELLS や定数・補助関数は kit にある。

@@ -1,4 +1,4 @@
-// Motion Prompt #193 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#193
+// Motion Prompt #193 · MIT License (c) 2026 Shohei Ohtaki · https://media.jpedu.asia/motion/#193
 //
 // アイレベルショット / Eye-level shot
 // パック: camera3 (カメラワークと切り替え 第3弾) · element 01 · カテゴリ: アングル・カメラ位置
@@ -12,8 +12,8 @@
 // 使いどころ: 対等で自然な印象にしたい対話・説明・日常の場面に。
 // タグ: eye-level shot, eye level, level, neutral angle, framing, angle
 // サイズ: 539x208 px · 1周: 9.4 s
-// Needs: kit camera3 -> https://motion.jpedu.asia/api/v1/kit/camera3.js
-// 動く見本: https://motion.jpedu.asia/#193
+// Needs: kit camera3 -> https://media.jpedu.asia/motion/api/v1/kit/camera3.js
+// 動く見本: https://media.jpedu.asia/motion/#193
 //
 // cells[i](k, w, h, u) … k = CanvasRenderingContext2D（呼ぶ側でクリアと save/restore 済み）、w・h = サイズ、u = 秒（0 以上 1周 未満）。u だけで絵が決まる。
 // ここから要素のコード。CELLS や定数・補助関数は kit にある。

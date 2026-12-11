@@ -1,7 +1,7 @@
-// Motion Prompt #121-144 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#121
+// Motion Prompt #121-144 · MIT License (c) 2026 Shohei Ohtaki · https://media.jpedu.asia/motion/#121
 //
 // Kit for pack "motion2" (Motion graphics moves, part 2 / モーショングラフィックスの演出 第2弾): the constants and helpers its elements share.
-// Elements #121-144 · 539x208 px · cycle 4.7 s. Element code: https://motion.jpedu.asia/api/v1/en/e/<id>.txt (or /ja/).
+// Elements #121-144 · 539x208 px · cycle 4.7 s. Element code: https://media.jpedu.asia/motion/api/v1/en/e/<id>.txt (or /ja/).
 //
 // Run one element standalone in a browser:
 //   1. paste this file into a <script>,

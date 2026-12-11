@@ -1,4 +1,4 @@
-// Motion Prompt #181 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#181
+// Motion Prompt #181 · MIT License (c) 2026 Shohei Ohtaki · https://media.jpedu.asia/motion/#181
 //
 // Bird's-eye view / バーズアイ
 // Pack: camera2 (Camera moves & transitions, part 2) · element 13 · Category: Angles & camera position
@@ -13,8 +13,8 @@
 // When to use it: To show layout and paths like a diagram, or for a god's-eye overview.
 // Tags: bird's-eye, birds eye, top-down, overhead, straight down, aerial, angle
 // Size: 539x208 px · Cycle: 9.4 s
-// Needs: kit camera2 -> https://motion.jpedu.asia/api/v1/kit/camera2.js
-// Live demo: https://motion.jpedu.asia/#181
+// Needs: kit camera2 -> https://media.jpedu.asia/motion/api/v1/kit/camera2.js
+// Live demo: https://media.jpedu.asia/motion/#181
 //
 // cells[i](k, w, h, u): k = CanvasRenderingContext2D (already cleared and wrapped in save/restore by the caller), w,h = size, u = seconds in [0, cycle). The picture depends only on u.
 // Element code starts here. CELLS, constants and helpers live in the kit.

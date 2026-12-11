@@ -11,6 +11,6 @@ Motion Prompt #201
 - 右上の表示: AERIAL 高度（m）
 使いどころ: 場所の全貌、移動の経路、壮大な導入や締めの空撮に。
 
-参考実装（Canvas 2D・時刻だけで絵が決まる関数）: https://motion.jpedu.asia/api/v1/ja/e/201.txt
-共通の補助コード: https://motion.jpedu.asia/api/v1/kit/camera3.js
+参考実装（Canvas 2D・時刻だけで絵が決まる関数）: https://media.jpedu.asia/motion/api/v1/ja/e/201.txt
+共通の補助コード: https://media.jpedu.asia/motion/api/v1/kit/camera3.js
 参考実装の形・タイミング・イージングの数値はそのまま使い、中の文字・色・素材だけ、いま作っている物に合わせてください。

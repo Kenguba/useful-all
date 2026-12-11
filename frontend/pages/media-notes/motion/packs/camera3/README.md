@@ -10,25 +10,25 @@ Find the name, then say it to your AI. Add how long, how strong and what moves, 
 
 | # | Name | What it is | How to ask an AI |
 |---|---|---|---|
-| [#193](https://motion.jpedu.asia/#193) | **Eye-level shot** | Shoot level with the subject's eyes, neither looking up nor down | Use an eye-level shot: put the camera at the subject's eye height and keep it level. |
-| [#194](https://motion.jpedu.asia/#194) | **Worm's-eye view** | An extreme low angle from ground level, looking almost straight up | Use a worm's-eye view: shoot from ground level, looking up at the person and the buildings. |
+| [#193](https://media.jpedu.asia/motion/#193) | **Eye-level shot** | Shoot level with the subject's eyes, neither looking up nor down | Use an eye-level shot: put the camera at the subject's eye height and keep it level. |
+| [#194](https://media.jpedu.asia/motion/#194) | **Worm's-eye view** | An extreme low angle from ground level, looking almost straight up | Use a worm's-eye view: shoot from ground level, looking up at the person and the buildings. |
 
 ## Shot scale
 
 | # | Name | What it is | How to ask an AI |
 |---|---|---|---|
-| [#195](https://motion.jpedu.asia/#195) | **Close-up (CU)** | Frame the face or subject large so it fills the shot | Use a close-up (CU): fill the frame with the person's face. |
-| [#196](https://motion.jpedu.asia/#196) | **Medium shot (MS)** | Frame the subject from the waist up, the basic dialogue shot | Use a medium shot (MS): frame the person from the waist up. |
-| [#197](https://motion.jpedu.asia/#197) | **Full shot (FS)** | Frame the whole body, head to feet, inside the shot | Use a full shot (FS): keep the person's whole body, head to feet, in frame. |
-| [#198](https://motion.jpedu.asia/#198) | **Wide shot (WS)** | Pull back so the person is small and the place and situation read | Use a wide shot (WS): keep the person small and show the whole place. |
-| [#199](https://motion.jpedu.asia/#199) | **Extreme wide shot (EWS/ELS)** | Pull back until the person is a speck and the landscape is the subject | Use an extreme wide shot (EWS): pull back until the person is a speck in the landscape. |
+| [#195](https://media.jpedu.asia/motion/#195) | **Close-up (CU)** | Frame the face or subject large so it fills the shot | Use a close-up (CU): fill the frame with the person's face. |
+| [#196](https://media.jpedu.asia/motion/#196) | **Medium shot (MS)** | Frame the subject from the waist up, the basic dialogue shot | Use a medium shot (MS): frame the person from the waist up. |
+| [#197](https://media.jpedu.asia/motion/#197) | **Full shot (FS)** | Frame the whole body, head to feet, inside the shot | Use a full shot (FS): keep the person's whole body, head to feet, in frame. |
+| [#198](https://media.jpedu.asia/motion/#198) | **Wide shot (WS)** | Pull back so the person is small and the place and situation read | Use a wide shot (WS): keep the person small and show the whole place. |
+| [#199](https://media.jpedu.asia/motion/#199) | **Extreme wide shot (EWS/ELS)** | Pull back until the person is a speck and the landscape is the subject | Use an extreme wide shot (EWS): pull back until the person is a speck in the landscape. |
 
 ## Camera movement
 
 | # | Name | What it is | How to ask an AI |
 |---|---|---|---|
-| [#200](https://motion.jpedu.asia/#200) | **Dolly out** | Move the camera itself backwards, away from the subject | Dolly out: pull the camera back from the person and reveal the surroundings. |
-| [#201](https://motion.jpedu.asia/#201) | **Drone shot / Aerial shot** | An aerial shot from a drone high above; not the low, fast FPV fly-through | Use a drone shot: move slowly forward high above the town, looking down at an angle. |
+| [#200](https://media.jpedu.asia/motion/#200) | **Dolly out** | Move the camera itself backwards, away from the subject | Dolly out: pull the camera back from the person and reveal the surroundings. |
+| [#201](https://media.jpedu.asia/motion/#201) | **Drone shot / Aerial shot** | An aerial shot from a drone high above; not the low, fast FPV fly-through | Use a drone shot: move slowly forward high above the town, looking down at an angle. |
 
 Each number opens the moving sample in the gallery. Timings, easing values and reference code for one name: `api/v1/en/e/<id>.txt` ([#193](../../api/v1/en/e/193.txt)).
 

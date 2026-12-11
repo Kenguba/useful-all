@@ -1,4 +1,4 @@
-// Motion Prompt #133 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#133
+// Motion Prompt #133 · MIT License (c) 2026 Shohei Ohtaki · https://media.jpedu.asia/motion/#133
 //
 // Text mask / テキストマスク
 // Pack: motion2 (Motion graphics moves, part 2) · element 13 · Category: Text & shapes
@@ -11,8 +11,8 @@
 // When to use it: Use it to show a photo or footage inside a title or brand name, putting the word and the picture together.
 // Tags: text-mask, mask, clipping-mask, knockout, text, typography, title
 // Size: 539x208 px · Cycle: 4.7 s
-// Needs: kit motion2 -> https://motion.jpedu.asia/api/v1/kit/motion2.js
-// Live demo: https://motion.jpedu.asia/#133
+// Needs: kit motion2 -> https://media.jpedu.asia/motion/api/v1/kit/motion2.js
+// Live demo: https://media.jpedu.asia/motion/#133
 //
 // cells[i](k, w, h, u): k = CanvasRenderingContext2D (already cleared and wrapped in save/restore by the caller), w,h = size, u = seconds in [0, cycle). The picture depends only on u.
 // Element code starts here. CELLS, constants and helpers live in the kit.

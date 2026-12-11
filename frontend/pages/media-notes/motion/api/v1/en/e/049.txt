@@ -1,4 +1,4 @@
-// Motion Prompt #049 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#049
+// Motion Prompt #049 · MIT License (c) 2026 Shohei Ohtaki · https://media.jpedu.asia/motion/#049
 //
 // Modal dialog / モーダル
 // Pack: ui (UI component names) · element 01 · Category: Opening & overlays
@@ -12,8 +12,8 @@
 // When to use it: Use it when the user must stop and deal with one thing, such as a confirmation or a short form.
 // Tags: modal, modal-dialog, dialog, popup, overlay, backdrop, lightbox, confirm
 // Size: 542x191 px · Cycle: 4.5 s
-// Needs: kit ui -> https://motion.jpedu.asia/api/v1/kit/ui.js
-// Live demo: https://motion.jpedu.asia/#049
+// Needs: kit ui -> https://media.jpedu.asia/motion/api/v1/kit/ui.js
+// Live demo: https://media.jpedu.asia/motion/#049
 //
 // cells[i](k, w, h, u): k = CanvasRenderingContext2D (already cleared and wrapped in save/restore by the caller), w,h = size, u = seconds in [0, cycle). The picture depends only on u.
 // Element code starts here. CELLS, constants and helpers live in the kit.

@@ -1,4 +1,4 @@
-// Motion Prompt #068 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#068
+// Motion Prompt #068 · MIT License (c) 2026 Shohei Ohtaki · https://media.jpedu.asia/motion/#068
 //
 // Step indicator / ステップインジケーター
 // Pack: ui (UI component names) · element 20 · Category: Navigation & status
@@ -12,8 +12,8 @@
 // When to use it: Use it in multi-step flows such as sign-up or checkout to show progress and what is left.
 // Tags: step-indicator, stepper, steps, progress-steps, wizard, multi-step, checkout
 // Size: 542x191 px · Cycle: 4.5 s
-// Needs: kit ui -> https://motion.jpedu.asia/api/v1/kit/ui.js
-// Live demo: https://motion.jpedu.asia/#068
+// Needs: kit ui -> https://media.jpedu.asia/motion/api/v1/kit/ui.js
+// Live demo: https://media.jpedu.asia/motion/#068
 //
 // cells[i](k, w, h, u): k = CanvasRenderingContext2D (already cleared and wrapped in save/restore by the caller), w,h = size, u = seconds in [0, cycle). The picture depends only on u.
 // Element code starts here. CELLS, constants and helpers live in the kit.

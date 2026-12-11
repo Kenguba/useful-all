@@ -1,4 +1,4 @@
-// Motion Prompt #178 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#178
+// Motion Prompt #178 · MIT License (c) 2026 Shohei Ohtaki · https://media.jpedu.asia/motion/#178
 //
 // High angle / ハイアングル
 // Pack: camera2 (Camera moves & transitions, part 2) · element 10 · Category: Angles & camera position
@@ -12,8 +12,8 @@
 // When to use it: To make a person look vulnerable or small, or to explain a situation from above.
 // Tags: high angle, look down, from above, overhead, vulnerable, angle
 // Size: 539x208 px · Cycle: 9.4 s
-// Needs: kit camera2 -> https://motion.jpedu.asia/api/v1/kit/camera2.js
-// Live demo: https://motion.jpedu.asia/#178
+// Needs: kit camera2 -> https://media.jpedu.asia/motion/api/v1/kit/camera2.js
+// Live demo: https://media.jpedu.asia/motion/#178
 //
 // cells[i](k, w, h, u): k = CanvasRenderingContext2D (already cleared and wrapped in save/restore by the caller), w,h = size, u = seconds in [0, cycle). The picture depends only on u.
 // Element code starts here. CELLS, constants and helpers live in the kit.

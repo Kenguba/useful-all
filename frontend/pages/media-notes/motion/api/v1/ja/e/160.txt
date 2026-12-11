@@ -1,4 +1,4 @@
-// Motion Prompt #160 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#160
+// Motion Prompt #160 · MIT License (c) 2026 Shohei Ohtaki · https://media.jpedu.asia/motion/#160
 //
 // ローディングボタン / Loading button
 // パック: lp2 (LP・Webサイトの演出 第2弾) · element 16 · カテゴリ: マウス・入力への反応
@@ -12,8 +12,8 @@
 // 使いどころ: フォームの送信・購入・保存など、押してから結果が出るまで少し待たせるボタンに。
 // タグ: loading-button, button, spinner, submit, success-state, microinteraction
 // サイズ: 539x208 px · 1周: 9.4 s
-// Needs: kit lp2 -> https://motion.jpedu.asia/api/v1/kit/lp2.js
-// 動く見本: https://motion.jpedu.asia/#160
+// Needs: kit lp2 -> https://media.jpedu.asia/motion/api/v1/kit/lp2.js
+// 動く見本: https://media.jpedu.asia/motion/#160
 //
 // cells[i](k, w, h, u) … k = CanvasRenderingContext2D（呼ぶ側でクリアと save/restore 済み）、w・h = サイズ、u = 秒（0 以上 1周 未満）。u だけで絵が決まる。
 // ここから要素のコード。CELLS や定数・補助関数は kit にある。

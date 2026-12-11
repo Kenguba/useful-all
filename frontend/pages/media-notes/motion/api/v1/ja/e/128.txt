@@ -1,4 +1,4 @@
-// Motion Prompt #128 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#128
+// Motion Prompt #128 · MIT License (c) 2026 Shohei Ohtaki · https://media.jpedu.asia/motion/#128
 //
 // ストップモーション風 / Stop-motion style
 // パック: motion2 (モーショングラフィックスの演出 第2弾) · element 08 · カテゴリ: 動きのテクニック
@@ -12,8 +12,8 @@
 // 使いどころ: 手作り感・クレイアニメ風・コラージュ風の映像に。なめらかすぎる動きを素朴に見せたいとき。
 // タグ: stop-motion, choppy, frame-rate, on-twos, jitter, handmade, claymation
 // サイズ: 539x208 px · 1周: 4.7 s
-// Needs: kit motion2 -> https://motion.jpedu.asia/api/v1/kit/motion2.js
-// 動く見本: https://motion.jpedu.asia/#128
+// Needs: kit motion2 -> https://media.jpedu.asia/motion/api/v1/kit/motion2.js
+// 動く見本: https://media.jpedu.asia/motion/#128
 //
 // cells[i](k, w, h, u) … k = CanvasRenderingContext2D（呼ぶ側でクリアと save/restore 済み）、w・h = サイズ、u = 秒（0 以上 1周 未満）。u だけで絵が決まる。
 // ここから要素のコード。CELLS や定数・補助関数は kit にある。

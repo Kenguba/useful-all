@@ -1,7 +1,7 @@
-// Motion Prompt #193-201 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#193
+// Motion Prompt #193-201 · MIT License (c) 2026 Shohei Ohtaki · https://media.jpedu.asia/motion/#193
 //
 // Kit for pack "camera3" (Camera moves & transitions, part 3 / カメラワークと切り替え 第3弾): the constants and helpers its elements share.
-// Elements #193-201 · 539x208 px · cycle 9.4 s. Element code: https://motion.jpedu.asia/api/v1/en/e/<id>.txt (or /ja/).
+// Elements #193-201 · 539x208 px · cycle 9.4 s. Element code: https://media.jpedu.asia/motion/api/v1/en/e/<id>.txt (or /ja/).
 //
 // Run one element standalone in a browser:
 //   1. paste this file into a <script>,

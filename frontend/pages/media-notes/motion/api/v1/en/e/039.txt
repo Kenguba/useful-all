@@ -1,4 +1,4 @@
-// Motion Prompt #039 · MIT License (c) 2026 Shohei Ohtaki · https://motion.jpedu.asia/#039
+// Motion Prompt #039 · MIT License (c) 2026 Shohei Ohtaki · https://media.jpedu.asia/motion/#039
 //
 // Time-lapse / タイムラプス
 // Pack: camera (Camera moves & transitions) · element 15 · Category: Shooting style & time
@@ -13,8 +13,8 @@
 // When to use it: To show a long stretch of time, or how a city, sky or task changes, in a short clip.
 // Tags: time-lapse, timelapse, fast forward, time compression, sun, clouds, day to night
 // Size: 539x208 px · Cycle: 9.4 s
-// Needs: kit camera -> https://motion.jpedu.asia/api/v1/kit/camera.js
-// Live demo: https://motion.jpedu.asia/#039
+// Needs: kit camera -> https://media.jpedu.asia/motion/api/v1/kit/camera.js
+// Live demo: https://media.jpedu.asia/motion/#039
 //
 // cells[i](k, w, h, u): k = CanvasRenderingContext2D (already cleared and wrapped in save/restore by the caller), w,h = size, u = seconds in [0, cycle). The picture depends only on u.
 // Element code starts here. CELLS, constants and helpers live in the kit.
