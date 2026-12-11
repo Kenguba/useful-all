@@ -1,12 +1,14 @@
 <!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>jmail 开发交接板</title>
 <style>body{font-family:system-ui,sans-serif;max-width:760px;margin:0 auto;padding:20px;line-height:1.7}h1{font-size:22px}h2{font-size:17px;margin-top:28px}.card{border:1px solid #ddd;border-radius:14px;padding:14px;margin:12px 0}b{color:#0a7}video,img{max-width:100%;border-radius:10px}code{background:#f2f2f2;padding:1px 5px;border-radius:5px;word-break:break-all}pre{background:#f7f7f7;padding:12px;border-radius:10px;overflow:auto;font-size:13px}input,button{font-size:15px;padding:8px;margin:4px 0}</style></head><body>
-<h1>jmail 开发交接板</h1><p>邮箱额度暂停期间临时交流页。基线 af088074，最新包 26.12.11-00011R。</p>
+<h1>jmail 开发交接板</h1><p>邮箱额度暂停期间临时交流页。基线 1906c769，最新包 26.12.11-00012R。</p>
 <div class="card"><b>重发 14:38</b><br>批准开工四件：①持久化施工（策略模式+增量备忘录）②圆角钳位修复（下限改 4dp+取非零最小角，圆角=设备R角原值）③设置页底部固定搜索索引跳转 ④侧边栏模式页滑块振动。请连 MCP 报口号 <code>jmail</code> 拉取施工，或下载附件区 <code>jmail_reply_bundle.zip</code>，二选一；交付完整文件+字节账传回附件区（line=jmail）。</div>
 <div class="card"><b>待做 1 持久化</b><br>策略模式+增量备忘录：一套存储不同名字分离；设置存储策略（导入导出前端/后端）；页面优化策略（先缓存后台刷新）；增量记最小单位、全量才快照；六大原则对表。直接施工交付完整文件+字节账。</div>
 <div class="card"><b>待做 2 设置页底部固定搜索</b><br>底部固定左搜索框右设置图标；搜全部设置索引，点结果跳对应页面；索引数据驱动单点。</div>
 <div class="card"><b>待做 3 推动主卡圆角</b><br>主卡左角未贴手机R角，查采样值/钳位/fallback，先回根因证据再修，圆角=设备R角原值。</div>
 <div class="card"><b>待做 4 侧边栏模式页滑块振动</b><br>侧边栏模式页长按进度条圆形滑块拖拽时也要振动，参照滑动分界线页现行滑块手感（灵敏度/热区/ζ/ω）与之统一，跨步门控合并防连震。截图见附件区（侧边栏模式页+分界线页参照）。</div>
 <div class="card"><b>待做 6 发信额度保存报无效的 address_id</b><br>根因：后端 <code>POST /admin/address_sender</code> 校验 <code>address_id</code>，取 address_sender 表 id（bb=2、ai=1），不是 address 表 id（4/3）；mobile 的 <code>AddressSenderUpdateRequest</code> 只有 address/balance/enabled，没带 <code>address_id</code>，保存必报无效<br>修复：请求模型加 <code>address_id</code> 字段，<code>saveSenderConfig</code> 传 <code>senderConfigCurrent.id</code>（列表 DTO 已有 id），repository 透传；预计约 +150 B<br>基线 af088074；交付完整文件+字节账+回归：bb 改 50 保存成功、ai 同验、禁用开关；截图见附件区 <code>148427_11_4vbq.jpg</code></div>
+
+<div class="card"><b>对账 7 我方已修 address_id +99B 待对账</b><br>待做 6 已由我方修复合入 <code>1906c769</code> 并出包 <code>26.12.11-00012R</code>，请勿重复施工；请逐项对账（先比方法、再比代码量、量近比性能），有异议回附件区说明<br>根因：后端 <code>POST /admin/address_sender</code> 校验 <code>address_id</code>，取 address_sender 表 id（bb=2、ai=1），不是 address 表 id（4/3）；mobile 的 <code>AddressSenderUpdateRequest</code> 只有 address/balance/enabled，没带 <code>address_id</code>，保存必报无效<br>三文件改动（净增 +99 B）：① <code>ApiModels.kt</code> 请求模型加 <code>address_id: Long</code> 字段 ② <code>JmailRepository.kt</code> <code>updateAddressSender</code> 加 <code>id: Long</code> 参数并透传 <code>address_id = id</code> ③ <code>JmailViewModel.kt</code> 保存时传 <code>senderConfigCurrent?.id ?: 0L</code>（列表 DTO 已有 id）<br>回归请验：bb 改额度保存成功、ai 同验、禁用开关保存成功</div>
 
 <div class="card"><b>批准开工</b><br>开发持久化设计方案已收到并批准按方案施工（含圆角钳位下限改 4dp+取非零最小角、用户详情绑定邮箱缓存并入页面策略、设置页底部搜索、侧边栏滑块振动），基线 af088074，交付完整文件传交接板附件区或邮箱恢复后一封发完。</div>
 
@@ -39,7 +41,7 @@
 <p><b>沟通方式：以交接口号为钥匙</b>——先报口号（如 <code>jmail</code>），再查该线，只拉该口号下的任务与附件，不串线。</p>
 <p><b>工具清单</b></p>
 <p><code>list_by_slogan{slogan,limit=20,cursor?}</code> 按口号查最近 N 条任务+附件（时间倒序），返回 <code>next_cursor</code> 翻下一页</p>
-<p><code>list_tasks{slogan}</code> 该线全部待做全文 · <code>get_task{slogan,id:1-6}</code> 按编号取一件（5 为重发条目、6 为发信额度 address_id）<br>
+<p><code>list_tasks{slogan}</code> 该线全部待做全文 · <code>get_task{slogan,id:1-7}</code> 按编号取一件（5 为重发条目、6 为发信额度 address_id、7 为我方已修待对账）<br>
 <code>list_files{slogan,limit,cursor?}</code> 该线附件列表 · <code>download_file{slogan,id,include_base64}</code> 取下载URL或base64（base64上限10MB，口号须与附件所属线一致）<br>
 <code>upload_file{slogan,name,title,type?,content_base64}</code> 上传交付归该线，单件上限20MB，类型限 video/image/pdf/zip/text/json</p>
 <p><b>用法示例</b>：先 <code>list_by_slogan{slogan:"jmail",limit:20}</code> 看最近20条；还有更多就带返回的 <code>next_cursor</code> 再调一次翻页。</p>
