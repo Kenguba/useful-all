@@ -36,9 +36,10 @@ class MainActivity : ComponentActivity() {
         }
         enableEdgeToEdge()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            window.decorView.post {
-                window.decorView.rootWindowInsets?.getRoundedCorner(RoundedCorner.POSITION_TOP_LEFT)?.radius
+            window.decorView.setOnApplyWindowInsetsListener { _, insets ->
+                insets.getRoundedCorner(RoundedCorner.POSITION_TOP_LEFT)?.radius
                     ?.takeIf { it > 0 }?.let { DeviceCorner.radiusDp = it / resources.displayMetrics.density }
+                insets
             }
         }
         setContent {
