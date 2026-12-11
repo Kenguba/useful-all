@@ -164,7 +164,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -2668,51 +2667,23 @@ private fun SettingsScreen(
     val preview = pendingImportPreview; val rawPayload = pendingImportPayload
     if (preview != null && rawPayload != null) {
         val cs = MaterialTheme.colorScheme
-        val tk = JmailTokens.current
         val ts = preview.exportedAt?.let { timeFmt.format(Date(it)) } ?: "未记录"
-        val isCloud = pendingImportSource.contains("云端")
         val dismissPreview = { pendingImportPayload = null; pendingImportPreview = null }
         JmailDialog(onDismiss = dismissPreview) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Surface(shape = tk.sRd16, color = cs.secondaryContainer, modifier = Modifier.size(48.dp)) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(if (isCloud) Icons.Default.CloudDownload else Icons.Default.Download, null, tint = cs.primary, modifier = Modifier.size(24.dp))
-                    }
-                }
-                Column(Modifier.weight(1f)) {
-                    Text("导入预览", fontSize = 20.sp, lineHeight = 25.sp, fontWeight = FontWeight.SemiBold, color = cs.onSurface)
-                    Spacer(Modifier.height(3.dp))
-                    Text("$pendingImportSource · v${preview.schemaVersion}", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
+            Text("导入预览（$pendingImportSource）", fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.Bold, color = cs.onSurface)
+            Spacer(Modifier.height(16.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("版本 v${preview.schemaVersion} · $ts", fontSize = 15.sp, lineHeight = 24.sp, color = cs.onSurfaceVariant)
+                Text("设置项 ${preview.totalKeys} 项，预计变更 ${preview.changedKeys} 项", fontSize = 15.sp, lineHeight = 24.sp, color = cs.onSurfaceVariant)
             }
-            Spacer(Modifier.height(18.dp))
-            Surface(shape = tk.sRd16, color = cs.surface, border = BorderStroke(1.dp, cs.outlineVariant), modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("导出时间", fontSize = 13.sp, lineHeight = 18.sp, color = cs.onSurfaceVariant)
-                        Text(ts, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium, color = cs.onSurface)
-                    }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
-                        Text("包含模块", fontSize = 13.sp, lineHeight = 19.sp, color = cs.onSurfaceVariant)
-                        Spacer(Modifier.width(12.dp))
-                        Text(preview.sections.joinToString("、"), fontSize = 13.sp, lineHeight = 19.sp, fontWeight = FontWeight.Medium, color = cs.onSurface, textAlign = TextAlign.End, modifier = Modifier.weight(1f))
-                    }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("设置项数", fontSize = 13.sp, lineHeight = 18.sp, color = cs.onSurfaceVariant)
-                        Text("共 ${preview.totalKeys} 项（变更 ${preview.changedKeys} 项）", fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold, color = if (preview.changedKeys > 0) cs.primary else cs.onSurface)
-                    }
-                }
-            }
-            Spacer(Modifier.height(12.dp))
-            Text("凭据与设备圆角不受影响，导入后可一键撤销。", fontSize = 12.5.sp, lineHeight = 19.sp, color = cs.onSurfaceVariant)
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(22.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Surface(
-                    shape = CircleShape, color = cs.surface, border = BorderStroke(1.dp, cs.outlineVariant),
+                    shape = CircleShape, color = cs.surface, border = BorderStroke(1.dp, cs.primary),
                     modifier = Modifier.weight(1f).height(44.dp).clip(CircleShape).clickable(onClick = dismissPreview)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Text("取消", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = cs.onSurface)
+                        Text("取消", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = cs.primary, maxLines = 1)
                     }
                 }
                 Surface(
@@ -2723,7 +2694,7 @@ private fun SettingsScreen(
                     }
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Text("确认导入", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = cs.onPrimary)
+                        Text("确认导入", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = cs.onPrimary, maxLines = 1)
                     }
                 }
             }
