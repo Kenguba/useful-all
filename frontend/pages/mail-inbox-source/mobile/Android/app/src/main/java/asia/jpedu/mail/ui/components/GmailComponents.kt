@@ -1188,8 +1188,9 @@ fun JmailSnackbarHost(
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
+                .padding(horizontal = 16.dp)
                 .defaultMinSize(minHeight = 48.dp),
-            shape = JmailTokens.current.sRd6,
+            shape = JmailTokens.current.sRd12,
             color = MaterialTheme.colorScheme.inverseSurface,
             contentColor = MaterialTheme.colorScheme.inverseOnSurface,
             tonalElevation = 0.dp,

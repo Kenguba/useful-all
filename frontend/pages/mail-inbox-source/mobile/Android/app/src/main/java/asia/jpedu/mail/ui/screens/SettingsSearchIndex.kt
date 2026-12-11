@@ -2,6 +2,7 @@ package asia.jpedu.mail.ui.screens
 
 internal enum class SettingsDestination {
     APPEARANCE,
+    BACKUP_SYNC,
     CACHE,
     SERVER_INFO,
     SWIPE_LINE,
@@ -50,6 +51,10 @@ internal object SettingsSearchIndex {
             keywords = listOf("分页", "条数", "单页", "拉取", "数量", "pagesize"),
             destination = SettingsDestination.APPEARANCE
         ),
+        SettingsIndexItem("local_export", "本地导出", "导出设置 JSON 文件", "导入导出与备份", listOf("导出", "本地导出", "json", "export"), SettingsDestination.BACKUP_SYNC),
+        SettingsIndexItem("local_import", "本地导入", "选文件预览恢复设置", "导入导出与备份", listOf("导入", "本地导入", "恢复", "import"), SettingsDestination.BACKUP_SYNC),
+        SettingsIndexItem("cloud_backup", "云端备份", "上传设置至新加坡机", "导入导出与备份", listOf("云端", "云端备份", "备份", "新加坡", "backup"), SettingsDestination.BACKUP_SYNC),
+        SettingsIndexItem("cloud_import", "云端导入", "从云端选择版本恢复", "导入导出与备份", listOf("云端", "云端导入", "同步", "restore"), SettingsDestination.BACKUP_SYNC),
         SettingsIndexItem(
             id = "clear_attachment_cache",
             title = "清理附件缓存",

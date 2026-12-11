@@ -8,6 +8,9 @@ import asia.jpedu.mail.data.local.JmSettingsStore
 import asia.jpedu.mail.data.persistence.AdminUsersTailMerge
 import asia.jpedu.mail.data.persistence.MailHeadMerge
 import asia.jpedu.mail.data.persistence.MergeContext
+import asia.jpedu.mail.data.persistence.SettingsImportPreview
+import asia.jpedu.mail.data.remote.CloudBackupClient
+import asia.jpedu.mail.data.remote.CloudBackupEntry
 import asia.jpedu.mail.data.local.LocalSentMail
 import asia.jpedu.mail.data.local.MailListItemSnapshot
 import asia.jpedu.mail.data.local.MailListSnapshot
@@ -227,7 +230,11 @@ data class JmailUiState(
     val snackbarMessage: String? = null,
     val snackbarActionLabel: String? = null,
     val snackbarSeq: Long = 0L,
-    val overlayDismissSeq: Long = 0L
+    val overlayDismissSeq: Long = 0L,
+    val cloudBackupBusy: Boolean = false,
+    val cloudBackupListLoading: Boolean = false,
+    val cloudBackupItems: List<CloudBackupEntry> = emptyList(),
+    val cloudBackupError: String? = null
 ) {
     val isSelectionMode: Boolean
         get() = selectedMailIds.isNotEmpty()
@@ -315,6 +322,8 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     private var pendingDeleteJob: Job? = null
     private var snapshotSyncJob: Job? = null
     private var lastUndoStateAction: UndoMailStateAction? = null
+    private val cloudBackupClient = CloudBackupClient()
+    private var cloudListJob: Job? = null
     private var mailsFetchJob: Job? = null
     private var mailsLoadMoreJob: Job? = null
     private var stateFolderFetchJob: Job? = null
@@ -1030,12 +1039,67 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
 
     fun exportSettingsJson(): String = sessionStore.exportSettingsJson()
 
+    fun previewSettingsImport(payload: String): Result<SettingsImportPreview> =
+        sessionStore.previewSettingsImport(payload)
+
     fun importSettingsJson(payload: String): Result<Unit> =
         sessionStore.importSettingsJson(payload).onSuccess { reloadSettingsUiState() }
 
-    fun canUndoSettings(): Boolean = sessionStore.canUndoSettings()
+    fun commitSettingsImport(payload: String, src: String): Result<Unit> =
+        importSettingsJson(payload).onSuccess {
+            _uiState.update { it.copy(snackbarMessage = "已从${src}导入设置", snackbarActionLabel = "撤销设置", snackbarSeq = it.snackbarSeq + 1L) }
+        }.onFailure { notifySettingsMessage("导入失败：${it.message ?: "格式无效"}，已保持原设置") }
 
+    fun canUndoSettings(): Boolean = sessionStore.canUndoSettings()
     fun undoSettings(): Boolean = sessionStore.undoSettings().also { if (it) reloadSettingsUiState() }
+    fun undoSettingsImport() = notifySettingsMessage(if (undoSettings()) "已撤销导入，恢复原设置" else "无可撤销记录")
+    fun notifySettingsMessage(msg: String) { _uiState.update { it.toast(msg) } }
+
+    fun currentBackupAccountId(): String {
+        val s = _uiState.value.session
+        val raw = if (s.authMode == AuthMode.ADMIN) "admin@${s.baseUrl.trim().removePrefix("https://").removePrefix("http://").trimEnd('/').ifBlank { "jmail" }}"
+        else s.currentAddress.ifBlank { "default@jmail" }
+        return CloudBackupClient.sanitizeAccountId(raw)
+    }
+
+    fun uploadCloudBackup() {
+        if (_uiState.value.cloudBackupBusy) return
+        val id = currentBackupAccountId(); val data = exportSettingsJson()
+        viewModelScope.launch {
+            _uiState.update { it.copy(cloudBackupBusy = true) }
+            val res = cloudBackupClient.backup(id, data)
+            _uiState.update { it.copy(cloudBackupBusy = false) }
+            notifySettingsMessage(res.fold({ "云端备份成功（$it）" }, { "云端备份失败：${it.message ?: "网络异常"}" }))
+        }
+    }
+
+    fun loadCloudBackupList() {
+        val id = currentBackupAccountId()
+        cloudListJob?.cancel()
+        cloudListJob = viewModelScope.launch {
+            _uiState.update { it.copy(cloudBackupListLoading = true, cloudBackupError = null) }
+            cloudBackupClient.list(id).onSuccess { items ->
+                if (currentBackupAccountId() != id) return@onSuccess
+                _uiState.update { it.copy(cloudBackupListLoading = false, cloudBackupItems = items, cloudBackupError = null) }
+            }.onFailure { e ->
+                if (currentBackupAccountId() != id) return@onFailure
+                _uiState.update { it.copy(cloudBackupListLoading = false, cloudBackupError = e.message ?: "获取列表失败") }
+            }
+        }
+    }
+
+    fun fetchCloudBackupForPreview(key: String, onLoaded: (String, SettingsImportPreview) -> Unit) {
+        if (_uiState.value.cloudBackupBusy) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(cloudBackupBusy = true) }
+            val res = cloudBackupClient.fetchByKey(key)
+            _uiState.update { it.copy(cloudBackupBusy = false) }
+            res.onSuccess { p ->
+                previewSettingsImport(p.data).onSuccess { onLoaded(p.data, it) }
+                    .onFailure { notifySettingsMessage("云端备份校验失败：${it.message ?: "格式无效"}，已保持原设置") }
+            }.onFailure { notifySettingsMessage("拉取云端备份失败：${it.message ?: "网络异常"}") }
+        }
+    }
 
     private fun reloadSettingsUiState() {
         _uiState.update { it.copy(appPreferences = repository.loadPreferences()).withStoredUiConfig() }

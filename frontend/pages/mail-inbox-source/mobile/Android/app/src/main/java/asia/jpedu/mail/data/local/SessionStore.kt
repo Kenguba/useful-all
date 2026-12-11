@@ -255,6 +255,7 @@ class SessionStore(context: Context) {
 
     // 设置导入导出与自适应增量备忘录撤销（与 settings.* 同一持久化源）
     fun exportSettingsJson(): String = jmSettings.exportJson()
+    fun previewSettingsImport(payload: String) = jmSettings.previewImport(payload)
     fun importSettingsJson(payload: String): Result<Unit> = jmSettings.importJson(payload)
     fun canUndoSettings(): Boolean = jmSettings.canUndo()
     fun undoSettings(): Boolean = jmSettings.undo()

@@ -6,6 +6,18 @@ import android.content.Context
 import android.webkit.WebSettings
 import android.webkit.WebView
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.filled.CloudDownload
+import androidx.compose.material.icons.filled.CloudUpload
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Upload
+import asia.jpedu.mail.data.persistence.SettingsImportPreview
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
@@ -36,6 +48,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -67,7 +80,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
-import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.Close
@@ -99,7 +111,6 @@ import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
@@ -306,8 +317,16 @@ fun MainScreen(
         }
     }
 
+    val drawerKeyboard = LocalSoftwareKeyboardController.current
+    var drawerSearchQuery by remember { mutableStateOf("") }
+    var pendingSettingsSection by remember { mutableStateOf<SettingsDestination?>(null) }
     LaunchedEffect(drawerState.isOpen) {
-        if (drawerState.isOpen) viewModel.refreshFolderCounts()
+        if (drawerState.isOpen) {
+            viewModel.refreshFolderCounts()
+        } else if (drawerSearchQuery.isNotEmpty()) {
+            drawerKeyboard?.hide()
+            drawerSearchQuery = ""
+        }
     }
 
     LaunchedEffect(state.snackbarMessage, state.snackbarActionLabel, state.snackbarSeq) {
@@ -321,12 +340,12 @@ fun MainScreen(
             val res = snackbarHostState.showSnackbar(
                 message = msg,
                 actionLabel = action,
-                duration = if (action == "撤销") SnackbarDuration.Long else SnackbarDuration.Short
+                duration = if (action == "撤销" || action == "撤销设置") SnackbarDuration.Long else SnackbarDuration.Short
             )
-            if (res == SnackbarResult.ActionPerformed && action == "撤销") {
-                viewModel.undoPendingDelete()
-            } else {
-                viewModel.consumeSnackbar()
+            when {
+                res == SnackbarResult.ActionPerformed && action == "撤销" -> viewModel.undoPendingDelete()
+                res == SnackbarResult.ActionPerformed && action == "撤销设置" -> viewModel.undoSettingsImport()
+                else -> viewModel.consumeSnackbar()
             }
         }
     }
@@ -383,7 +402,7 @@ fun MainScreen(
     }
 
     // 预返回插件挂载条件(插件本体在 PredictiveBackPlugin.kt,手势闩锁收口在插件内):开关开、抽屉在场、且无更高层挡前
-    val predictiveHandlesDrawer = state.predictiveBack && drawerState.isOpen &&
+    val predictiveHandlesDrawer = state.predictiveBack && drawerState.isOpen && drawerSearchQuery.isEmpty() &&
         !showSwipeLinePage && !showDrawerModePage && !showAddAccount && !showAccountSettings && !showManageAccounts && !showAccountPanel &&
         !state.composeOpen && activeOverlay == TopOverlayScreen.MAIN && folderLayerStack.isEmpty()
 
@@ -420,6 +439,7 @@ fun MainScreen(
             isAdmin && state.showAdminCenterScreen -> viewModel.closeAdminCenter()
             state.isSelectionMode -> viewModel.clearSelection()
             folderLayerStack.isNotEmpty() -> popFolderLayer()
+            drawerState.isOpen && drawerSearchQuery.isNotEmpty() -> { drawerKeyboard?.hide(); drawerSearchQuery = "" }
             drawerState.isOpen -> scope.launch { drawerState.close() }
             inSingleMailboxView -> viewModel.closeMailbox()
             isMailboxTab || state.drawerFolder != DrawerFolder.ALL_MAIL -> viewModel.returnToAllMail()
@@ -535,6 +555,40 @@ fun MainScreen(
             )
             val navShape = JmailTokens.current.sRd10
             val navMod = Modifier.padding(horizontal = 12.dp, vertical = 1.dp).height(46.dp)
+            val drawerMatches = remember(drawerSearchQuery, isAdmin) {
+                SettingsSearchIndex.search(drawerSearchQuery, isAdmin)
+            }
+            val jumpFromDrawerSearch: (SettingsDestination) -> Unit = { dest ->
+                drawerKeyboard?.hide()
+                drawerSearchQuery = ""
+                openFromDrawer {
+                    when (dest) {
+                        SettingsDestination.APPEARANCE,
+                        SettingsDestination.BACKUP_SYNC,
+                        SettingsDestination.CACHE,
+                        SettingsDestination.SERVER_INFO -> {
+                            pendingSettingsSection = dest
+                            viewModel.openSettings()
+                        }
+                        SettingsDestination.SWIPE_LINE -> showSwipeLinePage = true
+                        SettingsDestination.DRAWER_MODE -> showDrawerModePage = true
+                        SettingsDestination.ACCOUNT_SETTINGS -> showAccountSettings = true
+                        SettingsDestination.MANAGE_ACCOUNTS -> showManageAccounts = true
+                        SettingsDestination.ADMIN_USER_SETTINGS -> {
+                            adminSettingsInitialTab = 0
+                            viewModel.openAdminSystemSettings()
+                        }
+                        SettingsDestination.ADMIN_ACCOUNT_SETTINGS -> {
+                            adminSettingsInitialTab = 1
+                            viewModel.openAdminSystemSettings()
+                        }
+                        SettingsDestination.ADMIN_IP_BLACKLIST -> {
+                            adminSettingsInitialTab = 2
+                            viewModel.openAdminSystemSettings()
+                        }
+                    }
+                }
+            }
             Surface(
                 color = drawerBg,
                 shape = if (drawerMode == Push) RoundedCornerShape(0.dp) else RoundedCornerShape(topEnd = panelCornerDp, bottomEnd = panelCornerDp),
@@ -544,6 +598,80 @@ fun MainScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Vertical + WindowInsetsSides.Start))
+                ) {
+                if (drawerSearchQuery.isNotBlank()) {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 12.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        if (drawerMatches.isEmpty()) {
+                            Box(
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = "未找到匹配的设置项",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = subInk
+                                )
+                            }
+                        } else {
+                            drawerMatches.forEach { item ->
+                                Surface(
+                                    shape = JmailTokens.current.sRd16,
+                                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(JmailTokens.current.sRd16)
+                                        .clickable { jumpFromDrawerSearch(item.destination) }
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        Column(
+                                            modifier = Modifier.weight(1f),
+                                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                                        ) {
+                                            Text(
+                                                text = item.category,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.primary
+                                            )
+                                            Text(
+                                                text = item.title,
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                fontWeight = FontWeight.Medium,
+                                                color = titleInk
+                                            )
+                                            Text(
+                                                text = item.subtitle,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = subInk,
+                                                maxLines = 2,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
+                                        Icon(
+                                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                            contentDescription = null,
+                                            tint = subInk
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
                         .verticalScroll(rememberScrollState())
                         .padding(vertical = 8.dp)
                 ) {
@@ -767,13 +895,21 @@ fun MainScreen(
                         shape = navShape, colors = navColors, modifier = navMod
                     )
 
-                    NavigationDrawerItem(
-                        label = { Text("设置", fontSize = 14.5.sp, fontWeight = FontWeight.Normal) },
-                        icon = { DrawerLineIcon(DrawerIconKind.GEAR, itemIconInk) },
-                        selected = false,
-                        onClick = { openFromDrawer { viewModel.openSettings() } },
-                        shape = navShape, colors = navColors, modifier = navMod
-                    )
+                }
+                }
+                DrawerSettingsSearchBar(
+                    query = drawerSearchQuery,
+                    onQueryChange = { drawerSearchQuery = it },
+                    onClear = { drawerSearchQuery = "" },
+                    onSettingsClick = {
+                        drawerKeyboard?.hide()
+                        drawerSearchQuery = ""
+                        openFromDrawer {
+                            pendingSettingsSection = null
+                            viewModel.openSettings()
+                        }
+                    }
+                )
                 }
             }
         }
@@ -820,31 +956,16 @@ fun MainScreen(
                 TopOverlayScreen.SETTINGS -> {
                     SettingsScreen(
                         state = state,
+                        viewModel = viewModel,
                         snackbarHostState = snackbarHostState,
-                        onBack = back { viewModel.closeSettings() },
+                        initialScrollTarget = pendingSettingsSection,
+                        onConsumeScrollTarget = { pendingSettingsSection = null },
+                        onBack = back {
+                            pendingSettingsSection = null
+                            viewModel.closeSettings()
+                        },
                         onUpdatePreferences = { viewModel.updatePreferences(it) },
-                        onClearAttachmentCache = { viewModel.clearAttachmentCache(context.cacheDir) },
-                        onNavigateDestination = { dest ->
-                            when (dest) {
-                                SettingsDestination.SWIPE_LINE -> showSwipeLinePage = true
-                                SettingsDestination.DRAWER_MODE -> showDrawerModePage = true
-                                SettingsDestination.ACCOUNT_SETTINGS -> showAccountSettings = true
-                                SettingsDestination.MANAGE_ACCOUNTS -> showManageAccounts = true
-                                SettingsDestination.ADMIN_USER_SETTINGS -> {
-                                    adminSettingsInitialTab = 0
-                                    viewModel.openAdminSystemSettings()
-                                }
-                                SettingsDestination.ADMIN_ACCOUNT_SETTINGS -> {
-                                    adminSettingsInitialTab = 1
-                                    viewModel.openAdminSystemSettings()
-                                }
-                                SettingsDestination.ADMIN_IP_BLACKLIST -> {
-                                    adminSettingsInitialTab = 2
-                                    viewModel.openAdminSystemSettings()
-                                }
-                                else -> Unit
-                            }
-                        }
+                        onClearAttachmentCache = { viewModel.clearAttachmentCache(context.cacheDir) }
                     )
                 }
                 TopOverlayScreen.SENT_DETAIL -> {
@@ -2143,144 +2264,93 @@ private fun SentMailDetailScreen(
 @Composable
 private fun SettingsScreen(
     state: JmailUiState,
+    viewModel: JmailViewModel,
     snackbarHostState: SnackbarHostState,
+    initialScrollTarget: SettingsDestination? = null,
+    onConsumeScrollTarget: () -> Unit = {},
     onBack: () -> Unit,
     onUpdatePreferences: (AppPreferences) -> Unit,
-    onClearAttachmentCache: () -> Unit,
-    onNavigateDestination: (SettingsDestination) -> Unit = {}
+    onClearAttachmentCache: () -> Unit
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val prefs = state.appPreferences
-    val isAdmin = state.session.authMode == AuthMode.ADMIN
     val scrollState = rememberScrollState()
-    val keyboard = LocalSoftwareKeyboardController.current
-    var searchQuery by remember { mutableStateOf("") }
-    var pendingLocalTarget by remember { mutableStateOf<SettingsDestination?>(null) }
     val sectionOffsets = remember { mutableMapOf<SettingsDestination, Int>() }
-    val matches = remember(searchQuery, isAdmin) { SettingsSearchIndex.search(searchQuery, isAdmin) }
+    val accountId = remember(state.session) { viewModel.currentBackupAccountId() }
+    val timeFmt = remember { SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()) }
 
-    LaunchedEffect(pendingLocalTarget, searchQuery) {
-        val target = pendingLocalTarget ?: return@LaunchedEffect
-        if (searchQuery.isBlank()) {
-            withFrameNanos {}
-            sectionOffsets[target]?.let { scrollState.animateScrollTo(it) }
-            pendingLocalTarget = null
+    var pendingImportPayload by remember { mutableStateOf<String?>(null) }
+    var pendingImportPreview by remember { mutableStateOf<SettingsImportPreview?>(null) }
+    var pendingImportSource by remember { mutableStateOf("") }
+    var showCloudListDialog by remember { mutableStateOf(false) }
+
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val payload = viewModel.exportSettingsJson()
+        scope.launch {
+            val res = withContext(Dispatchers.IO) {
+                runCatching {
+                    context.contentResolver.openOutputStream(uri)?.use { it.write(payload.toByteArray(Charsets.UTF_8)); it.flush() }
+                        ?: error("无法打开写入流")
+                }
+            }
+            viewModel.notifySettingsMessage(res.fold({ "已导出本地设置文件" }, { "本地导出失败：${it.message ?: "写入异常"}" }))
         }
+    }
+
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val res = withContext(Dispatchers.IO) {
+                runCatching {
+                    val maxBytes = 512 * 1024
+                    context.contentResolver.openInputStream(uri)?.use { ins ->
+                        val buf = java.io.ByteArrayOutputStream()
+                        val chunk = ByteArray(8192)
+                        var total = 0
+                        while (true) {
+                            val n = ins.read(chunk)
+                            if (n <= 0) break
+                            total += n
+                            require(total <= maxBytes) { "文件过大（超过 512 KB）" }
+                            buf.write(chunk, 0, n)
+                        }
+                        buf.toString("UTF-8")
+                    } ?: error("无法读取所选文件")
+                }
+            }
+            res.onSuccess { raw ->
+                viewModel.previewSettingsImport(raw).onSuccess { preview ->
+                    pendingImportPayload = raw; pendingImportPreview = preview; pendingImportSource = "本地文件"
+                }.onFailure { viewModel.notifySettingsMessage("文件校验失败：${it.message ?: "格式无效"}，已保持原设置") }
+            }.onFailure { viewModel.notifySettingsMessage("读取本地文件失败：${it.message ?: "无法读取"}") }
+        }
+    }
+
+    LaunchedEffect(initialScrollTarget) {
+        val target = initialScrollTarget ?: return@LaunchedEffect
+        withFrameNanos {}
+        sectionOffsets[target]?.let { scrollState.animateScrollTo(it) }
+        onConsumeScrollTarget()
     }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = { JmailSnackbarHost(snackbarHostState) },
         topBar = {
             MyTopAppBar(
                 title = "设置",
-                onBack = {
-                    if (searchQuery.isNotBlank()) {
-                        keyboard?.hide()
-                        searchQuery = ""
-                    } else onBack()
-                }
-            )
-        },
-        bottomBar = {
-            SettingsBottomSearchBar(
-                query = searchQuery,
-                onQueryChange = { searchQuery = it },
-                onClear = { searchQuery = "" },
-                onSettingsIconClick = {
-                    keyboard?.hide()
-                    searchQuery = ""
-                    onNavigateDestination(
-                        if (isAdmin) SettingsDestination.ADMIN_USER_SETTINGS
-                        else SettingsDestination.ACCOUNT_SETTINGS
-                    )
-                }
+                onBack = onBack
             )
         }
     ) { innerPadding ->
-        if (searchQuery.isNotBlank()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                if (matches.isEmpty()) {
-                    Box(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "未找到匹配的设置项",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                } else {
-                    matches.forEach { item ->
-                        Surface(
-                            shape = JmailTokens.current.sRd16,
-                            color = MaterialTheme.colorScheme.surface,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(JmailTokens.current.sRd16)
-                                .clickable {
-                                    keyboard?.hide()
-                                    searchQuery = ""
-                                    when (item.destination) {
-                                        SettingsDestination.APPEARANCE,
-                                        SettingsDestination.CACHE,
-                                        SettingsDestination.SERVER_INFO -> pendingLocalTarget = item.destination
-                                        else -> onNavigateDestination(item.destination)
-                                    }
-                                }
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                Column(
-                                    modifier = Modifier.weight(1f),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    Text(
-                                        text = item.category,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
-                                    Text(
-                                        text = item.title,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = FontWeight.Medium,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                    Text(
-                                        text = item.subtitle,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 2,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        } else {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
                 .verticalScroll(scrollState)
-                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp),
+                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // Card 1: Display & Reading preferences
@@ -2353,169 +2423,166 @@ private fun SettingsScreen(
                 }
             }
 
-            // Card 2: Cache management
+            // Card 2: Settings local & cloud backup / import / export (4 items)
             Surface(
-                shape = JmailTokens.current.sRd16,
-                color = MaterialTheme.colorScheme.surface,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .onGloballyPositioned { sectionOffsets[SettingsDestination.CACHE] = it.positionInParent().y.toInt() }
-                    .clip(JmailTokens.current.sRd16)
-                    .clickable(onClick = onClearAttachmentCache)
+                shape = JmailTokens.current.sRd16, color = MaterialTheme.colorScheme.surface,
+                modifier = Modifier.fillMaxWidth().onGloballyPositioned { sectionOffsets[SettingsDestination.BACKUP_SYNC] = it.positionInParent().y.toInt() }
             ) {
-                Row(
-                    modifier = Modifier.padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Default.CleaningServices, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    Spacer(modifier = Modifier.width(14.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("清理附件缓存", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                        Text(
-                            text = "清理打开或分享附件时写入本机的临时文件",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("设置导入导出与云端备份", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                            Text("云端账号：$accountId · 凭据与设备圆角不导出", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        if (state.cloudBackupBusy) CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                    }
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SettingsBackupActionTile("本地导入", Icons.Default.Download, !state.cloudBackupBusy, { importLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) }, Modifier.weight(1f))
+                        SettingsBackupActionTile("本地导出", Icons.Default.Upload, !state.cloudBackupBusy, { exportLauncher.launch("jmail-settings-${SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())}.json") }, Modifier.weight(1f))
+                    }
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SettingsBackupActionTile("云端导入", Icons.Default.CloudDownload, !state.cloudBackupBusy, { showCloudListDialog = true; viewModel.loadCloudBackupList() }, Modifier.weight(1f))
+                        SettingsBackupActionTile("云端备份", Icons.Default.CloudUpload, !state.cloudBackupBusy, { viewModel.uploadCloudBackup() }, Modifier.weight(1f))
                     }
                 }
             }
 
-            // Card 3: Site announcement & server info
+            // Card 3: Cache management
             Surface(
-                shape = JmailTokens.current.sRd16,
-                color = MaterialTheme.colorScheme.surface,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .onGloballyPositioned { sectionOffsets[SettingsDestination.SERVER_INFO] = it.positionInParent().y.toInt() }
+                shape = JmailTokens.current.sRd16, color = MaterialTheme.colorScheme.surface,
+                modifier = Modifier.fillMaxWidth().onGloballyPositioned { sectionOffsets[SettingsDestination.CACHE] = it.positionInParent().y.toInt() }.clip(JmailTokens.current.sRd16).clickable(onClick = onClearAttachmentCache)
             ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
+                Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.CleaningServices, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Spacer(modifier = Modifier.width(14.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("清理附件缓存", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                        Text("清理打开或分享附件时写入本机的临时文件", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+
+            // Card 4: Site announcement & server info
+            Surface(
+                shape = JmailTokens.current.sRd16, color = MaterialTheme.colorScheme.surface,
+                modifier = Modifier.fillMaxWidth().onGloballyPositioned { sectionOffsets[SettingsDestination.SERVER_INFO] = it.positionInParent().y.toInt() }
+            ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("服务器与站点信息", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                     Text("应用版本：Jmail v1.1.0 (com.jpedu.mail)", style = MaterialTheme.typography.bodySmall)
                     Text("接口地址：${state.session.baseUrl}", style = MaterialTheme.typography.bodySmall)
-                    val domains = state.availableDomains.joinToString(", ")
-                    Text("可用域名：$domains", style = MaterialTheme.typography.bodySmall)
-                    val contact = state.openSettings?.adminContact?.takeIf { it.isNotBlank() }
-                    if (contact != null) {
-                        Text("管理员联系：$contact", style = MaterialTheme.typography.bodySmall)
-                    }
-                    val announcement = state.openSettings?.announcement?.takeIf { it.isNotBlank() }
-                    if (announcement != null) {
+                    Text("可用域名：${state.availableDomains.joinToString(", ")}", style = MaterialTheme.typography.bodySmall)
+                    state.openSettings?.adminContact?.takeIf { it.isNotBlank() }?.let { Text("管理员联系：$it", style = MaterialTheme.typography.bodySmall) }
+                    state.openSettings?.announcement?.takeIf { it.isNotBlank() }?.let { ann ->
                         Spacer(modifier = Modifier.height(4.dp))
-                        Surface(
-                            shape = JmailTokens.current.sRd10,
-                            color = MaterialTheme.colorScheme.surfaceVariant,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(
-                                text = "站点公告：${announcement.replace(Regex("<[^>]+>"), "").trim()}",
-                                style = MaterialTheme.typography.bodySmall,
-                                modifier = Modifier.padding(10.dp)
-                            )
+                        Surface(shape = JmailTokens.current.sRd10, color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth()) {
+                            Text("站点公告：${ann.replace(Regex("<[^>]+>"), "").trim()}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(10.dp))
                         }
                     }
                 }
             }
         }
+    }
+
+    if (showCloudListDialog) {
+        AlertDialog(
+            onDismissRequest = { showCloudListDialog = false },
+            title = { Text("选择云端备份", style = MaterialTheme.typography.titleMedium) },
+            text = {
+                Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("账号 ID：$accountId", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    when {
+                        state.cloudBackupListLoading -> Box(Modifier.fillMaxWidth().padding(vertical = 20.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(26.dp), strokeWidth = 2.dp) }
+                        state.cloudBackupError != null -> Text(state.cloudBackupError, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                        state.cloudBackupItems.isEmpty() -> Text("云端暂无该账号的备份记录", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        else -> Column(Modifier.fillMaxWidth().heightIn(max = 210.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            state.cloudBackupItems.forEachIndexed { idx, item ->
+                                val lbl = if (item.timestampMs > 0L) timeFmt.format(Date(item.timestampMs)) else item.key
+                                Surface(
+                                    shape = JmailTokens.current.sRd12, color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                                    modifier = Modifier.fillMaxWidth().clip(JmailTokens.current.sRd12).clickable(enabled = !state.cloudBackupBusy) {
+                                        viewModel.fetchCloudBackupForPreview(item.key) { raw, prev ->
+                                            showCloudListDialog = false; pendingImportPayload = raw; pendingImportPreview = prev; pendingImportSource = "云端备份"
+                                        }
+                                    }
+                                ) {
+                                    Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Column(Modifier.weight(1f)) {
+                                            Text(if (idx == 0) "$lbl（最新）" else lbl, style = MaterialTheme.typography.bodyMedium, fontWeight = if (idx == 0) FontWeight.SemiBold else FontWeight.Normal)
+                                            Text("${item.size} B", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        }
+                                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { viewModel.loadCloudBackupList() }) { Text("刷新") } },
+            dismissButton = { TextButton(onClick = { showCloudListDialog = false }) { Text("关闭") } }
+        )
+    }
+
+    val preview = pendingImportPreview; val rawPayload = pendingImportPayload
+    if (preview != null && rawPayload != null) {
+        val ts = preview.exportedAt?.let { timeFmt.format(Date(it)) } ?: "未记录"
+        AlertDialog(
+            onDismissRequest = { pendingImportPayload = null; pendingImportPreview = null },
+            title = { Text("导入预览（$pendingImportSource）", style = MaterialTheme.typography.titleMedium) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("版本：v${preview.schemaVersion} · 导出时间：$ts", style = MaterialTheme.typography.bodySmall)
+                    Text("模块：${preview.sections.joinToString("、")}", style = MaterialTheme.typography.bodySmall)
+                    Text("设置项：${preview.totalKeys} 项（预计变更 ${preview.changedKeys} 项）", style = MaterialTheme.typography.bodySmall)
+                    Text("凭据与设备圆角不会覆盖；导入后可一键撤销恢复原设置。", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    val src = pendingImportSource; pendingImportPayload = null; pendingImportPreview = null
+                    viewModel.commitSettingsImport(rawPayload, src)
+                }) { Text("确认导入") }
+            },
+            dismissButton = { TextButton(onClick = { pendingImportPayload = null; pendingImportPreview = null }) { Text("取消") } }
+        )
+    }
+}
+
+@Composable
+private fun SettingsBackupActionTile(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        shape = JmailTokens.current.sRd12, color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = if (enabled) 0.7f else 0.35f),
+        modifier = modifier.height(44.dp).clip(JmailTokens.current.sRd12).clickable(enabled = enabled, onClick = onClick)
+    ) {
+        Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+            Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(label, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
 
 @Composable
-private fun SettingsBottomSearchBar(
-    query: String,
-    onQueryChange: (String) -> Unit,
-    onClear: () -> Unit,
-    onSettingsIconClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.background)
-            .navigationBarsPadding()
-            .imePadding()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Surface(
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 1.dp,
-            shadowElevation = 1.dp,
-            modifier = Modifier
-                .weight(1f)
-                .height(48.dp)
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Search,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp)
-                )
-                Box(
-                    modifier = Modifier.weight(1f),
-                    contentAlignment = Alignment.CenterStart
-                ) {
-                    if (query.isEmpty()) {
-                        Text(
-                            text = "搜索设置",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
+private fun DrawerSettingsSearchBar(query: String, onQueryChange: (String) -> Unit, onClear: () -> Unit, onSettingsClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().imePadding().padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f), modifier = Modifier.size(44.dp).clip(CircleShape).clickable(onClick = onSettingsClick)) {
+            Box(contentAlignment = Alignment.Center) { Icon(Icons.Default.Settings, "设置", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(21.dp)) }
+        }
+        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f), modifier = Modifier.weight(1f).height(44.dp)) {
+            Row(Modifier.fillMaxSize().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.Default.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(19.dp))
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                    if (query.isEmpty()) Text("搜索设置", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     BasicTextField(
-                        value = query,
-                        onValueChange = onQueryChange,
-                        singleLine = true,
-                        textStyle = MaterialTheme.typography.bodyMedium.copy(
-                            color = MaterialTheme.colorScheme.onSurface
-                        ),
+                        value = query, onValueChange = onQueryChange, singleLine = true,
+                        textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
                         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
-                if (query.isNotEmpty()) {
-                    IconButton(onClick = onClear, modifier = Modifier.size(32.dp)) {
-                        Icon(
-                            imageVector = Icons.Default.Clear,
-                            contentDescription = "清空搜索",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                }
-            }
-        }
-        Surface(
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 1.dp,
-            shadowElevation = 1.dp,
-            modifier = Modifier
-                .size(48.dp)
-                .clip(CircleShape)
-                .clickable(onClick = onSettingsIconClick)
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = Icons.Default.Settings,
-                    contentDescription = "快捷设置",
-                    tint = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.size(22.dp)
-                )
+                if (query.isNotEmpty()) IconButton(onClick = onClear, modifier = Modifier.size(28.dp)) { Icon(Icons.Default.Clear, "清空搜索", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(17.dp)) }
             }
         }
     }
@@ -2595,16 +2662,46 @@ private fun AccountIdentityColumn(
     isAdmin: Boolean,
     modifier: Modifier = Modifier
 ) {
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val badgeBg = if (dark) {
+        Brush.verticalGradient(listOf(Color(0xFF213C63), Color(0xFF162B47)))
+    } else {
+        Brush.verticalGradient(listOf(Color(0xFFF3F8FF), Color(0xFFD6E6FF)))
+    }
+    val badgeBorder = if (dark) Color(0xFF4A7BB8) else Color(0xFFA9C8FA)
+    val badgeText = if (dark) Color(0xFFE5F0FF) else Color(0xFF0E1B2E)
     Column(modifier = modifier) {
-        Text(
-            text = name,
-            fontSize = 20.sp,
-            lineHeight = 25.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = name,
+                fontSize = 20.sp,
+                lineHeight = 25.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false)
+            )
+            Box(
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(badgeBg)
+                    .border(0.8.dp, badgeBorder, CircleShape)
+                    .padding(horizontal = 9.dp, vertical = 2.dp)
+            ) {
+                Text(
+                    text = if (isAdmin) "Admin" else "JWT",
+                    fontSize = 11.sp,
+                    lineHeight = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = badgeText,
+                    maxLines = 1
+                )
+            }
+        }
         Spacer(modifier = Modifier.height(2.dp))
         Text(
             text = email,
@@ -2614,17 +2711,31 @@ private fun AccountIdentityColumn(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
-        Spacer(modifier = Modifier.height(7.dp))
-        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
-            Text(
-                text = if (isAdmin) "Admin" else "JWT",
-                fontSize = 11.5.sp,
-                lineHeight = 15.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
-            )
-        }
+    }
+}
+
+@Composable
+private fun JBrandBadgeIcon(sizeDp: androidx.compose.ui.unit.Dp = 18.dp) {
+    Canvas(modifier = Modifier.size(sizeDp)) {
+        val w = size.width
+        val h = size.height
+        val sw = w * 0.19f
+        val stroke = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        // Top bar (red -> yellow)
+        drawLine(Color(0xFFEA4335), Offset(w * 0.28f, h * 0.16f), Offset(w * 0.56f, h * 0.16f), strokeWidth = sw, cap = StrokeCap.Round)
+        drawLine(Color(0xFFFBBC05), Offset(w * 0.54f, h * 0.16f), Offset(w * 0.76f, h * 0.16f), strokeWidth = sw, cap = StrokeCap.Round)
+        // Stem (blue)
+        drawLine(Color(0xFF4285F4), Offset(w * 0.62f, h * 0.22f), Offset(w * 0.62f, h * 0.62f), strokeWidth = sw, cap = StrokeCap.Round)
+        // Bottom hook arc (green -> blue)
+        drawArc(
+            color = Color(0xFF34A853),
+            startAngle = 0f,
+            sweepAngle = 155f,
+            useCenter = false,
+            topLeft = Offset(w * 0.20f, h * 0.44f),
+            size = Size(w * 0.42f, h * 0.42f),
+            style = stroke
+        )
     }
 }
 
@@ -2772,6 +2883,34 @@ private fun AccountPanelDialog(
                         }
                     }
 
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+                            .height(44.dp)
+                            .clip(CircleShape)
+                            .clickable(onClick = onOpenAccountSettings)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            JBrandBadgeIcon(18.dp)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = if (isAdmin) "管理当前账号" else "管理当前邮箱",
+                                fontSize = 14.5.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+
                     AnimatedVisibility(
                         visible = accountsExpanded,
                         enter = expandVertically(animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing)) + fadeIn(animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing)),
@@ -2830,18 +2969,7 @@ private fun AccountPanelDialog(
                         }
                     }
 
-                    HorizontalDivider(thickness = 2.dp, color = gapColor)
-                    AccountPanelActionRow(
-                        label = if (isAdmin) "管理当前账号" else "管理当前邮箱",
-                        onClick = onOpenAccountSettings
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.AccountCircle,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
+
                 }
             }
 

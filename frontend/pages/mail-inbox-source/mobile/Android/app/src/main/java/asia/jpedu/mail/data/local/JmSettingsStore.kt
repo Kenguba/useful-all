@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import asia.jpedu.mail.data.persistence.ExportableSettings
 import asia.jpedu.mail.data.persistence.KeyValueStore
+import asia.jpedu.mail.data.persistence.SettingsImportPreview
 import asia.jpedu.mail.data.persistence.SettingsStorageStrategy
 import asia.jpedu.mail.data.persistence.SharedPrefsKeyValueStore
 import asia.jpedu.mail.data.persistence.UndoableMemento
@@ -76,6 +77,7 @@ class JmSettingsStore(
         strategy.applyBatch(changes, forceFullSnapshot)
 
     override fun exportJson(): String = strategy.exportJson()
+    override fun previewImport(payload: String): Result<SettingsImportPreview> = strategy.previewImport(payload)
     override fun importJson(payload: String): Result<Unit> = strategy.importJson(payload)
     override fun canUndo(): Boolean = strategy.canUndo()
     override fun undo(): Boolean = strategy.undo()

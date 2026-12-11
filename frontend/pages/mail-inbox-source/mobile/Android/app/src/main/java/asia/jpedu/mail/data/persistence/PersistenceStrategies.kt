@@ -11,9 +11,12 @@ interface PersistenceStrategy<T> {
     fun clear()
 }
 
+data class SettingsImportPreview(val schemaVersion: Int, val exportedAt: Long?, val totalKeys: Int, val changedKeys: Int, val sections: List<String>)
+
 /** ISP 接口隔离：仅设置命名空间实现导入导出，缓存绝不实现。 */
 interface ExportableSettings {
     fun exportJson(): String
+    fun previewImport(payload: String): Result<SettingsImportPreview>
     fun importJson(payload: String): Result<Unit>
 }
 
@@ -158,14 +161,46 @@ class SettingsStorageStrategy(
         mergeInto(merged, root())
         val clean = sanitize(merged)
         clean.put("schemaVersion", SCHEMA_VERSION)
+        clean.put("exportedAt", System.currentTimeMillis())
         return clean.toString(2)
+    }
+
+    private fun parseVersion(parsed: JSONObject): Int {
+        if (!parsed.has("schemaVersion")) return SCHEMA_VERSION
+        val v = parsed.opt("schemaVersion")
+        require(v is Number && v.toInt() in 1..SCHEMA_VERSION) { "不支持的配置版本: $v" }
+        return v.toInt()
+    }
+
+    @Synchronized
+    override fun previewImport(payload: String): Result<SettingsImportPreview> = runCatching {
+        val parsed = JSONObject(payload.trim())
+        val version = parseVersion(parsed)
+        val exportedAt = parsed.optLong("exportedAt", 0L).takeIf { it > 0L }
+        val clean = sanitize(parsed)
+        val flatNew = LinkedHashMap<String, Any?>()
+        flattenLeaves(clean, "", flatNew)
+        require(flatNew.isNotEmpty()) { "配置内容为空或不含可导入项" }
+        val cur = deepCopy(defaults).also { mergeInto(it, root()) }
+        var changed = 0
+        for ((k, v) in flatNew) {
+            if (find(cur, k)?.toString() != v?.toString()) changed++
+        }
+        val sections = buildList {
+            if (clean.has("ui")) add("外观与侧栏手势")
+            if (clean.has("pages")) add("单页分界线")
+            if (clean.has("preferences") || clean.has("themeMode") || clean.has("pageSize")) add("阅读与偏好")
+            if (isEmpty()) add("通用设置")
+        }
+        SettingsImportPreview(version, exportedAt, flatNew.size, changed, sections)
     }
 
     @Synchronized
     override fun importJson(payload: String): Result<Unit> = runCatching {
         val parsed = JSONObject(payload.trim())
-        val version = parsed.optInt("schemaVersion", SCHEMA_VERSION)
-        require(version in 1..SCHEMA_VERSION) { "不支持的配置版本: $version" }
+        parseVersion(parsed)
+        val clean = sanitize(parsed)
+        require(countLeaves(clean) > 0) { "配置内容为空或不含可导入项" }
         val r = root()
         memento.recordBeforeBatchChange(
             oldValues = emptyMap(),
@@ -173,7 +208,7 @@ class SettingsStorageStrategy(
             forceFullSnapshot = true,
             fullSnapshotProvider = { r.toString() }
         )
-        save(parsed)
+        save(clean)
     }
 
     override fun canUndo(): Boolean = memento.canUndo()
@@ -221,6 +256,17 @@ class SettingsStorageStrategy(
             cur = cur.optJSONObject(seg) ?: JSONObject().also { cur.put(seg, it) }
         }
         cur.put(segs.last(), value)
+    }
+
+    private fun flattenLeaves(obj: JSONObject, prefix: String, out: MutableMap<String, Any?>) {
+        val it = obj.keys()
+        while (it.hasNext()) {
+            val k = it.next()
+            if (k == "schemaVersion" || k == "exportedAt") continue
+            val path = if (prefix.isEmpty()) k else "$prefix.$k"
+            val v = obj.opt(k)
+            if (v is JSONObject) flattenLeaves(v, path, out) else if (v != null && v !== JSONObject.NULL) out[path] = v
+        }
     }
 
     private fun countLeaves(obj: JSONObject): Int {
@@ -275,7 +321,9 @@ class SettingsStorageStrategy(
         private val FORBIDDEN_KEYS = setOf(
             "admin_password", "adminpassword", "address_jwt", "addressjwt",
             "custom_auth", "customauth", "saved_accounts", "savedaccounts",
-            "password", "token", "jwt", "fcm_u", "secret"
+            "password", "token", "jwt", "fcm_u", "secret",
+            "device_corner", "devicecorner", "radius_dp", "radiusdp",
+            "backup_token", "backuptoken", "exportedat"
         )
     }
 }
