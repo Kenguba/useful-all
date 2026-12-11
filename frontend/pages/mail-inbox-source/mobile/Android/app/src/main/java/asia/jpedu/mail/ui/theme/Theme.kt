@@ -90,6 +90,7 @@ val AvatarPalette = listOf(
 data class JmailStylePack(
     val rd6: Dp = 6.dp,
     val rd10: Dp = 10.dp,
+    val rd12: Dp = 12.dp,
     val rd16: Dp = 16.dp,
     val rd18: Dp = 18.dp,
     val rd24: Dp = 24.dp,
@@ -108,6 +109,7 @@ data class JmailStylePack(
 ) {
     val sRd6 = RoundedCornerShape(rd6)
     val sRd10 = RoundedCornerShape(rd10)
+    val sRd12 = RoundedCornerShape(rd12)
     val sRd16 = RoundedCornerShape(rd16)
     val sRd18 = RoundedCornerShape(rd18)
     val sRd24 = RoundedCornerShape(rd24)
