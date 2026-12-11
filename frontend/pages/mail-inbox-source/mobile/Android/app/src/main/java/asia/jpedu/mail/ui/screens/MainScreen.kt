@@ -58,7 +58,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.graphics.SolidColor
@@ -2488,43 +2487,86 @@ private fun SettingsScreen(
     }
 
     if (showCloudListDialog) {
-        AlertDialog(
-            onDismissRequest = { showCloudListDialog = false },
-            title = { Text("选择云端备份", style = MaterialTheme.typography.titleMedium) },
-            text = {
-                Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("账号 ID：$accountId", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    when {
-                        state.cloudBackupListLoading -> Box(Modifier.fillMaxWidth().padding(vertical = 20.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(26.dp), strokeWidth = 2.dp) }
-                        state.cloudBackupError != null -> Text(state.cloudBackupError, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-                        state.cloudBackupItems.isEmpty() -> Text("云端暂无该账号的备份记录", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        else -> Column(Modifier.fillMaxWidth().heightIn(max = 210.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            state.cloudBackupItems.forEachIndexed { idx, item ->
-                                val lbl = if (item.timestampMs > 0L) timeFmt.format(Date(item.timestampMs)) else item.key
-                                Surface(
-                                    shape = JmailTokens.current.sRd12, color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-                                    modifier = Modifier.fillMaxWidth().clip(JmailTokens.current.sRd12).clickable(enabled = !state.cloudBackupBusy) {
-                                        viewModel.fetchCloudBackupForPreview(item.key) { raw, prev ->
-                                            showCloudListDialog = false; pendingImportPayload = raw; pendingImportPreview = prev; pendingImportSource = "云端备份"
-                                        }
+        val cs = MaterialTheme.colorScheme
+        val tk = JmailTokens.current
+        JmailDialog(onDismiss = { showCloudListDialog = false }) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Surface(shape = tk.sRd16, color = cs.secondaryContainer, modifier = Modifier.size(48.dp)) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(Icons.Default.CloudDownload, null, tint = cs.primary, modifier = Modifier.size(24.dp))
+                    }
+                }
+                Column(Modifier.weight(1f)) {
+                    Text("选择云端备份", fontSize = 20.sp, lineHeight = 25.sp, fontWeight = FontWeight.SemiBold, color = cs.onSurface)
+                    Spacer(Modifier.height(3.dp))
+                    Text(accountId, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            Spacer(Modifier.height(20.dp))
+            when {
+                state.cloudBackupListLoading -> Box(Modifier.fillMaxWidth().padding(vertical = 24.dp), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(Modifier.size(26.dp), strokeWidth = 2.dp, color = cs.primary)
+                }
+                state.cloudBackupError != null -> Text(state.cloudBackupError, style = MaterialTheme.typography.bodySmall, color = cs.error, modifier = Modifier.padding(vertical = 8.dp))
+                state.cloudBackupItems.isEmpty() -> Text("云端暂无该账号的备份记录", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
+                else -> {
+                    Column(Modifier.fillMaxWidth().heightIn(max = 260.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        state.cloudBackupItems.forEachIndexed { idx, item ->
+                            val isLatest = idx == 0
+                            val lbl = if (item.timestampMs > 0L) timeFmt.format(Date(item.timestampMs)) else item.key
+                            Surface(
+                                shape = tk.sRd18,
+                                color = if (isLatest) cs.secondaryContainer else cs.surface,
+                                border = if (isLatest) null else BorderStroke(1.dp, cs.outlineVariant),
+                                modifier = Modifier.fillMaxWidth().clip(tk.sRd18).clickable(enabled = !state.cloudBackupBusy) {
+                                    viewModel.fetchCloudBackupForPreview(item.key) { raw, prev ->
+                                        showCloudListDialog = false; pendingImportPayload = raw; pendingImportPreview = prev; pendingImportSource = "云端备份"
                                     }
-                                ) {
-                                    Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        Column(Modifier.weight(1f)) {
-                                            Text(if (idx == 0) "$lbl（最新）" else lbl, style = MaterialTheme.typography.bodyMedium, fontWeight = if (idx == 0) FontWeight.SemiBold else FontWeight.Normal)
-                                            Text("${item.size} B", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            ) {
+                                Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    Box(Modifier.size(9.dp).clip(CircleShape).background(if (isLatest) cs.primary else cs.outlineVariant))
+                                    Column(Modifier.weight(1f)) {
+                                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            Text(lbl, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, color = if (isLatest) cs.onSecondaryContainer else cs.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                                            if (isLatest) {
+                                                Box(Modifier.clip(CircleShape).background(cs.primary).padding(horizontal = 8.dp, vertical = 2.dp)) {
+                                                    Text("最新", fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold, color = cs.onPrimary)
+                                                }
+                                            }
                                         }
-                                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Spacer(Modifier.height(3.dp))
+                                        Text("${item.size} B", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
                                     }
+                                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = cs.onSurfaceVariant, modifier = Modifier.size(20.dp))
                                 }
                             }
                         }
                     }
+                    Spacer(Modifier.height(10.dp))
+                    Text("点任意一条预览并恢复该备份", style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
                 }
-            },
-            confirmButton = { TextButton(onClick = { viewModel.loadCloudBackupList() }) { Text("刷新") } },
-            dismissButton = { TextButton(onClick = { showCloudListDialog = false }) { Text("关闭") } }
-        )
+            }
+            Spacer(Modifier.height(20.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Surface(
+                    shape = CircleShape, color = cs.surface, border = BorderStroke(1.dp, cs.outlineVariant),
+                    modifier = Modifier.weight(1f).height(44.dp).clip(CircleShape).clickable { showCloudListDialog = false }
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text("关闭", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = cs.onSurface)
+                    }
+                }
+                Surface(
+                    shape = CircleShape, color = if (state.cloudBackupListLoading) cs.primary.copy(alpha = 0.6f) else cs.primary,
+                    modifier = Modifier.weight(1f).height(44.dp).clip(CircleShape).clickable(enabled = !state.cloudBackupListLoading) { viewModel.loadCloudBackupList() }
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text("刷新", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = cs.onPrimary)
+                    }
+                }
+            }
+        }
     }
 
     val preview = pendingImportPreview; val rawPayload = pendingImportPayload
@@ -2569,8 +2611,8 @@ private fun SettingsBackupActionTile(label: String, icon: androidx.compose.ui.gr
 @Composable
 private fun DrawerSettingsSearchBar(query: String, onQueryChange: (String) -> Unit, onClear: () -> Unit, onSettingsClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().imePadding().padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f), modifier = Modifier.size(44.dp).clip(CircleShape).clickable(onClick = onSettingsClick)) {
-            Box(contentAlignment = Alignment.Center) { Icon(Icons.Default.Settings, "设置", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(21.dp)) }
+        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f), modifier = Modifier.size(44.dp).clip(CircleShape).clickable(onClickLabel = "设置", onClick = onSettingsClick)) {
+            Box(contentAlignment = Alignment.Center) { DrawerLineIcon(DrawerIconKind.GEAR, MaterialTheme.colorScheme.onSurfaceVariant, 21.dp) }
         }
         Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f), modifier = Modifier.weight(1f).height(44.dp)) {
             Row(Modifier.fillMaxSize().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -2674,37 +2716,15 @@ private fun AccountIdentityColumn(
     val badgeBorder = if (dark) Color(0xFF4A7BB8) else Color(0xFFA9C8FA)
     val badgeText = if (dark) Color(0xFFE5F0FF) else Color(0xFF0E1B2E)
     Column(modifier = modifier) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(
-                text = name,
-                fontSize = 20.sp,
-                lineHeight = 25.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false)
-            )
-            Box(
-                modifier = Modifier
-                    .clip(CircleShape)
-                    .background(badgeBg)
-                    .border(0.8.dp, badgeBorder, CircleShape)
-                    .padding(horizontal = 9.dp, vertical = 2.dp)
-            ) {
-                Text(
-                    text = if (isAdmin) "Admin" else "JWT",
-                    fontSize = 11.sp,
-                    lineHeight = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = badgeText,
-                    maxLines = 1
-                )
-            }
-        }
+        Text(
+            text = name,
+            fontSize = 20.sp,
+            lineHeight = 25.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
         Spacer(modifier = Modifier.height(2.dp))
         Text(
             text = email,
@@ -2714,31 +2734,42 @@ private fun AccountIdentityColumn(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
+        Spacer(modifier = Modifier.height(6.dp))
+        Box(
+            modifier = Modifier
+                .clip(CircleShape)
+                .background(badgeBg)
+                .border(0.8.dp, badgeBorder, CircleShape)
+                .padding(horizontal = 10.dp, vertical = 2.5.dp)
+        ) {
+            Text(
+                text = if (isAdmin) "Admin" else "JWT",
+                fontSize = 11.5.sp,
+                lineHeight = 15.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = badgeText,
+                maxLines = 1
+            )
+        }
     }
 }
 
 @Composable
-private fun JBrandBadgeIcon(sizeDp: androidx.compose.ui.unit.Dp = 18.dp) {
+private fun JBrandBadgeIcon(sizeDp: androidx.compose.ui.unit.Dp = 20.dp) {
+    val cs = MaterialTheme.colorScheme
+    val bgBrush = Brush.linearGradient(listOf(cs.primary, cs.primary.copy(alpha = 0.84f)))
+    val ink = cs.onPrimary
     Canvas(modifier = Modifier.size(sizeDp)) {
         val w = size.width
         val h = size.height
-        val sw = w * 0.19f
-        val stroke = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round)
-        // Top bar (red -> yellow)
-        drawLine(Color(0xFFEA4335), Offset(w * 0.28f, h * 0.16f), Offset(w * 0.56f, h * 0.16f), strokeWidth = sw, cap = StrokeCap.Round)
-        drawLine(Color(0xFFFBBC05), Offset(w * 0.54f, h * 0.16f), Offset(w * 0.76f, h * 0.16f), strokeWidth = sw, cap = StrokeCap.Round)
-        // Stem (blue)
-        drawLine(Color(0xFF4285F4), Offset(w * 0.62f, h * 0.22f), Offset(w * 0.62f, h * 0.62f), strokeWidth = sw, cap = StrokeCap.Round)
-        // Bottom hook arc (green -> blue)
-        drawArc(
-            color = Color(0xFF34A853),
-            startAngle = 0f,
-            sweepAngle = 155f,
-            useCenter = false,
-            topLeft = Offset(w * 0.20f, h * 0.44f),
-            size = Size(w * 0.42f, h * 0.42f),
-            style = stroke
-        )
+        val cr = w * 0.28f
+        drawRoundRect(brush = bgBrush, cornerRadius = CornerRadius(cr, cr))
+        val path = Path().apply {
+            moveTo(w * 0.64f, h * 0.24f)
+            lineTo(w * 0.64f, h * 0.58f)
+            arcTo(Rect(w * 0.34f, h * 0.43f, w * 0.64f, h * 0.73f), 0f, 160f, false)
+        }
+        drawPath(path, ink, style = Stroke(width = w * 0.135f, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 }
 
@@ -2901,10 +2932,10 @@ private fun AccountPanelDialog(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.Center
                         ) {
-                            JBrandBadgeIcon(18.dp)
+                            JBrandBadgeIcon(20.dp)
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = if (isAdmin) "管理当前账号" else "管理当前邮箱",
+                                text = "管理您的 JMAIL",
                                 fontSize = 14.5.sp,
                                 fontWeight = FontWeight.Medium,
                                 color = MaterialTheme.colorScheme.onSurface,
