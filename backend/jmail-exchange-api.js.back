@@ -3,11 +3,143 @@ const TYPES = /^(video\/|image\/|application\/pdf|application\/zip|text\/|applic
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*" } });
 const err = (code, message, s = 400) => json({ ok: false, error: { code, message } }, s);
 
+// ---- MCP (Streamable HTTP, JSON-RPC 2.0) for the developer's Gemini ----
+const SLOGANS = ["jmail", "jpcard", "anki", "anki 书本制作", "前端game", "后端game", "网页邮箱的输入", "运镜库筛选", "老铁666", "eg深色", "全量修改页面不合规", "工具1208", "美化链式"];
+const TASKS = [
+  { id: 1, slogan: "jmail", title: "持久化", body: "策略模式+增量备忘录：一套存储不同名字分离；设置存储策略（导入导出前端/后端）；页面优化策略（先缓存后台刷新）；增量记最小单位、全量才快照；六大原则对表。直接施工交付完整文件+字节账。基线 af088074，最新包 26.12.11-00011R。" },
+  { id: 2, slogan: "jmail", title: "设置页底部固定搜索", body: "底部固定左搜索框右设置图标，不随列表滚动；搜全部设置索引（热区/圆角/灵敏度等），点结果跳对应页面/位置；索引数据驱动单点维护，新设置项登记即入索引。" },
+  { id: 3, slogan: "jmail", title: "推动主卡圆角", body: "推动主卡左上/左下圆角未贴手机R角。查设备圆角采样值/density换算/钳位/fallback，先回根因证据再修，圆角=设备R角原值不放大。" },
+  { id: 4, slogan: "jmail", title: "侧边栏模式页滑块振动", body: "侧边栏模式页长按进度条圆形滑块拖拽时也要振动，参照滑动分界线页现行滑块手感（灵敏度/热区/ζ/ω）与之统一，跨步门控合并防连震。截图见附件区（侧边栏模式页+分界线页参照）。" },
+];
+const EXT_TYPES = { mp4: "video/mp4", mov: "video/quicktime", webm: "video/webm", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", gif: "image/gif", webp: "image/webp", pdf: "application/pdf", zip: "application/zip", md: "text/markdown", txt: "text/plain", json: "application/json" };
+const TOOLS = [
+  { name: "list_by_slogan", description: "以交接口号为钥匙：按口号查该线最近任务+附件（时间倒序），先报口号再查该线。limit默认20，cursor为上一页返回的next_cursor", inputSchema: { type: "object", properties: { slogan: { type: "string", description: "交接口号，如 jmail" }, limit: { type: "integer", minimum: 1, maximum: 100, default: 20 }, cursor: { type: "string", description: "翻页游标，填上一页 next_cursor" } }, required: ["slogan"], additionalProperties: false } },
+  { name: "list_tasks", description: "按口号列出该线全部待做任务全文（jmail共4件）", inputSchema: { type: "object", properties: { slogan: { type: "string", default: "jmail" } }, additionalProperties: false } },
+  { name: "get_task", description: "按编号取一件待做任务全文", inputSchema: { type: "object", properties: { slogan: { type: "string", default: "jmail", description: "交接口号" }, id: { type: "integer", minimum: 1, maximum: 4, description: "任务编号 1-4" } }, required: ["id"], additionalProperties: false } },
+  { name: "list_files", description: "按口号列出该线附件（截图/录屏/交付文件），时间倒序，支持limit/cursor", inputSchema: { type: "object", properties: { slogan: { type: "string", default: "jmail" }, line: { type: "string", description: "slogan的别名" }, limit: { type: "integer", minimum: 1, maximum: 100, default: 20 }, cursor: { type: "string" } }, additionalProperties: false } },
+  { name: "upload_file", description: "上传附件（交付文件/截图/录屏），单件上限20MB，类型限 video/image/pdf/zip/text/json", inputSchema: { type: "object", properties: { name: { type: "string", description: "文件名含扩展名" }, title: { type: "string", description: "标题说明" }, slogan: { type: "string", default: "jmail", description: "交接口号，文件归该线" }, line: { type: "string", description: "slogan的别名" }, type: { type: "string", description: "MIME类型，可省略按扩展名推断" }, content_base64: { type: "string", description: "文件内容 base64" } }, required: ["name", "content_base64"], additionalProperties: false } },
+  { name: "download_file", description: "取附件下载地址；include_base64=true 时同时返回 base64 内容（上限10MB，超限只给URL）", inputSchema: { type: "object", properties: { slogan: { type: "string", description: "交接口号，须与附件所属线一致" }, id: { type: "string", description: "附件 id（list_files 返回）" }, include_base64: { type: "boolean", default: false } }, required: ["id"], additionalProperties: false } },
+];
+const rpcOk = (id, result) => json({ jsonrpc: "2.0", id, result });
+const rpcErr = (id, code, message) => json({ jsonrpc: "2.0", id, error: { code, message } });
+const toolOk = (data) => ({ content: [{ type: "text", text: JSON.stringify(data, null, 2) }], structuredContent: data, isError: false });
+const toolErr = (message) => ({ content: [{ type: "text", text: message }], isError: true });
+
+function b64ToBytes(b64) {
+  const bin = atob(String(b64).replace(/\s/g, ""));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+function bytesToB64(buf) {
+  const bytes = new Uint8Array(buf);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+async function listItems(env, origin) {
+  const { keys } = await env.FILES.list({ prefix: "file:" });
+  return keys.map(k => ({ ...k.metadata, url: origin + "/api/file/" + k.metadata.id }))
+    .sort((a, b) => b.created_at.localeCompare(a.created_at));
+}
+
+const sloganOf = (args) => String((args && (args.slogan || args.line)) || "jmail");
+const validSlogan = (s) => SLOGANS.includes(s);
+function pageFiles(items, limit, cursor) {
+  limit = Math.min(Math.max(Number(limit) || 20, 1), 100);
+  let rest = items;
+  if (cursor) {
+    let key = "";
+    try { key = atob(cursor); } catch { return null; }
+    const [ct, cid] = key.split("|");
+    rest = items.filter(it => it.created_at < ct || (it.created_at === ct && it.id < cid));
+  }
+  const page = rest.slice(0, limit);
+  const last = page[page.length - 1];
+  return { items: page, next_cursor: rest.length > limit && last ? btoa(last.created_at + "|" + last.id) : null };
+}
+async function callTool(name, args, env, origin) {
+  args = args || {};
+  const slogan = sloganOf(args);
+  if (!validSlogan(slogan)) return toolErr("口号不在白名单：" + slogan + "，可用口号：" + SLOGANS.join("、"));
+  if (name === "list_by_slogan") {
+    const tasks = args.cursor ? [] : TASKS.filter(t => t.slogan === slogan);
+    const files = (await listItems(env, origin)).filter(it => (it.line || "jmail") === slogan);
+    const paged = pageFiles(files, args.limit, args.cursor);
+    if (!paged) return toolErr("cursor 不合法");
+    const recent = [
+      ...tasks.map(t => ({ kind: "task", ...t })),
+      ...paged.items.map(it => ({ kind: "file", ...it })),
+    ].slice(0, Math.min(Math.max(Number(args.limit) || 20, 1), 100));
+    return toolOk({ slogan, limit: Math.min(Math.max(Number(args.limit) || 20, 1), 100), tasks, files: paged.items, recent, next_cursor: paged.next_cursor });
+  }
+  if (name === "list_tasks") return toolOk({ slogan, tasks: TASKS.filter(t => t.slogan === slogan) });
+  if (name === "get_task") {
+    const t = TASKS.find(t => t.id === Number(args.id) && t.slogan === slogan);
+    return t ? toolOk({ task: t }) : toolErr("该口号下任务编号不存在，应为 1-4");
+  }
+  if (name === "list_files") {
+    const files = (await listItems(env, origin)).filter(it => (it.line || "jmail") === slogan);
+    const paged = pageFiles(files, args.limit, args.cursor);
+    if (!paged) return toolErr("cursor 不合法");
+    return toolOk({ slogan, items: paged.items, next_cursor: paged.next_cursor });
+  }
+  if (name === "upload_file") {
+    if (!args.name || !args.content_base64) return toolErr("缺少 name 或 content_base64");
+    let bytes;
+    try { bytes = b64ToBytes(args.content_base64); } catch { return toolErr("content_base64 不是合法 base64"); }
+    if (bytes.byteLength > MAX) return toolErr("单件上限 20MB");
+    let type = args.type || EXT_TYPES[String(args.name).split(".").pop().toLowerCase()] || "application/octet-stream";
+    if (!TYPES.test(type)) return toolErr("不支持的类型 " + type);
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    const meta = { id, name: String(args.name), title: String(args.title || ""), line: slogan, slogan, size: bytes.byteLength, type, created_at: new Date().toISOString() };
+    await env.FILES.put("file:" + id, bytes.buffer, { metadata: meta });
+    return toolOk({ item: { ...meta, url: origin + "/api/file/" + id } });
+  }
+  if (name === "download_file") {
+    if (!args.id) return toolErr("缺少 id");
+    const { value, metadata } = await env.FILES.getWithMetadata("file:" + args.id, { type: "arrayBuffer" });
+    if (!value) return toolErr("附件不存在");
+    if ((args.slogan || args.line) && (metadata.line || "jmail") !== slogan) return toolErr("口号与附件所属线不一致");
+    const item = { ...metadata, url: origin + "/api/file/" + metadata.id };
+    if (args.include_base64) {
+      if (value.byteLength > 10 * 1024 * 1024) return toolOk({ item, note: "文件超过10MB不回base64，请用 url 下载" });
+      return toolOk({ item, content_base64: bytesToB64(value) });
+    }
+    return toolOk({ item });
+  }
+  return null;
+}
+async function handleMcp(request, env, url) {
+  if (request.method === "GET") return json({ ok: true, name: "jmail-exchange", transport: "streamable-http", endpoint: url.origin + "/mcp", tools: TOOLS.map(t => t.name) });
+  if (request.method !== "POST") return rpcErr(null, -32600, "只支持 POST");
+  let msg;
+  try { msg = await request.json(); } catch { return rpcErr(null, -32700, "JSON 解析失败"); }
+  const { id, method, params } = msg || {};
+  if (method && method.startsWith("notifications/")) return new Response(null, { status: 202, headers: { "Access-Control-Allow-Origin": "*" } });
+  if (method === "initialize") return rpcOk(id, {
+    protocolVersion: (params && params.protocolVersion) || "2025-03-26",
+    capabilities: { tools: { listChanged: false } },
+    serverInfo: { name: "jmail-exchange", version: "1.0.0" },
+    instructions: "开发交接板：以交接口号为钥匙，先报口号（如 jmail）再用 list_by_slogan 查该线最近任务+附件，只拉该口号下的内容；get_task/download_file/upload_file 都带 slogan 隔离。",
+  });
+  if (method === "ping") return rpcOk(id, {});
+  if (method === "tools/list") return rpcOk(id, { tools: TOOLS });
+  if (method === "tools/call") {
+    if (!params || !params.name) return rpcErr(id, -32602, "缺少 params.name");
+    const result = await callTool(params.name, params.arguments, env, url.origin);
+    if (result === null) return rpcErr(id, -32602, "未知工具 " + params.name);
+    return rpcOk(id, result);
+  }
+  return rpcErr(id ?? null, -32601, "未知方法 " + method);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (request.method === "OPTIONS") return new Response(null, { headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET,POST,DELETE,OPTIONS", "Access-Control-Allow-Headers": "Content-Type,Accept,Mcp-Session-Id,MCP-Protocol-Version", "Access-Control-Expose-Headers": "Mcp-Session-Id" } });
+    if (url.pathname === "/mcp" || url.pathname.endsWith("/mcp")) return handleMcp(request, env, url);
     const path = url.pathname.replace(/^.*\/api/, "");
-    if (request.method === "OPTIONS") return new Response(null, { headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "Content-Type" } });
 
     if (path === "/upload" && request.method === "POST") {
       let form;

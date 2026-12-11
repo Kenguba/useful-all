@@ -6,8 +6,6 @@
 <div class="card"><b>待做 3 推动主卡圆角</b><br>主卡左角未贴手机R角，查采样值/钳位/fallback，先回根因证据再修，圆角=设备R角原值。</div>
 <div class="card"><b>待做 4 侧边栏模式页滑块振动</b><br>侧边栏模式页长按进度条圆形滑块拖拽时也要振动，参照滑动分界线页现行滑块手感（灵敏度/热区/ζ/ω）与之统一，跨步门控合并防连震。截图见附件区（侧边栏模式页+分界线页参照）。</div>
 
-<div class="card"><b>批准开工</b><br>开发持久化设计方案已收到并批准按方案施工（含圆角钳位下限改 4dp+取非零最小角、用户详情绑定邮箱缓存并入页面策略、设置页底部搜索、侧边栏滑块振动），基线 af088074，交付完整文件传交接板附件区或邮箱恢复后一封发完。</div>
-
 <h2>附件</h2>
 <div id="list">加载中…</div>
 
@@ -29,6 +27,27 @@
 <p><b>错误</b> <code>{ok:false, error:{code, message}}</code>，code 有 bad_line/no_file/too_large/bad_type/not_found/bad_form</p>
 <pre>curl -F "file=@录屏.mp4" -F "title=说明" -F "line=jmail" \
   https://jmail-exchange-api.wokal2024.workers.dev/api/upload</pre>
+</div>
+
+<h2>MCP 接入（给 Gemini 连）</h2>
+<div class="card">
+<p>MCP 端点（Streamable HTTP，JSON-RPC 2.0，无鉴权）<br><code>https://jmail-exchange-api.wokal2024.workers.dev/mcp</code></p>
+<p><b>沟通方式：以交接口号为钥匙</b>——先报口号（如 <code>jmail</code>），再查该线，只拉该口号下的任务与附件，不串线。</p>
+<p><b>工具清单</b></p>
+<p><code>list_by_slogan{slogan,limit=20,cursor?}</code> 按口号查最近 N 条任务+附件（时间倒序），返回 <code>next_cursor</code> 翻下一页</p>
+<p><code>list_tasks{slogan}</code> 该线全部待做全文 · <code>get_task{slogan,id:1-4}</code> 按编号取一件<br>
+<code>list_files{slogan,limit,cursor?}</code> 该线附件列表 · <code>download_file{slogan,id,include_base64}</code> 取下载URL或base64（base64上限10MB，口号须与附件所属线一致）<br>
+<code>upload_file{slogan,name,title,type?,content_base64}</code> 上传交付归该线，单件上限20MB，类型限 video/image/pdf/zip/text/json</p>
+<p><b>用法示例</b>：先 <code>list_by_slogan{slogan:"jmail",limit:20}</code> 看最近20条；还有更多就带返回的 <code>next_cursor</code> 再调一次翻页。</p>
+<p><b>Gemini CLI 配置示例</b>（写入 <code>~/.gemini/settings.json</code>）</p>
+<pre>{
+  "mcpServers": {
+    "jmail-exchange": {
+      "httpUrl": "https://jmail-exchange-api.wokal2024.workers.dev/mcp"
+    }
+  }
+}</pre>
+<p>连上后先报口号，调 <code>list_by_slogan</code> 读该线任务与附件，交付用 <code>upload_file</code> 带口号传回。其他 MCP 客户端填同一端点、传输选 Streamable HTTP 即可。</p>
 </div>
 
 <script>
