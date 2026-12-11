@@ -32,6 +32,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -55,7 +56,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.material.icons.filled.Search
@@ -91,6 +91,7 @@ import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.ManageAccounts
 import androidx.compose.material.icons.filled.MoveToInbox
 import androidx.compose.material.icons.filled.Notifications
@@ -98,13 +99,10 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.ReportGmailerrorred
 import androidx.compose.material.icons.filled.RestoreFromTrash
 import androidx.compose.material3.Button
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -117,9 +115,7 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -202,7 +198,14 @@ import asia.jpedu.mail.ui.components.LastSegmentVelocity
 import asia.jpedu.mail.ui.components.FollowDrawerMode
 import asia.jpedu.mail.ui.components.FollowDrawerMode.*
 import asia.jpedu.mail.ui.components.FollowNavigationDrawer
+import asia.jpedu.mail.ui.components.JmailCheckbox
+import asia.jpedu.mail.ui.components.JmailConfirmDialog
 import asia.jpedu.mail.ui.components.JmailDialog
+import asia.jpedu.mail.ui.components.JmailDialogActions
+import asia.jpedu.mail.ui.components.JmailDialogHeader
+import asia.jpedu.mail.ui.components.JmailFilterChip
+import asia.jpedu.mail.ui.components.JmailLinkButton
+import asia.jpedu.mail.ui.components.JmailSwitch
 import asia.jpedu.mail.ui.components.MyTopAppBar
 import asia.jpedu.mail.ui.components.GmailCompactFilterChip
 import asia.jpedu.mail.ui.components.GmailSearchTopBar
@@ -233,6 +236,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.abs
 import asia.jpedu.mail.ui.theme.JmailTokens
+import asia.jpedu.mail.ui.theme.StorageWarnOrange
 
 private enum class TopOverlayScreen {
     MAIN,
@@ -540,14 +544,14 @@ fun MainScreen(
             // 自有 Surface 替代 ModalDrawerSheet(其 sizeIn 上限 360.dp 会把整页档钳住);Push 档方角衔接底衬不留缝,其余跟随屏幕圆角。
             val drawerDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
             val brandGreen = MaterialTheme.colorScheme.primary
-            val drawerBg = if (drawerDark) MaterialTheme.colorScheme.surface else Color.White
-            val titleInk = if (drawerDark) Color(0xFFF3F4F6) else Color(0xFF111827)
-            val subInk = if (drawerDark) Color(0xFF9CA3AF) else Color(0xFF6B7280)
-            val sectionInk = if (drawerDark) Color(0xFF858D99) else Color(0xFF8E95A0)
-            val itemTextInk = if (drawerDark) Color(0xFFE5E7EB) else Color(0xFF1F2937)
-            val itemIconInk = if (drawerDark) Color(0xFFB4BBC6) else Color(0xFF4B5563)
-            val gridIconInk = if (drawerDark) Color(0xFFCBD2DC) else Color(0xFF374151)
-            val hairline = if (drawerDark) MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f) else Color(0xFFECEEF1)
+            val drawerBg = MaterialTheme.colorScheme.surface
+            val titleInk = MaterialTheme.colorScheme.onSurface
+            val subInk = MaterialTheme.colorScheme.onSurfaceVariant
+            val sectionInk = MaterialTheme.colorScheme.onSurfaceVariant
+            val itemTextInk = MaterialTheme.colorScheme.onSurface
+            val itemIconInk = MaterialTheme.colorScheme.onSurfaceVariant
+            val gridIconInk = MaterialTheme.colorScheme.onSurfaceVariant
+            val hairline = MaterialTheme.colorScheme.outlineVariant
             val selBg = brandGreen.copy(alpha = if (drawerDark) 0.18f else 0.10f)
             val navColors = NavigationDrawerItemDefaults.colors(
                 selectedContainerColor = selBg,
@@ -1107,16 +1111,10 @@ fun MainScreen(
         }
 
         if (state.credentialDialogAddress != null) {
-            AlertDialog(
-                onDismissRequest = { viewModel.dismissCredentialDialog() },
-                title = { Text("邮箱凭据 (JWT)") },
-                text = {
+            JmailDialog(onDismiss = { viewModel.dismissCredentialDialog() }) {
+                    JmailDialogHeader("邮箱凭据 (JWT)", state.credentialDialogAddress, icon = Icons.Default.Key)
+                    Spacer(Modifier.height(16.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(
-                            text = state.credentialDialogAddress,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold
-                        )
                         if (state.credentialDialogLoading) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
@@ -1127,37 +1125,33 @@ fun MainScreen(
                             }
                         } else {
                             Surface(
-                                shape = JmailTokens.current.sRd10,
-                                color = MaterialTheme.colorScheme.surfaceVariant
+                                shape = JmailTokens.current.sRd16,
+                                color = MaterialTheme.colorScheme.surfaceVariant,
+                                modifier = Modifier.fillMaxWidth()
                             ) {
-                                Text(
-                                    text = state.credentialDialogJwt.orEmpty(),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    modifier = Modifier.padding(10.dp)
-                                )
+                                SelectionContainer {
+                                    Text(
+                                        text = state.credentialDialogJwt.orEmpty(),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        fontFamily = FontFamily.Monospace,
+                                        modifier = Modifier.padding(14.dp)
+                                    )
+                                }
                             }
                         }
                     }
-                },
-                confirmButton = {
-                    if (!state.credentialDialogLoading && !state.credentialDialogJwt.isNullOrBlank()) {
-                        TextButton(
-                            onClick = {
-                                copyToClipboard(context, "Jmail JWT", state.credentialDialogJwt)
-                                viewModel.showMessage("已复制邮箱凭据")
-                                viewModel.dismissCredentialDialog()
-                            }
-                        ) {
-                            Text("复制凭据")
-                        }
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { viewModel.dismissCredentialDialog() }) {
-                        Text("关闭")
-                    }
-                }
-            )
+                    JmailDialogActions(
+                        confirmText = "复制凭据",
+                        cancelText = "关闭",
+                        onCancel = { viewModel.dismissCredentialDialog() },
+                        onConfirm = {
+                            copyToClipboard(context, "Jmail JWT", state.credentialDialogJwt.orEmpty())
+                            viewModel.showMessage("已复制邮箱凭据")
+                            viewModel.dismissCredentialDialog()
+                        },
+                        showConfirm = !state.credentialDialogLoading && !state.credentialDialogJwt.isNullOrBlank()
+                    )
+            }
         }
 
             if (showAccountPanel) {
@@ -1532,9 +1526,9 @@ private fun MainScaffoldContent(
                                 onClick = onOpenCreateDialog,
                                 icon = { Icon(Icons.Default.Add, contentDescription = null) },
                                 text = { Text("新建邮箱") },
-                                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                shape = JmailTokens.current.sRd16
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                                shape = CircleShape
                             )
                         } else {
                             ExtendedFloatingActionButton(
@@ -1542,9 +1536,9 @@ private fun MainScaffoldContent(
                                 expanded = fabExpanded,
                                 icon = { Icon(Icons.Default.Edit, contentDescription = "写邮件") },
                                 text = { Text("写邮件") },
-                                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                shape = JmailTokens.current.sRd16
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                                shape = CircleShape
                             )
                         }
                     }
@@ -1764,7 +1758,7 @@ private fun MailListPane(
                         .padding(horizontal = 14.dp, vertical = 2.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Checkbox(
+                    JmailCheckbox(
                         checked = allSelected,
                         onCheckedChange = { onToggleSelectAll() }
                     )
@@ -1989,7 +1983,7 @@ private fun MailListPane(
                                     if (isLoadingMore) {
                                         CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
                                     } else {
-                                        TextButton(onClick = onLoadMore) {
+                                        OutlinedButton(onClick = onLoadMore) {
                                             Text(
                                                 if (effQ.isNotBlank()) "加载更多以继续查找"
                                                 else "加载更多邮件"
@@ -2134,7 +2128,7 @@ private fun SendboxListPane(
                                 if (s.sendboxLoadingMore) {
                                     CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
                                 } else {
-                                    TextButton(onClick = onLoadMore) {
+                                    OutlinedButton(onClick = onLoadMore) {
                                         Text("加载更多已发邮件")
                                     }
                                 }
@@ -2158,25 +2152,12 @@ private fun SentMailDetailScreen(
     var showDeleteConfirm by remember { mutableStateOf(false) }
 
     if (showDeleteConfirm) {
-        AlertDialog(
-            onDismissRequest = { showDeleteConfirm = false },
-            title = { Text("删除发件记录？") },
-            text = { Text("删除后将从服务端发件箱移除，无法恢复。") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showDeleteConfirm = false
-                        onDelete()
-                    }
-                ) {
-                    Text("删除", color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDeleteConfirm = false }) {
-                    Text("取消")
-                }
-            }
+        JmailConfirmDialog(
+            title = "删除发件记录？",
+            message = "删除后将从服务端发件箱移除，无法恢复。",
+            confirmText = "删除",
+            onConfirm = { showDeleteConfirm = false; onDelete() },
+            onDismiss = { showDeleteConfirm = false }
         )
     }
 
@@ -2383,17 +2364,17 @@ private fun SettingsScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("主题模式", style = MaterialTheme.typography.bodyMedium)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilterChip(
+                            JmailFilterChip(
                                 selected = prefs.themeMode == ThemeMode.SYSTEM,
                                 onClick = { onUpdatePreferences(prefs.copy(themeMode = ThemeMode.SYSTEM)) },
                                 label = { Text("跟随系统") }
                             )
-                            FilterChip(
+                            JmailFilterChip(
                                 selected = prefs.themeMode == ThemeMode.LIGHT,
                                 onClick = { onUpdatePreferences(prefs.copy(themeMode = ThemeMode.LIGHT)) },
                                 label = { Text("浅色") }
                             )
-                            FilterChip(
+                            JmailFilterChip(
                                 selected = prefs.themeMode == ThemeMode.DARK,
                                 onClick = { onUpdatePreferences(prefs.copy(themeMode = ThemeMode.DARK)) },
                                 label = { Text("深色") }
@@ -2406,12 +2387,12 @@ private fun SettingsScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("邮件详情默认视图", style = MaterialTheme.typography.bodyMedium)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilterChip(
+                            JmailFilterChip(
                                 selected = prefs.defaultMailView == DefaultMailView.HTML,
                                 onClick = { onUpdatePreferences(prefs.copy(defaultMailView = DefaultMailView.HTML)) },
                                 label = { Text("网页视图 (HTML)") }
                             )
-                            FilterChip(
+                            JmailFilterChip(
                                 selected = prefs.defaultMailView == DefaultMailView.TEXT,
                                 onClick = { onUpdatePreferences(prefs.copy(defaultMailView = DefaultMailView.TEXT)) },
                                 label = { Text("纯文本") }
@@ -2425,7 +2406,7 @@ private fun SettingsScreen(
                         Text("单页拉取条数", style = MaterialTheme.typography.bodyMedium)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf(10, 20, 30, 50).forEach { size ->
-                                FilterChip(
+                                JmailFilterChip(
                                     selected = prefs.pageSize == size,
                                     onClick = { onUpdatePreferences(prefs.copy(pageSize = size)) },
                                     label = { Text("$size 条") }
@@ -2737,28 +2718,20 @@ private fun SettingsBackupActionTile(label: String, icon: androidx.compose.ui.gr
 
 @Composable
 private fun DrawerSettingsSearchBar(query: String, onQueryChange: (String) -> Unit, onClear: () -> Unit, onSettingsClick: () -> Unit) {
-    val keyboard = LocalSoftwareKeyboardController.current
     Row(Modifier.fillMaxWidth().imePadding().padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f), modifier = Modifier.size(44.dp).clip(CircleShape).clickable(onClickLabel = "设置", onClick = onSettingsClick)) {
+        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.size(44.dp).clip(CircleShape).clickable(onClickLabel = "设置", onClick = onSettingsClick)) {
             Box(contentAlignment = Alignment.Center) { DrawerLineIcon(DrawerIconKind.GEAR, MaterialTheme.colorScheme.onSurfaceVariant, 21.dp) }
         }
-        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f), modifier = Modifier.weight(1f).height(44.dp)) {
-            Row(Modifier.fillMaxSize().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Default.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(19.dp))
-                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                    if (query.isEmpty()) Text("搜索设置", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    BasicTextField(
-                        value = query, onValueChange = onQueryChange, singleLine = true,
-                        textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
-                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Search),
-                        keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-                if (query.isNotEmpty()) IconButton(onClick = onClear, modifier = Modifier.size(28.dp)) { Icon(Icons.Default.Clear, "清空搜索", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(17.dp)) }
-            }
-        }
+        JmailSearchPillField(
+            value = query,
+            placeholder = "搜索设置",
+            onValueChange = onQueryChange,
+            onSearch = {},
+            onClear = onClear,
+            modifier = Modifier.weight(1f),
+            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+            fieldHeight = 44.dp
+        )
     }
 }
 
@@ -3226,7 +3199,7 @@ private fun fmtBytes(b: Long): String {
 private fun AdminStorageCard(st: AdminStorageInfo?, loading: Boolean) {
     val lim = st?.limit?.takeIf { it > 0L }; val pct = if (st != null && lim != null) st.used * 100.0 / lim else null
     val cs = MaterialTheme.colorScheme; val ty = MaterialTheme.typography
-    val bar = when { pct == null -> cs.primary; pct >= 90 -> cs.error; pct >= 75 -> Color(0xFFE37400); else -> cs.primary }
+    val bar = when { pct == null -> cs.primary; pct >= 90 -> cs.error; pct >= 75 -> StorageWarnOrange; else -> cs.primary }
     Surface(shape = JmailTokens.current.sRd28, color = cs.surface, modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -3257,29 +3230,16 @@ private fun ManageAccountsScreen(
     pendingRemove?.let { target ->
         val removingCurrent = isCurrentAccount(target, state)
         val displayTitle = "${accountPrimaryTitle(target)}（${accountSubtitleAddress(target)}）"
-        AlertDialog(
-            onDismissRequest = { pendingRemove = null },
-            title = { Text("移除已保存账号？") },
-            text = {
-                Text(
-                    if (removingCurrent) {
-                        "「$displayTitle」是当前正在使用的账号。移除后将退出当前登录并返回登录页，下次使用需重新登录（不会删除服务器数据）。"
-                    } else {
-                        "将从本机移除「$displayTitle」。移除后该账号需重新登录才能使用（不会删除服务器数据）。"
-                    }
-                )
+        JmailConfirmDialog(
+            title = "移除已保存账号？",
+            message = if (removingCurrent) {
+                "「$displayTitle」是当前正在使用的账号。移除后将退出当前登录并返回登录页，下次使用需重新登录（不会删除服务器数据）。"
+            } else {
+                "将从本机移除「$displayTitle」。移除后该账号需重新登录才能使用（不会删除服务器数据）。"
             },
-            confirmButton = {
-                TextButton(onClick = {
-                    pendingRemove = null
-                    onRemoveAccount(target, removingCurrent)
-                }) {
-                    Text("移除", color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { pendingRemove = null }) { Text("取消") }
-            }
+            confirmText = "移除",
+            onConfirm = { pendingRemove = null; onRemoveAccount(target, removingCurrent) },
+            onDismiss = { pendingRemove = null }
         )
     }
 
@@ -3359,7 +3319,7 @@ private fun ManageAccountsScreen(
                                         overflow = TextOverflow.Ellipsis
                                     )
                                 }
-                                TextButton(onClick = { pendingRemove = acc }) {
+                                JmailLinkButton(onClick = { pendingRemove = acc }) {
                                     Text("移除", color = MaterialTheme.colorScheme.error)
                                 }
                             }
@@ -3438,12 +3398,12 @@ private fun AccountSettingsScreen(
                         Text("新邮件通知", style = MaterialTheme.typography.bodyLarge)
                         Text("每 15 分钟自查", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Switch(notifOn, onToggleNotif)
+                    JmailSwitch(notifOn, onToggleNotif)
                 }
                 if (notifOn && !notifOk) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                         Text("系统通知权限未开启", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
-                        TextButton({ MailNotificationDispatcher.openSystemSettings(ctx) }) { Text("前往设置") }
+                        JmailLinkButton({ MailNotificationDispatcher.openSystemSettings(ctx) }) { Text("前往设置") }
                     }
                 }
                 HorizontalDivider(thickness = 2.dp, color = gapColor)
@@ -4016,7 +3976,7 @@ private fun SenderBalanceListScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Spacer(modifier = Modifier.height(8.dp))
-                            TextButton(onClick = { query = ""; statusFilter = 0 }) {
+                            OutlinedButton(onClick = { query = ""; statusFilter = 0 }) {
                                 Text("重置筛选")
                             }
                         }
@@ -4154,7 +4114,7 @@ private fun SenderConfigDialog(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text("允许发信", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                    Switch(checked = enabled, onCheckedChange = { enabled = it }, enabled = !saving)
+                    JmailSwitch(checked = enabled, onCheckedChange = { enabled = it }, enabled = !saving)
                 }
             }
             Text("剩余发信额度", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 20.dp, bottom = 8.dp))
@@ -4258,7 +4218,7 @@ private fun MailboxListPane(
                                 if (s.addressesLoadingMore) {
                                     CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
                                 } else {
-                                    TextButton(onClick = onLoadMore) {
+                                    OutlinedButton(onClick = onLoadMore) {
                                         Text("加载更多邮箱")
                                     }
                                 }
@@ -4286,7 +4246,7 @@ internal fun ErrorEmptyState(message: String, onRetry: () -> Unit) {
             color = MaterialTheme.colorScheme.error
         )
         Spacer(modifier = Modifier.height(12.dp))
-        TextButton(onClick = onRetry) {
+        OutlinedButton(onClick = onRetry) {
             Text("重试")
         }
     }
@@ -4304,10 +4264,9 @@ private fun CreateMailboxDialog(
     val keyboard = LocalSoftwareKeyboardController.current
     fun create() { keyboard?.hide(); onCreate(name, selectedDomain, enablePrefix) }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("新建邮箱地址") },
-        text = {
+    JmailDialog(onDismiss = onDismiss) {
+            JmailDialogHeader("新建邮箱地址")
+            Spacer(Modifier.height(16.dp))
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 JmailThemeTextField(
                     value = name,
@@ -4321,7 +4280,7 @@ private fun CreateMailboxDialog(
                 if (domains.size > 1) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         domains.forEach { domain ->
-                            FilterChip(
+                            JmailFilterChip(
                                 selected = selectedDomain == domain,
                                 onClick = { selectedDomain = domain },
                                 label = { Text(domain) }
@@ -4341,21 +4300,11 @@ private fun CreateMailboxDialog(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text("自动附加系统前缀", style = MaterialTheme.typography.bodyMedium)
-                    Switch(checked = enablePrefix, onCheckedChange = { enablePrefix = it })
+                    JmailSwitch(checked = enablePrefix, onCheckedChange = { enablePrefix = it })
                 }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = { create() }) {
-                Text("创建")
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("取消")
-            }
-        }
-    )
+            JmailDialogActions("创建", onDismiss, { create() })
+    }
 }
 
 private fun copyToClipboard(context: Context, label: String, text: String) {
@@ -4376,13 +4325,7 @@ private fun ConfirmDangerDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = { Text(message) },
-        confirmButton = { TextButton(onClick = onConfirm) { Text(confirmText, color = MaterialTheme.colorScheme.error) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } }
-    )
+    JmailConfirmDialog(title, message, confirmText, onConfirm, onDismiss)
 }
 
 @Composable

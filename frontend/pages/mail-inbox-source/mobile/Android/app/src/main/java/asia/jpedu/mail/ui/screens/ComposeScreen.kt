@@ -24,7 +24,6 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -33,7 +32,6 @@ import asia.jpedu.mail.ui.components.JmailSnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,6 +48,8 @@ import asia.jpedu.mail.ui.components.JmailDropdownMenu
 import asia.jpedu.mail.ui.components.MyTopAppBar
 import asia.jpedu.mail.ui.components.JmailDropdownMenuItem
 import asia.jpedu.mail.ui.components.JmailMenuDivider
+import asia.jpedu.mail.ui.components.JmailFilterChip
+import asia.jpedu.mail.ui.components.JmailLinkButton
 import asia.jpedu.mail.ui.components.JmailThemeTextField
 import asia.jpedu.mail.ui.theme.JmailTokens
 
@@ -83,7 +83,7 @@ fun ComposeScreen(
                 onBack = onBack,
                 backDescription = "返回并保存草稿",
                 actions = {
-                    FilterChip(
+                    JmailFilterChip(
                         selected = draft.isHtml,
                         onClick = { onDraftChange(draft.copy(isHtml = !draft.isHtml)) },
                         label = { Text(if (draft.isHtml) "HTML" else "纯文本", style = MaterialTheme.typography.labelMedium) },
@@ -149,7 +149,7 @@ fun ComposeScreen(
                             else MaterialTheme.colorScheme.onErrorContainer
                         )
                         if (sendBalance <= 0) {
-                            TextButton(
+                            JmailLinkButton(
                                 onClick = onRequestSendAccess,
                                 enabled = !requestingSendAccess
                             ) {

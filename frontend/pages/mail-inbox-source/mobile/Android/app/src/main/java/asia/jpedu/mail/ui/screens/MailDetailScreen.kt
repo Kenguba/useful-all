@@ -59,10 +59,8 @@ import androidx.compose.material.icons.filled.RestoreFromTrash
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -96,7 +94,9 @@ import androidx.core.content.FileProvider
 import asia.jpedu.mail.data.model.DefaultMailView
 import asia.jpedu.mail.data.model.MailAttachment
 import asia.jpedu.mail.data.model.ParsedMail
+import asia.jpedu.mail.ui.components.JmailConfirmDialog
 import asia.jpedu.mail.ui.components.JmailDropdownMenu
+import asia.jpedu.mail.ui.components.JmailFilterChip
 import asia.jpedu.mail.ui.components.MyTopAppBar
 import asia.jpedu.mail.ui.components.JmailDropdownMenuItem
 import asia.jpedu.mail.ui.components.JmailMenuDivider
@@ -104,6 +104,7 @@ import asia.jpedu.mail.ui.components.SenderAvatar
 import java.io.File
 import java.io.FileOutputStream
 import asia.jpedu.mail.ui.theme.JmailTokens
+import asia.jpedu.mail.ui.theme.StarYellow
 
 private enum class BodyViewMode {
     HTML,
@@ -151,25 +152,12 @@ fun MailDetailScreen(
 
     if (showDeleteConfirm) {
         val isPerm = isTrash || isSpam
-        AlertDialog(
-            onDismissRequest = { showDeleteConfirm = false },
-            title = { Text(if (isPerm) "彻底删除这封邮件？" else "删除这封邮件？") },
-            text = { Text(if (isPerm) "彻底删除后将从服务器永久移除，无法恢复。" else "删除后将从服务器移除，无法恢复。") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showDeleteConfirm = false
-                        onDelete()
-                    }
-                ) {
-                    Text(if (isPerm) "彻底删除" else "删除", color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDeleteConfirm = false }) {
-                    Text("取消")
-                }
-            }
+        JmailConfirmDialog(
+            title = if (isPerm) "彻底删除这封邮件？" else "删除这封邮件？",
+            message = if (isPerm) "彻底删除后将从服务器永久移除，无法恢复。" else "删除后将从服务器移除，无法恢复。",
+            confirmText = if (isPerm) "彻底删除" else "删除",
+            onConfirm = { showDeleteConfirm = false; onDelete() },
+            onDismiss = { showDeleteConfirm = false }
         )
     }
 
@@ -394,7 +382,7 @@ fun MailDetailScreen(
                     Icon(
                         imageVector = if (isStarred) Icons.Default.Star else Icons.Default.StarBorder,
                         contentDescription = if (isStarred) "取消星标" else "添加星标",
-                        tint = if (isStarred) Color(0xFFF4B400) else MaterialTheme.colorScheme.onSurfaceVariant
+                        tint = if (isStarred) StarYellow else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -486,17 +474,17 @@ fun MailDetailScreen(
 
             if (!mail.htmlBody.isNullOrBlank()) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(
+                    JmailFilterChip(
                         selected = viewMode == BodyViewMode.HTML,
                         onClick = { viewMode = BodyViewMode.HTML },
                         label = { Text("网页视图") }
                     )
-                    FilterChip(
+                    JmailFilterChip(
                         selected = viewMode == BodyViewMode.TEXT,
                         onClick = { viewMode = BodyViewMode.TEXT },
                         label = { Text("纯文本") }
                     )
-                    FilterChip(
+                    JmailFilterChip(
                         selected = viewMode == BodyViewMode.RAW,
                         onClick = { viewMode = BodyViewMode.RAW },
                         label = { Text("原始报文") }

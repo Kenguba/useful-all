@@ -25,6 +25,12 @@ val GmailBlue = Color(0xFF0B6B53)
 val GmailBlueContainer = Color(0xFFC2ECE1)
 val GmailOnBlueContainer = Color(0xFF002019)
 val GmailRed = Color(0xFFC5221F)
+// 语义色单点令牌：左滑/星标/存储告警只收令牌不改色值，深浅三态共用
+val SwipeReadGreen = Color(0xFF316A35)
+val SwipeDeleteRed = Color(0xFFD93025)
+val SwipeDeleteRedDark = Color(0xFFB3261E)
+val StarYellow = Color(0xFFF4B400)
+val StorageWarnOrange = Color(0xFFE37400)
 
 private val LightColorScheme = lightColorScheme(
     primary = GmailBlue,

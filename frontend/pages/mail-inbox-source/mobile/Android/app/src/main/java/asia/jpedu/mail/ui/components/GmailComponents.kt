@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
@@ -65,14 +66,22 @@ import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.SwipeToDismissBox
@@ -130,6 +139,10 @@ import asia.jpedu.mail.data.parser.MimeMailParser
 import asia.jpedu.mail.ui.theme.AvatarPalette
 import kotlin.math.abs
 import asia.jpedu.mail.ui.theme.JmailTokens
+import asia.jpedu.mail.ui.theme.StarYellow
+import asia.jpedu.mail.ui.theme.SwipeDeleteRed
+import asia.jpedu.mail.ui.theme.SwipeDeleteRedDark
+import asia.jpedu.mail.ui.theme.SwipeReadGreen
 
 private val AvatarRingBrush = Brush.sweepGradient(
     listOf(Color(0xFF4285F4), Color(0xFF34A853), Color(0xFFFBBC05), Color(0xFFEA4335), Color(0xFF4285F4))
@@ -177,6 +190,140 @@ fun JmailDialog(
             }
         }
     }
+}
+
+
+// 风格统一单点组件：弹窗头/动作行/确认弹窗/链接键/筛选片/开关/勾选全 App 只此一处定义
+@Composable
+fun JmailDialogHeader(title: String, subtitle: String? = null, icon: ImageVector? = null, danger: Boolean = false) {
+    val cs = MaterialTheme.colorScheme
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        if (icon != null) {
+            Surface(shape = JmailTokens.current.sRd16, color = if (danger) cs.errorContainer else cs.secondaryContainer, modifier = Modifier.size(48.dp)) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(icon, null, tint = if (danger) cs.error else cs.primary, modifier = Modifier.size(24.dp))
+                }
+            }
+        }
+        Column(Modifier.weight(1f)) {
+            Text(title, fontSize = 20.sp, lineHeight = 25.sp, fontWeight = FontWeight.SemiBold, color = cs.onSurface)
+            if (!subtitle.isNullOrBlank()) {
+                Spacer(Modifier.height(3.dp))
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+}
+
+@Composable
+fun JmailDialogActions(
+    confirmText: String,
+    onCancel: () -> Unit,
+    onConfirm: () -> Unit,
+    cancelText: String = "取消",
+    danger: Boolean = false,
+    enabled: Boolean = true,
+    showConfirm: Boolean = true
+) {
+    val cs = MaterialTheme.colorScheme
+    Spacer(Modifier.height(20.dp))
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        OutlinedButton(
+            onClick = onCancel, enabled = enabled, modifier = Modifier.weight(1f),
+            shape = CircleShape, border = BorderStroke(1.dp, cs.outlineVariant),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = cs.onSurface),
+            contentPadding = PaddingValues(vertical = 13.dp)
+        ) { Text(cancelText, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+        if (showConfirm) {
+            Button(
+                onClick = onConfirm, enabled = enabled, modifier = Modifier.weight(1f),
+                shape = CircleShape,
+                colors = if (danger) ButtonDefaults.buttonColors(containerColor = cs.error, contentColor = cs.onError) else ButtonDefaults.buttonColors(),
+                contentPadding = PaddingValues(vertical = 13.dp)
+            ) { Text(confirmText, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+        } else {
+            Spacer(Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+fun JmailConfirmDialog(
+    title: String,
+    message: String,
+    confirmText: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+    danger: Boolean = true,
+    enabled: Boolean = true
+) {
+    JmailDialog(onDismiss = { if (enabled) onDismiss() }) {
+        JmailDialogHeader(title, icon = Icons.Default.DeleteOutline, danger = danger)
+        Spacer(Modifier.height(16.dp))
+        Text(message, style = MaterialTheme.typography.bodyMedium, lineHeight = 22.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        JmailDialogActions(confirmText, onDismiss, onConfirm, danger = danger, enabled = enabled)
+    }
+}
+
+@Composable
+fun JmailLinkButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    contentPadding: PaddingValues = ButtonDefaults.TextButtonContentPadding,
+    content: @Composable RowScope.() -> Unit
+) {
+    TextButton(
+        onClick = onClick, modifier = modifier, enabled = enabled, shape = CircleShape,
+        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.primary),
+        contentPadding = contentPadding, content = content
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun JmailFilterChip(
+    selected: Boolean,
+    onClick: () -> Unit,
+    label: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    leadingIcon: (@Composable () -> Unit)? = null
+) {
+    val cs = MaterialTheme.colorScheme
+    FilterChip(
+        selected = selected, onClick = onClick, label = label, modifier = modifier,
+        leadingIcon = leadingIcon, shape = CircleShape,
+        colors = FilterChipDefaults.filterChipColors(
+            containerColor = cs.surface, labelColor = cs.onSurfaceVariant, iconColor = cs.onSurfaceVariant,
+            selectedContainerColor = cs.secondaryContainer, selectedLabelColor = cs.onSecondaryContainer,
+            selectedLeadingIconColor = cs.primary
+        ),
+        border = FilterChipDefaults.filterChipBorder(
+            enabled = true, selected = selected,
+            borderColor = cs.outlineVariant, selectedBorderColor = Color.Transparent
+        )
+    )
+}
+
+@Composable
+fun JmailSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    val cs = MaterialTheme.colorScheme
+    Switch(
+        checked = checked, onCheckedChange = onCheckedChange, modifier = modifier, enabled = enabled,
+        colors = SwitchDefaults.colors(
+            checkedThumbColor = cs.onPrimary, checkedTrackColor = cs.primary, checkedBorderColor = Color.Transparent,
+            uncheckedThumbColor = cs.outline, uncheckedTrackColor = cs.surfaceVariant, uncheckedBorderColor = cs.outlineVariant
+        )
+    )
+}
+
+@Composable
+fun JmailCheckbox(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    val cs = MaterialTheme.colorScheme
+    Checkbox(
+        checked = checked, onCheckedChange = onCheckedChange, modifier = modifier, enabled = enabled,
+        colors = CheckboxDefaults.colors(checkedColor = cs.primary, checkmarkColor = cs.onPrimary, uncheckedColor = cs.outline)
+    )
 }
 
 class DeferredDeleteController<T, K>(
@@ -296,16 +443,16 @@ fun GmailCompactFilterChip(
     val border = if (selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
 
     Surface(
-        shape = JmailTokens.current.sRd10,
+        shape = CircleShape,
         color = bgColor,
         border = border,
         modifier = Modifier
-            .height(28.dp)
-            .clip(JmailTokens.current.sRd10)
+            .height(32.dp)
+            .clip(CircleShape)
             .clickable(onClick = onClick)
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp),
+            modifier = Modifier.padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(2.dp)
         ) {
@@ -345,13 +492,14 @@ fun GmailSearchTopBar(
         modifier = Modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .padding(horizontal = 12.dp, vertical = 4.dp),
+            .height(JmailTokens.current.ht44)
+            .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Box(
             modifier = Modifier
-                .size(36.dp)
+                .size(40.dp)
                 .clip(CircleShape)
                 .clickable(role = Role.Button, onClick = onMenuOrBackClick),
             contentAlignment = Alignment.Center
@@ -392,7 +540,8 @@ fun JmailSearchPillField(
     onSearch: () -> Unit,
     onClear: () -> Unit,
     modifier: Modifier = Modifier,
-    containerColor: Color = MaterialTheme.colorScheme.surface
+    containerColor: Color = MaterialTheme.colorScheme.surface,
+    fieldHeight: Dp = 40.dp
 ) {
     val onSurfaceBg = containerColor == MaterialTheme.colorScheme.surface
     val keyboard = LocalSoftwareKeyboardController.current
@@ -401,7 +550,7 @@ fun JmailSearchPillField(
         color = containerColor,
         shadowElevation = if (onSurfaceBg) 0.5.dp else 0.dp,
         tonalElevation = if (onSurfaceBg) 1.dp else 0.dp,
-        modifier = modifier.height(40.dp)
+        modifier = modifier.height(fieldHeight)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -564,15 +713,14 @@ fun SelectionTopBar(
 ) {
     var moreExpanded by remember { mutableStateOf(false) }
     Surface(
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 2.dp,
+        color = MaterialTheme.colorScheme.background,
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .statusBarsPadding()
-                .height(50.dp)
+                .height(JmailTokens.current.ht44)
                 .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -586,8 +734,8 @@ fun SelectionTopBar(
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = "$selectedCount",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Medium,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)
             )
@@ -640,7 +788,7 @@ fun JmailSwipeActionRow(
     onSwipeStartToEnd: (() -> Unit)? = null,
     startToEndIcon: ImageVector? = null,
     startToEndDescription: String = "",
-    startToEndColor: Color = Color(0xFF316A35),
+    startToEndColor: Color = SwipeReadGreen,
     pillShape: Shape = CircleShape,
     padH: Dp = 10.dp,
     padV: Dp = 3.dp,
@@ -728,7 +876,7 @@ fun JmailSwipeActionRow(
         }
     }
 
-    val deleteBgColor = if (isDark) Color(0xFFB3261E) else Color(0xFFD93025)
+    val deleteBgColor = if (isDark) SwipeDeleteRedDark else SwipeDeleteRed
     val padHPx = with(density) { padH.roundToPx() }
     val padVPx = with(density) { padV.roundToPx() }
     val gapPx = with(density) { 6.dp.roundToPx() }
@@ -972,7 +1120,7 @@ fun MailListRow(
                         Icon(
                             imageVector = if (isStarred) Icons.Default.Star else Icons.Default.StarBorder,
                             contentDescription = if (isStarred) "取消星标" else "添加星标",
-                            tint = if (isStarred) Color(0xFFF4B400) else MaterialTheme.colorScheme.outline,
+                            tint = if (isStarred) StarYellow else MaterialTheme.colorScheme.outline,
                             modifier = Modifier
                                 .size(22.dp)
                                 .clip(CircleShape)

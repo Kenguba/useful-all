@@ -26,6 +26,8 @@ import asia.jpedu.mail.data.model.AdminIpBlacklistForm
 import asia.jpedu.mail.data.model.AdminSettingsSlot
 import asia.jpedu.mail.data.model.AdminUserSettingsForm
 import asia.jpedu.mail.ui.components.GmailCompactFilterChip
+import asia.jpedu.mail.ui.components.JmailLinkButton
+import asia.jpedu.mail.ui.components.JmailSwitch
 import asia.jpedu.mail.ui.components.JmailSnackbarHost
 import asia.jpedu.mail.ui.components.JmailThemeTextField
 import asia.jpedu.mail.ui.components.MyTopAppBar
@@ -292,7 +294,7 @@ internal fun AdminSwitchRow(title: String, subtitle: String, checked: Boolean, e
       Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
       Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
-    Switch(checked = checked, enabled = enabled, onCheckedChange = onChange)
+    JmailSwitch(checked = checked, enabled = enabled, onCheckedChange = onChange)
   }
 }
 
@@ -342,7 +344,7 @@ internal fun AdminStringListEditor(
         containerColor = MaterialTheme.colorScheme.surfaceVariant,
         modifier = Modifier.weight(1f)
       )
-      FilledTonalButton({ tryAdd() }, enabled = enabled && !full && draft.trim().isNotEmpty()) {
+      Button({ tryAdd() }, enabled = enabled && !full && draft.trim().isNotEmpty()) {
         Icon(Icons.Default.Add, null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text("添加")
       }
     }
@@ -363,8 +365,8 @@ internal fun AdminStringListEditor(
         }
         if (items.size > visibleLimit || visibleLimit > 30) {
           Row(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (visibleLimit > 30) TextButton({ visibleLimit = 30 }) { Text("收起") }
-            if (items.size > visibleLimit) TextButton({ visibleLimit += 50 }) { Text("再展开 ${(items.size - visibleLimit).coerceAtMost(50)} 条（共 ${items.size} 条）") }
+            if (visibleLimit > 30) JmailLinkButton({ visibleLimit = 30 }) { Text("收起") }
+            if (items.size > visibleLimit) JmailLinkButton({ visibleLimit += 50 }) { Text("再展开 ${(items.size - visibleLimit).coerceAtMost(50)} 条（共 ${items.size} 条）") }
           }
         }
       }

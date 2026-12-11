@@ -30,7 +30,6 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -38,7 +37,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -54,6 +52,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import asia.jpedu.mail.ui.components.JmailFilterChip
+import asia.jpedu.mail.ui.components.JmailLinkButton
 import asia.jpedu.mail.ui.components.JmailThemeTextField
 import asia.jpedu.mail.ui.components.MyTopAppBar
 import androidx.compose.ui.unit.dp
@@ -211,21 +211,21 @@ fun LoginScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                FilterChip(
+                JmailFilterChip(
                     selected = mode == AuthMode.ADMIN,
                     onClick = { mode = AuthMode.ADMIN; userError = null },
                     label = { Text("管理员") },
                     leadingIcon = { Icon(Icons.Default.AdminPanelSettings, null, Modifier.size(18.dp)) },
                     modifier = Modifier.weight(1f)
                 )
-                FilterChip(
+                JmailFilterChip(
                     selected = mode == AuthMode.ADDRESS_JWT,
                     onClick = { mode = AuthMode.ADDRESS_JWT; userError = null },
                     label = { Text("单邮箱") },
                     leadingIcon = { Icon(Icons.Default.Key, null, Modifier.size(18.dp)) },
                     modifier = Modifier.weight(1f)
                 )
-                FilterChip(
+                JmailFilterChip(
                     selected = mode == AuthMode.USER,
                     onClick = { mode = AuthMode.USER; userError = null },
                     label = { Text("用户") },
@@ -318,7 +318,7 @@ fun LoginScreen(
                                 if (availableDomains.size > 1) {
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         availableDomains.forEach { domain ->
-                                            FilterChip(
+                                            JmailFilterChip(
                                                 selected = selectedDomain == domain,
                                                 onClick = { selectedDomain = domain },
                                                 label = { Text(domain) }
@@ -347,7 +347,7 @@ fun LoginScreen(
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                                 Text("选择绑定邮箱", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium)
-                                TextButton(enabled = !effectiveBusy, onClick = { userJwt = null; boundAddresses = emptyList(); userError = null; userNotice = null }) { Text("切换账号") }
+                                JmailLinkButton(enabled = !effectiveBusy, onClick = { userJwt = null; boundAddresses = emptyList(); userError = null; userNotice = null }) { Text("切换账号") }
                             }
                             if (boundAddresses.isEmpty()) {
                                 Text("该用户账号暂无绑定邮箱，请前往网页版绑定后再登录，或改用其他登录模式。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -375,8 +375,8 @@ fun LoginScreen(
                 } else {
                     if (userRegisterEnabled) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilterChip(selected = !userRegisterMode, onClick = { userRegisterMode = false; userError = null }, label = { Text("用户登录") }, modifier = Modifier.weight(1f))
-                            FilterChip(selected = userRegisterMode, onClick = { userRegisterMode = true; userError = null; userNotice = null }, label = { Text("注册账号") }, modifier = Modifier.weight(1f))
+                            JmailFilterChip(selected = !userRegisterMode, onClick = { userRegisterMode = false; userError = null }, label = { Text("用户登录") }, modifier = Modifier.weight(1f))
+                            JmailFilterChip(selected = userRegisterMode, onClick = { userRegisterMode = true; userError = null; userNotice = null }, label = { Text("注册账号") }, modifier = Modifier.weight(1f))
                         }
                         Spacer(modifier = Modifier.height(12.dp))
                     }
@@ -423,7 +423,7 @@ fun LoginScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Start
             ) {
-                TextButton(onClick = { showAdvanced = !showAdvanced }) {
+                JmailLinkButton(onClick = { showAdvanced = !showAdvanced }) {
                     Text("接口与高级配置")
                     Icon(
                         imageVector = if (showAdvanced) Icons.Default.ExpandLess else Icons.Default.ExpandMore,

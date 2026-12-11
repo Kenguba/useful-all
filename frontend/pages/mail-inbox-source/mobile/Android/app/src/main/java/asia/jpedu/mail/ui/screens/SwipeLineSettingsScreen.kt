@@ -42,7 +42,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.TextButton
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.material3.Text
@@ -90,6 +89,7 @@ import asia.jpedu.mail.data.model.ParsedMail
 import asia.jpedu.mail.ui.components.FollowDrawerValue
 import asia.jpedu.mail.ui.components.rememberFollowDrawerState
 import asia.jpedu.mail.ui.components.MailListRow
+import asia.jpedu.mail.ui.components.JmailLinkButton
 import asia.jpedu.mail.ui.components.MyTopAppBar
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
@@ -850,7 +850,7 @@ private fun SwipeLinePageCard(
                 }
             }
             if (ownPercent != null) {
-                TextButton(onClick = onRestore, modifier = Modifier.align(Alignment.End), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)) { Text("恢复跟随全局") }
+                JmailLinkButton(onClick = onRestore, modifier = Modifier.align(Alignment.End), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)) { Text("恢复跟随全局") }
             }
         }
     }

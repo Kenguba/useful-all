@@ -2,7 +2,7 @@ name: Build Jmail Android APK
 
 on:
   push:
-    branches: [ main ]
+    branches: [ style-ours-dual-20261212 ]
     paths:
       - 'frontend/pages/mail-inbox-source/mobile/Android/**'
       - '.github/workflows/build-android-apk.yml'
@@ -119,10 +119,3 @@ jobs:
           name: Jmail-Android-APK
           path: dist-apk/*.apk
           retention-days: 30
-
-      - name: Tag version
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git tag "${VERSION_NAME}"
-          git push origin "${VERSION_NAME}"
