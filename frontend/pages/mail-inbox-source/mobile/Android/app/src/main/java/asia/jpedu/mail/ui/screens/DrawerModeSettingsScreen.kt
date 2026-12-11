@@ -621,9 +621,9 @@ private fun DrawerPreviewStage(
 ) {
     // 滑块比例状态收窄在舞台内(原在页面层):拖拇指改比例时只重组舞台子树,
     // 页面标题/模式卡/CTA 不再随每次移动重组。初值与重置键同原口径(按当前模式键)。
-    var sliderRatio by remember(currentModeKey) {
-        mutableIntStateOf(ratios[currentModeKey] ?: FollowDrawerMode.fromKey(currentModeKey).defaultRatio)
-    }
+    val savedRatio = ratios[currentModeKey] ?: FollowDrawerMode.fromKey(currentModeKey).defaultRatio
+    var sliderRatio by remember(currentModeKey) { mutableIntStateOf(savedRatio) }
+    LaunchedEffect(savedRatio) { sliderRatio = savedRatio }
     val previewRatio = ratios[previewModeKey] ?: FollowDrawerMode.fromKey(previewModeKey).defaultRatio
     // 预览几何比例:当前模式跟随滑块实时值(正本 slider update 即时 show),其余模式用已存比例。
     val geometryRatio = if (previewModeKey == currentModeKey) sliderRatio else previewRatio

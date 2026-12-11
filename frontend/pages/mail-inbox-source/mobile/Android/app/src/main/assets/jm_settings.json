@@ -1,6 +1,9 @@
 {
   "schemaVersion": 1,
   "ui": {
+    "themeMode": "SYSTEM",
+    "defaultMailView": "HTML",
+    "pageSize": 20,
     "drawerMode": "full_page",
     "drawerRatios": {
       "full_page": 100,
@@ -16,6 +19,13 @@
   },
   "pages": {
     "swipeLinePercents": {}
+  },
+  "backup": {
+    "cloudBackupUrl": "https://api.mail.jpedu.asia/kv-backup"
+  },
+  "notifications": {
+    "defaultEnabled": true,
+    "accounts": {}
   },
   "data": {}
 }

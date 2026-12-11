@@ -49,13 +49,17 @@ class SettingsStorageStrategy(
         cachedRoot?.let { return it }
         val raw = store.getString(namespaceKey)
         val loaded = if (!raw.isNullOrBlank()) {
-            runCatching { JSONObject(raw) }.getOrElse { JSONObject() }
+            val parsed = runCatching { JSONObject(raw) }.getOrElse { JSONObject() }
+            runCatching { legacyLoader?.invoke() }.getOrNull()?.let { mergeMissing(parsed, it) }
+            parsed
         } else {
             runCatching { legacyLoader?.invoke() }.getOrNull() ?: JSONObject()
         }
         cachedRoot = loaded
         return loaded
     }
+
+    private fun mergedRoot(): JSONObject = deepCopy(defaults).also { mergeInto(it, root()) }
 
     @Synchronized
     override fun load(): JSONObject = JSONObject(root().toString())
@@ -156,10 +160,38 @@ class SettingsStorageStrategy(
     fun removePath(path: String) = putPath(path, null)
 
     @Synchronized
+    fun getBooleanEntry(parentPath: String, key: String): Boolean? =
+        (find(root(), parentPath) as? JSONObject)?.opt(key) as? Boolean
+
+    @Synchronized
+    fun putEntry(parentPath: String, key: String, value: Any?) {
+        if (isForbiddenPath(parentPath) || isForbiddenSegment(key)) return
+        val r = root()
+        val existingParent = find(r, parentPath) as? JSONObject
+        val oldVal = existingParent?.opt(key)?.takeIf { it !== JSONObject.NULL }
+        if (oldVal == value) return
+        memento.recordBeforeBatchChange(
+            oldValues = emptyMap(),
+            totalLeafCount = countLeaves(r).coerceAtLeast(countLeaves(defaults)),
+            forceFullSnapshot = true,
+            fullSnapshotProvider = { mergedRoot().toString() }
+        )
+        if (value == null) {
+            existingParent?.remove(key)
+        } else {
+            var cur = r
+            for (seg in parentPath.split('.')) {
+                cur = cur.optJSONObject(seg) ?: JSONObject().also { cur.put(seg, it) }
+            }
+            cur.put(key, value)
+        }
+        r.put("schemaVersion", SCHEMA_VERSION)
+        store.putString(namespaceKey, r.toString())
+    }
+
+    @Synchronized
     override fun exportJson(): String {
-        val merged = deepCopy(defaults)
-        mergeInto(merged, root())
-        val clean = sanitize(merged)
+        val clean = sanitize(mergedRoot())
         clean.put("schemaVersion", SCHEMA_VERSION)
         clean.put("exportedAt", System.currentTimeMillis())
         return clean.toString(2)
@@ -178,18 +210,23 @@ class SettingsStorageStrategy(
         val version = parseVersion(parsed)
         val exportedAt = parsed.optLong("exportedAt", 0L).takeIf { it > 0L }
         val clean = sanitize(parsed)
-        val flatNew = LinkedHashMap<String, Any?>()
-        flattenLeaves(clean, "", flatNew)
+        val flatNew = LinkedHashMap<List<String>, Any?>()
+        flattenLeaves(clean, emptyList(), flatNew)
         require(flatNew.isNotEmpty()) { "配置内容为空或不含可导入项" }
-        val cur = deepCopy(defaults).also { mergeInto(it, root()) }
+        val cur = sanitize(mergedRoot())
         var changed = 0
-        for ((k, v) in flatNew) {
-            if (find(cur, k)?.toString() != v?.toString()) changed++
+        for ((segs, v) in flatNew) {
+            val curVal = findBySegments(cur, segs)
+            val same = if (curVal is Number && v is Number) curVal.toDouble() == v.toDouble() else curVal?.toString() == v?.toString()
+            if (!same) changed++
         }
+        val ui = clean.optJSONObject("ui")
         val sections = buildList {
-            if (clean.has("ui")) add("外观与侧栏手势")
-            if (clean.has("pages")) add("单页分界线")
-            if (clean.has("preferences") || clean.has("themeMode") || clean.has("pageSize")) add("阅读与偏好")
+            if (ui != null && (ui.has("themeMode") || ui.has("defaultMailView") || ui.has("pageSize"))) add("外观与阅读")
+            if (ui != null && (ui.has("drawerMode") || ui.has("drawerRatios") || ui.has("swipeLinePercent") || ui.has("drawerSensitivity") || ui.has("springZeta") || ui.has("springOmega") || ui.has("predictiveBack") || ui.has("accountsPanelExpanded"))) add("侧栏与手势")
+            if (clean.optJSONObject("pages")?.optJSONObject("swipeLinePercents")?.let { it.length() > 0 } == true) add("单页分界线")
+            if (clean.optJSONObject("backup")?.has("cloudBackupUrl") == true) add("云端备份")
+            if (clean.has("notifications")) add("新邮件通知")
             if (isEmpty()) add("通用设置")
         }
         SettingsImportPreview(version, exportedAt, flatNew.size, changed, sections)
@@ -201,14 +238,15 @@ class SettingsStorageStrategy(
         parseVersion(parsed)
         val clean = sanitize(parsed)
         require(countLeaves(clean) > 0) { "配置内容为空或不含可导入项" }
-        val r = root()
+        val before = sanitize(mergedRoot())
         memento.recordBeforeBatchChange(
             oldValues = emptyMap(),
-            totalLeafCount = countLeaves(r),
+            totalLeafCount = countLeaves(before),
             forceFullSnapshot = true,
-            fullSnapshotProvider = { r.toString() }
+            fullSnapshotProvider = { before.toString() }
         )
-        save(clean)
+        val merged = deepCopy(defaults).also { mergeInto(it, clean) }
+        save(merged)
     }
 
     override fun canUndo(): Boolean = memento.canUndo()
@@ -258,12 +296,20 @@ class SettingsStorageStrategy(
         cur.put(segs.last(), value)
     }
 
-    private fun flattenLeaves(obj: JSONObject, prefix: String, out: MutableMap<String, Any?>) {
+    private fun findBySegments(root: JSONObject, segs: List<String>): Any? {
+        var cur: Any? = root
+        for (seg in segs) {
+            cur = (cur as? JSONObject)?.opt(seg) ?: return null
+        }
+        return if (cur === JSONObject.NULL) null else cur
+    }
+
+    private fun flattenLeaves(obj: JSONObject, prefix: List<String>, out: MutableMap<List<String>, Any?>) {
         val it = obj.keys()
         while (it.hasNext()) {
             val k = it.next()
-            if (k == "schemaVersion" || k == "exportedAt") continue
-            val path = if (prefix.isEmpty()) k else "$prefix.$k"
+            if (prefix.isEmpty() && (k == "schemaVersion" || k == "exportedAt")) continue
+            val path = prefix + k
             val v = obj.opt(k)
             if (v is JSONObject) flattenLeaves(v, path, out) else if (v != null && v !== JSONObject.NULL) out[path] = v
         }
@@ -291,6 +337,29 @@ class SettingsStorageStrategy(
             val existing = target.opt(k)
             if (v is JSONObject && existing is JSONObject) mergeInto(existing, v)
             else if (v != null && v !== JSONObject.NULL) target.put(k, v)
+        }
+    }
+
+    // 仅在首次冷读旧版 settings.bundle 时无损补齐未迁入的旧键，不覆盖已存在分支（避免导入/重置后复活旧值）。
+    private fun mergeMissing(target: JSONObject, fallback: JSONObject) {
+        val it = fallback.keys()
+        while (it.hasNext()) {
+            val k = it.next()
+            val v = fallback.opt(k) ?: continue
+            if (v === JSONObject.NULL) continue
+            if (!target.has(k)) {
+                target.put(k, if (v is JSONObject) deepCopy(v) else v)
+            } else if (k == "ui" && v is JSONObject) {
+                val curUi = target.optJSONObject("ui") ?: continue
+                val uIt = v.keys()
+                while (uIt.hasNext()) {
+                    val uk = uIt.next()
+                    if (!curUi.has(uk)) {
+                        val uv = v.opt(uk)
+                        if (uv != null && uv !== JSONObject.NULL) curUi.put(uk, if (uv is JSONObject) deepCopy(uv) else uv)
+                    }
+                }
+            }
         }
     }
 
@@ -323,7 +392,7 @@ class SettingsStorageStrategy(
             "custom_auth", "customauth", "saved_accounts", "savedaccounts",
             "password", "token", "jwt", "fcm_u", "secret",
             "device_corner", "devicecorner", "radius_dp", "radiusdp",
-            "backup_token", "backuptoken", "exportedat"
+            "backup_token", "backuptoken", "exportedat", "prefsmigrated"
         )
     }
 }

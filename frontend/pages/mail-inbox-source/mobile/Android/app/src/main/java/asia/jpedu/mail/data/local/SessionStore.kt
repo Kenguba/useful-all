@@ -122,7 +122,7 @@ class SessionStore(context: Context) {
 
     // 统一底层存储引擎：一套 KeyValueStore 按 settings.* 与 cache.<acct>.* 命名空间分离；构造与 init 零写盘。
     private val kvStore: KeyValueStore = SharedPrefsKeyValueStore { prefs }
-    private val jmSettings = JmSettingsStore(app, kvStore, notifPrefs)
+    private val jmSettings = JmSettingsStore(app, kvStore, notifPrefs) { prefs }
 
     // 策略二：5 类页面数据缓存统一接入 PageCacheRepository<T> + MergeStrategy<T>
     private val mailCacheRepo = PageCacheRepository<List<MailListItemSnapshot>>(
@@ -228,13 +228,12 @@ class SessionStore(context: Context) {
         prefs.edit().apply { remove(KEY_DRAFT_JSON); DRAFT_KEYS.forEach { remove(it) } }.apply()
     }
 
-    fun defaultAccountNotifEnabled() = prefs.getBoolean(KEY_PREF_NOTIF_ENABLED, true)
+    fun defaultAccountNotifEnabled() = jmSettings.getBoolean("notifications.defaultEnabled", true)
 
     fun loadPreferences(): AppPreferences {
-        val mig = jmSettings.getBoolean("ui.prefsMigrated", false)
-        val tm = if (mig || jmSettings.has("ui.themeMode")) jmSettings.getString("ui.themeMode", "") else prefs.getString(KEY_PREF_THEME, null) ?: ""
-        val dv = if (mig || jmSettings.has("ui.defaultMailView")) jmSettings.getString("ui.defaultMailView", "") else prefs.getString(KEY_PREF_DEFAULT_VIEW, null) ?: ""
-        val ps = (if (mig || jmSettings.has("ui.pageSize")) jmSettings.getInt("ui.pageSize", 20) else prefs.getInt(KEY_PREF_PAGE_SIZE, 20)).coerceIn(10, 50)
+        val tm = jmSettings.getString("ui.themeMode", ThemeMode.SYSTEM.name)
+        val dv = jmSettings.getString("ui.defaultMailView", DefaultMailView.HTML.name)
+        val ps = jmSettings.getInt("ui.pageSize", 20).coerceIn(10, 50)
         return AppPreferences(
             runCatching { ThemeMode.valueOf(tm) }.getOrDefault(ThemeMode.SYSTEM),
             runCatching { DefaultMailView.valueOf(dv) }.getOrDefault(DefaultMailView.HTML),
@@ -247,8 +246,7 @@ class SessionStore(context: Context) {
             mapOf(
                 "ui.themeMode" to p.themeMode.name,
                 "ui.defaultMailView" to p.defaultMailView.name,
-                "ui.pageSize" to p.pageSize.coerceIn(10, 50),
-                "ui.prefsMigrated" to true
+                "ui.pageSize" to p.pageSize.coerceIn(10, 50)
             )
         )
     }
@@ -260,17 +258,16 @@ class SessionStore(context: Context) {
     fun canUndoSettings(): Boolean = jmSettings.canUndo()
     fun undoSettings(): Boolean = jmSettings.undo()
 
-    fun loadCloudBackupUrl(): String =
-        prefs.getString(KEY_CLOUD_BACKUP_URL, null)?.trim()?.trimEnd('/')?.takeIf { it.isNotBlank() }
-            ?: asia.jpedu.mail.data.remote.CloudBackupClient.DEFAULT_BASE_URL
+    fun loadCloudBackupUrl(): String {
+        val raw = jmSettings.getString("backup.cloudBackupUrl", asia.jpedu.mail.data.remote.CloudBackupClient.DEFAULT_BASE_URL)
+        return asia.jpedu.mail.data.remote.CloudBackupClient.validateBaseUrl(raw)
+            .getOrDefault(asia.jpedu.mail.data.remote.CloudBackupClient.DEFAULT_BASE_URL)
+    }
 
     fun saveCloudBackupUrl(url: String?) {
         val clean = url?.trim()?.trimEnd('/').orEmpty()
-        if (clean.isEmpty() || clean == asia.jpedu.mail.data.remote.CloudBackupClient.DEFAULT_BASE_URL) {
-            prefs.edit().remove(KEY_CLOUD_BACKUP_URL).apply()
-        } else {
-            prefs.edit().putString(KEY_CLOUD_BACKUP_URL, clean).apply()
-        }
+        val target = clean.ifEmpty { asia.jpedu.mail.data.remote.CloudBackupClient.DEFAULT_BASE_URL }
+        jmSettings.put("backup.cloudBackupUrl", target)
     }
 
     fun loadStarredIds(): Set<Long> {
@@ -420,9 +417,9 @@ class SessionStore(context: Context) {
     fun saveActiveNotices(key: String, r: List<ActiveNoticeRecord>) {
         notifPrefs.edit().apply { if (r.isEmpty()) remove(KEY_ACTIVE + key) else putString(KEY_ACTIVE + key, gson.toJson(r)) }.commit()
     }
-    fun isAccountNotifEnabled(k: String) = if (notifPrefs.contains(KEY_NA + k)) notifPrefs.getBoolean(KEY_NA + k, true) else prefs.getBoolean(KEY_PREF_NOTIF_ENABLED, true)
-    fun setAccountNotifEnabled(k: String, v: Boolean) { notifPrefs.edit().putBoolean(KEY_NA + k, v).apply() }
-    fun clearAccountNotifPref(k: String) { notifPrefs.edit().remove(KEY_NA + k).apply() }
+    fun isAccountNotifEnabled(k: String) = jmSettings.getBooleanEntry("notifications.accounts", k) ?: defaultAccountNotifEnabled()
+    fun setAccountNotifEnabled(k: String, v: Boolean) { jmSettings.putEntry("notifications.accounts", k, v) }
+    fun clearAccountNotifPref(k: String) { jmSettings.putEntry("notifications.accounts", k, null); notifPrefs.edit().remove(KEY_NA + k).apply() }
     fun predictiveBack() = jmSettings.getBoolean("ui.predictiveBack", true)
     fun setPredictiveBack(v: Boolean) { jmSettings.put("ui.predictiveBack", v) }
     fun isAccountsExpanded() = jmSettings.getBoolean("ui.accountsPanelExpanded", false)
@@ -477,8 +474,8 @@ class SessionStore(context: Context) {
         val SL_PAGES = listOf(SL_ALL_MAIL, SL_STARRED, SL_SENT, SL_SPAM, SL_TRASH, SL_UNKNOWN_MAILS, SL_MAILBOXES)
         private const val KEY_WM = "wm|"
         private const val KEY_ACTIVE = "active|"
-        private val ML = Any(); private const val KEY_NA = "notif|"
-        private const val KEY_PREF_NOTIF_ENABLED = "pref_new_mail_notif_enabled"
+        private val ML = Any(); internal const val KEY_NA = "notif|"
+        internal const val KEY_PREF_NOTIF_ENABLED = "pref_new_mail_notif_enabled"
 
         fun hasCanonicalAccountKey(s: SessionData): Boolean =
             s.authMode == AuthMode.ADMIN || s.currentAddress.trim().isNotEmpty()
@@ -504,10 +501,10 @@ class SessionStore(context: Context) {
         private const val KEY_DRAFT_UPDATED = "draft_updated"
         private const val KEY_DRAFT_JSON = "draft_json"
         private val DRAFT_KEYS = listOf(KEY_DRAFT_FROM, KEY_DRAFT_FROM_NAME, KEY_DRAFT_TO, KEY_DRAFT_TO_NAME, KEY_DRAFT_SUBJECT, KEY_DRAFT_BODY, KEY_DRAFT_IS_HTML, KEY_DRAFT_UPDATED)
-        private const val KEY_PREF_THEME = "pref_theme_mode"
-        private const val KEY_PREF_DEFAULT_VIEW = "pref_default_mail_view"
-        private const val KEY_PREF_PAGE_SIZE = "pref_page_size"
-        private const val KEY_CLOUD_BACKUP_URL = "pref_cloud_backup_url"
+        internal const val KEY_PREF_THEME = "pref_theme_mode"
+        internal const val KEY_PREF_DEFAULT_VIEW = "pref_default_mail_view"
+        internal const val KEY_PREF_PAGE_SIZE = "pref_page_size"
+        internal const val KEY_CLOUD_BACKUP_URL = "pref_cloud_backup_url"
         private const val KEY_STARRED_IDS = "starred_mail_ids"
         private const val KEY_SENT_MAILS = "local_sent_mails"
         private const val KEY_MAILCACHE = "mailcache|"

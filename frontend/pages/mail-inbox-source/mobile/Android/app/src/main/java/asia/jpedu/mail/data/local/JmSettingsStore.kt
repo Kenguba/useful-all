@@ -19,7 +19,8 @@ import java.util.concurrent.Executors
 class JmSettingsStore(
     context: Context,
     store: KeyValueStore? = null,
-    private val legacyNotifPrefs: SharedPreferences? = null
+    private val legacyNotifPrefs: SharedPreferences? = null,
+    private val legacyPrefsProvider: (() -> SharedPreferences)? = null
 ) : ExportableSettings, UndoableMemento {
 
     private val app = context.applicationContext
@@ -39,29 +40,53 @@ class JmSettingsStore(
     )
 
     private fun loadLegacySettings(): JSONObject? {
-        val fromFile = runCatching {
+        val root = runCatching {
             if (legacyFile.exists()) JSONObject(legacyFile.readText()) else null
-        }.getOrNull()
-        if (fromFile != null) return fromFile
-        val np = legacyNotifPrefs ?: return null
-        val ui = JSONObject()
-        np.getString("drawer_mode", null)?.let { ui.put("drawerMode", it) }
-        val ratios = JSONObject()
-        for (m in listOf("full_page", "overlay", "push")) {
-            if (np.contains("${m}_ratio")) ratios.put(m, np.getInt("${m}_ratio", FollowDrawerMode.fromKey(m).defaultRatio))
-        }
-        if (ratios.length() > 0) ui.put("drawerRatios", ratios)
-        if (np.contains("swipe_line_percent")) ui.put("swipeLinePercent", np.getInt("swipe_line_percent", 30))
-        if (np.contains("accounts_panel_expanded")) ui.put("accountsPanelExpanded", np.getBoolean("accounts_panel_expanded", false))
-        val pageLines = JSONObject()
-        for ((k, v) in np.all) {
-            if (k.startsWith("swipe_line_percent|") && v is Int) {
-                pageLines.put(k.substring("swipe_line_percent|".length), v)
+        }.getOrNull() ?: JSONObject()
+        val ui = root.optJSONObject("ui") ?: JSONObject()
+        legacyNotifPrefs?.let { np ->
+            if (!ui.has("drawerMode")) np.getString("drawer_mode", null)?.let { ui.put("drawerMode", it) }
+            val ratios = ui.optJSONObject("drawerRatios") ?: JSONObject()
+            for (m in listOf("full_page", "overlay", "push")) {
+                if (!ratios.has(m) && np.contains("${m}_ratio")) ratios.put(m, np.getInt("${m}_ratio", FollowDrawerMode.fromKey(m).defaultRatio))
+            }
+            if (ratios.length() > 0) ui.put("drawerRatios", ratios)
+            if (!ui.has("swipeLinePercent") && np.contains("swipe_line_percent")) ui.put("swipeLinePercent", np.getInt("swipe_line_percent", 30))
+            if (!ui.has("accountsPanelExpanded") && np.contains("accounts_panel_expanded")) ui.put("accountsPanelExpanded", np.getBoolean("accounts_panel_expanded", false))
+            val pageLines = root.optJSONObject("pages")?.optJSONObject("swipeLinePercents") ?: JSONObject()
+            val notifAccts = JSONObject()
+            for ((k, v) in np.all) {
+                if (k.startsWith("swipe_line_percent|") && v is Int) {
+                    val pk = k.substring("swipe_line_percent|".length)
+                    if (!pageLines.has(pk)) pageLines.put(pk, v)
+                } else if (k.startsWith(SessionStore.KEY_NA) && v is Boolean) {
+                    val ak = k.substring(SessionStore.KEY_NA.length)
+                    if (ak.startsWith("ADMIN|") || (ak.startsWith("JWT|") && ak.substringAfterLast('|').contains('@'))) {
+                        notifAccts.put(ak, v)
+                    }
+                }
+            }
+            if (pageLines.length() > 0) root.put("pages", JSONObject().put("swipeLinePercents", pageLines))
+            if (notifAccts.length() > 0) {
+                val nObj = root.optJSONObject("notifications") ?: JSONObject()
+                nObj.put("accounts", notifAccts)
+                root.put("notifications", nObj)
             }
         }
-        val root = JSONObject()
+        legacyPrefsProvider?.invoke()?.let { lp ->
+            if (!ui.has("themeMode")) lp.getString(SessionStore.KEY_PREF_THEME, null)?.takeIf { it.isNotBlank() }?.let { ui.put("themeMode", it) }
+            if (!ui.has("defaultMailView")) lp.getString(SessionStore.KEY_PREF_DEFAULT_VIEW, null)?.takeIf { it.isNotBlank() }?.let { ui.put("defaultMailView", it) }
+            if (!ui.has("pageSize") && lp.contains(SessionStore.KEY_PREF_PAGE_SIZE)) ui.put("pageSize", lp.getInt(SessionStore.KEY_PREF_PAGE_SIZE, 20).coerceIn(10, 50))
+            lp.getString(SessionStore.KEY_CLOUD_BACKUP_URL, null)?.trim()?.trimEnd('/')?.takeIf { it.isNotBlank() }?.let { url ->
+                root.put("backup", JSONObject().put("cloudBackupUrl", url))
+            }
+            if (lp.contains(SessionStore.KEY_PREF_NOTIF_ENABLED)) {
+                val nObj = root.optJSONObject("notifications") ?: JSONObject()
+                nObj.put("defaultEnabled", lp.getBoolean(SessionStore.KEY_PREF_NOTIF_ENABLED, true))
+                root.put("notifications", nObj)
+            }
+        }
         if (ui.length() > 0) root.put("ui", ui)
-        if (pageLines.length() > 0) root.put("pages", JSONObject().put("swipeLinePercents", pageLines))
         return if (root.length() > 0) root else null
     }
 
@@ -73,6 +98,8 @@ class JmSettingsStore(
     fun getBoolean(path: String, fallback: Boolean): Boolean = strategy.getBoolean(path, fallback)
     fun put(path: String, value: Any) = strategy.putPath(path, value)
     fun remove(path: String) = strategy.removePath(path)
+    fun getBooleanEntry(parentPath: String, key: String): Boolean? = strategy.getBooleanEntry(parentPath, key)
+    fun putEntry(parentPath: String, key: String, value: Any?) = strategy.putEntry(parentPath, key, value)
     fun applyBatch(changes: Map<String, Any?>, forceFullSnapshot: Boolean = false) =
         strategy.applyBatch(changes, forceFullSnapshot)
 

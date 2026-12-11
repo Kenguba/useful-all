@@ -121,6 +121,7 @@ data class JmailUiState(
     val predictiveBack: Boolean = true,
     val springZeta: Float = 0.88f,
     val springOmega: Float = 7.1f,
+    val accountsPanelExpanded: Boolean = false,
     val currentAccountNotifEnabled: Boolean = true,
     val authLoading: Boolean = false,
     val authError: String? = null,
@@ -315,6 +316,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             predictiveBack = sessionStore.predictiveBack(),
             springZeta = sessionStore.springZeta(),
             springOmega = sessionStore.springOmega(),
+            accountsPanelExpanded = sessionStore.isAccountsExpanded(),
             currentAccountNotifEnabled = acctNotifOn(repository.getSession()),
             draft = repository.loadDraft(),
             starredIds = repository.loadStarredIds(),
@@ -898,7 +900,9 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         drawerSensitivity = sessionStore.drawerSensitivity(),
         predictiveBack = sessionStore.predictiveBack(),
         springZeta = sessionStore.springZeta(),
-        springOmega = sessionStore.springOmega()
+        springOmega = sessionStore.springOmega(),
+        accountsPanelExpanded = sessionStore.isAccountsExpanded(),
+        cloudBackupUrl = sessionStore.loadCloudBackupUrl()
     )
 
     fun switchAccount(account: SavedAccount) {
@@ -936,8 +940,10 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         if (newPrefs.pageSize != old.pageSize && _uiState.value.session.isLoggedIn) { refreshMails(); if (_uiState.value.session.authMode == AuthMode.ADMIN) refreshAddresses() }
     }
 
-    fun isAccountsExpanded() = sessionStore.isAccountsExpanded()
-    fun setAccountsExpanded(v: Boolean) = sessionStore.setAccountsExpanded(v)
+    fun setAccountsExpanded(v: Boolean) {
+        sessionStore.setAccountsExpanded(v)
+        _uiState.update { it.copy(accountsPanelExpanded = v) }
+    }
     fun setSwipeLinePercent(v: Int) {
         val c = v.coerceIn(0, 100); sessionStore.setSwipeLinePercent(c); _uiState.update { it.copy(swipeLinePercent = c) }
     }
@@ -1122,7 +1128,28 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun reloadSettingsUiState() {
-        _uiState.update { it.copy(appPreferences = repository.loadPreferences()).withStoredUiConfig() }
+        val prev = _uiState.value
+        val newPrefs = repository.loadPreferences()
+        val newNotif = acctNotifOn(prev.session)
+        val newCloudUrl = sessionStore.loadCloudBackupUrl()
+        val cloudChanged = newCloudUrl != prev.cloudBackupUrl
+        if (cloudChanged) cloudListJob?.cancel()
+        _uiState.update {
+            it.copy(
+                appPreferences = newPrefs,
+                currentAccountNotifEnabled = newNotif,
+                cloudBackupItems = if (cloudChanged) emptyList() else it.cloudBackupItems,
+                cloudBackupError = if (cloudChanged) null else it.cloudBackupError
+            ).withStoredUiConfig()
+        }
+        if (newPrefs.pageSize != prev.appPreferences.pageSize && prev.session.isLoggedIn) {
+            refreshMails()
+            if (prev.session.authMode == AuthMode.ADMIN) refreshAddresses()
+        }
+        if (newNotif != prev.currentAccountNotifEnabled) {
+            syncFcm()
+            syncPoll()
+        }
     }
 
     fun openSenderBalances(forceRefresh: Boolean = false) {
