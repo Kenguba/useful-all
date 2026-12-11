@@ -2796,12 +2796,7 @@ private fun AccountPanelActionRow(
 }
 
 @Composable
-private fun AccountIdentityColumn(
-    name: String,
-    email: String,
-    isAdmin: Boolean,
-    modifier: Modifier = Modifier
-) {
+private fun AccountRoleBadge(text: String, modifier: Modifier = Modifier) {
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val badgeBg = if (dark) {
         Brush.verticalGradient(listOf(Color(0xFF213C63), Color(0xFF162B47)))
@@ -2810,6 +2805,31 @@ private fun AccountIdentityColumn(
     }
     val badgeBorder = if (dark) Color(0xFF4A7BB8) else Color(0xFFA9C8FA)
     val badgeText = if (dark) Color(0xFFE5F0FF) else Color(0xFF0E1B2E)
+    Box(
+        modifier = modifier
+            .clip(CircleShape)
+            .background(badgeBg)
+            .border(0.8.dp, badgeBorder, CircleShape)
+            .padding(horizontal = 10.dp, vertical = 2.5.dp)
+    ) {
+        Text(
+            text = text,
+            fontSize = 11.5.sp,
+            lineHeight = 15.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = badgeText,
+            maxLines = 1
+        )
+    }
+}
+
+@Composable
+private fun AccountIdentityColumn(
+    name: String,
+    email: String,
+    badgeLabel: String? = null,
+    modifier: Modifier = Modifier
+) {
     Column(modifier = modifier) {
         Text(
             text = name,
@@ -2829,42 +2849,37 @@ private fun AccountIdentityColumn(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
-        Spacer(modifier = Modifier.height(6.dp))
-        Box(
-            modifier = Modifier
-                .clip(CircleShape)
-                .background(badgeBg)
-                .border(0.8.dp, badgeBorder, CircleShape)
-                .padding(horizontal = 10.dp, vertical = 2.5.dp)
-        ) {
-            Text(
-                text = if (isAdmin) "Admin" else "JWT",
-                fontSize = 11.5.sp,
-                lineHeight = 15.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = badgeText,
-                maxLines = 1
-            )
+        if (!badgeLabel.isNullOrBlank()) {
+            Spacer(modifier = Modifier.height(6.dp))
+            AccountRoleBadge(badgeLabel)
         }
     }
 }
 
 @Composable
-private fun JBrandBadgeIcon(sizeDp: androidx.compose.ui.unit.Dp = 20.dp) {
+private fun JBrandBadgeIcon(sizeDp: androidx.compose.ui.unit.Dp = 22.dp) {
     val cs = MaterialTheme.colorScheme
-    val bgBrush = Brush.linearGradient(listOf(cs.primary, cs.primary.copy(alpha = 0.84f)))
+    val bgBrush = Brush.linearGradient(listOf(cs.primary, cs.primary.copy(alpha = 0.86f)))
     val ink = cs.onPrimary
     Canvas(modifier = Modifier.size(sizeDp)) {
         val w = size.width
         val h = size.height
-        val cr = w * 0.28f
+        val cr = w * 0.30f
         drawRoundRect(brush = bgBrush, cornerRadius = CornerRadius(cr, cr))
+        val inset = 0.5.dp.toPx()
+        drawRoundRect(
+            color = ink.copy(alpha = 0.18f),
+            topLeft = Offset(inset, inset),
+            size = Size(w - inset * 2f, h - inset * 2f),
+            cornerRadius = CornerRadius((cr - inset).coerceAtLeast(0f), (cr - inset).coerceAtLeast(0f)),
+            style = Stroke(width = 0.7.dp.toPx())
+        )
         val path = Path().apply {
-            moveTo(w * 0.64f, h * 0.24f)
-            lineTo(w * 0.64f, h * 0.58f)
-            arcTo(Rect(w * 0.34f, h * 0.43f, w * 0.64f, h * 0.73f), 0f, 160f, false)
+            moveTo(w * 0.60f, h * 0.25f)
+            lineTo(w * 0.60f, h * 0.58f)
+            arcTo(Rect(w * 0.32f, h * 0.43f, w * 0.60f, h * 0.73f), 0f, 155f, false)
         }
-        drawPath(path, ink, style = Stroke(width = w * 0.135f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawPath(path, ink, style = Stroke(width = w * 0.125f, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 }
 
@@ -2960,55 +2975,65 @@ private fun AccountPanelDialog(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .defaultMinSize(minHeight = 100.dp)
-                            .clickable(onClick = toggleExp)
-                            .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(modifier = Modifier.size(66.dp)) {
-                            SenderAvatar(label = avatarLabel, size = 66.dp, showRing = true)
-                            Box(
-                                contentAlignment = Alignment.Center,
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .defaultMinSize(minHeight = 100.dp)
+                                .clickable(onClick = toggleExp)
+                                .padding(start = 16.dp, top = if (isAdmin) 20.dp else 16.dp, end = 16.dp, bottom = 16.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(modifier = Modifier.size(66.dp)) {
+                                SenderAvatar(label = avatarLabel, size = 66.dp, showRing = true)
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier
+                                        .align(Alignment.BottomEnd)
+                                        .size(24.dp)
+                                        .clip(CircleShape)
+                                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                                        .border(2.dp, MaterialTheme.colorScheme.surface, CircleShape)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Edit,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurface,
+                                        modifier = Modifier.size(13.dp)
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.width(16.dp))
+                            AccountIdentityColumn(heroName, heroEmail, null, Modifier.weight(1f))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Surface(
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.surfaceVariant,
                                 modifier = Modifier
-                                    .align(Alignment.BottomEnd)
-                                    .size(24.dp)
+                                    .width(26.dp)
+                                    .height(36.dp)
                                     .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                                    .border(2.dp, MaterialTheme.colorScheme.surface, CircleShape)
+                                    .clickable(onClick = toggleExp)
                             ) {
-                                Icon(
-                                    imageVector = Icons.Default.Edit,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.size(13.dp)
-                                )
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Default.ExpandMore,
+                                        contentDescription = if (accountsExpanded) "收起账号列表" else "展开账号列表",
+                                        tint = MaterialTheme.colorScheme.onSurface,
+                                        modifier = Modifier
+                                            .size(18.dp)
+                                            .graphicsLayer { rotationZ = arrowRotation.value }
+                                    )
+                                }
                             }
                         }
-                        Spacer(modifier = Modifier.width(16.dp))
-                        AccountIdentityColumn(heroName, heroEmail, isAdmin, Modifier.weight(1f))
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Surface(
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.surfaceVariant,
-                            modifier = Modifier
-                                .width(26.dp)
-                                .height(36.dp)
-                                .clip(CircleShape)
-                                .clickable(onClick = toggleExp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Default.ExpandMore,
-                                    contentDescription = if (accountsExpanded) "收起账号列表" else "展开账号列表",
-                                    tint = MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier
-                                        .size(18.dp)
-                                        .graphicsLayer { rotationZ = arrowRotation.value }
-                                )
-                            }
+                        if (isAdmin) {
+                            AccountRoleBadge(
+                                text = "Admin",
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .padding(top = 10.dp, end = 16.dp)
+                            )
                         }
                     }
 
@@ -3027,10 +3052,10 @@ private fun AccountPanelDialog(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.Center
                         ) {
-                            JBrandBadgeIcon(20.dp)
-                            Spacer(modifier = Modifier.width(8.dp))
+                            JBrandBadgeIcon(22.dp)
+                            Spacer(modifier = Modifier.width(9.dp))
                             Text(
-                                text = "管理您的 JMAIL",
+                                text = "管理您的 JMAIL 账户",
                                 fontSize = 14.5.sp,
                                 fontWeight = FontWeight.Medium,
                                 color = MaterialTheme.colorScheme.onSurface,
@@ -3367,7 +3392,7 @@ private fun AccountSettingsScreen(
             ) {
                 SenderAvatar(label = avatarLabel, size = 64.dp, showRing = true)
                 Spacer(modifier = Modifier.width(16.dp))
-                AccountIdentityColumn(name, email, isAdmin, Modifier.weight(1f))
+                AccountIdentityColumn(name, email, if (isAdmin) "Admin" else "JWT", Modifier.weight(1f))
             }
         }
         Spacer(modifier = Modifier.height(12.dp))
