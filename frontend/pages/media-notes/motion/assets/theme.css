@@ -140,13 +140,14 @@ h1, h2, h3, .sec-h, .f-h1, .pack-h h3, .d-head h2 { font-weight: 500; }
 
 @media (max-width: 720px) {
   .top-nav { min-width: 0; }
+  .top-link { display: none; }
   .logo, .top-link, .seg { flex: none; }
-  .seg-b { flex: none; white-space: nowrap; padding: 4px 8px; }
+  .seg-b { flex: 1; white-space: nowrap; padding: 4px 0; }
   #theme { flex: none; }
 }
 
 @media (max-width: 480px) {
-  .seg-b { padding: 4px; }
+  .seg-b { padding: 4px 0; }
   .logo { font-size: 15px; }
 }
 
