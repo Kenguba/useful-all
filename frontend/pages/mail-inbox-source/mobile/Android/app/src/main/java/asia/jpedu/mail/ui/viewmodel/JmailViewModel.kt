@@ -235,6 +235,7 @@ data class JmailUiState(
     val snackbarActionLabel: String? = null,
     val snackbarSeq: Long = 0L,
     val overlayDismissSeq: Long = 0L,
+    val cloudBackupUrl: String = CloudBackupClient.DEFAULT_BASE_URL,
     val cloudBackupBusy: Boolean = false,
     val cloudBackupListLoading: Boolean = false,
     val cloudBackupItems: List<CloudBackupEntry> = emptyList(),
@@ -318,7 +319,8 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             draft = repository.loadDraft(),
             starredIds = repository.loadStarredIds(),
             sentMails = repository.loadSentMails(),
-            savedAccounts = repository.loadSavedAccounts()
+            savedAccounts = repository.loadSavedAccounts(),
+            cloudBackupUrl = sessionStore.loadCloudBackupUrl()
         )
     )
     val uiState: StateFlow<JmailUiState> = _uiState.asStateFlow()
@@ -329,7 +331,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     private var pendingTrashSeqs: Map<Long, Long> = emptyMap()
     private var snapshotSyncJob: Job? = null
     private var lastUndoStateAction: UndoMailStateAction? = null
-    private val cloudBackupClient = CloudBackupClient()
+    private val cloudBackupClient = CloudBackupClient(baseUrlProvider = { _uiState.value.cloudBackupUrl })
     private var cloudListJob: Job? = null
     private var mailsFetchJob: Job? = null
     private var mailsLoadMoreJob: Job? = null
@@ -1069,6 +1071,15 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         val raw = if (s.authMode == AuthMode.ADMIN) "admin@${s.baseUrl.trim().removePrefix("https://").removePrefix("http://").trimEnd('/').ifBlank { "jmail" }}"
         else s.currentAddress.ifBlank { "default@jmail" }
         return CloudBackupClient.sanitizeAccountId(raw)
+    }
+
+    fun saveCloudBackupUrl(raw: String): Result<String> = CloudBackupClient.validateBaseUrl(raw).onSuccess { clean ->
+        sessionStore.saveCloudBackupUrl(clean)
+        cloudListJob?.cancel()
+        _uiState.update {
+            it.copy(cloudBackupUrl = clean, cloudBackupItems = emptyList(), cloudBackupError = null)
+                .toast(if (clean == CloudBackupClient.DEFAULT_BASE_URL) "已恢复默认云端备份链接" else "云端备份链接已保存")
+        }
     }
 
     fun uploadCloudBackup() {

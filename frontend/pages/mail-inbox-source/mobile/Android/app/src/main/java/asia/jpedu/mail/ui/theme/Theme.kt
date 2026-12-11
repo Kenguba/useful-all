@@ -99,6 +99,8 @@ data class JmailStylePack(
     val rdFull: Shape = CircleShape,
     val pd16: Dp = 16.dp,
     val pd24: Dp = 24.dp,
+    val mg8: Dp = 8.dp,
+    val mg16: Dp = 16.dp,
     val sp6: Dp = 6.dp,
     val spBar: Dp = 8.dp,
     val sp12: Dp = 12.dp,
@@ -122,6 +124,9 @@ data class JmailStylePack(
     val sRdChip get() = rdFull
     val sRdDlg get() = sRd28
     val sRdSheet get() = sRd30
+    val mgSnackTop get() = mg16
+    val mgSnackBottom get() = mg8
+    val mgSnackH get() = mg16
     fun toM3Shapes() = Shapes(extraSmall = sRd6, small = sRd10, medium = sRd16, large = sRd24, extraLarge = sRd28)
 }
 

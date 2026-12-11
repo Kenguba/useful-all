@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Upload
 import asia.jpedu.mail.data.persistence.SettingsImportPreview
+import asia.jpedu.mail.data.remote.CloudBackupClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
@@ -1516,7 +1517,11 @@ private fun MainScaffoldContent(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(top = 14.dp, end = 16.dp, bottom = 18.dp),
+                            .padding(
+                                top = 14.dp,
+                                end = JmailTokens.current.pd16,
+                                bottom = if (snackbarHostState.currentSnackbarData != null) 0.dp else JmailTokens.current.pd16
+                            ),
                         contentAlignment = Alignment.CenterEnd
                     ) {
                         if (isMailboxTab) {
@@ -2286,6 +2291,9 @@ private fun SettingsScreen(
     var pendingImportPreview by remember { mutableStateOf<SettingsImportPreview?>(null) }
     var pendingImportSource by remember { mutableStateOf("") }
     var showCloudListDialog by remember { mutableStateOf(false) }
+    var showCloudUrlDialog by remember { mutableStateOf(false) }
+    var cloudUrlDraft by remember { mutableStateOf(state.cloudBackupUrl) }
+    var cloudUrlError by remember { mutableStateOf<String?>(null) }
 
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
@@ -2434,7 +2442,33 @@ private fun SettingsScreen(
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text("设置导入导出与云端备份", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                            Text("云端账号：$accountId · 凭据与设备圆角不导出", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Row(
+                                modifier = Modifier
+                                    .clip(JmailTokens.current.sRd6)
+                                    .clickable(enabled = !state.cloudBackupBusy) {
+                                        cloudUrlDraft = state.cloudBackupUrl
+                                        cloudUrlError = null
+                                        showCloudUrlDialog = true
+                                    }
+                                    .padding(vertical = 2.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(
+                                    text = state.cloudBackupUrl,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f, fill = false)
+                                )
+                                Icon(
+                                    imageVector = Icons.Default.Edit,
+                                    contentDescription = "编辑云端备份链接",
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(13.dp)
+                                )
+                            }
                         }
                         if (state.cloudBackupBusy) CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                     }
@@ -2480,6 +2514,67 @@ private fun SettingsScreen(
                         Surface(shape = JmailTokens.current.sRd10, color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth()) {
                             Text("站点公告：${ann.replace(Regex("<[^>]+>"), "").trim()}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(10.dp))
                         }
+                    }
+                }
+            }
+        }
+    }
+
+    if (showCloudUrlDialog) {
+        val cs = MaterialTheme.colorScheme
+        val tk = JmailTokens.current
+        JmailDialog(onDismiss = { showCloudUrlDialog = false }) {
+            Text("编辑云端备份链接", fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, color = cs.onSurface)
+            Spacer(Modifier.height(4.dp))
+            Text("云端备份与云端导入均使用此上传地址", style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
+            Spacer(Modifier.height(14.dp))
+            JmailThemeTextField(
+                value = cloudUrlDraft,
+                onValueChange = { cloudUrlDraft = it; cloudUrlError = null },
+                placeholder = CloudBackupClient.DEFAULT_BASE_URL,
+                supportingText = cloudUrlError,
+                isError = cloudUrlError != null,
+                singleLine = false,
+                maxLines = 3,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                containerColor = cs.surfaceVariant,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                Text(
+                    text = "恢复默认链接",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = cs.primary,
+                    modifier = Modifier
+                        .clip(tk.sRd6)
+                        .clickable {
+                            cloudUrlDraft = CloudBackupClient.DEFAULT_BASE_URL
+                            cloudUrlError = null
+                        }
+                        .padding(horizontal = 6.dp, vertical = 4.dp)
+                )
+            }
+            Spacer(Modifier.height(14.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Surface(
+                    shape = CircleShape, color = cs.surface, border = BorderStroke(1.dp, cs.outlineVariant),
+                    modifier = Modifier.weight(1f).height(44.dp).clip(CircleShape).clickable { showCloudUrlDialog = false }
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text("取消", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = cs.onSurface)
+                    }
+                }
+                Surface(
+                    shape = CircleShape, color = cs.primary,
+                    modifier = Modifier.weight(1f).height(44.dp).clip(CircleShape).clickable {
+                        viewModel.saveCloudBackupUrl(cloudUrlDraft)
+                            .onSuccess { showCloudUrlDialog = false }
+                            .onFailure { cloudUrlError = it.message ?: "链接格式无效" }
+                    }
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text("保存", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = cs.onPrimary)
                     }
                 }
             }

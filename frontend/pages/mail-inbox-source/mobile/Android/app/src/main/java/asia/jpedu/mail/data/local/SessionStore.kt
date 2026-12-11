@@ -260,6 +260,19 @@ class SessionStore(context: Context) {
     fun canUndoSettings(): Boolean = jmSettings.canUndo()
     fun undoSettings(): Boolean = jmSettings.undo()
 
+    fun loadCloudBackupUrl(): String =
+        prefs.getString(KEY_CLOUD_BACKUP_URL, null)?.trim()?.trimEnd('/')?.takeIf { it.isNotBlank() }
+            ?: asia.jpedu.mail.data.remote.CloudBackupClient.DEFAULT_BASE_URL
+
+    fun saveCloudBackupUrl(url: String?) {
+        val clean = url?.trim()?.trimEnd('/').orEmpty()
+        if (clean.isEmpty() || clean == asia.jpedu.mail.data.remote.CloudBackupClient.DEFAULT_BASE_URL) {
+            prefs.edit().remove(KEY_CLOUD_BACKUP_URL).apply()
+        } else {
+            prefs.edit().putString(KEY_CLOUD_BACKUP_URL, clean).apply()
+        }
+    }
+
     fun loadStarredIds(): Set<Long> {
         val raw = prefs.getString(KEY_STARRED_IDS, "") ?: ""
         if (raw.isBlank()) return emptySet()
@@ -494,6 +507,7 @@ class SessionStore(context: Context) {
         private const val KEY_PREF_THEME = "pref_theme_mode"
         private const val KEY_PREF_DEFAULT_VIEW = "pref_default_mail_view"
         private const val KEY_PREF_PAGE_SIZE = "pref_page_size"
+        private const val KEY_CLOUD_BACKUP_URL = "pref_cloud_backup_url"
         private const val KEY_STARRED_IDS = "starred_mail_ids"
         private const val KEY_SENT_MAILS = "local_sent_mails"
         private const val KEY_MAILCACHE = "mailcache|"

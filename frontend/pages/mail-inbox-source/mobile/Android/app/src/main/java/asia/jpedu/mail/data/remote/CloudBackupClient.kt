@@ -3,6 +3,7 @@ package asia.jpedu.mail.data.remote
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -15,23 +16,23 @@ data class CloudBackupEntry(val key: String, val size: Int, val timestampMs: Lon
 data class CloudBackupPayload(val key: String, val data: String)
 
 class CloudBackupClient(
-    private val baseUrl: String = DEFAULT_BASE_URL,
+    private val baseUrlProvider: () -> String = { DEFAULT_BASE_URL },
     private val authToken: String = DEFAULT_TOKEN,
     private val http: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(12, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS).writeTimeout(20, TimeUnit.SECONDS).build()
 ) {
     private val jsonMedia = "application/json; charset=utf-8".toMediaType()
-    private val rootUrl = baseUrl.trimEnd('/')
+    private fun rootUrl(): String = baseUrlProvider().trim().trimEnd('/').ifBlank { DEFAULT_BASE_URL }
 
     suspend fun backup(id: String, jsonData: String): Result<String> = safeIo {
         val body = JSONObject().put("id", sanitizeAccountId(id)).put("data", jsonData).toString()
-        val req = reqBuilder("$rootUrl/api/backup").post(body.toRequestBody(jsonMedia)).build()
+        val req = reqBuilder("${rootUrl()}/api/backup").post(body.toRequestBody(jsonMedia)).build()
         execJson(req).optString("key").ifBlank { error("服务端未返回备份键") }
     }
 
     suspend fun list(id: String): Result<List<CloudBackupEntry>> = safeIo {
         val enc = URLEncoder.encode(sanitizeAccountId(id), "UTF-8")
-        val arr = execJson(reqBuilder("$rootUrl/api/list?id=$enc").get().build(), allow404 = true)
+        val arr = execJson(reqBuilder("${rootUrl()}/api/list?id=$enc").get().build(), allow404 = true)
             .optJSONArray("items") ?: return@safeIo emptyList()
         buildList(arr.length()) {
             for (i in 0 until arr.length()) {
@@ -44,7 +45,7 @@ class CloudBackupClient(
 
     suspend fun fetchByKey(key: String): Result<CloudBackupPayload> = safeIo {
         val enc = URLEncoder.encode(key, "UTF-8")
-        val obj = execJson(reqBuilder("$rootUrl/api/backup?key=$enc").get().build())
+        val obj = execJson(reqBuilder("${rootUrl()}/api/backup?key=$enc").get().build())
         val data = obj.optString("data").also { require(it.isNotBlank()) { "云端备份内容为空" } }
         CloudBackupPayload(obj.optString("key").ifBlank { key }, data)
     }
@@ -83,5 +84,20 @@ class CloudBackupClient(
         fun sanitizeAccountId(raw: String): String =
             raw.trim().filter { it in 'A'..'Z' || it in 'a'..'z' || it in '0'..'9' || it == '-' || it == '.' || it == '@' }
                 .take(128).ifBlank { "default@jmail" }
+
+        fun validateBaseUrl(raw: String): Result<String> {
+            val trimmed = raw.trim().trimEnd('/')
+            if (trimmed.isEmpty()) return Result.failure(IllegalArgumentException("云端链接不能为空"))
+            if (trimmed.any { it.isWhitespace() }) return Result.failure(IllegalArgumentException("链接不能包含空格"))
+            val parsed = trimmed.toHttpUrlOrNull()
+                ?: return Result.failure(IllegalArgumentException("请输入有效的 http:// 或 https:// 链接"))
+            if ((parsed.scheme != "https" && parsed.scheme != "http") || parsed.host.isBlank() || (!parsed.host.contains('.') && parsed.host != "localhost")) {
+                return Result.failure(IllegalArgumentException("请输入有效的完整域名链接"))
+            }
+            if (parsed.query != null || parsed.fragment != null) {
+                return Result.failure(IllegalArgumentException("链接不要包含查询参数或锚点"))
+            }
+            return Result.success(trimmed)
+        }
     }
 }

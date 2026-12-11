@@ -1179,7 +1179,7 @@ fun JmailSnackbarHost(
     hostState: SnackbarHostState,
     modifier: Modifier = Modifier
 ) {
-    val edge = with(LocalDensity.current) { 16.toDp() }
+    val tk = JmailTokens.current
     SnackbarHost(
         hostState = hostState,
         modifier = modifier.fillMaxWidth()
@@ -1189,7 +1189,7 @@ fun JmailSnackbarHost(
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(edge)
+                .padding(start = tk.mgSnackH, top = tk.mgSnackTop, end = tk.mgSnackH, bottom = tk.mgSnackBottom)
                 .defaultMinSize(minHeight = 48.dp),
             shape = JmailTokens.current.sRd12,
             color = MaterialTheme.colorScheme.inverseSurface,
