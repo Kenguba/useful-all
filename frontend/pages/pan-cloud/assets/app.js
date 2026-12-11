@@ -414,9 +414,8 @@
       '<button class="lang-pill-btn" id="langBtn" type="button" title="切换语言 / Switch Language">' + globeSvg + '<span class="lang-text" id="langText">中文</span></button>' +
       '<button class="theme-mode-btn" id="darkModeBtn" type="button" title="单击切换日夜 / 长按滑动选12色主题" aria-label="切换日夜或选择主题">' +
       '<svg class="sun-moon-svg" id="sunMoonIcon" viewBox="0 0 24 24">' + sunPaths + "</svg></button>" +
-      '<div class="theme-panel-backdrop" id="themeBackdrop"></div>' +
       '<div class="theme-popover-panel" id="themePopover"><div class="panel-header"><span class="panel-title">12色弥散主题</span><span class="panel-hint">滑动或点击选择</span></div><div class="theme-swatch-grid" id="themeSwatchGrid"></div></div>' +
-      "</div></div>" +
+      "</div></div><div class=\"theme-panel-backdrop\" id=\"themeBackdrop\"></div>" +
       '<nav class="nav" id="topNav" data-active="' + ["home", "discover", "today", "hot"].indexOf(active) + '"><span class="nav-glider" aria-hidden="true"></span>' + navHtml +
       '<div class="caterpillar-bar" id="caterpillarBar"></div>' +
       '<button class="btn-ask" id="btnAsk">求片</button>' +

@@ -70,11 +70,10 @@ button{font-family:inherit}
 /* ---------- 弹层（菜单 / 主题） ---------- */
 .ipc-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.82);opacity:0;pointer-events:none;transition:opacity .28s ease;z-index:60;overscroll-behavior:none}
 .ipc-backdrop.open{opacity:1;pointer-events:auto}
-/* 12色面板打开态第一行整行在蒙层上（ken 2026-12-11 定版图二正本）：蒙层60<第一行实色底带61<第一行70，面板top48紧贴第一行下方 */
-.hero-hd:has(.ipc-panel.open)::before{content:"";position:absolute;inset:0 0 auto;height:62px;background:var(--hero-bg-base,#fff);z-index:61}
 [data-dark="true"] .ipc-backdrop{background:rgba(3,7,18,.9)}
 html.ipc-lock,body.ipc-lock{overflow:hidden}
-.ipc-panel{user-select:none;position:absolute;top:48px;right:0;width:min(360px,calc(100vw - 16px));max-height:min(70vh,560px);overflow-y:auto;overscroll-behavior:none;background:var(--cb);border-radius:22px;box-shadow:0 24px 60px rgba(15,23,42,.20),0 4px 16px rgba(15,23,42,.08);padding:14px;z-index:70;opacity:0;transform:translateY(-8px) scale(.985);transform-origin:top right;pointer-events:none;transition:opacity .24s ease,transform .3s var(--ease-out);-webkit-touch-callout:none;}
+body.ipc-lock .brand-text{color:#F8FAFC}
+.ipc-panel{user-select:none;position:absolute;top:52px;right:0;width:min(360px,calc(100vw - 16px));max-height:min(70vh,560px);overflow-y:auto;overscroll-behavior:none;background:var(--cb);border-radius:22px;box-shadow:0 24px 60px rgba(15,23,42,.20),0 4px 16px rgba(15,23,42,.08);padding:14px;z-index:70;opacity:0;transform:translateY(-8px) scale(.985);transform-origin:top right;pointer-events:none;transition:opacity .24s ease,transform .3s var(--ease-out);-webkit-touch-callout:none;}
 .ipc-panel.open{opacity:1;transform:none;pointer-events:auto}
 .ipc-panel.closing{transition:opacity .15s ease,transform .18s ease}
 .panel-hd{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-bottom:10px;padding:0 4px}

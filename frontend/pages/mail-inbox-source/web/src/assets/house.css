@@ -100,6 +100,7 @@ body {
     align-items: center;
     justify-content: space-between;
     position: relative;
+    z-index: 100;
     /* 页头 chrome 全是 press-drag 长按控件：禁原生文字选择与长按弹出菜单劫持手势（仅页头，正文不受影响） */
     user-select: none;
     -webkit-user-select: none;
@@ -141,14 +142,6 @@ body {
     display: flex;
     align-items: center;
     gap: 9px;
-}
-
-/* 面板触发钮在遮罩之上（ai 站同口径：仅触发钮与面板不被遮罩压暗，页头其余内容随页面一起变暗） */
-.lang-btn,
-.mode-btn,
-.menu-btn {
-    position: relative;
-    z-index: 102;
 }
 
 .lang-btn {
@@ -253,11 +246,7 @@ body {
     pointer-events: auto;
 }
 
-/* 12色面板打开态第一行整行在蒙层上（ken 2026-12-11 定版照 ip 图二）：蒙层98<底带99<面板101<第一行102，面板紧贴第一行下方 */
-.mail-brand { position: relative; z-index: 102; }
-.mail-topbar:has(.ipc-panel.open)::before { content: ""; position: fixed; inset: 0 0 auto; height: 62px; background: var(--page-bg); z-index: 99; }
-
-
+body.ipc-lock .brand-text { color: #F8FAFC; }
 
 /* 纯黑态苹果阶梯表面套（与全站统一口径一致）：底 #000、卡面 #1C1C1E、子面/药丸 #2C2C2E、边框 #38383A、
    边框与文字转中性灰阶，不继承深色套的藏青卡面 */

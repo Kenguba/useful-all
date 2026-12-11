@@ -8,7 +8,7 @@
 <script src="https://jpedu.asia/frontend/shared/site-common.js" onerror="document.write('<script src=\'site-common.js\'><\/script>')"></script>
 <script>window.SiteCommon||document.write('<script src="site-common.js"><\/script>');</script>
 <script src="https://jpedu.asia/frontend/shared/skill.boot.js?v=20261208a"></script>
-<link rel="stylesheet" href="https://jpedu.asia/frontend/shared/common.css?v=20261211a">
+<link rel="stylesheet" href="https://jpedu.asia/frontend/shared/common.css?v=20261211b">
 <link rel="stylesheet" href="https://jpedu.asia/frontend/shared/skill.css?v=20261207m7">
 <style>
 /* standalone shell only: page chrome outside the [data-mod] app root.
@@ -31,6 +31,7 @@ html[data-mode="black"] body{background:#000000}
 <div data-mod="skill" id="appRoot">
 <div class="wrap">
   <header class="hero-header">
+    <div class="theme-panel-backdrop" id="themeBackdrop"></div>
     <div class="top-nav-bar">
       <h1 class="shop-title" id="mainTitle"><svg width="24" height="24" viewBox="0 0 512 512" aria-hidden="true" style="flex:none;display:block"><rect width="512" height="512" rx="96" style="fill:var(--theme-accent)"/><path d="M256 84l51 103 114 17-82 80 19 113-102-53-102 53 19-113-82-80 114-17z" fill="#FFFFFF"/></svg><span>全球 SKILL</span></h1>
       <div class="top-right-widgets">
@@ -41,7 +42,6 @@ html[data-mode="black"] body{background:#000000}
         <button class="theme-mode-btn" id="darkModeBtn" type="button" title="单击切换日夜 / 长按滑动选12色主题">
           <svg class="sun-moon-svg" id="sunMoonIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4.5"></line><line x1="12" y1="19.5" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="6.7" y2="6.7"></line><line x1="17.3" y1="17.3" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="4.5" y2="12"></line><line x1="19.5" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line><line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line></svg>
         </button>
-        <div class="theme-panel-backdrop" id="themeBackdrop"></div>
         <div class="theme-popover-panel" id="themePopover">
           <div class="panel-header"><span class="panel-title" id="panelTitle">12色弥散主题</span><span class="panel-hint" id="panelHint">长按滑动或点击选择</span></div>
           <div class="theme-swatch-grid" id="themeSwatchGrid"></div>

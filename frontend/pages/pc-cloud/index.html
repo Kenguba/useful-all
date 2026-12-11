@@ -292,17 +292,17 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
   /* 第 12 套幻彩全息：ai-shop 头部没有光斑流光动画，流光只保留在主题面板的色点预览上；
      头部渐变直接用第 12 套自己的两团淡色（#8FDBB8 / #9CC8F7）走同一条径向渐变 */
 
-  .title-lockup{display:flex;align-items:flex-end;gap:8px;position:relative;z-index:102}
-  .lang-btn{appearance:none;-webkit-appearance:none;cursor:pointer;height:38px;padding:0 16px;border-radius:999px;background:var(--pill-surface);border:1px solid var(--card-border);color:var(--text-primary);box-shadow:var(--pill-shadow);display:flex;align-items:center;gap:7px;font:inherit;font-size:13.5px;position:relative;z-index:102;font-weight:600;white-space:nowrap;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+  .title-lockup{display:flex;align-items:flex-end;gap:8px}
+  .lang-btn{appearance:none;-webkit-appearance:none;cursor:pointer;height:38px;padding:0 16px;border-radius:999px;background:var(--pill-surface);border:1px solid var(--card-border);color:var(--text-primary);box-shadow:var(--pill-shadow);display:flex;align-items:center;gap:7px;font:inherit;font-size:13.5px;font-weight:600;white-space:nowrap;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
   .lang-btn:active{transform:scale(.95)}
   .lang-btn svg{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:var(--theme-accent);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
   @media(hover:hover){.lang-btn:hover{color:var(--text-primary)}}
   .title-lockup svg{width:24px;height:24px;flex:none;display:block}
 .title-lockup h1{font-size:20px;transform:translateY(.5px)}
-  .top-row{display:flex;justify-content:space-between;align-items:center;gap:12px;position:relative;z-index:102;margin:0 2px 12px}
+  .top-row{display:flex;justify-content:space-between;align-items:center;gap:12px;position:relative;z-index:100;margin:0 2px 12px}
   .theme-anchor{position:relative;display:flex;align-items:center;gap:10px;flex:none}
   .theme-btn{
-    appearance:none;-webkit-appearance:none;padding:0;cursor:pointer;position:relative;z-index:102;
+    appearance:none;-webkit-appearance:none;padding:0;cursor:pointer;
     width:38px;height:38px;border-radius:50%;
     background:var(--pill-surface);border:1px solid var(--card-border);color:var(--text-secondary);
     box-shadow:var(--pill-shadow);
@@ -324,8 +324,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
   html.scroll-locked,body.scroll-locked{overflow:hidden !important;overscroll-behavior:none}
   .panel-backdrop{position:fixed;inset:0;z-index:98;background:rgba(15,23,42,.82);opacity:0;pointer-events:none;transition:opacity .3s var(--ease);touch-action:none;overscroll-behavior:none}
   .panel-backdrop.open{opacity:1;pointer-events:auto}
-  /* 12色面板打开态第一行整行在蒙层上（ken 2026-12-11 定版照 ip 图二）：蒙层98<底带99<面板101<第一行102 */
-  .top-row:has(.theme-panel.open)::before{content:"";position:absolute;inset:-16px -18px auto;height:62px;background:var(--page-bg);z-index:99}
+  .top-row:has(.theme-panel.open) .title-lockup{color:#F8FAFC}
   .theme-panel{
     position:fixed;z-index:101;
     width:min(360px, calc(100vw - 16px));max-width:calc(100vw - 16px);

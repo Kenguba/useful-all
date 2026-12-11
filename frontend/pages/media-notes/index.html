@@ -268,9 +268,8 @@
   .ipc-backdrop.open{opacity:1;pointer-events:auto}
   html[data-theme="dark"] .ipc-backdrop{background:rgba(3,7,18,.9)}
   .topbar-in{position:relative}
-  .topbar:has(.theme-popover-panel.open){z-index:100;backdrop-filter:none;-webkit-backdrop-filter:none}
-  .topbar:has(.theme-popover-panel.open)::before{content:"";position:absolute;inset:0;background:var(--bg);z-index:99}
-  .brand,.count-chip,#langBtn{position:relative;z-index:102}
+  .topbar:has(.theme-popover-panel.open){z-index:100;background:transparent;border-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+  body.ipc-lock .brand{color:#F8FAFC}
   .theme-popover-panel{line-height:1.45;position:absolute;top:64px;right:18px;width:min(360px,calc(100vw - 24px));background:rgba(255,255,255,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.9);border-radius:22px;padding:14px;box-shadow:0 20px 40px -10px rgba(15,23,42,.18);z-index:101;opacity:0;pointer-events:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
   .theme-popover-panel.open{opacity:1;pointer-events:auto}
   html[data-theme="dark"] .theme-popover-panel{background:rgba(21,31,50,.94);border-color:rgba(255,255,255,.12)}
@@ -308,9 +307,10 @@ button,a,[role="button"],summary,label,select,[onclick]{-webkit-touch-callout:no
     <span class="count-chip" id="countChip"></span>
     <button class="lang-pill-btn" id="langBtn" type="button" aria-label="切换语言 / Switch language"></button>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="切换三态模式，长按选择主题"></button>
-    <div class="ipc-backdrop"></div><div class="theme-popover-panel" id="themePopover"><div class="panel-header"><span class="panel-title" id="panelTitle">12色弥散主题</span><span class="panel-hint" id="panelHint">长按滑动或点击选择</span></div><div class="theme-swatch-grid" id="themeSwatchGrid"></div></div>
+    <div class="theme-popover-panel" id="themePopover"><div class="panel-header"><span class="panel-title" id="panelTitle">12色弥散主题</span><span class="panel-hint" id="panelHint">长按滑动或点击选择</span></div><div class="theme-swatch-grid" id="themeSwatchGrid"></div></div>
   </div>
 </header>
+<div class="ipc-backdrop"></div>
 
 <!-- ======================= 首页 · 书架 ======================= -->
 <div class="home">

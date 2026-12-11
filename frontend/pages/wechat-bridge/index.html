@@ -301,9 +301,9 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
       opacity: 1;
       pointer-events: auto;
     }
-    /* 12色面板打开态第一行整行在蒙层上（ken 2026-12-11 定版照 ip 图二）：蒙层98<底带99<面板101<第一行102 */
-    .hero-header:has(.theme-popover-panel.open)::before{content:"";position:absolute;inset:0 0 auto;height:62px;background:var(--hero-bg-base);z-index:99}
-    .brand-tag,.lang-pill-btn{position:relative;z-index:102}
+    /* 12色面板打开态照 ip 原机制：蒙层98在第一行容器外，第一行容器整行提层100、无底带，站名转亮 */
+    .hero-header:has(.theme-popover-panel.open)>.top-nav-bar{z-index:100}
+    .hero-header:has(.theme-popover-panel.open) .brand-tag{color:#F8FAFC}
 [data-dark="true"] .theme-panel-backdrop{background:rgba(3,7,18,.9)}
 
     .theme-popover-panel{
@@ -1833,6 +1833,7 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
       <!-- 动态光斑背景（第12主题激活时启用视频同款三光斑流光渐变） -->
 
       <!-- 第一行：左侧品牌 + 右上角组件（语言胶囊 + 单击日夜/长按滑选12主题） -->
+      <div class="theme-panel-backdrop" id="themeBackdrop" onclick="closeThemePanel()"></div>
       <div class="top-nav-bar">
         <div class="brand-tag">
           <svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true" style="flex:none;margin-right:8px"><rect width="64" height="64" rx="14" fill="#07c160"/><g fill="#fff"><path d="M14 18h22a6 6 0 0 1 6 6v8a6 6 0 0 1-6 6H24l-8 7v-7h-2a6 6 0 0 1-6-6v-8a6 6 0 0 1 6-6z"/><path d="M30 34h16a6 6 0 0 1 6 6v6a6 6 0 0 1-6 6h-2v5l-7-5H30a6 6 0 0 1-6-6v-6a6 6 0 0 1 6-6z" fill="#07c160" stroke="#fff" stroke-width="3"/></g></svg><span>KEN · USE</span>
@@ -1865,7 +1866,6 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
           </button>
 
           <!-- 遮罩与弹窗同处顶部层叠上下文 -->
-          <div class="theme-panel-backdrop" id="themeBackdrop" onclick="closeThemePanel()"></div>
 
           <!-- 长按弹出的 12 色主题选择面板 -->
           <div class="theme-popover-panel" id="themePopover">

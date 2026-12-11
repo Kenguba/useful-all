@@ -361,10 +361,8 @@ html[data-mode="light"] .codecard pre .tk-str{color:#0A3069}
 html[data-mode="light"] .codecard pre .tk-fn{color:#8250DF}
 html.ipc-lock,body.ipc-lock{overflow:hidden}
 .topbar-in{position:relative}
-.topbar:has(.theme-popover-panel.open){backdrop-filter:none;-webkit-backdrop-filter:none}
-.topbar:has(.theme-popover-panel.open)::before{content:"";position:absolute;inset:0 0 auto;height:62px;background:var(--bg);z-index:109}
-.brand,.count-badge,#langBtn{position:relative;z-index:112}
-@media (min-width:641px){.topbar:has(.theme-popover-panel.open)::before{height:100%}.topnav{position:relative;z-index:112}}
+.topbar:has(.theme-popover-panel.open){z-index:100;background:transparent;border-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+body.ipc-lock .brand{color:#F8FAFC}
 .ipc-backdrop{position:fixed;inset:0;z-index:98;background:rgba(15,23,42,.82);opacity:0;pointer-events:none}
 .ipc-backdrop.open{opacity:1;pointer-events:auto}
 html:not([data-mode="light"]) .ipc-backdrop{background:rgba(3,7,18,.9)}
@@ -1416,7 +1414,7 @@ var state = { cat: "全部", q: "" };
 /* ---------- 中英双语：界面文案走 L10N 与 applyLang，文档数据（DOCS）不译；语言存 Cookie A 语言位 ---------- */
 var LANG = "zh";
 try { var __am = document.cookie.match(/(?:^|;\s*)A=(\d+)(?:;|$)/); if (__am && __am[1].charAt(0) === "1") LANG = "en"; } catch (e) {}
-document.querySelector(".topbar-in").insertAdjacentHTML("beforeend", "<div class='ipc-backdrop'></div>" + ((window.SiteCommon && SiteCommon.themePanelHTML) ? SiteCommon.themePanelHTML(LANG) : "<div class='theme-popover-panel' id='themePopover'><div class='panel-header'><span class='panel-title' id='ptTitle'>12色弥散主题</span><span class='panel-hint' id='ptHint'>长按滑动或点击选择</span></div><div class='theme-swatch-grid' id='themeSwatchGrid'></div></div>"));
+document.body.insertAdjacentHTML("beforeend", "<div class='ipc-backdrop'></div>");document.querySelector(".topbar-in").insertAdjacentHTML("beforeend", ((window.SiteCommon && SiteCommon.themePanelHTML) ? SiteCommon.themePanelHTML(LANG) : "<div class='theme-popover-panel' id='themePopover'><div class='panel-header'><span class='panel-title' id='ptTitle'>12色弥散主题</span><span class='panel-hint' id='ptHint'>长按滑动或点击选择</span></div><div class='theme-swatch-grid' id='themeSwatchGrid'></div></div>"));
 var L10N_ZH = { back: "返回书架", all: "全部", count: function(n){ return "共 " + n + " 篇"; }, shown: function(n){ return "已展示全部 " + n + " 篇"; } };
 var L10N_EN = { back: "Back to shelf", all: "All", count: function(n){ return n + (n === 1 ? " doc" : " docs"); }, shown: function(n){ return "All " + n + " shown"; } };
 var L10N = L10N_ZH;

@@ -8,7 +8,7 @@
 <title>2FA Auth - 谷歌验证器网页版</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261208">
 <script src="https://jpedu.asia/frontend/shared/2fa.boot.js?v=20261206m3"></script>
-<link rel="stylesheet" href="https://jpedu.asia/frontend/shared/common.css?v=20261211a">
+<link rel="stylesheet" href="https://jpedu.asia/frontend/shared/common.css?v=20261211b">
 <link rel="stylesheet" href="https://jpedu.asia/frontend/shared/2fa.css?v=20261207m4">
 <style>
 /* standalone shell only: page chrome outside the [data-mod] app root.
@@ -47,6 +47,7 @@ html[data-mode="black"] body{background:#000000}
 
   <div class="main-stage" id="top">
     <header class="hero-header">
+      <div class="theme-panel-backdrop" id="themeBackdrop"></div>
       <div class="top-nav-bar">
         <div class="brand-tag">
           <button class="drawer-trigger-btn" id="drawerTriggerBtn" type="button" aria-label="打开功能菜单">
@@ -63,7 +64,6 @@ html[data-mode="black"] body{background:#000000}
 
           <button class="theme-mode-btn" id="themeModeBtn" type="button" aria-label="切换日夜 / 长按选择主题"></button>
 
-          <div class="theme-panel-backdrop" id="themeBackdrop"></div>
           <div class="theme-popover-panel" id="themePopover">
             <div class="panel-header">
               <span class="panel-title" data-i18n="panelTitle">12色弥散主题</span>

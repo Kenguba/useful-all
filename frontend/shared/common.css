@@ -87,7 +87,6 @@ html,body{overscroll-behavior:none}
 [data-mod="skill"] #toast.show, [data-mod="ai"] #toast.show{opacity:1;transform:translate(-50%,0)}
 [data-mod="skill"][data-dark="true"] .theme-swatch-item.active, [data-mod="ai"][data-dark="true"] .theme-swatch-item.active{box-shadow:0 6px 16px -4px rgba(0,0,0,.40)}
 
-/* 12色面板打开态第一行整行在蒙层上（ken 2026-12-11 定版照 ip 图二）：蒙层98<第一行实色底带99<面板101<第一行102，面板紧贴第一行下方盖第二行 */
-[data-mod="ai"] .hero-header:has(.theme-popover-panel.open)::before,[data-mod="2fa"] .hero-header:has(.theme-popover-panel.open)::before,[data-mod="skill"] .hero-header:has(.theme-popover-panel.open)::before,[data-mod="ui"] .hero-header:has(.theme-popover-panel.open)::before,[data-mod="phone"] .hero-header:has(.theme-popover-panel.open)::before{content:"";position:absolute;inset:0 0 auto;height:62px;background:var(--hero-bg-base);z-index:99}
-[data-mod="ai"] .shop-title,[data-mod="skill"] .shop-title,[data-mod="2fa"] .brand-tag,[data-mod="ui"] .brand-tag,[data-mod="phone"] .brand-tag,[data-mod="ai"] .lang-pill-btn,[data-mod="2fa"] .lang-pill-btn,[data-mod="skill"] .lang-pill-btn,[data-mod="ui"] .lang-pill-btn,[data-mod="phone"] .lang-pill-btn{position:relative;z-index:102}
-[data-mod="skill"] .hero-header:has(.theme-popover-panel.open)>.top-nav-bar{z-index:auto}
+/* 12色面板打开态照 ip 原机制：蒙层98在第一行容器外，第一行容器整行提层100在蒙层上、无底带，站名转亮 */
+[data-mod] .hero-header:has(.theme-popover-panel.open)>.top-nav-bar{z-index:100}
+[data-mod] .hero-header:has(.theme-popover-panel.open)>.top-nav-bar :is(.shop-title,.brand-tag){color:#F8FAFC}
