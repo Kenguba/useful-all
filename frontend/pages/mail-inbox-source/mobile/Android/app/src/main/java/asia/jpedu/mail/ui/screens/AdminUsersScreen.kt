@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.sp
 import asia.jpedu.mail.data.model.AdminUserItemDto
 import asia.jpedu.mail.ui.components.JmailSearchPillField
 import asia.jpedu.mail.ui.components.JmailThemeTextField
+import asia.jpedu.mail.ui.components.JmailActionDialog
 import asia.jpedu.mail.ui.components.JmailDialog
 import asia.jpedu.mail.ui.components.JmailSnackbarHost
 import asia.jpedu.mail.ui.components.SenderAvatar
@@ -189,78 +190,42 @@ internal fun AdminUsersScreen(
     var pw by remember { mutableStateOf("") }
     var err by remember { mutableStateOf<String?>(null) }
     fun create() { if (!state.adminUsersSubmitting) { keyboard?.hide(); err = null; viewModel.createAdminUser(em, pw, { err = it }) { showCreateDialog = false } } }
-    AlertDialog(
-      onDismissRequest = { if (!state.adminUsersSubmitting) showCreateDialog = false },
-      title = { Text("新建用户") },
-      text = {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-          JmailThemeTextField(em, { em = it; err = null }, Modifier.fillMaxWidth(), label = "用户邮箱", enabled = !state.adminUsersSubmitting, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next), containerColor = MaterialTheme.colorScheme.surfaceVariant)
-          JmailThemeTextField(pw, { pw = it; err = null }, Modifier.fillMaxWidth(), label = "初始密码", enabled = !state.adminUsersSubmitting, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Go), keyboardActions = KeyboardActions(onGo = { create() }), containerColor = MaterialTheme.colorScheme.surfaceVariant)
-          err?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-        }
-      },
-      confirmButton = {
-        Button(enabled = !state.adminUsersSubmitting, onClick = { create() }) { Text("创建") }
-      },
-      dismissButton = { TextButton(enabled = !state.adminUsersSubmitting, onClick = { showCreateDialog = false }) { Text("取消") } }
-    )
+    JmailActionDialog("新建用户", { showCreateDialog = false }, confirmText = "创建", onConfirm = { create() }, enabled = !state.adminUsersSubmitting) {
+      Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        JmailThemeTextField(em, { em = it; err = null }, Modifier.fillMaxWidth(), label = "用户邮箱", enabled = !state.adminUsersSubmitting, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next), containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        JmailThemeTextField(pw, { pw = it; err = null }, Modifier.fillMaxWidth(), label = "初始密码", enabled = !state.adminUsersSubmitting, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Go), keyboardActions = KeyboardActions(onGo = { create() }), containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        err?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+      }
+    }
   }
 
   showResetPwdFor?.let { u ->
     var pw by remember { mutableStateOf("") }
     var err by remember { mutableStateOf<String?>(null) }
     fun reset() { if (!state.adminUsersSubmitting) { keyboard?.hide(); err = null; viewModel.resetAdminUserPassword(u.id, pw, { err = it }) { showResetPwdFor = null } } }
-    AlertDialog(
-      onDismissRequest = { if (!state.adminUsersSubmitting) showResetPwdFor = null },
-      title = { Text("重置密码") },
-      text = {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-          Text("目标用户：${u.user_email ?: "#${u.id}"}", style = MaterialTheme.typography.bodySmall)
-          JmailThemeTextField(pw, { pw = it; err = null }, Modifier.fillMaxWidth(), label = "新密码", enabled = !state.adminUsersSubmitting, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Go), keyboardActions = KeyboardActions(onGo = { reset() }), containerColor = MaterialTheme.colorScheme.surfaceVariant)
-          err?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-        }
-      },
-      confirmButton = {
-        Button(enabled = !state.adminUsersSubmitting, onClick = { reset() }) { Text("确认重置") }
-      },
-      dismissButton = { TextButton(enabled = !state.adminUsersSubmitting, onClick = { showResetPwdFor = null }) { Text("取消") } }
-    )
+    JmailActionDialog("重置密码", { showResetPwdFor = null }, confirmText = "确认重置", onConfirm = { reset() }, enabled = !state.adminUsersSubmitting) {
+      Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("目标用户：${u.user_email ?: "#${u.id}"}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        JmailThemeTextField(pw, { pw = it; err = null }, Modifier.fillMaxWidth(), label = "新密码", enabled = !state.adminUsersSubmitting, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Go), keyboardActions = KeyboardActions(onGo = { reset() }), containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        err?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+      }
+    }
   }
 
   showBindAddrFor?.let { u ->
     var addr by remember { mutableStateOf("") }
     var err by remember { mutableStateOf<String?>(null) }
     fun bind() { if (!state.adminUsersSubmitting) { keyboard?.hide(); err = null; viewModel.bindAdminUserAddress(u.id, addr, { err = it }) { showBindAddrFor = null } } }
-    AlertDialog(
-      onDismissRequest = { if (!state.adminUsersSubmitting) showBindAddrFor = null },
-      title = { Text("给用户绑定邮箱") },
-      text = {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-          Text("目标用户：${u.user_email ?: "#${u.id}"}", style = MaterialTheme.typography.bodySmall)
-          JmailThemeTextField(addr, { addr = it; err = null }, Modifier.fillMaxWidth(), label = "邮箱地址", placeholder = "例如 ai@jpedu.asia", enabled = !state.adminUsersSubmitting, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Go), keyboardActions = KeyboardActions(onGo = { bind() }), containerColor = MaterialTheme.colorScheme.surfaceVariant)
-          err?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-        }
-      },
-      confirmButton = {
-        Button(enabled = !state.adminUsersSubmitting, onClick = { bind() }) { Text("确认绑定") }
-      },
-      dismissButton = { TextButton(enabled = !state.adminUsersSubmitting, onClick = { showBindAddrFor = null }) { Text("取消") } }
-    )
+    JmailActionDialog("给用户绑定邮箱", { showBindAddrFor = null }, confirmText = "确认绑定", onConfirm = { bind() }, enabled = !state.adminUsersSubmitting) {
+      Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("目标用户：${u.user_email ?: "#${u.id}"}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        JmailThemeTextField(addr, { addr = it; err = null }, Modifier.fillMaxWidth(), label = "邮箱地址", placeholder = "例如 ai@jpedu.asia", enabled = !state.adminUsersSubmitting, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Go), keyboardActions = KeyboardActions(onGo = { bind() }), containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        err?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+      }
+    }
   }
 
   confirmDeleteUser?.let { u ->
-    AlertDialog(
-      onDismissRequest = { if (!state.adminUsersSubmitting) confirmDeleteUser = null },
-      title = { Text("删除用户") },
-      text = { Text("删除该用户并解除其全部地址绑定，邮箱本身不会被删除。\n\n确认删除 ${u.user_email ?: "#${u.id}"}？") },
-      confirmButton = {
-        Button(
-          enabled = !state.adminUsersSubmitting,
-          colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-          onClick = { val id = u.id; confirmDeleteUser = null; viewModel.deleteAdminUser(id) }
-        ) { Text("确认删除") }
-      },
-      dismissButton = { TextButton(enabled = !state.adminUsersSubmitting, onClick = { confirmDeleteUser = null }) { Text("取消") } }
-    )
+    JmailActionDialog("删除用户", { confirmDeleteUser = null }, message = "删除该用户并解除其全部地址绑定，邮箱本身不会被删除。\n\n确认删除 ${u.user_email ?: "#${u.id}"}？", confirmText = "确认删除", onConfirm = { val id = u.id; confirmDeleteUser = null; viewModel.deleteAdminUser(id) }, confirmDanger = true, enabled = !state.adminUsersSubmitting)
   }
 }

@@ -65,7 +65,9 @@ import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -174,6 +176,48 @@ fun JmailDialog(
                     hostState = snackbarHostState,
                     modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
                 )
+            }
+        }
+    }
+}
+
+@Composable
+fun JmailActionDialog(
+    title: String,
+    onDismiss: () -> Unit,
+    message: String? = null,
+    confirmText: String? = null,
+    onConfirm: (() -> Unit)? = null,
+    dismissText: String = "取消",
+    confirmDanger: Boolean = false,
+    enabled: Boolean = true,
+    content: (@Composable ColumnScope.() -> Unit)? = null
+) {
+    val cs = MaterialTheme.colorScheme
+    JmailDialog(onDismiss = { if (enabled) onDismiss() }) {
+        Text(title, fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.Bold, color = cs.onSurface)
+        Spacer(Modifier.height(14.dp))
+        message?.let { Text(it, fontSize = 15.sp, lineHeight = 22.sp, color = cs.onSurfaceVariant) }
+        content?.invoke(this)
+        Spacer(Modifier.height(20.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            OutlinedButton(
+                onClick = onDismiss, enabled = enabled, shape = CircleShape,
+                border = BorderStroke(1.dp, cs.outlineVariant),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = cs.onSurface),
+                contentPadding = PaddingValues(horizontal = 12.dp),
+                modifier = Modifier.weight(1f).height(44.dp)
+            ) { Text(dismissText, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
+            if (confirmText != null && onConfirm != null) {
+                Button(
+                    onClick = onConfirm, enabled = enabled, shape = CircleShape,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (confirmDanger) cs.error else cs.primary,
+                        contentColor = if (confirmDanger) cs.onError else cs.onPrimary
+                    ),
+                    contentPadding = PaddingValues(horizontal = 12.dp),
+                    modifier = Modifier.weight(1f).height(44.dp)
+                ) { Text(confirmText, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
             }
         }
     }

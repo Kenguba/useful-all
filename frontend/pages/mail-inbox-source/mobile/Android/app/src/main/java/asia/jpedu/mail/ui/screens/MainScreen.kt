@@ -56,6 +56,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.material.icons.filled.Search
@@ -98,7 +99,6 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.ReportGmailerrorred
 import androidx.compose.material.icons.filled.RestoreFromTrash
 import androidx.compose.material3.Button
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
@@ -202,6 +202,7 @@ import asia.jpedu.mail.ui.components.LastSegmentVelocity
 import asia.jpedu.mail.ui.components.FollowDrawerMode
 import asia.jpedu.mail.ui.components.FollowDrawerMode.*
 import asia.jpedu.mail.ui.components.FollowNavigationDrawer
+import asia.jpedu.mail.ui.components.JmailActionDialog
 import asia.jpedu.mail.ui.components.JmailDialog
 import asia.jpedu.mail.ui.components.MyTopAppBar
 import asia.jpedu.mail.ui.components.GmailCompactFilterChip
@@ -1107,57 +1108,30 @@ fun MainScreen(
         }
 
         if (state.credentialDialogAddress != null) {
-            AlertDialog(
-                onDismissRequest = { viewModel.dismissCredentialDialog() },
-                title = { Text("邮箱凭据 (JWT)") },
-                text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(
-                            text = state.credentialDialogAddress,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        if (state.credentialDialogLoading) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                                Text("正在获取凭据...")
-                            }
-                        } else {
-                            Surface(
-                                shape = JmailTokens.current.sRd10,
-                                color = MaterialTheme.colorScheme.surfaceVariant
-                            ) {
-                                Text(
-                                    text = state.credentialDialogJwt.orEmpty(),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    modifier = Modifier.padding(10.dp)
-                                )
-                            }
-                        }
+            val jwt = state.credentialDialogJwt
+            val canCopy = !state.credentialDialogLoading && !jwt.isNullOrBlank()
+            JmailActionDialog(
+                title = "邮箱凭据 (JWT)",
+                onDismiss = { viewModel.dismissCredentialDialog() },
+                dismissText = "关闭",
+                confirmText = if (canCopy) "复制凭据" else null,
+                onConfirm = if (canCopy) { { copyToClipboard(context, "Jmail JWT", jwt!!); viewModel.showMessage("已复制邮箱凭据"); viewModel.dismissCredentialDialog() } } else null
+            ) {
+                Text(state.credentialDialogAddress, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(10.dp))
+                if (state.credentialDialogLoading) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                        Text("正在获取凭据...", style = MaterialTheme.typography.bodyMedium)
                     }
-                },
-                confirmButton = {
-                    if (!state.credentialDialogLoading && !state.credentialDialogJwt.isNullOrBlank()) {
-                        TextButton(
-                            onClick = {
-                                copyToClipboard(context, "Jmail JWT", state.credentialDialogJwt)
-                                viewModel.showMessage("已复制邮箱凭据")
-                                viewModel.dismissCredentialDialog()
-                            }
-                        ) {
-                            Text("复制凭据")
+                } else {
+                    Surface(shape = JmailTokens.current.sRd12, color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth().heightIn(max = 180.dp)) {
+                        SelectionContainer {
+                            Text(jwt.orEmpty(), style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, lineHeight = 18.sp), modifier = Modifier.verticalScroll(rememberScrollState()).padding(12.dp))
                         }
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { viewModel.dismissCredentialDialog() }) {
-                        Text("关闭")
                     }
                 }
-            )
+            }
         }
 
             if (showAccountPanel) {
@@ -2158,26 +2132,7 @@ private fun SentMailDetailScreen(
     var showDeleteConfirm by remember { mutableStateOf(false) }
 
     if (showDeleteConfirm) {
-        AlertDialog(
-            onDismissRequest = { showDeleteConfirm = false },
-            title = { Text("删除发件记录？") },
-            text = { Text("删除后将从服务端发件箱移除，无法恢复。") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showDeleteConfirm = false
-                        onDelete()
-                    }
-                ) {
-                    Text("删除", color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDeleteConfirm = false }) {
-                    Text("取消")
-                }
-            }
-        )
+        ConfirmDangerDialog("删除发件记录？", "删除后将从服务端发件箱移除，无法恢复。", "删除", { showDeleteConfirm = false; onDelete() }, { showDeleteConfirm = false })
     }
 
     Scaffold(
@@ -3257,30 +3212,8 @@ private fun ManageAccountsScreen(
     pendingRemove?.let { target ->
         val removingCurrent = isCurrentAccount(target, state)
         val displayTitle = "${accountPrimaryTitle(target)}（${accountSubtitleAddress(target)}）"
-        AlertDialog(
-            onDismissRequest = { pendingRemove = null },
-            title = { Text("移除已保存账号？") },
-            text = {
-                Text(
-                    if (removingCurrent) {
-                        "「$displayTitle」是当前正在使用的账号。移除后将退出当前登录并返回登录页，下次使用需重新登录（不会删除服务器数据）。"
-                    } else {
-                        "将从本机移除「$displayTitle」。移除后该账号需重新登录才能使用（不会删除服务器数据）。"
-                    }
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    pendingRemove = null
-                    onRemoveAccount(target, removingCurrent)
-                }) {
-                    Text("移除", color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { pendingRemove = null }) { Text("取消") }
-            }
-        )
+        val msg = if (removingCurrent) "「$displayTitle」是当前正在使用的账号。移除后将退出当前登录并返回登录页，下次使用需重新登录（不会删除服务器数据）。" else "将从本机移除「$displayTitle」。移除后该账号需重新登录才能使用（不会删除服务器数据）。"
+        ConfirmDangerDialog("移除已保存账号？", msg, "移除", { pendingRemove = null; onRemoveAccount(target, removingCurrent) }, { pendingRemove = null })
     }
 
     AccountSubPage(title = "管理账号", onBack = onBack) {
@@ -4304,58 +4237,30 @@ private fun CreateMailboxDialog(
     val keyboard = LocalSoftwareKeyboardController.current
     fun create() { keyboard?.hide(); onCreate(name, selectedDomain, enablePrefix) }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("新建邮箱地址") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                JmailThemeTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = "邮箱名称（不含 @域名）",
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Go),
-                    keyboardActions = KeyboardActions(onGo = { create() }),
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                if (domains.size > 1) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        domains.forEach { domain ->
-                            FilterChip(
-                                selected = selectedDomain == domain,
-                                onClick = { selectedDomain = domain },
-                                label = { Text(domain) }
-                            )
-                        }
-                    }
-                } else {
-                    Text(
-                        text = "域名：@$selectedDomain",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+    JmailActionDialog("新建邮箱地址", onDismiss, confirmText = "创建", onConfirm = { create() }) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            JmailThemeTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = "邮箱名称（不含 @域名）",
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Go),
+                keyboardActions = KeyboardActions(onGo = { create() }),
+                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                modifier = Modifier.fillMaxWidth()
+            )
+            if (domains.size > 1) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    domains.forEach { domain -> FilterChip(selected = selectedDomain == domain, onClick = { selectedDomain = domain }, label = { Text(domain) }) }
                 }
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("自动附加系统前缀", style = MaterialTheme.typography.bodyMedium)
-                    Switch(checked = enablePrefix, onCheckedChange = { enablePrefix = it })
-                }
+            } else {
+                Text("域名：@$selectedDomain", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-        },
-        confirmButton = {
-            TextButton(onClick = { create() }) {
-                Text("创建")
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("取消")
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                Text("自动附加系统前缀", style = MaterialTheme.typography.bodyMedium)
+                Switch(checked = enablePrefix, onCheckedChange = { enablePrefix = it })
             }
         }
-    )
+    }
 }
 
 private fun copyToClipboard(context: Context, label: String, text: String) {
@@ -4376,13 +4281,7 @@ private fun ConfirmDangerDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = { Text(message) },
-        confirmButton = { TextButton(onClick = onConfirm) { Text(confirmText, color = MaterialTheme.colorScheme.error) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } }
-    )
+    JmailActionDialog(title, onDismiss, message = message, confirmText = confirmText, onConfirm = onConfirm, confirmDanger = true)
 }
 
 @Composable

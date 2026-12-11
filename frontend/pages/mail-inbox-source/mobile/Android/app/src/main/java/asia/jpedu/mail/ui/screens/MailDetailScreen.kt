@@ -59,7 +59,6 @@ import androidx.compose.material.icons.filled.RestoreFromTrash
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -71,7 +70,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -96,6 +94,7 @@ import androidx.core.content.FileProvider
 import asia.jpedu.mail.data.model.DefaultMailView
 import asia.jpedu.mail.data.model.MailAttachment
 import asia.jpedu.mail.data.model.ParsedMail
+import asia.jpedu.mail.ui.components.JmailActionDialog
 import asia.jpedu.mail.ui.components.JmailDropdownMenu
 import asia.jpedu.mail.ui.components.MyTopAppBar
 import asia.jpedu.mail.ui.components.JmailDropdownMenuItem
@@ -151,25 +150,13 @@ fun MailDetailScreen(
 
     if (showDeleteConfirm) {
         val isPerm = isTrash || isSpam
-        AlertDialog(
-            onDismissRequest = { showDeleteConfirm = false },
-            title = { Text(if (isPerm) "彻底删除这封邮件？" else "删除这封邮件？") },
-            text = { Text(if (isPerm) "彻底删除后将从服务器永久移除，无法恢复。" else "删除后将从服务器移除，无法恢复。") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showDeleteConfirm = false
-                        onDelete()
-                    }
-                ) {
-                    Text(if (isPerm) "彻底删除" else "删除", color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDeleteConfirm = false }) {
-                    Text("取消")
-                }
-            }
+        JmailActionDialog(
+            title = if (isPerm) "彻底删除这封邮件？" else "删除这封邮件？",
+            onDismiss = { showDeleteConfirm = false },
+            message = if (isPerm) "彻底删除后将从服务器永久移除，无法恢复。" else "删除后将从服务器移除，无法恢复。",
+            confirmText = if (isPerm) "彻底删除" else "删除",
+            onConfirm = { showDeleteConfirm = false; onDelete() },
+            confirmDanger = true
         )
     }
 
