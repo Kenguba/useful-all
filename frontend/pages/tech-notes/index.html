@@ -315,8 +315,7 @@ code.inl{font-family:var(--mono);font-size:.88em;color:var(--orange);background:
 [hidden]{display:none !important}
 
 @media (max-width:640px){
-  .topbar-in{padding:8px 14px;gap:8px;flex-wrap:wrap;height:auto;min-height:58px}
-  .theme-popover-panel{top:122px}
+  .topbar-in{padding:16px 18px 8px;gap:8px 10px;flex-wrap:wrap;height:auto;min-height:58px}
   .brand{flex:none}
   .topnav{order:10;flex:1 1 100%;margin-left:0}
   .topnav a{padding:8px 10px}
@@ -365,27 +364,28 @@ html.ipc-lock,body.ipc-lock{overflow:hidden}
 .ipc-backdrop{position:fixed;inset:0;z-index:98;background:rgba(15,23,42,.82);opacity:0;pointer-events:none}
 .ipc-backdrop.open{opacity:1;pointer-events:auto}
 html:not([data-mode="light"]) .ipc-backdrop{background:rgba(3,7,18,.9)}
-.theme-popover-panel{position:fixed;top:70px;right:10px;max-height:calc(100dvh - 84px);overflow-y:auto;overscroll-behavior:none;width:min(360px,calc(100vw - 16px));background:rgba(255,255,255,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.9);border-radius:22px;padding:14px;box-shadow:0 20px 40px -10px rgba(15,23,42,.18);z-index:101;opacity:0;pointer-events:none}
+.theme-popover-panel{position:absolute;top:64px;right:18px;max-height:calc(100dvh - 78px);overflow-y:auto;overscroll-behavior:none;width:min(360px,calc(100vw - 24px));background:rgba(255,255,255,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.9);border-radius:22px;padding:14px;box-shadow:0 20px 40px -10px rgba(15,23,42,.18);z-index:111;opacity:0;pointer-events:none}
 .theme-popover-panel.open{opacity:1;pointer-events:auto}
 html[data-mode="dark"] .theme-popover-panel{background:rgba(21,31,50,.94);border-color:rgba(255,255,255,.12)}
 html[data-mode="black"] .theme-popover-panel{background:rgba(28,28,30,.97);border-color:#38383A}
 .panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 4px}
-.panel-title{font-size:12px;font-weight:800}
-.panel-hint{font-size:11px;color:var(--t60)}
-.theme-swatch-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.panel-title{font-size:12px;font-weight:800;color:var(--t100);letter-spacing:.3px}
+.panel-hint{font-size:11px;font-weight:500;color:var(--t60)}
+.theme-swatch-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
 .swatch-item{min-width:0;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:rgba(248,250,252,.75);border:1.5px solid transparent;cursor:pointer}
 html[data-mode="dark"] .swatch-item{background:rgba(30,41,59,.75)}
 html[data-mode="black"] .swatch-item{background:#2C2C2E}
-.swatch-item.active{background:var(--orange-dim);border-color:var(--orange)}
-.swatch-item.sliding-hover{background:var(--card3)}
-.swatch-orb{width:22px;height:22px;border-radius:50%;flex:none}
-.swatch-label{font-size:11.5px;font-weight:600;white-space:nowrap;pointer-events:none}
-.lang-btn{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;min-height:40px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--t100);cursor:pointer;flex:none;-webkit-tap-highlight-color:transparent;transition:transform .18s cubic-bezier(.22,.9,.28,1)}
+.swatch-item.active,.swatch-item.sliding-hover{background:var(--th-tag,#EBF5FF);border-color:var(--th-accent,#1989AC);transform:scale(1.04);box-shadow:0 6px 16px -4px rgba(15,23,42,.25)}
+html[data-mode="dark"] .swatch-item.active,html[data-mode="dark"] .swatch-item.sliding-hover{background:rgba(30,41,59,.75)}
+html[data-mode="black"] .swatch-item.active,html[data-mode="black"] .swatch-item.sliding-hover{background:#2C2C2E}
+.swatch-orb{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:inset 0 1px 3px rgba(255,255,255,.6),0 2px 5px rgba(15,23,42,.1)}
+.swatch-label{font-size:11.5px;font-weight:600;color:var(--t100);white-space:nowrap;pointer-events:none}
+.lang-btn{display:inline-flex;align-items:center;gap:7px;padding:0 16px;height:38px;min-height:38px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--t100);box-shadow:0 6px 20px rgba(15,23,42,.06),0 2px 6px rgba(15,23,42,.03);cursor:pointer;flex:none;-webkit-tap-highlight-color:transparent;transition:transform .18s cubic-bezier(.22,.9,.28,1)}
 .lang-btn:active{transform:scale(.96)}
-.lang-btn svg{width:18px;height:18px;fill:none;stroke:var(--orange);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.lang-btn svg{width:18px;height:18px;fill:none;stroke:var(--th-accent,#1989AC);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .lang-btn #langText{font-size:13.5px;font-weight:600;white-space:nowrap}
-#themeBtn{touch-action:none;position:relative;width:40px;height:40px;flex:none;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--t60);display:inline-flex;align-items:center;justify-content:center}
-#themeBtn svg{width:20px;height:20px;display:block}
+#themeBtn{touch-action:none;position:relative;width:38px;height:38px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--t100);box-shadow:0 6px 20px rgba(15,23,42,.06),0 2px 6px rgba(15,23,42,.03);display:inline-flex;align-items:center;justify-content:center}
+#themeBtn svg{width:19px;height:19px;display:block}
 /* 长按禁原生复制面板（ken 定版）：控件层全局——按钮/胶囊/药丸/页签/卡片一律，正文与输入框不列 */
 a,button,[role="button"],.chip,.theme-popover-panel,.swatch-item{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 </style>
@@ -1412,7 +1412,7 @@ var state = { cat: "全部", q: "" };
 /* ---------- 中英双语：界面文案走 L10N 与 applyLang，文档数据（DOCS）不译；语言存 Cookie A 语言位 ---------- */
 var LANG = "zh";
 try { var __am = document.cookie.match(/(?:^|;\s*)A=(\d+)(?:;|$)/); if (__am && __am[1].charAt(0) === "1") LANG = "en"; } catch (e) {}
-document.body.insertAdjacentHTML("beforeend", (window.SiteCommon && SiteCommon.themePanelHTML) ? SiteCommon.themePanelHTML(LANG) : "<div class='theme-popover-panel' id='themePopover'><div class='panel-header'><span class='panel-title' id='ptTitle'>12色弥散主题</span><span class='panel-hint' id='ptHint'>长按滑动或点击选择</span></div><div class='theme-swatch-grid' id='themeSwatchGrid'></div></div>");
+document.querySelector(".topbar-in").insertAdjacentHTML("beforeend", (window.SiteCommon && SiteCommon.themePanelHTML) ? SiteCommon.themePanelHTML(LANG) : "<div class='theme-popover-panel' id='themePopover'><div class='panel-header'><span class='panel-title' id='ptTitle'>12色弥散主题</span><span class='panel-hint' id='ptHint'>长按滑动或点击选择</span></div><div class='theme-swatch-grid' id='themeSwatchGrid'></div></div>");
 var L10N_ZH = { back: "返回书架", all: "全部", count: function(n){ return "共 " + n + " 篇"; }, shown: function(n){ return "已展示全部 " + n + " 篇"; } };
 var L10N_EN = { back: "Back to shelf", all: "All", count: function(n){ return n + (n === 1 ? " doc" : " docs"); }, shown: function(n){ return "All " + n + " shown"; } };
 var L10N = L10N_ZH;
@@ -1828,7 +1828,7 @@ if(window.SiteCommon){var SC=window.SiteCommon,MODE="black",THEME_IDX=8;
 var GB=function(id){return document.getElementById(id)};
 function saveP(){SC.writeA({mode:MODE,themeIdx:THEME_IDX,lang:LANG})}
 function syncTc(){var m=document.getElementById("tcMeta");if(m)m.setAttribute("content",MODE==="black"?"#000000":MODE==="dark"?"#090D16":SC.THEMES[THEME_IDX].pageBg)}
-function applyT(sv){var t=SC.THEMES[THEME_IDX],r=document.documentElement.style;if(MODE==="light")r.setProperty("--bg",t.pageBg);else r.removeProperty("--bg");document.querySelectorAll(".swatch-item").forEach(function(el){el.classList.toggle("active",Number(el.getAttribute("data-theme-idx"))===THEME_IDX)});syncTc();if(sv)saveP()}
+function applyT(sv){var t=SC.THEMES[THEME_IDX],r=document.documentElement.style;r.setProperty("--th-accent",t.accent);r.setProperty("--th-tag",t.tagBg);if(MODE==="light")r.setProperty("--bg",t.pageBg);else r.removeProperty("--bg");document.querySelectorAll(".swatch-item").forEach(function(el){el.classList.toggle("active",Number(el.getAttribute("data-theme-idx"))===THEME_IDX)});syncTc();if(sv)saveP()}
 function applyM(sv){var root=document.documentElement;root.setAttribute("data-mode",MODE);if(SC.modeIcon)GB("themeBtn").innerHTML=SC.modeIcon(MODE);root.style.colorScheme=MODE==="light"?"light":"dark";applyT(false);if(sv)saveP()}
 function renderS(){GB("themeSwatchGrid").innerHTML=SC.swatchHTML(LANG,THEME_IDX);document.querySelectorAll(".swatch-item").forEach(function(el){el.addEventListener("click",function(){THEME_IDX=Number(el.getAttribute("data-theme-idx"));applyT(true);stack.requestClose()})})}
 var stack=SC.createStack();stack.enableHistory();

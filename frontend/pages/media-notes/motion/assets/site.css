@@ -28,7 +28,7 @@
   --ez-s: cubic-bezier(.34, 1.56, .64, 1);
   --font: "SF Pro Display", "Helvetica Neue", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", system-ui, sans-serif;
   --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
-  --top-h: 56px;
+  --top-h: 70px;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {

@@ -124,7 +124,7 @@
       position: relative;
       max-width: 1152px;
       margin: 0 auto;
-      padding: 10px 16px;
+      padding: 16px 18px 10px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -133,7 +133,7 @@
     }
     @media (min-width: 640px) {
       .header-inner {
-        padding: 12px 24px;
+        padding: 16px 24px 12px;
       }
     }
     .header-brand {
@@ -175,7 +175,7 @@
       }
     }
     .header-brand{flex:1 1 auto;order:1}
-    .header-top-actions{display:flex;align-items:center;gap:6px;order:2;margin-left:auto;flex-shrink:0}
+    .header-top-actions{display:flex;align-items:center;gap:10px;order:2;margin-left:auto;flex-shrink:0}
     .header-top-actions button{white-space:nowrap}
     .header-actions {
       display: flex;
@@ -761,31 +761,32 @@
     .ipc-backdrop{position:fixed;inset:0;z-index:98;background:rgba(15,23,42,.82);opacity:0;pointer-events:none}
     .ipc-backdrop.open{opacity:1;pointer-events:auto}
     html.dark .ipc-backdrop{background:rgba(3,7,18,.9)}
-    .theme-popover-panel{position:absolute;top:calc(100% + 8px);right:16px;width:min(360px,calc(100vw - 32px));background:rgba(255,255,255,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.9);border-radius:22px;padding:14px;box-shadow:0 20px 40px -10px rgba(15,23,42,.18);z-index:101;opacity:0;pointer-events:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+    .theme-popover-panel{position:absolute;top:64px;right:18px;width:min(360px,calc(100vw - 24px));background:rgba(255,255,255,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.9);border-radius:22px;padding:14px;box-shadow:0 20px 40px -10px rgba(15,23,42,.18);z-index:101;opacity:0;pointer-events:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
     html.dark .theme-popover-panel{background:rgba(21,31,50,.94);border-color:rgba(255,255,255,.12)}
     @media (min-width:640px){.theme-popover-panel{right:24px}}
     .theme-popover-panel.open{opacity:1;pointer-events:auto}
     .panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 4px}
     .panel-title{font-size:12px;font-weight:800;color:var(--text-main)}
-    .panel-hint{font-size:11px}
-    .theme-swatch-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+    .panel-hint{font-size:11px;font-weight:500;color:var(--text-secondary)}
+    .theme-swatch-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
     .swatch-item{min-width:0;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:rgba(248,250,252,.75);border:1.5px solid transparent;cursor:pointer;user-select:none;-webkit-touch-callout:none}
     html.dark .swatch-item{background:rgba(30,41,59,.75)}
-    .swatch-item.active{background:var(--accent-gold-bg);border-color:var(--accent-gold)}
-    .swatch-item.sliding-hover{background:var(--bg-card-hover)}
-    .swatch-orb{width:22px;height:22px;border-radius:50%}
-    .swatch-label{font-size:11.5px;font-weight:600;white-space:nowrap;pointer-events:none}
-    .lang-pill-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;cursor:pointer}
-    .lang-pill-btn svg{width:16px;height:16px;stroke:var(--accent-gold);fill:none;stroke-width:1.9}
-    #theme-toggle-btn{touch-action:none}
+    .swatch-item.active,.swatch-item.sliding-hover{background:var(--accent-gold-bg);border-color:var(--accent-gold);transform:scale(1.04);box-shadow:0 6px 16px -4px rgba(15,23,42,.25)}
+    html.dark .swatch-item.active,html.dark .swatch-item.sliding-hover{background:rgba(30,41,59,.75)}
+    .swatch-orb{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:inset 0 1px 3px rgba(255,255,255,.6),0 2px 5px rgba(15,23,42,.1)}
+    .swatch-label{font-size:11.5px;font-weight:600;color:var(--text-main);white-space:nowrap;pointer-events:none}
+    .lang-pill-btn{display:inline-flex;align-items:center;gap:7px;height:38px;min-height:38px;padding:0 16px;border-radius:999px;background:var(--bg-elevated);border:1px solid var(--border-subtle);box-shadow:0 6px 20px rgba(15,23,42,.06),0 2px 6px rgba(15,23,42,.03);font-size:13.5px;font-weight:600;letter-spacing:.5px;cursor:pointer}
+    .lang-pill-btn svg{width:18px;height:18px;flex:none;stroke:var(--accent-gold);fill:none;stroke-width:1.9}
+    #theme-toggle-btn{touch-action:none;width:38px;height:38px;min-width:38px;min-height:38px;padding:0;border-radius:50%;background:var(--bg-elevated);border:1px solid var(--border-subtle);box-shadow:0 6px 20px rgba(15,23,42,.06),0 2px 6px rgba(15,23,42,.03);display:inline-flex;align-items:center;justify-content:center;color:var(--text-main)}
+    #theme-toggle-btn svg{width:19px;height:19px}
     /* 纯黑态 black：独立标记 data-mode="black"（同时带 dark 类共用深色卡面），关掉 body 网格渐变罩，只剩 #000000 底 */
     html[data-mode="black"]{--bg-paper:#000000;--bg-card:#1C1C1E;--bg-card-hover:#2C2C2E;--bg-elevated:#2C2C2E;--text-main:#FFFFFF;--text-secondary:#8D8D93;--border-subtle:#38383A;--border-strong:#38383A}
     html[data-mode="black"] .theme-popover-panel{background:#1C1C1E;border:1px solid #38383A}
-    html[data-mode="black"] .theme-popover-panel .swatch-item{background:#2C2C2E}
+    html[data-mode="black"] .theme-popover-panel .swatch-item,html[data-mode="black"] .theme-popover-panel .swatch-item.active{background:#2C2C2E}
     html[data-mode="black"] body{background-color:#000000;background-image:none}
 /* 长按禁原生复制面板（ken 定版）：控件层全局，正文与输入区不列 */
 button,a,[role="button"],summary,label,select,[onclick]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-@media (max-width:860px){button{min-height:40px}footer a,footer button{display:inline-flex;align-items:center;min-height:40px}#theme-toggle-btn{min-width:40px}}
+@media (max-width:860px){button{min-height:40px}footer a,footer button{display:inline-flex;align-items:center;min-height:40px}#theme-toggle-btn{min-width:38px;min-height:38px}.lang-pill-btn{min-height:38px}}
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-amber-200/60 dark:selection:bg-amber-700/40">

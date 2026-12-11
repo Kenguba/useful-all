@@ -17,7 +17,7 @@
   var STR = {
     ja: { title: '12色テーマ', hint: '押して選択', pick: 'テーマを選ぶ', panel: 'テーマ' },
     en: { title: '12-colour themes', hint: 'Tap to choose', pick: 'Choose a theme', panel: 'Themes' },
-    zh: { title: '12色弥散主题', hint: '滑动或点击选择', pick: '选择主题', panel: '主题' }
+    zh: { title: '12色弥散主题', hint: '长按滑动或点击选择', pick: '选择主题', panel: '主题' }
   };
   function uiLang() { var l = root.lang || 'zh'; return STR[l] ? l : 'zh'; }
   function $(s) { return document.querySelector(s); }
@@ -44,6 +44,8 @@
   })();
 
   function applyVisual(idx) {
+    root.style.setProperty('--th-accent', THEMES[idx].accent);
+    root.style.setProperty('--th-tag', THEMES[idx].tagBg);
     root.setAttribute('data-tidx', String(idx));
     if (idx === 11) root.setAttribute('data-holo', 'true'); else root.removeAttribute('data-holo');
     var mt = document.querySelector('meta[name="theme-color"]');
@@ -71,12 +73,11 @@
   });
 
   /* ---------- theme picker ---------- */
-  var pickBtn = $('#themePick'), pop = $('#themePopover'), bd = $('#themeBackdrop'), grid = $('#themeSwatchGrid');
+  var pickBtn = $('#theme'), pop = $('#themePopover'), bd = $('#themeBackdrop'), grid = $('#themeSwatchGrid');
   if (!pickBtn || !pop || !bd || !grid) { applyVisual(state.idx); return; }
 
   function labels() {
     var s = STR[uiLang()];
-    pickBtn.setAttribute('aria-label', s.pick);
     pop.setAttribute('aria-label', s.panel);
     var tt = $('#themePanelTitle'), hh = $('#themePanelHint');
     if (tt) tt.textContent = s.title;
@@ -138,9 +139,18 @@
     var el = ev.target && ev.target.closest ? ev.target.closest('.theme-swatch-item') : null;
     if (el) { ev.preventDefault(); commit(Number(el.getAttribute('data-theme-idx'))); }
   });
-  pickBtn.addEventListener('click', function () {
-    if (pop.classList.contains('open')) close(false); else open();
-  });
+  /* Sun button: tap toggles day/night (site.js/found.js click), long-press opens the panel like the AI site */
+  var longOpened = false;
+  pickBtn.addEventListener('click', function (ev) {
+    if (longOpened) { longOpened = false; ev.stopPropagation(); ev.preventDefault(); }
+  }, true);
+  if (window.SiteCommon && SiteCommon.pressDrag) {
+    SiteCommon.pressDrag({ el: pickBtn, itemSelector: '.theme-swatch-item',
+      onOpen: function () { longOpened = true; open(); },
+      onSlide: function (item) { if (item) applyVisual(Number(item.getAttribute('data-theme-idx'))); },
+      onSelect: function (item) { commit(Number(item.getAttribute('data-theme-idx'))); },
+      onMiss: function () { close(false); } });
+  }
   bd.addEventListener('click', function () { close(false); });
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape' && pop.classList.contains('open')) close(false);
