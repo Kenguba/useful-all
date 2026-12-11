@@ -7,8 +7,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Person
@@ -18,7 +19,9 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
@@ -48,6 +51,7 @@ internal fun AdminUsersScreen(
   var showResetPwdFor by remember { mutableStateOf<AdminUserItemDto?>(null) }
   var showBindAddrFor by remember { mutableStateOf<AdminUserItemDto?>(null) }
   var confirmDeleteUser by remember { mutableStateOf<AdminUserItemDto?>(null) }
+  val keyboard = LocalSoftwareKeyboardController.current
 
   Scaffold(
     containerColor = MaterialTheme.colorScheme.background,
@@ -184,18 +188,19 @@ internal fun AdminUsersScreen(
     var em by remember { mutableStateOf("") }
     var pw by remember { mutableStateOf("") }
     var err by remember { mutableStateOf<String?>(null) }
+    fun create() { if (!state.adminUsersSubmitting) { keyboard?.hide(); err = null; viewModel.createAdminUser(em, pw, { err = it }) { showCreateDialog = false } } }
     AlertDialog(
       onDismissRequest = { if (!state.adminUsersSubmitting) showCreateDialog = false },
       title = { Text("新建用户") },
       text = {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-          JmailThemeTextField(em, { em = it; err = null }, Modifier.fillMaxWidth(), label = "用户邮箱", enabled = !state.adminUsersSubmitting, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), containerColor = MaterialTheme.colorScheme.surfaceVariant)
-          JmailThemeTextField(pw, { pw = it; err = null }, Modifier.fillMaxWidth(), label = "初始密码", enabled = !state.adminUsersSubmitting, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), containerColor = MaterialTheme.colorScheme.surfaceVariant)
+          JmailThemeTextField(em, { em = it; err = null }, Modifier.fillMaxWidth(), label = "用户邮箱", enabled = !state.adminUsersSubmitting, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next), containerColor = MaterialTheme.colorScheme.surfaceVariant)
+          JmailThemeTextField(pw, { pw = it; err = null }, Modifier.fillMaxWidth(), label = "初始密码", enabled = !state.adminUsersSubmitting, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Go), keyboardActions = KeyboardActions(onGo = { create() }), containerColor = MaterialTheme.colorScheme.surfaceVariant)
           err?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
         }
       },
       confirmButton = {
-        Button(enabled = !state.adminUsersSubmitting, onClick = { err = null; viewModel.createAdminUser(em, pw, { err = it }) { showCreateDialog = false } }) { Text("创建") }
+        Button(enabled = !state.adminUsersSubmitting, onClick = { create() }) { Text("创建") }
       },
       dismissButton = { TextButton(enabled = !state.adminUsersSubmitting, onClick = { showCreateDialog = false }) { Text("取消") } }
     )
@@ -204,18 +209,19 @@ internal fun AdminUsersScreen(
   showResetPwdFor?.let { u ->
     var pw by remember { mutableStateOf("") }
     var err by remember { mutableStateOf<String?>(null) }
+    fun reset() { if (!state.adminUsersSubmitting) { keyboard?.hide(); err = null; viewModel.resetAdminUserPassword(u.id, pw, { err = it }) { showResetPwdFor = null } } }
     AlertDialog(
       onDismissRequest = { if (!state.adminUsersSubmitting) showResetPwdFor = null },
       title = { Text("重置密码") },
       text = {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
           Text("目标用户：${u.user_email ?: "#${u.id}"}", style = MaterialTheme.typography.bodySmall)
-          JmailThemeTextField(pw, { pw = it; err = null }, Modifier.fillMaxWidth(), label = "新密码", enabled = !state.adminUsersSubmitting, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), containerColor = MaterialTheme.colorScheme.surfaceVariant)
+          JmailThemeTextField(pw, { pw = it; err = null }, Modifier.fillMaxWidth(), label = "新密码", enabled = !state.adminUsersSubmitting, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Go), keyboardActions = KeyboardActions(onGo = { reset() }), containerColor = MaterialTheme.colorScheme.surfaceVariant)
           err?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
         }
       },
       confirmButton = {
-        Button(enabled = !state.adminUsersSubmitting, onClick = { err = null; viewModel.resetAdminUserPassword(u.id, pw, { err = it }) { showResetPwdFor = null } }) { Text("确认重置") }
+        Button(enabled = !state.adminUsersSubmitting, onClick = { reset() }) { Text("确认重置") }
       },
       dismissButton = { TextButton(enabled = !state.adminUsersSubmitting, onClick = { showResetPwdFor = null }) { Text("取消") } }
     )
@@ -224,18 +230,19 @@ internal fun AdminUsersScreen(
   showBindAddrFor?.let { u ->
     var addr by remember { mutableStateOf("") }
     var err by remember { mutableStateOf<String?>(null) }
+    fun bind() { if (!state.adminUsersSubmitting) { keyboard?.hide(); err = null; viewModel.bindAdminUserAddress(u.id, addr, { err = it }) { showBindAddrFor = null } } }
     AlertDialog(
       onDismissRequest = { if (!state.adminUsersSubmitting) showBindAddrFor = null },
       title = { Text("给用户绑定邮箱") },
       text = {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
           Text("目标用户：${u.user_email ?: "#${u.id}"}", style = MaterialTheme.typography.bodySmall)
-          JmailThemeTextField(addr, { addr = it; err = null }, Modifier.fillMaxWidth(), label = "邮箱地址", placeholder = "例如 ai@jpedu.asia", enabled = !state.adminUsersSubmitting, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), containerColor = MaterialTheme.colorScheme.surfaceVariant)
+          JmailThemeTextField(addr, { addr = it; err = null }, Modifier.fillMaxWidth(), label = "邮箱地址", placeholder = "例如 ai@jpedu.asia", enabled = !state.adminUsersSubmitting, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Go), keyboardActions = KeyboardActions(onGo = { bind() }), containerColor = MaterialTheme.colorScheme.surfaceVariant)
           err?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
         }
       },
       confirmButton = {
-        Button(enabled = !state.adminUsersSubmitting, onClick = { err = null; viewModel.bindAdminUserAddress(u.id, addr, { err = it }) { showBindAddrFor = null } }) { Text("确认绑定") }
+        Button(enabled = !state.adminUsersSubmitting, onClick = { bind() }) { Text("确认绑定") }
       },
       dismissButton = { TextButton(enabled = !state.adminUsersSubmitting, onClick = { showBindAddrFor = null }) { Text("取消") } }
     )

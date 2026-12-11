@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircleOutline
@@ -46,7 +48,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import asia.jpedu.mail.ui.components.JmailThemeTextField
@@ -106,6 +111,47 @@ fun LoginScreen(
     val allowPublicCreate = openSettings?.enableUserCreateEmail ?: true
     val effectiveBusy = loading || userBusy
     val displayError = if (mode == AuthMode.USER) userError ?: error else error
+
+    val keyboard = LocalSoftwareKeyboardController.current
+    fun submit() {
+        if (effectiveBusy) return
+        keyboard?.hide()
+        when (mode) {
+            AuthMode.ADMIN -> onLoginAdmin(baseUrl, adminPassword, customAuth)
+            AuthMode.ADDRESS_JWT -> onLoginJwt(baseUrl, addressJwt, customAuth)
+            AuthMode.USER -> {
+                val emailTrim = userEmail.trim()
+                userError = null
+                userNotice = null
+                when {
+                    emailTrim.isBlank() -> userError = "请输入用户邮箱"
+                    userPassword.isEmpty() || userPassword.length > 100 -> userError = "密码长度需为 1 至 100 个字符"
+                    userRegisterMode && userRegisterEnabled && userPassword != userConfirmPassword -> userError = "两次输入的密码不一致"
+                    userRegisterMode && userRegisterEnabled -> scope.launch {
+                        userBusy = true
+                        onRegisterUser(baseUrl, emailTrim, userPassword, customAuth)
+                            .onSuccess {
+                                userRegisterMode = false
+                                userEmail = emailTrim
+                                userPassword = ""
+                                userConfirmPassword = ""
+                                userNotice = "注册成功，请登录"
+                            }
+                            .onFailure { userError = it.message ?: "注册失败" }
+                        userBusy = false
+                    }
+                    else -> scope.launch {
+                        userBusy = true
+                        onLoginUser(baseUrl, emailTrim, userPassword, customAuth)
+                            .onSuccess { (jwt, addrs) -> userJwt = jwt; boundAddresses = addrs }
+                            .onFailure { userError = it.message ?: "用户登录失败" }
+                        userBusy = false
+                    }
+                }
+            }
+        }
+    }
+    val goSubmit = KeyboardActions(onGo = { submit() })
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -195,6 +241,8 @@ fun LoginScreen(
                     value = adminPassword,
                     onValueChange = { adminPassword = it },
                     label = "管理员密码 (x-admin-auth)",
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Go),
+                    keyboardActions = goSubmit,
                     visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                     trailingIcon = {
                         IconButton(onClick = { passwordVisible = !passwordVisible }, modifier = Modifier.size(32.dp)) {
@@ -210,9 +258,11 @@ fun LoginScreen(
             } else if (mode == AuthMode.ADDRESS_JWT) {
                 JmailThemeTextField(
                     value = addressJwt,
-                    onValueChange = { addressJwt = it },
+                    onValueChange = { addressJwt = it.replace("\n", "").replace("\r", "") },
                     label = "邮箱地址凭据 (JWT)",
                     placeholder = "粘贴单个邮箱的 JWT 凭据",
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Go),
+                    keyboardActions = goSubmit,
                     singleLine = false,
                     minLines = 3,
                     maxLines = 5,
@@ -257,6 +307,10 @@ fun LoginScreen(
                                     value = newAddressName,
                                     onValueChange = { newAddressName = it },
                                     label = "邮箱前缀（字母/数字）",
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Go),
+                                    keyboardActions = KeyboardActions(onGo = {
+                                        if (!loading && newAddressName.isNotBlank()) { keyboard?.hide(); onCreatePublicAddress(baseUrl, newAddressName, selectedDomain, customAuth) }
+                                    }),
                                     suffix = "@$selectedDomain",
                                     containerColor = MaterialTheme.colorScheme.surfaceVariant,
                                     modifier = Modifier.fillMaxWidth()
@@ -332,12 +386,14 @@ fun LoginScreen(
                         }
                         Spacer(modifier = Modifier.height(12.dp))
                     }
-                    JmailThemeTextField(value = userEmail, onValueChange = { userEmail = it }, label = "用户邮箱", modifier = Modifier.fillMaxWidth())
+                    JmailThemeTextField(value = userEmail, onValueChange = { userEmail = it }, label = "用户邮箱", keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next), modifier = Modifier.fillMaxWidth())
                     Spacer(modifier = Modifier.height(12.dp))
                     JmailThemeTextField(
                         value = userPassword,
                         onValueChange = { userPassword = it },
                         label = "密码",
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = if (userRegisterMode && userRegisterEnabled) ImeAction.Next else ImeAction.Go),
+                        keyboardActions = goSubmit,
                         visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                         trailingIcon = {
                             IconButton(onClick = { passwordVisible = !passwordVisible }, modifier = Modifier.size(32.dp)) {
@@ -352,6 +408,8 @@ fun LoginScreen(
                             value = userConfirmPassword,
                             onValueChange = { userConfirmPassword = it },
                             label = "确认密码",
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Go),
+                            keyboardActions = goSubmit,
                             visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -383,12 +441,16 @@ fun LoginScreen(
                         value = baseUrl,
                         onValueChange = { baseUrl = it },
                         label = "后端接口地址",
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
                         modifier = Modifier.fillMaxWidth()
                     )
                     JmailThemeTextField(
                         value = customAuth,
                         onValueChange = { customAuth = it },
                         label = "站点访问密码（可选，x-custom-auth）",
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Go),
+                        keyboardActions = goSubmit,
+                        visualTransformation = PasswordVisualTransformation(),
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -413,42 +475,7 @@ fun LoginScreen(
             if (!(mode == AuthMode.USER && userJwt != null)) {
                 Spacer(modifier = Modifier.height(24.dp))
                 Button(
-                    onClick = {
-                        when (mode) {
-                            AuthMode.ADMIN -> onLoginAdmin(baseUrl, adminPassword, customAuth)
-                            AuthMode.ADDRESS_JWT -> onLoginJwt(baseUrl, addressJwt, customAuth)
-                            AuthMode.USER -> {
-                                val emailTrim = userEmail.trim()
-                                userError = null
-                                userNotice = null
-                                when {
-                                    emailTrim.isBlank() -> userError = "请输入用户邮箱"
-                                    userPassword.isEmpty() || userPassword.length > 100 -> userError = "密码长度需为 1 至 100 个字符"
-                                    userRegisterMode && userRegisterEnabled && userPassword != userConfirmPassword -> userError = "两次输入的密码不一致"
-                                    userRegisterMode && userRegisterEnabled -> scope.launch {
-                                        userBusy = true
-                                        onRegisterUser(baseUrl, emailTrim, userPassword, customAuth)
-                                            .onSuccess {
-                                                userRegisterMode = false
-                                                userEmail = emailTrim
-                                                userPassword = ""
-                                                userConfirmPassword = ""
-                                                userNotice = "注册成功，请登录"
-                                            }
-                                            .onFailure { userError = it.message ?: "注册失败" }
-                                        userBusy = false
-                                    }
-                                    else -> scope.launch {
-                                        userBusy = true
-                                        onLoginUser(baseUrl, emailTrim, userPassword, customAuth)
-                                            .onSuccess { (jwt, addrs) -> userJwt = jwt; boundAddresses = addrs }
-                                            .onFailure { userError = it.message ?: "用户登录失败" }
-                                        userBusy = false
-                                    }
-                                }
-                            }
-                        }
-                    },
+                    onClick = { submit() },
                     enabled = !effectiveBusy,
                     shape = JmailTokens.current.sRd24,
                     modifier = Modifier.fillMaxWidth().height(48.dp)

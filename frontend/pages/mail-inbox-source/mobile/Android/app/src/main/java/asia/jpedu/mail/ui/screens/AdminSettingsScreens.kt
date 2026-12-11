@@ -134,7 +134,7 @@ private fun UserSettingsTab(
     }
     AdminSettingsCard("邮箱正则校验") {
       AdminSwitchRow("启用邮箱正则校验", "按自定义正则校验注册邮箱", d.enableEmailCheckRegex, ed) { onDraft(d.copy(enableEmailCheckRegex = it)) }
-      AdminTextField(d.emailCheckRegex, { onDraft(d.copy(emailCheckRegex = it)) }, "校验正则表达式", "^[a-z0-9._%+-]+@example\\.com$", ed, null, null, KeyboardType.Text)
+      AdminTextField(d.emailCheckRegex, { onDraft(d.copy(emailCheckRegex = it)) }, "校验正则表达式", "^[a-z0-9._%+-]+@example\\.com$", ed, null, null, KeyboardType.Text, ImeAction.Done)
     }
   }
 }
@@ -166,16 +166,16 @@ private fun AccountSettingsTab(
       AdminSwitchRow("允许子域名匹配", "addressCreationSettings.enableSubdomainMatch", d.enableSubdomainMatch, ed) { onDraft(d.copy(enableSubdomainMatch = it)) }
     }
     AdminSettingsCard("收发拦截名单") {
-      AdminStringListEditor("收信拦截地址（blockList）", "spam@example.com", d.blockList, ed, { onDraft(d.copy(blockList = it)) }, "必填数组，清空提交 []", resetKey = rk)
+      AdminStringListEditor("收信拦截地址（blockList）", "spam@example.com", d.blockList, ed, { onDraft(d.copy(blockList = it)) }, "必填数组，清空提交 []", resetKey = rk, kb = KeyboardType.Email)
       AdminDivider(6)
-      AdminStringListEditor("发信拦截地址（sendBlockList）", "abuse@example.com", d.sendBlockList, ed, { onDraft(d.copy(sendBlockList = it)) }, "必填数组，清空提交 []", resetKey = rk)
+      AdminStringListEditor("发信拦截地址（sendBlockList）", "abuse@example.com", d.sendBlockList, ed, { onDraft(d.copy(sendBlockList = it)) }, "必填数组，清空提交 []", resetKey = rk, kb = KeyboardType.Email)
       AdminDivider(6)
       AdminStringListEditor("发件人黑名单（fromBlockList，KV）", "IP 或发件人地址", d.fromBlockList, ed, { onDraft(d.copy(fromBlockList = it)) }, resetKey = rk)
     }
     AdminSettingsCard("发信白名单与免限额") {
-      AdminStringListEditor("已验证发信地址（verifiedAddressList）", "ai@jpedu.asia", d.verifiedAddressList, ed, { onDraft(d.copy(verifiedAddressList = it)) }, "必填数组，清空提交 []", resetKey = rk)
+      AdminStringListEditor("已验证发信地址（verifiedAddressList）", "ai@jpedu.asia", d.verifiedAddressList, ed, { onDraft(d.copy(verifiedAddressList = it)) }, "必填数组，清空提交 []", resetKey = rk, kb = KeyboardType.Email)
       AdminDivider(6)
-      AdminStringListEditor("不限量发信地址（noLimitSendAddressList）", "vip@jpedu.asia", d.noLimitSendAddressList, ed, { onDraft(d.copy(noLimitSendAddressList = it)) }, resetKey = rk)
+      AdminStringListEditor("不限量发信地址（noLimitSendAddressList）", "vip@jpedu.asia", d.noLimitSendAddressList, ed, { onDraft(d.copy(noLimitSendAddressList = it)) }, resetKey = rk, kb = KeyboardType.Email)
     }
   }
 }
@@ -233,12 +233,12 @@ private fun AdminDivider(vPad: Int) = HorizontalDivider(
 @Composable
 private fun AdminTextField(
   value: String, onValue: (String) -> Unit, label: String, placeholder: String?,
-  enabled: Boolean, err: String?, hint: String?, kb: KeyboardType
+  enabled: Boolean, err: String?, hint: String?, kb: KeyboardType, ime: ImeAction = ImeAction.Next
 ) {
   JmailThemeTextField(
     value = value, onValueChange = onValue, label = label, placeholder = placeholder,
     enabled = enabled, isError = err != null, supportingText = err ?: hint,
-    keyboardOptions = KeyboardOptions(keyboardType = kb, imeAction = ImeAction.Done),
+    keyboardOptions = KeyboardOptions(keyboardType = kb, imeAction = ime),
     containerColor = MaterialTheme.colorScheme.surfaceVariant,
     modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
   )
@@ -300,7 +300,8 @@ internal fun AdminSwitchRow(title: String, subtitle: String, checked: Boolean, e
 internal fun AdminStringListEditor(
   title: String, placeholder: String, items: List<String>, enabled: Boolean,
   onItemsChange: (List<String>) -> Unit, subtitle: String? = null,
-  maxItems: Int? = null, caseInsensitiveDedup: Boolean = true, emptyText: String = "暂无条目", resetKey: Any? = null
+  maxItems: Int? = null, caseInsensitiveDedup: Boolean = true, emptyText: String = "暂无条目", resetKey: Any? = null,
+  kb: KeyboardType = KeyboardType.Text
 ) {
   var draft by remember(resetKey) { mutableStateOf("") }
   var err by remember(resetKey) { mutableStateOf<String?>(null) }
@@ -336,7 +337,7 @@ internal fun AdminStringListEditor(
       JmailThemeTextField(
         value = draft, onValueChange = { draft = it; if (err != null) err = null },
         placeholder = placeholder, enabled = enabled && !full, isError = err != null, supportingText = err,
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+        keyboardOptions = KeyboardOptions(keyboardType = kb, imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { if (enabled && !full) tryAdd() }),
         containerColor = MaterialTheme.colorScheme.surfaceVariant,
         modifier = Modifier.weight(1f)

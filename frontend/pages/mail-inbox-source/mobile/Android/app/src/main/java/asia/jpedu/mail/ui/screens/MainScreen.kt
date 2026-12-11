@@ -77,6 +77,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -2523,6 +2524,13 @@ private fun SettingsScreen(
     if (showCloudUrlDialog) {
         val cs = MaterialTheme.colorScheme
         val tk = JmailTokens.current
+        val keyboard = LocalSoftwareKeyboardController.current
+        fun saveCloudUrl() {
+            keyboard?.hide()
+            viewModel.saveCloudBackupUrl(cloudUrlDraft)
+                .onSuccess { showCloudUrlDialog = false }
+                .onFailure { cloudUrlError = it.message ?: "链接格式无效" }
+        }
         JmailDialog(onDismiss = { showCloudUrlDialog = false }) {
             Text("编辑云端备份链接", fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, color = cs.onSurface)
             Spacer(Modifier.height(4.dp))
@@ -2536,7 +2544,8 @@ private fun SettingsScreen(
                 isError = cloudUrlError != null,
                 singleLine = false,
                 maxLines = 3,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
+                keyboardActions = KeyboardActions(onGo = { saveCloudUrl() }),
                 containerColor = cs.surfaceVariant,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -2567,11 +2576,7 @@ private fun SettingsScreen(
                 }
                 Surface(
                     shape = CircleShape, color = cs.primary,
-                    modifier = Modifier.weight(1f).height(44.dp).clip(CircleShape).clickable {
-                        viewModel.saveCloudBackupUrl(cloudUrlDraft)
-                            .onSuccess { showCloudUrlDialog = false }
-                            .onFailure { cloudUrlError = it.message ?: "链接格式无效" }
-                    }
+                    modifier = Modifier.weight(1f).height(44.dp).clip(CircleShape).clickable { saveCloudUrl() }
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Text("保存", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = cs.onPrimary)
@@ -2718,6 +2723,7 @@ private fun SettingsBackupActionTile(label: String, icon: androidx.compose.ui.gr
 
 @Composable
 private fun DrawerSettingsSearchBar(query: String, onQueryChange: (String) -> Unit, onClear: () -> Unit, onSettingsClick: () -> Unit) {
+    val keyboard = LocalSoftwareKeyboardController.current
     Row(Modifier.fillMaxWidth().imePadding().padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
         Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f), modifier = Modifier.size(44.dp).clip(CircleShape).clickable(onClickLabel = "设置", onClick = onSettingsClick)) {
             Box(contentAlignment = Alignment.Center) { DrawerLineIcon(DrawerIconKind.GEAR, MaterialTheme.colorScheme.onSurfaceVariant, 21.dp) }
@@ -2731,7 +2737,8 @@ private fun DrawerSettingsSearchBar(query: String, onQueryChange: (String) -> Un
                         value = query, onValueChange = onQueryChange, singleLine = true,
                         textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
                         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Search),
+                        keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -4109,6 +4116,8 @@ private fun SenderConfigDialog(
 ) {
     var enabled by remember(address, initialEnabled, loading) { mutableStateOf(initialEnabled) }
     var balanceText by remember(address, initialBalance, loading) { mutableStateOf(initialBalance.toString()) }
+    val keyboard = LocalSoftwareKeyboardController.current
+    fun save() { if (!saving) { keyboard?.hide(); onSave(balanceText.toIntOrNull() ?: 0, enabled) } }
 
     JmailDialog(onDismiss = { if (!saving) onDismiss() }) {
         Text("发信权限与额度", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
@@ -4143,12 +4152,13 @@ private fun SenderConfigDialog(
                 value = balanceText,
                 onValueChange = { input -> balanceText = input.filter { it in '0'..'9' }.take(9) },
                 enabled = !saving,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Go),
+                keyboardActions = KeyboardActions(onGo = { save() }),
                 containerColor = MaterialTheme.colorScheme.surfaceVariant,
                 modifier = Modifier.fillMaxWidth()
             )
             Button(
-                onClick = { onSave(balanceText.toIntOrNull() ?: 0, enabled) },
+                onClick = { save() },
                 enabled = !saving,
                 modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
                 contentPadding = PaddingValues(vertical = 13.dp)
@@ -4281,6 +4291,8 @@ private fun CreateMailboxDialog(
     var name by remember { mutableStateOf("") }
     var selectedDomain by remember { mutableStateOf(domains.firstOrNull() ?: "jpedu.asia") }
     var enablePrefix by remember { mutableStateOf(false) }
+    val keyboard = LocalSoftwareKeyboardController.current
+    fun create() { keyboard?.hide(); onCreate(name, selectedDomain, enablePrefix) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -4291,6 +4303,8 @@ private fun CreateMailboxDialog(
                     value = name,
                     onValueChange = { name = it },
                     label = "邮箱名称（不含 @域名）",
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Go),
+                    keyboardActions = KeyboardActions(onGo = { create() }),
                     containerColor = MaterialTheme.colorScheme.surfaceVariant,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -4322,7 +4336,7 @@ private fun CreateMailboxDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onCreate(name, selectedDomain, enablePrefix) }) {
+            TextButton(onClick = { create() }) {
                 Text("创建")
             }
         },

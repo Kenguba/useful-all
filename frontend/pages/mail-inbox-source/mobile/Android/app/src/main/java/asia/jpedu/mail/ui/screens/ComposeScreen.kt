@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
@@ -40,6 +41,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import asia.jpedu.mail.data.model.AuthMode
 import asia.jpedu.mail.data.model.LocalDraft
@@ -164,6 +167,7 @@ fun ComposeScreen(
                     value = draft.fromAddress,
                     placeholder = "选择或输入发件邮箱（如 ai@jpedu.asia）",
                     readOnly = authMode == AuthMode.ADDRESS_JWT && draft.fromAddress.isNotBlank(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
                     onValueChange = { onDraftChange(draft.copy(fromAddress = it)) },
                     trailingIcon = if (authMode == AuthMode.ADMIN && availableFromAddresses.isNotEmpty()) {
                         {
@@ -202,6 +206,7 @@ fun ComposeScreen(
                 label = "收件人",
                 value = draft.toAddress,
                 placeholder = "输入收件人邮箱地址",
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
                 onValueChange = { onDraftChange(draft.copy(toAddress = it)) },
                 trailingIcon = {
                     IconButton(
@@ -264,6 +269,7 @@ fun ComposeScreen(
                 placeholder = if (draft.isHtml) "撰写 HTML 邮件内容..." else "撰写邮件正文...",
                 singleLine = false,
                 minLines = 12,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Default),
                 containerColor = MaterialTheme.colorScheme.surfaceVariant,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -279,6 +285,7 @@ private fun ComposeFieldRow(
     value: String,
     placeholder: String,
     onValueChange: (String) -> Unit,
+    keyboardOptions: KeyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Next),
     readOnly: Boolean = false,
     trailingIcon: (@Composable () -> Unit)? = null
 ) {
@@ -299,6 +306,7 @@ private fun ComposeFieldRow(
             value = value,
             onValueChange = onValueChange,
             placeholder = placeholder,
+            keyboardOptions = keyboardOptions,
             readOnly = readOnly,
             trailingIcon = trailingIcon,
             containerColor = MaterialTheme.colorScheme.surfaceVariant,

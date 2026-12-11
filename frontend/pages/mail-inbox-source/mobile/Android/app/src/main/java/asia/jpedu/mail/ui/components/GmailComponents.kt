@@ -101,9 +101,11 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -289,6 +291,7 @@ fun JmailSearchPillField(
     containerColor: Color = MaterialTheme.colorScheme.surface
 ) {
     val onSurfaceBg = containerColor == MaterialTheme.colorScheme.surface
+    val keyboard = LocalSoftwareKeyboardController.current
     Surface(
         shape = JmailTokens.current.sRd16,
         color = containerColor,
@@ -321,8 +324,8 @@ fun JmailSearchPillField(
                         color = MaterialTheme.colorScheme.onSurface
                     ),
                     cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = { onSearch() }),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { onSearch(); keyboard?.hide() }),
                     modifier = Modifier.fillMaxWidth()
                 )
             }
