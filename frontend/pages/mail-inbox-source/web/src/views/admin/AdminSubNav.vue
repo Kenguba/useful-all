@@ -45,8 +45,8 @@ const emit = defineEmits(['select', 'open-all'])
     align-items: center;
     gap: 6px;
     border: var(--bd);
-    background: var(--pill-surface, #fff);
-    color: var(--tp, #0f172a);
+    background: var(--pill-surface);
+    color: var(--tp);
     font-size: 13.5px;
     line-height: 1;
     padding: 9px 14px;
@@ -57,7 +57,7 @@ const emit = defineEmits(['select', 'open-all'])
 }
 
 .asn-chip.cur {
-    background: var(--theme-accent, #1989AC);
+    background: var(--theme-accent);
     border-color: transparent;
     color: #fff;
     font-weight: 600;
@@ -65,7 +65,7 @@ const emit = defineEmits(['select', 'open-all'])
 
 .asn-all {
     margin-left: auto;
-    color: var(--theme-accent, #1989AC);
+    color: var(--theme-accent);
     font-weight: 600;
 }
 </style>

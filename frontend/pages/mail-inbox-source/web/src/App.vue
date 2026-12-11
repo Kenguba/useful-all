@@ -102,7 +102,7 @@ onMounted(async () => {
     :theme-overrides="themeOverrides">
     <n-global-style />
     <n-notification-provider container-style="margin-top: 60px;">
-      <n-message-provider placement="bottom">
+      <n-message-provider placement="top">
         <n-grid x-gap="12" :cols="gridMaxCols">
             <n-gi v-if="showSideMargin" span="1">
               <div class="side" v-if="showAd">

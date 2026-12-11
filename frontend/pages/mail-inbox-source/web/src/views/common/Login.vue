@@ -487,15 +487,11 @@ watch(tabValue, async (v) => {
 }
 
 .name-error {
-    color: #d03050;
-    font-size: 12px;
+    color: var(--color-error);
+    font-size: var(--fs-xs);
     line-height: 1.5;
     margin-top: 6px;
     text-align: left;
-}
-
-[data-dark="true"] .name-error {
-    color: #e88080;
 }
 
 .n-form {

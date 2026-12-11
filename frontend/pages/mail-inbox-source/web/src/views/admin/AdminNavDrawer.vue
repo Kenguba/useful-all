@@ -96,7 +96,7 @@ const STAR = '<path d="M12 3.6l2.47 5.36 5.87.56-4.4 3.95 1.24 5.76L12 16.28l-5.
 .an-mask {
     position: absolute;
     inset: 0;
-    background: rgba(15, 23, 42, .82);
+    background: var(--backdrop-bg);
     opacity: 0;
     transition: opacity .18s ease-out;
 }
@@ -106,9 +106,6 @@ const STAR = '<path d="M12 3.6l2.47 5.36 5.87.56-4.4 3.95 1.24 5.76L12 16.28l-5.
     transition: opacity .3s cubic-bezier(.25, .8, .25, 1);
 }
 
-:global(html[data-dark="true"] .an-mask) {
-    background: rgba(3, 7, 18, .9);
-}
 
 .an-panel {
     position: absolute;
@@ -116,9 +113,9 @@ const STAR = '<path d="M12 3.6l2.47 5.36 5.87.56-4.4 3.95 1.24 5.76L12 16.28l-5.
     left: 0;
     bottom: 0;
     width: min(320px, 86vw);
-    background: var(--card-bg, #fff);
-    color: var(--tp, #0f172a);
-    box-shadow: 12px 0 32px rgba(15, 23, 42, .18);
+    background: var(--card-bg);
+    color: var(--tp);
+    box-shadow: var(--shadow-panel);
     transform: translateX(-102%);
     transition: transform .18s ease-out;
     display: flex;
@@ -139,12 +136,12 @@ const STAR = '<path d="M12 3.6l2.47 5.36 5.87.56-4.4 3.95 1.24 5.76L12 16.28l-5.
 
 .an-title {
     font-size: 16px;
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .an-close {
     border: var(--bd);
-    background: var(--pill-surface, #fff);
+    background: var(--pill-surface);
     color: inherit;
     width: 32px;
     height: 32px;
@@ -158,11 +155,6 @@ const STAR = '<path d="M12 3.6l2.47 5.36 5.87.56-4.4 3.95 1.24 5.76L12 16.28l-5.
 .an-list {
     overflow-y: auto;
     padding: 2px 10px 18px;
-    scrollbar-width: none;
-}
-
-.an-list::-webkit-scrollbar {
-    display: none;
 }
 
 .an-group {
@@ -170,7 +162,7 @@ const STAR = '<path d="M12 3.6l2.47 5.36 5.87.56-4.4 3.95 1.24 5.76L12 16.28l-5.
 }
 
 .an-group + .an-group {
-    border-top: 1px solid var(--card-border, rgba(15, 23, 42, .08));
+    border-top: 1px solid var(--card-border);
     margin-top: 6px;
 }
 
@@ -178,7 +170,7 @@ const STAR = '<path d="M12 3.6l2.47 5.36 5.87.56-4.4 3.95 1.24 5.76L12 16.28l-5.
     display: flex;
     align-items: center;
     gap: 8px;
-    border-radius: 10px;
+    border-radius: var(--rd-md);
     padding: 9px 8px 9px 12px;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
@@ -207,8 +199,8 @@ const STAR = '<path d="M12 3.6l2.47 5.36 5.87.56-4.4 3.95 1.24 5.76L12 16.28l-5.
 }
 
 .an-row.cur .an-label {
-    color: var(--theme-accent, #1989AC);
-    font-weight: 700;
+    color: var(--theme-accent);
+    font-weight: 600;
 }
 
 .an-label {
@@ -222,7 +214,7 @@ const STAR = '<path d="M12 3.6l2.47 5.36 5.87.56-4.4 3.95 1.24 5.76L12 16.28l-5.
     flex: none;
     border: none;
     background: transparent;
-    color: var(--theme-accent, #1989AC);
+    color: var(--theme-accent);
     opacity: .38;
     width: 30px;
     height: 30px;

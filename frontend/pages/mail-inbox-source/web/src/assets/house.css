@@ -240,7 +240,7 @@ body {
 .ipc-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, .82);
+    background: var(--backdrop-bg);
     opacity: 0;
     pointer-events: none;
     transition: opacity .28s ease;
@@ -257,9 +257,6 @@ body.ipc-lock .brand-text {
     color: #F8FAFC;
 }
 
-[data-dark="true"] .ipc-backdrop {
-    background: rgba(3, 7, 18, .9);
-}
 
 /* 纯黑态苹果阶梯表面套（与全站统一口径一致）：底 #000、卡面 #1C1C1E、子面/药丸 #2C2C2E、边框 #38383A、
    边框与文字转中性灰阶，不继承深色套的藏青卡面 */
@@ -303,7 +300,7 @@ body.ipc-lock {
     -webkit-backdrop-filter: blur(20px);
     border: 1px solid rgba(255, 255, 255, .9);
     border-radius: 22px;
-    box-shadow: 0 20px 40px -10px rgba(15, 23, 42, .18), 0 4px 16px rgba(15, 23, 42, .06);
+    box-shadow: var(--shadow-panel);
     padding: 14px;
     z-index: 101;
     opacity: 0;
@@ -316,7 +313,6 @@ body.ipc-lock {
 
 [data-dark="true"] .ipc-panel {
     border-color: rgba(255, 255, 255, .12);
-    box-shadow: 0 22px 44px -8px rgba(0, 0, 0, .55);
 }
 
 [data-black="true"] .ipc-panel {
@@ -489,7 +485,7 @@ body.ipc-lock {
 /* ---------- toast（移植 ipc .toast-bar） ---------- */
 .toast-bar {
     position: fixed;
-    bottom: 24px;
+    bottom: calc(72px + env(safe-area-inset-bottom, 0px));
     left: 50%;
     transform: translateX(-50%) translateY(20px);
     background: rgba(15, 23, 42, .92);
@@ -504,7 +500,7 @@ body.ipc-lock {
     z-index: 1200;
     max-width: 88vw;
     text-align: center;
-    box-shadow: 0 10px 24px rgba(15, 23, 42, .25);
+    box-shadow: var(--shadow-panel);
 }
 
 .toast-bar.show {
@@ -557,5 +553,197 @@ body.ipc-lock {
     .route-enter-active,
     .route-leave-active {
         transition: none;
+    }
+}
+/* ---------- 写信页共享样式（原 admin/index/user 3 份 SendMail.vue 合并） ---------- */
+.composer-page {
+    width: 100%;
+    padding: 14px 0 24px;
+    text-align: left;
+}
+
+.composer-card {
+    width: min(900px, 100%);
+    margin: 0 auto;
+}
+
+.composer-title {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+}
+
+.composer-title > h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.composer-title .n-text {
+    font-size: var(--fs-sm);
+    word-break: break-all;
+}
+
+.access-state {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 6px 0 18px;
+}
+
+.access-copy h3 {
+    margin: 0;
+    font-size: var(--fs-lg);
+}
+
+.access-copy p {
+    max-width: 640px;
+    margin: 8px 0 0;
+    line-height: 1.65;
+    opacity: 0.72;
+}
+
+.admin-contact {
+    margin-top: 4px;
+}
+
+.editor-panel {
+    overflow: hidden;
+    border: 1px solid var(--card-border);
+    border-radius: var(--rd-md);
+}
+
+.editor-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 46px;
+    padding: 6px 10px 6px 14px;
+    border-bottom: 1px solid var(--divider-line);
+}
+
+.editor-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.required-mark {
+    color: var(--color-error);
+}
+
+.format-options {
+    display: flex;
+}
+
+.format-options .n-radio-button {
+    min-width: 72px;
+    text-align: center;
+}
+
+.compose-preview {
+    min-height: 360px;
+    padding: 18px;
+}
+
+.rich-editor {
+    background: var(--card-bg);
+    --w-e-toolbar-bg-color: var(--card-sub-bg);
+    --w-e-toolbar-color: var(--text-primary);
+    --w-e-toolbar-border-color: var(--divider-line);
+    --w-e-toolbar-active-bg-color: var(--color-selected);
+    --w-e-toolbar-active-color: var(--text-primary);
+    --w-e-textarea-bg-color: var(--card-bg);
+    --w-e-textarea-color: var(--text-primary);
+    --w-e-textarea-border-color: var(--divider-line);
+    --w-e-textarea-slight-border-color: var(--divider-line);
+    --w-e-textarea-slight-color: var(--text-muted);
+    --w-e-textarea-slight-bg-color: var(--card-sub-bg);
+}
+
+.rich-editor .w-e-toolbar {
+    border-bottom: 1px solid var(--divider-line);
+}
+
+.rich-editor .w-e-text-container,
+.rich-editor .w-e-scroll {
+    min-height: 360px;
+}
+
+.compose-textarea .n-input__textarea-el,
+.compose-textarea .n-input__placeholder {
+    line-height: 1.7;
+    text-align: left;
+}
+
+.composer-form .n-input__input-el {
+    text-align: left;
+}
+
+.composer-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--divider-line);
+}
+
+.draft-status {
+    font-size: var(--fs-sm);
+}
+
+@media (max-width: 640px) {
+    .composer-page {
+        padding-top: 8px;
+    }
+
+    .access-state {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .composer-card .n-card-header {
+        flex-wrap: wrap;
+        gap: 8px 12px;
+    }
+
+    .composer-card .n-card-header__main {
+        flex: 1 1 180px;
+        min-width: 0;
+    }
+
+    .composer-card .n-card-header__extra {
+        margin-left: auto;
+    }
+
+    .editor-panel-header {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .editor-controls {
+        width: 100%;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    .format-options {
+        max-width: 100%;
+    }
+
+    .format-options .n-radio-button {
+        min-width: 0;
+        padding-right: 8px;
+        padding-left: 8px;
+    }
+
+    .rich-editor .w-e-toolbar {
+        overflow-x: auto;
     }
 }

@@ -97,7 +97,7 @@ const emailForwardingColumns = [
                     placeholder: t('source_patterns_placeholder'),
                     'aria-label': t('source_patterns')
                 }, {
-                    empty: () => h('span', { style: 'color: #999; font-size: 12px;' }, t('manualInputPrompt'))
+                    empty: () => h('span', { style: 'color: var(--text-muted); font-size: var(--fs-xs);' }, t('manualInputPrompt'))
                 }),
                 h(NRadioGroup, {
                     value: row.sourceMatchMode || 'any',
@@ -131,7 +131,7 @@ const emailForwardingColumns = [
                     placeholder: t('recipient_patterns_placeholder'),
                     'aria-label': t('recipient_patterns')
                 }, {
-                    empty: () => h('span', { style: 'color: #999; font-size: 12px;' }, t('manualInputPrompt'))
+                    empty: () => h('span', { style: 'color: var(--text-muted); font-size: var(--fs-xs);' }, t('manualInputPrompt'))
                 }),
                 h(NRadioGroup, {
                     value: row.recipientMatchMode || 'any',

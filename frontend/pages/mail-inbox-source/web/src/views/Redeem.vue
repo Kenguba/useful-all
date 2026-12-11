@@ -28,7 +28,6 @@ const {
     userSettings,
     addressPassword,
     showAddressCredential,
-    isDark,
 } = useGlobalState()
 const themeVars = useThemeVars()
 
@@ -472,7 +471,7 @@ onMounted(loadContext)
 }
 
 .redeem-card {
-    border-radius: 10px;
+    border-radius: var(--rd-md);
 }
 
 .heading-copy {
@@ -489,8 +488,8 @@ onMounted(loadContext)
     place-items: center;
     color: v-bind("themeVars.primaryColor");
     font-size: 24px;
-    background: v-bind("isDark ? 'rgba(53, 177, 132, 0.16)' : 'rgba(12, 90, 67, 0.10)'");
-    border-radius: 8px;
+    background: color-mix(in srgb, var(--theme-accent) 12%, transparent);
+    border-radius: var(--rd-md);
 }
 
 .heading-copy h1 {
@@ -520,8 +519,8 @@ onMounted(loadContext)
     gap: 8px;
     min-width: 0;
     padding: 12px;
-    border: 1px solid rgba(128, 128, 128, 0.2);
-    border-radius: 8px;
+    border: 1px solid var(--card-border);
+    border-radius: var(--rd-md);
 }
 
 .type-card .n-icon {
@@ -536,8 +535,8 @@ onMounted(loadContext)
 
 .type-card.active {
     color: v-bind("themeVars.primaryColor");
-    border-color: v-bind("isDark ? 'rgba(53, 177, 132, 0.55)' : 'rgba(12, 90, 67, 0.45)'");
-    background: v-bind("isDark ? 'rgba(53, 177, 132, 0.12)' : 'rgba(12, 90, 67, 0.07)'");
+    border-color: color-mix(in srgb, var(--theme-accent) 48%, transparent);
+    background: color-mix(in srgb, var(--theme-accent) 10%, transparent);
 }
 
 .redeem-card > :deep(.n-card__content) > .n-divider {

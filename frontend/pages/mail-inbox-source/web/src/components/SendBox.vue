@@ -368,12 +368,9 @@ onMounted(async () => {
   z-index: 1000;
 }
 
-.overlay-dark-backgroud {
-  background-color: rgba(255, 255, 255, 0.1);
-}
-
+.overlay-dark-backgroud,
 .overlay-light-backgroud {
-  background-color: rgba(0, 0, 0, 0.1);
+  background-color: var(--color-selected);
 }
 
 .mail-item {

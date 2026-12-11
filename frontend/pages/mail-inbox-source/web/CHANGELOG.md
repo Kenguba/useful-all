@@ -7,6 +7,7 @@
 </p>
 
 ## v1.14.0(main)
+- feat: |frontend| 全站风格统一 Batch 2：合并 admin/index/user 三份 SendMail 重复样式至 house.css 并适配 WangEditor 三态底色文字（浅/深/纯黑），全站组件硬编码色值/阴影/圆角/边框收口至设计令牌（Redeem、AiExtractInfo、AdminNavDrawer、AdminSubNav、MailBox、SendBox、MailContentRenderer、Login、FloatField、FilterEditor、AccountSettings；保留外部 HTML 邮件 iframe 白底隔离），安全删除 AdminNavDrawer 与 AddressManagement 残余局部滚动条规则，收口最后 3 处字重 700 为 600，修复 Toast 与 Naive 消息与页脚版权行重叠，清理 message-registry.ts 64 条中文句号规范
 - chore: |frontend| 邮箱源码目录搬移：frontend/pages/mail-inbox-source/（web 与 mobile 并排在 pages 下，与打包成品 frontend/pages/mail-inbox/ 并排区分，消除源码与成品同名混淆）；打包 workflow 与仓内路径引用同步改指
 - feat: |frontend| 全站风格统一 Batch 1：单点设计令牌收口（MODE_SURFACES + buildNaiveThemeOverrides），12 色主题联动 Naive UI 主色且深色/纯黑态暗强调色自动提亮保对比度，浅色底色去偏色统一中性 #F5F7FA，圆角阶梯升级卡片 16px / 弹窗 14px / 按钮输入 10px，补全 Card colorEmbeddedModal/Popover 等全量嵌入式表面色，清理 12 个零引用 CSS 变量与 7 个冗余主题字段，.nav-menu-title 字重 700 改 600
 - fix: |frontend| 规范审计小修：全站等宽数字 tnum、长按抑制原生 callout、下拉刷新抑制，品牌与面板标题字重 800 改 600

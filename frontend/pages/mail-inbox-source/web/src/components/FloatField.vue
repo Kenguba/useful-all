@@ -190,6 +190,6 @@ const display = computed(() => (props.mask && !revealed.value)
 
 .float-star {
     font-style: normal;
-    color: #E88080;
+    color: var(--color-error);
 }
 </style>

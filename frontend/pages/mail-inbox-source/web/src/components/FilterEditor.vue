@@ -117,7 +117,7 @@ watch([rulesValid, jsonError], ([valid, error]) => emit('validity-change', valid
 <style scoped>
 .filter-editor { min-width: 0; width: 100%; box-sizing: border-box; }
 .editor-toolbar, .node-toolbar { margin-bottom: 12px; }
-.nested { border-left: 2px solid var(--n-border-color, #8884); padding-left: 14px; margin: 12px 0; }
+.nested { border-left: 2px solid var(--divider-line); padding-left: 14px; margin: 12px 0; }
 .group-select { width: 180px; }
 .condition-inputs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr); gap: 8px; }
 .condition-options { margin-top: 8px; }

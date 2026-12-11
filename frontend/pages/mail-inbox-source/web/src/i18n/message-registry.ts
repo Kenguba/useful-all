@@ -15,7 +15,7 @@ export const MESSAGE_REGISTRY = {
   },
   "components.WebhookComponent": {
     "filter": { "zh": "过滤条件", "en": "Filter" },
-    "filterHelp": { "zh": "可输入 header.List-ID 等字段。文本默认忽略大小写；正则使用 JavaScript 语法，flags 可选 i、m、s。", "en": "Custom headers: e.g. header.List-ID. Text ignores case by default; regex uses JavaScript syntax with optional i, m, s flags." },
+    "filterHelp": { "zh": "可输入 header.List-ID 等字段；文本默认忽略大小写；正则使用 JavaScript 语法，flags 可选 i、m、s", "en": "Custom headers: e.g. header.List-ID. Text ignores case by default; regex uses JavaScript syntax with optional i, m, s flags." },
     "filter_from": { "zh": "发件人", "en": "Sender" },
     "filter_to": { "zh": "实际收件邮箱", "en": "Delivery address" },
     "filter_subject": { "zh": "主题", "en": "Subject" },
@@ -31,7 +31,7 @@ export const MESSAGE_REGISTRY = {
     "filterSkipped": { "zh": "条件不匹配，未发送 Webhook", "en": "Conditions did not match; webhook not sent" },
     "filterMatched": { "zh": "条件匹配（仅检查，未发送）", "en": "Conditions match (check only; not sent)" },
     "checkFilter": { "zh": "仅检查规则", "en": "Check only" },
-    "filterCheckTip": { "zh": "仅检查是否匹配，不发送 Webhook。“测试”按原配置真实发送，不检查过滤条件。", "en": "Checks matching only; no webhook is sent. Test sends using the existing settings without applying filters." },
+    "filterCheckTip": { "zh": "仅检查是否匹配，不发送 Webhook；“测试”按原配置真实发送，不检查过滤条件", "en": "Checks matching only; no webhook is sent. Test sends using the existing settings without applying filters." },
     "randomMail": { "en": "Random email", "zh": "随机邮件" },
     "specifiedMail": { "en": "Specify ID", "zh": "指定 ID" },
     "mailId": { "en": "Email ID", "zh": "邮件 ID" },
@@ -310,7 +310,7 @@ export const MESSAGE_REGISTRY = {
     },
     "pleaseSelectMail": {
       "en": "Please select a mail to view.",
-      "zh": "请选择一封邮件查看。"
+      "zh": "请选择一封邮件查看"
     },
     "refresh": {
       "en": "Refresh",
@@ -358,7 +358,7 @@ export const MESSAGE_REGISTRY = {
   "components.AddressCredentialModal": {
     "passwordOnlyTip": {
       "en": "Sign in with the mailbox password to view a session token.",
-      "zh": "请使用邮箱密码登录后查看当前会话 Token。"
+      "zh": "请使用邮箱密码登录后查看当前会话 Token"
     },
     "sessionToken": {
       "en": "Session Token",
@@ -370,7 +370,7 @@ export const MESSAGE_REGISTRY = {
     },
     "sessionTokenTip": {
       "en": "This token expires at the time shown above. Sign in again after expiry. Auto-login links and QR codes use the same token and expire with it.",
-      "zh": "此 Token 在上述时间到期，过期后请重新登录。自动登录链接和二维码使用同一个 Token，并在同一时间失效。"
+      "zh": "此 Token 在上述时间到期，过期后请重新登录；自动登录链接和二维码使用同一个 Token，并在同一时间失效"
     },
     "addressCredential": {
       "en": "Address Credential",
@@ -390,7 +390,7 @@ export const MESSAGE_REGISTRY = {
     },
     "agentAccessTip": {
       "en": "Use this mailbox from an AI agent with the Address JWT and parsed-mail APIs.",
-      "zh": "AI Agent 可使用 Address JWT 和 parsed-mail API 读取这个邮箱。"
+      "zh": "AI Agent 可使用 Address JWT 和 parsed-mail API 读取这个邮箱"
     },
     "agentConfig": {
       "en": "Agent config",
@@ -414,7 +414,7 @@ export const MESSAGE_REGISTRY = {
     },
     "autoLoginQrCodeTip": {
       "en": "Anyone with this QR code can access this mailbox. Do not share it.",
-      "zh": "任何获取此二维码的人都可以访问该邮箱，请勿分享。"
+      "zh": "任何获取此二维码的人都可以访问该邮箱，请勿分享"
     },
     "copyFailed": {
       "en": "Copy failed",
@@ -466,7 +466,7 @@ export const MESSAGE_REGISTRY = {
     },
     "smtpImapTip": {
       "en": "Use these values in mail clients after the administrator configures the SMTP/IMAP proxy. The password can be the Address JWT shown here, or the mailbox password when you have it.",
-      "zh": "管理员配置 SMTP/IMAP 代理后，可在邮件客户端中使用这些信息。密码可使用这里展示的 Address JWT，也可使用你持有的邮箱密码。"
+      "zh": "管理员配置 SMTP/IMAP 代理后，可在邮件客户端中使用这些信息；密码可使用这里展示的 Address JWT，也可使用你持有的邮箱密码"
     },
     "smtpPort": {
       "en": "SMTP port",
@@ -478,7 +478,7 @@ export const MESSAGE_REGISTRY = {
     },
     "tip": {
       "en": "Use these credentials only with clients and agents you trust.",
-      "zh": "请只在可信的客户端和 Agent 中使用这些凭证。"
+      "zh": "请只在可信的客户端和 Agent 中使用这些凭证"
     },
     "title": {
       "en": "Address Credentials & Connection Methods",
@@ -842,11 +842,11 @@ export const MESSAGE_REGISTRY = {
     },
     "countLimit": {
       "en": "Generate 1-{max} codes at a time.",
-      "zh": "每次可生成 1-{max} 个兑换码。"
+      "zh": "每次可生成 1-{max} 个兑换码"
     },
     "createdResult": {
       "en": "Redemption codes generated: {created}.",
-      "zh": "已生成兑换码：{created} 个。"
+      "zh": "已生成兑换码：{created} 个"
     },
     "copy": {
       "en": "Copy",
@@ -918,7 +918,7 @@ export const MESSAGE_REGISTRY = {
     },
     "invalidPrefix": {
       "en": "Use only letters and digits, up to {max} characters. Leave empty for no prefix.",
-      "zh": "前缀仅支持英文字母和数字，最多 {max} 个字符；留空表示无前缀。"
+      "zh": "前缀仅支持英文字母和数字，最多 {max} 个字符；留空表示无前缀"
     },
     "roleRequired": {
       "en": "Select a role",
@@ -1114,13 +1114,13 @@ export const MESSAGE_REGISTRY = {
     },
     "fetchUserSettingsError": {
       "en": "Login password is invalid or account not exist, it may be network connection issue, please try again later.",
-      "zh": "登录信息已过期或账号不存在，也可能是网络连接异常，请稍后再尝试。"
+      "zh": "登录信息已过期或账号不存在，也可能是网络连接异常，请稍后再尝试"
     }
   },
   "views.user.AddressManagement": {
     "unbindPasswordTip": {
       "en": "Save the mailbox password before unlinking so you can log in again.",
-      "zh": "解绑前请保存邮箱密码，以便之后重新登录。"
+      "zh": "解绑前请保存邮箱密码，以便之后重新登录"
     },
     "actions": {
       "en": "Actions",
@@ -1180,7 +1180,7 @@ export const MESSAGE_REGISTRY = {
     },
     "transferAddressTip": {
       "en": "Transfer address to another user will remove the address from your account and transfer it to another user. Are you sure to transfer the address?",
-      "zh": "转移地址到其他用户将会从你的账户中移除此地址并转移给其他用户。确定要转移地址吗？"
+      "zh": "转移地址到其他用户将会从你的账户中移除此地址并转移给其他用户；确定要转移地址吗？"
     },
     "unbindAddress": {
       "en": "Unlink Mailbox",
@@ -1188,7 +1188,7 @@ export const MESSAGE_REGISTRY = {
     },
     "unbindAddressTip": {
       "en": "Before unbinding, please switch to this email address and save the email address credential.",
-      "zh": "解绑前请切换到此邮箱地址并保存邮箱地址凭证。"
+      "zh": "解绑前请切换到此邮箱地址并保存邮箱地址凭证"
     }
   },
   "views.index.AccountSettings": {
@@ -1222,7 +1222,7 @@ export const MESSAGE_REGISTRY = {
     },
     "deleteAccountConfirm": {
       "en": "Are you sure you want to delete this email address and all of its emails? This does not delete your user account.",
-      "zh": "确定要删除当前邮箱地址及其中的所有邮件吗？此操作不会删除你的用户账号。"
+      "zh": "确定要删除当前邮箱地址及其中的所有邮件吗？此操作不会删除你的用户账号"
     },
     "logout": {
       "en": "Log Out of Mailbox",
@@ -1382,7 +1382,7 @@ export const MESSAGE_REGISTRY = {
     },
     "requestAccessTip": {
       "en": "Send permission and balance are managed separately for each email address. The current address, {address}, has no available balance. Request permission for this address or contact the admin.",
-      "zh": "发信权限和额度按邮箱地址独立管理。当前地址 {address} 暂无可用额度，请为此地址申请发信权限或联系管理员。"
+      "zh": "发信权限和额度按邮箱地址独立管理；当前地址 {address} 暂无可用额度，请为此地址申请发信权限或联系管理员"
     },
     "requestSuccess": {
       "en": "Send permission requested for the current address",
@@ -1426,7 +1426,7 @@ export const MESSAGE_REGISTRY = {
     },
     "successSend": {
       "en": "Please check your sendbox. If failed, please check your balance or try again later.",
-      "zh": "请查看您的发件箱, 如果失败, 请检查您的余额或稍后重试。"
+      "zh": "请查看您的发件箱, 如果失败, 请检查您的余额或稍后重试"
     },
     "text": {
       "en": "Text",
@@ -1442,7 +1442,7 @@ export const MESSAGE_REGISTRY = {
     },
     "tooLarge": {
       "en": "Too large file, please upload file less than 1MB.",
-      "zh": "文件过大, 请上传小于1MB的文件。"
+      "zh": "文件过大, 请上传小于1MB的文件"
     }
   },
   "views.index.SimpleIndex": {
@@ -1460,7 +1460,7 @@ export const MESSAGE_REGISTRY = {
     },
     "addressCredentialTip": {
       "en": "Please copy the Mail Address Credential and you can use it to login",
-      "zh": "请复制邮箱地址凭证，你可以使用它登录你的邮箱。"
+      "zh": "请复制邮箱地址凭证，你可以使用它登录你的邮箱"
     },
     "copyAddress": {
       "en": "Copy",
@@ -1544,7 +1544,7 @@ export const MESSAGE_REGISTRY = {
     },
     "addressCredentialTip": {
       "en": "Please copy the Mail Address Credential and you can use it to login to your email account.",
-      "zh": "请复制邮箱地址凭证，你可以使用它登录你的邮箱。"
+      "zh": "请复制邮箱地址凭证，你可以使用它登录你的邮箱"
     },
     "addressManage": {
       "en": "Mailbox Management",
@@ -1556,7 +1556,7 @@ export const MESSAGE_REGISTRY = {
     },
     "fetchAddressError": {
       "en": "Mail address credential is invalid or account not exist, it may be network connection issue, please try again later.",
-      "zh": "邮箱地址凭证无效或邮箱地址不存在，也可能是网络连接异常，请稍后再尝试。"
+      "zh": "邮箱地址凭证无效或邮箱地址不存在，也可能是网络连接异常，请稍后再尝试"
     },
     "linkWithAddressCredential": {
       "en": "Open to auto login email link",
@@ -1702,7 +1702,7 @@ export const MESSAGE_REGISTRY = {
     },
     "successSend": {
       "en": "Please check your sendbox. If failed, please try again later.",
-      "zh": "请查看您的发件箱, 如果失败, 请检查稍后重试。"
+      "zh": "请查看您的发件箱, 如果失败, 请检查稍后重试"
     },
     "text": {
       "en": "Text",
@@ -1718,7 +1718,7 @@ export const MESSAGE_REGISTRY = {
     },
     "tooLarge": {
       "en": "Too large file, please upload file less than 1MB.",
-      "zh": "文件过大, 请上传小于1MB的文件。"
+      "zh": "文件过大, 请上传小于1MB的文件"
     }
   },
   "views.admin.Account": {
@@ -1732,7 +1732,7 @@ export const MESSAGE_REGISTRY = {
     },
     "addressCredentialTip": {
       "en": "Please copy the Mail Address Credential and you can use it to login to your email account.",
-      "zh": "请复制邮箱地址凭证，你可以使用它登录你的邮箱。"
+      "zh": "请复制邮箱地址凭证，你可以使用它登录你的邮箱"
     },
     "addressQueryTip": {
       "en": "Leave blank to query all email addresses",
@@ -1934,7 +1934,7 @@ export const MESSAGE_REGISTRY = {
     },
     "userEmailFormatTip": {
       "en": "Use regex to transform email. Example: ^(.+)@old\\.com$ with $1@new.com",
-      "zh": "使用正则转换邮箱。示例: ^(.+)@old\\.com$ 配合 $1@new.com"
+      "zh": "使用正则转换邮箱；示例: ^(.+)@old\\.com$ 配合 $1@new.com"
     },
     "userEmailReplace": {
       "en": "Replace Template",
@@ -1947,7 +1947,7 @@ export const MESSAGE_REGISTRY = {
     "days7": { "en": "Last 7 days", "zh": "近 7 天" },
     "days30": { "en": "Last 30 days", "zh": "近 30 天" },
     "today": { "en": "Today", "zh": "今天" },
-    "rangeLimit": { "en": "Select a range of up to 30 days.", "zh": "单次最多查看 30 天，请缩小日期范围。" },
+    "rangeLimit": { "en": "Select a range of up to 30 days.", "zh": "单次最多查看 30 天，请缩小日期范围" },
     "rangeHelp": { "en": "Up to 30 days", "zh": "最多 30 天" },
     "applyRange": { "en": "Apply", "zh": "应用" },
     "received": { "en": "Incoming mail", "zh": "接收邮件数" },
@@ -1955,7 +1955,7 @@ export const MESSAGE_REGISTRY = {
     "sent": { "en": "Outgoing mail", "zh": "发送邮件数" },
     "newUsers": { "en": "User registrations", "zh": "用户注册数" },
     "chartLabel": { "en": "{title}: {count}", "zh": "{title}：{count}" },
-    "loadError": { "en": "Could not load statistics. Try refreshing.", "zh": "统计加载失败，请刷新重试。" },
+    "loadError": { "en": "Could not load statistics. Try refreshing.", "zh": "统计加载失败，请刷新重试" },
     "activeAddressCount7days": { "en": "Active mailboxes (7 days)", "zh": "7 天活跃邮箱" },
     "activeAddressCount30days": { "en": "Active mailboxes (30 days)", "zh": "30 天活跃邮箱" },
     "activeUserCount7days": { "en": "Active users (7 days)", "zh": "7 天活跃用户" },
@@ -2070,7 +2070,7 @@ export const MESSAGE_REGISTRY = {
     },
     "tip": {
       "en": "These addresses are stored in your browser, maybe loss if you clear the browser cache.",
-      "zh": "这些地址存储在您的浏览器中，如果您清除浏览器缓存，可能会丢失。"
+      "zh": "这些地址存储在您的浏览器中，如果您清除浏览器缓存，可能会丢失"
     },
     "unbindMailAddress": {
       "en": "Unbind Mail Address credential",
@@ -2144,7 +2144,7 @@ export const MESSAGE_REGISTRY = {
     },
     "storage_tip": {
       "en": "Usage is calculated from the current database size and the selected plan limit.",
-      "zh": "使用率按当前数据库大小与所选套餐的数据库容量上限计算。"
+      "zh": "使用率按当前数据库大小与所选套餐的数据库容量上限计算"
     },
     "storage_title": {
       "en": "D1 Storage Capacity",
@@ -2238,19 +2238,19 @@ export const MESSAGE_REGISTRY = {
     },
     "tip_asn": {
       "en": "ASN Organization: Block by ISP/provider. Case-insensitive text matching or regex.",
-      "zh": "ASN 组织：根据运营商/ISP 拉黑。支持不区分大小写的文本匹配或正则表达式。"
+      "zh": "ASN 组织：根据运营商/ISP 拉黑；支持不区分大小写的文本匹配或正则表达式"
     },
     "tip_daily_limit": {
       "en": "Daily Limit: Restrict the maximum number of requests per IP address per day (1-1000000).",
-      "zh": "每日限流：限制单个 IP 地址每天最多请求次数（1-1000000）。"
+      "zh": "每日限流：限制单个 IP 地址每天最多请求次数（1-1000000）"
     },
     "tip_fingerprint": {
       "en": "Browser Fingerprint: Block by browser fingerprint. Supports exact matching or regex patterns.",
-      "zh": "浏览器指纹：根据浏览器指纹拉黑。支持完全匹配或正则表达式。"
+      "zh": "浏览器指纹：根据浏览器指纹拉黑；支持完全匹配或正则表达式"
     },
     "tip_ip": {
       "en": "IP Blacklist: Supports text matching (e.g., \"192.168.1\") or regex (e.g., \"^10\\.0\\.0\\.5$\").",
-      "zh": "IP 黑名单：支持文本匹配（如 \"192.168.1\"）或正则表达式（如 \"^10\\.0\\.0\\.5$\"）。"
+      "zh": "IP 黑名单：支持文本匹配（如 \"192.168.1\"）或正则表达式（如 \"^10\\.0\\.0\\.5$\"）"
     },
     "tip_scope": {
       "en": "Applies to: Create Address, Send Mail, External Send Mail API, User Registration, Verify Code",
@@ -2266,7 +2266,7 @@ export const MESSAGE_REGISTRY = {
     },
     "whitelist_empty_warning": {
       "en": "IP whitelist is enabled but the list is empty. This is ignored by the server to prevent lockout. Please add at least one entry before enabling.",
-      "zh": "IP 白名单已启用但列表为空，服务端将忽略该开关以防止锁死。请先添加至少一条白名单条目再启用。"
+      "zh": "IP 白名单已启用但列表为空，服务端将忽略该开关以防止锁死；请先添加至少一条白名单条目再启用"
     }
   },
   "views.admin.UserAddressManagement": {
@@ -2434,7 +2434,7 @@ export const MESSAGE_REGISTRY = {
     },
     "spreadsheetTip": {
       "en": "Cells that start with =, +, -, {'@'}, tab or carriage return get a leading ' so spreadsheets keep them as text. Programs reading this file will see the ' as part of the value.",
-      "zh": "以 =、+、-、{'@'}、制表符或回车开头的单元格会加上前导 '，使表格软件将其作为文本显示。程序读取此文件时，' 会成为值的一部分。"
+      "zh": "以 =、+、-、{'@'}、制表符或回车开头的单元格会加上前导 '，使表格软件将其作为文本显示；程序读取此文件时，' 会成为值的一部分"
     },
     "raw": {
       "en": "Lossless CSV (scripts and programs)",
@@ -2442,7 +2442,7 @@ export const MESSAGE_REGISTRY = {
     },
     "rawTip": {
       "en": "Standard CSV with the original addresses and login links unchanged. Do not open it in a spreadsheet if an address starts with =, +, - or {'@'}.",
-      "zh": "标准 CSV，原样保留地址和登录链接。如果地址以 =、+、- 或 {'@'} 开头，请勿用表格软件打开。"
+      "zh": "标准 CSV，原样保留地址和登录链接；如果地址以 =、+、- 或 {'@'} 开头，请勿用表格软件打开"
     },
     "download": {
       "en": "Download CSV",
@@ -2454,7 +2454,7 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.admin.BatchCreate": {
-    "randomNameTip": { "en": "Mailbox names are generated randomly.", "zh": "邮箱名称将随机生成。" },
+    "randomNameTip": { "en": "Mailbox names are generated randomly.", "zh": "邮箱名称将随机生成" },
     "batchCount": {
       "en": "Batch count (1–100)",
       "zh": "批量数量（1–100）"
@@ -2465,11 +2465,11 @@ export const MESSAGE_REGISTRY = {
     },
     "batchValidation": {
       "en": "Choose a domain and an integer count from 1 to 100. Custom subdomains cannot be empty.",
-      "zh": "请选择域名并输入 1–100 的整数数量，自定义子域名不能为空。"
+      "zh": "请选择域名并输入 1–100 的整数数量，自定义子域名不能为空"
     },
     "batchNameError": {
       "en": "The configured address normalization cannot produce a valid random name.",
-      "zh": "配置的地址规范化规则无法生成有效的随机名称。"
+      "zh": "配置的地址规范化规则无法生成有效的随机名称"
     },
     "batchProgress": {
       "en": "Completed: {completed} / {requested}",
@@ -2477,7 +2477,7 @@ export const MESSAGE_REGISTRY = {
     },
     "batchStopped": {
       "en": "Batch stopped. Interrupted requests may have created a mailbox with an unknown outcome. Known successes can still be exported.",
-      "zh": "批量创建已停止。中断的请求可能已创建邮箱，结果未知。仍可导出已确认成功的记录。"
+      "zh": "批量创建已停止；中断的请求可能已创建邮箱，结果未知；仍可导出已确认成功的记录"
     },
     "exportCsv": {
       "en": "Export CSV",
@@ -2493,7 +2493,7 @@ export const MESSAGE_REGISTRY = {
     },
     "batchSecurity": {
       "en": "Anyone holding these links can access the mailboxes. Private deployments still require site-access credentials. Results stay in memory until you leave this view or clear them.",
-      "zh": "任何持有这些链接的人都可访问邮箱。私有部署仍需要站点访问凭据。结果仅保存在内存中，离开此页面或清空后即消失。"
+      "zh": "任何持有这些链接的人都可访问邮箱；私有部署仍需要站点访问凭据；结果仅保存在内存中，离开此页面或清空后即消失"
     },
   },
   "views.admin.CreateAccount": {
@@ -2511,7 +2511,7 @@ export const MESSAGE_REGISTRY = {
     },
     "addressCredentialTip": {
       "en": "Please copy the Mail Address Credential and you can use it to login to your email account.",
-      "zh": "请复制邮箱地址凭证，你可以使用它登录你的邮箱。"
+      "zh": "请复制邮箱地址凭证，你可以使用它登录你的邮箱"
     },
     "addressPassword": {
       "en": "Mailbox Password",
@@ -2551,7 +2551,7 @@ export const MESSAGE_REGISTRY = {
     },
     "randomSubdomainTip": {
       "en": "When enabled, the created address will use a random subdomain. Recommended for receiving only. Requires a wildcard MX DNS record on the base domain — see the random subdomain docs.",
-      "zh": "启用后，创建出来的地址会自动挂在随机子域名下，建议仅用于收件。需要在基础域名 DNS 中配置通配 MX 记录，详见随机子域名文档。"
+      "zh": "启用后，创建出来的地址会自动挂在随机子域名下，建议仅用于收件；需要在基础域名 DNS 中配置通配 MX 记录，详见随机子域名文档"
     },
     "successTip": {
       "en": "Success Created",
@@ -2627,7 +2627,7 @@ export const MESSAGE_REGISTRY = {
     },
     "roleConfigDesc": {
       "en": "Configure maximum address count for each user role. Role-based limits take priority over global settings. Set 0 for unlimited.",
-      "zh": "为每个用户角色配置最大地址数量。角色配置优先于全局设置。设置为 0 表示不限制。"
+      "zh": "为每个用户角色配置最大地址数量；角色配置优先于全局设置；设置为 0 表示不限制"
     },
     "save": {
       "en": "Save",
@@ -2739,7 +2739,7 @@ export const MESSAGE_REGISTRY = {
     },
     "create_address_subdomain_match_env_locked": {
       "en": "Worker env ENABLE_CREATE_ADDRESS_SUBDOMAIN_MATCH is currently false. The saved admin switch can be modified, but it will not take effect until env is enabled or removed.",
-      "zh": "当前 Worker 环境变量 ENABLE_CREATE_ADDRESS_SUBDOMAIN_MATCH 为 false。后台开关仍可保存，但在 env 打开或移除前不会生效。"
+      "zh": "当前 Worker 环境变量 ENABLE_CREATE_ADDRESS_SUBDOMAIN_MATCH 为 false；后台开关仍可保存，但在 env 打开或移除前不会生效"
     },
     "create_address_subdomain_match_follow_env": {
       "en": "Follow Environment Variable",
@@ -2747,7 +2747,7 @@ export const MESSAGE_REGISTRY = {
     },
     "create_address_subdomain_match_follow_env_note": {
       "en": "Choosing \"Follow Environment Variable\" clears the admin override and returns to the unset state. The effective result is still controlled by the Worker env and the precedence rules.",
-      "zh": "选择“跟随环境变量”会清空后台覆盖，恢复为未设置状态；最终是否开启仍由 Worker env 和优先级规则决定。"
+      "zh": "选择“跟随环境变量”会清空后台覆盖，恢复为未设置状态；最终是否开启仍由 Worker env 和优先级规则决定"
     },
     "create_address_subdomain_match_force_disable": {
       "en": "Force Disable",
@@ -2759,11 +2759,11 @@ export const MESSAGE_REGISTRY = {
     },
     "create_address_subdomain_match_note": {
       "en": "RANDOM_SUBDOMAIN_DOMAINS already allows random or manual subdomains for listed base domains. This switch additionally allows API callers to specify subdomains under other allowed base domains.",
-      "zh": "RANDOM_SUBDOMAIN_DOMAINS 已允许在所列基础域名下随机生成或手动输入子域名；此开关额外允许 API 在其他已授权基础域名下指定子域名。"
+      "zh": "RANDOM_SUBDOMAIN_DOMAINS 已允许在所列基础域名下随机生成或手动输入子域名；此开关额外允许 API 在其他已授权基础域名下指定子域名"
     },
     "create_address_subdomain_match_tip": {
       "en": "Only affects /api/new_address and /admin/new_address domain validation. Example: when enabled, foo.example.com can match configured base domain example.com.",
-      "zh": "仅影响 /api/new_address 和 /admin/new_address 的域名校验。例如开启后，foo.example.com 可以匹配已配置的基础域名 example.com。"
+      "zh": "仅影响 /api/new_address 和 /admin/new_address 的域名校验；例如开启后，foo.example.com 可以匹配已配置的基础域名 example.com"
     },
     "delete_original": {
       "en": "Delete original after forwarding",
@@ -2803,7 +2803,7 @@ export const MESSAGE_REGISTRY = {
     },
     "forwarding_rule_warning": {
       "en": "Each rule will run independently. Forward address needs to be a verified address.",
-      "zh": "每条规则独立运行，转发地址需要为已验证的地址。"
+      "zh": "每条规则独立运行，转发地址需要为已验证的地址"
     },
     "fromBlockList": {
       "en": "Block Keywords for receive email",
@@ -2863,7 +2863,7 @@ export const MESSAGE_REGISTRY = {
     },
     "send_mail_limit_tip": {
       "en": "This applies to all send channels. Use -1 for unlimited and 0 to block sending.",
-      "zh": "对全部发信渠道生效。-1 表示无限，0 表示禁止发送。"
+      "zh": "对全部发信渠道生效；-1 表示无限，0 表示禁止发送"
     },
     "send_mail_monthly_limit": {
       "en": "Monthly Limit",
@@ -2895,7 +2895,7 @@ export const MESSAGE_REGISTRY = {
     },
     "source_patterns_tip": {
       "en": "Domain, sender regex and recipient regex filters must all match. Empty filters are ignored. Regex matching is case-insensitive and uses the full envelope address, not the message headers.",
-      "zh": "域名、来源正则和收件人正则需同时满足，留空则跳过该条件。正则不区分大小写，匹配完整的信封地址，而非邮件头。"
+      "zh": "域名、来源正则和收件人正则需同时满足，留空则跳过该条件；正则不区分大小写，匹配完整的信封地址，而非邮件头"
     },
     "successTip": {
       "en": "Save Success",
@@ -2955,7 +2955,7 @@ export const MESSAGE_REGISTRY = {
     },
     "customSqlTip": {
       "en": "Add custom DELETE SQL statements for scheduled cleanup. Only single DELETE statement is allowed per entry.",
-      "zh": "添加自定义 DELETE SQL 语句进行定时清理。每条记录仅允许单条 DELETE 语句。"
+      "zh": "添加自定义 DELETE SQL 语句进行定时清理；每条记录仅允许单条 DELETE 语句"
     },
     "deleteCustomSql": {
       "en": "Delete",
@@ -3085,11 +3085,11 @@ export const MESSAGE_REGISTRY = {
     },
     "getNewEmailTip2": {
       "en": "Leaving it blank will generate a random email address.",
-      "zh": "留空将会生成一个随机的邮箱地址。"
+      "zh": "留空将会生成一个随机的邮箱地址"
     },
     "getNewEmailTip3": {
       "en": "You can choose a domain from the dropdown list.",
-      "zh": "你可以从下拉列表中选择一个域名。"
+      "zh": "你可以从下拉列表中选择一个域名"
     },
     "login": {
       "en": "Log In to Mailbox",
@@ -3133,7 +3133,7 @@ export const MESSAGE_REGISTRY = {
     },
     "randomSubdomainTip": {
       "en": "When enabled, the created address will use a random subdomain. Recommended for receiving only. Requires a wildcard MX DNS record on the base domain — see the random subdomain docs.",
-      "zh": "启用后，创建出来的地址会自动挂在随机子域名下，建议仅用于收件。需要在基础域名 DNS 中配置通配 MX 记录，详见随机子域名文档。"
+      "zh": "启用后，创建出来的地址会自动挂在随机子域名下，建议仅用于收件；需要在基础域名 DNS 中配置通配 MX 记录，详见随机子域名文档"
     }
   },
   "views.Redeem": {
@@ -3151,7 +3151,7 @@ export const MESSAGE_REGISTRY = {
     },
     "addressSuccess": {
       "en": "Redemption complete. Keep the mailbox credentials below secure.",
-      "zh": "兑换成功，请妥善保存以下邮箱凭证。"
+      "zh": "兑换成功，请妥善保存以下邮箱凭证"
     },
     "autoName": {
       "en": "Generated automatically",
@@ -3163,11 +3163,11 @@ export const MESSAGE_REGISTRY = {
     },
     "balanceDescription": {
       "en": "Redeem {amount} sending credits for a mailbox.",
-      "zh": "为指定邮箱兑换 {amount} 次发信额度。"
+      "zh": "为指定邮箱兑换 {amount} 次发信额度"
     },
     "balanceSuccess": {
       "en": "Added {amount} sending credits to {address}.",
-      "zh": "已为 {address} 增加 {amount} 次发信额度。"
+      "zh": "已为 {address} 增加 {amount} 次发信额度"
     },
     "balanceTitle": {
       "en": "Sending credits",
@@ -3215,7 +3215,7 @@ export const MESSAGE_REGISTRY = {
     },
     "noPrefixDescription": {
       "en": "Redeem one mailbox without a prefix.",
-      "zh": "可兑换 1 个无前缀邮箱地址。"
+      "zh": "可兑换 1 个无前缀邮箱地址"
     },
     "normalDomain": {
       "en": "Normal domain",
@@ -3227,7 +3227,7 @@ export const MESSAGE_REGISTRY = {
     },
     "prefixDescription": {
       "en": "Redeem one mailbox beginning with {prefix}.",
-      "zh": "可兑换 1 个以 {prefix} 开头的邮箱地址。"
+      "zh": "可兑换 1 个以 {prefix} 开头的邮箱地址"
     },
     "prefixTitle": {
       "en": "Custom mailbox",
@@ -3255,11 +3255,11 @@ export const MESSAGE_REGISTRY = {
     },
     "roleDescription": {
       "en": "Grant the {role} benefits to a specified account.",
-      "zh": "为指定账号开通 {role} 角色权益。"
+      "zh": "为指定账号开通 {role} 角色权益"
     },
     "roleSuccess": {
       "en": "The {role} benefits are now active for {email}.",
-      "zh": "已为 {email} 开通 {role} 角色权益。"
+      "zh": "已为 {email} 开通 {role} 角色权益"
     },
     "roleTitle": {
       "en": "Role benefits",

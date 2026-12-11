@@ -297,11 +297,6 @@ watch([page, pageSize], async () => {
 .address-table-scroll {
     max-width: 100%;
     overflow-x: auto;
-    scrollbar-width: none;
-}
-
-.address-table-scroll::-webkit-scrollbar {
-    display: none;
 }
 
 .n-pagination {

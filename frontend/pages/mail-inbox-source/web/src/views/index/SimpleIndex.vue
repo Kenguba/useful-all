@@ -267,7 +267,7 @@ onBeforeUnmount(() => {
 }
 
 .mail-title-unread {
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .mail-title-unread::before {

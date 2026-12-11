@@ -593,12 +593,9 @@ onBeforeUnmount(() => {
   z-index: 1000;
 }
 
-.mail-list-compact :deep(.n-list-item.overlay-dark-backgroud) {
-  background-color: rgba(255, 255, 255, 0.1);
-}
-
+.mail-list-compact :deep(.n-list-item.overlay-dark-backgroud),
 .mail-list-compact :deep(.n-list-item.overlay-light-backgroud) {
-  background-color: rgba(0, 0, 0, 0.1);
+  background-color: var(--color-selected);
 }
 
 .mail-item {
@@ -628,7 +625,7 @@ onBeforeUnmount(() => {
 }
 
 .mail-list-compact :deep(.n-list-item:not(.overlay):hover) {
-  background-color: v-bind("isDark ? 'rgba(255, 255, 255, 0.04)' : themeVars.hoverColor");
+  background-color: var(--color-hover);
 }
 
 .mail-list-scroll :deep(.n-list-item__main) {
