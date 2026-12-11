@@ -6,6 +6,9 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
@@ -75,11 +78,11 @@ val AvatarPalette = listOf(
 )
 
 // Device screen corner radius (dp), captured once at app startup; null = unavailable.
-object DeviceCorner { var radiusDp: Float? = null }
+object DeviceCorner { var radiusDp: Float? by mutableStateOf(null) }
 
 @Composable
 fun jmailDialogShape(): Shape =
-    DeviceCorner.radiusDp?.let { RoundedCornerShape(it.dp) } ?: MaterialTheme.shapes.extraLarge
+    DeviceCorner.radiusDp?.let { RoundedCornerShape(it.coerceIn(16f, 36f).dp) } ?: MaterialTheme.shapes.extraLarge
 
 @Composable
 fun JmailTheme(

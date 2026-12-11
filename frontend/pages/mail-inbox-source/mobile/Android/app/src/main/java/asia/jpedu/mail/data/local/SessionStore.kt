@@ -181,26 +181,25 @@ class SessionStore(context: Context) {
         prefs.edit().apply { remove(KEY_DRAFT_JSON); DRAFT_KEYS.forEach { remove(it) } }.apply()
     }
 
+    fun defaultAccountNotifEnabled() = prefs.getBoolean(KEY_PREF_NOTIF_ENABLED, true)
+
     fun loadPreferences(): AppPreferences {
-        val themeName = prefs.getString(KEY_PREF_THEME, ThemeMode.SYSTEM.name)
-        val viewName = prefs.getString(KEY_PREF_DEFAULT_VIEW, DefaultMailView.HTML.name)
-        val pageSize = prefs.getInt(KEY_PREF_PAGE_SIZE, 20).coerceIn(10, 50)
+        val mig = jmSettings.getBoolean("ui.prefsMigrated", false)
+        val tm = if (mig) jmSettings.getString("ui.themeMode", "") else prefs.getString(KEY_PREF_THEME, null) ?: ""
+        val dv = if (mig) jmSettings.getString("ui.defaultMailView", "") else prefs.getString(KEY_PREF_DEFAULT_VIEW, null) ?: ""
+        val ps = (if (mig) jmSettings.getInt("ui.pageSize", 20) else prefs.getInt(KEY_PREF_PAGE_SIZE, 20)).coerceIn(10, 50)
         return AppPreferences(
-            themeMode = runCatching { ThemeMode.valueOf(themeName ?: ThemeMode.SYSTEM.name) }
-                .getOrDefault(ThemeMode.SYSTEM),
-            defaultMailView = runCatching { DefaultMailView.valueOf(viewName ?: DefaultMailView.HTML.name) }
-                .getOrDefault(DefaultMailView.HTML),
-            pageSize = pageSize,
-            newMailNotificationsEnabled = prefs.getBoolean(KEY_PREF_NOTIF_ENABLED, true)
-        )
+            runCatching { ThemeMode.valueOf(tm) }.getOrDefault(ThemeMode.SYSTEM),
+            runCatching { DefaultMailView.valueOf(dv) }.getOrDefault(DefaultMailView.HTML),
+            ps
+        ).also { if (!mig) savePreferences(it) }
     }
 
-    fun savePreferences(preferences: AppPreferences) {
-        prefs.edit()
-            .putString(KEY_PREF_THEME, preferences.themeMode.name)
-            .putString(KEY_PREF_DEFAULT_VIEW, preferences.defaultMailView.name)
-            .putInt(KEY_PREF_PAGE_SIZE, preferences.pageSize.coerceIn(10, 50))
-            .apply()
+    fun savePreferences(p: AppPreferences) {
+        jmSettings.put("ui.themeMode", p.themeMode.name)
+        jmSettings.put("ui.defaultMailView", p.defaultMailView.name)
+        jmSettings.put("ui.pageSize", p.pageSize.coerceIn(10, 50))
+        jmSettings.put("ui.prefsMigrated", true)
     }
 
     fun loadStarredIds(): Set<Long> {
@@ -239,21 +238,20 @@ class SessionStore(context: Context) {
         return updated
     }
 
-    fun saveMailListSnapshot(accountKey: String, bucketKey: String, snapshot: MailListSnapshot, prune: Boolean = true) {
-        if (accountKey.isBlank()) return
-        jSave(mailCacheEntryKey(accountKey, bucketKey), snapshot)
-        if (prune) pruneMailListSnapshots(accountKey)
+    fun saveMailListSnapshot(a: String, b: String, s: MailListSnapshot, prune: Boolean = true) {
+        if (a.isNotBlank()) { jSave(mailCacheEntryKey(a, b), s); if (prune) pruneMailListSnapshots(a) }
     }
-    fun pruneMailListSnapshots(accountKey: String) {
-        if (accountKey.isBlank()) return
-        val entries = mailCacheEntries(accountKey)
-        if (entries.size > MAX_SNAPSHOT_BUCKETS) entries.entries.sortedBy { it.value.savedAt }.take(entries.size - MAX_SNAPSHOT_BUCKETS).forEach { jSave(mailCacheEntryKey(accountKey, it.key), null) }
+    fun pruneMailListSnapshots(a: String) {
+        val e = if (a.isBlank()) return else mailCacheEntries(a)
+        if (e.size > MAX_SNAPSHOT_BUCKETS) e.entries.filterNot { it.key.isEmpty() || (it.key.startsWith("s:") && it.key.endsWith(":")) }.sortedBy { it.value.savedAt }.take(e.size - MAX_SNAPSHOT_BUCKETS).forEach { jSave(mailCacheEntryKey(a, it.key), null) }
     }
+    private fun okSnap(s: MailListSnapshot) = s.v == MAIL_SNAPSHOT_VERSION && isFresh(s.savedAt, MAIL_SNAPSHOT_TTL_MS)
+    fun loadMailListSnapshot(a: String, b: String) = if (a.isBlank()) null else jLoad<MailListSnapshot?>(mailCacheEntryKey(a, b), MailListSnapshot::class.java, null)?.takeIf(::okSnap)
 
     fun loadMailListSnapshots(accountKey: String): Map<String, MailListSnapshot> {
         if (accountKey.isBlank()) return emptyMap()
         val all = mailCacheEntries(accountKey)
-        val out = all.filterValues { it.v == MAIL_SNAPSHOT_VERSION && isFresh(it.savedAt, MAIL_SNAPSHOT_TTL_MS) }
+        val out = all.filterValues(::okSnap)
         (all.keys - out.keys).forEach { jSave(mailCacheEntryKey(accountKey, it), null) }
         return out
     }
@@ -438,7 +436,7 @@ class SessionStore(context: Context) {
         private const val KEY_MAILCACHE = "mailcache|"
         private const val KEY_ADDRBOOK = "addrbook|"
         internal const val MAIL_SNAPSHOT_VERSION = 1
-        private const val MAX_SNAPSHOT_BUCKETS = 8
+        private const val MAX_SNAPSHOT_BUCKETS = 16
         private const val MAIL_SNAPSHOT_TTL_MS = 7L * 24 * 60 * 60 * 1000
         private const val KEY_SAVED_ACCOUNTS = "saved_accounts"
 

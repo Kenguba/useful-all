@@ -99,6 +99,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -1430,6 +1431,12 @@ private fun swipeLinePageKey(folder: DrawerFolder, isMailboxTab: Boolean): Strin
 }
 
 @Composable
+private fun AutoLoadMore(st: LazyListState, on: Boolean, load: () -> Unit) {
+    val cb by rememberUpdatedState(load); val en by rememberUpdatedState(on)
+    LaunchedEffect(st) { var hit = -1; snapshotFlow { st.layoutInfo.let { it.totalItemsCount to (it.visibleItemsInfo.lastOrNull()?.index ?: -1) } }.collect { (n, i) -> if (n > 0 && i >= n - 5) { if (en && hit != n) { hit = n; cb() } } else if (i < n - 6) hit = -1 } }
+}
+
+@Composable
 private fun SwipeZoneFeedbackOverlay(zoneActive: MutableState<Boolean>, linePercent: Int, drawerState: FollowDrawerState) {
     val fade = animateFloatAsState(if (zoneActive.value) 1f else 0f, tween(300))
     val vis by remember(zoneActive, fade) { derivedStateOf { zoneActive.value || fade.value > 0f } }
@@ -1664,8 +1671,9 @@ private fun MailListPane(
                 }
             }
 
+            AutoLoadMore(listState, !isFrozenLayer && hasMore && !isLoading && !isLoadingMore, onLoadMore)
             when {
-                isLoading -> {
+                isLoading && rawListEmpty -> {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator()
                     }
@@ -1848,13 +1856,14 @@ private fun SendboxListPane(
     if (!isFrozenLayer) SideEffect { snap = state }
     val s = if (isFrozenLayer) snap else state
     val items = remember(s) { s.filteredSendboxMails }
+    val sentSt = rememberLazyListState(); AutoLoadMore(sentSt, !isFrozenLayer && s.sendboxHasMore && !s.sendboxLoading && !s.sendboxLoadingMore, onLoadMore)
     PullToRefreshBox(
         isRefreshing = s.sendboxRefreshing,
         onRefresh = onRefresh,
         modifier = Modifier.fillMaxSize()
     ) {
         when {
-            s.sendboxLoading -> {
+            s.sendboxLoading && s.sendboxMails.isEmpty() -> {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
@@ -1872,7 +1881,6 @@ private fun SendboxListPane(
                 }
             }
             else -> {
-                val sentSt = rememberLazyListState()
                 LazyColumn(
                     state = sentSt, contentPadding = PaddingValues(bottom = 88.dp, top = 4.dp),
                     modifier = Modifier.fillMaxSize().swipeDrawerZone(swipeLinePct, false, drawerState, zoneActive) { sentSt.isScrollInProgress }
@@ -3588,13 +3596,14 @@ private fun MailboxListPane(
     var snap by remember { mutableStateOf(state) }
     if (!isFrozenLayer) SideEffect { snap = state }
     val s = if (isFrozenLayer) snap else state
+    val addrSt = rememberLazyListState()
     PullToRefreshBox(
         isRefreshing = s.addressesRefreshing,
         onRefresh = onRefresh,
         modifier = Modifier.fillMaxSize()
     ) {
         when {
-            s.addressesLoading -> {
+            s.addressesLoading && s.addresses.isEmpty() -> {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
@@ -3612,7 +3621,6 @@ private fun MailboxListPane(
                 }
             }
             else -> {
-                val addrSt = rememberLazyListState()
                 LazyColumn(
                     state = addrSt, contentPadding = PaddingValues(bottom = 88.dp, top = 4.dp),
                     modifier = Modifier.fillMaxSize().swipeDrawerZone(swipeLinePct, false, drawerState, zoneActive) { addrSt.isScrollInProgress }

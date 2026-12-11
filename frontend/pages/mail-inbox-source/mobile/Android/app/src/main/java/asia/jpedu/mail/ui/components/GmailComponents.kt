@@ -130,7 +130,7 @@ private val AvatarRingBrush = Brush.sweepGradient(
 @Composable
 fun JmailDialog(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     Dialog(onDismissRequest = onDismiss) {
-        Surface(shape = jmailDialogShape(), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        Surface(shape = jmailDialogShape(), color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(24.dp), content = content)
         }
     }

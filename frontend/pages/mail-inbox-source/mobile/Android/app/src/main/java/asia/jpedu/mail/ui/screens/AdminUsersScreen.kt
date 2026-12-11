@@ -24,6 +24,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import asia.jpedu.mail.data.model.AdminUserItemDto
 import asia.jpedu.mail.ui.components.JmailSearchPillField
 import asia.jpedu.mail.ui.components.JmailThemeTextField
@@ -166,15 +167,15 @@ internal fun AdminUsersScreen(
           border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
           colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
           contentPadding = PaddingValues(vertical = 13.dp)
-        ) { Text("删除用户", fontWeight = FontWeight.Bold, maxLines = 1) }
+        ) { Text("删除用户", fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
         Button(
           { showBindAddrFor = u }, Modifier.weight(1f), enabled = !state.adminUsersSubmitting,
           contentPadding = PaddingValues(vertical = 13.dp)
-        ) { Text("+ 绑定邮箱", fontWeight = FontWeight.Bold, maxLines = 1) }
+        ) { Text("+ 绑定邮箱", fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
         OutlinedButton(
           { showResetPwdFor = u }, Modifier.weight(1f), enabled = !state.adminUsersSubmitting,
           contentPadding = PaddingValues(vertical = 13.dp)
-        ) { Text("重置密码", fontWeight = FontWeight.Bold, maxLines = 1) }
+        ) { Text("重置密码", fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
       }
     }
   }

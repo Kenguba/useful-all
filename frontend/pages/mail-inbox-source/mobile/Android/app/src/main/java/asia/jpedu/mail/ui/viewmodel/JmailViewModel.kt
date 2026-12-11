@@ -77,7 +77,7 @@ enum class MailQuickFilter {
 private const val ALL_MAILBOX_KEY = ""
 private const val MAX_MAILBOX_CACHE_SIZE = 32
 private fun mailboxKeyOf(address: String?): String = address?.trim()?.lowercase().orEmpty()
-private data class MailboxMailCache(val mails: List<ParsedMail>, val total: Int, val hasMore: Boolean, val gen: Long = 0L, val fromDisk: Boolean = false)
+private data class MailboxMailCache(val mails: List<ParsedMail>, val total: Int, val hasMore: Boolean, val gen: Long = 0L, val fromDisk: Boolean = false, val off: Int = mails.size)
 
 private fun ParsedMail.toListItemSnapshot() = MailListItemSnapshot(
     id = id, address = recipientAddress, senderName = senderName, senderEmail = senderEmail,
@@ -332,7 +332,8 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     private var pendingNotifTap: NotificationTapPayload? = null
     @Volatile private var sessionEpoch = 0L; private var cacheGen = 0L; private var opSeq = 0L; private var activeOps = 0
     private val mailOp = HashMap<Long, Long>()
-    private val mailboxCache = LinkedHashMap<String, MailboxMailCache>()
+    private val acctCache = LinkedHashMap<String, LinkedHashMap<String, MailboxMailCache>>()
+    private var mailboxCache = LinkedHashMap<String, MailboxMailCache>()
 
     init {
         val session = repository.getSession()
@@ -361,7 +362,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         return ++stateFolderRequestSeq
     }
 
-    private fun resetMailBuckets() {
+    private fun resetMailBuckets(clear: Boolean = true) {
         sessionEpoch++
         cancelMailRequests()
         stateFolderFetchJob?.cancel(); stateFolderFetchJob = null
@@ -379,7 +380,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         senderBalancesRequestSeq++
         senderConfigRequestSeq++
         senderBalancesLoaded = false
-        lastUndoStateAction = null; activeOps = 0; mailOp.clear(); mailboxCache.clear()
+        lastUndoStateAction = null; activeOps = 0; mailOp.clear(); if (clear) mailboxCache.clear()
     }
 
     private fun folderApiState(folder: DrawerFolder): String? = when (folder) {
@@ -422,31 +423,36 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         if (mailboxCache.size > MAX_MAILBOX_CACHE_SIZE) mailboxCache.keys.firstOrNull()?.let { mailboxCache.remove(it) }
     }
 
-    private fun snapOf(items: List<ParsedMail>, total: Int, hasMore: Boolean) = MailListSnapshot(SessionStore.MAIL_SNAPSHOT_VERSION, System.currentTimeMillis(), total, hasMore, items.map(ParsedMail::toListItemSnapshot))
-    private fun persistMailSnapshot(bucketKey: String, items: List<ParsedMail>, total: Int, hasMore: Boolean) {
-        if (bucketKey.startsWith("s:")) return
-        val acct = canonicalKey() ?: return; val ep = sessionEpoch; val s = snapOf(items, total, hasMore)
-        JmSettingsStore.io.execute { if (ep == sessionEpoch) sessionStore.saveMailListSnapshot(acct, bucketKey, s) }
+    private fun mergeHead(old: MailboxMailCache?, f: List<ParsedMail>, lim: Int, tot: Int): MailboxMailCache {
+        val cap = (tot - f.size).coerceAtLeast(0)
+        val m = if (old == null || old.mails.isEmpty() || f.size < lim || cap == 0) f else { val s = f.mapTo(HashSet(f.size * 2)) { it.id }; val lo = f.minOfOrNull { it.id } ?: Long.MIN_VALUE; f + old.mails.filter { it.id !in s && it.id < lo }.take(cap) }
+        return MailboxMailCache(m, tot, f.size >= lim && m.size < tot, ++cacheGen, off = m.size)
+    }
+    private fun appendTail(c: List<ParsedMail>, more: List<ParsedMail>): List<ParsedMail> { val s = c.mapTo(HashSet(c.size * 2)) { it.id }; return c + more.filter { it.id !in s } }
+    private fun snapOf(items: List<ParsedMail>, total: Int, hasMore: Boolean) = MailListSnapshot(SessionStore.MAIL_SNAPSHOT_VERSION, System.currentTimeMillis(), total, hasMore, items.take(100).map(ParsedMail::toListItemSnapshot))
+    private fun persistMailSnapshot(b: String, m: List<ParsedMail>, t: Int, hm: Boolean) {
+        val a = canonicalKey() ?: return; val ep = sessionEpoch; val s = snapOf(m, t, hm)
+        JmSettingsStore.io.execute { if (ep == sessionEpoch) sessionStore.saveMailListSnapshot(a, b, s) }
     }
     private fun syncSnapshotsSoon() {
         snapshotSyncJob?.cancel()
         snapshotSyncJob = viewModelScope.launch {
-            delay(300); val acct = canonicalKey() ?: return@launch; val ep = sessionEpoch
-            val batch = mailboxCache.entries.filterNot { it.key.startsWith("s:") }.map { (k, e) -> k to snapOf(e.mails, e.total, e.hasMore) }
-            JmSettingsStore.io.execute { batch.forEach { (k, s) -> if (ep == sessionEpoch) sessionStore.saveMailListSnapshot(acct, k, s, false) }; if (ep == sessionEpoch) sessionStore.pruneMailListSnapshots(acct) }
+            delay(300); val a = canonicalKey() ?: return@launch; val ep = sessionEpoch
+            val b = mailboxCache.map { (k, e) -> k to snapOf(e.mails, e.total, e.hasMore) }
+            JmSettingsStore.io.execute { b.forEach { (k, s) -> if (ep == sessionEpoch) sessionStore.saveMailListSnapshot(a, k, s, false) }; if (ep == sessionEpoch) sessionStore.pruneMailListSnapshots(a) }
         }
     }
 
-    // 地址桶预热:已知地址逐个静默预拉第一页进内存缓存+快照,已有缓存/快照的桶跳过,失败静默
     private fun preheatAddressBuckets(items: List<AddressItemDto>) {
+        val ep = sessionEpoch
         viewModelScope.launch {
-            for (item in items) {
+            for (item in items.take(6)) {
                 val key = mailboxKeyOf(item.name)
-                if (key.isEmpty() || key in mailboxCache) continue
-                repository.fetchMails(limit = pageSize, addressFilter = item.name).onSuccess { (mails, total) ->
-                    val hasMore = mails.size >= pageSize && mails.size < total
-                    putMailboxCache(key, MailboxMailCache(mails, total, hasMore, ++cacheGen))
-                    persistMailSnapshot(key, mails, total, hasMore)
+                if (ep != sessionEpoch || key.isEmpty() || key in mailboxCache) continue
+                repository.fetchMails(limit = pageSize, addressFilter = item.name).onSuccess { (m, t) ->
+                    if (ep != sessionEpoch) return@onSuccess
+                    val hm = m.size >= pageSize && m.size < t
+                    putMailboxCache(key, MailboxMailCache(m, t, hm, ++cacheGen)); persistMailSnapshot(key, m, t, hm)
                 }
             }
         }
@@ -458,7 +464,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         for (k in mailboxCache.keys.toList()) {
             val e = mailboxCache[k] ?: continue
             val kept = e.mails.filterNot { it.id in ids }
-            if (kept.size != e.mails.size) { mailboxCache[k] = e.copy(mails = kept, total = (e.total - (e.mails.size - kept.size)).coerceAtLeast(0)); changed = true }
+            if (kept.size != e.mails.size) { val d = e.mails.size - kept.size; mailboxCache[k] = e.copy(mails = kept, total = (e.total - d).coerceAtLeast(0), off = (e.off - d).coerceAtLeast(kept.size)); changed = true }
         }
         if (changed) syncSnapshotsSoon()
     }
@@ -574,15 +580,21 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun bootstrapAfterLogin() {
         pendingDeleteJob?.cancel(); pendingDeleteJob = null
-        resetMailBuckets()
+        resetMailBuckets(false)
         val currentSession = repository.getSession()
         var savedAddrs = emptyList<AddressItemDto>()
-        canonicalKey(currentSession)?.let { acct ->
-            sessionStore.loadMailListSnapshots(acct).forEach { (bucket, snap) ->
-                putMailboxCache(bucket, MailboxMailCache(snap.items.map { item -> item.toParsedMail() }, snap.total, snap.hasMore, ++cacheGen, fromDisk = true))
+        val ep = sessionEpoch
+        canonicalKey(currentSession)?.let { a ->
+            val ex = acctCache.remove(a)
+            mailboxCache = ex ?: LinkedHashMap<String, MailboxMailCache>().also { if (acctCache.size >= 3) acctCache.keys.firstOrNull()?.let(acctCache::remove) }
+            acctCache[a] = mailboxCache
+            if (ex == null) {
+                fun tc(s: MailListSnapshot) = MailboxMailCache(s.items.map { it.toParsedMail() }, s.total, s.hasMore, ++cacheGen, true)
+                sessionStore.loadMailListSnapshot(a, ALL_MAILBOX_KEY)?.let { putMailboxCache(ALL_MAILBOX_KEY, tc(it)) }
+                JmSettingsStore.io.execute { val r = sessionStore.loadMailListSnapshots(a); if (r.isNotEmpty()) viewModelScope.launch { if (ep == sessionEpoch) r.forEach { (b, s) -> if (b !in mailboxCache) putMailboxCache(b, tc(s)) } } }
             }
-            if (currentSession.authMode == AuthMode.ADMIN) savedAddrs = sessionStore.loadAddressBook(acct)
-        }
+            if (currentSession.authMode == AuthMode.ADMIN) savedAddrs = sessionStore.loadAddressBook(a)
+        } ?: run { mailboxCache = LinkedHashMap() }
         _uiState.update {
             it.withMailboxBucket(null, mailboxCache[ALL_MAILBOX_KEY], loadingIfUncached = true).copy(
                 session = currentSession,
@@ -794,7 +806,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         val prev = repository.getSession(); val pk = canonicalKey(prev); val saved = repository.loadSavedAccounts()
         val keepLo = !deleted && pk != null && saved.any { canonicalKey(it.toSession()) == pk }
         pendingDeleteJob?.cancel(); stopNotifs(true); resetMailBuckets(); repository.logout()
-        pk?.let { sessionStore.clearMailListSnapshots(it) }
+        pk?.let { acctCache.remove(it); sessionStore.clearMailListSnapshots(it) }
         FcmDeviceSyncManager.onLogout(appCtx, prev, deleted, keepLo)
         val session = repository.getSession()
         _uiState.value = JmailUiState(
@@ -868,7 +880,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
 
     fun switchAccount(account: SavedAccount) {
         val prevSeq = _uiState.value.overlayDismissSeq
-        pendingDeleteJob?.cancel(); stopNotifs(false); resetMailBuckets(); repository.switchToAccount(account)
+        pendingDeleteJob?.cancel(); stopNotifs(false); resetMailBuckets(false); repository.switchToAccount(account)
         val cur = repository.getSession(); val saved = upsertAcct()
         _uiState.value = JmailUiState(
             session = cur, appPreferences = repository.loadPreferences(), currentAccountNotifEnabled = acctNotifOn(cur),
@@ -882,7 +894,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         val rem = repository.loadSavedAccounts().firstOrNull { it.id == accountId }
         val rk = rem?.let { canonicalKey(it.toSession()) }; val curMatch = rem != null && repository.getSession().let { it.isLoggedIn && SessionStore.accountKey(rem.toSession()) == SessionStore.accountKey(it) }
         val upd = repository.removeSavedAccount(accountId)
-        rk?.let { sessionStore.setLo(it, false); sessionStore.clearAccountNotifPref(it); sessionStore.clearMailListSnapshots(it) }
+        rk?.let { acctCache.remove(it); sessionStore.setLo(it, false); sessionStore.clearAccountNotifPref(it); sessionStore.clearMailListSnapshots(it) }
         if (curMatch) logoutInternal(false)
         else if (rem != null && rk != null) { MailNotificationDispatcher.dismissAll(appCtx, rk); FcmDeviceSyncManager.onLogout(appCtx, rem.toSession()) }
         _uiState.update { it.copy(savedAccounts = upd, snackbarMessage = "已从本机移除该账号", snackbarActionLabel = null) }
@@ -965,7 +977,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     private fun canonicalKey(s: SessionData = _uiState.value.session): String? =
         if (s.isLoggedIn && SessionStore.hasCanonicalAccountKey(s)) SessionStore.accountKey(s) else null
 
-    private fun acctNotifOn(s: SessionData = repository.getSession()) = canonicalKey(s)?.let(sessionStore::isAccountNotifEnabled) ?: repository.loadPreferences().newMailNotificationsEnabled
+    private fun acctNotifOn(s: SessionData = repository.getSession()) = canonicalKey(s)?.let(sessionStore::isAccountNotifEnabled) ?: sessionStore.defaultAccountNotifEnabled()
     private fun upsertAcct() = repository.upsertCurrentAccount { ev -> ev.forEach { FcmDeviceSyncManager.onLogout(appCtx, it.toSession()) } }
     private suspend fun syncAddrSettings() { val oj = repository.getSession().addressJwt; repository.refreshAddressSettingsIfNeeded().onSuccess { c -> val r = repository.getSession(); _uiState.update { it.copy(session = r, sendBalance = c.sendBalance, savedAccounts = repository.loadSavedAccounts()) }; if (r.addressJwt != oj) syncFcm() } }
     private fun syncFcm() = FcmDeviceSyncManager.syncCurrent(appCtx)
@@ -1862,10 +1874,9 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 .onSuccess { (items, total) ->
                     if (isStaleStateReq(epoch, seq)) return@onSuccess
                     stateFolderLoadMoreJob?.cancel()
-                    val hasMore = items.size >= limit && items.size < total
-                    putMailboxCache(bKey, MailboxMailCache(items, total, hasMore, ++cacheGen))
-                    persistMailSnapshot(bKey, items, total, hasMore)
-                    val entry = MailFolderState(mails = items, total = total, hasMore = hasMore, ownerKey = addrKey, loaded = true)
+                    val c = mergeHead(mailboxCache[bKey], items, limit, total)
+                    putMailboxCache(bKey, c); persistMailSnapshot(bKey, c.mails, total, c.hasMore)
+                    val entry = MailFolderState(c.mails, total, hasMore = c.hasMore, ownerKey = addrKey, loaded = true)
                     _uiState.update { st ->
                         if (isStaleStateReq(epoch, seq, folder, addrKey, st)) st else {
                             val next = st.withStateFolder(folder) { entry }
@@ -1900,22 +1911,23 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         val seq = stateFolderRequestSeq
         _uiState.update { it.withStateFolder(folder) { f -> f.copy(loadingMore = true) } }
         stateFolderLoadMoreJob?.cancel()
+        val off = maxOf(cur.mails.size, mailboxCache[bKey]?.off ?: 0)
         stateFolderLoadMoreJob = viewModelScope.launch {
-            repository.fetchMails(limit = limit, offset = cur.mails.size, addressFilter = addr, state = apiState)
+            repository.fetchMails(limit = limit, offset = off, addressFilter = addr, state = apiState)
                 .onSuccess { (more, srvTotal) ->
                     if (isStaleStateReq(epoch, seq)) return@onSuccess
                     var updatedCache: MailboxMailCache? = null
                     _uiState.update { s ->
                         if (isStaleStateReq(epoch, seq, folder, addrKey, s)) s else s.withStateFolder(folder) { f ->
-                            val merged = (f.mails + more).distinctBy { it.id }
+                            val merged = appendTail(f.mails, more)
                             val total = if (srvTotal > 0) srvTotal else f.total
                             val hasMore = more.size >= limit && merged.size < total
                             val gen = mailboxCache[bKey]?.gen ?: ++cacheGen
-                            updatedCache = MailboxMailCache(merged, total, hasMore, gen)
+                            updatedCache = MailboxMailCache(merged, total, hasMore, gen, off = off + more.size)
                             f.copy(mails = merged, total = total, hasMore = hasMore, loadingMore = false, loaded = true)
                         }
                     }
-                    updatedCache?.let { putMailboxCache(bKey, it) }
+                    updatedCache?.let { putMailboxCache(bKey, it); syncSnapshotsSoon() }
                 }
                 .onFailure { err ->
                     if (isStaleStateReq(epoch, seq)) return@onFailure
@@ -1947,18 +1959,17 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             repository.fetchMails(limit = limit, offset = 0, addressFilter = addressFilter)
                 .onSuccess { (items, total) ->
                     if (isStaleMailReq(epoch, seq)) return@onSuccess
-                    val hasMore = items.size >= limit && items.size < total
-                    putMailboxCache(key, MailboxMailCache(items, total, hasMore, ++cacheGen))
-                    persistMailSnapshot(key, items, total, hasMore)
+                    val c = mergeHead(mailboxCache[key], items, limit, total)
+                    putMailboxCache(key, c); persistMailSnapshot(key, c.mails, total, c.hasMore)
                     if (_uiState.value.openSettings?.enableMailReadStatus == true) dismissNotifs(items.filterNot { it.isUnread }.map { it.id }.toSet())
                     if (key == ALL_MAILBOX_KEY) recordInboxWm(_uiState.value.session, items, true)
                     _uiState.update { st ->
                         if (isStaleMailReq(epoch, seq, key, st)) st else st.copy(
                             mailsOwnerKey = key,
-                            mails = items,
+                            mails = c.mails,
                             mailsTotal = total,
                             allMailBadgeCount = if (key == ALL_MAILBOX_KEY) total else st.allMailBadgeCount,
-                            mailsHasMore = hasMore,
+                            mailsHasMore = c.hasMore,
                             mailsLoading = false,
                             mailsRefreshing = false,
                             mailsLoadingMore = false,
@@ -1999,24 +2010,24 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         val limit = pageSize
         val seq = mailsRequestSeq
         val epoch = sessionEpoch
-        val nextOffset = state.mails.size
+        val off = maxOf(state.mails.size, mailboxCache[key]?.off ?: 0)
         _uiState.update { it.copy(mailsLoadingMore = true) }
         mailsLoadMoreJob?.cancel()
         mailsLoadMoreJob = viewModelScope.launch {
-            repository.fetchMails(limit = limit, offset = nextOffset, addressFilter = addressFilter)
+            repository.fetchMails(limit = limit, offset = off, addressFilter = addressFilter)
                 .onSuccess { (moreItems, serverTotal) ->
                     if (isStaleMailReq(epoch, seq)) return@onSuccess
                     var updated: MailboxMailCache? = null
                     _uiState.update { st ->
                         if (isStaleMailReq(epoch, seq, key, st)) st else {
-                            val merged = (st.mails + moreItems).distinctBy { it.id }
+                            val merged = appendTail(st.mails, moreItems)
                             val total = if (serverTotal > 0) serverTotal else st.mailsTotal
                             val hasMore = moreItems.size >= limit && merged.size < total
-                            updated = MailboxMailCache(merged, total, hasMore, mailboxCache[key]?.gen ?: ++cacheGen)
+                            updated = MailboxMailCache(merged, total, hasMore, mailboxCache[key]?.gen ?: ++cacheGen, off = off + moreItems.size)
                             st.copy(mails = merged, mailsTotal = total, allMailBadgeCount = if (key == ALL_MAILBOX_KEY) total else st.allMailBadgeCount, mailsHasMore = hasMore, mailsLoadingMore = false).syncAllMail()
                         }
                     }
-                    updated?.let { putMailboxCache(key, it) }
+                    updated?.let { putMailboxCache(key, it); syncSnapshotsSoon() }
                 }
                 .onFailure { err ->
                     if (isStaleMailReq(epoch, seq)) return@onFailure
