@@ -149,8 +149,8 @@
       onTap: function () { if (pop.classList.contains('open')) { longOpened = true; close(false); } },
       onOpen: function () { longOpened = true; open(); },
       onSlide: function (item) { if (item) applyVisual(Number(item.getAttribute('data-theme-idx'))); },
-      onSelect: function (item) { commit(Number(item.getAttribute('data-theme-idx'))); },
-      onMiss: function () { close(false); } });
+      onSelect: function (item) { commit(Number(item.getAttribute('data-theme-idx'))); } });
+    window.addEventListener('pointerup', function () { setTimeout(function () { longOpened = false; }, 0); });
   }
   bd.addEventListener('click', function () { close(false); });
   document.addEventListener('keydown', function (ev) {
