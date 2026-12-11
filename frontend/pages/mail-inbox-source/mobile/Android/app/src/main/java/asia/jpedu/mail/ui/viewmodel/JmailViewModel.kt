@@ -1050,7 +1050,9 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     fun openAdminUsers() {
         if (_uiState.value.session.authMode != AuthMode.ADMIN) return
         _uiState.update { it.copy(showSettingsScreen = false, showAdminCenterScreen = false, showSenderBalancesScreen = false, showAdminSystemSettingsScreen = false, showAdminUsersScreen = true) }
-        if (_uiState.value.adminUsers.isEmpty()) canonicalKey()?.let { a -> sessionStore.loadAdminUsersCache(a)?.let { c -> _uiState.update { it.copy(adminUsers = c.items, adminUsersTotal = c.total, adminUsersHasMore = c.hasMore, adminUsersActiveQuery = "") } } }
+        if (_uiState.value.adminUsers.isEmpty() && _uiState.value.adminUsersQuery.isBlank()) {
+            canonicalKey()?.let { a -> sessionStore.loadAdminUsersCache(a)?.let { c -> _uiState.update { it.copy(adminUsers = c.items, adminUsersTotal = c.total, adminUsersHasMore = c.hasMore, adminUsersActiveQuery = "") } } }
+        }
         val s = _uiState.value
         if (!s.adminUsersLoading && !s.adminUsersRefreshing) refreshAdminUsers(isRefresh = s.adminUsers.isNotEmpty(), silent = s.adminUsers.isNotEmpty())
     }
@@ -1093,15 +1095,15 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         ipBlacklistSaveJob = saveSlot("IP 黑名单", { it.ipBlacklistSettings }, { s, v -> s.copy(ipBlacklistSettings = v) }, { repository.saveAdminIpBlacklistSettings(raw, form) }) { refreshAdminIpBlacklistSettings(postSave = true) }
     }
 
-    // 后台刷新合并:已显示原序原地更新,新用户按服务端序追加尾部;整页不满20即全量,已删不复活
-    private fun mergeAdminUsers(old: List<AdminUserItemDto>, fresh: List<AdminUserItemDto>): List<AdminUserItemDto> {
+    private fun mergeAdminUsers(old: List<AdminUserItemDto>, fresh: List<AdminUserItemDto>, total: Int): List<AdminUserItemDto> {
         val byId = fresh.associateBy { it.id }; val seen = old.mapTo(HashSet(old.size * 2)) { it.id }
-        val kept = old.mapNotNull { byId[it.id] ?: it.takeIf { fresh.size >= 20 } }
+        var extra = if (fresh.size >= 20) (total - fresh.size).coerceAtLeast(0) else 0
+        val kept = old.mapNotNull { byId[it.id] ?: if (extra > 0) { extra--; it } else null }
         return kept + fresh.filter { it.id !in seen }
     }
     private fun persistAdminUsersCache() {
         val a = canonicalKey() ?: return; val ep = sessionEpoch; val s = _uiState.value
-        val c = AdminUsersCache(s.adminUsersTotal, s.adminUsersHasMore, s.adminUsers)
+        val c = AdminUsersCache(System.currentTimeMillis(), s.adminUsersTotal, s.adminUsersHasMore, s.adminUsers)
         JmSettingsStore.io.execute { if (ep == sessionEpoch) sessionStore.saveAdminUsersCache(a, c) }
     }
     fun refreshAdminUsers(isRefresh: Boolean = false, query: String = _uiState.value.adminUsersQuery, silent: Boolean = false) {
@@ -1117,9 +1119,9 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 if (ep != sessionEpoch || seq != adminUsersSeq) return@onSuccess
                 adminUsersLoadMoreJob?.cancel()
                 _uiState.update { s ->
-                    val merged = if (q == s.adminUsersActiveQuery && s.adminUsers.isNotEmpty()) mergeAdminUsers(s.adminUsers, page.results) else page.results
+                    val merged = if (q == s.adminUsersActiveQuery && s.adminUsers.isNotEmpty()) mergeAdminUsers(s.adminUsers, page.results, page.count) else page.results
                     val sel = s.selectedAdminUser?.let { cur -> merged.firstOrNull { it.id == cur.id } ?: cur }
-                    s.copy(adminUsers = merged, adminUsersTotal = page.count, adminUsersHasMore = merged.size < page.count, adminUsersActiveQuery = q, adminUsersLoading = false, adminUsersRefreshing = false, adminUsersError = null, selectedAdminUser = sel)
+                    s.copy(adminUsers = merged, adminUsersTotal = page.count, adminUsersHasMore = page.results.size >= 20 && merged.size < page.count, adminUsersActiveQuery = q, adminUsersLoading = false, adminUsersRefreshing = false, adminUsersError = null, selectedAdminUser = sel)
                 }
                 if (q.isEmpty()) persistAdminUsersCache()
             }.onFailure { e ->
@@ -1127,7 +1129,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 val m = e.message ?: "加载用户列表失败"
                 _uiState.update { s ->
                     if (s.adminUsers.isEmpty()) s.copy(adminUsersLoading = false, adminUsersRefreshing = false, adminUsersError = m)
-                    else s.copy(adminUsersLoading = false, adminUsersRefreshing = false).toast(m)
+                    else s.copy(adminUsersLoading = false, adminUsersRefreshing = false).let { if (silent) it else it.toast(m) }
                 }
             }
         }
@@ -1193,7 +1195,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 if (ep != sessionEpoch) return@onSuccess
                 _uiState.update { it.copy(adminUsersSubmitting = false).toast("已创建用户 $em") }
                 onDone()
-                refreshAdminUsers(isRefresh = true)
+                refreshAdminUsers(isRefresh = true, silent = true)
                 refreshAdminStatistics()
             }.onFailure { e ->
                 if (ep != sessionEpoch) return@onFailure
@@ -1237,7 +1239,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 _uiState.update { it.copy(adminUsersSubmitting = false).toast("已绑定地址 $addr") }
                 onDone()
                 refreshAdminUserBoundAddresses(userId)
-                refreshAdminUsers(isRefresh = true)
+                refreshAdminUsers(isRefresh = true, silent = true)
             }.onFailure { e ->
                 if (ep != sessionEpoch) return@onFailure
                 val msg = e.message ?: "绑定地址失败"
@@ -1266,6 +1268,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                     ).toast("已删除用户")
                 }
                 if (_uiState.value.adminUsersActiveQuery.isEmpty()) persistAdminUsersCache()
+                else canonicalKey()?.let { a -> JmSettingsStore.io.execute { if (ep == sessionEpoch) sessionStore.loadAdminUsersCache(a)?.let { c -> val k = c.items.filterNot { it.id == userId }; if (k.size != c.items.size) sessionStore.saveAdminUsersCache(a, c.copy(items = k, total = (c.total - 1).coerceAtLeast(k.size))) } } }
                 refreshAdminStatistics()
             }.onFailure { e ->
                 if (ep != sessionEpoch) return@onFailure

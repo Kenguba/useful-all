@@ -18,6 +18,7 @@ import asia.jpedu.mail.notification.MailNotificationDispatcher
 import asia.jpedu.mail.ui.screens.LoginScreen
 import asia.jpedu.mail.ui.screens.MainScreen
 import android.view.RoundedCorner
+import android.view.ViewTreeObserver
 import asia.jpedu.mail.ui.theme.DeviceCorner
 import asia.jpedu.mail.ui.theme.JmailTheme
 import asia.jpedu.mail.ui.viewmodel.JmailViewModel
@@ -36,11 +37,15 @@ class MainActivity : ComponentActivity() {
         }
         enableEdgeToEdge()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            window.decorView.setOnApplyWindowInsetsListener { _, insets ->
-                insets.getRoundedCorner(RoundedCorner.POSITION_TOP_LEFT)?.radius
-                    ?.takeIf { it > 0 }?.let { DeviceCorner.radiusDp = it / resources.displayMetrics.density }
-                insets
-            }
+            val dv = window.decorView
+            dv.viewTreeObserver.addOnGlobalLayoutListener(object : ViewTreeObserver.OnGlobalLayoutListener {
+                override fun onGlobalLayout() {
+                    val ins = dv.rootWindowInsets ?: return
+                    dv.viewTreeObserver.removeOnGlobalLayoutListener(this)
+                    val px = intArrayOf(RoundedCorner.POSITION_TOP_LEFT, RoundedCorner.POSITION_TOP_RIGHT, RoundedCorner.POSITION_BOTTOM_RIGHT, RoundedCorner.POSITION_BOTTOM_LEFT).maxOf { ins.getRoundedCorner(it)?.radius ?: 0 }
+                    if (px > 0) DeviceCorner.radiusDp = px / resources.displayMetrics.density
+                }
+            })
         }
         setContent {
             val state by vm.uiState.collectAsStateWithLifecycle()

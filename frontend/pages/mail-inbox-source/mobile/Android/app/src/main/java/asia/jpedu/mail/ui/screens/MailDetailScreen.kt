@@ -1,7 +1,5 @@
 package asia.jpedu.mail.ui.screens
 
-import asia.jpedu.mail.ui.theme.*
-
 import android.content.ClipData
 import android.content.ContentValues
 import android.content.Context
@@ -36,7 +34,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Forward
@@ -106,6 +103,7 @@ import asia.jpedu.mail.ui.components.JmailMenuDivider
 import asia.jpedu.mail.ui.components.SenderAvatar
 import java.io.File
 import java.io.FileOutputStream
+import asia.jpedu.mail.ui.theme.JmailTokens
 
 private enum class BodyViewMode {
     HTML,
@@ -343,7 +341,7 @@ fun MailDetailScreen(
                 ) {
                     OutlinedButton(
                         onClick = onReply,
-                        shape = RoundedCornerShape(rd24),
+                        shape = JmailTokens.current.sRd24,
                         modifier = Modifier.weight(1f)
                     ) {
                         Icon(
@@ -356,7 +354,7 @@ fun MailDetailScreen(
                     }
                     OutlinedButton(
                         onClick = onForward,
-                        shape = RoundedCornerShape(rd24),
+                        shape = JmailTokens.current.sRd24,
                         modifier = Modifier.weight(1f)
                     ) {
                         Icon(
@@ -404,7 +402,7 @@ fun MailDetailScreen(
             if (mail.recipientAddress.isNotBlank()) {
                 Spacer(modifier = Modifier.height(6.dp))
                 Surface(
-                    shape = RoundedCornerShape(rd10),
+                    shape = JmailTokens.current.sRd10,
                     color = MaterialTheme.colorScheme.surfaceVariant
                 ) {
                     Text(
@@ -464,7 +462,7 @@ fun MailDetailScreen(
 
             AnimatedVisibility(visible = headerExpanded) {
                 Surface(
-                    shape = RoundedCornerShape(rd10),
+                    shape = JmailTokens.current.sRd10,
                     color = MaterialTheme.colorScheme.surfaceVariant,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -580,7 +578,7 @@ fun MailDetailScreen(
                 }
                 BodyViewMode.RAW -> {
                     Surface(
-                        shape = RoundedCornerShape(rd10),
+                        shape = JmailTokens.current.sRd10,
                         color = MaterialTheme.colorScheme.surfaceVariant,
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -747,7 +745,7 @@ private fun AttachmentCard(
     }
 
     Surface(
-        shape = RoundedCornerShape(rd16),
+        shape = JmailTokens.current.sRd16,
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth()
@@ -769,7 +767,7 @@ private fun AttachmentCard(
                         contentScale = ContentScale.Fit,
                         modifier = Modifier
                             .fillMaxSize()
-                            .clip(RoundedCornerShape(rd10))
+                            .clip(JmailTokens.current.sRd10)
                     )
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.8f))

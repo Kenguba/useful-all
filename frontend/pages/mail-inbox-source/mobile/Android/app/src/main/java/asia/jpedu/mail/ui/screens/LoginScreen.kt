@@ -1,7 +1,5 @@
 package asia.jpedu.mail.ui.screens
 
-import asia.jpedu.mail.ui.theme.*
-
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircleOutline
@@ -60,6 +57,7 @@ import asia.jpedu.mail.data.model.AdminUserBoundAddressDto
 import asia.jpedu.mail.data.model.AuthMode
 import asia.jpedu.mail.data.model.OpenSettingsResponse
 import kotlinx.coroutines.launch
+import asia.jpedu.mail.ui.theme.JmailTokens
 
 @Composable
 fun LoginScreen(
@@ -132,7 +130,7 @@ fun LoginScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
             Surface(
-                shape = RoundedCornerShape(rd18),
+                shape = JmailTokens.current.sRd24,
                 color = MaterialTheme.colorScheme.primaryContainer,
                 modifier = Modifier.size(68.dp)
             ) {
@@ -226,7 +224,7 @@ fun LoginScreen(
                     OutlinedButton(
                         onClick = { showQuickCreate = !showQuickCreate },
                         enabled = !loading,
-                        shape = RoundedCornerShape(rd18),
+                        shape = JmailTokens.current.sRdBtn,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Icon(
@@ -240,7 +238,7 @@ fun LoginScreen(
 
                     AnimatedVisibility(visible = showQuickCreate) {
                         Surface(
-                            shape = RoundedCornerShape(rd16),
+                            shape = JmailTokens.current.sRd16,
                             color = MaterialTheme.colorScheme.surface,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -279,7 +277,7 @@ fun LoginScreen(
                                         onCreatePublicAddress(baseUrl, newAddressName, selectedDomain, customAuth)
                                     },
                                     enabled = !loading && newAddressName.isNotBlank(),
-                                    shape = RoundedCornerShape(rd18),
+                                    shape = JmailTokens.current.sRdBtn,
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Text("创建并登录")
@@ -291,7 +289,7 @@ fun LoginScreen(
             } else {
                 val activeJwt = userJwt
                 if (activeJwt != null) {
-                    Surface(shape = RoundedCornerShape(rd16), color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
+                    Surface(shape = JmailTokens.current.sRd16, color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                                 Text("选择绑定邮箱", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium)
@@ -329,7 +327,7 @@ fun LoginScreen(
                         Spacer(modifier = Modifier.height(12.dp))
                     }
                     if (!userNotice.isNullOrBlank()) {
-                        Surface(shape = RoundedCornerShape(rd10), color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth()) {
+                        Surface(shape = JmailTokens.current.sRd10, color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth()) {
                             Text(userNotice!!, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.padding(12.dp))
                         }
                         Spacer(modifier = Modifier.height(12.dp))
@@ -399,7 +397,7 @@ fun LoginScreen(
             if (!displayError.isNullOrBlank()) {
                 Spacer(modifier = Modifier.height(12.dp))
                 Surface(
-                    shape = RoundedCornerShape(rd10),
+                    shape = JmailTokens.current.sRd10,
                     color = MaterialTheme.colorScheme.errorContainer,
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -452,7 +450,7 @@ fun LoginScreen(
                         }
                     },
                     enabled = !effectiveBusy,
-                    shape = RoundedCornerShape(rd24),
+                    shape = JmailTokens.current.sRd24,
                     modifier = Modifier.fillMaxWidth().height(48.dp)
                 ) {
                     if (effectiveBusy) {

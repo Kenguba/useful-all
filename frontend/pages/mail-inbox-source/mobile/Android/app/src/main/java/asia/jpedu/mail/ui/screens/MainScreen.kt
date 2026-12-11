@@ -1,7 +1,5 @@
 package asia.jpedu.mail.ui.screens
 
-import asia.jpedu.mail.ui.theme.*
-
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -205,6 +203,7 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.abs
+import asia.jpedu.mail.ui.theme.JmailTokens
 
 private enum class TopOverlayScreen {
     MAIN,
@@ -521,11 +520,11 @@ fun MainScreen(
                 selectedBadgeColor = brandGreen,
                 unselectedBadgeColor = subInk
             )
-            val navShape = RoundedCornerShape(rd10)
+            val navShape = JmailTokens.current.sRd10
             val navMod = Modifier.padding(horizontal = 12.dp, vertical = 1.dp).height(46.dp)
             Surface(
                 color = drawerBg,
-                shape = if (drawerMode == Push) RoundedCornerShape(rd0) else RoundedCornerShape(topEnd = panelCornerDp, bottomEnd = panelCornerDp),
+                shape = if (drawerMode == Push) RoundedCornerShape(0.dp) else RoundedCornerShape(topEnd = panelCornerDp, bottomEnd = panelCornerDp),
                 modifier = if (drawerMode == FullPage) Modifier.fillMaxWidth().fillMaxHeight() else Modifier.width(panelWidth).fillMaxHeight()
             ) {
                 Column(
@@ -966,7 +965,7 @@ fun MainScreen(
                             }
                         } else {
                             Surface(
-                                shape = RoundedCornerShape(rd10),
+                                shape = JmailTokens.current.sRd10,
                                 color = MaterialTheme.colorScheme.surfaceVariant
                             ) {
                                 Text(
@@ -1369,7 +1368,7 @@ private fun MainScaffoldContent(
                                 text = { Text("新建邮箱") },
                                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                shape = RoundedCornerShape(rd16)
+                                shape = JmailTokens.current.sRd16
                             )
                         } else {
                             ExtendedFloatingActionButton(
@@ -1379,7 +1378,7 @@ private fun MainScaffoldContent(
                                 text = { Text("写邮件") },
                                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                shape = RoundedCornerShape(rd16)
+                                shape = JmailTokens.current.sRd16
                             )
                         }
                     }
@@ -1717,7 +1716,7 @@ private fun MailListPane(
                                         style = MaterialTheme.typography.labelSmall,
                                         color = if (state.emptyingTrash) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
                                         modifier = Modifier
-                                            .clip(RoundedCornerShape(rd10))
+                                            .clip(JmailTokens.current.sRd10)
                                             .clickable(enabled = !state.emptyingTrash) { onRequestEmptyTrash() }
                                             .padding(horizontal = 8.dp, vertical = 2.dp)
                                     )
@@ -1727,7 +1726,7 @@ private fun MailListPane(
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
                                         modifier = Modifier
-                                            .clip(RoundedCornerShape(rd10))
+                                            .clip(JmailTokens.current.sRd10)
                                             .clickable { onToggleFilterBar() }
                                             .padding(horizontal = 6.dp, vertical = 2.dp)
                                     ) {
@@ -1897,12 +1896,12 @@ private fun SendboxListPane(
                     }
                     items(items, key = { it.id }) { item ->
                         Surface(
-                            shape = RoundedCornerShape(rd16),
+                            shape = JmailTokens.current.sRd16,
                             color = MaterialTheme.colorScheme.surface,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 10.dp, vertical = 3.dp)
-                                .clip(RoundedCornerShape(rd16))
+                                .clip(JmailTokens.current.sRd16)
                                 .clickable { onSelectSentMail(item) }
                         ) {
                             Row(
@@ -2046,7 +2045,7 @@ private fun SentMailDetailScreen(
                 color = MaterialTheme.colorScheme.onSurface
             )
             Surface(
-                shape = RoundedCornerShape(rd10),
+                shape = JmailTokens.current.sRd10,
                 color = MaterialTheme.colorScheme.surfaceVariant,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -2063,7 +2062,7 @@ private fun SentMailDetailScreen(
             when {
                 showRaw -> {
                     Surface(
-                        shape = RoundedCornerShape(rd10),
+                        shape = JmailTokens.current.sRd10,
                         color = MaterialTheme.colorScheme.surfaceVariant,
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -2130,7 +2129,7 @@ private fun SettingsScreen(
         ) {
             // Card 1: Display & Reading preferences
             Surface(
-                shape = RoundedCornerShape(rd18),
+                shape = JmailTokens.current.sRd16,
                 color = MaterialTheme.colorScheme.surface,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -2198,11 +2197,11 @@ private fun SettingsScreen(
 
             // Card 2: Cache management
             Surface(
-                shape = RoundedCornerShape(rd18),
+                shape = JmailTokens.current.sRd16,
                 color = MaterialTheme.colorScheme.surface,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(rd18))
+                    .clip(JmailTokens.current.sRd16)
                     .clickable(onClick = onClearAttachmentCache)
             ) {
                 Row(
@@ -2224,7 +2223,7 @@ private fun SettingsScreen(
 
             // Card 3: Site announcement & server info
             Surface(
-                shape = RoundedCornerShape(rd18),
+                shape = JmailTokens.current.sRd16,
                 color = MaterialTheme.colorScheme.surface,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -2245,7 +2244,7 @@ private fun SettingsScreen(
                     if (announcement != null) {
                         Spacer(modifier = Modifier.height(4.dp))
                         Surface(
-                            shape = RoundedCornerShape(rd10),
+                            shape = JmailTokens.current.sRd10,
                             color = MaterialTheme.colorScheme.surfaceVariant,
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -2456,7 +2455,7 @@ private fun AccountPanelDialog(
 
             // Card 1: Current account hero + expandable saved accounts + action rows
             Surface(
-                shape = RoundedCornerShape(rd28),
+                shape = JmailTokens.current.sRd28,
                 color = MaterialTheme.colorScheme.surface,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -2590,7 +2589,7 @@ private fun AccountPanelDialog(
 
             // Card 3: Real server statistics (Admin) or send balance (JWT)
             Surface(
-                shape = RoundedCornerShape(rd28),
+                shape = JmailTokens.current.sRd28,
                 color = MaterialTheme.colorScheme.surface,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -2627,7 +2626,7 @@ private fun AccountPanelDialog(
                             OutlinedButton(
                                 onClick = onRequestSendAccess,
                                 enabled = !state.requestingSendAccess,
-                                shape = RoundedCornerShape(rd18)
+                                shape = JmailTokens.current.sRd16
                             ) {
                                 Text(if (state.requestingSendAccess) "申请中..." else "申请发信权限")
                             }
@@ -2696,7 +2695,7 @@ private fun ManageAccountsScreen(
             )
 
             Surface(
-                shape = RoundedCornerShape(rd28),
+                shape = JmailTokens.current.sRd28,
                 color = MaterialTheme.colorScheme.surface,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -2774,11 +2773,11 @@ private fun ManageAccountsScreen(
             Spacer(modifier = Modifier.height(12.dp))
 
             Surface(
-                shape = RoundedCornerShape(rd28),
+                shape = JmailTokens.current.sRd28,
                 color = MaterialTheme.colorScheme.surface,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(rd28))
+                    .clip(JmailTokens.current.sRd28)
             ) {
                 AccountPanelActionRow(label = "添加账号", onClick = onAddAccount) {
                     AddAccountCircleIcon()
@@ -2811,7 +2810,7 @@ private fun AccountSettingsScreen(
 
     AccountSubPage(title = if (isAdmin) "账号设置" else "邮箱设置", onBack = onBack) {
         Surface(
-            shape = RoundedCornerShape(rd28),
+            shape = JmailTokens.current.sRd28,
             color = MaterialTheme.colorScheme.surface,
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -2829,7 +2828,7 @@ private fun AccountSettingsScreen(
         }
         Spacer(modifier = Modifier.height(12.dp))
         Surface(
-            shape = RoundedCornerShape(rd28),
+            shape = JmailTokens.current.sRd28,
             color = MaterialTheme.colorScheme.surface,
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -2921,7 +2920,7 @@ private fun AdminStatsGrid(
 private fun StatPill(label: String, value: String, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(rd10),
+        shape = JmailTokens.current.sRd10,
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
     ) {
         Column(
@@ -2972,7 +2971,7 @@ private fun DrawerGridTile(tile: DrawerGridTileData, modifier: Modifier = Modifi
         else -> Color(0xFF1F2937)
     }
     Surface(
-        shape = RoundedCornerShape(rd10),
+        shape = JmailTokens.current.sRd10,
         color = bg,
         modifier = modifier.clickable(onClick = tile.onClick)
     ) {
@@ -2998,7 +2997,7 @@ private fun DrawerGridTile(tile: DrawerGridTileData, modifier: Modifier = Modifi
                 val badgeBg = if (tile.selected) brand else if (dark) Color(0xFF343A46) else Color(0xFFE5E8EC)
                 val badgeFg = if (tile.selected) MaterialTheme.colorScheme.onPrimary else if (dark) Color(0xFFE5E7EB) else Color(0xFF374151)
                 Surface(
-                    shape = RoundedCornerShape(rd10),
+                    shape = JmailTokens.current.sRd10,
                     color = badgeBg,
                     modifier = Modifier
                         .align(Alignment.TopEnd)
@@ -3257,7 +3256,7 @@ private fun DataPreviewScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Surface(
-                shape = RoundedCornerShape(rd18),
+                shape = JmailTokens.current.sRd16,
                 color = MaterialTheme.colorScheme.surface,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -3436,11 +3435,11 @@ private fun SenderBalanceListScreen(
                             ) { item ->
                                 val isEnabled = item.enabled != 0
                                 Surface(
-                                    shape = RoundedCornerShape(rd16),
+                                    shape = JmailTokens.current.sRd16,
                                     color = MaterialTheme.colorScheme.surface,
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(rd16))
+                                        .clip(JmailTokens.current.sRd16)
                                         .clickable { onEditSender(item) }
                                 ) {
                                     Row(
@@ -3463,7 +3462,7 @@ private fun SenderBalanceListScreen(
                                                 overflow = TextOverflow.Ellipsis
                                             )
                                             Surface(
-                                                shape = RoundedCornerShape(rd6),
+                                                shape = JmailTokens.current.sRd6,
                                                 color = if (isEnabled) {
                                                     MaterialTheme.colorScheme.primaryContainer
                                                 } else {
@@ -3544,7 +3543,7 @@ private fun SenderConfigDialog(
             }
         } else {
             Surface(
-                shape = RoundedCornerShape(rd18),
+                shape = JmailTokens.current.sRd16,
                 color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 modifier = Modifier.fillMaxWidth().padding(top = 20.dp)

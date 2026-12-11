@@ -1,7 +1,5 @@
 package asia.jpedu.mail.ui.screens
 
-import asia.jpedu.mail.ui.theme.*
-
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
@@ -51,6 +48,7 @@ import asia.jpedu.mail.ui.components.MyTopAppBar
 import asia.jpedu.mail.ui.components.JmailDropdownMenuItem
 import asia.jpedu.mail.ui.components.JmailMenuDivider
 import asia.jpedu.mail.ui.components.JmailThemeTextField
+import asia.jpedu.mail.ui.theme.JmailTokens
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -245,7 +243,7 @@ fun ComposeScreen(
 
             if (draft.isHtml) {
                 Surface(
-                    shape = RoundedCornerShape(rd10),
+                    shape = JmailTokens.current.sRd10,
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
                     modifier = Modifier
                         .fillMaxWidth()

@@ -90,7 +90,7 @@ data class MailListSnapshot(
     val items: List<MailListItemSnapshot> = emptyList()
 )
 
-data class AdminUsersCache(val total: Int = 0, val hasMore: Boolean = false, val items: List<AdminUserItemDto> = emptyList())
+data class AdminUsersCache(val savedAt: Long = 0L, val total: Int = 0, val hasMore: Boolean = false, val items: List<AdminUserItemDto> = emptyList())
 
 data class FcmAcct(val st: Int = 0, val t: String = "", val at: Long = 0L)
 data class FcmMeta(val tok: String = "", val reg: Map<String, FcmAcct> = emptyMap(), val lo: Set<String> = emptySet(), val gms: Long = 0L, val ep: Map<String, Long> = emptyMap(), val fp: Map<String, String> = emptyMap(), val rSt: Int? = null, val rKey: String? = null, val rTok: String? = null, val rAt: Long? = null)
@@ -260,7 +260,7 @@ class SessionStore(context: Context) {
     }
 
     fun clearMailListSnapshots(accountKey: String) {
-        if (accountKey.isNotBlank()) jClearPrefix(mailCachePrefix(accountKey))
+        if (accountKey.isNotBlank()) { jClearPrefix(mailCachePrefix(accountKey)); jSave("$KEY_ADMINUSERS$accountKey", null) }
     }
 
     fun removeMailListSnapshot(accountKey: String, bucketKey: String) {
@@ -284,7 +284,7 @@ class SessionStore(context: Context) {
     private fun mailCacheEntryKey(accountKey: String, bucketKey: String) = "${mailCachePrefix(accountKey)}$bucketKey"
 
     fun saveAdminUsersCache(a: String, c: AdminUsersCache) { if (a.isNotBlank()) jSave("$KEY_ADMINUSERS$a", c) }
-    fun loadAdminUsersCache(a: String): AdminUsersCache? = if (a.isBlank()) null else jLoad<AdminUsersCache?>("$KEY_ADMINUSERS$a", AdminUsersCache::class.java, null)
+    fun loadAdminUsersCache(a: String) = if (a.isBlank()) null else jLoad<AdminUsersCache?>("$KEY_ADMINUSERS$a", AdminUsersCache::class.java, null)?.takeIf { isFresh(it.savedAt, MAIL_SNAPSHOT_TTL_MS) }
 
     fun saveAddressBook(accountKey: String, items: List<AddressItemDto>) {
         if (accountKey.isNotBlank()) jSave("$KEY_ADDRBOOK$accountKey", items)

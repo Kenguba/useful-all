@@ -1,7 +1,5 @@
 package asia.jpedu.mail.ui.components
 
-import asia.jpedu.mail.ui.theme.*
-
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.exponentialDecay
@@ -338,7 +336,7 @@ fun FollowNavigationDrawer(
 ) {
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
-    val screenCornerDp = deviceCornerDp()
+    val screenCornerDp = rememberScreenCornerDp()
     val pushBackdrop = MaterialTheme.colorScheme.surface
     BoxWithConstraints(
         modifier = modifier
@@ -425,8 +423,7 @@ fun FollowNavigationDrawer(
                     .fillMaxSize()
                     .graphicsLayer {
                         // 恒等变换图层:Overlay/FullPage 圆角基值跟随屏幕物理圆角(读不到回退 25.dp)×r;Push 档 28.dp×r 饱满圆角卡(对位 Muse 参照,无阴影、无压暗)。
-                        val cornerDp = screenCornerDp
-                        shape = RoundedCornerShape(cornerDp * state.ratio)
+                        shape = RoundedCornerShape(screenCornerDp * state.ratio)
                         clip = state.progress > 0f
                     }
             ) {

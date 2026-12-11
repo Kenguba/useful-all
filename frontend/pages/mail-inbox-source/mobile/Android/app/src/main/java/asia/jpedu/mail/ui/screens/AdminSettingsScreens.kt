@@ -1,10 +1,7 @@
 package asia.jpedu.mail.ui.screens
 
-import asia.jpedu.mail.ui.theme.*
-
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -34,6 +31,7 @@ import asia.jpedu.mail.ui.components.JmailThemeTextField
 import asia.jpedu.mail.ui.components.MyTopAppBar
 import asia.jpedu.mail.ui.viewmodel.JmailUiState
 import asia.jpedu.mail.ui.viewmodel.validateVerifyMailSender
+import asia.jpedu.mail.ui.theme.JmailTokens
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -155,7 +153,7 @@ private fun AccountSettingsTab(
   val rk = slot.revision to rSeq
 
   AdminSettingsTabHost(slot, slot.loaded && cur != srv, true, "保存账号设置", onRefresh, { onDraft(srv); rSeq++ }, { onSave(cur) }) {
-    Surface(shape = RoundedCornerShape(rd16), color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f), modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = JmailTokens.current.sRd16, color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f), modifier = Modifier.fillMaxWidth()) {
       Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
         Icon(Icons.Default.Info, null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(18.dp).padding(top = 1.dp))
         val kept = if (srv.passthroughKeys.isEmpty()) "保存按整对象提交，未展示字段将原样透传。"
@@ -278,7 +276,7 @@ internal fun <T> AdminSettingsTabHost(
 
 @Composable
 internal fun AdminSettingsCard(title: String, content: @Composable ColumnScope.() -> Unit) {
-  Surface(Modifier.fillMaxWidth(), RoundedCornerShape(rd18), MaterialTheme.colorScheme.surface) {
+  Surface(Modifier.fillMaxWidth(), JmailTokens.current.sRd16, MaterialTheme.colorScheme.surface) {
     Column(Modifier.padding(16.dp), Arrangement.spacedBy(6.dp)) {
       Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
       content()
@@ -325,7 +323,7 @@ internal fun AdminStringListEditor(
         Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
         if (!subtitle.isNullOrBlank()) Text(subtitle, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
       }
-      Surface(shape = RoundedCornerShape(rd10), color = MaterialTheme.colorScheme.surfaceVariant) {
+      Surface(shape = JmailTokens.current.sRd10, color = MaterialTheme.colorScheme.surfaceVariant) {
         Text(
           if (maxItems != null) "${items.size}/$maxItems" else "${items.size} 项",
           style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -352,7 +350,7 @@ internal fun AdminStringListEditor(
       val shown = items.take(visibleLimit)
       Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         shown.forEachIndexed { idx, entry ->
-          Surface(Modifier.fillMaxWidth(), RoundedCornerShape(rd10), MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)) {
+          Surface(Modifier.fillMaxWidth(), JmailTokens.current.sRd10, MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)) {
             Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 2.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
               Text(entry, Modifier.weight(1f), MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
               IconButton({ err = null; onItemsChange(items.filterIndexed { i, _ -> i != idx }) }, Modifier.size(32.dp), enabled) {

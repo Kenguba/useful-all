@@ -1,7 +1,5 @@
 package asia.jpedu.mail.ui.screens
 
-import asia.jpedu.mail.ui.theme.*
-
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.Animatable
@@ -20,7 +18,6 @@ import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.text.font.FontWeight
@@ -98,6 +95,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import asia.jpedu.mail.ui.theme.JmailTokens
 
 // 滑动分界线设置子页:邮件列表预览(真实列表行样本) + 可拖拽蓝线。
 // 每页独立:页卡=全局默认+7 路由页,点卡后全高线/拇指改绑该页有效值,拖动只写该页键;已配页可恢复跟随全局。
@@ -412,7 +410,7 @@ private fun GlobalSettingsCard(
 ) {
     val onTap = onSelect
     Surface(
-        shape = RoundedCornerShape(rd10),
+        shape = JmailTokens.current.sRd10,
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = if (selected) 6.dp else 0.dp,
         border = if (selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -505,7 +503,7 @@ private fun HotZoneRow(
         modifier = Modifier
             .fillMaxWidth()
             .height(48.dp)
-            .clip(RoundedCornerShape(rd10))
+            .clip(JmailTokens.current.sRd10)
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
             .onGloballyPositioned { val b = it.boundsInWindow(); stripLeft = b.left; onStripRect(b) }
             .pointerInput(enabled) {
@@ -719,7 +717,7 @@ private fun SpringTrial(zeta: Float, omega: Float, onInteractionChange: (Boolean
             .fillMaxWidth()
             .height(48.dp)
             .padding(vertical = 4.dp)
-            .clip(RoundedCornerShape(rd10))
+            .clip(JmailTokens.current.sRd10)
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .onSizeChanged { trackW = it.width.toFloat() }
             .claimDrawerVeto(true, onInteractionChange)
@@ -738,7 +736,7 @@ private fun SpringTrial(zeta: Float, omega: Float, onInteractionChange: (Boolean
                 .offset { IntOffset(offset.value.roundToInt(), 0) }
                 .fillMaxHeight()
                 .fillMaxWidth(0.38f)
-                .clip(RoundedCornerShape(rd10))
+                .clip(JmailTokens.current.sRd10)
                 .background(DrawerAccentBlue),
             contentAlignment = Alignment.Center
         ) {
@@ -808,7 +806,7 @@ private fun SwipeLinePageCard(
 ) {
     val onTap = onSelect
     Surface(
-        shape = RoundedCornerShape(rd10),
+        shape = JmailTokens.current.sRd10,
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = if (selected) 6.dp else 0.dp,
         border = if (selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -835,7 +833,7 @@ private fun SwipeLinePageCard(
                             .align(Alignment.Center)
                             .fillMaxWidth()
                             .padding(horizontal = 12.dp)
-                            .clip(RoundedCornerShape(rd10))
+                            .clip(JmailTokens.current.sRd10)
                             .background(MaterialTheme.colorScheme.surface)
                     ) {
                         HotZoneRow(

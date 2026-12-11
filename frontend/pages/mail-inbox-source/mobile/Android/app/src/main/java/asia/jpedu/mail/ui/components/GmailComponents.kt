@@ -1,7 +1,5 @@
 package asia.jpedu.mail.ui.components
 
-import asia.jpedu.mail.ui.theme.*
-
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -41,7 +39,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -124,6 +121,7 @@ import asia.jpedu.mail.data.model.ParsedMail
 import asia.jpedu.mail.data.parser.MimeMailParser
 import asia.jpedu.mail.ui.theme.AvatarPalette
 import kotlin.math.abs
+import asia.jpedu.mail.ui.theme.JmailTokens
 
 private val AvatarRingBrush = Brush.sweepGradient(
     listOf(Color(0xFF4285F4), Color(0xFF34A853), Color(0xFFFBBC05), Color(0xFFEA4335), Color(0xFF4285F4))
@@ -133,7 +131,7 @@ private val AvatarRingBrush = Brush.sweepGradient(
 fun JmailDialog(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     Dialog(onDismissRequest = onDismiss) {
         Surface(shape = jmailDialogShape(), color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(24.dp), content = content)
+            Column(Modifier.padding(JmailTokens.current.pd24), content = content)
         }
     }
 }
@@ -192,12 +190,12 @@ fun GmailCompactFilterChip(
     val border = if (selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
 
     Surface(
-        shape = RoundedCornerShape(rd10),
+        shape = JmailTokens.current.sRd10,
         color = bgColor,
         border = border,
         modifier = Modifier
             .height(28.dp)
-            .clip(RoundedCornerShape(rd10))
+            .clip(JmailTokens.current.sRd10)
             .clickable(onClick = onClick)
     ) {
         Row(
@@ -292,7 +290,7 @@ fun JmailSearchPillField(
 ) {
     val onSurfaceBg = containerColor == MaterialTheme.colorScheme.surface
     Surface(
-        shape = RoundedCornerShape(rd18),
+        shape = JmailTokens.current.sRd16,
         color = containerColor,
         shadowElevation = if (onSurfaceBg) 0.5.dp else 0.dp,
         tonalElevation = if (onSurfaceBg) 1.dp else 0.dp,
@@ -379,7 +377,7 @@ fun JmailThemeTextField(
             )
         }
         Surface(
-            shape = RoundedCornerShape(if (singleLine) 20.dp else 16.dp),
+            shape = JmailTokens.current.sRd16,
             color = containerColor,
             shadowElevation = if (onSurfaceBg) 0.5.dp else 0.dp,
             tonalElevation = if (onSurfaceBg) 1.dp else 0.dp,
@@ -734,13 +732,13 @@ fun MailListRow(
     val subjectWeight = if (mail.isUnread) FontWeight.SemiBold else FontWeight.Normal
 
     Surface(
-        shape = RoundedCornerShape(rd16),
+        shape = JmailTokens.current.sRd16,
         color = cardBg,
         tonalElevation = if (isSelected) 2.dp else 0.dp,
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 10.dp, vertical = 3.dp)
-            .clip(RoundedCornerShape(rd16))
+            .clip(JmailTokens.current.sRd16)
             .then(if (sampleMode) Modifier else Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick))
     ) {
         Row(
@@ -880,7 +878,7 @@ fun MailListRow(
                         val previewAtts = mail.attachments.take(2)
                         previewAtts.forEach { att ->
                             Surface(
-                                shape = RoundedCornerShape(rd16),
+                                shape = JmailTokens.current.sRd16,
                                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
                                 modifier = Modifier.weight(1f, fill = false)
                             ) {
@@ -907,7 +905,7 @@ fun MailListRow(
                         }
                         if (mail.attachments.size > 2) {
                             Surface(
-                                shape = RoundedCornerShape(rd16),
+                                shape = JmailTokens.current.sRd16,
                                 color = MaterialTheme.colorScheme.surfaceVariant
                             ) {
                                 Text(
@@ -944,12 +942,12 @@ fun MailboxListRow(
     }
 
     Surface(
-        shape = RoundedCornerShape(rd16),
+        shape = JmailTokens.current.sRd16,
         color = MaterialTheme.colorScheme.surface,
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 10.dp, vertical = 3.dp)
-            .clip(RoundedCornerShape(rd16))
+            .clip(JmailTokens.current.sRd16)
             .clickable(onClick = onClick)
     ) {
         Row(
@@ -1082,7 +1080,6 @@ fun MailboxListRow(
     }
 }
 
-private val JmailMenuShape = RoundedCornerShape(rd24)
 private val JmailMenuHairline = 0.5.dp
 private val M3DropdownVerticalPadding = 8.dp
 
@@ -1114,7 +1111,7 @@ fun JmailDropdownMenu(
             .cropDropdownVerticalPadding(),
         offset = offset,
         scrollState = scrollState,
-        shape = JmailMenuShape,
+        shape = JmailTokens.current.sRd24,
         containerColor = if (isDark) cs.surfaceVariant else Color.White,
         tonalElevation = 0.dp,
         shadowElevation = 8.dp,
@@ -1192,7 +1189,7 @@ fun JmailSnackbarHost(
             modifier = Modifier
                 .fillMaxWidth()
                 .defaultMinSize(minHeight = 48.dp),
-            shape = RoundedCornerShape(rd6),
+            shape = JmailTokens.current.sRd6,
             color = MaterialTheme.colorScheme.inverseSurface,
             contentColor = MaterialTheme.colorScheme.inverseOnSurface,
             tonalElevation = 0.dp,

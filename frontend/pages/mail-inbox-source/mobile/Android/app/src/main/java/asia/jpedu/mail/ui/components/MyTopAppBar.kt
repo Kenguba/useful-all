@@ -48,13 +48,13 @@ fun MyTopAppBar(
                 .fillMaxWidth()
                 .background(containerColor)
                 .statusBarsPadding()
-                .height(ht44)
+                .height(JmailTokens.current.ht44)
                 .padding(horizontal = 4.dp)
         ) {
             IconButton(onClick = onBack) {
                 Icon(imageVector = backIcon, contentDescription = backDescription)
             }
-            Spacer(modifier = Modifier.width(spBar))
+            Spacer(modifier = Modifier.width(JmailTokens.current.spBar))
             if (title.isNotEmpty()) {
                 Text(
                     text = title,
