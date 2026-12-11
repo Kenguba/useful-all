@@ -481,6 +481,7 @@
       transition: opacity 0.26s var(--ease-smooth),
                   transform 0.3s var(--ease-spring);
     }
+@media (max-width:640px){[data-mod="2fa"] .theme-popover-panel{width:calc(100vw - 28px)}}
 [data-mod="2fa"][data-dark="true"] .theme-popover-panel{
       background: rgba(21, 31, 50, 0.96);
       border-color: rgba(255, 255, 255, 0.12);

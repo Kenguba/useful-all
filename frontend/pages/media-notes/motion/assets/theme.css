@@ -98,6 +98,7 @@ h1, h2, h3, .sec-h, .f-h1, .pack-h h3, .d-head h2 { font-weight: 500; }
   overscroll-behavior: none;
   transition: opacity var(--du-n) var(--ez), transform var(--du-n) var(--ez-s);
 }
+@media (max-width:640px){.theme-popover-panel{width:calc(100vw - 36px)}}
 .theme-popover-panel.open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
 :root[data-theme="dark"] .theme-popover-panel { background: rgba(21, 31, 50, .94); border-color: rgba(255, 255, 255, .12); }
 :root[data-mode="black"] .theme-popover-panel { background: rgba(28, 28, 30, .97); border-color: #38383A; }

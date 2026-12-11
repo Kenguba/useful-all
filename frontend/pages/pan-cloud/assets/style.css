@@ -59,6 +59,7 @@ button{font-family:inherit;cursor:pointer}
 [data-mode="black"] body{background-color:#000000;background-image:none}
 /* 十二套：纯黑浮层按苹果 elevated——面板 #1C1C1E、行 #2C2C2E、边框 #38383A，选中描边保留主题色 */
 html[data-mode="black"] .theme-popover-panel{background:rgba(28,28,30,.97);border-color:#38383A}
+@media (max-width:640px){.theme-popover-panel{width:calc(100vw - 40px);max-width:calc(100vw - 40px)}}@media (max-width:560px){.theme-popover-panel{width:calc(100vw - 24px);max-width:calc(100vw - 24px)}}
 html[data-mode="black"] .theme-swatch-item{background:#2C2C2E}
 html[data-mode="black"] .theme-swatch-item.active{background:#2C2C2E}
 html[data-mode="black"] .floating-contact-dock{background:rgba(28,28,30,.97);box-shadow:-2px 6px 24px -2px rgba(0,0,0,.5),-2px 2px 12px rgba(0,0,0,.45)}

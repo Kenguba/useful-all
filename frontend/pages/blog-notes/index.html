@@ -763,6 +763,7 @@
     .ipc-backdrop.open{opacity:1;pointer-events:auto}
     html.dark .ipc-backdrop{background:rgba(3,7,18,.9)}
     .theme-popover-panel{position:absolute;top:64px;right:18px;width:min(360px,calc(100vw - 24px));background:rgba(255,255,255,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.9);border-radius:22px;padding:14px;box-shadow:0 20px 40px -10px rgba(15,23,42,.18);z-index:101;opacity:0;pointer-events:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+@media (max-width:640px){.theme-popover-panel{width:calc(100vw - 36px)}}
     html.dark .theme-popover-panel{background:rgba(21,31,50,.94);border-color:rgba(255,255,255,.12)}
     @media (min-width:640px){.theme-popover-panel{right:24px}}
     .theme-popover-panel.open{opacity:1;pointer-events:auto}

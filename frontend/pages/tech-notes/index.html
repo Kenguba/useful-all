@@ -367,6 +367,7 @@ body.ipc-lock .brand{color:#F8FAFC}
 .ipc-backdrop.open{opacity:1;pointer-events:auto}
 html:not([data-mode="light"]) .ipc-backdrop{background:rgba(3,7,18,.9)}
 .theme-popover-panel{line-height:1.45;position:absolute;top:64px;right:18px;max-height:calc(100dvh - 78px);overflow-y:auto;overscroll-behavior:none;width:min(360px,calc(100vw - 24px));background:rgba(255,255,255,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.9);border-radius:22px;padding:14px;box-shadow:0 20px 40px -10px rgba(15,23,42,.18);z-index:111;opacity:0;pointer-events:none}
+@media (max-width:640px){.theme-popover-panel{width:calc(100vw - 36px)}}
 .theme-popover-panel.open{opacity:1;pointer-events:auto}
 html[data-mode="dark"] .theme-popover-panel{background:rgba(21,31,50,.94);border-color:rgba(255,255,255,.12)}
 html[data-mode="black"] .theme-popover-panel{background:rgba(28,28,30,.97);border-color:#38383A}
