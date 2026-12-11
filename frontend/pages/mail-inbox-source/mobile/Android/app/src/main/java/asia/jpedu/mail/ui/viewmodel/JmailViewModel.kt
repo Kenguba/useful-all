@@ -25,6 +25,7 @@ import asia.jpedu.mail.data.model.AdminUserBoundAddressDto
 import asia.jpedu.mail.data.model.AdminUserItemDto
 import asia.jpedu.mail.data.model.AdminSettingsSlot
 import asia.jpedu.mail.data.model.AdminStatisticsResponse
+import asia.jpedu.mail.data.model.AdminStorageInfo
 import asia.jpedu.mail.data.model.AdminUserSettingsForm
 import asia.jpedu.mail.data.model.AppPreferences
 import asia.jpedu.mail.data.model.AuthMode
@@ -46,6 +47,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -127,6 +130,7 @@ data class JmailUiState(
     val sendBalance: Int? = null,
     val requestingSendAccess: Boolean = false,
     val adminStatistics: AdminStatisticsResponse? = null,
+    val adminStorage: AdminStorageInfo? = null,
     val adminStatisticsLoading: Boolean = false,
 
     val currentTab: MainTab = MainTab.ALL_MAILS,
@@ -637,6 +641,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 addresses = savedAddrs,
                 addressesTotal = savedAddrs.size,
                 adminStatistics = null,
+                adminStorage = null,
                 adminStatisticsLoading = false,
                 senderBalances = emptyList(),
                 senderBalancesLoading = false,
@@ -1943,16 +1948,10 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         if (userInitiated) _uiState.update { it.copy(adminStatisticsLoading = true) }
         adminStatsJob = viewModelScope.launch {
             try {
-                repository.fetchAdminStatistics()
-                    .onSuccess { stats ->
-                        if (epoch != sessionEpoch) return@onSuccess
-                        _uiState.update { it.copy(adminStatistics = stats) }
-                    }
-                    .onFailure { err ->
-                        if (epoch == sessionEpoch && userInitiated) {
-                            _uiState.update { it.toast(err.message ?: "刷新统计失败") }
-                        }
-                    }
+                val (sr, st) = coroutineScope { val a = async { repository.fetchAdminStatistics() }; val b = async { repository.fetchAdminStorageInfo() }; a.await() to b.await() }
+                if (epoch != sessionEpoch) return@launch
+                sr.onSuccess { v -> _uiState.update { it.copy(adminStatistics = v) } }.onFailure { e -> if (userInitiated) _uiState.update { it.toast(e.message ?: "刷新统计失败") } }
+                st.onSuccess { v -> _uiState.update { it.copy(adminStorage = v) } }
             } finally {
                 if (epoch == sessionEpoch && userInitiated) {
                     _uiState.update { it.copy(adminStatisticsLoading = false) }

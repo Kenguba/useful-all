@@ -137,6 +137,8 @@ interface JmailApiService {
 
     @GET("admin/statistics")
     suspend fun getAdminStatistics(): Response<AdminStatisticsResponse>
+    @GET("admin/db_version") suspend fun getAdminDbVersion(): Response<JsonObject>
+    @GET("admin/config/d1_storage_plan") suspend fun getAdminStoragePlan(): Response<JsonObject>
 
     @GET("admin/address_sender")
     suspend fun getAdminAddressSenders(

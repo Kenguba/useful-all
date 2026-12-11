@@ -160,6 +160,7 @@ data class AdminStatisticsResponse(
     @SerializedName(value = "activeAddressCount30d", alternate = ["active_address_count_30d"])
     val activeAddressCount30d: Int? = null
 )
+data class AdminStorageInfo(val used: Long, val limit: Long?, val plan: String?)
 
 data class AddressSenderListResponse(
     val results: List<AddressSenderDto> = emptyList(),

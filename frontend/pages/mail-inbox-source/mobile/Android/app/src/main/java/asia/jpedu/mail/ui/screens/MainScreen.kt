@@ -8,6 +8,7 @@ import android.webkit.WebView
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Download
@@ -99,6 +100,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
@@ -173,6 +175,7 @@ import asia.jpedu.mail.data.local.SessionData
 import asia.jpedu.mail.data.model.AddressItemDto
 import asia.jpedu.mail.data.model.AddressSenderDto
 import asia.jpedu.mail.data.model.AdminStatisticsResponse
+import asia.jpedu.mail.data.model.AdminStorageInfo
 import asia.jpedu.mail.data.model.AppPreferences
 import asia.jpedu.mail.data.model.AuthMode
 import asia.jpedu.mail.data.model.DefaultMailView
@@ -2973,6 +2976,8 @@ private fun AccountPanelDialog(
                 }
             }
 
+            if (isAdmin) { Spacer(Modifier.height(12.dp)); AdminStorageCard(state.adminStorage, state.adminStatisticsLoading) }
+
             Spacer(modifier = Modifier.height(12.dp))
 
             // Card 3: Real server statistics (Admin) or send balance (JWT)
@@ -3031,6 +3036,31 @@ private fun AccountPanelDialog(
     }
 }
 
+private fun fmtBytes(b: Long): String {
+    if (b <= 0L) return "0 B"
+    val u = arrayOf("B", "KB", "MB", "GB", "TB"); var v = b.toDouble(); var i = 0
+    while (v >= 1024.0 && i < 4) { v /= 1024.0; i++ }
+    return String.format(Locale.US, if (v >= 100) "%.0f %s" else if (v >= 10) "%.1f %s" else "%.2f %s", v, u[i])
+}
+@Composable
+private fun AdminStorageCard(st: AdminStorageInfo?, loading: Boolean) {
+    val lim = st?.limit?.takeIf { it > 0L }; val pct = if (st != null && lim != null) st.used * 100.0 / lim else null
+    val cs = MaterialTheme.colorScheme; val ty = MaterialTheme.typography
+    val bar = when { pct == null -> cs.primary; pct >= 90 -> cs.error; pct >= 75 -> Color(0xFFE37400); else -> cs.primary }
+    Surface(shape = JmailTokens.current.sRd28, color = cs.surface, modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(imageVector = Icons.Default.Cloud, contentDescription = null, modifier = Modifier.size(20.dp), tint = bar)
+                Text(text = "全站 D1 存储", modifier = Modifier.weight(1f), color = cs.onSurface, style = ty.titleSmall)
+                Text(text = pct?.let { String.format(Locale.US, "%.1f%%", it) } ?: if (st != null) "未设套餐" else if (loading) "获取中..." else "暂不可用", color = if (pct != null) bar else cs.onSurfaceVariant, style = ty.labelMedium)
+            }
+            if (st != null && lim != null && pct != null) {
+                LinearProgressIndicator(progress = { (pct / 100.0).toFloat().coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape), color = bar, trackColor = cs.surfaceVariant)
+                Text(text = "已用 ${fmtBytes(st.used)} / ${fmtBytes(lim)} (${if (st.plan == "paid") "Paid" else "Free"})", color = cs.onSurfaceVariant, style = ty.bodySmall)
+            } else if (st != null) Text(text = "全站数据库占用：${fmtBytes(st.used)}", color = cs.onSurfaceVariant, style = ty.bodySmall)
+        }
+    }
+}
 @Composable
 private fun ManageAccountsScreen(
     state: JmailUiState,

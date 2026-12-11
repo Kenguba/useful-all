@@ -16,6 +16,7 @@ import asia.jpedu.mail.data.model.AdminResetUserPasswordRequest
 import asia.jpedu.mail.data.model.AdminUserBoundAddressDto
 import asia.jpedu.mail.data.model.AdminUsersPageResponse
 import asia.jpedu.mail.data.model.AdminStatisticsResponse
+import asia.jpedu.mail.data.model.AdminStorageInfo
 import asia.jpedu.mail.data.model.AdminUserSettingsForm
 import asia.jpedu.mail.data.model.AppPreferences
 import asia.jpedu.mail.data.model.AuthMode
@@ -40,6 +41,8 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import retrofit2.Response
 import java.io.File
@@ -424,6 +427,18 @@ class JmailRepository(private val sessionStore: SessionStore) {
             }
             res.body()!!
         }
+    }
+    suspend fun fetchAdminStorageInfo(): Result<AdminStorageInfo?> = withContext(Dispatchers.IO) {
+        try { coroutineScope {
+            val db = async { api.getAdminDbVersion() }
+            val pl = async { try { api.getAdminStoragePlan() } catch (e: CancellationException) { throw e } catch (_: Throwable) { null } }
+            val r = db.await()
+            if (!r.isSuccessful) throw IllegalStateException(parseError(r, "存储查询失败"))
+            val u = r.body()?.get("database_size")?.takeIf { it.isJsonPrimitive }?.asString?.toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 }?.toLong() ?: return@coroutineScope Result.success(null)
+            val p = pl.await()?.takeIf { it.isSuccessful }?.body()?.get("value")?.takeIf { it.isJsonPrimitive }?.asString?.trim()?.lowercase(java.util.Locale.ROOT)
+            val l = when (p) { "free" -> 524288000L; "paid" -> 10737418240L; else -> null }
+            Result.success(AdminStorageInfo(u, l, if (l != null) p else null))
+        } } catch (e: CancellationException) { throw e } catch (e: Throwable) { Result.failure(e) }
     }
 
     suspend fun fetchMails(
