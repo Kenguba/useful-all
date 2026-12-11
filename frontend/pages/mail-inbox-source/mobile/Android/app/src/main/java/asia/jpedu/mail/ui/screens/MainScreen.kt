@@ -2892,27 +2892,37 @@ private fun AccountIdentityColumn(
 }
 
 @Composable
-private fun JBrandBadgeIcon(sizeDp: androidx.compose.ui.unit.Dp = 20.dp) {
+private fun JBrandBadgeIcon(sizeDp: Dp = 20.dp) {
+    val hookPath = remember { Path() }
     Canvas(modifier = Modifier.size(sizeDp)) {
         val w = size.width
         val h = size.height
-        val sw = w * 0.14f
-        val xMid = w * 0.59f
-        val yTop = h * 0.20f
-        val arcD = w * 0.36f
-        val stroke = Stroke(width = sw, cap = StrokeCap.Round)
-        drawArc(
-            color = Color(0xFF34A853),
-            startAngle = 0f,
-            sweepAngle = 155f,
-            useCenter = false,
-            topLeft = Offset(xMid - arcD, h * 0.44f),
-            size = Size(arcD, arcD),
-            style = stroke
+        val sw = w * 0.19f
+        val xMid = w * 0.55f
+        val yTop = h * 0.185f
+        val arcR = w * 0.185f
+        val yArcC = h * 0.635f
+        val brush = Brush.sweepGradient(
+            0.00f to Color(0xFF4285F4),
+            0.36f to Color(0xFF4285F4),
+            0.47f to Color(0xFF34A853),
+            0.60f to Color(0xFFFBBC05),
+            0.76f to Color(0xFFEA4335),
+            0.92f to Color(0xFFEA4335),
+            1.00f to Color(0xFF4285F4),
+            center = Offset(w * 0.72f, h * 0.54f)
         )
-        drawLine(Color(0xFF4285F4), Offset(xMid, yTop + h * 0.04f), Offset(xMid, h * 0.62f), strokeWidth = sw, cap = StrokeCap.Round)
-        drawLine(Color(0xFFEA4335), Offset(w * 0.30f, yTop), Offset(xMid, yTop), strokeWidth = sw, cap = StrokeCap.Round)
-        drawLine(Color(0xFFFBBC05), Offset(xMid, yTop), Offset(w * 0.89f, yTop), strokeWidth = sw, cap = StrokeCap.Round)
+        hookPath.reset()
+        hookPath.moveTo(xMid, yTop)
+        hookPath.lineTo(xMid, yArcC)
+        hookPath.arcTo(
+            rect = Rect(xMid - arcR * 2f, yArcC - arcR, xMid, yArcC + arcR),
+            startAngleDegrees = 0f,
+            sweepAngleDegrees = 162f,
+            forceMoveTo = false
+        )
+        drawPath(path = hookPath, brush = brush, style = Stroke(width = sw, cap = StrokeCap.Butt))
+        drawLine(brush = brush, start = Offset(w * 0.25f, yTop), end = Offset(w * 0.89f, yTop), strokeWidth = sw, cap = StrokeCap.Butt)
     }
 }
 
