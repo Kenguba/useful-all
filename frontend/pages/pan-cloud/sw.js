@@ -11,7 +11,7 @@ const SHELL = [
   "./resource/",
   "./app/",
   "./friend-links/apply/",
-  "./assets/style.css?v=20261208a",
+  "./assets/style.css?v=20261211a",
   "./assets/config.js",
   "./assets/theme.js?v=20261120b",
   "./assets/app.js?v=20261120b",

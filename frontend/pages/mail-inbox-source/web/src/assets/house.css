@@ -253,9 +253,10 @@ body {
     pointer-events: auto;
 }
 
-body.ipc-lock .brand-text {
-    color: #F8FAFC;
-}
+/* 12色面板打开态第一行整行在蒙层上（ken 2026-12-11 定版照 ip 图二）：蒙层98<底带99<面板101<第一行102，面板紧贴第一行下方 */
+.mail-brand { position: relative; z-index: 102; }
+.mail-topbar:has(.ipc-panel.open)::before { content: ""; position: fixed; inset: 0 0 auto; height: 62px; background: var(--page-bg); z-index: 99; }
+
 
 
 /* 纯黑态苹果阶梯表面套（与全站统一口径一致）：底 #000、卡面 #1C1C1E、子面/药丸 #2C2C2E、边框 #38383A、
@@ -286,7 +287,7 @@ body.ipc-lock {
     -webkit-user-select: none;
     -webkit-touch-callout: none;
     position: absolute;
-    top: 52px;
+    top: 48px;
     left: 0;
     right: 0;
     margin: 0 auto;

@@ -301,6 +301,9 @@ button,a,[role="button"]{-webkit-touch-callout:none;user-select:none}
       opacity: 1;
       pointer-events: auto;
     }
+    /* 12色面板打开态第一行整行在蒙层上（ken 2026-12-11 定版照 ip 图二）：蒙层98<底带99<面板101<第一行102 */
+    .hero-header:has(.theme-popover-panel.open)::before{content:"";position:absolute;inset:0 0 auto;height:62px;background:var(--hero-bg-base);z-index:99}
+    .brand-tag,.lang-pill-btn{position:relative;z-index:102}
 [data-dark="true"] .theme-panel-backdrop{background:rgba(3,7,18,.9)}
 
     .theme-popover-panel{
