@@ -50,6 +50,11 @@ class CloudBackupClient(
         CloudBackupPayload(obj.optString("key").ifBlank { key }, data)
     }
 
+    suspend fun deleteByKey(key: String): Result<Unit> = safeIo {
+        val enc = URLEncoder.encode(key, "UTF-8")
+        execJson(reqBuilder("${rootUrl()}/api/backup?key=$enc").delete().build())
+    }
+
     private suspend inline fun <T> safeIo(crossinline block: () -> T): Result<T> = withContext(Dispatchers.IO) {
         try { Result.success(block()) }
         catch (e: CancellationException) { throw e }
@@ -66,6 +71,7 @@ class CloudBackupClient(
                 val msg = when (r.code) {
                     401, 403 -> "云端鉴权失败，请检查备份密钥"
                     404 -> "该账号在云端暂无备份"
+                    405 -> "服务端暂未开放删除备份接口(HTTP 405)"
                     413 -> "配置数据超过云端大小限制"
                     else -> parsed?.optString("error")?.takeIf { it.isNotBlank() } ?: "云端异常(HTTP ${r.code})"
                 }

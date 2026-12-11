@@ -16,6 +16,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -93,6 +94,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
@@ -113,10 +115,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import asia.jpedu.mail.ui.theme.jmailDialogShape
 import asia.jpedu.mail.data.model.AddressItemDto
 import asia.jpedu.mail.data.model.ParsedMail
@@ -130,11 +136,109 @@ private val AvatarRingBrush = Brush.sweepGradient(
 )
 
 @Composable
-fun JmailDialog(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    Dialog(onDismissRequest = onDismiss) {
-        Surface(shape = jmailDialogShape(), color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(JmailTokens.current.pd24), content = content)
+fun JmailDialog(
+    onDismiss: () -> Unit,
+    snackbarHostState: SnackbarHostState? = null,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    if (snackbarHostState == null) {
+        Dialog(onDismissRequest = onDismiss) {
+            Surface(shape = jmailDialogShape(), color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(JmailTokens.current.pd24), content = content)
+            }
         }
+    } else {
+        Dialog(
+            onDismissRequest = onDismiss,
+            properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+        ) {
+            Box(
+                Modifier.fillMaxSize().clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onDismiss
+                )
+            ) {
+                Surface(
+                    shape = jmailDialogShape(),
+                    color = MaterialTheme.colorScheme.background,
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .padding(horizontal = 24.dp)
+                        .fillMaxWidth()
+                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = {})
+                ) {
+                    Column(Modifier.padding(JmailTokens.current.pd24), content = content)
+                }
+                JmailSnackbarHost(
+                    hostState = snackbarHostState,
+                    modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
+                )
+            }
+        }
+    }
+}
+
+class DeferredDeleteController<T, K>(
+    private val scope: CoroutineScope,
+    private val keyOf: (T) -> K,
+    private val undoWindowMs: Long = 4500L,
+    private val onPendingChanged: (Set<K>) -> Unit,
+    private val onCommit: suspend (List<T>) -> Result<Unit>,
+    private val onShowUndo: (Int) -> Unit,
+    private val onRestored: (String) -> Unit
+) {
+    private val pending = LinkedHashMap<K, T>()
+    private val committing = mutableSetOf<K>()
+    private var timerJob: Job? = null
+
+    private fun emitPending() = onPendingChanged(pending.keys + committing)
+
+    fun delete(item: T) {
+        pending[keyOf(item)] = item
+        emitPending()
+        onShowUndo(pending.size)
+        timerJob?.cancel()
+        timerJob = scope.launch {
+            delay(undoWindowMs)
+            flushNow()
+        }
+    }
+
+    fun undo(): Boolean {
+        if (pending.isEmpty()) return false
+        timerJob?.cancel()
+        timerJob = null
+        pending.clear()
+        emitPending()
+        onRestored("已撤销删除")
+        return true
+    }
+
+    fun flushNow() {
+        timerJob?.cancel()
+        timerJob = null
+        if (pending.isEmpty()) return
+        val batch = pending.values.toList()
+        val keys = batch.map(keyOf)
+        pending.clear()
+        committing.addAll(keys)
+        emitPending()
+        scope.launch {
+            val res = onCommit(batch)
+            committing.removeAll(keys.toSet())
+            emitPending()
+            res.onFailure { e -> onRestored("删除失败：${e.message ?: "网络异常"}，已恢复") }
+        }
+    }
+
+    fun clear() {
+        timerJob?.cancel()
+        timerJob = null
+        if (pending.isEmpty() && committing.isEmpty()) return
+        pending.clear()
+        committing.clear()
+        onPendingChanged(emptySet())
     }
 }
 
@@ -526,39 +630,40 @@ fun SelectionTopBar(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SwipeableMailListRow(
-    mail: ParsedMail,
-    isStarred: Boolean,
-    isSelected: Boolean,
-    isSelectionMode: Boolean,
-    onClick: () -> Unit,
-    onLongClick: () -> Unit,
-    onAvatarClick: () -> Unit,
-    onStarClick: () -> Unit,
+fun JmailSwipeActionRow(
+    itemKey: Any,
     onSwipeDelete: () -> Unit,
-    menuContent: (@Composable (dismiss: () -> Unit) -> Unit)? = null,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     slideOutOnDelete: Boolean = true,
     resetSignal: Int = 0,
-    modifier: Modifier = Modifier
+    onSwipeStartToEnd: (() -> Unit)? = null,
+    startToEndIcon: ImageVector? = null,
+    startToEndDescription: String = "",
+    startToEndColor: Color = Color(0xFF316A35),
+    pillShape: Shape = CircleShape,
+    padH: Dp = 10.dp,
+    padV: Dp = 3.dp,
+    content: @Composable () -> Unit
 ) {
     val latestSlideOut by rememberUpdatedState(slideOutOnDelete)
-    val latestOnStarClick by rememberUpdatedState(onStarClick)
+    val latestOnStartToEnd by rememberUpdatedState(onSwipeStartToEnd)
     val latestOnDelete by rememberUpdatedState(onSwipeDelete)
 
-    var isDismissed by remember(mail.id) { mutableStateOf(false) }
-    var deleteDispatched by remember(mail.id) { mutableStateOf(false) }
-    var lastResetSignal by remember(mail.id) { mutableStateOf(resetSignal) }
+    var isDismissed by remember(itemKey) { mutableStateOf(false) }
+    var deleteDispatched by remember(itemKey) { mutableStateOf(false) }
+    var lastResetSignal by remember(itemKey) { mutableStateOf(resetSignal) }
 
     val haptic = LocalHapticFeedback.current
     val density = LocalDensity.current
 
-    val dismissState = remember(mail.id, density) {
+    val dismissState = remember(itemKey, density) {
         SwipeToDismissBoxState(
             initialValue = SwipeToDismissBoxValue.Settled,
             density = density,
             confirmValueChange = { value ->
                 when (value) {
-                    SwipeToDismissBoxValue.StartToEnd -> { latestOnStarClick(); false }
+                    SwipeToDismissBoxValue.StartToEnd -> { latestOnStartToEnd?.invoke(); false }
                     SwipeToDismissBoxValue.EndToStart -> if (latestSlideOut) true else { latestOnDelete(); false }
                     SwipeToDismissBoxValue.Settled -> true
                 }
@@ -573,7 +678,7 @@ fun SwipeableMailListRow(
     }
     val thresholdCrossed by remember(dismissState) {
         derivedStateOf {
-            dismissState.targetValue == SwipeToDismissBoxValue.StartToEnd ||
+            (dismissState.targetValue == SwipeToDismissBoxValue.StartToEnd && latestOnStartToEnd != null) ||
                 dismissState.targetValue == SwipeToDismissBoxValue.EndToStart
         }
     }
@@ -624,9 +729,8 @@ fun SwipeableMailListRow(
     }
 
     val deleteBgColor = if (isDark) Color(0xFFB3261E) else Color(0xFFD93025)
-    val starBgColor = Color(0xFF316A35)
-    val padHPx = with(density) { 10.dp.roundToPx() }
-    val padVPx = with(density) { 3.dp.roundToPx() }
+    val padHPx = with(density) { padH.roundToPx() }
+    val padVPx = with(density) { padV.roundToPx() }
     val gapPx = with(density) { 6.dp.roundToPx() }
     val fadeRangePx = with(density) { 24.dp.toPx() }.coerceAtLeast(1f)
 
@@ -638,19 +742,19 @@ fun SwipeableMailListRow(
     ) {
         SwipeToDismissBox(
             state = dismissState,
-            enableDismissFromStartToEnd = !isSelectionMode,
-            enableDismissFromEndToStart = !isSelectionMode,
-            gesturesEnabled = !isSelectionMode,
+            enableDismissFromStartToEnd = enabled && onSwipeStartToEnd != null,
+            enableDismissFromEndToStart = enabled,
+            gesturesEnabled = enabled,
             backgroundContent = {
                 val isDelete = swipeDirection == SwipeToDismissBoxValue.EndToStart
-                val isStar = swipeDirection == SwipeToDismissBoxValue.StartToEnd
+                val isStart = swipeDirection == SwipeToDismissBoxValue.StartToEnd && startToEndIcon != null
                 val pillColor = when {
                     isDelete -> deleteBgColor
-                    isStar -> starBgColor
+                    isStart -> startToEndColor
                     else -> Color.Transparent
                 }
                 Box(modifier = Modifier.fillMaxSize()) {
-                    if (isDelete || isStar) {
+                    if (isDelete || isStart) {
                         Box(
                             modifier = Modifier
                                 .layout { measurable, constraints ->
@@ -662,23 +766,19 @@ fun SwipeableMailListRow(
                                     val placeable = measurable.measure(Constraints.fixed(pillW, pillH))
                                     layout(constraints.maxWidth, constraints.maxHeight) {
                                         if (pillW > 0) {
-                                            val x = if (offsetPx >= 0f) {
-                                                padHPx
-                                            } else {
-                                                constraints.maxWidth - padHPx - pillW
-                                            }
+                                            val x = if (offsetPx >= 0f) padHPx else constraints.maxWidth - padHPx - pillW
                                             placeable.placeRelative(x, padVPx)
                                         }
                                     }
                                 }
-                                .clip(CircleShape)
+                                .clip(pillShape)
                                 .clipToBounds()
                                 .background(pillColor),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = if (isDelete) Icons.Default.DeleteOutline else if (isStarred) Icons.Default.StarBorder else Icons.Default.Star,
-                                contentDescription = if (isDelete) "滑动删除" else if (isStarred) "取消星标" else "添加星标",
+                                imageVector = if (isDelete) Icons.Default.DeleteOutline else startToEndIcon!!,
+                                contentDescription = if (isDelete) "滑动删除" else startToEndDescription,
                                 tint = Color.White,
                                 modifier = Modifier
                                     .requiredSize(22.dp)
@@ -696,18 +796,49 @@ fun SwipeableMailListRow(
                 }
             }
         ) {
-            MailListRow(
-                mail = mail,
-                isStarred = isStarred,
-                isSelected = isSelected,
-                isSelectionMode = isSelectionMode,
-                onClick = onClick,
-                onLongClick = onLongClick,
-                onAvatarClick = onAvatarClick,
-                onStarClick = onStarClick,
-                menuContent = menuContent
-            )
+            content()
         }
+    }
+}
+
+@Composable
+fun SwipeableMailListRow(
+    mail: ParsedMail,
+    isStarred: Boolean,
+    isSelected: Boolean,
+    isSelectionMode: Boolean,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    onAvatarClick: () -> Unit,
+    onStarClick: () -> Unit,
+    onSwipeDelete: () -> Unit,
+    menuContent: (@Composable (dismiss: () -> Unit) -> Unit)? = null,
+    slideOutOnDelete: Boolean = true,
+    resetSignal: Int = 0,
+    modifier: Modifier = Modifier
+) {
+    JmailSwipeActionRow(
+        itemKey = mail.id,
+        onSwipeDelete = onSwipeDelete,
+        modifier = modifier,
+        enabled = !isSelectionMode,
+        slideOutOnDelete = slideOutOnDelete,
+        resetSignal = resetSignal,
+        onSwipeStartToEnd = onStarClick,
+        startToEndIcon = if (isStarred) Icons.Default.StarBorder else Icons.Default.Star,
+        startToEndDescription = if (isStarred) "取消星标" else "添加星标"
+    ) {
+        MailListRow(
+            mail = mail,
+            isStarred = isStarred,
+            isSelected = isSelected,
+            isSelectionMode = isSelectionMode,
+            onClick = onClick,
+            onLongClick = onLongClick,
+            onAvatarClick = onAvatarClick,
+            onStarClick = onStarClick,
+            menuContent = menuContent
+        )
     }
 }
 

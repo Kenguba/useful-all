@@ -130,6 +130,7 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -211,6 +212,7 @@ import asia.jpedu.mail.ui.components.JmailDropdownMenuItem
 import asia.jpedu.mail.ui.components.JmailMenuDivider
 import asia.jpedu.mail.ui.components.JmailSearchPillField
 import asia.jpedu.mail.ui.components.JmailSnackbarHost
+import asia.jpedu.mail.ui.components.JmailSwipeActionRow
 import asia.jpedu.mail.ui.components.JmailThemeTextField
 import asia.jpedu.mail.ui.components.MailboxListRow
 import asia.jpedu.mail.ui.components.SelectionTopBar
@@ -2348,7 +2350,7 @@ private fun SettingsScreen(
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { JmailSnackbarHost(snackbarHostState) },
+        snackbarHost = { if (!showCloudListDialog) JmailSnackbarHost(snackbarHostState) },
         topBar = {
             MyTopAppBar(
                 title = "设置",
@@ -2589,7 +2591,8 @@ private fun SettingsScreen(
     if (showCloudListDialog) {
         val cs = MaterialTheme.colorScheme
         val tk = JmailTokens.current
-        JmailDialog(onDismiss = { showCloudListDialog = false }) {
+        val visibleCloudItems = state.cloudBackupItems.filterNot { it.key in state.pendingCloudDeleteKeys }
+        JmailDialog(onDismiss = { showCloudListDialog = false }, snackbarHostState = snackbarHostState) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Surface(shape = tk.sRd16, color = cs.secondaryContainer, modifier = Modifier.size(48.dp)) {
                     Box(contentAlignment = Alignment.Center) {
@@ -2608,43 +2611,54 @@ private fun SettingsScreen(
                     CircularProgressIndicator(Modifier.size(26.dp), strokeWidth = 2.dp, color = cs.primary)
                 }
                 state.cloudBackupError != null -> Text(state.cloudBackupError, style = MaterialTheme.typography.bodySmall, color = cs.error, modifier = Modifier.padding(vertical = 8.dp))
-                state.cloudBackupItems.isEmpty() -> Text("云端暂无该账号的备份记录", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
+                visibleCloudItems.isEmpty() -> Text("云端暂无该账号的备份记录", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
                 else -> {
                     Column(Modifier.fillMaxWidth().heightIn(max = 260.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        state.cloudBackupItems.forEachIndexed { idx, item ->
-                            val isLatest = idx == 0
-                            val lbl = if (item.timestampMs > 0L) timeFmt.format(Date(item.timestampMs)) else item.key
-                            Surface(
-                                shape = tk.sRd18,
-                                color = if (isLatest) cs.secondaryContainer else cs.surface,
-                                border = if (isLatest) null else BorderStroke(1.dp, cs.outlineVariant),
-                                modifier = Modifier.fillMaxWidth().clip(tk.sRd18).clickable(enabled = !state.cloudBackupBusy) {
-                                    viewModel.fetchCloudBackupForPreview(item.key) { raw, prev ->
-                                        showCloudListDialog = false; pendingImportPayload = raw; pendingImportPreview = prev; pendingImportSource = "云端备份"
-                                    }
-                                }
-                            ) {
-                                Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    Box(Modifier.size(9.dp).clip(CircleShape).background(if (isLatest) cs.primary else cs.outlineVariant))
-                                    Column(Modifier.weight(1f)) {
-                                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                            Text(lbl, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, color = if (isLatest) cs.onSecondaryContainer else cs.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                                            if (isLatest) {
-                                                Box(Modifier.clip(CircleShape).background(cs.primary).padding(horizontal = 8.dp, vertical = 2.dp)) {
-                                                    Text("最新", fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold, color = cs.onPrimary)
-                                                }
+                        visibleCloudItems.forEachIndexed { idx, item ->
+                            key(item.key) {
+                                val isLatest = idx == 0
+                                val lbl = if (item.timestampMs > 0L) timeFmt.format(Date(item.timestampMs)) else item.key
+                                JmailSwipeActionRow(
+                                    itemKey = item.key,
+                                    onSwipeDelete = { viewModel.deleteCloudBackup(item) },
+                                    enabled = !state.cloudBackupBusy,
+                                    pillShape = tk.sRd18,
+                                    padH = 0.dp,
+                                    padV = 0.dp
+                                ) {
+                                    Surface(
+                                        shape = tk.sRd18,
+                                        color = if (isLatest) cs.secondaryContainer else cs.surface,
+                                        border = if (isLatest) null else BorderStroke(1.dp, cs.outlineVariant),
+                                        modifier = Modifier.fillMaxWidth().clip(tk.sRd18).clickable(enabled = !state.cloudBackupBusy) {
+                                            viewModel.fetchCloudBackupForPreview(item.key) { raw, prev ->
+                                                pendingImportPayload = raw; pendingImportPreview = prev; pendingImportSource = "云端备份"
                                             }
                                         }
-                                        Spacer(Modifier.height(3.dp))
-                                        Text("${item.size} B", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                                    ) {
+                                        Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                            Box(Modifier.size(9.dp).clip(CircleShape).background(if (isLatest) cs.primary else cs.outlineVariant))
+                                            Column(Modifier.weight(1f)) {
+                                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                                    Text(lbl, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, color = if (isLatest) cs.onSecondaryContainer else cs.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                                                    if (isLatest) {
+                                                        Box(Modifier.clip(CircleShape).background(cs.primary).padding(horizontal = 8.dp, vertical = 2.dp)) {
+                                                            Text("最新", fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold, color = cs.onPrimary)
+                                                        }
+                                                    }
+                                                }
+                                                Spacer(Modifier.height(3.dp))
+                                                Text("${item.size} B", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                                            }
+                                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = cs.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                                        }
                                     }
-                                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = cs.onSurfaceVariant, modifier = Modifier.size(20.dp))
                                 }
                             }
                         }
                     }
                     Spacer(Modifier.height(10.dp))
-                    Text("点任意一条预览并恢复该备份", style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
+                    Text("点任意一条预览恢复，左滑可删除备份", style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
                 }
             }
             Spacer(Modifier.height(20.dp))
@@ -2694,7 +2708,7 @@ private fun SettingsScreen(
                 Surface(
                     shape = CircleShape, color = cs.primary,
                     modifier = Modifier.weight(1f).height(44.dp).clip(CircleShape).clickable {
-                        val src = pendingImportSource; dismissPreview()
+                        val src = pendingImportSource; dismissPreview(); showCloudListDialog = false
                         viewModel.commitSettingsImport(rawPayload, src)
                     }
                 ) {

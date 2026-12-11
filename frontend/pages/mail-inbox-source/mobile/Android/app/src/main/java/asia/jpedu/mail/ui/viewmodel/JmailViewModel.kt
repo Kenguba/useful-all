@@ -11,6 +11,7 @@ import asia.jpedu.mail.data.persistence.MergeContext
 import asia.jpedu.mail.data.persistence.SettingsImportPreview
 import asia.jpedu.mail.data.remote.CloudBackupClient
 import asia.jpedu.mail.data.remote.CloudBackupEntry
+import asia.jpedu.mail.ui.components.DeferredDeleteController
 import asia.jpedu.mail.data.local.LocalSentMail
 import asia.jpedu.mail.data.local.MailListItemSnapshot
 import asia.jpedu.mail.data.local.MailListSnapshot
@@ -240,6 +241,7 @@ data class JmailUiState(
     val cloudBackupBusy: Boolean = false,
     val cloudBackupListLoading: Boolean = false,
     val cloudBackupItems: List<CloudBackupEntry> = emptyList(),
+    val pendingCloudDeleteKeys: Set<String> = emptySet(),
     val cloudBackupError: String? = null
 ) {
     val isSelectionMode: Boolean
@@ -335,6 +337,28 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     private var lastUndoStateAction: UndoMailStateAction? = null
     private val cloudBackupClient = CloudBackupClient(baseUrlProvider = { _uiState.value.cloudBackupUrl })
     private var cloudListJob: Job? = null
+    private val cloudDeleteCtrl: DeferredDeleteController<CloudBackupEntry, String> by lazy {
+        DeferredDeleteController(
+            scope = viewModelScope,
+            keyOf = { it.key },
+            onPendingChanged = { keys -> _uiState.update { it.copy(pendingCloudDeleteKeys = keys) } },
+            onCommit = { batch ->
+                var err: Throwable? = null
+                val ok = mutableSetOf<String>()
+                for (entry in batch) {
+                    cloudBackupClient.deleteByKey(entry.key)
+                        .onSuccess { ok += entry.key }
+                        .onFailure { if (err == null) err = it }
+                }
+                if (ok.isNotEmpty()) _uiState.update { it.copy(cloudBackupItems = it.cloudBackupItems.filterNot { e -> e.key in ok }) }
+                if (err != null) Result.failure(err!!) else Result.success(Unit)
+            },
+            onShowUndo = { n ->
+                _uiState.update { it.copy(snackbarMessage = "已删除 $n 条云端备份", snackbarActionLabel = "撤销", snackbarSeq = it.snackbarSeq + 1L) }
+            },
+            onRestored = { msg -> notifySettingsMessage(msg) }
+        )
+    }
     private var mailsFetchJob: Job? = null
     private var mailsLoadMoreJob: Job? = null
     private var stateFolderFetchJob: Job? = null
@@ -830,7 +854,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     private fun logoutInternal(deleted: Boolean) {
         val prev = repository.getSession(); val pk = canonicalKey(prev); val saved = repository.loadSavedAccounts()
         val keepLo = !deleted && pk != null && saved.any { canonicalKey(it.toSession()) == pk }
-        pendingDeleteJob?.cancel(); stopNotifs(true); resetMailBuckets(); repository.logout()
+        pendingDeleteJob?.cancel(); cloudDeleteCtrl.clear(); stopNotifs(true); resetMailBuckets(); repository.logout()
         pk?.let { acctCache.remove(it); sessionStore.clearMailListSnapshots(it); JmSettingsStore.io.execute { sessionStore.clearMailListSnapshots(it) } }
         FcmDeviceSyncManager.onLogout(appCtx, prev, deleted, keepLo)
         val session = repository.getSession()
@@ -907,7 +931,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
 
     fun switchAccount(account: SavedAccount) {
         val prevSeq = _uiState.value.overlayDismissSeq
-        pendingDeleteJob?.cancel(); stopNotifs(false); resetMailBuckets(false); repository.switchToAccount(account)
+        pendingDeleteJob?.cancel(); cloudDeleteCtrl.clear(); stopNotifs(false); resetMailBuckets(false); repository.switchToAccount(account)
         val cur = repository.getSession(); val saved = upsertAcct()
         _uiState.value = JmailUiState(
             session = cur, appPreferences = repository.loadPreferences(), currentAccountNotifEnabled = acctNotifOn(cur),
@@ -1099,8 +1123,11 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun deleteCloudBackup(entry: CloudBackupEntry) = cloudDeleteCtrl.delete(entry)
+
     fun loadCloudBackupList() {
         val id = currentBackupAccountId()
+        cloudDeleteCtrl.flushNow()
         cloudListJob?.cancel()
         cloudListJob = viewModelScope.launch {
             _uiState.update { it.copy(cloudBackupListLoading = true, cloudBackupError = null) }
@@ -1133,7 +1160,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         val newNotif = acctNotifOn(prev.session)
         val newCloudUrl = sessionStore.loadCloudBackupUrl()
         val cloudChanged = newCloudUrl != prev.cloudBackupUrl
-        if (cloudChanged) cloudListJob?.cancel()
+        if (cloudChanged) { cloudListJob?.cancel(); cloudDeleteCtrl.clear() }
         _uiState.update {
             it.copy(
                 appPreferences = newPrefs,
@@ -1836,6 +1863,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun undoPendingDelete() {
+        if (cloudDeleteCtrl.undo()) return
         if (_uiState.value.pendingDeleteIds.isNotEmpty()) {
             pendingDeleteJob?.cancel()
             pendingDeleteJob = null
