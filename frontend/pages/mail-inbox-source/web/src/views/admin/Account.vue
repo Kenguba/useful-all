@@ -544,7 +544,7 @@ onMounted(async () => {
 
         <n-modal v-model:show="showResetPassword" preset="dialog" :title="t('resetPassword')">
             <n-form-item :label="t('newPassword')">
-                <n-input v-model:value="newPassword" type="password" placeholder="" show-password-on="click"
+                <n-input v-kb="'pw/go/new-password'" v-model:value="newPassword" type="password" placeholder="" show-password-on="click"
                     @keyup.enter="resetPassword" />
             </n-form-item>
             <template #action>
@@ -554,7 +554,7 @@ onMounted(async () => {
             </template>
         </n-modal>
         <n-input-group style="margin-bottom: 10px;">
-            <n-input v-model:value="addressQuery" clearable :placeholder="t('addressQueryTip')"
+            <n-input v-kb="'search'" v-model:value="addressQuery" clearable :placeholder="t('addressQueryTip')"
                 @keydown.enter="searchData" />
             <n-button @click="searchData" type="primary" tertiary>
                 {{ t('query') }}

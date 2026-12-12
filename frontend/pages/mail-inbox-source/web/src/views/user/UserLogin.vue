@@ -185,10 +185,10 @@ onMounted(async () => {
             <n-tab-pane name="signin" :tab="t('login')">
                 <n-form>
                     <FloatField :label="t('email')" required :filled="!!user.email" :value="user.email">
-                        <n-input v-model:value="user.email" placeholder="" />
+                        <n-input v-kb="'email/next/username'" v-model:value="user.email" placeholder="" />
                     </FloatField>
                     <FloatField :label="t('password')" required :filled="!!user.password" :value="user.password" mask>
-                        <n-input v-model:value="user.password" type="password"
+                        <n-input v-kb="'pw/go/current-password'" v-model:value="user.password" type="password"
                             placeholder="" @keyup.enter="emailLogin" />
                     </FloatField>
                     <Turnstile ref="loginTurnstileRef" v-if="openSettings.enableGlobalTurnstileCheck" v-model:value="loginCfToken" />
@@ -217,16 +217,16 @@ onMounted(async () => {
             <n-tab-pane v-if="userOpenSettings.enable" name="signup" :tab="t('register')">
                 <n-form>
                     <FloatField :label="t('email')" required :filled="!!user.email" :value="user.email">
-                        <n-input v-model:value="user.email" placeholder="" />
+                        <n-input v-kb="'email/next/username'" v-model:value="user.email" placeholder="" />
                     </FloatField>
                     <FloatField :label="t('password')" required :filled="!!user.password" :value="user.password" mask>
-                        <n-input v-model:value="user.password" type="password"
-                            placeholder="" @keyup.enter="emailSignup" />
+                        <n-input v-kb="userOpenSettings.enableMailVerify ? 'pw/next/new-password' : 'pw/go/new-password'" v-model:value="user.password" type="password"
+                            placeholder="" @keyup.enter="!userOpenSettings.enableMailVerify && emailSignup()" />
                     </FloatField>
                     <Turnstile ref="signupTurnstileRef" v-if="userOpenSettings.enableMailVerify" v-model:value="signupCfToken" />
                     <FloatField v-if="userOpenSettings.enableMailVerify" :label="t('verifyCode')" required :filled="!!user.code">
                         <n-input-group>
-                            <n-input v-model:value="user.code" placeholder="" />
+                            <n-input v-kb="'num/go/one-time-code'" @keyup.enter="emailSignup" v-model:value="user.code" placeholder="" />
                             <n-button @click="sendVerificationCode" style="margin-bottom: 0" type="primary" ghost
                                 :disabled="verifyCodeTimeout > 0">
                                 {{ verifyCodeTimeout > 0 ? t('waitforVerifyCode', { timeout: verifyCodeTimeout })
@@ -244,16 +244,16 @@ onMounted(async () => {
         <n-modal v-model:show="showModal" style="max-width: 600px;" preset="card" :title="t('forgotPassword')">
             <n-form v-if="userOpenSettings.enable && userOpenSettings.enableMailVerify">
                 <FloatField :label="t('email')" required :filled="!!user.email" :value="user.email">
-                    <n-input v-model:value="user.email" placeholder="" />
+                    <n-input v-kb="'email/next/username'" v-model:value="user.email" placeholder="" />
                 </FloatField>
                 <FloatField :label="t('password')" required :filled="!!user.password" :value="user.password" mask>
-                    <n-input v-model:value="user.password" type="password"
-                        placeholder="" @keyup.enter="emailSignup" />
+                    <n-input v-kb="'pw/next/new-password'" v-model:value="user.password" type="password"
+                        placeholder="" />
                 </FloatField>
                 <Turnstile ref="resetTurnstileRef" v-model:value="resetCfToken" />
                 <FloatField :label="t('verifyCode')" required :filled="!!user.code">
                     <n-input-group>
-                        <n-input v-model:value="user.code" placeholder="" />
+                        <n-input v-kb="'num/go/one-time-code'" @keyup.enter="emailSignup" v-model:value="user.code" placeholder="" />
                         <n-button @click="sendVerificationCode" style="margin-bottom: 0" type="primary" ghost
                             :disabled="verifyCodeTimeout > 0">
                             {{ verifyCodeTimeout > 0 ? t('waitforVerifyCode', { timeout: verifyCodeTimeout })

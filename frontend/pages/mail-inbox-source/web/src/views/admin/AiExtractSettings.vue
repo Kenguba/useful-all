@@ -68,7 +68,7 @@ onMounted(async () => {
                 </n-alert>
 
                 <n-form-item-row :label="t('allowList')">
-                    <n-select v-model:value="settings.allowList" filterable multiple tag
+                    <n-select v-kb="'enter'" v-model:value="settings.allowList" filterable multiple tag
                         :placeholder="t('allowListTip')">
                         <template #empty>
                             <n-text depth="3">

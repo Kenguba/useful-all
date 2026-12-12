@@ -364,7 +364,7 @@ onMounted(async () => {
                     <n-select data-testid="redeem-admin-filter-type" v-model:value="selectedType"
                         :options="typeOptions" class="type-select" />
                 </n-input-group>
-                <n-input data-testid="redeem-admin-search" v-model:value="query"
+                <n-input v-kb="'search'" data-testid="redeem-admin-search" v-model:value="query"
                     :placeholder="t('searchPlaceholder')" class="search-input" @keyup.enter="search" />
                 <n-button @click="search">{{ t('search') }}</n-button>
             </div>
@@ -389,18 +389,18 @@ onMounted(async () => {
                     <n-select v-model:value="form.type" :options="typeOptions" disabled />
                 </n-form-item>
                 <n-form-item v-if="editorMode === 'create'" :label="t('generationCount')">
-                    <n-input-number data-testid="redeem-admin-count" v-model:value="form.count"
+                    <n-input-number v-kb="'num/next'" data-testid="redeem-admin-count" v-model:value="form.count"
                         :min="1" :max="MAX_BATCH_SIZE" :precision="0" />
                 </n-form-item>
                 <n-form-item v-if="form.type === 'role'" :label="t('role')" required>
-                    <n-select data-testid="redeem-admin-role" v-model:value="form.role"
+                    <n-select v-kb="'search'" data-testid="redeem-admin-role" v-model:value="form.role"
                         :options="roleOptions" filterable />
                 </n-form-item>
                 <n-form-item v-else-if="form.type === 'send_balance'" :label="t('amount')">
-                    <n-input-number v-model:value="form.amount" :min="1" :max="1000000000" />
+                    <n-input-number v-kb="'num/next'" v-model:value="form.amount" :min="1" :max="1000000000" />
                 </n-form-item>
                 <n-form-item v-else :label="t('prefix')">
-                    <n-input v-model:value="form.prefix" :maxlength="prefixMaxLength"
+                    <n-input v-kb="'next'" v-model:value="form.prefix" :maxlength="prefixMaxLength"
                         :placeholder="t('emptyPrefixTip')" />
                 </n-form-item>
                 <n-form-item :label="t('expiresAt')" required>
@@ -420,7 +420,7 @@ onMounted(async () => {
         <n-modal v-model:show="showExport" preset="dialog" :title="t('export')">
             <n-form label-placement="top">
                 <n-form-item :label="t('exportLimit', { max: MAX_EXPORT_SIZE })">
-                    <n-input-number v-model:value="exportLimit" :min="1" :max="MAX_EXPORT_SIZE" />
+                    <n-input-number v-kb="'num/go'" @keydown.enter="exportList" v-model:value="exportLimit" :min="1" :max="MAX_EXPORT_SIZE" />
                 </n-form-item>
             </n-form>
             <template #action>

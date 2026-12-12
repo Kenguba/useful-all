@@ -103,7 +103,7 @@ onMounted(async () => {
                         <n-checkbox v-model:checked="settings.enableAllowList" style="width: 20%;">
                             {{ t('enable') }}
                         </n-checkbox>
-                        <n-select v-model:value="settings.allowList" filterable multiple tag style="width: 80%;"
+                        <n-select v-kb="'enter'" v-model:value="settings.allowList" filterable multiple tag style="width: 80%;"
                             :placeholder="t('telegramAllowList')">
                             <template #empty>
                                 <n-text depth="3">
@@ -119,7 +119,7 @@ onMounted(async () => {
                         <n-checkbox v-model:checked="settings.enableGlobalMailPush" style="width: 20%;">
                             {{ t('enable') }}
                         </n-checkbox>
-                        <n-select v-model:value="settings.globalMailPushList" filterable multiple tag
+                        <n-select v-kb="'enter'" v-model:value="settings.globalMailPushList" filterable multiple tag
                             style="width: 80%;" :placeholder="t('globalMailPushList')">
                             <template #empty>
                                 <n-text depth="3">
@@ -136,7 +136,7 @@ onMounted(async () => {
                 </n-form-item-row>
                 <br />
                 <n-form-item-row :label="t('miniAppUrl')">
-                    <n-input v-model:value="settings.miniAppUrl"></n-input>
+                    <n-input v-kb="'url/done'" v-model:value="settings.miniAppUrl"></n-input>
                 </n-form-item-row>
             </n-card>
             <pre v-if="status.fetched">{{ JSON.stringify(status, null, 2) }}</pre>

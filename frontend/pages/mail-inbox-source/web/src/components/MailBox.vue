@@ -428,7 +428,7 @@ onBeforeUnmount(() => {
           <n-button @click="backFirstPageAndRefresh" type="primary" tertiary>
             {{ t('refresh') }}
           </n-button>
-          <n-input v-if="showFilterInput" v-model:value="localFilterKeyword"
+          <n-input v-kb.blur="'search'" v-if="showFilterInput" v-model:value="localFilterKeyword"
             :placeholder="t('keywordQueryTip')" style="width: 200px; display: flex; align-items: center;"
             clearable />
         </n-space>
@@ -530,7 +530,7 @@ onBeforeUnmount(() => {
         </n-button>
       </n-space>
       <div v-if="showFilterInput" style="padding: 0 10px; margin-top: 8px; margin-bottom: 10px;">
-        <n-input v-model:value="localFilterKeyword"
+        <n-input v-kb.blur="'search'" v-model:value="localFilterKeyword"
           :placeholder="t('keywordQueryTip')" size="small" clearable />
       </div>
       <div class="mail-list-scroll mail-list-compact">

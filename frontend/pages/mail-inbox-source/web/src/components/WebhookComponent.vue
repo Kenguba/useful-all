@@ -306,18 +306,18 @@ onMounted(async () => {
             </n-form-item-row>
             <div v-if="webhookSettings.enabled">
                 <n-form-item-row label="URL">
-                    <n-input v-model:value="webhookSettings.url" />
+                    <n-input v-kb="'url/next'" v-model:value="webhookSettings.url" />
                 </n-form-item-row>
                 <n-form-item-row label="METHOD">
-                    <n-select v-model:value="webhookSettings.method" tag :options='[
+                    <n-select v-kb="'enter'" v-model:value="webhookSettings.method" tag :options='[
                         { label: "POST", value: "POST" }
                     ]' />
                 </n-form-item-row>
                 <n-form-item-row label="HEADERS">
-                    <n-input v-model:value="webhookSettings.headers" type="textarea" :autosize="{ minRows: 3 }" />
+                    <n-input v-kb="'enter'" v-model:value="webhookSettings.headers" type="textarea" :autosize="{ minRows: 3 }" />
                 </n-form-item-row>
                 <n-form-item-row label="BODY">
-                    <n-input v-model:value="webhookSettings.body" type="textarea" :autosize="{ minRows: 3 }" />
+                    <n-input v-kb="'enter'" v-model:value="webhookSettings.body" type="textarea" :autosize="{ minRows: 3 }" />
                 </n-form-item-row>
             </div>
         </n-card>
@@ -333,7 +333,7 @@ onMounted(async () => {
                 </n-space>
             </n-radio-group>
             <n-form-item v-if="filterCheckMode === 'specified'" :label="t('mailId')" style="margin-top: 16px">
-                <n-input-number v-model:value="filterCheckMailId" :min="1" :max="Number.MAX_SAFE_INTEGER"
+                <n-input-number v-kb="'num/go'" @keydown.enter="filterValid && !checkingFilter && checkFilter()" v-model:value="filterCheckMailId" :min="1" :max="Number.MAX_SAFE_INTEGER"
                     :precision="0" :show-button="false" :disabled="checkingFilter" :placeholder="t('mailId')"
                     style="width: 100%" />
             </n-form-item>
@@ -354,7 +354,7 @@ onMounted(async () => {
                 </n-space>
             </n-radio-group>
             <n-form-item v-if="testMode === 'specified'" :label="t('mailId')" style="margin-top: 16px">
-                <n-input-number v-model:value="testMailId" :min="1" :max="Number.MAX_SAFE_INTEGER"
+                <n-input-number v-kb="'num/go'" @keydown.enter="!testing && testSettings()" v-model:value="testMailId" :min="1" :max="Number.MAX_SAFE_INTEGER"
                     :precision="0" :show-button="false" :disabled="testing" :placeholder="t('mailId')"
                     style="width: 100%" />
             </n-form-item>

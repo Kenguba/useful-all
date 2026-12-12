@@ -149,7 +149,7 @@ onMounted(async () => {
                             <n-input-group-label v-if="creationMode === 'single' && enablePrefix && openSettings.prefix">
                                 {{ openSettings.prefix }}
                             </n-input-group-label>
-                            <n-input v-if="creationMode === 'single'" :disabled="busy" v-model:value="emailName" />
+                            <n-input v-kb="subdomainMode === 'custom' ? 'next/username' : 'go/username'" @keydown.enter="subdomainMode !== 'custom' && !(busy || generateNameLoading || invalidDomain) && newEmail()" v-if="creationMode === 'single'" :disabled="busy" v-model:value="emailName" />
                             <n-input-group-label v-if="creationMode === 'single'">@</n-input-group-label>
                             <n-select :disabled="busy" v-model:value="emailDomain" :consistent-menu-width="false"
                                 :options="openSettings.domains" />
@@ -170,7 +170,7 @@ onMounted(async () => {
                         {{ t('randomSubdomainTip') }}
                     </p>
                     <n-input-group v-if="subdomainMode === 'custom'" style="margin-top: 8px;">
-                        <n-input :disabled="busy" v-model:value="customSubdomain" />
+                        <n-input v-kb="'go'" @keydown.enter="!(busy || generateNameLoading || invalidDomain) && newEmail()" :disabled="busy" v-model:value="customSubdomain" />
                         <n-input-group-label>.{{ emailDomain }}</n-input-group-label>
                     </n-input-group>
                 </div>

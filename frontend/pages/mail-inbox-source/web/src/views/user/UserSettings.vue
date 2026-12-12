@@ -174,7 +174,7 @@ const renamePasskey = async () => {
             </n-button>
         </n-card>
         <n-modal v-model:show="showCreatePasskey" preset="dialog" :title="t('createPasskey')">
-            <n-input v-model:value="passkeyName" :placeholder="t('passkeyNamePlaceholder')" />
+            <n-input v-kb="'go'" @keydown.enter="createPasskey" v-model:value="passkeyName" :placeholder="t('passkeyNamePlaceholder')" />
             <template #action>
                 <n-button :loading="loading" @click="createPasskey" size="small" tertiary type="primary">
                     {{ t('createPasskey') }}
@@ -182,7 +182,7 @@ const renamePasskey = async () => {
             </template>
         </n-modal>
         <n-modal v-model:show="showRenamePasskey" preset="dialog" :title="t('renamePasskey')">
-            <n-input v-model:value="currentPasskeyName" :placeholder="t('renamePasskeyNamePlaceholder')" />
+            <n-input v-kb="'go'" @keydown.enter="renamePasskey" v-model:value="currentPasskeyName" :placeholder="t('renamePasskeyNamePlaceholder')" />
             <template #action>
                 <n-button :loading="loading" @click="renamePasskey" size="small" tertiary type="primary">
                     {{ t('renamePasskey') }}

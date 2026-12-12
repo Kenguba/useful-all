@@ -78,7 +78,7 @@ const clearBatch = () => {
     <div>
         <BatchExportModal v-model:show="showExportModal" :rows="batchRows" />
         <n-form-item-row :label="t('batchCount')" :feedback="t('randomNameTip')">
-            <n-input-number v-model:value="batchCount" :disabled="busy || disabled" :show-button="false"
+            <n-input-number v-kb="'num/go'" @keydown.enter="!(busy || disabled || !validBatchCount) && createBatch()" v-model:value="batchCount" :disabled="busy || disabled" :show-button="false"
                 :input-props="{ 'aria-label': t('batchCount') }" style="width: 100%;" />
         </n-form-item-row>
         <n-button @click="createBatch" type="primary" block :loading="busy"

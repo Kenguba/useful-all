@@ -125,7 +125,7 @@ onMounted(async () => {
         <n-modal v-model:show="showAddOauth2" preset="dialog" :title="t('addOauth2')">
             <n-form>
                 <n-form-item-row :label="t('name')" required>
-                    <n-input v-model:value="newOauth2Name" />
+                    <n-input v-kb="'go'" @keydown.enter="addNewOauth2" v-model:value="newOauth2Name" />
                 </n-form-item-row>
                 <n-form-item-row :label="t('oauth2Type')" required>
                     <n-radio-group v-model:value="newOauth2Type">
@@ -169,35 +169,35 @@ onMounted(async () => {
                     </template>
                     <n-form :model="item">
                         <n-form-item-row :label="t('name')" required>
-                            <n-input v-model:value="item.name" />
+                            <n-input v-kb="'next'" v-model:value="item.name" />
                         </n-form-item-row>
                         <n-form-item-row :label="t('icon')">
-                            <n-input v-model:value="item.icon" type="textarea"
+                            <n-input v-kb="'enter'" v-model:value="item.icon" type="textarea"
                                 :autosize="{ minRows: 2, maxRows: 5 }" style="width: 100%;" />
                         </n-form-item-row>
                         <n-form-item-row v-if="item.icon" :label="t('iconPreview')">
                             <span class="oauth2-icon-preview" v-html="item.icon"></span>
                         </n-form-item-row>
                         <n-form-item-row label="Client ID" required>
-                            <n-input v-model:value="item.clientID" />
+                            <n-input v-kb="'next'" v-model:value="item.clientID" />
                         </n-form-item-row>
                         <n-form-item-row label="Client Secret" required>
-                            <n-input v-model:value="item.clientSecret" />
+                            <n-input v-kb="'pw/next'" type="password" show-password-on="click" v-model:value="item.clientSecret" />
                         </n-form-item-row>
                         <n-form-item-row label="Authorization URL" required>
-                            <n-input v-model:value="item.authorizationURL" />
+                            <n-input v-kb="'url/next'" v-model:value="item.authorizationURL" />
                         </n-form-item-row>
                         <n-form-item-row label="Access Token URL" required>
-                            <n-input v-model:value="item.accessTokenURL" />
+                            <n-input v-kb="'url/next'" v-model:value="item.accessTokenURL" />
                         </n-form-item-row>
                         <n-form-item-row label="Access Token Params Format" required>
                             <n-select v-model:value="item.accessTokenFormat" :options="accessTokenFormatOptions" />
                         </n-form-item-row>
                         <n-form-item-row label="User Info URL" required>
-                            <n-input v-model:value="item.userInfoURL" />
+                            <n-input v-kb="'url/next'" v-model:value="item.userInfoURL" />
                         </n-form-item-row>
                         <n-form-item-row label="User Email Key (Support JSONPATH like $[0].email)" required>
-                            <n-input v-model:value="item.userEmailKey" />
+                            <n-input v-kb="'next'" v-model:value="item.userEmailKey" />
                         </n-form-item-row>
                         <n-form-item-row :label="t('enableEmailFormat')">
                             <n-checkbox v-model:checked="item.enableEmailFormat">
@@ -207,7 +207,7 @@ onMounted(async () => {
                         <n-form-item-row v-if="item.enableEmailFormat" :label="t('userEmailFormat')">
                             <n-tooltip trigger="hover">
                                 <template #trigger>
-                                    <n-input v-model:value="item.userEmailFormat" :placeholder="'^(.+)@old\\.com$'" />
+                                    <n-input v-kb="'next'" v-model:value="item.userEmailFormat" :placeholder="'^(.+)@old\\.com$'" />
                                 </template>
                                 {{ t('userEmailFormatTip') }}
                             </n-tooltip>
@@ -215,23 +215,23 @@ onMounted(async () => {
                         <n-form-item-row v-if="item.enableEmailFormat" :label="t('userEmailReplace')">
                             <n-tooltip trigger="hover">
                                 <template #trigger>
-                                    <n-input v-model:value="item.userEmailReplace" placeholder="$1@new.com" />
+                                    <n-input v-kb="'next'" v-model:value="item.userEmailReplace" placeholder="$1@new.com" />
                                 </template>
                                 {{ t('userEmailFormatTip') }}
                             </n-tooltip>
                         </n-form-item-row>
                         <n-form-item-row label="Redirect URL" required>
-                            <n-input v-model:value="item.redirectURL" />
+                            <n-input v-kb="'url/next'" v-model:value="item.redirectURL" />
                         </n-form-item-row>
                         <n-form-item-row label="Scope" required>
-                            <n-input v-model:value="item.scope" />
+                            <n-input v-kb="'done'" v-model:value="item.scope" />
                         </n-form-item-row>
                         <n-form-item-row :label="t('enableMailAllowList')">
                             <n-input-group>
                                 <n-checkbox v-model:checked="item.enableMailAllowList" style="width: 20%;">
                                     {{ t('enable') }}
                                 </n-checkbox>
-                                <n-select v-model:value="item.mailAllowList" v-if="item.enableMailAllowList" filterable
+                                <n-select v-kb="'enter'" v-model:value="item.mailAllowList" v-if="item.enableMailAllowList" filterable
                                     multiple tag style="width: 80%;" :options="mailAllowOptions"
                                     :placeholder="t('mailAllowList')">
                                     <template #empty>

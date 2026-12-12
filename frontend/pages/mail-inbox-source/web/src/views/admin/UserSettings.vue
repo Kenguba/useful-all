@@ -74,7 +74,7 @@ onMounted(async () => {
                         <n-checkbox v-model:checked="userSettings.enableMailVerify" style="width: 20%;">
                             {{ t('enable') }}
                         </n-checkbox>
-                        <n-input v-model:value="userSettings.verifyMailSender" v-if="userSettings.enableMailVerify"
+                        <n-input v-kb="'email/next'" v-model:value="userSettings.verifyMailSender" v-if="userSettings.enableMailVerify"
                             style="width: 80%;" :placeholder="t('verifyMailSender')" />
                     </n-input-group>
                 </n-form-item-row>
@@ -83,7 +83,7 @@ onMounted(async () => {
                         <n-checkbox v-model:checked="userSettings.enableMailAllowList" style="width: 20%;">
                             {{ t('enable') }}
                         </n-checkbox>
-                        <n-select v-model:value="userSettings.mailAllowList" v-if="userSettings.enableMailAllowList"
+                        <n-select v-kb="'enter'" v-model:value="userSettings.mailAllowList" v-if="userSettings.enableMailAllowList"
                             filterable multiple tag style="width: 80%;" :options="mailAllowOptions"
                             :placeholder="t('mailAllowList')">
                             <template #empty>
@@ -96,7 +96,7 @@ onMounted(async () => {
                 </n-form-item-row>
                 <n-form-item-row :label="t('maxAddressCount')">
                     <n-input-group>
-                        <n-input-number v-model:value="userSettings.maxAddressCount"
+                        <n-input-number v-kb="'num/next'" v-model:value="userSettings.maxAddressCount"
                             :placeholder="t('maxAddressCount')" />
                     </n-input-group>
                 </n-form-item-row>
@@ -105,7 +105,7 @@ onMounted(async () => {
                         <n-checkbox v-model:checked="userSettings.enableEmailCheckRegex" style="flex: 0 0 auto;">
                             {{ t('enable') }}
                         </n-checkbox>
-                        <n-input v-model:value="userSettings.emailCheckRegex"
+                        <n-input v-kb="'done'" v-model:value="userSettings.emailCheckRegex"
                             v-show="userSettings.enableEmailCheckRegex"
                             style="flex: 1 1 auto;" :placeholder="t('emailCheckRegex')" />
                     </n-flex>

@@ -402,7 +402,7 @@ onMounted(async () => {
                 </n-button>
             </n-flex>
             <n-form-item-row :label="t('address_block_list')">
-                <n-select v-model:value="addressBlockList" filterable multiple tag
+                <n-select v-kb="'enter'" v-model:value="addressBlockList" filterable multiple tag
                     :placeholder="t('address_block_list_placeholder')">
                     <template #empty>
                         <n-text depth="3">
@@ -412,7 +412,7 @@ onMounted(async () => {
                 </n-select>
             </n-form-item-row>
             <n-form-item-row :label="t('send_address_block_list')">
-                <n-select v-model:value="sendAddressBlockList" filterable multiple tag
+                <n-select v-kb="'enter'" v-model:value="sendAddressBlockList" filterable multiple tag
                     :placeholder="t('address_block_list_placeholder')">
                     <template #empty>
                         <n-text depth="3">
@@ -422,7 +422,7 @@ onMounted(async () => {
                 </n-select>
             </n-form-item-row>
             <n-form-item-row :label="t('noLimitSendAddressList')">
-                <n-select v-model:value="noLimitSendAddressList" filterable multiple tag
+                <n-select v-kb="'enter'" v-model:value="noLimitSendAddressList" filterable multiple tag
                     :placeholder="t('noLimitSendAddressList')">
                     <template #empty>
                         <n-text depth="3">
@@ -432,7 +432,7 @@ onMounted(async () => {
                 </n-select>
             </n-form-item-row>
             <n-form-item-row :label="t('verified_address_list')">
-                <n-select v-model:value="verifiedAddressList" filterable multiple tag
+                <n-select v-kb="'enter'" v-model:value="verifiedAddressList" filterable multiple tag
                     :placeholder="t('verified_address_list')">
                     <template #empty>
                         <n-text depth="3">
@@ -447,7 +447,7 @@ onMounted(async () => {
                         <n-text>{{ t('send_mail_daily_limit') }}</n-text>
                         <n-flex align="center">
                             <n-switch v-model:value="sendMailDailyLimitEnabled" :round="false" />
-                            <n-input-number
+                            <n-input-number v-kb="'text/next'"
                                 v-model:value="sendMailDailyLimit"
                                 :disabled="!sendMailDailyLimitEnabled"
                                 :min="-1"
@@ -458,7 +458,7 @@ onMounted(async () => {
                         <n-text>{{ t('send_mail_monthly_limit') }}</n-text>
                         <n-flex align="center">
                             <n-switch v-model:value="sendMailMonthlyLimitEnabled" :round="false" />
-                            <n-input-number
+                            <n-input-number v-kb="'text/next'"
                                 v-model:value="sendMailMonthlyLimit"
                                 :disabled="!sendMailMonthlyLimitEnabled"
                                 :min="-1"
@@ -471,7 +471,7 @@ onMounted(async () => {
                 </n-flex>
             </n-form-item-row>
             <n-form-item-row :label="t('fromBlockList')">
-                <n-select v-model:value="fromBlockList" filterable multiple tag :placeholder="t('fromBlockList')">
+                <n-select v-kb="'enter'" v-model:value="fromBlockList" filterable multiple tag :placeholder="t('fromBlockList')">
                     <template #empty>
                         <n-text depth="3">
                             {{ t('manualInputPrompt') }}

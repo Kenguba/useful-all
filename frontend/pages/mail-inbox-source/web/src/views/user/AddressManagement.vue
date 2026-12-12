@@ -255,7 +255,7 @@ watch([page, pageSize], async () => {
             <span>
                 <p>{{ t("transferAddressTip") }}</p>
                 <p>{{ t('transferAddress') + ": " + currentAddress }}</p>
-                <n-input v-model:value="targetUserEmail" :placeholder="t('targetUserEmail')" />
+                <n-input v-kb="'email/go/email'" @keydown.enter="transferAddress" v-model:value="targetUserEmail" :placeholder="t('targetUserEmail')" />
             </span>
             <template #action>
                 <n-button :loading="loading" @click="transferAddress" size="small" tertiary type="error">
@@ -266,7 +266,7 @@ watch([page, pageSize], async () => {
         <n-tabs type="segment">
             <n-tab-pane name="address" :tab="t('address')">
                 <n-input-group style="margin-top: 10px;">
-                    <n-input v-model:value="addressQuery" data-testid="user-address-search" clearable :placeholder="t('addressQueryTip')"
+                    <n-input v-kb="'search'" v-model:value="addressQuery" data-testid="user-address-search" clearable :placeholder="t('addressQueryTip')"
                         @keydown.enter="searchData" />
                     <n-button @click="searchData" type="primary" tertiary>
                         {{ t('query') }}

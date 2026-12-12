@@ -245,9 +245,6 @@ fun LoginScreen(
                     placeholder = "粘贴单个邮箱的 JWT 凭据",
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Go),
                     keyboardActions = goSubmit,
-                    singleLine = false,
-                    minLines = 3,
-                    maxLines = 5,
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -371,7 +368,7 @@ fun LoginScreen(
                         onValueChange = { userPassword = it },
                         label = "密码",
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = if (userRegisterMode && userRegisterEnabled) ImeAction.Next else ImeAction.Go),
-                        keyboardActions = goSubmit,
+                        keyboardActions = if (userRegisterMode && userRegisterEnabled) KeyboardActions.Default else goSubmit,
                         visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                         trailingIcon = {
                             IconButton(onClick = { passwordVisible = !passwordVisible }, modifier = Modifier.size(32.dp)) {
@@ -426,8 +423,7 @@ fun LoginScreen(
                         value = customAuth,
                         onValueChange = { customAuth = it },
                         label = "站点访问密码（可选，x-custom-auth）",
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Go),
-                        keyboardActions = goSubmit,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
                         visualTransformation = PasswordVisualTransformation(),
                         modifier = Modifier.fillMaxWidth()
                     )

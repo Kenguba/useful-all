@@ -1,6 +1,7 @@
 <script setup>
 import '@wangeditor/editor/dist/css/style.css'
 import { Editor, Toolbar } from '@wangeditor/editor-for-vue'
+import { bindEditorKb } from '../../utils/kb'
 import { useScopedI18n } from '@/i18n/app'
 import { computed, onMounted, onBeforeUnmount, ref, shallowRef } from 'vue'
 import { SendRound } from '@vicons/material'
@@ -161,6 +162,7 @@ onBeforeUnmount(() => {
 
 const handleCreated = (editor) => {
     editorRef.value = editor;
+    bindEditorKb(editor);
 }
 
 onMounted(async () => {
@@ -207,27 +209,27 @@ onMounted(async () => {
                         </n-grid-item>
                         <n-grid-item>
                             <n-form-item :label="t('senderName')" :label-props="{ for: 'send-mail-sender-name' }">
-                                <n-input v-model:value="sendMailModel.fromName"
+                                <n-input v-kb="'next/name'" v-model:value="sendMailModel.fromName"
                                     :input-props="{ id: 'send-mail-sender-name' }" />
                             </n-form-item>
                         </n-grid-item>
                         <n-grid-item>
                             <n-form-item :label="t('recipientAddress')" required
                                 :label-props="{ for: 'send-mail-recipient-address' }">
-                                <n-input v-model:value="sendMailModel.toMail"
+                                <n-input v-kb="'email/next/email'" v-model:value="sendMailModel.toMail"
                                     :input-props="{ id: 'send-mail-recipient-address' }" />
                             </n-form-item>
                         </n-grid-item>
                         <n-grid-item>
                             <n-form-item :label="t('recipientName')" :label-props="{ for: 'send-mail-recipient-name' }">
-                                <n-input v-model:value="sendMailModel.toName"
+                                <n-input v-kb="'next/name'" v-model:value="sendMailModel.toName"
                                     :input-props="{ id: 'send-mail-recipient-name' }" />
                             </n-form-item>
                         </n-grid-item>
                     </n-grid>
 
                     <n-form-item :label="t('subject')" required :label-props="{ for: 'send-mail-subject' }">
-                        <n-input v-model:value="sendMailModel.subject"
+                        <n-input v-kb="'next'" v-model:value="sendMailModel.subject"
                             :input-props="{ id: 'send-mail-subject' }" />
                     </n-form-item>
 
@@ -256,7 +258,7 @@ onMounted(async () => {
                             <Editor v-model="sendMailModel.content" :defaultConfig="editorConfig" mode="default"
                                 @onCreated="handleCreated" />
                         </div>
-                        <n-input v-else class="compose-textarea" type="textarea" :bordered="false"
+                        <n-input v-kb="'enter'" v-else class="compose-textarea" type="textarea" :bordered="false"
                             v-model:value="sendMailModel.content" :placeholder="t('contentPlaceholder')"
                             :input-props="{ 'aria-label': t('content') }"
                             :autosize="{ minRows: 14, maxRows: 24 }" />

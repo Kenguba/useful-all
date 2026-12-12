@@ -76,7 +76,7 @@ watch([rulesValid, jsonError], ([valid, error]) => emit('validity-change', valid
             </n-radio-group>
         </n-flex>
         <template v-if="depth === 1 && mode === 'json'">
-            <n-input :value="json" type="textarea" :autosize="{ minRows: 8, maxRows: 24 }"
+            <n-input v-kb="'enter'" :value="json" type="textarea" :autosize="{ minRows: 8, maxRows: 24 }"
                 :status="jsonError ? 'error' : undefined" :input-props="{ 'aria-label': 'JSON' }" @update:value="editJson" />
             <n-text v-if="jsonError" type="error">{{ t('invalid') }}</n-text>
         </template>
@@ -96,15 +96,15 @@ watch([rulesValid, jsonError], ([valid, error]) => emit('validity-change', valid
             </template>
             <template v-else-if="model">
                 <div class="condition-inputs">
-                    <n-select :value="model.field" :options="fields" filterable :tag="allowCustomFields"
+                    <n-select v-kb="'enter'" :value="model.field" :options="fields" filterable :tag="allowCustomFields"
                         :aria-label="t('field')" :placeholder="t('field')" @update:value="patch({ field: $event })" />
                     <n-select :value="model.operator || null" :options="operators" :aria-label="t('operator')" :placeholder="t('operator')"
                         @update:value="setOperator" />
-                    <n-input :value="model.value" :placeholder="t('value')" :input-props="{ 'aria-label': t('value') }"
+                    <n-input v-kb="'next'" :value="model.value" :placeholder="t('value')" :input-props="{ 'aria-label': t('value') }"
                         :maxlength="500" @update:value="patch({ value: $event })" />
                 </div>
                 <n-flex v-if="operatorOptions.length" align="center" class="condition-options">
-                    <n-input v-for="option in operatorOptions" :key="option.key"
+                    <n-input v-kb="'next'" v-for="option in operatorOptions" :key="option.key"
                         :value="String(model.options?.[option.key] || '')" size="small"
                         :placeholder="option.placeholder || option.label" :aria-label="option.label"
                         @update:value="setOption(option.key, $event)" />

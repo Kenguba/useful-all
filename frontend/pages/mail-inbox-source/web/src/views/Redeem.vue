@@ -319,7 +319,7 @@ onMounted(loadContext)
 
                 <div v-else class="redeem-form">
                     <n-form-item :label="t('codeLabel')" :show-feedback="false">
-                        <n-input data-testid="redeem-code-input" v-model:value="code" size="large" :placeholder="t('codePlaceholder')"
+                        <n-input v-kb="'go'" data-testid="redeem-code-input" v-model:value="code" size="large" :placeholder="t('codePlaceholder')"
                             @keyup.enter="queryCode" />
                     </n-form-item>
                     <n-button v-if="!codeInfo" type="primary" size="large" block :disabled="!code.trim()"
@@ -351,7 +351,7 @@ onMounted(loadContext)
                             </n-button>
                             <template v-else-if="codeInfo.status === 'unused'">
                                 <n-form-item :label="t('userEmail')">
-                                    <n-input data-testid="redeem-user-email" v-model:value="targetUserEmail"
+                                    <n-input v-kb="'email/go/email'" @keydown.enter="targetUserEmail.trim() && redeem()" data-testid="redeem-user-email" v-model:value="targetUserEmail"
                                         :placeholder="t('userEmailPlaceholder')" />
                                 </n-form-item>
                                 <n-button type="primary" block :disabled="!targetUserEmail.trim()" @click="redeem">
@@ -381,7 +381,7 @@ onMounted(loadContext)
                             </n-button>
                             <template v-else-if="codeInfo.status === 'unused'">
                                 <n-form-item :label="t('targetAddress')">
-                                    <n-input data-testid="redeem-target-address" v-model:value="targetAddress"
+                                    <n-input v-kb="'email/go/email'" @keydown.enter="targetAddress.trim() && redeem()" data-testid="redeem-target-address" v-model:value="targetAddress"
                                         :placeholder="t('targetAddress')" />
                                 </n-form-item>
                                 <n-button type="primary" block :disabled="!targetAddress.trim()" @click="redeem">
@@ -415,7 +415,7 @@ onMounted(loadContext)
                                 <n-form-item :label="t('address')">
                                     <n-input-group>
                                         <n-input-group-label v-if="codeInfo.value">{{ codeInfo.value }}</n-input-group-label>
-                                        <n-input v-if="!openSettings.disableCustomAddressName" data-testid="redeem-address-name"
+                                        <n-input v-kb="subdomainMode === 'custom' ? 'next/username' : 'go/username'" @keydown.enter="subdomainMode !== 'custom' && emailDomain && createAddress()" v-if="!openSettings.disableCustomAddressName" data-testid="redeem-address-name"
                                             v-model:value="emailName"
                                             :minlength="addressNameMinLength" :maxlength="addressNameMaxLength" />
                                         <n-input v-else :value="t('autoName')" disabled />
@@ -436,7 +436,7 @@ onMounted(loadContext)
                                         </n-space>
                                     </n-radio-group>
                                     <n-input-group v-if="subdomainMode === 'custom'">
-                                        <n-input v-model:value="customSubdomain" />
+                                        <n-input v-kb="'go'" @keydown.enter="emailDomain && customSubdomain.trim() && createAddress()" v-model:value="customSubdomain" />
                                         <n-input-group-label>.{{ emailDomain }}</n-input-group-label>
                                     </n-input-group>
                                 </n-form-item>

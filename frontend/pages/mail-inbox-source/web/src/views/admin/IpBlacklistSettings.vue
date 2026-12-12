@@ -100,7 +100,7 @@ onMounted(async () => {
                 </n-form-item-row>
 
                 <n-form-item-row :label="t('ip_whitelist')">
-                    <n-select
+                    <n-select v-kb="'enter'"
                         v-model:value="ipWhitelist"
                         filterable
                         multiple
@@ -125,7 +125,7 @@ onMounted(async () => {
                 </n-form-item-row>
 
                 <n-form-item-row :label="t('ip_blacklist')">
-                    <n-select
+                    <n-select v-kb="'enter'"
                         v-model:value="ipBlacklist"
                         filterable
                         multiple
@@ -141,7 +141,7 @@ onMounted(async () => {
                 </n-form-item-row>
 
                 <n-form-item-row :label="t('asn_blacklist')">
-                    <n-select
+                    <n-select v-kb="'enter'"
                         v-model:value="asnBlacklist"
                         filterable
                         multiple
@@ -157,7 +157,7 @@ onMounted(async () => {
                 </n-form-item-row>
 
                 <n-form-item-row :label="t('fingerprint_blacklist')">
-                    <n-select
+                    <n-select v-kb="'enter'"
                         v-model:value="fingerprintBlacklist"
                         filterable
                         multiple
@@ -182,7 +182,7 @@ onMounted(async () => {
                 </n-form-item-row>
 
                 <n-form-item-row :label="t('daily_request_limit')">
-                    <n-input-number
+                    <n-input-number v-kb="'num/done'"
                         v-model:value="dailyRequestLimit"
                         :min="1"
                         :max="1000000"

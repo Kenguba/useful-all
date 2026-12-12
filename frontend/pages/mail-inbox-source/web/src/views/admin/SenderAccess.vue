@@ -151,7 +151,7 @@ onMounted(async () => {
         </n-checkbox>
       </n-form-item>
       <n-form-item :show-label="false">
-        <n-input-number v-model:value="senderBalance" :min="0" :max="1000" />
+        <n-input-number v-kb="'num/go'" @keydown.enter="updateData()" v-model:value="senderBalance" :min="0" :max="1000" />
       </n-form-item>
       <template #action>
         <n-button :loading="loading" @click="updateData()" size="small" tertiary type="primary">
@@ -160,7 +160,7 @@ onMounted(async () => {
       </template>
     </n-modal>
     <n-input-group>
-      <n-input v-model:value="addressQuery" @keydown.enter="fetchData" />
+      <n-input v-kb="'search'" v-model:value="addressQuery" @keydown.enter="fetchData" />
       <n-button @click="fetchData" type="primary" tertiary>
         {{ t('query') }}
       </n-button>

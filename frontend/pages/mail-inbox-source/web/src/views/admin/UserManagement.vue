@@ -304,10 +304,10 @@ onMounted(async () => {
         <n-modal v-model:show="showCreateUser" preset="dialog" :title="t('createUser')">
             <n-form>
                 <n-form-item-row :label="t('email')" required>
-                    <n-input v-model:value="user.email" />
+                    <n-input v-kb="'email/next/username'" v-model:value="user.email" />
                 </n-form-item-row>
                 <n-form-item-row :label="t('password')" required>
-                    <n-input v-model:value="user.password" type="password" show-password-on="click"
+                    <n-input v-kb="'pw/go/new-password'" v-model:value="user.password" type="password" show-password-on="click"
                         @keyup.enter="createUser" />
                 </n-form-item-row>
             </n-form>
@@ -319,7 +319,7 @@ onMounted(async () => {
         </n-modal>
         <n-modal v-model:show="showResetPassword" preset="dialog" :title="t('resetPassword')">
             <n-form-item-row :label="t('password')" required>
-                <n-input v-model:value="newResetPassword" type="password" show-password-on="click"
+                <n-input v-kb="'pw/go/new-password'" v-model:value="newResetPassword" type="password" show-password-on="click"
                     @keyup.enter="resetPassword" />
             </n-form-item-row>
             <template #action>
@@ -354,7 +354,7 @@ onMounted(async () => {
             <UserAddressManagement :user_id="curUserId" />
         </n-modal>
         <n-input-group>
-            <n-input v-model:value="userQuery" @keydown.enter="fetchData" />
+            <n-input v-kb="'search'" v-model:value="userQuery" @keydown.enter="fetchData" />
             <n-button @click="fetchData" type="primary" tertiary>
                 {{ t('query') }}
             </n-button>

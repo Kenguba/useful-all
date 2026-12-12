@@ -153,11 +153,10 @@ const changePassword = async () => {
         <n-modal v-model:show="showChangePassword" preset="dialog" :title="t('changePassword')">
             <n-form :model="{ newPassword, confirmPassword }">
                 <n-form-item :label="t('newPassword')">
-                    <n-input v-model:value="newPassword" type="password" placeholder="" show-password-on="click"
-                        @keyup.enter="changePassword" />
+                    <n-input v-kb="'pw/next/new-password'" v-model:value="newPassword" type="password" placeholder="" show-password-on="click" />
                 </n-form-item>
                 <n-form-item :label="t('confirmPassword')">
-                    <n-input v-model:value="confirmPassword" type="password" placeholder="" show-password-on="click"
+                    <n-input v-kb="'pw/go/new-password'" v-model:value="confirmPassword" type="password" placeholder="" show-password-on="click"
                         @keyup.enter="changePassword" />
                 </n-form-item>
             </n-form>

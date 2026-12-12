@@ -104,7 +104,7 @@ onMounted(async () => {
                             <n-checkbox v-model:checked="cleanupModel.enableMailsAutoCleanup">
                                 {{ t('autoCleanup') }}
                             </n-checkbox>
-                            <n-input-number v-model:value="cleanupModel.cleanMailsDays" :placeholder="t('tip')" />
+                            <n-input-number v-kb="'num/next'" v-model:value="cleanupModel.cleanMailsDays" :placeholder="t('tip')" />
                             <n-button @click="cleanup('mails', cleanupModel.cleanMailsDays)">
                                 <template #icon>
                                     <n-icon :component="CleaningServicesFilled" />
@@ -116,7 +116,7 @@ onMounted(async () => {
                             <n-checkbox v-model:checked="cleanupModel.enableUnknowMailsAutoCleanup">
                                 {{ t('autoCleanup') }}
                             </n-checkbox>
-                            <n-input-number v-model:value="cleanupModel.cleanUnknowMailsDays" :placeholder="t('tip')" />
+                            <n-input-number v-kb="'num/next'" v-model:value="cleanupModel.cleanUnknowMailsDays" :placeholder="t('tip')" />
                             <n-button @click="cleanup('mails_unknow', cleanupModel.cleanUnknowMailsDays)">
                                 <template #icon>
                                     <n-icon :component="CleaningServicesFilled" />
@@ -128,7 +128,7 @@ onMounted(async () => {
                             <n-checkbox v-model:checked="cleanupModel.enableSendBoxAutoCleanup">
                                 {{ t('autoCleanup') }}
                             </n-checkbox>
-                            <n-input-number v-model:value="cleanupModel.cleanSendBoxDays" :placeholder="t('tip')" />
+                            <n-input-number v-kb="'num/next'" v-model:value="cleanupModel.cleanSendBoxDays" :placeholder="t('tip')" />
                             <n-button @click="cleanup('sendbox', cleanupModel.cleanSendBoxDays)">
                                 <template #icon>
                                     <n-icon :component="CleaningServicesFilled" />
@@ -140,7 +140,7 @@ onMounted(async () => {
                             <n-checkbox v-model:checked="cleanupModel.enableAddressAutoCleanup">
                                 {{ t('autoCleanup') }}
                             </n-checkbox>
-                            <n-input-number v-model:value="cleanupModel.cleanAddressDays" :placeholder="t('tip')" />
+                            <n-input-number v-kb="'num/next'" v-model:value="cleanupModel.cleanAddressDays" :placeholder="t('tip')" />
                             <n-button @click="cleanup('addressCreated', cleanupModel.cleanAddressDays)">
                                 <template #icon>
                                     <n-icon :component="CleaningServicesFilled" />
@@ -152,7 +152,7 @@ onMounted(async () => {
                             <n-checkbox v-model:checked="cleanupModel.enableInactiveAddressAutoCleanup">
                                 {{ t('autoCleanup') }}
                             </n-checkbox>
-                            <n-input-number v-model:value="cleanupModel.cleanInactiveAddressDays" :placeholder="t('tip')" />
+                            <n-input-number v-kb="'num/next'" v-model:value="cleanupModel.cleanInactiveAddressDays" :placeholder="t('tip')" />
                             <n-button @click="cleanup('inactiveAddress', cleanupModel.cleanInactiveAddressDays)">
                                 <template #icon>
                                     <n-icon :component="CleaningServicesFilled" />
@@ -164,7 +164,7 @@ onMounted(async () => {
                             <n-checkbox v-model:checked="cleanupModel.enableUnboundAddressAutoCleanup">
                                 {{ t('autoCleanup') }}
                             </n-checkbox>
-                            <n-input-number v-model:value="cleanupModel.cleanUnboundAddressDays" :placeholder="t('tip')" />
+                            <n-input-number v-kb="'num/next'" v-model:value="cleanupModel.cleanUnboundAddressDays" :placeholder="t('tip')" />
                             <n-button @click="cleanup('unboundAddress', cleanupModel.cleanUnboundAddressDays)">
                                 <template #icon>
                                     <n-icon :component="CleaningServicesFilled" />
@@ -176,7 +176,7 @@ onMounted(async () => {
                             <n-checkbox v-model:checked="cleanupModel.enableEmptyAddressAutoCleanup">
                                 {{ t('autoCleanup') }}
                             </n-checkbox>
-                            <n-input-number v-model:value="cleanupModel.cleanEmptyAddressDays" :placeholder="t('tip')" />
+                            <n-input-number v-kb="'num/next'" v-model:value="cleanupModel.cleanEmptyAddressDays" :placeholder="t('tip')" />
                             <n-button @click="cleanup('emptyAddress', cleanupModel.cleanEmptyAddressDays)">
                                 <template #icon>
                                     <n-icon :component="CleaningServicesFilled" />
@@ -197,7 +197,7 @@ onMounted(async () => {
                                     <n-checkbox v-model:checked="item.enabled">
                                         {{ t('autoCleanup') }}
                                     </n-checkbox>
-                                    <n-input v-model:value="item.name" :placeholder="t('sqlNamePlaceholder')" style="width: 200px;" />
+                                    <n-input v-kb="'next'" v-model:value="item.name" :placeholder="t('sqlNamePlaceholder')" style="width: 200px;" />
                                     <n-button @click="removeCustomSql(index)" type="error" quaternary>
                                         <template #icon>
                                             <n-icon :component="DeleteFilled" />
@@ -205,7 +205,7 @@ onMounted(async () => {
                                         {{ t('deleteCustomSql') }}
                                     </n-button>
                                 </n-space>
-                                <n-input
+                                <n-input v-kb="'enter'"
                                     v-model:value="item.sql"
                                     type="textarea"
                                     :placeholder="t('sqlPlaceholder')"

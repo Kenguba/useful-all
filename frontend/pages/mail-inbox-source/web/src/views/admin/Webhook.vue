@@ -64,7 +64,7 @@ onMounted(async () => {
                 <n-switch v-model:value="webhookSettings.enableAllowList" :round="false" />
             </n-form-item-row>
             <n-form-item-row :label="t('webhookAllowList')">
-                <n-select v-model:value="webhookSettings.allowList" filterable multiple tag
+                <n-select v-kb="'enter'" v-model:value="webhookSettings.allowList" filterable multiple tag
                     :placeholder="t('webhookAllowList')">
                     <template #empty>
                         <n-text depth="3">

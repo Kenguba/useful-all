@@ -2468,12 +2468,10 @@ private fun SettingsScreen(
             Spacer(Modifier.height(14.dp))
             JmailThemeTextField(
                 value = cloudUrlDraft,
-                onValueChange = { cloudUrlDraft = it; cloudUrlError = null },
+                onValueChange = { cloudUrlDraft = it.replace("\n", "").replace("\r", ""); cloudUrlError = null },
                 placeholder = CloudBackupClient.DEFAULT_BASE_URL,
                 supportingText = cloudUrlError,
                 isError = cloudUrlError != null,
-                singleLine = false,
-                maxLines = 3,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
                 keyboardActions = KeyboardActions(onGo = { saveCloudUrl() }),
                 containerColor = cs.surfaceVariant,

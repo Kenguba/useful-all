@@ -66,17 +66,17 @@ onMounted(async () => {
                     <n-switch v-model:value="enableAutoReply" />
                 </n-form-item>
                 <n-form-item :label="t('name')" label-placement="left">
-                    <n-input :disabled="!enableAutoReply" v-model:value="name" />
+                    <n-input v-kb="'next'" :disabled="!enableAutoReply" v-model:value="name" />
                 </n-form-item>
                 <n-form-item :label="t('sourcePrefix')" label-placement="left">
-                    <n-input :disabled="!enableAutoReply" v-model:value="sourcePrefix"
+                    <n-input v-kb="'next'" :disabled="!enableAutoReply" v-model:value="sourcePrefix"
                         :placeholder="t('sourcePrefixPlaceholder')" />
                 </n-form-item>
                 <n-form-item :label="t('subject')" label-placement="left">
-                    <n-input :disabled="!enableAutoReply" v-model:value="subject" />
+                    <n-input v-kb="'next'" :disabled="!enableAutoReply" v-model:value="subject" />
                 </n-form-item>
                 <n-form-item :label="t('autoReply')" label-placement="left">
-                    <n-input :disabled="!enableAutoReply" type="textarea" v-model:value="autoReplyMessage" />
+                    <n-input v-kb="'enter'" :disabled="!enableAutoReply" type="textarea" v-model:value="autoReplyMessage" />
                 </n-form-item>
             </div>
         </n-card>
