@@ -362,10 +362,10 @@ svg.classList.remove('has-focus');
 svg.querySelectorAll('.is-active,.is-neighbor').forEach(e=>e.classList.remove('is-active','is-neighbor'));
 document.querySelectorAll('.prow.on').forEach(e=>e.classList.remove('on'));
 document.querySelectorAll('.psec.sel').forEach(e=>e.classList.remove('sel'));}
-svg.addEventListener('click',e=>{if(moved>6)return;const g=e.target.closest('.er-node');if(!g)return;
-const id=g.dataset.node,hit=e.target.closest('.fhit'),field=hit?hit.dataset.f:null,now=Date.now(),k=id+'|'+field;
+function graphClick(t){const g=t.closest('.er-node');if(!g)return false;
+const id=g.dataset.node,hit=t.closest('.fhit'),field=hit?hit.dataset.f:null,now=Date.now(),k=id+'|'+field;
 if(field&&tap.k==k&&now-tap.t<400){tap.t=0;select(id,field,{pop:1});}
-else{tap.k=k;tap.t=now;select(id,field,{scroll:1});}});
+else{tap.k=k;tap.t=now;select(id,field,{scroll:1});}return true;}
 let scale=.62,tx=10,ty=10,touched=false;const world=document.getElementById('world'),stage=document.getElementById('stage');
 let raf=0;
 function apply(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;
@@ -423,7 +423,9 @@ const endSplit=()=>{if(dragY!=null&&panel.offsetHeight>40)lastH=panel.offsetHeig
 split.addEventListener('pointerup',endSplit);
 split.addEventListener('pointercancel',endSplit);
 split.addEventListener('dblclick',()=>{panel.style.height=(panel.offsetHeight>40?0:(lastH||innerHeight*.38))+'px';if(!touched)fit();});
-stage.addEventListener('click',e=>{if(moved<=6&&!e.target.closest('.er-node,#relPop,#hud'))resetSel();});
+stage.addEventListener('click',e=>{if(moved>6||e.target.closest('#relPop,#hud'))return;
+const t=document.elementFromPoint(e.clientX,e.clientY);
+if(!t||t.closest('#relPop,#hud'))return;if(!graphClick(t))resetSel();});
 fit();
 </script>
 </body>
