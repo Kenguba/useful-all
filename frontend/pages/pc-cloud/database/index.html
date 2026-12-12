@@ -193,13 +193,16 @@ const E=[
 ['ledger','动作记录','chunks','物体记录','dash']];
 const SUB={accounts:['账号主表',0],bindings:['第三方登录绑定表',0],saves:['存档表',1],audit:['经济不可变审计账',1],daily:['每日点账表',2],epochs:['节拍纪元表',2],meta:['系统设置表',2],chunks:['世界快照块',3],ledger:['动作账本',3],world:['旧世界物体表',3]};
 const nodesEl=document.getElementById('nodes'),svg=document.getElementById('edges');
-const byId={},rowEl={};
+const byId={},rowEl={},tap={k:'',t:0};
 N.forEach(n=>{byId[n.id]=n;const d=document.createElement('article');
 d.className='tbl '+n.kind+' g'+SUB[n.id][1];d.id='n-'+n.id;d.style.left=n.x+'px';d.style.top=n.y+'px';
 d.innerHTML=`<div class="thead"><div><h3>${n.name}</h3><small>${SUB[n.id][0]}</small></div><span class="cnt2">${n.fields.length}列</span></div>`+
 n.fields.map(f=>`<div class="frow" data-f="${f[0]}"><span class="fn">${f[2]?`<span class="badge ${f[2].toLowerCase()}">${f[2]}</span>`:''}${f[0]}</span><span class="ft">${f[1]}</span></div>`).join('');
-d.onclick=()=>select(n.id,null,{pop:1,scroll:1});nodesEl.appendChild(d);
-d.querySelectorAll('.frow').forEach(r=>rowEl[n.id+'|'+r.dataset.f]={row:r});});
+d.onclick=()=>select(n.id,null,{scroll:1});nodesEl.appendChild(d);
+d.querySelectorAll('.frow').forEach(r=>{rowEl[n.id+'|'+r.dataset.f]={row:r};
+r.onclick=e=>{const k=n.id+'|'+r.dataset.f,now=Date.now();
+if(tap.k==k&&now-tap.t<400){e.stopPropagation();tap.t=0;select(n.id,r.dataset.f,{pop:1});}
+else{tap.k=k;tap.t=now;}};});});
 function anchor(tid,field,side){const o=rowEl[tid+'|'+field],n=byId[tid];
 return[side=='r'?n.x+300:n.x,n.y+o.row.offsetTop+o.row.offsetHeight/2];}
 function drawEdges(){svg.innerHTML=E.map(([a,af,b,bf,type])=>{
@@ -229,7 +232,7 @@ p.classList.toggle('show',on||p.classList.contains('trunk'));});
 document.querySelectorAll('.psec').forEach(x=>x.classList.toggle('sel',x.dataset.id==id));
 document.querySelectorAll('.prow').forEach(x=>x.classList.toggle('on',
 x.dataset.id==id&&(!field||x.dataset.f==field)));
-if(opt.pop)showRel(id);
+if(opt.pop)showRel(id);else document.getElementById('relPop').classList.remove('open');
 if(opt.scroll){const sec=document.querySelector('.psec[data-id="'+id+'"]');
 if(sec){sec.classList.remove('closed');
 if(panel.offsetHeight<40)panel.style.height=(innerWidth<=640?30:38)+'dvh';
@@ -305,7 +308,7 @@ const panel=document.getElementById('panel');
 N.forEach(n=>{const sec=document.createElement('div');sec.className='psec';sec.dataset.id=n.id;
 sec.innerHTML=`<div class="phead"><span class="chev">▾</span><h4>${n.name}</h4><span class="cnt">${n.fields.length} 字段</span></div><div class="pbody">`+
 n.fields.map((f,i)=>`<div class="prow" data-id="${n.id}" data-f="${f[0]}"><span class="idx">${i+1}</span><span class="fn">${f[0]}</span><span class="ft">${f[1]}</span><span class="key">${f[2]?`<span class="badge ${f[2].toLowerCase()}">${f[2]}</span>`:''}</span></div>`).join('')+'</div>';
-sec.querySelector('.phead').onclick=()=>{sec.classList.remove('closed');select(n.id,null,{pop:1});};
+sec.querySelector('.phead').onclick=()=>{sec.classList.remove('closed');select(n.id);};
 sec.querySelector('.chev').onclick=e=>{e.stopPropagation();sec.classList.toggle('closed');};
 sec.querySelectorAll('.prow').forEach(r=>r.onclick=()=>select(n.id,r.dataset.f,{pop:1}));
 panel.appendChild(sec);});
