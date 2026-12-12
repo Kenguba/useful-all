@@ -63,17 +63,24 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hira
 #world{position:absolute;transform-origin:0 0;width:1560px;height:1080px;will-change:transform}
 #edges{position:absolute;inset:0;width:1560px;height:1080px;overflow:visible}
 @media (max-width:640px){#panel{height:30dvh}}
-.tbl{position:absolute;width:300px;background:var(--surface);border:1.5px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;box-shadow:var(--shadow)}
-.tbl:hover,.tbl.sel{border-color:var(--warn)}
-.thead{padding:10px 14px;background:var(--accent-soft);color:var(--text)}
-.tbl.file .thead{background:var(--warn-soft);color:var(--text)}
-.tbl.old .thead{background:var(--surface3);color:var(--text)}
-.thead h3{margin:0;font-size:16px;font-family:ui-monospace,monospace}
+.tbl{position:absolute;width:300px;background:var(--surface);border:1.5px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;box-shadow:var(--shadow);transition:opacity .18s}
+.tbl.dim{opacity:.22}
+.tbl.g0{--g:#2456a6}.tbl.g1{--g:#2e7d6b}.tbl.g2{--g:#7a54c4}.tbl.g3{--g:#8a5516}
+.tbl:hover{border-color:var(--warn)}.tbl.sel{border-color:var(--accent);border-width:2.8px}
+.thead{padding:9px 14px;background:var(--g);color:#fff;display:flex;align-items:flex-start;gap:8px}
+.thead>div{flex:1;min-width:0}
+.thead h3{margin:0;font-size:16px;font-family:ui-monospace,monospace;word-break:break-all}
+.thead small{display:block;font-size:11px;opacity:.85;margin-top:1px}
+.thead .cnt2{flex:none;font-size:11px;font-weight:700;background:rgba(255,255,255,.22);border-radius:99px;padding:2px 8px}
 .frow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:baseline;padding:5px 12px;border-top:1px solid var(--border-soft);font-size:12px}
 .frow:nth-child(even){background:var(--accent-soft)}
 .fn{font-family:ui-monospace,monospace;color:var(--warn);word-break:break-all}
 .ft{font-family:ui-monospace,monospace;color:var(--muted);font-size:11px;word-break:break-all}
 .badge{display:inline-block;font-size:10px;padding:0 5px;border-radius:4px;margin-left:4px}
+.frow .badge{margin:0 6px 0 0;font-weight:700;border:1px solid}
+.frow .pk{background:#fef3c7;color:#92400e;border-color:#f59e0b}
+.frow .fk{background:#dbeafe;color:#1d4ed8;border-color:#60a5fa}
+.frow .uq{background:#ede9fe;color:#6d28d9;border-color:#a78bfa}
 .pk{background:#b8860b;color:#fff}.fk{background:#c0392b;color:#fff}.uq{background:#2e7d6b;color:#fff}
 .frow.hot{background:var(--warn-soft)}
 .zone{position:absolute;border-radius:20px;border:1.5px solid;pointer-events:none}
@@ -83,7 +90,15 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hira
 #hud button{background:none;border:0;border-left:1px solid var(--border);color:var(--text);padding:4px 8px;font-size:11px;line-height:1.2;cursor:pointer}
 .tbl{contain:layout paint}
 svg .edge{fill:none;stroke:var(--muted);stroke-width:1.2;opacity:.75;stroke-linecap:round;transition:opacity .25s}
-svg .edge.logic{stroke-dasharray:5 5}
+svg .edge.logic{stroke:var(--warn);stroke-dasharray:6 4}
+svg .elab{opacity:0;pointer-events:none;transition:opacity .18s}
+svg .elab.show{opacity:1}
+svg .elab rect{fill:var(--surface);stroke:var(--accent);stroke-width:1}
+svg .elab.logic rect,svg .elab.recon rect{stroke:var(--warn)}
+svg .elab text{fill:var(--text);font-size:12px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+svg .arr{fill:var(--accent);transition:opacity .18s}
+svg .arr.logic{fill:var(--warn)}svg .arr.recon{fill:var(--muted)}
+svg .arr.dim{opacity:.14}
 svg .edge.recon{stroke-dasharray:1.5 5}
 svg .edge.trunk{stroke:var(--accent);stroke-width:2.2;opacity:1}
 svg .edge.glow{stroke:var(--accent);stroke-width:6;opacity:.16}
@@ -176,13 +191,14 @@ const E=[
 ['epochs','start_tick','daily','start_tick','dash'],
 ['world','id','chunks','物体记录','dash'],
 ['ledger','动作记录','chunks','物体记录','dash']];
+const SUB={accounts:['账号主表',0],bindings:['第三方登录绑定表',0],saves:['存档表',1],audit:['经济不可变审计账',1],daily:['每日点账表',2],epochs:['节拍纪元表',2],meta:['系统设置表',2],chunks:['世界快照块',3],ledger:['动作账本',3],world:['旧世界物体表',3]};
 const nodesEl=document.getElementById('nodes'),svg=document.getElementById('edges');
 const byId={},rowEl={};
 N.forEach(n=>{byId[n.id]=n;const d=document.createElement('article');
-d.className='tbl '+n.kind;d.id='n-'+n.id;d.style.left=n.x+'px';d.style.top=n.y+'px';
-d.innerHTML=`<div class="thead"><h3>${n.name}</h3></div>`+
-n.fields.map(f=>`<div class="frow" data-f="${f[0]}"><span class="fn">${f[0]}${f[2]?`<span class="badge ${f[2].toLowerCase()}">${f[2]}</span>`:''}</span><span class="ft">${f[1]}</span></div>`).join('');
-d.onclick=()=>select(n.id,null,true);nodesEl.appendChild(d);
+d.className='tbl '+n.kind+' g'+SUB[n.id][1];d.id='n-'+n.id;d.style.left=n.x+'px';d.style.top=n.y+'px';
+d.innerHTML=`<div class="thead"><div><h3>${n.name}</h3><small>${SUB[n.id][0]}</small></div><span class="cnt2">${n.fields.length}列</span></div>`+
+n.fields.map(f=>`<div class="frow" data-f="${f[0]}"><span class="fn">${f[2]?`<span class="badge ${f[2].toLowerCase()}">${f[2]}</span>`:''}${f[0]}</span><span class="ft">${f[1]}</span></div>`).join('');
+d.onclick=()=>select(n.id,null,{pop:1,scroll:1});nodesEl.appendChild(d);
 d.querySelectorAll('.frow').forEach(r=>rowEl[n.id+'|'+r.dataset.f]={row:r});});
 function anchor(tid,field,side){const o=rowEl[tid+'|'+field],n=byId[tid];
 return[side=='r'?n.x+300:n.x,n.y+o.row.offsetTop+o.row.offsetHeight/2];}
@@ -193,22 +209,28 @@ const dx=Math.min(190,Math.max(46,Math.abs(x2-x1)*.5))*(lf?1:-1);
 const d=`M${x1} ${y1} C ${x1+dx} ${y1}, ${x2-dx} ${y2}, ${x2} ${y2}`;
 const cls=type=='solid'?'trunk':type=='dash'?'logic':'recon';
 const glow=type=='solid'?`<path class="edge glow" data-a="${a}" data-af="${af}" data-b="${b}" data-bf="${bf}" d="${d}"/>`:'';
+const lab=type=='solid'?'N:1 CASCADE':af+' ↔ '+bf,mx=(x1+x2)/2,my=(y1+y2)/2,lw=lab.length*7.4+18,dir=lf?1:-1;
 return glow+`<path class="edge ${cls}" data-a="${a}" data-af="${af}" data-b="${b}" data-bf="${bf}" d="${d}"/>`+
 `<circle class="dot ${cls}" data-a="${a}" data-af="${af}" data-b="${b}" data-bf="${bf}" cx="${x1}" cy="${y1}" r="2.8"/>`+
-`<circle class="dot ${cls}" data-a="${a}" data-af="${af}" data-b="${b}" data-bf="${bf}" cx="${x2}" cy="${y2}" r="2.8"/>`;}).join('');}
-function select(id,field,fromGraph){document.querySelectorAll('.tbl').forEach(e=>e.classList.remove('sel'));
-document.getElementById('n-'+id).classList.add('sel');
+`<circle class="dot ${cls}" data-a="${a}" data-af="${af}" data-b="${b}" data-bf="${bf}" cx="${x2}" cy="${y2}" r="2.8"/>`+
+`<polygon class="arr ${cls}" data-a="${a}" data-af="${af}" data-b="${b}" data-bf="${bf}" points="${x2},${y2} ${x2-dir*11},${y2-5} ${x2-dir*11},${y2+5}"/>`+
+`<g class="elab ${cls}${type=='solid'?' show':''}" data-a="${a}" data-af="${af}" data-b="${b}" data-bf="${bf}"><rect x="${mx-lw/2}" y="${my-11}" width="${lw}" height="22" rx="6"/><text x="${mx}" y="${my+1}">${lab}</text></g>`;}).join('');}
+function select(id,field,opt){opt=opt||{};const near=new Set([id]);E.forEach(([a,af,b,bf])=>{if(a==id)near.add(b);if(b==id)near.add(a);});
+document.querySelectorAll('.tbl').forEach(e=>{const on=e.id=='n-'+id;e.classList.toggle('sel',on);e.classList.toggle('dim',!near.has(e.id.slice(2)));});
 document.querySelectorAll('.frow').forEach(r=>r.classList.remove('hot'));
 const hit=([a,af,b,bf])=>field?(a==id&&af==field)||(b==id&&bf==field):(a==id||b==id);
 E.forEach(e=>{if(hit(e)){rowEl[e[0]+'|'+e[1]].row.classList.add('hot');rowEl[e[2]+'|'+e[3]].row.classList.add('hot');}});
 if(field&&rowEl[id+'|'+field])rowEl[id+'|'+field].row.classList.add('hot');
-svg.querySelectorAll('.edge,.dot').forEach(p=>{const on=hit([p.dataset.a,p.dataset.af,p.dataset.b,p.dataset.bf]);
+svg.querySelectorAll('.edge,.dot,.arr').forEach(p=>{const on=hit([p.dataset.a,p.dataset.af,p.dataset.b,p.dataset.bf]);
 p.classList.toggle('hot',on&&!p.classList.contains('glow'));
 p.classList.toggle('dim',!on);});
+svg.querySelectorAll('.elab').forEach(p=>{const on=hit([p.dataset.a,p.dataset.af,p.dataset.b,p.dataset.bf]);
+p.classList.toggle('show',on||p.classList.contains('trunk'));});
 document.querySelectorAll('.psec').forEach(x=>x.classList.toggle('sel',x.dataset.id==id));
 document.querySelectorAll('.prow').forEach(x=>x.classList.toggle('on',
 x.dataset.id==id&&(!field||x.dataset.f==field)));
-if(fromGraph){showRel(id);const sec=document.querySelector('.psec[data-id="'+id+'"]');
+if(opt.pop)showRel(id);
+if(opt.scroll){const sec=document.querySelector('.psec[data-id="'+id+'"]');
 if(sec){sec.classList.remove('closed');
 if(panel.offsetHeight<40)panel.style.height=(innerWidth<=640?30:38)+'dvh';
 requestAnimationFrame(()=>panel.scrollTo({top:panel.scrollTop+
@@ -222,7 +244,13 @@ return `<div class="rrow"><span class="rtype ${type}">${label[type]}</span><span
 pop.innerHTML=`<div class="rhead"><h3>${byId[id].name}</h3><button class="rclose" aria-label="关闭">×</button></div>`+
 (rows||'<div class="rrow">无关联</div>');
 pop.classList.add('open');pop.onpointerdown=e=>e.stopPropagation();
-pop.querySelector('.rclose').onclick=e=>{e.stopPropagation();pop.classList.remove('open');};}
+pop.querySelector('.rclose').onclick=e=>{e.stopPropagation();resetSel();};}
+function resetSel(){document.getElementById('relPop').classList.remove('open');
+document.querySelectorAll('.tbl').forEach(e=>e.classList.remove('sel','dim'));
+document.querySelectorAll('.frow.hot,.prow.on').forEach(e=>e.classList.remove('hot','on'));
+document.querySelectorAll('.psec.sel').forEach(e=>e.classList.remove('sel'));
+svg.querySelectorAll('.edge,.dot,.arr').forEach(p=>p.classList.remove('hot','dim'));
+svg.querySelectorAll('.elab').forEach(p=>p.classList.toggle('show',p.classList.contains('trunk')));}
 const GROUPS=[['账号层',['accounts','bindings'],'rgba(36,86,166,.13)','#3b5a8f'],
 ['存档审计层',['saves','audit'],'rgba(46,125,107,.13)','#2e7d6b'],
 ['时间对账层',['daily','epochs','meta'],'rgba(122,84,196,.13)','#7a54c4'],
@@ -277,9 +305,9 @@ const panel=document.getElementById('panel');
 N.forEach(n=>{const sec=document.createElement('div');sec.className='psec';sec.dataset.id=n.id;
 sec.innerHTML=`<div class="phead"><span class="chev">▾</span><h4>${n.name}</h4><span class="cnt">${n.fields.length} 字段</span></div><div class="pbody">`+
 n.fields.map((f,i)=>`<div class="prow" data-id="${n.id}" data-f="${f[0]}"><span class="idx">${i+1}</span><span class="fn">${f[0]}</span><span class="ft">${f[1]}</span><span class="key">${f[2]?`<span class="badge ${f[2].toLowerCase()}">${f[2]}</span>`:''}</span></div>`).join('')+'</div>';
-sec.querySelector('.phead').onclick=()=>{sec.classList.remove('closed');select(n.id);};
+sec.querySelector('.phead').onclick=()=>{sec.classList.remove('closed');select(n.id,null,{pop:1});};
 sec.querySelector('.chev').onclick=e=>{e.stopPropagation();sec.classList.toggle('closed');};
-sec.querySelectorAll('.prow').forEach(r=>r.onclick=()=>select(n.id,r.dataset.f));
+sec.querySelectorAll('.prow').forEach(r=>r.onclick=()=>select(n.id,r.dataset.f,{pop:1}));
 panel.appendChild(sec);});
 const split=document.getElementById('split');let dragY=null,panelH=0,lastH=0;
 split.addEventListener('pointerdown',e=>{dragY=e.clientY;panelH=panel.offsetHeight;
@@ -291,7 +319,8 @@ const endSplit=()=>{if(dragY!=null&&panel.offsetHeight>40)lastH=panel.offsetHeig
 split.addEventListener('pointerup',endSplit);
 split.addEventListener('pointercancel',endSplit);
 split.addEventListener('dblclick',()=>{panel.style.height=(panel.offsetHeight>40?0:(lastH||innerHeight*.38))+'px';if(!touched)fit();});
-buildZones();drawEdges();fit();select('accounts');
+stage.addEventListener('click',e=>{if(moved<=6&&!e.target.closest('.tbl,#relPop,#hud'))resetSel();});
+buildZones();drawEdges();fit();
 </script>
 </body>
 </html>
