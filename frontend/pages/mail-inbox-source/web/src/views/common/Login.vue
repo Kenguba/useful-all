@@ -337,14 +337,14 @@ watch(tabValue, async (v) => {
     <div>
         <n-tabs v-if="openSettings.fetched" v-model:value="tabValue" size="large" justify-content="space-evenly">
             <n-tab-pane name="signin" :tab="loginTabTag">
-                <n-form>
+                <n-form @submit.prevent>
                     <div v-if="loginMethod === 'password'">
                         <n-form-item-row :label="t('email')" required>
                             <n-input v-kb="'email/next/username'" v-model:value="loginAddress" />
                         </n-form-item-row>
                         <n-form-item-row :label="t('password')" required>
                             <n-input v-kb="'pw/go/current-password'" v-model:value="loginPassword" type="password" show-password-on="click"
-                                @keyup.enter="login" />
+                                @keydown.enter="!$event.isComposing && login()" />
                         </n-form-item-row>
                     </div>
 
@@ -392,7 +392,7 @@ watch(tabValue, async (v) => {
             </n-tab-pane>
             <n-tab-pane v-if="showNewAddressTab" name="register" :tab="t('getNewEmailTab')">
                 <n-spin :show="generateNameLoading">
-                    <n-form>
+                    <n-form @submit.prevent>
                         <span>
                             <p v-if="!openSettings.disableCustomAddressName">{{ nameRuleTip }}</p>
                             <p v-if="!openSettings.disableCustomAddressName">{{ t("getNewEmailTip2") }}</p>

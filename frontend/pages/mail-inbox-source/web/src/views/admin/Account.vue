@@ -545,7 +545,7 @@ onMounted(async () => {
         <n-modal v-model:show="showResetPassword" preset="dialog" :title="t('resetPassword')">
             <n-form-item :label="t('newPassword')">
                 <n-input v-kb="'pw/go/new-password'" v-model:value="newPassword" type="password" placeholder="" show-password-on="click"
-                    @keyup.enter="resetPassword" />
+                    @keydown.enter="!$event.isComposing && resetPassword()" />
             </n-form-item>
             <template #action>
                 <n-button :loading="loading" @click="resetPassword" size="small" tertiary type="info">

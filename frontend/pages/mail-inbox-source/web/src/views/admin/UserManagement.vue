@@ -302,13 +302,13 @@ onMounted(async () => {
 <template>
     <div style="margin-top: 10px;">
         <n-modal v-model:show="showCreateUser" preset="dialog" :title="t('createUser')">
-            <n-form>
+            <n-form @submit.prevent>
                 <n-form-item-row :label="t('email')" required>
                     <n-input v-kb="'email/next/username'" v-model:value="user.email" />
                 </n-form-item-row>
                 <n-form-item-row :label="t('password')" required>
                     <n-input v-kb="'pw/go/new-password'" v-model:value="user.password" type="password" show-password-on="click"
-                        @keyup.enter="createUser" />
+                        @keydown.enter="!$event.isComposing && createUser()" />
                 </n-form-item-row>
             </n-form>
             <template #action>
@@ -320,7 +320,7 @@ onMounted(async () => {
         <n-modal v-model:show="showResetPassword" preset="dialog" :title="t('resetPassword')">
             <n-form-item-row :label="t('password')" required>
                 <n-input v-kb="'pw/go/new-password'" v-model:value="newResetPassword" type="password" show-password-on="click"
-                    @keyup.enter="resetPassword" />
+                    @keydown.enter="!$event.isComposing && resetPassword()" />
             </n-form-item-row>
             <template #action>
                 <n-button :loading="loading" @click="resetPassword" size="small" tertiary type="primary">
