@@ -102,6 +102,7 @@ import asia.jpedu.mail.ui.components.FollowDrawerMode
 import asia.jpedu.mail.ui.components.MyTopAppBar
 import asia.jpedu.mail.ui.components.FollowDrawerMode.*
 import asia.jpedu.mail.ui.components.rememberScreenCornerDp
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -109,6 +110,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -2169,10 +2171,18 @@ private fun DrawerModeTag(palette: DrawerSettingsPalette, text: String, checked:
     ) {
         Text(
             text = text,
-            fontSize = 9.sp,
-            maxLines = 1,
             color = if (checked) palette.selectionInk else palette.muted,
-            modifier = Modifier.padding(horizontal = 5.dp, vertical = 3.dp)
+            maxLines = 1,
+            style = TextStyle(
+                fontSize = 10.sp,
+                lineHeight = 10.sp,
+                platformStyle = PlatformTextStyle(includeFontPadding = false),
+                lineHeightStyle = LineHeightStyle(
+                    alignment = LineHeightStyle.Alignment.Center,
+                    trim = LineHeightStyle.Trim.Both
+                )
+            ),
+            modifier = Modifier.padding(4.dp)
         )
     }
 }

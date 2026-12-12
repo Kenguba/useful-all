@@ -2814,9 +2814,9 @@ private fun AccountIdentityColumn(
 }
 
 @Composable
-private fun JBrandBadgeIcon(sizeDp: Dp = 20.dp) {
+private fun JBrandBadgeIcon(sizeDp: Dp = 20.dp, modifier: Modifier = Modifier) {
     val bodyPath = remember { Path() }
-    Canvas(modifier = Modifier.size(sizeDp)) {
+    Canvas(modifier = modifier.size(sizeDp)) {
         val w = size.width
         val h = size.height
         val sw = w * 0.171f
@@ -2999,11 +2999,11 @@ private fun AccountPanelDialog(
                             .clickable(onClick = onOpenAccountSettings)
                     ) {
                         Row(
-                            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                            modifier = Modifier.fillMaxSize().padding(start = 14.5.dp, end = 17.5.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.Center
                         ) {
-                            JBrandBadgeIcon(20.dp)
+                            JBrandBadgeIcon(20.dp, Modifier.padding(top = 1.6.dp))
                             Spacer(modifier = Modifier.width(9.dp))
                             Text(
                                 text = "管理您的 JMAIL 账户",
