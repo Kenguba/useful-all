@@ -60,54 +60,44 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hira
 *{box-sizing:border-box}body{margin:0;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
 #stage{flex:1;min-height:0;overflow:hidden;position:relative;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 #stage:active{cursor:grabbing}
-#world{position:absolute;transform-origin:0 0;width:1560px;height:1080px;will-change:transform}
-#edges{position:absolute;inset:0;width:1560px;height:1080px;overflow:visible}
+#world{position:absolute;transform-origin:0 0;width:1360px;height:946px;will-change:transform}
+#er-svg{display:block;width:1360px;height:946px}
 @media (max-width:640px){#panel{height:30dvh}}
-.tbl{position:absolute;width:300px;background:var(--surface);border:1.5px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;box-shadow:var(--shadow);transition:opacity .18s}
-.tbl.dim{opacity:.22}
-.tbl.g0{--g:#2456a6}.tbl.g1{--g:#2e7d6b}.tbl.g2{--g:#7a54c4}.tbl.g3{--g:#8a5516}
-.tbl:hover{border-color:var(--warn)}.tbl.sel{border-color:var(--accent);border-width:2.8px}
-.thead{padding:9px 14px;background:var(--g);color:#fff;display:flex;align-items:flex-start;gap:8px}
-.thead>div{flex:1;min-width:0}
-.thead h3{margin:0;font-size:16px;font-family:ui-monospace,monospace;word-break:break-all}
-.thead small{display:block;font-size:11px;opacity:.85;margin-top:1px}
-.thead .cnt2{flex:none;font-size:11px;font-weight:700;background:rgba(255,255,255,.22);border-radius:99px;padding:2px 8px}
-.frow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:baseline;padding:5px 12px;border-top:1px solid var(--border-soft);font-size:12px}
-.frow:nth-child(even){background:var(--accent-soft)}
-.fn{font-family:ui-monospace,monospace;color:var(--warn);word-break:break-all}
-.ft{font-family:ui-monospace,monospace;color:var(--muted);font-size:11px;word-break:break-all}
-.badge{display:inline-block;font-size:10px;padding:0 5px;border-radius:4px;margin-left:4px}
-.frow .badge{margin:0 6px 0 0;font-weight:700;border:1px solid}
-.frow .pk{background:#fef3c7;color:#92400e;border-color:#f59e0b}
-.frow .fk{background:#dbeafe;color:#1d4ed8;border-color:#60a5fa}
-.frow .uq{background:#ede9fe;color:#6d28d9;border-color:#a78bfa}
-.pk{background:#b8860b;color:#fff}.fk{background:#c0392b;color:#fff}.uq{background:#2e7d6b;color:#fff}
-.frow.hot{background:var(--warn-soft)}
-.zone{position:absolute;border-radius:20px;border:1.5px solid;pointer-events:none}
-.zone b{position:absolute;top:10px;left:16px;font-size:15px;letter-spacing:.1em;opacity:.9}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+svg .zA{fill:var(--accent-soft);stroke:var(--edge)}svg .zB{fill:var(--warn-soft);stroke:var(--warn)}
+svg .zC{fill:var(--ok-soft);stroke:var(--ok)}svg .zD{fill:var(--warn-soft);stroke:var(--warn)}
+svg .zn{font-size:11.5px;font-weight:700;fill:var(--muted)}
+svg .card{fill:var(--surface);stroke:var(--border)}
+svg .card.file{fill:var(--ok-soft);stroke:var(--ok)}
+svg .alt{fill:var(--surface2);opacity:.85}
+svg .nt{font-size:11px;font-weight:700;fill:#fff}svg .ns{font-size:9px;fill:#e2e8f0}
+svg .nc{font-size:9px;font-weight:700;fill:#fff}
+svg .fn{font-size:9.8px;font-weight:600;fill:var(--text)}
+svg .ft{font-size:8.8px;fill:var(--muted)}svg .fsub{font-size:8.3px;fill:var(--muted)}
+svg .ep-fk{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1}
+svg .ep-lg{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1}
+svg .et-fk{font-size:9px;font-weight:700;fill:var(--accent)}
+svg .et-lg{font-size:9px;font-weight:700;fill:var(--warn)}
+svg .b-PK{fill:#fef3c7;stroke:#f59e0b;stroke-width:.7}svg .bt-PK{font-size:7.6px;font-weight:700;fill:#92400e}
+svg .b-FK{fill:#dbeafe;stroke:#3b82f6;stroke-width:.7}svg .bt-FK{font-size:7.6px;font-weight:700;fill:#1d4ed8}
+svg .b-UK{fill:#ede9fe;stroke:#8b5cf6;stroke-width:.7}svg .bt-UK{font-size:7.6px;font-weight:700;fill:#6d28d9}
+svg .b-IDX{fill:#dcfce7;stroke:#22c55e;stroke-width:.7}svg .bt-IDX{font-size:7.6px;font-weight:700;fill:#166534}
+svg .b-CHK{fill:#ffedd5;stroke:#f97316;stroke-width:.7}svg .bt-CHK{font-size:7.6px;font-weight:700;fill:#c2410c}
+.er-node{cursor:pointer;transition:opacity .18s}.er-edge{transition:opacity .18s}
+svg.has-focus .er-node{opacity:.22}svg.has-focus .er-edge{opacity:.12}
+svg.has-focus .er-node.is-active,svg.has-focus .er-node.is-neighbor{opacity:1}
+svg.has-focus .er-node.is-active .card{stroke:var(--accent);stroke-width:2.8}
+svg.has-focus .er-edge.is-active{opacity:1}svg.has-focus .er-edge.is-active line{stroke-width:3.2}
+.fhit{fill:transparent}
 #hud{position:absolute;right:10px;bottom:10px;display:flex;gap:0;background:var(--surface);border:1px solid var(--border);border-radius:999px;overflow:hidden;font-size:11px;line-height:1.2;z-index:5}
 #hud span{padding:4px 7px;color:var(--muted);min-width:36px;text-align:center}
 #hud button{background:none;border:0;border-left:1px solid var(--border);color:var(--text);padding:4px 8px;font-size:11px;line-height:1.2;cursor:pointer}
-.tbl{contain:layout paint}
-svg .edge{fill:none;stroke:var(--muted);stroke-width:1.2;opacity:.75;stroke-linecap:round;transition:opacity .25s}
-svg .edge.logic{stroke:var(--warn);stroke-dasharray:6 4}
-svg .elab{opacity:0;pointer-events:none;transition:opacity .18s}
-svg .elab.show{opacity:1}
-svg .elab rect{fill:var(--surface);stroke:var(--accent);stroke-width:1}
-svg .elab.logic rect,svg .elab.recon rect{stroke:var(--warn)}
-svg .elab text{fill:var(--text);font-size:12px;font-weight:700;text-anchor:middle;dominant-baseline:central}
-svg .arr{fill:var(--accent);transition:opacity .18s}
-svg .arr.logic{fill:var(--warn)}svg .arr.recon{fill:var(--muted)}
-svg .arr.dim{opacity:.14}
-svg .edge.recon{stroke-dasharray:1.5 5}
-svg .edge.trunk{stroke:var(--accent);stroke-width:2.2;opacity:1}
-svg .edge.glow{stroke:var(--accent);stroke-width:6;opacity:.16}
-svg .edge.hot{stroke:var(--warn);stroke-width:2.2;opacity:1}
-svg .edge.dim{opacity:.14}
-svg .dot{fill:#0b1220;stroke:var(--muted);stroke-width:1.4;transition:opacity .25s}
-svg .dot.trunk{fill:#35a3cc;stroke:var(--accent)}
-svg .dot.hot{fill:#ffb454;stroke:var(--warn)}
-svg .dot.dim{opacity:.14}
+.badge{display:inline-block;font-size:10px;padding:0 5px;border-radius:4px;margin-left:4px;font-weight:700;border:1px solid}
+.badge.pk{background:#fef3c7;color:#92400e;border-color:#f59e0b}.badge.fk{background:#dbeafe;color:#1d4ed8;border-color:#3b82f6}
+.badge.uk{background:#ede9fe;color:#6d28d9;border-color:#8b5cf6}.badge.idx{background:#dcfce7;color:#166534;border-color:#22c55e}
+.badge.chk{background:#ffedd5;color:#c2410c;border-color:#f97316}
+.fn{font-family:ui-monospace,monospace;color:var(--warn);word-break:break-all}
+.ft{font-family:ui-monospace,monospace;color:var(--muted);word-break:break-all}
 
 #relPop{position:absolute;left:12px;right:12px;bottom:12px;z-index:6;max-width:520px;margin:0 auto;background:var(--surface);border:1.5px solid var(--border);border-radius:16px;box-shadow:var(--shadow);padding:12px 14px;display:none;max-height:62%;overflow-y:auto;cursor:default}
 #relPop.open{display:block;animation:popIn .22s ease}
@@ -119,9 +109,8 @@ svg .dot.dim{opacity:.14}
 .rrow b{color:var(--text);font-family:ui-monospace,monospace;font-weight:600}
 .rrow .fn{font-size:12px}
 .rtype{flex:none;font-size:11px;padding:1px 7px;border-radius:999px}
-.rtype.solid{background:var(--accent-soft);color:var(--accent)}
-.rtype.dash{background:var(--warn-soft);color:var(--warn)}
-.rtype.dot{background:var(--idle-soft);color:var(--muted)}
+.rtype.fk{background:var(--accent-soft);color:var(--accent)}
+.rtype.logical{background:var(--warn-soft);color:var(--warn)}
 #split{height:18px;flex:none;background:var(--surface);border-top:1.5px solid var(--border);cursor:ns-resize;touch-action:none;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none}
 #split i{width:56px;height:5px;border-radius:99px;background:var(--border);display:block}
 #split:active i{background:var(--warn)}
@@ -145,126 +134,238 @@ svg .dot.dim{opacity:.14}
 </style>
 </head>
 <body>
-<main id="stage"><div id="world"><div id="zones"></div><svg id="edges"></svg><div id="nodes"></div></div><div id="hud"><span id="pct"></span><button id="fitBtn">回全图</button></div><div id="relPop" role="dialog" aria-label="表关系说明"></div></main><div id="split" title="拖动调节高度"><i></i></div><section id="panel"></section>
+<main id="stage"><div id="world"><svg id="er-svg" viewBox="0 0 1360 946" role="img" aria-label="数据库与双轨存储 ER 关联图">
+<defs><marker id="a-fk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#2563EB"/></marker><marker id="c-fk" viewBox="0 0 12 12" refX="2" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M10 2L2 6L10 10M2 6L10 6" stroke="#2563EB" stroke-width="1.6" fill="none"/></marker><marker id="a-lg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1 1.5L9 5L1 8.5" fill="none" stroke="#EA580C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker><filter id="sh" x="-4%" y="-4%" width="108%" height="110%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.06"/></filter></defs>
+<rect class="zA" x="10" y="14" width="1072" height="394" rx="14" stroke-dasharray="5 4"/>
+<text x="24" y="32" class="zn">域 A · 账号与玩家数据（PostgreSQL 强一致性 + 硬外键级联）</text>
+<rect class="zB" x="10" y="424" width="1072" height="332" rx="14" stroke-dasharray="5 4"/>
+<text x="24" y="441" class="zn">域 B · 经济审计与时间双轨点账（刻意无外键 · 只追加不可回滚）</text>
+<rect class="zC" x="1104" y="14" width="248" height="912" rx="14" stroke-dasharray="5 4"/>
+<text x="1118" y="32" class="zn">域 C · 世界快照与高水位</text>
+<rect class="zD" x="802" y="758" width="280" height="174" rx="12" stroke-dasharray="5 4"/>
+<g id="er-edges">
+<g class="er-edge efk" data-edge="e_sess_acc" data-from="sessions" data-to="accounts"><title>sessions.uid → accounts.id 硬外键 ON DELETE CASCADE；1 个账号对应 N 个登录会话</title><line x1="288" y1="118" x2="386" y2="118" stroke="#2563EB" stroke-width="2.2" marker-start="url(#c-fk)" marker-end="url(#a-fk)"/><rect x="299.2" y="93.5" width="75.6" height="17" rx="8.5" class="ep-fk"/><text x="337" y="105.5" text-anchor="middle" class="et-fk">N:1 CASCADE</text></g>
+<g class="er-edge efk" data-edge="e_tpb_acc" data-from="third_party_bindings" data-to="accounts"><title>third_party_bindings.uid → accounts.id 硬外键 ON DELETE CASCADE；1 个账号可绑多家渠道</title><line x1="288" y1="300" x2="386" y2="300" stroke="#2563EB" stroke-width="2.2" marker-start="url(#c-fk)" marker-end="url(#a-fk)"/><rect x="299.2" y="275.5" width="75.6" height="17" rx="8.5" class="ep-fk"/><text x="337" y="287.5" text-anchor="middle" class="et-fk">N:1 CASCADE</text></g>
+<g class="er-edge efk" data-edge="e_saves_acc" data-from="saves" data-to="accounts"><title>saves.account_id → accounts.id 硬外键 ON DELETE CASCADE；账号删除时关联存档级联清理</title><line x1="816" y1="128" x2="720" y2="128" stroke="#2563EB" stroke-width="2.2" marker-start="url(#c-fk)" marker-end="url(#a-fk)"/><rect x="730.2" y="103.5" width="75.6" height="17" rx="8.5" class="ep-fk"/><text x="768" y="115.5" text-anchor="middle" class="et-fk">N:1 CASCADE</text></g>
+<g class="er-edge elg" data-edge="e_audit_acc" data-from="economic_audit_log" data-to="accounts"><title>刻意不加外键的逻辑关联：经济审计是不可篡改铁证，即便账号注销也不得级联删账</title><line x1="553" y1="448" x2="553" y2="384" stroke="#EA580C" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#a-lg)"/><rect x="448.0" y="407.5" width="210.0" height="17" rx="8.5" class="ep-lg"/><text x="553" y="419.5" text-anchor="middle" class="et-lg">account_id ⇢ id（无外键·注销不删账）</text></g>
+<g class="er-edge elg" data-edge="e_audit_epoch" data-from="economic_audit_log" data-to="tick_rate_epochs"><title>economic_audit_log.tick ↔ tick_rate_epochs.start_tick：按拍率纪元分段换算现实 UTC 时间</title><line x1="386" y1="548" x2="288" y2="548" stroke="#EA580C" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#a-lg)"/><rect x="294.3" y="523.5" width="85.4" height="17" rx="8.5" class="ep-lg"/><text x="337" y="535.5" text-anchor="middle" class="et-lg">tick ↔ start</text></g>
+<g class="er-edge elg" data-edge="e_audit_daily" data-from="economic_audit_log" data-to="daily_tick_checkpoints"><title>economic_audit_log.tick ↔ daily_tick_checkpoints [start_tick, end_tick]：每日点账与崩溃窗口补齐</title><line x1="720" y1="548" x2="816" y2="548" stroke="#EA580C" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#a-lg)"/><rect x="727.4" y="523.5" width="81.2" height="17" rx="8.5" class="ep-lg"/><text x="768" y="535.5" text-anchor="middle" class="et-lg">tick 区间对账</text></g>
+<g class="er-edge elg" data-edge="e_daily_ledger" data-from="daily_tick_checkpoints" data-to="ledger"><title>每日点账聚合校验当日动作账本分卷；仅当 snapshot_tick &gt;= end_tick 才允许回收老卷</title><line x1="942" y1="700" x2="942" y2="768" stroke="#EA580C" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#a-lg)"/><rect x="858.7" y="725.5" width="166.6" height="17" rx="8.5" class="ep-lg"/><text x="942" y="737.5" text-anchor="middle" class="et-lg">ledger_crc32 ↔ 日卷 CRC-32C</text></g>
+<g class="er-edge elg" data-edge="e_daily_chunk" data-from="daily_tick_checkpoints" data-to="chunk_store"><title>daily_tick_checkpoints.snapshot_tick/hash64 ↔ ChunkStore：校验已落盘的最新检查点段集合</title><line x1="1068" y1="496" x2="1120" y2="496" stroke="#EA580C" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#a-lg)"/><rect x="1050.6" y="470.5" width="86.8" height="17" rx="8.5" class="ep-lg"/><text x="1094" y="482.5" text-anchor="middle" class="et-lg">snapshot/hash</text></g>
+<g class="er-edge elg" data-edge="e_daily_meta" data-from="daily_tick_checkpoints" data-to="meta"><title>meta.last_checkpoint_tick/crc ↔ daily_tick_checkpoints：互验检查点水位防回退</title><line x1="1068" y1="644" x2="1120" y2="644" stroke="#EA580C" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#a-lg)"/><rect x="1050.6" y="618.5" width="86.8" height="17" rx="8.5" class="ep-lg"/><text x="1094" y="630.5" text-anchor="middle" class="et-lg">ckpt_tick/crc</text></g>
+<g class="er-edge elg" data-edge="e_meta_chunk" data-from="meta" data-to="chunk_store"><title>meta 维护实体 ID 批量预留高水位（步长 1024）与协议版本，供 ChunkStore 重启续接</title><line x1="1231" y1="592" x2="1231" y2="546" stroke="#EA580C" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#a-lg)"/><rect x="1167.3" y="559.5" width="127.4" height="17" rx="8.5" class="ep-lg"/><text x="1231" y="571.5" text-anchor="middle" class="et-lg">next_entity_id 高水位</text></g>
+<g class="er-edge elg" data-edge="e_wo_chunk" data-from="world_objects" data-to="chunk_store"><title>world_objects.id ↔ ChunkStore：旧表作为迁移源与回滚退路，按 64m 块导入 ChunkStore</title><line x1="1231" y1="328" x2="1231" y2="370" stroke="#EA580C" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#a-lg)"/><rect x="1176.4" y="339.5" width="109.2" height="17" rx="8.5" class="ep-lg"/><text x="1231" y="351.5" text-anchor="middle" class="et-lg">id 迁移源 → Chunk</text></g>
+</g><g id="er-nodes">
+<g class="er-node" data-node="accounts" tabindex="0" role="button" aria-label="accounts 账号主表"><rect x="386" y="42" width="334" height="342" rx="10" class="card" stroke-width="1.5"/><path d="M396 42H710Q720 42 720 52V76H386V52Q386 42 396 42Z" fill="#1E3A8A"/><text x="396" y="57" class="nt mono">⊞ accounts</text><text x="396" y="70" class="ns">账号主表</text><rect x="678" y="50" width="34" height="16" rx="8" fill="rgba(255,255,255,0.2)"/><text x="695" y="61" text-anchor="middle" class="nc">12列</text>
+<rect x="393" y="81.5" width="21" height="12.5" rx="3" class="b-PK"/><text x="403.5" y="90.8" text-anchor="middle" class="bt-PK">PK</text>
+<text x="418.5" y="91.5" class="fn mono">id</text><text x="713" y="91.5" text-anchor="end" class="ft mono">BIGSERIAL</text>
+<rect x="388" y="103.3" width="330" height="24.3" class="alt"/>
+<rect x="393" y="105.8" width="21" height="12.5" rx="3" class="b-UK"/><text x="403.5" y="115.1" text-anchor="middle" class="bt-UK">UK</text>
+<text x="418.5" y="115.8" class="fn mono">account</text><text x="713" y="115.8" text-anchor="end" class="ft mono">TEXT</text>
+<text x="395.0" y="140.1" class="fn mono">nickname</text><text x="713" y="140.1" text-anchor="end" class="ft mono">TEXT</text>
+<rect x="388" y="151.9" width="330" height="24.3" class="alt"/>
+<rect x="393" y="154.4" width="25" height="12.5" rx="3" class="b-CHK"/><text x="405.5" y="163.70000000000002" text-anchor="middle" class="bt-CHK">CHK</text>
+<text x="422.5" y="164.4" class="fn mono">sex</text><text x="713" y="164.4" text-anchor="end" class="ft mono">SMALLINT</text>
+<text x="395.0" y="188.7" class="fn mono">pass_hash</text><text x="713" y="188.7" text-anchor="end" class="ft mono">TEXT</text>
+<rect x="388" y="200.5" width="330" height="24.3" class="alt"/>
+<text x="395.0" y="213.0" class="fn mono">real_name</text><text x="713" y="213.0" text-anchor="end" class="ft mono">TEXT</text>
+<text x="395.0" y="237.3" class="fn mono">phone</text><text x="713" y="237.3" text-anchor="end" class="ft mono">TEXT</text>
+<rect x="388" y="249.10000000000002" width="330" height="24.3" class="alt"/>
+<text x="395.0" y="261.6" class="fn mono">id_card_hash</text><text x="713" y="261.6" text-anchor="end" class="ft mono">TEXT</text>
+<text x="395.0" y="285.9" class="fn mono">created_at</text><text x="713" y="285.9" text-anchor="end" class="ft mono">TIMESTAMPTZ</text>
+<rect x="388" y="297.70000000000005" width="330" height="24.3" class="alt"/>
+<text x="395.0" y="310.20000000000005" class="fn mono">last_login_at</text><text x="713" y="310.20000000000005" text-anchor="end" class="ft mono">TIMESTAMPTZ</text>
+<text x="395.0" y="334.5" class="fn mono">status</text><text x="713" y="334.5" text-anchor="end" class="ft mono">SMALLINT</text>
+<rect x="388" y="346.3" width="330" height="24.3" class="alt"/>
+<text x="395.0" y="358.8" class="fn mono">is_admin</text><text x="713" y="358.8" text-anchor="end" class="ft mono">SMALLINT</text>
+</g>
+<g class="er-node" data-node="sessions" tabindex="0" role="button" aria-label="sessions 登录会话表"><rect x="22" y="42" width="266" height="154" rx="10" class="card" stroke-width="1.5"/><path d="M32 42H278Q288 42 288 52V76H22V52Q22 42 32 42Z" fill="#1E293B"/><text x="32" y="57" class="nt mono">⊞ sessions</text><text x="32" y="70" class="ns">登录会话表</text><rect x="246" y="50" width="34" height="16" rx="8" fill="rgba(255,255,255,0.2)"/><text x="263" y="61" text-anchor="middle" class="nc">4列</text>
+<rect x="29" y="81.5" width="21" height="12.5" rx="3" class="b-PK"/><text x="39.5" y="90.8" text-anchor="middle" class="bt-PK">PK</text>
+<text x="54.5" y="91.5" class="fn mono">token_hash</text><text x="281" y="91.5" text-anchor="end" class="ft mono">TEXT</text>
+<rect x="24" y="103.3" width="262" height="24.3" class="alt"/>
+<rect x="29" y="105.8" width="21" height="12.5" rx="3" class="b-FK"/><text x="39.5" y="115.1" text-anchor="middle" class="bt-FK">FK</text>
+<rect x="52.5" y="105.8" width="25" height="12.5" rx="3" class="b-IDX"/><text x="65.0" y="115.1" text-anchor="middle" class="bt-IDX">IDX</text>
+<text x="82.0" y="115.8" class="fn mono">uid</text><text x="281" y="115.8" text-anchor="end" class="ft mono">BIGINT</text>
+<text x="31.0" y="140.1" class="fn mono">created_at</text><text x="281" y="140.1" text-anchor="end" class="ft mono">TIMESTAMPTZ</text>
+<rect x="24" y="151.9" width="262" height="24.3" class="alt"/>
+<text x="31.0" y="164.4" class="fn mono">expires_at</text><text x="281" y="164.4" text-anchor="end" class="ft mono">TIMESTAMPTZ</text>
+</g>
+<g class="er-node" data-node="third_party_bindings" tabindex="0" role="button" aria-label="third_party_bindings 第三方登录绑定表"><rect x="22" y="218" width="266" height="166" rx="10" class="card" stroke-width="1.5"/><path d="M32 218H278Q288 218 288 228V252H22V228Q22 218 32 218Z" fill="#1E293B"/><text x="32" y="233" class="nt mono">⊞ third_party_bindings</text><text x="32" y="246" class="ns">第三方登录绑定表</text><rect x="246" y="226" width="34" height="16" rx="8" fill="rgba(255,255,255,0.2)"/><text x="263" y="237" text-anchor="middle" class="nc">4列</text>
+<rect x="29" y="257.5" width="21" height="12.5" rx="3" class="b-PK"/><text x="39.5" y="266.8" text-anchor="middle" class="bt-PK">PK</text>
+<rect x="52.5" y="257.5" width="21" height="12.5" rx="3" class="b-UK"/><text x="63.0" y="266.8" text-anchor="middle" class="bt-UK">UK</text>
+<text x="78.0" y="267.5" class="fn mono">provider</text><text x="281" y="267.5" text-anchor="end" class="ft mono">TEXT</text>
+<rect x="24" y="279.3" width="262" height="24.3" class="alt"/>
+<rect x="29" y="281.8" width="21" height="12.5" rx="3" class="b-PK"/><text x="39.5" y="291.1" text-anchor="middle" class="bt-PK">PK</text>
+<text x="54.5" y="291.8" class="fn mono">provider_user_id</text><text x="281" y="291.8" text-anchor="end" class="ft mono">TEXT</text>
+<rect x="29" y="306.1" width="21" height="12.5" rx="3" class="b-FK"/><text x="39.5" y="315.40000000000003" text-anchor="middle" class="bt-FK">FK</text>
+<rect x="52.5" y="306.1" width="21" height="12.5" rx="3" class="b-UK"/><text x="63.0" y="315.40000000000003" text-anchor="middle" class="bt-UK">UK</text>
+<text x="78.0" y="316.1" class="fn mono">uid</text><text x="281" y="316.1" text-anchor="end" class="ft mono">BIGINT</text>
+<rect x="24" y="327.9" width="262" height="24.3" class="alt"/>
+<text x="31.0" y="340.4" class="fn mono">bound_at</text><text x="281" y="340.4" text-anchor="end" class="ft mono">TIMESTAMPTZ</text>
+</g>
+<g class="er-node" data-node="saves" tabindex="0" role="button" aria-label="saves 玩家存档与战绩表"><rect x="816" y="42" width="252" height="178" rx="10" class="card" stroke-width="1.5"/><path d="M826 42H1058Q1068 42 1068 52V76H816V52Q816 42 826 42Z" fill="#1E293B"/><text x="826" y="57" class="nt mono">⊞ saves</text><text x="826" y="70" class="ns">玩家存档与战绩表</text><rect x="1026" y="50" width="34" height="16" rx="8" fill="rgba(255,255,255,0.2)"/><text x="1043" y="61" text-anchor="middle" class="nc">5列</text>
+<rect x="823" y="81.5" width="21" height="12.5" rx="3" class="b-PK"/><text x="833.5" y="90.8" text-anchor="middle" class="bt-PK">PK</text>
+<text x="848.5" y="91.5" class="fn mono">id</text><text x="1061" y="91.5" text-anchor="end" class="ft mono">BIGSERIAL</text>
+<rect x="818" y="103.3" width="248" height="24.3" class="alt"/>
+<rect x="823" y="105.8" width="21" height="12.5" rx="3" class="b-FK"/><text x="833.5" y="115.1" text-anchor="middle" class="bt-FK">FK</text>
+<rect x="846.5" y="105.8" width="21" height="12.5" rx="3" class="b-UK"/><text x="857.0" y="115.1" text-anchor="middle" class="bt-UK">UK</text>
+<text x="872.0" y="115.8" class="fn mono">account_id</text><text x="1061" y="115.8" text-anchor="end" class="ft mono">BIGINT</text>
+<rect x="823" y="130.1" width="21" height="12.5" rx="3" class="b-UK"/><text x="833.5" y="139.4" text-anchor="middle" class="bt-UK">UK</text>
+<text x="848.5" y="140.1" class="fn mono">slot</text><text x="1061" y="140.1" text-anchor="end" class="ft mono">INT</text>
+<rect x="818" y="151.9" width="248" height="24.3" class="alt"/>
+<rect x="823" y="154.4" width="25" height="12.5" rx="3" class="b-IDX"/><text x="835.5" y="163.70000000000002" text-anchor="middle" class="bt-IDX">IDX</text>
+<text x="852.5" y="164.4" class="fn mono">data</text><text x="1061" y="164.4" text-anchor="end" class="ft mono">JSONB</text>
+<text x="825.0" y="188.7" class="fn mono">updated_at</text><text x="1061" y="188.7" text-anchor="end" class="ft mono">TIMESTAMPTZ</text>
+</g>
+<g class="er-node" data-node="world_objects" tabindex="0" role="button" aria-label="world_objects 旧世界物体快照（迁移源）"><rect x="1120" y="42" width="222" height="286" rx="10" class="card" stroke-width="1.5"/><path d="M1130 42H1332Q1342 42 1342 52V76H1120V52Q1120 42 1130 42Z" fill="#1E293B"/><text x="1130" y="57" class="nt mono">⊞ world_objects</text><text x="1130" y="70" class="ns">旧世界物体快照（迁移源）</text><rect x="1300" y="50" width="34" height="16" rx="8" fill="rgba(255,255,255,0.2)"/><text x="1317" y="61" text-anchor="middle" class="nc">10列</text>
+<rect x="1127" y="81.5" width="21" height="12.5" rx="3" class="b-PK"/><text x="1137.5" y="90.8" text-anchor="middle" class="bt-PK">PK</text>
+<text x="1152.5" y="91.5" class="fn mono">id</text><text x="1335" y="91.5" text-anchor="end" class="ft mono">BIGINT</text>
+<rect x="1122" y="103.3" width="218" height="24.3" class="alt"/>
+<text x="1129.0" y="115.8" class="fn mono">type</text><text x="1335" y="115.8" text-anchor="end" class="ft mono">TEXT</text>
+<text x="1129.0" y="140.1" class="fn mono">x</text><text x="1335" y="140.1" text-anchor="end" class="ft mono">DOUBLE</text>
+<rect x="1122" y="151.9" width="218" height="24.3" class="alt"/>
+<text x="1129.0" y="164.4" class="fn mono">y</text><text x="1335" y="164.4" text-anchor="end" class="ft mono">DOUBLE</text>
+<text x="1129.0" y="188.7" class="fn mono">z</text><text x="1335" y="188.7" text-anchor="end" class="ft mono">DOUBLE</text>
+<rect x="1122" y="200.5" width="218" height="24.3" class="alt"/>
+<text x="1129.0" y="213.0" class="fn mono">rot</text><text x="1335" y="213.0" text-anchor="end" class="ft mono">DOUBLE</text>
+<text x="1129.0" y="237.3" class="fn mono">scale</text><text x="1335" y="237.3" text-anchor="end" class="ft mono">DOUBLE</text>
+<rect x="1122" y="249.10000000000002" width="218" height="24.3" class="alt"/>
+<text x="1129.0" y="261.6" class="fn mono">state</text><text x="1335" y="261.6" text-anchor="end" class="ft mono">TEXT</text>
+<text x="1129.0" y="285.9" class="fn mono">t</text><text x="1335" y="285.9" text-anchor="end" class="ft mono">DOUBLE</text>
+<rect x="1122" y="297.70000000000005" width="218" height="24.3" class="alt"/>
+<text x="1129.0" y="310.20000000000005" class="fn mono">updated_at</text><text x="1335" y="310.20000000000005" text-anchor="end" class="ft mono">TIMESTAMPTZ</text>
+</g>
+<g class="er-node" data-node="tick_rate_epochs" tabindex="0" role="button" aria-label="tick_rate_epochs 拍率纪元表"><rect x="22" y="456" width="266" height="184" rx="10" class="card" stroke-width="1.5"/><path d="M32 456H278Q288 456 288 466V490H22V466Q22 456 32 456Z" fill="#9A3412"/><text x="32" y="471" class="nt mono">⊞ tick_rate_epochs</text><text x="32" y="484" class="ns">拍率纪元表</text><rect x="246" y="464" width="34" height="16" rx="8" fill="rgba(255,255,255,0.2)"/><text x="263" y="475" text-anchor="middle" class="nc">5列</text>
+<rect x="29" y="495.5" width="21" height="12.5" rx="3" class="b-PK"/><text x="39.5" y="504.8" text-anchor="middle" class="bt-PK">PK</text>
+<text x="54.5" y="505.5" class="fn mono">epoch_id</text><text x="281" y="505.5" text-anchor="end" class="ft mono">SMALLINT</text>
+<rect x="24" y="517.3" width="262" height="24.3" class="alt"/>
+<rect x="29" y="519.8" width="21" height="12.5" rx="3" class="b-UK"/><text x="39.5" y="529.0999999999999" text-anchor="middle" class="bt-UK">UK</text>
+<text x="54.5" y="529.8" class="fn mono">start_tick</text><text x="281" y="529.8" text-anchor="end" class="ft mono">BIGINT</text>
+<rect x="29" y="544.1" width="25" height="12.5" rx="3" class="b-CHK"/><text x="41.5" y="553.4" text-anchor="middle" class="bt-CHK">CHK</text>
+<text x="58.5" y="554.1" class="fn mono">tick_duration_ms</text><text x="281" y="554.1" text-anchor="end" class="ft mono">INTEGER</text>
+<rect x="24" y="565.9" width="262" height="24.3" class="alt"/>
+<text x="31.0" y="578.4" class="fn mono">started_at_ms</text><text x="281" y="578.4" text-anchor="end" class="ft mono">BIGINT</text>
+<text x="31.0" y="602.7" class="fn mono">note</text><text x="281" y="602.7" text-anchor="end" class="ft mono">TEXT</text>
+</g>
+<g class="er-node" data-node="economic_audit_log" tabindex="0" role="button" aria-label="economic_audit_log 经济不可变审计账"><rect x="386" y="448" width="334" height="298" rx="10" class="card" stroke-width="1.5"/><path d="M396 448H710Q720 448 720 458V482H386V458Q386 448 396 448Z" fill="#9A3412"/><text x="396" y="463" class="nt mono">⊞ economic_audit_log</text><text x="396" y="476" class="ns">经济不可变审计账</text><rect x="678" y="456" width="34" height="16" rx="8" fill="rgba(255,255,255,0.2)"/><text x="695" y="467" text-anchor="middle" class="nc">10列</text>
+<rect x="393" y="487.5" width="21" height="12.5" rx="3" class="b-PK"/><text x="403.5" y="496.8" text-anchor="middle" class="bt-PK">PK</text>
+<text x="418.5" y="497.5" class="fn mono">audit_id</text><text x="713" y="497.5" text-anchor="end" class="ft mono">BIGSERIAL</text>
+<rect x="388" y="510.20000000000005" width="330" height="25.2" class="alt"/>
+<rect x="393" y="512.7" width="21" height="12.5" rx="3" class="b-UK"/><text x="403.5" y="522.0" text-anchor="middle" class="bt-UK">UK</text>
+<rect x="416.5" y="512.7" width="25" height="12.5" rx="3" class="b-IDX"/><text x="429.0" y="522.0" text-anchor="middle" class="bt-IDX">IDX</text>
+<text x="446.0" y="522.7" class="fn mono">tick</text><text x="713" y="522.7" text-anchor="end" class="ft mono">BIGINT</text>
+<rect x="393" y="537.9" width="21" height="12.5" rx="3" class="b-UK"/><text x="403.5" y="547.1999999999999" text-anchor="middle" class="bt-UK">UK</text>
+<text x="418.5" y="547.9" class="fn mono">op_id</text><text x="713" y="547.9" text-anchor="end" class="ft mono">BIGINT</text>
+<rect x="388" y="560.6" width="330" height="25.2" class="alt"/>
+<rect x="393" y="563.1" width="25" height="12.5" rx="3" class="b-IDX"/><text x="405.5" y="572.4" text-anchor="middle" class="bt-IDX">IDX</text>
+<text x="422.5" y="573.1" class="fn mono">account_id</text><text x="713" y="573.1" text-anchor="end" class="ft mono">BIGINT</text>
+<text x="395.0" y="598.3" class="fn mono">domain</text><text x="713" y="598.3" text-anchor="end" class="ft mono">SMALLINT</text>
+<rect x="388" y="611.0" width="330" height="25.2" class="alt"/>
+<text x="395.0" y="623.5" class="fn mono">delta_amount</text><text x="713" y="623.5" text-anchor="end" class="ft mono">BIGINT</text>
+<text x="395.0" y="648.7" class="fn mono">item_template_id</text><text x="713" y="648.7" text-anchor="end" class="ft mono">INTEGER</text>
+<rect x="388" y="661.4" width="330" height="25.2" class="alt"/>
+<text x="395.0" y="673.9" class="fn mono">world_side_effect</text><text x="713" y="673.9" text-anchor="end" class="ft mono">BOOLEAN</text>
+<text x="395.0" y="699.1" class="fn mono">payload</text><text x="713" y="699.1" text-anchor="end" class="ft mono">JSONB</text>
+<rect x="388" y="711.8" width="330" height="25.2" class="alt"/>
+<text x="395.0" y="724.3" class="fn mono">created_at</text><text x="713" y="724.3" text-anchor="end" class="ft mono">TIMESTAMPTZ</text>
+</g>
+<g class="er-node" data-node="daily_tick_checkpoints" tabindex="0" role="button" aria-label="daily_tick_checkpoints 每日点账表（50B/天）"><rect x="816" y="448" width="252" height="252" rx="10" class="card" stroke-width="1.5"/><path d="M826 448H1058Q1068 448 1068 458V482H816V458Q816 448 826 448Z" fill="#9A3412"/><text x="826" y="463" class="nt mono">⊞ daily_tick_checkpoints</text><text x="826" y="476" class="ns">每日点账表（50B/天）</text><rect x="1026" y="456" width="34" height="16" rx="8" fill="rgba(255,255,255,0.2)"/><text x="1043" y="467" text-anchor="middle" class="nc">8列</text>
+<rect x="823" y="487.5" width="21" height="12.5" rx="3" class="b-PK"/><text x="833.5" y="496.8" text-anchor="middle" class="bt-PK">PK</text>
+<rect x="846.5" y="487.5" width="25" height="12.5" rx="3" class="b-CHK"/><text x="859.0" y="496.8" text-anchor="middle" class="bt-CHK">CHK</text>
+<text x="876.0" y="497.5" class="fn mono">day_index</text><text x="1061" y="497.5" text-anchor="end" class="ft mono">INTEGER</text>
+<rect x="818" y="510.20000000000005" width="248" height="25.2" class="alt"/>
+<text x="825.0" y="522.7" class="fn mono">start_tick</text><text x="1061" y="522.7" text-anchor="end" class="ft mono">BIGINT</text>
+<rect x="823" y="537.9" width="25" height="12.5" rx="3" class="b-CHK"/><text x="835.5" y="547.1999999999999" text-anchor="middle" class="bt-CHK">CHK</text>
+<text x="852.5" y="547.9" class="fn mono">end_tick</text><text x="1061" y="547.9" text-anchor="end" class="ft mono">BIGINT</text>
+<rect x="818" y="560.6" width="248" height="25.2" class="alt"/>
+<rect x="823" y="563.1" width="25" height="12.5" rx="3" class="b-CHK"/><text x="835.5" y="572.4" text-anchor="middle" class="bt-CHK">CHK</text>
+<text x="852.5" y="573.1" class="fn mono">tick_count</text><text x="1061" y="573.1" text-anchor="end" class="ft mono">INTEGER</text>
+<rect x="823" y="588.3" width="25" height="12.5" rx="3" class="b-CHK"/><text x="835.5" y="597.5999999999999" text-anchor="middle" class="bt-CHK">CHK</text>
+<text x="852.5" y="598.3" class="fn mono">action_count</text><text x="1061" y="598.3" text-anchor="end" class="ft mono">BIGINT</text>
+<rect x="818" y="611.0" width="248" height="25.2" class="alt"/>
+<text x="825.0" y="623.5" class="fn mono">ledger_crc32</text><text x="1061" y="623.5" text-anchor="end" class="ft mono">INTEGER</text>
+<text x="825.0" y="648.7" class="fn mono">snapshot_tick</text><text x="1061" y="648.7" text-anchor="end" class="ft mono">BIGINT</text>
+<rect x="818" y="661.4" width="248" height="25.2" class="alt"/>
+<text x="825.0" y="673.9" class="fn mono">snapshot_hash64</text><text x="1061" y="673.9" text-anchor="end" class="ft mono">BIGINT</text>
+</g>
+<g class="er-node" data-node="chunk_store" tabindex="0" role="button" aria-label="ChunkStore data/chunks/（文件存储体）"><rect x="1120" y="370" width="222" height="176" rx="10" class="card file" stroke-width="1.5" stroke-dasharray="5 3"/><path d="M1130 370H1332Q1342 370 1342 380V404H1120V380Q1120 370 1130 370Z" fill="#0F766E"/><text x="1130" y="385" class="nt mono">▤ ChunkStore</text><text x="1130" y="398" class="ns">data/chunks/（文件存储体）</text><rect x="1300" y="378" width="34" height="16" rx="8" fill="rgba(255,255,255,0.2)"/><text x="1317" y="389" text-anchor="middle" class="nc">文件体</text>
+<rect x="1127" y="409.5" width="25" height="12.5" rx="3" class="b-IDX"/><text x="1139.5" y="418.8" text-anchor="middle" class="bt-IDX">IDX</text>
+<text x="1156.5" y="419.5" class="fn mono">ChunkKey</text><text x="1335" y="419.5" text-anchor="end" class="ft mono">文件索引</text>
+<text x="1129" y="430.0" class="fsub">64m 空间分块定位，支持世界套层</text>
+<rect x="1122" y="437.0" width="218" height="30.0" class="alt"/>
+<text x="1129.0" y="449.5" class="fn mono">base_t</text><text x="1335" y="449.5" text-anchor="end" class="ft mono">uint64</text>
+<text x="1129" y="460.0" class="fsub">块内相对时间戳基准</text>
+<text x="1129.0" y="479.5" class="fn mono">Morton48</text><text x="1335" y="479.5" text-anchor="end" class="ft mono">uint48</text>
+<text x="1129" y="490.0" class="fsub">极密块内 BIGMIN 近邻查询</text>
+<rect x="1122" y="497.0" width="218" height="30.0" class="alt"/>
+<rect x="1127" y="499.5" width="25" height="12.5" rx="3" class="b-CHK"/><text x="1139.5" y="508.8" text-anchor="middle" class="bt-CHK">CHK</text>
+<text x="1156.5" y="509.5" class="fn mono">snapshot_hash64</text><text x="1335" y="509.5" text-anchor="end" class="ft mono">uint64</text>
+<text x="1129" y="520.0" class="fsub">与 daily_tick_checkpo…</text>
+</g>
+<g class="er-node" data-node="meta" tabindex="0" role="button" aria-label="meta 服务器元键值表"><rect x="1120" y="592" width="222" height="190" rx="10" class="card" stroke-width="1.5"/><path d="M1130 592H1332Q1342 592 1342 602V626H1120V602Q1120 592 1130 592Z" fill="#1E293B"/><text x="1130" y="607" class="nt mono">⊞ meta</text><text x="1130" y="620" class="ns">服务器元键值表</text><rect x="1300" y="600" width="34" height="16" rx="8" fill="rgba(255,255,255,0.2)"/><text x="1317" y="611" text-anchor="middle" class="nc">5列</text>
+<rect x="1127" y="631.5" width="21" height="12.5" rx="3" class="b-PK"/><text x="1137.5" y="640.8" text-anchor="middle" class="bt-PK">PK</text>
+<text x="1152.5" y="641.5" class="fn mono">key</text><text x="1335" y="641.5" text-anchor="end" class="ft mono">TEXT</text>
+<text x="1129" y="652.0" class="fsub">配置/高水位键名</text>
+<rect x="1122" y="657.0" width="218" height="28.0" class="alt"/>
+<text x="1129.0" y="669.5" class="fn mono">value</text><text x="1335" y="669.5" text-anchor="end" class="ft mono">TEXT</text>
+<text x="1129" y="680.0" class="fsub">十进制串或版本号</text>
+<text x="1129.0" y="697.5" class="fn mono">storage_schema…</text><text x="1335" y="697.5" text-anchor="end" class="ft mono">约定键</text>
+<text x="1129" y="708.0" class="fsub">存储协议版本号</text>
+<rect x="1122" y="713.0" width="218" height="28.0" class="alt"/>
+<text x="1129.0" y="725.5" class="fn mono">next_entity_id</text><text x="1335" y="725.5" text-anchor="end" class="ft mono">约定键</text>
+<text x="1129" y="736.0" class="fsub">实体 ID 批量预留高水位</text>
+<text x="1129.0" y="753.5" class="fn mono">last_checkpoin…</text><text x="1335" y="753.5" text-anchor="end" class="ft mono">约定键</text>
+<text x="1129" y="764.0" class="fsub">最新检查点节拍与 CRC</text>
+</g>
+<g class="er-node" data-node="ledger" tabindex="0" role="button" aria-label="动作账本 data/ledger/YYYY-MM-DD.seg"><rect x="816" y="768" width="252" height="154" rx="10" class="card file" stroke-width="1.5" stroke-dasharray="5 3"/><path d="M826 768H1058Q1068 768 1068 778V802H816V778Q816 768 826 768Z" fill="#0F766E"/><text x="826" y="783" class="nt mono">▤ 动作账本</text><text x="826" y="796" class="ns">data/ledger/YYYY-MM-DD.seg</text><rect x="1026" y="776" width="34" height="16" rx="8" fill="rgba(255,255,255,0.2)"/><text x="1043" y="787" text-anchor="middle" class="nc">文件体</text>
+<rect x="823" y="807.5" width="25" height="12.5" rx="3" class="b-IDX"/><text x="835.5" y="816.8" text-anchor="middle" class="bt-IDX">IDX</text>
+<text x="852.5" y="817.5" class="fn mono">YYYY-MM-DD.seg</text><text x="1061" y="817.5" text-anchor="end" class="ft mono">分卷文件</text>
+<text x="825" y="828.0" class="fsub">每日独立只追加段文件</text>
+<rect x="818" y="835.0" width="248" height="30.0" class="alt"/>
+<text x="825.0" y="847.5" class="fn mono">tick / op_id</text><text x="1061" y="847.5" text-anchor="end" class="ft mono">uint64</text>
+<text x="825" y="858.0" class="fsub">与主时钟及审计账节拍对齐</text>
+<rect x="823" y="867.5" width="25" height="12.5" rx="3" class="b-CHK"/><text x="835.5" y="876.8" text-anchor="middle" class="bt-CHK">CHK</text>
+<text x="852.5" y="877.5" class="fn mono">CRC-32C</text><text x="1061" y="877.5" text-anchor="end" class="ft mono">uint32</text>
+<text x="825" y="888.0" class="fsub">日卷聚合后回写 daily_tick_c…</text>
+</g>
+</g></svg></div><div id="hud"><span id="pct"></span><button id="fitBtn">回全图</button></div><div id="relPop" role="dialog" aria-label="表关系说明"></div></main><div id="split" title="拖动调节高度"><i></i></div><section id="panel"></section>
 <script>
-const N=[
-{id:'accounts',x:40,y:90,kind:'pg',name:'accounts',fields:[
-['id','BIGSERIAL','PK'],['account','TEXT','UQ'],['nickname','TEXT'],['sex','SMALLINT'],['pass_hash','TEXT'],
-['real_name','TEXT'],['phone','TEXT'],['id_card_hash','TEXT'],['created_at','TIMESTAMPTZ'],
-['last_login_at','TIMESTAMPTZ'],['status','SMALLINT']]},
-{id:'bindings',x:40,y:560,kind:'pg',name:'third_party_bindings',fields:[
-['uid','BIGINT','FK'],['provider','TEXT','PK'],['provider_user_id','TEXT','PK'],['bound_at','TIMESTAMPTZ'],
-['(uid, provider)','UNIQUE','UQ']]},
-{id:'saves',x:430,y:90,kind:'pg',name:'saves',fields:[
-['id','BIGSERIAL','PK'],['account_id','BIGINT','FK'],['slot','INT'],['data','JSONB'],
-['updated_at','TIMESTAMPTZ'],['(account_id, slot)','UNIQUE','UQ']]},
-{id:'audit',x:430,y:430,kind:'pg',name:'economic_audit_log',fields:[
-['audit_id','BIGSERIAL','PK'],['tick','BIGINT'],['op_id','BIGINT','UQ'],['account_id','BIGINT'],
-['domain','SMALLINT'],['delta_amount','BIGINT'],['item_template_id','INTEGER'],
-['world_side_effect','BOOLEAN'],['payload','JSONB'],['created_at','TIMESTAMPTZ']]},
-{id:'daily',x:820,y:90,kind:'pg',name:'daily_tick_checkpoints',fields:[
-['day_index','INTEGER','PK'],['start_tick','BIGINT'],['end_tick','BIGINT'],['tick_count','INTEGER'],
-['action_count','BIGINT'],['ledger_crc32','INTEGER'],['snapshot_tick','BIGINT'],['snapshot_hash64','BIGINT']]},
-{id:'epochs',x:820,y:470,kind:'pg',name:'tick_rate_epochs',fields:[
-['epoch_id','SMALLINT','PK'],['start_tick','BIGINT','UQ'],['tick_duration_ms','INTEGER'],
-['started_at_ms','BIGINT'],['note','TEXT']]},
-{id:'meta',x:820,y:760,kind:'pg',name:'meta',fields:[
-['key','TEXT','PK'],['value','TEXT'],['next_entity_id','约定键'],['last_checkpoint_tick','约定键'],
-['last_checkpoint_crc','约定键'],['storage_schema_version','约定键']]},
-{id:'chunks',x:1210,y:90,kind:'file',name:'data/chunks/',fields:[
-['段文件','.chk/.hint'],['ChunkKey','64bit'],['物体记录','二进制'],['校验','CRC']]},
-{id:'ledger',x:1210,y:360,kind:'file',name:'data/ledger/',fields:[
-['分卷文件','YYYY-MM-DD.seg'],['微批','列式+Zstd'],['动作记录','二进制']]},
-{id:'world',x:1210,y:590,kind:'old',name:'world_objects',fields:[
-['id','BIGINT','PK'],['type','TEXT'],['x / y / z','DOUBLE'],['rot / scale','DOUBLE'],
-['state','TEXT'],['t','DOUBLE'],['updated_at','TIMESTAMPTZ']]}];
-const E=[
-['bindings','uid','accounts','id','solid'],
-['saves','account_id','accounts','id','solid'],
-['audit','account_id','accounts','id','dash'],
-['audit','tick','ledger','动作记录','dot'],
-['daily','ledger_crc32','ledger','分卷文件','dot'],
-['daily','snapshot_tick','chunks','段文件','dot'],
-['meta','last_checkpoint_tick','chunks','校验','dot'],
-['meta','next_entity_id','world','id','dash'],
-['epochs','start_tick','ledger','动作记录','dash'],
-['epochs','start_tick','daily','start_tick','dash'],
-['world','id','chunks','物体记录','dash'],
-['ledger','动作记录','chunks','物体记录','dash']];
-const SUB={accounts:['账号主表',0],bindings:['第三方登录绑定表',0],saves:['存档表',1],audit:['经济不可变审计账',1],daily:['每日点账表',2],epochs:['节拍纪元表',2],meta:['系统设置表',2],chunks:['世界快照块',3],ledger:['动作账本',3],world:['旧世界物体表',3]};
-const nodesEl=document.getElementById('nodes'),svg=document.getElementById('edges');
-const byId={},rowEl={},tap={k:'',t:0};
-N.forEach(n=>{byId[n.id]=n;const d=document.createElement('article');
-d.className='tbl '+n.kind+' g'+SUB[n.id][1];d.id='n-'+n.id;d.style.left=n.x+'px';d.style.top=n.y+'px';
-d.innerHTML=`<div class="thead"><div><h3>${n.name}</h3><small>${SUB[n.id][0]}</small></div><span class="cnt2">${n.fields.length}列</span></div>`+
-n.fields.map(f=>`<div class="frow" data-f="${f[0]}"><span class="fn">${f[2]?`<span class="badge ${f[2].toLowerCase()}">${f[2]}</span>`:''}${f[0]}</span><span class="ft">${f[1]}</span></div>`).join('');
-d.onclick=()=>select(n.id,null,{scroll:1});nodesEl.appendChild(d);
-d.querySelectorAll('.frow').forEach(r=>{rowEl[n.id+'|'+r.dataset.f]={row:r};
-r.onclick=e=>{const k=n.id+'|'+r.dataset.f,now=Date.now();
-if(tap.k==k&&now-tap.t<400){e.stopPropagation();tap.t=0;select(n.id,r.dataset.f,{pop:1});}
-else{tap.k=k;tap.t=now;}};});});
-function anchor(tid,field,side){const o=rowEl[tid+'|'+field],n=byId[tid];
-return[side=='r'?n.x+300:n.x,n.y+o.row.offsetTop+o.row.offsetHeight/2];}
-function drawEdges(){svg.innerHTML=E.map(([a,af,b,bf,type])=>{
-const lf=byId[a].x<=byId[b].x;
-const[x1,y1]=anchor(a,af,lf?'r':'l'),[x2,y2]=anchor(b,bf,lf?'l':'r');
-const dx=Math.min(190,Math.max(46,Math.abs(x2-x1)*.5))*(lf?1:-1);
-const d=`M${x1} ${y1} C ${x1+dx} ${y1}, ${x2-dx} ${y2}, ${x2} ${y2}`;
-const cls=type=='solid'?'trunk':type=='dash'?'logic':'recon';
-const glow=type=='solid'?`<path class="edge glow" data-a="${a}" data-af="${af}" data-b="${b}" data-bf="${bf}" d="${d}"/>`:'';
-const lab=type=='solid'?'N:1 CASCADE':af+' ↔ '+bf,mx=(x1+x2)/2,my=(y1+y2)/2,lw=lab.length*7.4+18,dir=lf?1:-1;
-return glow+`<path class="edge ${cls}" data-a="${a}" data-af="${af}" data-b="${b}" data-bf="${bf}" d="${d}"/>`+
-`<circle class="dot ${cls}" data-a="${a}" data-af="${af}" data-b="${b}" data-bf="${bf}" cx="${x1}" cy="${y1}" r="2.8"/>`+
-`<circle class="dot ${cls}" data-a="${a}" data-af="${af}" data-b="${b}" data-bf="${bf}" cx="${x2}" cy="${y2}" r="2.8"/>`+
-`<polygon class="arr ${cls}" data-a="${a}" data-af="${af}" data-b="${b}" data-bf="${bf}" points="${x2},${y2} ${x2-dir*11},${y2-5} ${x2-dir*11},${y2+5}"/>`+
-`<g class="elab ${cls}${type=='solid'?' show':''}" data-a="${a}" data-af="${af}" data-b="${b}" data-bf="${bf}"><rect x="${mx-lw/2}" y="${my-11}" width="${lw}" height="22" rx="6"/><text x="${mx}" y="${my+1}">${lab}</text></g>`;}).join('');}
-function select(id,field,opt){opt=opt||{};const near=new Set([id]);E.forEach(([a,af,b,bf])=>{if(a==id)near.add(b);if(b==id)near.add(a);});
-document.querySelectorAll('.tbl').forEach(e=>{const on=e.id=='n-'+id;e.classList.toggle('sel',on);e.classList.toggle('dim',!near.has(e.id.slice(2)));});
-document.querySelectorAll('.frow').forEach(r=>r.classList.remove('hot'));
-const hit=([a,af,b,bf])=>field?(a==id&&af==field)||(b==id&&bf==field):(a==id||b==id);
-E.forEach(e=>{if(hit(e)){rowEl[e[0]+'|'+e[1]].row.classList.add('hot');rowEl[e[2]+'|'+e[3]].row.classList.add('hot');}});
-if(field&&rowEl[id+'|'+field])rowEl[id+'|'+field].row.classList.add('hot');
-svg.querySelectorAll('.edge,.dot,.arr').forEach(p=>{const on=hit([p.dataset.a,p.dataset.af,p.dataset.b,p.dataset.bf]);
-p.classList.toggle('hot',on&&!p.classList.contains('glow'));
-p.classList.toggle('dim',!on);});
-svg.querySelectorAll('.elab').forEach(p=>{const on=hit([p.dataset.a,p.dataset.af,p.dataset.b,p.dataset.bf]);
-p.classList.toggle('show',on||p.classList.contains('trunk'));});
+const N=[["accounts","accounts",[["id","BIGSERIAL","PK"],["account","TEXT","UK"],["nickname","TEXT",""],["sex","SMALLINT","CHK"],["pass_hash","TEXT",""],["real_name","TEXT",""],["phone","TEXT",""],["id_card_hash","TEXT",""],["created_at","TIMESTAMPTZ",""],["last_login_at","TIMESTAMPTZ",""],["status","SMALLINT",""],["is_admin","SMALLINT",""]]],["sessions","sessions",[["token_hash","TEXT","PK"],["uid","BIGINT","FK IDX"],["created_at","TIMESTAMPTZ",""],["expires_at","TIMESTAMPTZ",""]]],["third_party_bindings","third_party_bindings",[["provider","TEXT","PK UK"],["provider_user_id","TEXT","PK"],["uid","BIGINT","FK UK"],["bound_at","TIMESTAMPTZ",""]]],["saves","saves",[["id","BIGSERIAL","PK"],["account_id","BIGINT","FK UK"],["slot","INT","UK"],["data","JSONB","IDX"],["updated_at","TIMESTAMPTZ",""]]],["world_objects","world_objects",[["id","BIGINT","PK"],["type","TEXT",""],["x","DOUBLE",""],["y","DOUBLE",""],["z","DOUBLE",""],["rot","DOUBLE",""],["scale","DOUBLE",""],["state","TEXT",""],["t","DOUBLE",""],["updated_at","TIMESTAMPTZ",""]]],["tick_rate_epochs","tick_rate_epochs",[["epoch_id","SMALLINT","PK"],["start_tick","BIGINT","UK"],["tick_duration_ms","INTEGER","CHK"],["started_at_ms","BIGINT",""],["note","TEXT",""]]],["economic_audit_log","economic_audit_log",[["audit_id","BIGSERIAL","PK"],["tick","BIGINT","UK IDX"],["op_id","BIGINT","UK"],["account_id","BIGINT","IDX"],["domain","SMALLINT",""],["delta_amount","BIGINT",""],["item_template_id","INTEGER",""],["world_side_effect","BOOLEAN",""],["payload","JSONB",""],["created_at","TIMESTAMPTZ",""]]],["daily_tick_checkpoints","daily_tick_checkpoints",[["day_index","INTEGER","PK CHK"],["start_tick","BIGINT",""],["end_tick","BIGINT","CHK"],["tick_count","INTEGER","CHK"],["action_count","BIGINT","CHK"],["ledger_crc32","INTEGER",""],["snapshot_tick","BIGINT",""],["snapshot_hash64","BIGINT",""]]],["chunk_store","ChunkStore",[["ChunkKey","文件索引","IDX"],["base_t","uint64",""],["Morton48","uint48",""],["snapshot_hash64","uint64","CHK"]]],["meta","meta",[["key","TEXT","PK"],["value","TEXT",""],["storage_schema_ver","约定键",""],["next_entity_id","约定键",""],["last_checkpoint_*","约定键",""]]],["ledger","动作账本",[["YYYY-MM-DD.seg","分卷文件","IDX"],["tick / op_id","uint64",""],["CRC-32C","uint32","CHK"]]]];
+const E=[["sessions","accounts","fk","N:1 CASCADE","sessions.uid → accounts.id 硬外键 ON DELETE CASCADE；1 个账号对应 N 个登录会话"],["third_party_bindings","accounts","fk","N:1 CASCADE","third_party_bindings.uid → accounts.id 硬外键 ON DELETE CASCADE；1 个账号可绑多家渠道"],["saves","accounts","fk","N:1 CASCADE","saves.account_id → accounts.id 硬外键 ON DELETE CASCADE；账号删除时关联存档级联清理"],["economic_audit_log","accounts","logical","account_id ⇢ id（无外键·注销不删账）","刻意不加外键的逻辑关联：经济审计是不可篡改铁证，即便账号注销也不得级联删账"],["economic_audit_log","tick_rate_epochs","logical","tick ↔ start","economic_audit_log.tick ↔ tick_rate_epochs.start_tick：按拍率纪元分段换算现实 UTC 时间"],["economic_audit_log","daily_tick_checkpoints","logical","tick 区间对账","economic_audit_log.tick ↔ daily_tick_checkpoints [start_tick, end_tick]：每日点账与崩溃窗口补齐"],["daily_tick_checkpoints","ledger","logical","ledger_crc32 ↔ 日卷 CRC-32C","每日点账聚合校验当日动作账本分卷；仅当 snapshot_tick >= end_tick 才允许回收老卷"],["daily_tick_checkpoints","chunk_store","logical","snapshot/hash","daily_tick_checkpoints.snapshot_tick/hash64 ↔ ChunkStore：校验已落盘的最新检查点段集合"],["daily_tick_checkpoints","meta","logical","ckpt_tick/crc","meta.last_checkpoint_tick/crc ↔ daily_tick_checkpoints：互验检查点水位防回退"],["meta","chunk_store","logical","next_entity_id 高水位","meta 维护实体 ID 批量预留高水位（步长 1024）与协议版本，供 ChunkStore 重启续接"],["world_objects","chunk_store","logical","id 迁移源 → Chunk","world_objects.id ↔ ChunkStore：旧表作为迁移源与回滚退路，按 64m 块导入 ChunkStore"]];
+const svg=document.getElementById('er-svg'),byId={};N.forEach(n=>byId[n[0]]=n);
+const tap={k:'',t:0};
+svg.querySelectorAll('.er-node').forEach(g=>{const card=g.querySelector('.card'),x=+card.getAttribute('x'),w=+card.getAttribute('width');
+g.querySelectorAll('.fn').forEach((t,i)=>{const r=document.createElementNS('http://www.w3.org/2000/svg','rect');
+r.setAttribute('x',x);r.setAttribute('y',+t.getAttribute('y')-15);r.setAttribute('width',w);r.setAttribute('height',26);
+r.setAttribute('class','fhit');r.dataset.f=byId[g.dataset.node][2][i][0];g.appendChild(r);});});
+function select(id,field,opt){opt=opt||{};const near=new Set([id]);
+E.forEach(([a,b])=>{if(a==id)near.add(b);if(b==id)near.add(a);});
+svg.classList.add('has-focus');
+svg.querySelectorAll('.er-node').forEach(g=>{const i=g.dataset.node;
+g.classList.toggle('is-active',i==id);g.classList.toggle('is-neighbor',i!=id&&near.has(i));});
+svg.querySelectorAll('.er-edge').forEach(g=>g.classList.toggle('is-active',g.dataset.from==id||g.dataset.to==id));
 document.querySelectorAll('.psec').forEach(x=>x.classList.toggle('sel',x.dataset.id==id));
-document.querySelectorAll('.prow').forEach(x=>x.classList.toggle('on',
-x.dataset.id==id&&(!field||x.dataset.f==field)));
+document.querySelectorAll('.prow').forEach(x=>x.classList.toggle('on',x.dataset.id==id&&(!field||x.dataset.f==field)));
 if(opt.pop)showRel(id);else document.getElementById('relPop').classList.remove('open');
 if(opt.scroll){const sec=document.querySelector('.psec[data-id="'+id+'"]');
 if(sec){sec.classList.remove('closed');
 if(panel.offsetHeight<40)panel.style.height=(innerWidth<=640?30:38)+'dvh';
-requestAnimationFrame(()=>panel.scrollTo({top:panel.scrollTop+
-sec.getBoundingClientRect().top-panel.getBoundingClientRect().top,behavior:'smooth'}));}}}
-
+requestAnimationFrame(()=>panel.scrollTo({top:panel.scrollTop+sec.getBoundingClientRect().top-panel.getBoundingClientRect().top,behavior:'smooth'}));}}}
 function showRel(id){const pop=document.getElementById('relPop');
-const label={solid:'硬外键',dash:'逻辑关联',dot:'对账锚点'};
-const rows=E.filter(e=>e[0]==id||e[2]==id).map(([a,af,b,bf,type])=>{
-const mine=a==id;
-return `<div class="rrow"><span class="rtype ${type}">${label[type]}</span><span><b>${byId[a].name}</b> <span class="fn">${af}</span> → <b>${byId[b].name}</b> <span class="fn">${bf}</span>${mine?'':'（被引用）'}</span></div>`;}).join('');
-pop.innerHTML=`<div class="rhead"><h3>${byId[id].name}</h3><button class="rclose" aria-label="关闭">×</button></div>`+
-(rows||'<div class="rrow">无关联</div>');
+const rows=E.filter(e=>e[0]==id||e[1]==id).map(([a,b,type,label,desc])=>
+`<div class="rrow"><span class="rtype ${type}">${type=='fk'?'硬外键':'逻辑关联'}</span><span><b>${byId[a][1]}</b> → <b>${byId[b][1]}</b>（${label}）<br>${desc}</span></div>`).join('');
+pop.innerHTML=`<div class="rhead"><h3>${byId[id][1]}</h3><button class="rclose" aria-label="关闭">×</button></div>`+(rows||'<div class="rrow">无关联</div>');
 pop.classList.add('open');pop.onpointerdown=e=>e.stopPropagation();
 pop.querySelector('.rclose').onclick=e=>{e.stopPropagation();resetSel();};}
 function resetSel(){document.getElementById('relPop').classList.remove('open');
-document.querySelectorAll('.tbl').forEach(e=>e.classList.remove('sel','dim'));
-document.querySelectorAll('.frow.hot,.prow.on').forEach(e=>e.classList.remove('hot','on'));
-document.querySelectorAll('.psec.sel').forEach(e=>e.classList.remove('sel'));
-svg.querySelectorAll('.edge,.dot,.arr').forEach(p=>p.classList.remove('hot','dim'));
-svg.querySelectorAll('.elab').forEach(p=>p.classList.toggle('show',p.classList.contains('trunk')));}
-const GROUPS=[['账号层',['accounts','bindings'],'rgba(36,86,166,.13)','#3b5a8f'],
-['存档审计层',['saves','audit'],'rgba(46,125,107,.13)','#2e7d6b'],
-['时间对账层',['daily','epochs','meta'],'rgba(122,84,196,.13)','#7a54c4'],
-['文件仓层',['chunks','ledger','world'],'rgba(138,85,22,.13)','#8a5516']];
-function buildZones(){const z=document.getElementById('zones');z.innerHTML='';
-GROUPS.forEach(([label,ids,bg,bd])=>{let x1=1e9,y1=1e9,x2=0,y2=0;
-ids.forEach(id=>{const n=byId[id],el=document.getElementById('n-'+id);
-x1=Math.min(x1,n.x);y1=Math.min(y1,n.y);x2=Math.max(x2,n.x+300);y2=Math.max(y2,n.y+el.offsetHeight);});
-const d=document.createElement('div');d.className='zone';
-d.style.cssText=`left:${x1-24}px;top:${y1-52}px;width:${x2-x1+48}px;height:${y2-y1+76}px;background:${bg};border-color:${bd}`;
-d.innerHTML=`<b style="color:${bd}">${label}</b>`;z.appendChild(d);});}
+svg.classList.remove('has-focus');
+svg.querySelectorAll('.is-active,.is-neighbor').forEach(e=>e.classList.remove('is-active','is-neighbor'));
+document.querySelectorAll('.prow.on').forEach(e=>e.classList.remove('on'));
+document.querySelectorAll('.psec.sel').forEach(e=>e.classList.remove('sel'));}
+svg.addEventListener('click',e=>{if(moved>6)return;const g=e.target.closest('.er-node');if(!g)return;
+const id=g.dataset.node,hit=e.target.closest('.fhit'),field=hit?hit.dataset.f:null,now=Date.now(),k=id+'|'+field;
+if(field&&tap.k==k&&now-tap.t<400){tap.t=0;select(id,field,{pop:1});}
+else{tap.k=k;tap.t=now;select(id,field,{scroll:1});}});
 let scale=.62,tx=10,ty=10,touched=false;const world=document.getElementById('world'),stage=document.getElementById('stage');
 let raf=0;
 function apply(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;
@@ -292,25 +393,25 @@ pinchD=d;apply();}});
 function endPtr(e){pts.delete(e.pointerId);pinchD=0;
 if(pts.size==1){const p=[...pts.values()][0];last=[p[0],p[1]];}
 else last=null;
-if(moved>6){const t=e.target.closest&&e.target.closest('.tbl');
+if(moved>6){const t=e.target.closest&&e.target.closest('.er-node');
 if(t)t.addEventListener('click',ev=>ev.stopPropagation(),{once:true,capture:true});}}
 stage.addEventListener('pointerup',endPtr);
 stage.addEventListener('pointercancel',endPtr);
 stage.addEventListener('wheel',e=>{e.preventDefault();touched=true;
 const ns=Math.min(1.8,Math.max(.2,scale*(e.deltaY<0?1.1:.9)));
 const r=stage.getBoundingClientRect(),cx=e.clientX-r.left,cy=e.clientY-r.top;tx=cx-(cx-tx)*ns/scale;ty=cy-(cy-ty)*ns/scale;scale=ns;apply();},{passive:false});
-function fit(){const W=1560,H=1080,vw=stage.clientWidth,vh=stage.clientHeight;
+function fit(){const W=1360,H=946,vw=stage.clientWidth,vh=stage.clientHeight;
 scale=Math.min(vw/W,vh/H)*.98;tx=(vw-W*scale)/2;ty=(vh-H*scale)/2;apply();}
 document.getElementById('fitBtn').onclick=()=>{touched=false;fit();};
-let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{buildZones();if(!touched)fit();},120);});
+let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(!touched)fit();},120);});
 
 const panel=document.getElementById('panel');
-N.forEach(n=>{const sec=document.createElement('div');sec.className='psec';sec.dataset.id=n.id;
-sec.innerHTML=`<div class="phead"><span class="chev">▾</span><h4>${n.name}</h4><span class="cnt">${n.fields.length} 字段</span></div><div class="pbody">`+
-n.fields.map((f,i)=>`<div class="prow" data-id="${n.id}" data-f="${f[0]}"><span class="idx">${i+1}</span><span class="fn">${f[0]}</span><span class="ft">${f[1]}</span><span class="key">${f[2]?`<span class="badge ${f[2].toLowerCase()}">${f[2]}</span>`:''}</span></div>`).join('')+'</div>';
-sec.querySelector('.phead').onclick=()=>{sec.classList.remove('closed');select(n.id);};
+N.forEach(n=>{const sec=document.createElement('div');sec.className='psec';sec.dataset.id=n[0];
+sec.innerHTML=`<div class="phead"><span class="chev">▾</span><h4>${n[1]}</h4><span class="cnt">${n[2].length} 字段</span></div><div class="pbody">`+
+n[2].map((f,i)=>`<div class="prow" data-id="${n[0]}" data-f="${f[0]}"><span class="idx">${i+1}</span><span class="fn">${f[0]}</span><span class="ft">${f[1]}</span><span class="key">${f[2]?f[2].split(' ').map(b=>`<span class="badge ${b.toLowerCase()}">${b}</span>`).join(''):''}</span></div>`).join('')+'</div>';
+sec.querySelector('.phead').onclick=()=>{sec.classList.remove('closed');select(n[0]);};
 sec.querySelector('.chev').onclick=e=>{e.stopPropagation();sec.classList.toggle('closed');};
-sec.querySelectorAll('.prow').forEach(r=>r.onclick=()=>select(n.id,r.dataset.f,{pop:1}));
+sec.querySelectorAll('.prow').forEach(r=>r.onclick=()=>select(n[0],r.dataset.f,{pop:1}));
 panel.appendChild(sec);});
 const split=document.getElementById('split');let dragY=null,panelH=0,lastH=0;
 split.addEventListener('pointerdown',e=>{dragY=e.clientY;panelH=panel.offsetHeight;
@@ -322,8 +423,8 @@ const endSplit=()=>{if(dragY!=null&&panel.offsetHeight>40)lastH=panel.offsetHeig
 split.addEventListener('pointerup',endSplit);
 split.addEventListener('pointercancel',endSplit);
 split.addEventListener('dblclick',()=>{panel.style.height=(panel.offsetHeight>40?0:(lastH||innerHeight*.38))+'px';if(!touched)fit();});
-stage.addEventListener('click',e=>{if(moved<=6&&!e.target.closest('.tbl,#relPop,#hud'))resetSel();});
-buildZones();drawEdges();fit();
+stage.addEventListener('click',e=>{if(moved<=6&&!e.target.closest('.er-node,#relPop,#hud'))resetSel();});
+fit();
 </script>
 </body>
 </html>
