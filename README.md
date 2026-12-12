@@ -12,6 +12,7 @@ ken 的个人站点仓库：GitHub Pages 发布，入口为根 `index.html`。
 | 任务属于 | 入口文档 | 说明与边界 |
 | --- | --- | --- |
 | **前端 · 页面 / UI / 交互** | [`frontend/README.md`](frontend/README.md) → 再进 `frontend/pages/<project>/README.md` | 改前端结构、交互、样式或新页面时必读；视觉细节按需进 `frontend/规范/` |
+| **手机端通用前端规范** | [`规范/通用前端/README.md`](规范/通用前端/README.md) | 仅 `frontend/pages/mail-inbox-source/mobile/Android/` 的 Jmail 手机端适用，Web 网页暂不套用；入口分流按需加载 |
 | **前端 · 仅改数据或刷新脚本** | [`规范/现有项目.md`](规范/现有项目.md)（只看对应项目一行） | 只改 `data/` 或 `scripts/refresh.py` 时，**不必读取 `frontend/README.md` 视觉规范** |
 | **后端 · Worker / 接口 / 微信桥** | [`backend/README.md`](backend/README.md) | 动 Cloudflare Worker 留档（`*.js.back`）或 `backend/wechat-bridge/` 时读 |
 | **总汇壳 / 管线集成** | `frontend/hub/modules/<name>/audit.md` | 仅动根总汇整合外壳时读对应模块审查清单 |
