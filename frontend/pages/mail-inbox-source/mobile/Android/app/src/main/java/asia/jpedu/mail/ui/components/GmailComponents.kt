@@ -712,9 +712,10 @@ fun JmailSwipeActionRow(
                     }
                 )
         ) {
-            val isDelete = offsetPx < 0f
-            val isStart = offsetPx > 0f && startToEndIcon != null
-            if (isDelete || isStart) {
+            val hasS = startToEndIcon != null
+            val dir by remember(itemKey, hasS) { derivedStateOf { if (offsetPx < 0f) -1 else if (offsetPx > 0f && hasS) 1 else 0 } }
+            if (dir != 0) {
+                val isDelete = dir < 0
                 Box(
                     modifier = Modifier
                         .matchParentSize()

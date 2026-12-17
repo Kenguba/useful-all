@@ -604,8 +604,8 @@ class JmailRepository(private val sessionStore: SessionStore) {
                     .orEmpty().ifBlank { "(无主题)" }
                 val content = parsedJson.get("content")?.takeIf { !it.isJsonNull }?.asString.orEmpty()
                 val isHtml = parsedJson.get("is_html")?.takeIf { !it.isJsonNull }?.asBoolean ?: false
-                val snippetSource = if (isHtml) content.replace(Regex("<[^>]+>"), " ") else content
-                val snippet = snippetSource.replace(Regex("""\s+"""), " ").trim().take(140)
+                val snippetSource = if (isHtml) content.replace(HTML_RE, " ") else content
+                val snippet = snippetSource.replace(WS_RE, " ").trim().take(140)
                 return SentMailItem(
                     id = dto.id,
                     fromAddress = fromAddr,
@@ -624,7 +624,7 @@ class JmailRepository(private val sessionStore: SessionStore) {
                 )
             }
         }
-        val snippet = raw.replace(Regex("""\s+"""), " ").trim().take(140)
+        val snippet = raw.replace(WS_RE, " ").trim().take(140)
         return SentMailItem(
             id = dto.id,
             fromAddress = fromAddr,
@@ -822,6 +822,7 @@ class JmailRepository(private val sessionStore: SessionStore) {
     }
 
     companion object {
+        private val HTML_RE = Regex("<[^>]+>"); private val WS_RE = Regex("""\s+""")
         private val ACCOUNT_KEYS = setOf("blockList", "sendBlockList", "verifiedAddressList", "fromBlockList", "noLimitSendAddressList", "addressCreationSettings")
     }
 }

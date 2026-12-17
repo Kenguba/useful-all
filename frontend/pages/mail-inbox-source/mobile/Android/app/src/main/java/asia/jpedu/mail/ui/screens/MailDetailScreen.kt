@@ -526,15 +526,7 @@ fun MailDetailScreen(
                                 }
                             }
                         },
-                        update = { webView ->
-                            webView.loadDataWithBaseURL(
-                                null,
-                                htmlDoc,
-                                "text/html",
-                                "utf-8",
-                                null
-                            )
-                        },
+                        update = { if (it.tag != htmlDoc) { it.tag = htmlDoc; it.loadDataWithBaseURL(null, htmlDoc, "text/html", "utf-8", null) } },
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -599,9 +591,8 @@ fun MailDetailScreen(
     }
 }
 
-private fun sanitizeFilename(name: String): String {
-    return name.replace(Regex("[^a-zA-Z0-9._\\--]"), "_").ifBlank { "attachment.bin" }
-}
+private val SAFE_FN_RE = Regex("[^a-zA-Z0-9._\\--]")
+private fun sanitizeFilename(name: String) = name.replace(SAFE_FN_RE, "_").ifBlank { "attachment.bin" }
 
 private fun writeAttachmentToCache(context: Context, att: MailAttachment): File {
     val dir = File(context.cacheDir, "attachments").apply { mkdirs() }

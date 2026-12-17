@@ -21,7 +21,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -546,7 +546,7 @@ fun MainScreen(
             val cs = MaterialTheme.colorScheme
             val drawerDark = cs.background.luminance() < 0.5f
             val brandGreen = cs.primary
-            val drawerBg = cs.surface
+            val drawerBg = cs.background
             val titleInk = cs.onSurface
             val subInk = cs.onSurfaceVariant
             val sectionInk = cs.onSurfaceVariant
@@ -1325,7 +1325,8 @@ private fun MainScaffoldContent(
     LaunchedEffect(isMailboxTab, effectiveFolder, effectiveMailboxFilter) { rawBarsVisible = true; searchFocused = false }
     LaunchedEffect(atTop) { if (atTop) rawBarsVisible = true }
     val barsVisible = rawBarsVisible || atTop || (state.isSelectionMode && !isFrozenLayer) || searchFocused || activeQuery.isNotEmpty()
-    val barsProgress by animateFloatAsState(if (barsVisible) 1f else 0f, tween(220, easing = FastOutSlowInEasing), label = "barsReveal")
+    val barsProgress = animateFloatAsState(if (barsVisible) 1f else 0f, tween(220, easing = FastOutSlowInEasing), label = "barsReveal")
+    val noTouch = if (barsVisible) Modifier else Modifier.clearAndSetSemantics {}.pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() } } }
     val hidePx = with(density) { 24.dp.toPx() }; val showPx = with(density) { 16.dp.toPx() }
     val barsScroll = remember(hidePx, showPx) {
         var acc = 0f
@@ -1450,11 +1451,12 @@ private fun MainScaffoldContent(
                     .align(Alignment.TopCenter)
                     .fillMaxWidth()
                     .onSizeChanged { topBarH = it.height }
-                    .graphicsLayer { translationY = -topBarH * (1f - barsProgress); alpha = barsProgress }
+                    .graphicsLayer { val p = barsProgress.value; translationY = -topBarH * (1f - p); alpha = p }
+                    .then(noTouch)
                     .background(MaterialTheme.colorScheme.background)
             ) {
                 if (state.isSelectionMode && !isFrozenLayer) {
-                    val hasUnreadSelected = state.filteredMailsFor(effectiveFolder, effectiveMailboxFilter).any { it.id in state.selectedMailIds && it.isUnread }
+                    val hasUnreadSelected = remember(state.selectedMailIds, state.mails, state.mailsOwnerKey, state.allMailState.mails, state.trashState, state.spamState, state.unknownMails, state.pendingDeleteIds, state.starredIds, state.mailSearchQuery, state.quickFilter, effectiveFolder, effectiveMailboxFilter) { state.filteredMailsFor(effectiveFolder, effectiveMailboxFilter).any { it.id in state.selectedMailIds && it.isUnread } }
                     val isTrash = effectiveFolder == DrawerFolder.TRASH
                     val isSpam = effectiveFolder == DrawerFolder.SPAM
                     val isUnknown = effectiveFolder == DrawerFolder.UNKNOWN_MAILS
@@ -1511,14 +1513,12 @@ private fun MainScaffoldContent(
                     )
                 }
             }
-            val fabSinkPx = if (showBottomBar) (bottomBarH - navBarH).coerceAtLeast(0) * (1f - barsProgress) else 0f
             Column(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
                     .then(if (showBottomBar) Modifier.padding(bottom = bottomBarDp) else Modifier.navigationBarsPadding())
-                    .graphicsLayer { translationY = fabSinkPx }
-                    .animateContentSize(animationSpec = tween(180))
+                    .graphicsLayer { translationY = if (showBottomBar) (bottomBarH - navBarH).coerceAtLeast(0) * (1f - barsProgress.value) else 0f }
             ) {
                 if (!(state.isSelectionMode && !isFrozenLayer)) {
                     Box(
@@ -1550,7 +1550,8 @@ private fun MainScaffoldContent(
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
                         .onSizeChanged { bottomBarH = it.height }
-                        .graphicsLayer { translationY = bottomBarH * (1f - barsProgress); alpha = barsProgress }
+                        .graphicsLayer { val p = barsProgress.value; translationY = bottomBarH * (1f - p); alpha = p }
+                        .then(noTouch)
                 ) {
                     JmailCompactBottomBar(
                         isAllMails = !isMailboxTab,
@@ -1747,7 +1748,7 @@ private fun MailListPane(
     }
     var snap by remember(effectiveFolder, effectiveMailboxFilter) { mutableStateOf(liveFs to state.filteredMailsFor(effectiveFolder, effectiveMailboxFilter, effQ, effF)) }
     val (fs, mails) = if (isFrozenLayer) snap else {
-        val liveM = remember(state, effectiveFolder, effectiveMailboxFilter, effQ, effF) { state.filteredMailsFor(effectiveFolder, effectiveMailboxFilter, effQ, effF) }
+        val liveM = remember(liveFs.mails, liveFs.ownerKey, state.mails, state.mailsOwnerKey, state.pendingDeleteIds, state.starredIds, effectiveFolder, effectiveMailboxFilter, effQ, effF) { state.filteredMailsFor(effectiveFolder, effectiveMailboxFilter, effQ, effF) }
         SideEffect { snap = liveFs to liveM }
         liveFs to liveM
     }
@@ -1979,7 +1980,7 @@ private fun SendboxListPane(
     var snap by remember { mutableStateOf(state) }
     if (!isFrozenLayer) SideEffect { snap = state }
     val s = if (isFrozenLayer) snap else state
-    val items = remember(s) { s.filteredSendboxMails }
+    val items = remember(s.sendboxMails, s.mailSearchQuery) { s.filteredSendboxMails }
     AutoLoadMore(listState, !isFrozenLayer && s.sendboxHasMore && !s.sendboxLoading && !s.sendboxLoadingMore, onLoadMore)
     PullToRefreshContainer(s.sendboxRefreshing || (s.sendboxLoading && s.sendboxMails.isEmpty()), onRefresh, Modifier.fillMaxSize(), indicatorTopPadding = topInset) {
         when {
@@ -2184,7 +2185,7 @@ private fun SentMailDetailScreen(
                                 settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
                             }
                         },
-                        update = { it.loadDataWithBaseURL(null, htmlDoc, "text/html", "utf-8", null) },
+                        update = { if (it.tag != htmlDoc) { it.tag = htmlDoc; it.loadDataWithBaseURL(null, htmlDoc, "text/html", "utf-8", null) } },
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -2644,7 +2645,7 @@ private fun SettingsBackupActionTile(label: String, icon: androidx.compose.ui.gr
 private fun DrawerSettingsSearchBar(query: String, onQueryChange: (String) -> Unit, onClear: () -> Unit, onSettingsClick: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().imePadding().padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Surface(shape = CircleShape, color = cs.surfaceVariant, modifier = Modifier.size(JmailTokens.current.ht44).clip(CircleShape).clickable(onClickLabel = "设置", onClick = onSettingsClick)) {
+        Surface(shape = CircleShape, color = cs.surface, modifier = Modifier.size(JmailTokens.current.ht44).clip(CircleShape).clickable(onClickLabel = "设置", onClick = onSettingsClick)) {
             Box(contentAlignment = Alignment.Center) { DrawerLineIcon(DrawerIconKind.GEAR, cs.onSurfaceVariant, 21.dp) }
         }
         JmailSearchPillField(
@@ -2654,7 +2655,7 @@ private fun DrawerSettingsSearchBar(query: String, onQueryChange: (String) -> Un
             onSearch = {},
             onClear = onClear,
             modifier = Modifier.weight(1f),
-            containerColor = cs.surfaceVariant,
+            containerColor = cs.surface,
             leadingIcon = Icons.Default.Search,
             height = JmailTokens.current.ht44
         )
@@ -3437,7 +3438,7 @@ private fun DrawerGridTile(tile: DrawerGridTileData, modifier: Modifier = Modifi
     val cs = MaterialTheme.colorScheme
     val dark = cs.background.luminance() < 0.5f
     val brand = cs.primary
-    val bg = if (tile.selected) brand.copy(alpha = if (dark) 0.18f else 0.10f) else cs.surfaceVariant
+    val bg = if (tile.selected) brand.copy(alpha = if (dark) 0.18f else 0.10f) else cs.surface
     val labelColor = if (tile.selected) brand else cs.onSurface
     Surface(
         shape = JmailTokens.current.sRd10,

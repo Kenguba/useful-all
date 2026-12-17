@@ -19,6 +19,7 @@ object MimeMailParser {
     private val htmlTagRegex = Regex("<[^>]+>")
     private val styleScriptRegex = Regex("""<(style|script)[^>]*>[\s\S]*?</\1>""", RegexOption.IGNORE_CASE)
     private val whitespaceRegex = Regex("""\s+""")
+    private val b64Re = Regex("[^A-Za-z0-9+/=]"); private val adjWordRe = Regex("""\?=\s+=\?""")
 
     fun parse(dto: MailItemDto): ParsedMail {
         val raw = dto.raw.orEmpty()
@@ -165,7 +166,7 @@ object MimeMailParser {
     private fun decodeBodyBytes(body: String, encoding: String): ByteArray {
         return when (encoding.trim().lowercase(Locale.ROOT)) {
             "base64" -> {
-                val cleaned = body.replace(Regex("[^A-Za-z0-9+/=]"), "")
+                val cleaned = body.replace(b64Re, "")
                 runCatching { Base64.decode(cleaned, Base64.DEFAULT) }
                     .getOrElse { body.toByteArray(Charsets.UTF_8) }
             }
@@ -211,7 +212,7 @@ object MimeMailParser {
     fun decodeHeaderValue(raw: String): String {
         if (!raw.contains("=?")) return raw.trim()
         // Collapse whitespace between adjacent RFC2047 encoded words
-        val joined = raw.replace(Regex("""\?=\s+=\?"""), "?==?")
+        val joined = raw.replace(adjWordRe, "?==?")
         return encodedWordRegex.replace(joined) { match ->
             val charsetName = match.groupValues[1]
             val encoding = match.groupValues[2].uppercase(Locale.ROOT)
