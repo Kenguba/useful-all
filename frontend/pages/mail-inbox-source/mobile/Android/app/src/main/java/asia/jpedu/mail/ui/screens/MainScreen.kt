@@ -1343,11 +1343,12 @@ private fun MainScaffoldContent(
         }
     }
 
+    val bg = MaterialTheme.colorScheme.background
     SwipeZoneFeedbackLayer(zoneActive = zoneActive, linePercent = swipeLinePct, drawerState = drawerState) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
+                .background(bg)
                 .clipToBounds()
                 .nestedScroll(barsScroll)
         ) {
@@ -1446,6 +1447,7 @@ private fun MainScaffoldContent(
                     )
                 }
             }
+            Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().background(Brush.verticalGradient(0f to bg, 0.65f to bg.copy(0.92f), 1f to Color.Transparent)).statusBarsPadding().height(JmailTokens.current.pd24))
             Box(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
@@ -1453,7 +1455,7 @@ private fun MainScaffoldContent(
                     .onSizeChanged { topBarH = it.height }
                     .graphicsLayer { val p = barsProgress.value; translationY = -topBarH * (1f - p); alpha = p }
                     .then(noTouch)
-                    .background(MaterialTheme.colorScheme.background)
+                    .background(bg)
             ) {
                 if (state.isSelectionMode && !isFrozenLayer) {
                     val hasUnreadSelected = remember(state.selectedMailIds, state.mails, state.mailsOwnerKey, state.allMailState.mails, state.trashState, state.spamState, state.unknownMails, state.pendingDeleteIds, state.starredIds, state.mailSearchQuery, state.quickFilter, effectiveFolder, effectiveMailboxFilter) { state.filteredMailsFor(effectiveFolder, effectiveMailboxFilter).any { it.id in state.selectedMailIds && it.isUnread } }
