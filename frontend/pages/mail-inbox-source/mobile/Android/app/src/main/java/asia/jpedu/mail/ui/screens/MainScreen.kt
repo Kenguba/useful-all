@@ -1447,7 +1447,7 @@ private fun MainScaffoldContent(
                     )
                 }
             }
-            Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().background(Brush.verticalGradient(0f to bg, 0.65f to bg.copy(0.92f), 1f to Color.Transparent)).statusBarsPadding().height(JmailTokens.current.pd24))
+            Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().background(bg.copy(0.78f)).statusBarsPadding())
             Box(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
