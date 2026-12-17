@@ -12,6 +12,7 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 
 object MimeMailParser {
 
@@ -19,6 +20,9 @@ object MimeMailParser {
     private val htmlTagRegex = Regex("<[^>]+>")
     private val styleScriptRegex = Regex("""<(style|script)[^>]*>[\s\S]*?</\1>""", RegexOption.IGNORE_CASE)
     private val whitespaceRegex = Regex("""\s+""")
+    private val base64CleanRegex = Regex("[^A-Za-z0-9+/=]")
+    private val adjacentEncodedWordRegex = Regex("""\?=\s+=\?""")
+    private val paramRegexCache = ConcurrentHashMap<String, Regex>()
 
     fun parse(dto: MailItemDto): ParsedMail {
         val raw = dto.raw.orEmpty()
@@ -165,7 +169,7 @@ object MimeMailParser {
     private fun decodeBodyBytes(body: String, encoding: String): ByteArray {
         return when (encoding.trim().lowercase(Locale.ROOT)) {
             "base64" -> {
-                val cleaned = body.replace(Regex("[^A-Za-z0-9+/=]"), "")
+                val cleaned = body.replace(base64CleanRegex, "")
                 runCatching { Base64.decode(cleaned, Base64.DEFAULT) }
                     .getOrElse { body.toByteArray(Charsets.UTF_8) }
             }
@@ -211,7 +215,7 @@ object MimeMailParser {
     fun decodeHeaderValue(raw: String): String {
         if (!raw.contains("=?")) return raw.trim()
         // Collapse whitespace between adjacent RFC2047 encoded words
-        val joined = raw.replace(Regex("""\?=\s+=\?"""), "?==?")
+        val joined = raw.replace(adjacentEncodedWordRegex, "?==?")
         return encodedWordRegex.replace(joined) { match ->
             val charsetName = match.groupValues[1]
             val encoding = match.groupValues[2].uppercase(Locale.ROOT)
@@ -227,7 +231,7 @@ object MimeMailParser {
     }
 
     private fun extractParam(header: String, key: String): String? {
-        val regex = Regex("""(?:^|;)\s*$key\s*=\s*(?:"([^"]*)"|([^;\s]+))""", RegexOption.IGNORE_CASE)
+        val regex = paramRegexCache.computeIfAbsent(key) { Regex("""(?:^|;)\s*$it\s*=\s*(?:"([^"]*)"|([^;\s]+))""", RegexOption.IGNORE_CASE) }
         val match = regex.find(header) ?: return null
         return (match.groupValues[1].ifBlank { match.groupValues[2] }).trim()
     }

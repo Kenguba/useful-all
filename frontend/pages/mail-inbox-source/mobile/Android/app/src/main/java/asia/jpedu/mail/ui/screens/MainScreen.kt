@@ -21,7 +21,6 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -65,7 +64,9 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -121,7 +122,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -545,8 +545,8 @@ fun MainScreen(
             // 自有 Surface 替代 ModalDrawerSheet(其 sizeIn 上限 360.dp 会把整页档钳住);Push 档方角衔接底衬不留缝,其余跟随屏幕圆角。
             val cs = MaterialTheme.colorScheme
             val drawerDark = cs.background.luminance() < 0.5f
-            val brandGreen = cs.primary
-            val drawerBg = cs.surface
+            val brandGreen = cs.onPrimaryContainer
+            val drawerBg = cs.background
             val titleInk = cs.onSurface
             val subInk = cs.onSurfaceVariant
             val sectionInk = cs.onSurfaceVariant
@@ -554,7 +554,7 @@ fun MainScreen(
             val itemIconInk = cs.onSurfaceVariant
             val gridIconInk = cs.onSurfaceVariant
             val hairline = cs.outlineVariant.copy(alpha = if (drawerDark) 0.45f else 0.7f)
-            val selBg = brandGreen.copy(alpha = if (drawerDark) 0.18f else 0.10f)
+            val selBg = cs.primaryContainer
             val navColors = NavigationDrawerItemDefaults.colors(
                 selectedContainerColor = selBg,
                 unselectedContainerColor = Color.Transparent,
@@ -635,7 +635,7 @@ fun MainScreen(
                             drawerMatches.forEach { item ->
                                 Surface(
                                     shape = JmailTokens.current.sRd16,
-                                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                                    color = cs.surface,
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clip(JmailTokens.current.sRd16)
@@ -695,7 +695,9 @@ fun MainScreen(
                         // 字标:字形/字号/颜色不动,m 上方标记按时钟每 5 分钟整点对齐唤醒轮换一款(开发彩虹版 DV 百款,数据/渲染在 WordmarkMarks)
                         var titleMBox by remember { mutableStateOf<Rect?>(null) }
                         var markNow by remember { mutableStateOf(System.currentTimeMillis()) }
-                        LaunchedEffect(Unit) {
+                        LaunchedEffect(drawerState.isOpen) {
+                            if (!drawerState.isOpen) return@LaunchedEffect
+                            markNow = System.currentTimeMillis()
                             while (true) { val p = DrawerSpec.MARK_ROTATE_MS; delay(p - System.currentTimeMillis() % p); markNow = System.currentTimeMillis() }
                         }
                         Box {
@@ -1314,9 +1316,11 @@ private fun MainScaffoldContent(
     val zoneActive = remember { mutableStateOf(false) }
     val density = LocalDensity.current
     val showBottomBar = isAdmin && !isOverlayLayer && !effectiveSingleMailbox && !(state.isSelectionMode && !isFrozenLayer)
-    var topBarH by remember { mutableIntStateOf(0) }; var bottomBarH by remember { mutableIntStateOf(0) }
-    val topBarDp = with(density) { topBarH.toDp() }; val bottomBarDp = if (showBottomBar) with(density) { bottomBarH.toDp() } else 0.dp
     val navBarH = WindowInsets.navigationBars.getBottom(density)
+    val initTopH = WindowInsets.statusBars.getTop(density) + with(density) { 64.dp.roundToPx() }
+    val initBottomH = navBarH + with(density) { 56.dp.roundToPx() }
+    var topBarH by remember { mutableIntStateOf(initTopH) }; var bottomBarH by remember { mutableIntStateOf(initBottomH) }
+    val topBarDp = with(density) { topBarH.toDp() }; val bottomBarDp = if (showBottomBar) with(density) { bottomBarH.toDp() } else 0.dp
     val mailboxListState = rememberLazyListState(); val sendboxListState = rememberLazyListState()
     val activeList = when { isMailboxTab -> mailboxListState; effectiveFolder == DrawerFolder.SENT -> sendboxListState; else -> mailListState }
     val atTop by remember(activeList) { derivedStateOf { activeList.firstVisibleItemIndex == 0 && activeList.firstVisibleItemScrollOffset == 0 } }
@@ -1325,7 +1329,8 @@ private fun MainScaffoldContent(
     LaunchedEffect(isMailboxTab, effectiveFolder, effectiveMailboxFilter) { rawBarsVisible = true; searchFocused = false }
     LaunchedEffect(atTop) { if (atTop) rawBarsVisible = true }
     val barsVisible = rawBarsVisible || atTop || (state.isSelectionMode && !isFrozenLayer) || searchFocused || activeQuery.isNotEmpty()
-    val barsProgress by animateFloatAsState(if (barsVisible) 1f else 0f, tween(220, easing = FastOutSlowInEasing), label = "barsReveal")
+    val barsProgress = animateFloatAsState(if (barsVisible) 1f else 0f, tween(220, easing = FastOutSlowInEasing), label = "barsReveal")
+    val barsHiddenSettled by remember(barsVisible) { derivedStateOf { !barsVisible && barsProgress.value <= 0.001f } }
     val hidePx = with(density) { 24.dp.toPx() }; val showPx = with(density) { 16.dp.toPx() }
     val barsScroll = remember(hidePx, showPx) {
         var acc = 0f
@@ -1445,16 +1450,25 @@ private fun MainScaffoldContent(
                     )
                 }
             }
-            Box(
+            if (!barsHiddenSettled) Box(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .fillMaxWidth()
-                    .onSizeChanged { topBarH = it.height }
-                    .graphicsLayer { translationY = -topBarH * (1f - barsProgress); alpha = barsProgress }
+                    .onSizeChanged { if (it.height > 0 && it.height != topBarH) topBarH = it.height }
+                    .graphicsLayer { translationY = -topBarH * (1f - barsProgress.value) }
+                    .then(if (!barsVisible) Modifier.clearAndSetSemantics {} else Modifier)
                     .background(MaterialTheme.colorScheme.background)
             ) {
                 if (state.isSelectionMode && !isFrozenLayer) {
-                    val hasUnreadSelected = state.filteredMailsFor(effectiveFolder, effectiveMailboxFilter).any { it.id in state.selectedMailIds && it.isUnread }
+                    val selSrc = when (effectiveFolder) {
+                        DrawerFolder.UNKNOWN_MAILS -> state.unknownMails
+                        DrawerFolder.TRASH -> state.trashState.mails
+                        DrawerFolder.SPAM -> state.spamState.mails
+                        else -> if (effectiveMailboxFilter == null) state.allMailState.mails else state.mails
+                    }
+                    val hasUnreadSelected = remember(selSrc, state.selectedMailIds, state.pendingDeleteIds, state.starredIds, effectiveFolder, effectiveMailboxFilter, state.mailSearchQuery, state.quickFilter) {
+                        state.filteredMailsFor(effectiveFolder, effectiveMailboxFilter).any { it.id in state.selectedMailIds && it.isUnread }
+                    }
                     val isTrash = effectiveFolder == DrawerFolder.TRASH
                     val isSpam = effectiveFolder == DrawerFolder.SPAM
                     val isUnknown = effectiveFolder == DrawerFolder.UNKNOWN_MAILS
@@ -1511,14 +1525,12 @@ private fun MainScaffoldContent(
                     )
                 }
             }
-            val fabSinkPx = if (showBottomBar) (bottomBarH - navBarH).coerceAtLeast(0) * (1f - barsProgress) else 0f
             Column(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
                     .then(if (showBottomBar) Modifier.padding(bottom = bottomBarDp) else Modifier.navigationBarsPadding())
-                    .graphicsLayer { translationY = fabSinkPx }
-                    .animateContentSize(animationSpec = tween(180))
+                    .graphicsLayer { translationY = if (showBottomBar) (bottomBarH - navBarH).coerceAtLeast(0) * (1f - barsProgress.value) else 0f }
             ) {
                 if (!(state.isSelectionMode && !isFrozenLayer)) {
                     Box(
@@ -1544,13 +1556,14 @@ private fun MainScaffoldContent(
                 }
                 JmailSnackbarHost(hostState = snackbarHostState)
             }
-            if (showBottomBar) {
+            if (showBottomBar && !barsHiddenSettled) {
                 Box(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
-                        .onSizeChanged { bottomBarH = it.height }
-                        .graphicsLayer { translationY = bottomBarH * (1f - barsProgress); alpha = barsProgress }
+                        .onSizeChanged { if (it.height > 0 && it.height != bottomBarH) bottomBarH = it.height }
+                        .graphicsLayer { translationY = bottomBarH * (1f - barsProgress.value) }
+                        .then(if (!barsVisible) Modifier.clearAndSetSemantics {} else Modifier)
                 ) {
                     JmailCompactBottomBar(
                         isAllMails = !isMailboxTab,
@@ -1565,6 +1578,7 @@ private fun MainScaffoldContent(
 }
 
 // T1 区域高亮共享色与画法(主列表闸门反馈与滑动分界线设置页拖动反馈共用此一处来源)。
+private val HTML_TAG_REGEX = Regex("<[^>]+>")
 internal val SwipeZoneGlowColor = Color(0f, 190f / 255f, 1f)
 
 internal fun DrawScope.drawSwipeZoneFeedback(stripW: Float, pullPx: Float, alpha: Float) {
@@ -1607,8 +1621,13 @@ private fun swipeLinePageKey(folder: DrawerFolder, isMailboxTab: Boolean): Strin
 
 @Composable
 private fun AutoLoadMore(st: LazyListState, on: Boolean, load: () -> Unit) {
-    val cb by rememberUpdatedState(load); val en by rememberUpdatedState(on)
-    LaunchedEffect(st) { var hit = -1; snapshotFlow { st.layoutInfo.let { it.totalItemsCount to (it.visibleItemsInfo.lastOrNull()?.index ?: -1) } }.collect { (n, i) -> if (n > 0 && i >= n - 5) { if (en && hit != n) { hit = n; cb() } } else if (i < n - 6) hit = -1 } }
+    val cb by rememberUpdatedState(load)
+    val nearEnd by remember(st) { derivedStateOf { val info = st.layoutInfo; val n = info.totalItemsCount; val i = info.visibleItemsInfo.lastOrNull()?.index ?: -1; if (n > 0 && i >= n - 5) n else if (i < n - 6) -1 else 0 } }
+    var hit by remember(st) { mutableIntStateOf(-1) }
+    LaunchedEffect(nearEnd, on) {
+        if (nearEnd > 0) { if (on && hit != nearEnd) { hit = nearEnd; cb() } }
+        else if (nearEnd == -1) hit = -1
+    }
 }
 
 @Composable
@@ -1747,8 +1766,8 @@ private fun MailListPane(
     }
     var snap by remember(effectiveFolder, effectiveMailboxFilter) { mutableStateOf(liveFs to state.filteredMailsFor(effectiveFolder, effectiveMailboxFilter, effQ, effF)) }
     val (fs, mails) = if (isFrozenLayer) snap else {
-        val liveM = remember(state, effectiveFolder, effectiveMailboxFilter, effQ, effF) { state.filteredMailsFor(effectiveFolder, effectiveMailboxFilter, effQ, effF) }
-        SideEffect { snap = liveFs to liveM }
+        val liveM = remember(liveFs.mails, state.pendingDeleteIds, state.starredIds, effectiveFolder, effectiveMailboxFilter, effQ, effF) { state.filteredMailsFor(effectiveFolder, effectiveMailboxFilter, effQ, effF) }
+        SideEffect { if (snap.first !== liveFs || snap.second !== liveM) snap = liveFs to liveM }
         liveFs to liveM
     }
     val isRefreshing = fs.refreshing
@@ -1926,8 +1945,7 @@ private fun MailListPane(
                                     onSwipeDelete = { onSwipeDelete(mail) },
                                     menuContent = rowMenuContent,
                                     slideOutOnDelete = !isTrashFolder && !isSpamFolder,
-                                    resetSignal = swipeResetSignal,
-                                    modifier = Modifier.animateItem()
+                                    resetSignal = swipeResetSignal
                                 )
                             }
                         }
@@ -1979,7 +1997,7 @@ private fun SendboxListPane(
     var snap by remember { mutableStateOf(state) }
     if (!isFrozenLayer) SideEffect { snap = state }
     val s = if (isFrozenLayer) snap else state
-    val items = remember(s) { s.filteredSendboxMails }
+    val items = remember(s.sendboxMails, s.mailSearchQuery) { s.filteredSendboxMails }
     AutoLoadMore(listState, !isFrozenLayer && s.sendboxHasMore && !s.sendboxLoading && !s.sendboxLoadingMore, onLoadMore)
     PullToRefreshContainer(s.sendboxRefreshing || (s.sendboxLoading && s.sendboxMails.isEmpty()), onRefresh, Modifier.fillMaxSize(), indicatorTopPadding = topInset) {
         when {
@@ -2184,7 +2202,7 @@ private fun SentMailDetailScreen(
                                 settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
                             }
                         },
-                        update = { it.loadDataWithBaseURL(null, htmlDoc, "text/html", "utf-8", null) },
+                        update = { if (it.tag != htmlDoc) { it.tag = htmlDoc; it.loadDataWithBaseURL(null, htmlDoc, "text/html", "utf-8", null) } },
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -2423,7 +2441,7 @@ private fun SettingsScreen(
                     state.openSettings?.announcement?.takeIf { it.isNotBlank() }?.let { ann ->
                         Spacer(modifier = Modifier.height(4.dp))
                         Surface(shape = JmailTokens.current.sRd10, color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth()) {
-                            Text("站点公告：${ann.replace(Regex("<[^>]+>"), "").trim()}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(10.dp))
+                            Text("站点公告：${ann.replace(HTML_TAG_REGEX, "").trim()}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(10.dp))
                         }
                     }
                 }
@@ -2644,7 +2662,7 @@ private fun SettingsBackupActionTile(label: String, icon: androidx.compose.ui.gr
 private fun DrawerSettingsSearchBar(query: String, onQueryChange: (String) -> Unit, onClear: () -> Unit, onSettingsClick: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().imePadding().padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Surface(shape = CircleShape, color = cs.surfaceVariant, modifier = Modifier.size(JmailTokens.current.ht44).clip(CircleShape).clickable(onClickLabel = "设置", onClick = onSettingsClick)) {
+        Surface(shape = CircleShape, color = cs.surface, modifier = Modifier.size(JmailTokens.current.ht44).clip(CircleShape).clickable(onClickLabel = "设置", onClick = onSettingsClick)) {
             Box(contentAlignment = Alignment.Center) { DrawerLineIcon(DrawerIconKind.GEAR, cs.onSurfaceVariant, 21.dp) }
         }
         JmailSearchPillField(
@@ -2654,7 +2672,7 @@ private fun DrawerSettingsSearchBar(query: String, onQueryChange: (String) -> Un
             onSearch = {},
             onClear = onClear,
             modifier = Modifier.weight(1f),
-            containerColor = cs.surfaceVariant,
+            containerColor = cs.surface,
             leadingIcon = Icons.Default.Search,
             height = JmailTokens.current.ht44
         )
@@ -3435,9 +3453,8 @@ private data class DrawerGridTileData(
 @Composable
 private fun DrawerGridTile(tile: DrawerGridTileData, modifier: Modifier = Modifier) {
     val cs = MaterialTheme.colorScheme
-    val dark = cs.background.luminance() < 0.5f
-    val brand = cs.primary
-    val bg = if (tile.selected) brand.copy(alpha = if (dark) 0.18f else 0.10f) else cs.surfaceVariant
+    val brand = cs.onPrimaryContainer
+    val bg = if (tile.selected) cs.primaryContainer else cs.surface
     val labelColor = if (tile.selected) brand else cs.onSurface
     Surface(
         shape = JmailTokens.current.sRd10,

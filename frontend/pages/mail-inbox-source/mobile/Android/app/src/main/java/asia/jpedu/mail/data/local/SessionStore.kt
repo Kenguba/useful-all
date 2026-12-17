@@ -416,7 +416,7 @@ class SessionStore(context: Context) {
     } ?: emptyList()
 
     fun saveActiveNotices(key: String, r: List<ActiveNoticeRecord>) {
-        notifPrefs.edit().apply { if (r.isEmpty()) remove(KEY_ACTIVE + key) else putString(KEY_ACTIVE + key, gson.toJson(r)) }.commit()
+        notifPrefs.edit().apply { if (r.isEmpty()) remove(KEY_ACTIVE + key) else putString(KEY_ACTIVE + key, gson.toJson(r)) }.apply()
     }
     fun isAccountNotifEnabled(k: String) = jmSettings.getBooleanEntry("notifications.accounts", k) ?: defaultAccountNotifEnabled()
     fun setAccountNotifEnabled(k: String, v: Boolean) { jmSettings.putEntry("notifications.accounts", k, v) }
@@ -459,7 +459,7 @@ class SessionStore(context: Context) {
     fun springOmega(): Float = DrawerSpec.clampOmega(jmSettings.getDouble("ui.springOmega", 7.1).toFloat())
     fun setSpringOmega(v: Float) { jmSettings.put("ui.springOmega", DrawerSpec.clampOmega(v).toDouble()) }
     fun setLo(k: String, o: Boolean) { if (k.isNotBlank()) updMeta { if (o == (k in it.lo)) it else it.copy(lo = if (o) it.lo + k else it.lo - k) } }
-    fun updMeta(f: (FcmMeta) -> FcmMeta): FcmMeta = synchronized(ML) { f(fcmMeta()).also { notifPrefs.edit().putString("fcm_m", gson.toJson(it)).commit() } }
+    fun updMeta(f: (FcmMeta) -> FcmMeta): FcmMeta = synchronized(ML) { f(fcmMeta()).also { notifPrefs.edit().putString("fcm_m", gson.toJson(it)).apply() } }
     fun activeSessions(): LinkedHashMap<String, SessionData> = LinkedHashMap<String, SessionData>().apply {
       val lo = fcmMeta().lo
       (listOf(loadSession()) + loadSavedAccounts().map(SavedAccount::toSession)).forEachIndexed { i, s -> if (s.isLoggedIn && hasCanonicalAccountKey(s)) { val k = accountKey(s); if ((i == 0 || k !in lo) && k !in this) put(k, s.copy(baseUrl = normalizeBaseUrl(s.baseUrl))) } }
@@ -471,7 +471,7 @@ class SessionStore(context: Context) {
       FcmMeta((m.tok as? String).orEmpty(), reg, (m.lo as? Set<*>)?.mapNotNull(::ts)?.toSet().orEmpty(), m.gms, cm(m.ep) { (it as? Number)?.toLong() }, cm(m.fp, ::ts))
     } }.getOrNull() ?: FcmMeta()
     fun fcmPend(): List<FcmUnreg> = if (!isPrefsEncrypted) emptyList() else runCatching { gson.fromJson(prefs.getString("fcm_u", null), Array<FcmUnreg?>::class.java)?.filterNotNull()?.filter { runCatching { it.k.isNotBlank() && it.t.isNotBlank() && it.s.isLoggedIn }.getOrDefault(false) } }.getOrNull().orEmpty()
-    fun putFcmPend(l: List<FcmUnreg>) { if (isPrefsEncrypted) prefs.edit().apply { if (l.isEmpty()) remove("fcm_u") else putString("fcm_u", gson.toJson(l)) }.commit() }
+    fun putFcmPend(l: List<FcmUnreg>) { if (isPrefsEncrypted) prefs.edit().apply { if (l.isEmpty()) remove("fcm_u") else putString("fcm_u", gson.toJson(l)) }.apply() }
 
     companion object {
         private const val PREF_NAME = "jmail_secure_prefs"

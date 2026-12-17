@@ -2470,7 +2470,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                         )
                     }
                     if (query.isBlank()) {
-                        canonicalKey()?.let { sessionStore.saveAddressBook(it, items) }
+                        canonicalKey()?.let { a -> val ep = sessionEpoch; JmSettingsStore.io.execute { if (ep == sessionEpoch) sessionStore.saveAddressBook(a, items) } }
                         preheatAddressBuckets(items)
                     }
                 }

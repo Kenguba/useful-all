@@ -6,7 +6,7 @@ import androidx.compose.material3.*
 import androidx.compose.material3.pulltorefresh.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.input.nestedscroll.*
 import androidx.compose.ui.input.pointer.*
@@ -28,11 +28,12 @@ fun PullToRefreshContainer(isRefreshing: Boolean, onRefresh: () -> Unit, modifie
     if (isRefreshing) { if (!show) { t0 = System.nanoTime(); show = true } }
     else if (show) { val rem = 350L - (System.nanoTime() - t0) / 1000000L; if (rem > 0) delay(rem); show = false }
   }
-  val a by animateFloatAsState(if (show) 1f else 0f, tween(if (show) 100 else 180), label = "p")
+  val a = animateFloatAsState(if (show) 1f else 0f, tween(if (show) 100 else 180), label = "p")
+  val vis by remember { derivedStateOf { show || a.value > 0.01f } }
   PullToRefreshBox(isRefreshing, onRefresh, modifier, st, indicator = {
     val bar = Modifier.fillMaxWidth().padding(top = indicatorTopPadding).align(Alignment.TopCenter).zIndex(2f)
     when {
-      show || a > 0.01f -> LinearProgressIndicator(bar.alpha(a), gapSize = 0.dp)
+      vis -> LinearProgressIndicator(bar.graphicsLayer { alpha = a.value }, gapSize = 0.dp)
       ok && st.distanceFraction > 0.05f -> LinearProgressIndicator({ st.distanceFraction.coerceIn(0f, 1f) }, bar, gapSize = 0.dp, drawStopIndicator = {})
     }
   }) {
@@ -45,10 +46,11 @@ fun PullToRefreshContainer(isRefreshing: Boolean, onRefresh: () -> Unit, modifie
           while (true) {
             val ev = awaitPointerEvent(p)
             if (ev.changes.none { it.pressed }) { ok = false; break }
+            if (ax != 0) continue
             val ch = ev.changes.firstOrNull { it.id == id } ?: continue
-            if (ax == 0 && ch.pressed) {
+            if (ch.pressed) {
               val d = ch.positionChange(); dx += d.x; dy += d.y
-              if (dx * dx + dy * dy >= s2) { ax = if (dy > 0f && abs(dy) > abs(dx)) 1 else -1; ok = ax == 1 }
+              if (dx * dx + dy * dy >= s2) { ax = if (dy > 0f && abs(dy) > abs(dx)) 1 else -1; ok = ax == 1; if (ax == -1) break }
             }
           }
         }

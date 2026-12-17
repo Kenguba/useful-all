@@ -48,6 +48,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -543,8 +544,8 @@ private fun HotZoneRow(
 // 认上后同一根手指不松开直接拖,松手保存并回锁;触控盒 48dp(视觉轨道 16dp/拇指 30dp 不变,多出的是隐藏触控区)。
 // 草稿态本地持有,松手才保存;认上期间经 onInteractionChange 与整页闸门互斥。
 private suspend fun trackHoldProgress(ms: Long, on: (Float) -> Unit) {
-    val t0 = System.currentTimeMillis()
-    while (true) { val e = System.currentTimeMillis() - t0; on((e.toFloat() / ms).coerceIn(0f, 1f)); if (e >= ms) break; delay(16) }
+    val t0 = withFrameMillis { it }
+    while (true) { val e = withFrameMillis { it } - t0; on((e.toFloat() / ms).coerceIn(0f, 1f)); if (e >= ms) break }
 }
 private suspend fun AwaitPointerEventScope.trackPointerDrag(down: PointerInputChange, on: (Offset) -> Unit) {
     while (true) {
