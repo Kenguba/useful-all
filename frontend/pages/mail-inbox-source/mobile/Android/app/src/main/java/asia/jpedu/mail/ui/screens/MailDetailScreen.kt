@@ -726,18 +726,19 @@ private fun AttachmentCard(
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            if (imageBitmap != null) {
+            val cardBitmap = imageBitmap
+            if (cardBitmap != null) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(if (imageBitmap.height > imageBitmap.width) 220.dp else 180.dp)
+                        .height(if (cardBitmap.height > cardBitmap.width) 220.dp else 180.dp)
                         .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f))
                         .clickable { onPreviewImage() }
                         .padding(10.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Image(
-                        bitmap = imageBitmap,
+                        bitmap = cardBitmap,
                         contentDescription = attachment.filename,
                         contentScale = ContentScale.Fit,
                         modifier = Modifier
@@ -832,9 +833,10 @@ private fun ImageAttachmentPreviewDialog(
                 .fillMaxSize()
                 .background(Color.Black.copy(alpha = 0.94f))
         ) {
-            if (bitmap != null) {
+            val previewBitmap = bitmap
+            if (previewBitmap != null) {
                 Image(
-                    bitmap = bitmap,
+                    bitmap = previewBitmap,
                     contentDescription = attachment.filename,
                     contentScale = ContentScale.Fit,
                     modifier = Modifier
