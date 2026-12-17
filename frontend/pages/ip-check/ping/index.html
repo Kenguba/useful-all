@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>全球 Ping 测试 | IPPure</title>
+<meta name="description" content="从全球多个节点对目标 IP 或域名进行 Ping 延迟测试">
+<meta name="theme-color" content="#EEF6FA">
+<link rel="icon" href="../shared/favicon.svg?v=20261208">
+<link rel="preload" href="../shared/ipc-common.css?v=59" as="style">
+<link rel="preload" href="https://jpedu.asia/frontend/shared/site-common.js" as="script">
+<link rel="preload" href="../shared/ipc-common.js?v=57" as="script">
+<script src="https://jpedu.asia/frontend/shared/site-common.js" onerror="document.write('<script src=\'../shared/site-common.js?v=1\'><\/script>')"></script>
+<script>window.SiteCommon||document.write('<script src="../shared/site-common.js?v=1"><\/script>');</script>
+<script src="../shared/ipc.boot.js?v=57"></script>
+<link rel="stylesheet" href="../shared/ipc-common.css?v=59">
+</head>
+<body>
+<div class="app-wrap">
+  <div data-view="ping">
+  <header class="hero-hd">
+    <div id="ipcHead"></div>
+    <div class="pg-head">
+      <div class="pg-title">全球 Ping 测试</div>
+      <div class="page-sub">经 Globalping 的全球探针对目标发起 Ping，探针在各自当地网络执行，结果异步回取</div>
+    </div>
+  </header>
+  <main>
+    <div class="search-bar rv" style="--d:0s"><input type="text" id="q" placeholder="输入目标 IP 或域名，如 1.1.1.1" autocapitalize="none" autocomplete="off" spellcheck="false"><button class="btn-pill btn-primary" type="button" id="go">Ping</button></div>
+    <section class="ipc-card rv" style="--d:.06s">
+      <div class="ipc-hd"><span class="ipc-title">节点结果</span><span class="panel-hint" id="stat"></span></div>
+      <div id="box"><div class="emp-note">输入目标后开始；默认先测你的当前出口 IP</div></div>
+    </section>
+  </main>
+  </div>
+</div>
+<div class="toast-bar" id="ipcToast"></div>
+<script src="https://jpedu.asia/frontend/shared/site-common.js" onerror="document.write('<script src=\'../shared/site-common.js?v=1\'><\/script>')"></script>
+<script>window.SiteCommon||document.write('<script src="../shared/site-common.js?v=1"><\/script>');</script>
+<script src="../shared/ipc-common.js?v=57"></script>
+<script src="../shared/ipc-router.js?v=52"></script>
+<script>
+(function(){ /* IIFE：顶层 const GP / COUNTRY_ZH、let busy 不进全局词法环境，SPA 换页重复执行不抛重声明错（同 ip 试点） */
+ipcChrome("ping");reveal();
+const vsig=ipcVsig(); /* SPA 换页后本视图已卸载：轮询立即停手，半程结果不写进别的视图 */
+/* Globalping 数据源：POST 创建测量拿到 id 后轮询结果，行按接口返回的探针列表渲染（数据驱动） */
+const GP="https://api.globalping.io/v1/measurements";
+const COUNTRY_ZH={US:"美国",CA:"加拿大",MX:"墨西哥",BR:"巴西",AR:"阿根廷",CL:"智利",GB:"英国",IE:"爱尔兰",DE:"德国",FR:"法国",NL:"荷兰",BE:"比利时",SE:"瑞典",NO:"挪威",DK:"丹麦",CH:"瑞士",IT:"意大利",ES:"西班牙",PT:"葡萄牙",PL:"波兰",CZ:"捷克",AT:"奥地利",FI:"芬兰",GR:"希腊",HU:"匈牙利",RO:"罗马尼亚",BG:"保加利亚",HR:"克罗地亚",RS:"塞尔维亚",UA:"乌克兰",RU:"俄罗斯",TR:"土耳其",IL:"以色列",AE:"阿联酋",SA:"沙特",IR:"伊朗",PK:"巴基斯坦",IN:"印度",BD:"孟加拉",SG:"新加坡",MY:"马来西亚",TH:"泰国",VN:"越南",ID:"印尼",PH:"菲律宾",JP:"日本",KR:"韩国",CN:"中国",HK:"香港",TW:"台湾",AU:"澳大利亚",NZ:"新西兰",ZA:"南非",EG:"埃及",NG:"尼日利亚",KE:"肯尼亚",KZ:"哈萨克斯坦",IS:"冰岛",EE:"爱沙尼亚",LV:"拉脱维亚",LT:"立陶宛"};
+function locName(loc){
+  if(!loc)return "未知探针";
+  const c=COUNTRY_ZH[loc.country]||loc.country||"";
+  return [c,loc.city||""].filter(Boolean).join(" · ")||"未知探针";
+}
+async function gpJson(url,opt,ms){
+  const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),ms||15000);
+  try{
+    const r=await fetch(url,Object.assign({},opt||{},{signal:ctl.signal}));
+    let j=null;try{j=await r.json()}catch(e){}
+    if(r.status===429){const err=new Error("接口限流");err.rate=true;throw err}
+    if(!r.ok)throw new Error((j&&j.error&&j.error.message)||("HTTP "+r.status));
+    return j;
+  }finally{clearTimeout(t)}
+}
+function msFmt(v){return typeof v==="number"?v.toFixed(1)+"ms":"-"}
+function renderResults(results){
+  const rows=results.map(it=>{
+    const name=escHtml(locName(it.probe));
+    const res=it.result||{};
+    if(res.status==="failed")return "<tr><td>"+name+"</td><td colspan='4'>失败</td></tr>";
+    if(res.status!=="finished")return "<tr><td>"+name+"</td><td colspan='4'>"+skl()+"</td></tr>";
+    let st=res.stats;
+    if((!st||typeof st.avg!=="number")&&Array.isArray(res.timings)&&res.timings.length){
+      const rtts=res.timings.map(x=>x.rtt).filter(x=>typeof x==="number");
+      if(rtts.length)st={min:Math.min(...rtts),max:Math.max(...rtts),avg:rtts.reduce((a,b)=>a+b,0)/rtts.length,loss:Math.round((1-rtts.length/res.timings.length)*1000)/10};
+    }
+    if(!st||typeof st.avg!=="number")return "<tr><td>"+name+"</td><td colspan='4'>超时 / 不可达</td></tr>";
+    return "<tr><td>"+name+"</td><td>"+msFmt(st.min)+"</td><td>"+msFmt(st.avg)+"</td><td>"+msFmt(st.max)+"</td><td>"+(typeof st.loss==="number"?st.loss+"%":"-")+"</td></tr>";
+  }).join("");
+  $("box").innerHTML="<table class='ipc-table'><tr><th>探针</th><th>最小</th><th>平均</th><th>最大</th><th>丢包</th></tr>"+rows+"</table>";
+}
+let busy=false;
+async function run(target){
+  if(busy)return;busy=true;
+  const box=$("box");
+  box.innerHTML=skelHtml("table:10");
+  $("stat").textContent="创建测量中";
+  try{
+    const created=await gpJson(GP,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"ping",target:target,limit:48,measurementOptions:{packets:3}})},15000);
+    if(vsig&&vsig.aborted)return;
+    const id=created&&created.id;
+    if(!id)throw new Error("接口未返回测量 ID");
+    if(created.probesCount)$("stat").textContent="已请求 "+created.probesCount+" 个探针";
+    const deadline=Date.now()+60000;let got=false;
+    while(true){
+      const m=await gpJson(GP+"/"+encodeURIComponent(id),null,15000).catch(()=>null);
+      if(vsig&&vsig.aborted)return;
+      if(m&&Array.isArray(m.results)&&m.results.length){
+        got=true;
+        renderResults(m.results);
+        const done=m.results.filter(x=>x.result&&x.result.status!=="in-progress").length;
+        $("stat").textContent="已回 "+done+" / "+m.results.length+" 个探针";
+        if(m.status==="finished")break;
+      }
+      if(Date.now()>=deadline){
+        $("stat").textContent=got?"等待超时，部分探针未返回结果":"探针暂未返回结果，可稍后重试";
+        break;
+      }
+      await new Promise(r=>setTimeout(r,1800));
+      if(vsig&&vsig.aborted)return;
+    }
+  }catch(e){
+    if(vsig&&vsig.aborted)return;
+    if(e&&e.rate)box.innerHTML="<div class='emp-note'>Globalping 接口限流（未登录额度），请稍后再试</div>";
+    else box.innerHTML="<div class='emp-note'>Globalping 接口当前不可用（"+escHtml(e.message||"error")+"），未测到结果</div>";
+    $("stat").textContent="";
+  }
+  busy=false;
+}
+$("go").addEventListener("click",()=>{
+  const v=$("q").value.trim();
+  if(!v){showToast("先输入目标 IP 或域名");return}
+  run(v);
+});
+$("q").addEventListener("keydown",e=>{if(e.key==="Enter")$("go").click()});
+/* 按需加载：进页面只把当前出口 IP 填入输入框，不自动创建测量；点 Ping 才向全球探针发起 */
+(async()=>{const ip=await probeV4().catch(()=> "");if(vsig&&vsig.aborted)return;if(ip)$("q").value=ip})();
+})();
+</script>
+</body>
+</html>

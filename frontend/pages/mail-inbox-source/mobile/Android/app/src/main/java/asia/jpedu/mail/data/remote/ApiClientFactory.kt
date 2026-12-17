@@ -1,0 +1,71 @@
+package asia.jpedu.mail.data.remote
+
+import android.util.Log
+import asia.jpedu.mail.data.local.SessionData
+import asia.jpedu.mail.data.model.AuthMode
+import okhttp3.Interceptor
+import okhttp3.OkHttpClient
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
+import java.io.IOException
+import java.net.SocketTimeoutException
+import java.util.concurrent.TimeUnit
+
+object ApiClientFactory {
+
+    internal fun mapNetworkError(e: IOException): IOException {
+        Log.w("JmailNet", e.message, e)
+        return IOException(if (e is SocketTimeoutException) "网络连接超时，请检查网络后重试" else "网络连接失败，请检查网络后重试", e)
+    }
+
+    fun create(sessionProvider: () -> SessionData): JmailApiService {
+        val currentBase = sessionProvider().baseUrl.trim().trimEnd('/')
+            .ifBlank { SessionData.DEFAULT_BASE_URL }
+        val normalizedBase = if (currentBase.endsWith("/")) currentBase else "$currentBase/"
+
+        val authInterceptor = Interceptor { chain ->
+            val session = sessionProvider()
+            val original = chain.request()
+            val builder = original.newBuilder()
+                .header("x-lang", "zh")
+                .header("Accept", "application/json")
+
+            if (session.customAuth.isNotBlank()) {
+                builder.header("x-custom-auth", session.customAuth.trim())
+            }
+            when (session.authMode) {
+                AuthMode.ADMIN -> {
+                    if (session.adminPassword.isNotBlank()) {
+                        builder.header("x-admin-auth", session.adminPassword.trim())
+                    }
+                }
+                AuthMode.ADDRESS_JWT -> {
+                    if (session.addressJwt.isNotBlank()) {
+                        builder.header("Authorization", "Bearer ${session.addressJwt.trim()}")
+                    }
+                }
+                AuthMode.USER -> Unit
+            }
+            try {
+                chain.proceed(builder.build())
+            } catch (e: IOException) {
+                if (chain.call().isCanceled()) throw e
+                throw mapNetworkError(e)
+            }
+        }
+
+        val okHttpClient = OkHttpClient.Builder()
+            .addInterceptor(authInterceptor)
+            .connectTimeout(20, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .writeTimeout(30, TimeUnit.SECONDS)
+            .build()
+
+        return Retrofit.Builder()
+            .baseUrl(normalizedBase)
+            .client(okHttpClient)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+            .create(JmailApiService::class.java)
+    }
+}

@@ -1,0 +1,1798 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" id="tcMeta" content="#090D16">
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="favicon.ico" sizes="any" />
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<title>媒体笔记</title>
+<script src="https://jpedu.asia/frontend/shared/site-common.js" onerror="document.write('<script src=\'site-common.js\'><\/script>')"></script>
+<script>window.SiteCommon||document.write('<script src="site-common.js"><\/script>');</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#f4efe6;
+    --bg-soft:#ece4d4;
+    --surface:#fffdf7;
+    --surface-2:#f8f2e4;
+    --ink:#2b241a;
+    --ink-2:#5c5344;
+    --ink-3:#8a7f6c;
+    --line:#ddd2bc;
+    --accent:#9a3f2c;
+    --accent-soft:#f3ddd2;
+    --shelf:#7a5a3a;
+    --shelf-dark:#5d422a;
+    --shelf-face:#8a6845;
+    --code-bg:#2b241a;
+    --code-ink:#f2e9d8;
+    --shadow:0 10px 30px rgba(60,42,18,.14);
+    --radius:14px;
+  }
+  html[data-theme="dark"]{
+    --bg:#090D16;
+    --bg-soft:#151F32;
+    --surface:#151F32;
+    --surface-2:#1B273D;
+    --ink:#F8FAFC;
+    --ink-2:#A1A1AA;
+    --ink-3:#71717A;
+    --line:rgba(255,255,255,0.08);
+    --accent:#e08a6d;
+    --accent-soft:#3d2a22;
+    --shelf:#4a3826;
+    --shelf-dark:#332619;
+    --shelf-face:#57432c;
+    --code-bg:#100d0a;
+    --code-ink:#F8FAFC;
+    --shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;scrollbar-width:none;-ms-overflow-style:none}
+  *::-webkit-scrollbar{display:none}
+  html{scroll-behavior:smooth;overscroll-behavior:none}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.75;font-size:16px;
+    transition:background .25s ease,color .25s ease;
+  }
+  button{font:inherit;cursor:pointer;min-height:44px}
+  a{color:var(--accent)}
+  .wrap{max-width:1020px;margin:0 auto;padding:0 18px}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:30;
+    background:color-mix(in srgb,var(--bg) 88%,transparent);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar-in{display:flex;align-items:center;gap:10px;padding:16px 18px}
+  .brand{display:flex;align-items:center;gap:10px;height:38px;min-height:38px;font-family:"Noto Serif SC",serif;font-weight:900;font-size:18px;letter-spacing:.04em;background:none;border:0;padding:0;color:inherit}
+  .brand svg{flex:none}
+  .topbar .spacer{flex:1}
+  .count-chip{font-size:13px;color:var(--ink-2);border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--surface)}
+  .icon-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    width:38px;height:38px;min-height:38px;border-radius:50%;border:1px solid var(--line);
+    background:var(--surface);color:var(--ink);box-shadow:0 6px 20px rgba(15,23,42,.06),0 2px 6px rgba(15,23,42,.03);
+  }
+  .icon-btn:active{background:var(--surface)}
+  .icon-btn svg{width:19px;height:19px}
+
+
+  /* ---------- shelf ---------- */
+  .shelf-block{margin:8px 0 8px;scroll-margin-top:64px}.shelf-block+.shelf-block{margin-top:26px}
+  .shelf-label{display:flex;align-items:baseline;gap:10px;margin:0 2px 14px}
+  .shelf-label h2{font-family:"Noto Serif SC",serif;font-size:19px;margin:0;font-weight:700}
+  .shelf-label span{font-size:13px;color:var(--ink-3)}
+  .shelf{
+    position:relative;padding:26px 18px 0;
+    background:linear-gradient(180deg,var(--bg-soft),transparent 78%);
+    border-radius:18px 18px 0 0;
+  }
+  .books{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
+  .book{
+    --c1:#9a3f2c;--c2:#7c2f20;
+    position:relative;border:0;padding:0;text-align:left;background:none;
+    width:148px;flex:0 0 auto;
+    transition:transform .18s ease;
+  }
+  .book:hover{transform:translateY(-6px)}
+  .book:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:6px}
+  .book-cover{
+    height:218px;border-radius:5px 9px 9px 5px;overflow:hidden;position:relative;
+    background:linear-gradient(150deg,var(--c1),var(--c2));
+    box-shadow:inset 5px 0 10px rgba(0,0,0,.28),inset -1px 0 0 rgba(255,255,255,.18),var(--shadow);
+    color:#f7efe0;display:flex;flex-direction:column;
+  }
+  .book-cover::before{
+    content:"";position:absolute;left:9px;top:0;bottom:0;width:1px;background:rgba(255,255,255,.28);
+  }
+  .book-cover::after{
+    content:"";position:absolute;inset:10px 10px 10px 16px;border:1px solid rgba(247,239,224,.4);border-radius:3px;pointer-events:none;
+  }
+  .book-no{font-size:11px;letter-spacing:.28em;padding:16px 14px 0 20px;opacity:.85}
+  .book-title{
+    font-family:"Noto Serif SC",serif;font-weight:900;font-size:19px;line-height:1.5;
+    padding:8px 14px 0 20px;letter-spacing:.03em;
+  }
+  .book-sub{font-size:12px;line-height:1.6;padding:6px 14px 0 20px;opacity:.88}
+  .book-author{margin-top:auto;padding:0 14px 14px 20px;font-size:11.5px;opacity:.85;border-top:0}
+  .book-meta{padding:10px 2px 12px;font-size:12.5px;color:var(--ink-2);line-height:1.55}
+  .book-meta b{display:block;color:var(--ink);font-weight:700;font-size:13px}
+  .shelf-board{
+    height:16px;margin-top:2px;border-radius:3px;
+    background:linear-gradient(180deg,var(--shelf-face),var(--shelf) 55%,var(--shelf-dark));
+    box-shadow:0 12px 18px rgba(50,32,10,.28);
+  }
+  .shelf-shadow{height:22px;background:radial-gradient(60% 100% at 50% 0,rgba(50,32,10,.20),transparent 70%)}
+
+  .tip{
+    margin:22px 0 0;padding:14px 16px;border:1px dashed var(--line);border-radius:var(--radius);
+    background:var(--surface);color:var(--ink-2);font-size:14px;display:flex;gap:10px;align-items:flex-start;
+  }
+  .tip svg{flex:none;margin-top:3px;color:var(--accent)}
+  footer{padding:34px 0 46px;color:var(--ink-3);font-size:13px;text-align:center}
+
+  /* ---------- reader ---------- */
+  .reader{display:none}
+  body.reading .home{display:none}
+  body.reading .reader{display:block}
+  .reader-top{display:flex;align-items:center;gap:10px;padding:16px 0 4px;flex-wrap:wrap}
+  .back-btn{
+    display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);
+    background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 16px 8px 12px;font-weight:500;
+  }
+  .back-btn:active{background:var(--accent-soft)}
+  .back-btn svg{width:18px;height:18px}
+  .reader-nav{margin-left:auto;display:flex;gap:8px}
+  .nav-btn{
+    display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);
+    background:var(--surface);color:var(--ink-2);border-radius:999px;padding:8px 14px;font-size:14px;
+  }
+  .nav-btn:disabled{opacity:.4;cursor:default}
+  .nav-btn svg{width:16px;height:16px}
+  .article-head{padding:18px 0 6px;border-bottom:2px solid var(--ink);margin-bottom:8px}
+  .article-kicker{font-size:12.5px;letter-spacing:.22em;color:var(--accent);font-weight:700;margin-bottom:10px}
+  .article-head h1{font-family:"Noto Serif SC",serif;font-weight:900;font-size:clamp(26px,5.4vw,38px);line-height:1.35;margin:0 0 10px}
+  .article-head .lede{color:var(--ink-2);font-size:16px;margin:0 0 16px;max-width:38em}
+  .meta-row{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:18px}
+  .meta-chip{
+    display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--ink-2);
+    background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:36px;
+  }
+  .meta-chip svg{width:15px;height:15px;color:var(--accent);flex:none}
+  .article-body{padding:10px 0 6px;max-width:44em}
+  .article-body h2{
+    font-family:"Noto Serif SC",serif;font-size:21px;font-weight:700;margin:30px 0 10px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .article-body h2::before{content:"";width:8px;height:22px;background:var(--accent);border-radius:2px;flex:none}
+  .article-body p{margin:0 0 12px}
+  .steps{margin:0 0 14px;padding:0;list-style:none;counter-reset:step}
+  .steps li{
+    counter-increment:step;position:relative;padding:10px 14px 10px 52px;margin-bottom:8px;
+    background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  }
+  .steps li::before{
+    content:counter(step);position:absolute;left:13px;top:11px;width:26px;height:26px;border-radius:50%;
+    background:var(--accent);color:#fff;font-size:13.5px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+  }
+  html[data-theme="dark"] .steps li::before{color:#1d1712}
+  .params{width:100%;border-collapse:collapse;margin:4px 0 16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .params th,.params td{padding:10px 14px;text-align:left;font-size:14.5px;vertical-align:top}
+  .params th{width:34%;color:var(--ink-2);font-weight:500;background:var(--surface-2);border-bottom:1px solid var(--line)}
+  .params td{border-bottom:1px solid var(--line);font-weight:500}
+  .params tr:last-child th,.params tr:last-child td{border-bottom:0}
+  .callout{
+    border-radius:12px;padding:14px 16px;margin:6px 0 16px;font-size:15px;
+    background:var(--accent-soft);color:var(--ink);
+  }
+  .callout b{color:var(--accent)}
+  html[data-theme="dark"] .callout b{color:var(--accent)}
+  .callout .callout-t{font-weight:700;display:block;margin-bottom:4px;font-size:13px;letter-spacing:.14em;color:var(--accent)}
+  .diagram{
+    margin:8px 0 18px;padding:18px 14px 10px;background:var(--surface);
+    border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+  }
+  .diagram svg{width:100%;height:auto;display:block}
+  .diagram figcaption{text-align:center;font-size:13px;color:var(--ink-3);padding:8px 0 6px}
+  .prompt-box{margin:8px 0 18px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line)}
+  .prompt-head{
+    display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface-2);border-bottom:1px solid var(--line);
+  }
+  .prompt-head span{font-weight:700;font-size:14.5px}
+  .copy-btn{
+    margin-left:auto;display:inline-flex;align-items:center;gap:7px;border:0;border-radius:999px;
+    background:var(--accent);color:#fff;padding:8px 16px;font-weight:700;font-size:14px;min-height:40px;
+  }
+  html[data-theme="dark"] .copy-btn{color:#1d1712}
+  .copy-btn svg{width:16px;height:16px}
+  .copy-btn.copied{background:#3e7d4e}
+  html[data-theme="dark"] .copy-btn.copied{color:#fff}
+  .prompt-text{
+    margin:0;padding:16px;background:var(--code-bg);color:var(--code-ink);
+    font-size:14.5px;line-height:1.85;white-space:pre-wrap;word-break:break-word;
+    font-family:"Noto Sans SC",system-ui,sans-serif;
+  }
+  .mnemonic{
+    margin:0 0 18px;padding:14px 16px;border-left:4px solid var(--accent);
+    background:var(--surface);border-radius:0 12px 12px 0;border-top:1px solid var(--line);
+    border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-size:15px;
+  }
+  .mnemonic .callout-t{font-weight:700;display:block;margin-bottom:4px;font-size:13px;letter-spacing:.14em;color:var(--accent)}
+  .source-box{
+    margin:26px 0 8px;padding:16px;border:1px solid var(--line);border-radius:var(--radius);
+    background:var(--surface);display:flex;gap:14px;align-items:center;flex-wrap:wrap;
+  }
+  .source-box .sb-t{font-weight:700;font-size:14.5px}
+  .source-box .sb-s{font-size:13px;color:var(--ink-2)}
+  .source-link{
+    margin-left:auto;display:inline-flex;align-items:center;gap:8px;text-decoration:none;
+    background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 18px;font-weight:700;font-size:14.5px;min-height:44px;
+  }
+  .source-link svg{width:16px;height:16px}
+  .next-bar{display:flex;gap:10px;padding:22px 0 44px;flex-wrap:wrap}
+  .next-btn{
+    flex:1;min-width:200px;display:flex;align-items:center;gap:10px;text-align:left;
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:var(--radius);padding:14px 16px;
+  }
+  .next-btn small{display:block;color:var(--ink-3);font-size:12px}
+  .next-btn b{font-family:"Noto Serif SC",serif;font-size:16px}
+  .next-btn svg{width:18px;height:18px;margin-left:auto;flex:none;color:var(--accent)}
+  .next-btn:disabled{opacity:.45;cursor:default}
+
+.layout{display:grid;grid-template-columns:104px 1fr;align-items:start}#side{position:sticky;top:64px}#side a{display:block;padding:10px;margin-bottom:6px;border-radius:10px;background:var(--surface-2);text-decoration:none}@media(max-width:760px){body{touch-action:pan-y}.layout{grid-template-columns:1fr}#side{position:fixed;inset:0 auto 0 0;width:180px;z-index:60;background:var(--surface);padding:70px 14px;transform:translateX(-105%)}#side.open{transform:none;--p:1;--pe:auto}#side::after{content:"";position:fixed;inset:0 0 0 180px;background:#0006;opacity:var(--p,0);pointer-events:var(--pe,none)}}
+  @media (max-width:640px){
+    .books{gap:12px}
+    .book{width:calc(50% - 6px)}
+    .book-cover{height:204px}
+    .book-title{font-size:17px}
+    .params th{width:40%}
+    .source-link{margin-left:0;width:100%;justify-content:center}
+    .count-chip{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important;scroll-behavior:auto!important}
+  }
+  /* 主题面板与语言接线（实现委托公共件 site-common，本站只留样式接线） */
+  html.ipc-lock,body.ipc-lock{overflow:hidden}
+  .ipc-backdrop{position:fixed;inset:0;z-index:98;background:rgba(15,23,42,.82);opacity:0;pointer-events:none}
+  .ipc-backdrop.open{opacity:1;pointer-events:auto}
+  html[data-theme="dark"] .ipc-backdrop{background:rgba(3,7,18,.9)}
+  .topbar-in{position:relative}
+  .topbar:has(.theme-popover-panel.open){z-index:100;background:transparent;border-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+  body.ipc-lock .brand{color:#F8FAFC}
+  .theme-popover-panel{line-height:1.45;position:absolute;top:64px;right:18px;width:min(360px,calc(100vw - 24px));background:rgba(255,255,255,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.9);border-radius:22px;padding:14px;box-shadow:0 20px 40px -10px rgba(15,23,42,.18);z-index:101;opacity:0;pointer-events:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+@media (max-width:640px){.theme-popover-panel{width:calc(100vw - 36px)}}
+  .theme-popover-panel.open{opacity:1;pointer-events:auto}
+  html[data-theme="dark"] .theme-popover-panel{background:rgba(21,31,50,.94);border-color:rgba(255,255,255,.12)}
+  html[data-mode="black"] .theme-popover-panel{background:rgba(28,28,30,.97);border-color:#38383A}
+  .panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 4px}
+  .panel-title{font-size:12px;font-weight:800;color:var(--ink)}
+  .panel-hint{font-size:11px;font-weight:500;color:var(--ink-2)}
+  .theme-swatch-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+  .swatch-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:rgba(248,250,252,.75);border:1.5px solid transparent;cursor:pointer;user-select:none;-webkit-touch-callout:none}
+  html[data-theme="dark"] .swatch-item{background:rgba(30,41,59,.75)}
+  html[data-mode="black"] .swatch-item{background:#2C2C2E}
+  .swatch-item.active,.swatch-item.sliding-hover{background:var(--accent-soft);border-color:var(--accent);transform:scale(1.04);box-shadow:0 6px 16px -4px rgba(15,23,42,.25)}
+  html[data-theme="dark"] .swatch-item.active,html[data-theme="dark"] .swatch-item.sliding-hover{background:rgba(30,41,59,.75)}
+  html[data-mode="black"] .swatch-item.active,html[data-mode="black"] .swatch-item.sliding-hover{background:#2C2C2E}
+  .swatch-orb{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:inset 0 1px 3px rgba(255,255,255,.6),0 2px 5px rgba(15,23,42,.1)}
+  .swatch-label{font-size:11.5px;font-weight:600;color:var(--ink);white-space:nowrap;pointer-events:none}
+  .lang-pill-btn{display:inline-flex;align-items:center;gap:7px;height:38px;min-height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);box-shadow:0 6px 20px rgba(15,23,42,.06),0 2px 6px rgba(15,23,42,.03);font-size:13.5px;font-weight:600;letter-spacing:.5px;cursor:pointer}
+  .lang-pill-btn svg{width:18px;height:18px;flex:none;stroke:var(--accent);fill:none;stroke-width:1.9}
+  #themeBtn{touch-action:none;position:relative;z-index:102}
+  /* 纯黑态 black：独立标记 data-mode="black"（data-theme 同时为 dark 共用深色卡面），body 背景变量直接置 #000000，无渐变罩 */
+  html[data-mode="black"]{--bg:#000000;--bg-soft:#1C1C1E;--surface:#1C1C1E;--surface-2:#2C2C2E;--line:#38383A;--code-bg:#000000;--ink:#FFFFFF;--ink-2:#8D8D93}
+/* 长按禁原生复制面板（ken 定版）：控件层全局，正文与输入区不列 */
+button,a,[role="button"],summary,label,select,[onclick]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <button class="brand" id="brandBtn" aria-label="分组导航">
+      <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 2h12l6 6v22H9z" fill="#FFFDF7" stroke="#574326" stroke-width="1.7" stroke-linejoin="round"/><path d="M21 2v6h6" fill="#EDE4D0" stroke="#574326" stroke-width="1.7" stroke-linejoin="round"/><path d="M13 24.5h10M13 27.5h7" stroke="#B9A888" stroke-width="1.6" stroke-linecap="round"/><path d="M13.5 10.5v10l9-5z" fill="#C2410C" stroke="#7C2D12" stroke-width="1.2" stroke-linejoin="round"/></svg>
+      <span data-i18n="brand">媒体笔记</span>
+    </button>
+    <div class="spacer"></div>
+    <span class="count-chip" id="countChip"></span>
+    <button class="lang-pill-btn" id="langBtn" type="button" aria-label="切换语言 / Switch language"></button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="切换三态模式，长按选择主题"></button>
+    <div class="theme-popover-panel" id="themePopover"><div class="panel-header"><span class="panel-title" id="panelTitle">12色弥散主题</span><span class="panel-hint" id="panelHint">长按滑动或点击选择</span></div><div class="theme-swatch-grid" id="themeSwatchGrid"></div></div>
+  </div>
+</header>
+<div class="ipc-backdrop"></div>
+
+<!-- ======================= 首页 · 书架 ======================= -->
+<div class="home">
+  <div class="wrap">
+    <div class="layout"><nav id="side"></nav><div id="shelves"></div></div>
+      <div class="tip">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="8" r="1.3" fill="currentColor"/></svg>
+        <span>练 PS 溶图按组内顺序走：先抠图、再融合、最后用灰色观察层验收调色；做视频先翻视频制作组挑工具，再去提示词组抄一条验证过的提示词，配音与配乐各有一组专门讲</span>
+      </div>
+
+    <footer data-i18n="footer">每篇都标注了作者与出处，链接在篇末</footer>
+  </div>
+</div>
+
+<!-- ======================= 阅读页 ======================= -->
+<div class="reader">
+  <div class="wrap">
+    <div class="reader-top">
+      <button class="back-btn" id="backBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-i18n="back">回到书架</span>
+      </button>
+      <div class="reader-nav">
+        <button class="nav-btn" id="prevBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span data-i18n="prev">上一篇</span>
+        </button>
+        <button class="nav-btn" id="nextBtn" type="button">
+          <span data-i18n="next">下一篇</span>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+    <article id="articleRoot"></article>
+    <div class="next-bar" id="nextBar"></div>
+  </div>
+</div>
+
+<script>
+/* ==================== 数据层：加新篇只往这里加一条 ==================== */
+var ARTICLES = [
+  {
+    id: "grey-layer",
+    group: "PS技巧",
+    no: "第 一 本",
+    title: "灰色观察层调色",
+    sub: "先看明度，再动饱和",
+    author: "设计师(PS+AI合成教学)",
+    date: "2026-11-15",
+    duration: "原片 39 秒",
+    douyin: "7708278014978991464",
+    backup: "https://drive.google.com/file/d/15Bpg2fTw84ei4NYv3Kk2YqOc-ADDX2c9/view?usp=drivesdk",
+    colors: ["#8a4b2f", "#6d3820"],
+    lede: "溶图调色不要一上来就拧饱和度；先盖一层中性灰当观察层，只看明度，明度关系顺了再正式调色",
+    diagram: "grey",
+    sections: [
+      {
+        h: "这一招在解决什么",
+        paras: [
+          "人物溶进新背景之后最容易露馅的地方，是主体和背景的亮暗关系对不上，颜色再准也像贴上去的",
+          "灰色观察层的做法，是先把颜色放到一边，只用明度判断衔接是否成立，再回头处理颜色"
+        ]
+      },
+      {
+        h: "操作顺序",
+        steps: [
+          "在图层上方加一层中性灰作为观察层，盖住全图用来观察",
+          "切到观察状态后只看明度：全图有哪些颜色、谁亮谁暗会一下子变得非常明显",
+          "先确认主体与背景的明度关系是否衔接，亮暗顺了再进入正式调色",
+          "正式调色用色相/饱和度、自然饱和度、色彩平衡三个调整层逐项统一",
+          "最后关掉观察层，做一次调色前后的对比收尾"
+        ]
+      },
+      {
+        h: "要记住的点",
+        paras: [
+          "灰层只是用来观察的，它不改变画面原本的颜色，示范里青蓝色块融进灰色后颜色看着并没有变",
+          "原片示范图是一个金发角色站在霓虹街景里，文件名叫精准调色，整套动作都围绕先看清全图颜色分布再下手"
+        ],
+        callout: { t: "口诀", text: "先明度，后饱和；不要盲拧滑块" }
+      }
+    ]
+  },
+  {
+    id: "bg-eraser",
+    group: "PS技巧",
+    no: "第 二 本",
+    title: "背景橡皮擦抠纯色底",
+    sub: "网眼缝隙里的背景也能擦净",
+    author: "琎哥哥探设计",
+    date: "2026-08-28",
+    duration: "原片 33 秒",
+    douyin: "7679055022700629288",
+    backup: "https://drive.google.com/file/d/1Oe-wtkDywD8Tk2EbMfUWmmhl_GKfxEVl/view?usp=drivesdk",
+    colors: ["#2f5d8a", "#214263"],
+    lede: "遇到浑身是孔眼、缝隙里全是背景的图，别一个孔一个孔去抠；背景橡皮擦一次拖过去，连网眼里的背景也能擦净",
+    diagram: "eraser",
+    sections: [
+      {
+        h: "这一招在解决什么",
+        paras: [
+          "示范图是纯蓝底上的一只网兜，装着青苹果、柠檬和橙子，网眼里全是蓝色，常规选区很难把这些零碎背景清干净",
+          "背景橡皮擦的思路是反过来告诉工具：哪个颜色是要删的、哪个颜色是绝对不能动的，剩下的交给它自己分辨"
+        ]
+      },
+      {
+        h: "参数照着这样设",
+        params: [
+          ["工具", "背景橡皮擦工具（在橡皮擦工具组里）"],
+          ["取样方式", "背景色板"],
+          ["背景色", "设成要擦掉的那个颜色，示范里是蓝色"],
+          ["前景色", "设成要保住的主体颜色，示范里是网兜的米色"],
+          ["保护前景色", "勾上，等于告诉工具这个颜色不许动"],
+          ["限制", "不连续，隔着主体在网眼另一边的同色背景也能一起擦掉"],
+          ["容差", "50%"],
+          ["画笔", "大小 500，角度 0 度"]
+        ],
+        steps: [
+          "在橡皮擦工具组里选背景橡皮擦工具",
+          "按左侧参数表把取样、背景色、前景色、限制和容差一次设好",
+          "用大画笔在图上轻轻一拖，背景连网眼里透出的部分一起变成透明棋盘格，网兜和水果完整留下"
+        ]
+      },
+      {
+        h: "前提与延伸",
+        paras: [
+          "这一招成立的前提是背景为纯色，背景一花就不成立，选方法之前先看底色",
+          "同样的办法还能用来去文件背景、去证件照底色，凡是纯色底加主体的组合都适用"
+        ],
+        callout: { t: "口诀", text: "背景色取要删的，前景色取要保的，勾保护前景色，限制不连续，容差 50%，大画笔轻擦" }
+      }
+    ]
+  },
+  {
+    id: "auto-blend",
+    group: "PS技巧",
+    no: "第 三 本",
+    title: "自动混合图层融合",
+    sub: "两步让拼接看不出接缝",
+    author: "PS小虾 · 第 331 集",
+    date: "2026-11-13",
+    duration: "原片 39 秒",
+    douyin: "7707251321929272603",
+    backup: "https://drive.google.com/file/d/19G390z_cMXk0hbAh1S-f5LnttofX93cw/view?usp=drivesdk",
+    colors: ["#2e6f6a", "#1f4f4b"],
+    lede: "两张环境和光影都不一样的图拼到一起，不用靠蒙版一点点擦；PS 自带的自动混合图层会自己算光影、色调和接缝",
+    diagram: "blend",
+    sections: [
+      {
+        h: "示范里发生了什么",
+        paras: [
+          "示范是把两头鲸鱼融进一张有游艇的海面航拍图里，融合之前鲸鱼图是一个深色长方形硬贴在海面上，边非常假",
+          "走完两步之后，鲸鱼像本来就在同一片海水里游，矩形边和接缝都消失了"
+        ]
+      },
+      {
+        h: "第一步：先把元素隔离出来",
+        steps: [
+          "导入要融入的元素图，先调好大小和位置",
+          "用套索工具大致把主体圈出来，不用描得特别精细",
+          "右键羽化 5 像素，让选区边缘先软下来",
+          "按 Ctrl+J 把选区复制成一个新图层",
+          "删掉元素原图层，只留复制出来的主体层和背景层"
+        ]
+      },
+      {
+        h: "第二步：交给自动混合",
+        steps: [
+          "同时选中主体层和背景层两个图层",
+          "打开顶部菜单：编辑 → 自动混合图层",
+          "模式不要用默认的全景图，要选堆叠图像",
+          "勾上无缝色调和颜色，再勾上内容识别填充透明区域",
+          "点确定，PS 会自己计算两张图的光影、色调和接缝并完成融合"
+        ],
+        callout: { t: "作者提醒", text: "只改混合模式不够，这也是这招要单独成篇的原因；自动混合图层在基本各个版本的 PS 里都有" }
+      }
+    ]
+  },
+  {
+    id: "combo-prompt",
+    group: "提示词",
+    no: "第 四 本",
+    title: "三合一提示词",
+    sub: "抠图、融合、调色一次说清",
+    author: "前三篇合成",
+    date: "2026-11-21 整理",
+    duration: "拿来即用",
+    douyin: "",
+    backups: [
+      "https://drive.google.com/file/d/15Bpg2fTw84ei4NYv3Kk2YqOc-ADDX2c9/view?usp=drivesdk",
+      "https://drive.google.com/file/d/1Oe-wtkDywD8Tk2EbMfUWmmhl_GKfxEVl/view?usp=drivesdk",
+      "https://drive.google.com/file/d/19G390z_cMXk0hbAh1S-f5LnttofX93cw/view?usp=drivesdk",
+    ],
+    colors: ["#5d4a8a", "#423361"],
+    lede: "前三招拼成一套完整流程：难抠的用背景橡皮擦，普通合成用套索羽化加自动混合，最后用灰色观察层验收调色",
+    diagram: "combo",
+    promptTitle: "AI 改图一键版",
+    prompt: "请完成抠图、融合、调色三步。抠图：背景是纯色时把背景色设为待擦除色、主体色设为受保护的前景色，用不连续擦除、容差约 50% 擦净主体外围和网眼缝隙里的背景；背景不纯时用套索大致圈出主体、边缘羽化约 5 像素再独立成层，删掉原元素图。融合：把主体按正确大小和位置放进新背景，像 PS 自动混合图层的堆叠图像模式那样，自动计算并匹配两张图的光影、色调和接缝，做无缝色调融合和透明区域内容识别填充，不留矩形硬边和拼接痕迹。调色验收：融合后先用中性灰观察层只看明度，检查主体与背景亮暗是否衔接，明度对齐后再用色相/饱和度、自然饱和度、色彩平衡统一色温和环境色，先明度后饱和，最终主体不贴纸、不发灰、不偏色，像原本就在这个场景里拍的",
+    mnemonic: "纯色难抠：背景橡皮擦，保护前景色，不连续，容差 50%；普通溶图：套索圈主体，羽化 5 像素，Ctrl+J 复制，删原图，两层全选，编辑 → 自动混合图层 → 堆叠图像；最后验收：灰色观察层看明度，明度顺了再动饱和度",
+    sections: [
+      {
+        h: "这套流程怎么分工",
+        paras: [
+          "抠图阶段按背景分两种情况：纯色底走背景橡皮擦那一套参数，背景不纯就走套索加大致圈选加羽化的路子",
+          "融合阶段借的是自动混合图层的思路，重点是让工具去算光影和接缝，而不是靠人手擦蒙版硬凑",
+          "调色验收阶段回到第一篇的灰色观察层，先只看明度，确认衔接成立之后再动饱和度那一组滑块"
+        ]
+      },
+      {
+        h: "什么时候用哪一版",
+        paras: [
+          "把图交给 AI 改图工具时，用上面的一键版整段复制过去，三步的顺序和参数都在里面",
+          "自己在 PS 里动手时，用下面的口诀版对着念，一步一步照着做就行"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "motion-lib",
+    "group": "运镜",
+    "no": "第 五 本",
+    "title": "运镜库",
+    "sub": "201 条命名运镜与动效",
+    "author": "Shohei Ohtaki · Motion Prompt",
+    "date": "2026-11-21 并入",
+    "duration": "201 条效果",
+    "douyin": "",
+    "href": "motion/",
+    "colors": [
+      "#3a6ea8",
+      "#274a73"
+    ],
+    "lede": "原 Motion Prompt 画廊整套并入本站，201 条命名运镜与动效可搜可看，点开这一本直接进入运镜库",
+    "sections": []
+  },
+  {
+    "id": "lemo-opuscar",
+    "group": "视频制作",
+    "no": "第 六 本",
+    "title": "Lemo-Opuscar",
+    "sub": "选风格加故事，代码拍短片",
+    "author": "Lemomo（LemoLab）",
+    "date": "2026-11-21 整理",
+    "duration": "99 种风格",
+    "douyin": "",
+    "colors": [
+      "#a83a5e",
+      "#732747"
+    ],
+    "lede": "一套用代码做片的风格工具箱，选一种现成风格、把故事给它，Agent 导演、绘画、配乐与旁白一条龙做完",
+    "source": {
+      "url": "https://github.com/lemomo-ai/lemo-opuscar",
+      "note": "GitHub 仓库 lemomo-ai/lemo-opuscar，含安装命令与风格画廊"
+    },
+    "sections": [
+      {
+        "h": "它是什么",
+        "paras": [
+          "一套用代码做片的风格工具箱，Agent 负责导演、绘画、配乐与旁白，全程写代码完成，不用视频生成模型，也不用素材库",
+          "每种风格配一份 STYLE.md 风格提示词，写清画面、色彩、字体、运镜、声音与避坑点，再配一支完全用代码做出的示范短片"
+        ]
+      },
+      {
+        "h": "规模与代表作",
+        "paras": [
+          "早期是 43 种风格，2026-11-12 更新后扩到 99 种风格、15 个大类，举例有水彩笔刷、中国水墨、油画厚涂、皮影戏、浮世绘、瑞士动态排版、数据叙事、等距信息图、像素 RPG 与 1920s 默片",
+          "代表作 OPUSCAR 98 让一个角色走过 1927 至 2025 年的 98 部奥斯卡最佳影片，全长 6 分 31 秒，每部片换一种贴合它的风格重画"
+        ]
+      },
+      {
+        "h": "怎么上手",
+        "steps": [
+          "在 Claude Code 里加插件市场 lemomo-ai/lemo-opuscar，再装 lemo-opuscar@lemolab，也可以克隆仓库后在仓内运行",
+          "先在画廊里挑一种风格，中英文名都能认",
+          "把故事给它，Agent 按风格规范出片，默认 1920×1080、24fps，Canvas 与 WebGL 逐帧渲染，配乐取自免费采样库，旁白走文字转语音"
+        ]
+      },
+      {
+        "h": "适合与不适合",
+        "paras": [
+          "适合科普讲解、历史速览、产品发布与带强视觉识别的短片",
+          "不适合真人实拍质感与复杂真人表演"
+        ],
+        "callout": {
+          "t": "注意",
+          "text": "风格专为 Claude Opus 5.5 调校，其他模型可能复现不出效果；许可证是混合制，代码、文档与示范片各有其许可证，商用前须单独核对，不能只写 MIT"
+        }
+      }
+    ]
+  },
+  {
+    "id": "animation-base",
+    "group": "视频制作",
+    "no": "第 七 本",
+    "title": "Animation Base 与 PDoomVideo",
+    "sub": "手绘水彩卡通的脚手架与成品源码",
+    "author": "John Heibel",
+    "date": "2026-11-21 整理",
+    "duration": "脚手架加成品源码",
+    "douyin": "",
+    "colors": [
+      "#c96a2e",
+      "#8f4517"
+    ],
+    "lede": "一个是音乐视频的完整成品源码，一个是把成品经验抽出来的通用脚手架，两个仓库一起看才是完整的一套",
+    "source": {
+      "url": "https://github.com/JohnHeibel/ClaudeAnimationBase",
+      "note": "脚手架仓库 JohnHeibel/ClaudeAnimationBase，成品源码在 JohnHeibel/PDoomVideo"
+    },
+    "sections": [
+      {
+        "h": "先纠正出处",
+        "paras": [
+          "网上常传的 lemomo-ai/opus-animation-base 并不存在，这套东西的真身是 JohnHeibel 名下的两个仓库",
+          "成品是 PDoomVideo，音乐视频《I'm Upping My P(doom)》的完整源码，含故事版、动画指南与渲染脚本；脚手架是 Claude Animation Base，把成品的经验抽成通用底座"
+        ]
+      },
+      {
+        "h": "成品是怎么做出来的",
+        "paras": [
+          "人类只给两个大方向：用 Clawd 这个角色、每句歌词都要有画面变化，剩下的场景创意、分镜、指南与代码由 Opus 5.5 在 Claude Code 里两轮生成",
+          "技术上用 p5.js 加 p5.brush 在网页里逐帧作画，render.mjs 用无头 Chrome 截帧，再与歌曲合成 MP4，全片九个章节一章一个文件"
+        ]
+      },
+      {
+        "h": "脚手架里有什么",
+        "paras": [
+          "自带 Clawd 角色的多视角、31 种表演情绪、眼睛与嘴型、帽子与舞蹈，还有绘画与镜头辅助和无头渲染器"
+        ],
+        "steps": [
+          "克隆仓库并在 Claude Code 里打开",
+          "先让 Agent 读 ANIMATION_GUIDE.md",
+          "再用一句话下单，Agent 先分镜、逐镜作画、渲染检查表自查，最后导出 MP4"
+        ]
+      },
+      {
+        "h": "适合",
+        "paras": [
+          "适合固定角色连载、吉祥物讲解与手绘水彩风短片"
+        ],
+        "callout": {
+          "t": "注意",
+          "text": "它不是两条命令装完的插件，是克隆后包成自有 skill 的底座；无独立显卡时水彩填充渲染较慢，量产前先算渲染时间"
+        }
+      }
+    ]
+  },
+  {
+    "id": "heygen",
+    "group": "视频制作",
+    "no": "第 八 本",
+    "title": "HeyGen",
+    "sub": "不用出镜的数字人口播",
+    "author": "HeyGen 官方",
+    "date": "2026-11-21 整理",
+    "duration": "在线平台",
+    "douyin": "",
+    "colors": [
+      "#5e5aa8",
+      "#3c3a73"
+    ],
+    "lede": "选现成数字人或定制自己的分身，输入文案后由音频驱动口型同步，不用出镜也能拍口播",
+    "source": {
+      "url": "https://www.heygen.com",
+      "note": "官网 heygen.com，中文工具页在官网的 zh-hk 工具目录下"
+    },
+    "sections": [
+      {
+        "h": "它是什么",
+        "paras": [
+          "AI 数字分身平台，选现成数字人或定制自己的分身，输入文案后由音频驱动口型同步，不用出镜也能拍口播",
+          "最强项是多语言：一次录制生成多语言版本，视频翻译与口型同步覆盖 175 种以上语言，适合多语言出海与课程分发",
+          "还带声音克隆、Video Agent 自动成片，以及 API 与 Zapier、Make、n8n 等自动化接入"
+        ]
+      },
+      {
+        "h": "价格照官网口径",
+        "params": [
+          [
+            "免费版",
+            "每月 3 支，每支最长 1 分钟，带水印"
+          ],
+          [
+            "Creator",
+            "29 美元一个月，年付约 24 美元一个月，含 600 积分与 1080p 去水印"
+          ],
+          [
+            "Pro",
+            "49 美元起，支持 4K 与更高积分档"
+          ]
+        ]
+      },
+      {
+        "h": "适合与不适合",
+        "paras": [
+          "适合固定口播栏目、企业培训与多语言版本分发",
+          "不适合追求电影感叙事的短片，那类片子走代码出片那一组"
+        ],
+        "callout": {
+          "t": "注意",
+          "text": "付费后按积分消耗，高画质引擎每分钟烧的积分远高于旧引擎，量大时成本涨得快，月费不等于总成本"
+        }
+      }
+    ]
+  },
+  {
+    "id": "awesome-opus-videos",
+    "group": "提示词",
+    "no": "第 九 本",
+    "title": "Awesome Opus 5.5 Videos",
+    "sub": "703 条爆款视频的原始提示词库",
+    "author": "yihui-dev 整理",
+    "date": "2026-11-21 整理",
+    "duration": "703 条提示词",
+    "douyin": "",
+    "colors": [
+      "#2e7d6e",
+      "#1d554b"
+    ],
+    "lede": "收全网用 Opus 5.5 写代码做出的热门视频，每条都附创作者公开的原始提示词，抄一条就能练手",
+    "source": {
+      "url": "https://github.com/yihui-dev/awesome-opus5-5-videos",
+      "note": "GitHub 仓库 yihui-dev/awesome-opus5-5-videos，配套画廊在 skillry.dev"
+    },
+    "sections": [
+      {
+        "h": "它是什么",
+        "paras": [
+          "持续更新的案例库，收全网用 Claude Opus 5.5 写代码做出的热门视频，每条附创作者公开的原始提示词，没有公开提示词的附原帖链接",
+          "703 条提示词存于 prompts 与 data/videos.json，其中 418 条在 Skillry 有复刻版，可以与原视频并排对比",
+          "分类现成：动态图形 58 条、讲解类 16 条、3D 场景 14 条，另有游戏与互动类"
+        ]
+      },
+      {
+        "h": "怎么用",
+        "steps": [
+          "打开一条提示词，复制其中的 Prompt 段",
+          "粘进 Opus 5.5，让 Agent 用 HTML、Canvas、SVG 或 Three.js 写出动画代码",
+          "拿不准怎么写指令时，先对比一句话出片与完整分镜写法的差距再动手"
+        ]
+      },
+      {
+        "h": "定位",
+        "paras": [
+          "在本机只作提示词参考库，不当工具装"
+        ],
+        "callout": {
+          "t": "注意",
+          "text": "仓库本身是 MIT，但每条视频与提示词的权利属于原作者，借鉴写法与搬运成片要分开看"
+        }
+      }
+    ]
+  },
+  {
+    "id": "opus-video-prompts",
+    "group": "提示词",
+    "no": "第 十 本",
+    "title": "Opus Video Prompts",
+    "sub": "54 个案例精选 18 份中文提示词",
+    "author": "joeseesun 整理",
+    "date": "2026-11-21 整理",
+    "duration": "18 份完整提示词",
+    "douyin": "",
+    "colors": [
+      "#7a5aa0",
+      "#513a70"
+    ],
+    "lede": "Opus 5.5 发布第一周公开案例的中文精选包，只收作者本人公开的提示词原文，小而精、上手快",
+    "source": {
+      "url": "https://github.com/joeseesun/opus-video-prompts",
+      "note": "GitHub 仓库 joeseesun/opus-video-prompts，每条提示词附原帖链接"
+    },
+    "sections": [
+      {
+        "h": "它是什么",
+        "paras": [
+          "54 个公开案例里精选出 18 份完整提示词，覆盖 9 种技术路线",
+          "类型分得细：一句话出片、填空模板、参考图出片、Remotion 产品宣传片、专业动态设计模板、像素与 Three.js 规格型提示词"
+        ]
+      },
+      {
+        "h": "新手先试",
+        "paras": [
+          "推理创业公司发布视频是一句话提示词，作者称约 1 分钟与 2 美元做完",
+          "中华五千年历史速览是中文线稿动画加音乐要求，适合当第一条练手",
+          "进阶的有带 TTS 旁白与双语字幕的大气环流科普、真人口播改线稿讲解、4 到 5 分钟历史电影长提示词"
+        ]
+      },
+      {
+        "h": "与上一本的区别",
+        "paras": [
+          "Awesome 那个库大而全，这一包小而精、中文上手快，两者互补"
+        ],
+        "callout": {
+          "t": "注意",
+          "text": "此仓未见许可证文件，整段搬去商用或二次发布前先问作者"
+        }
+      }
+    ]
+  },
+  {
+    "id": "fish-audio",
+    "group": "配音",
+    "no": "第 十一 本",
+    "title": "Fish Audio",
+    "sub": "短样本克隆音色做旁白",
+    "author": "Fish Audio 官方",
+    "date": "2026-11-21 整理",
+    "duration": "在线平台加 API",
+    "douyin": "",
+    "colors": [
+      "#2e6ea8",
+      "#1d4a73"
+    ],
+    "lede": "约 10 到 30 秒参考音频就能克隆一个音色，专做口播与旁白，正好补上代码出片的声音短板",
+    "source": {
+      "url": "https://fish.audio",
+      "note": "官网 fish.audio，有官方 API 与 Python、JavaScript 套件"
+    },
+    "sections": [
+      {
+        "h": "它是什么",
+        "paras": [
+          "AI 语音克隆与生成平台，把文字变成指定音色的口播与旁白，降低录音与重录成本",
+          "克隆分两种：即时克隆与保存为 Voice ID 的持久克隆，后者建好一次反复用"
+        ]
+      },
+      {
+        "h": "模型与接入",
+        "paras": [
+          "S2.1 Pro 支持 83 种语言与多人对话，可在文本中用自然语言写表演指示；Drama 3 偏表演导向，可按说明调整情绪、停顿与语气，适合有声剧与多角色场景",
+          "网页端可直接生成，也可走官方 API，输出 MP3、WAV、PCM 与 Opus，支持流式生成"
+        ]
+      },
+      {
+        "h": "推荐搭配",
+        "paras": [
+          "用 Lemo-Opuscar 或 Animation Base 出画面，用 Fish Audio 出本人音色旁白，再合成成片，辨识度高于默认合成音"
+        ],
+        "callout": {
+          "t": "注意",
+          "text": "只克隆本人或已获授权的声音"
+        }
+      }
+    ]
+  },
+  {
+    "id": "daw-bgm",
+    "group": "配乐",
+    "no": "第 十二 本",
+    "title": "AI 调用 DAW 生成 BGM",
+    "sub": "大模型写谱，专业软件出声",
+    "author": "方法整理",
+    "date": "2026-11-21 整理",
+    "duration": "方法篇",
+    "douyin": "",
+    "colors": [
+      "#8a7a2e",
+      "#5f541d"
+    ],
+    "lede": "让大模型把描述译成 MIDI 编曲，再导入 Logic Pro 或 Cubase 用官方音色渲染成分轨工程，配乐从抽卡变成可编辑",
+    "sections": [
+      {
+        "h": "软件定位",
+        "paras": [
+          "Logic Pro 是 Mac 平台的专业音乐制作工作站，自带海量音色与乐器库；Cubase 是跨平台的专业数字音频工作站，音色与编曲功能强大",
+          "核心用途是让 Claude 这类大模型调用两款软件的官方音色，自动编排生成背景音乐，用专业音乐工作站完成配乐创作"
+        ]
+      },
+      {
+        "h": "实际链路",
+        "steps": [
+          "先用自然语言描述风格、速度、调性、时长、乐器编制与情绪走向",
+          "再由模型把描述译成和弦、鼓型、贝斯与旋律，生成标准 MIDI",
+          "最后导入 Logic Pro 或 Cubase，指定官方音色渲染成分轨工程"
+        ]
+      },
+      {
+        "h": "现成中间层",
+        "paras": [
+          "DAW MIDI Generator MCP 可生成和弦、鼓、贝斯与旋律的完整 MIDI，兼容所有支持 MIDI 的工作站；Logic Pro MCP 可直接操控 Logic 的轨道、混音与 MIDI",
+          "优势是分轨可改：不满意只改对应小节重渲染，不用整首重抽"
+        ]
+      },
+      {
+        "h": "定位",
+        "paras": [
+          "与 Lemo-Opuscar 自带的免费采样配乐形成高低两档，先用哪档看片子的正式程度"
+        ],
+        "callout": {
+          "t": "短板",
+          "text": "Logic Pro 仅 Mac 且软件付费，Cubase 学习成本高，MCP 连接环节偏极客；新手先用一键 AI 音乐，要可商用、可反复改的定制 BGM 再走这条路线"
+        }
+      }
+    ]
+  },
+  {
+    id: "lamp-light",
+    group: "PS技巧",
+    no: "第 十三 本",
+    title: "PS 做开灯效果，只用这几步",
+    sub: "颜色减淡点亮一盏灯",
+    author: "琎哥哥探设计",
+    date: "2026-10-16",
+    duration: "原片 41 秒",
+    douyin: "7697259088622701875",
+    backup: "https://drive.google.com/file/d/1yp45FCCk2Y4PYi5P5tZDJYARUuE8OkDM/view?usp=drivesdk",
+    colors: ["#b06a1e", "#7a4210"],
+    lede: "一张暗调照片里灯没亮，不用重拍也不用贴素材；空白图层上用暖黄色点两下，改成颜色减淡，再用蒙版把光收回到主体上，灯就像真的点着了",
+    diagram: "lamp",
+    sections: [
+      {
+        h: "示范里发生了什么",
+        paras: [
+          "示范图是一张暗调照片：一个女孩手里提着一盏没点亮的油灯，整张图几乎全黑，要做的是把这盏灯真实地点亮",
+          "原片由作者标注为 AI 生成内容，点赞约 4.93 万、收藏约 3.35 万，整套动作只有十步出头，难点不在画光，而在让光只落在该亮的地方"
+        ]
+      },
+      {
+        h: "第一步：在空白图层上点出光",
+        params: [
+          ["图层", "新建空白图层（图层 1），放在背景图层之上"],
+          ["工具", "画笔工具，选柔边画笔"],
+          ["选项栏", "模式 正常，流量 100%，平滑 10%"],
+          ["前景色", "暖浅黄 #FFE79E（H 45，S 38%，B 100%；R 255，G 231，B 158）"],
+          ["画笔不透明度", "降到 80 左右（画面实测 82%）"]
+        ],
+        steps: [
+          "新建一个空白图层，放在背景图层之上，后面所有光都画在这一层上",
+          "选左侧画笔工具，用柔边画笔，选项栏模式正常、流量 100%、平滑 10%，画笔先开到约 1300 px",
+          "把前景色改成光的颜色：暖浅黄 #FFE79E",
+          "把画笔不透明度降到 80 左右",
+          "用 [ ] 键先把画笔缩小到约 430 px，在灯的位置点一下",
+          "再把画笔调大到约 1300 px，在同一个位置再点一下，两点都落在灯上"
+        ]
+      },
+      {
+        h: "第二步：颜色减淡，再取消透明形状图层",
+        paras: [
+          "混合模式一改颜色减淡，灯是亮了，但效果还很假：黄光平铺、糊满全图，像蒙了一层黄色滤镜",
+          "真正让它变真实的是下一步，藏在图层样式的高级混合里"
+        ],
+        steps: [
+          "把光效图层的混合模式改为颜色减淡",
+          "双击图层打开图层样式，进混合选项",
+          "在高级混合里取消勾选「透明形状图层」，让透明部分也参与计算",
+          "其余保持默认：填充不透明度 100%，挖空选无，混合颜色带不动"
+        ],
+        callout: { t: "关键一步", text: "取消勾选「透明形状图层」是这招成立的核心；不取消，黄光就会平铺糊满全图" }
+      },
+      {
+        h: "第三步：把光收回到主体上",
+        steps: [
+          "按 Ctrl+T 自由变换，适当调整光效图层的大小和位置（视频未给具体数值）",
+          "用对象选择工具，对人物和灯的主体建立选区",
+          "保持选区，给光效图层添加图层蒙版，效果完成"
+        ]
+      },
+      {
+        h: "完成后的效果",
+        paras: [
+          "灯亮起暖橙色的火焰，光落在人物的脸、头发和衣服上，背景保持暗，整张图像在夜里真的点了一盏灯"
+        ],
+        callout: { t: "评论区反馈", text: "有人反馈对象选择工具框选时只选到人物、选不到灯；这是评论区反馈，不是作者说明，遇到时留意把灯也框进选区" }
+      }
+    ]
+  }  ,{
+    id: "seamless-text-edit",
+    group: "PS技巧",
+    no: "第 十四 本",
+    title: "PS 无痕改字，操作加原理",
+    sub: "五个滤镜把数码字做成印刷字",
+    author: "设计老王",
+    date: "2026-09-10",
+    duration: "原片 1 分 49 秒",
+    douyin: "7683758154642918662",
+    backup: "https://drive.google.com/file/d/1qk-gFmIo1oLZNwKU96qsNnNJ2qZM2xsk/view?usp=drivesdk",
+    colors: ["#3a4a5f", "#273242"],
+    lede: "直接把原字涂抹掉再打新字，一眼就假；无痕改字的关键不在打字，而在先对齐颜色、字体和大小，再用五个滤镜把新字边缘的数码感做成纸上的印刷感",
+    sections: [
+      {
+        h: "示范里发生了什么",
+        paras: [
+          "示范是一张虚构的证明：姓名一栏原本是杨某某，要换成杜子腾，性别、年龄、门诊号码和诊断都不动",
+          "原片点赞约 33.45 万、收藏约 14.75 万，整套动作分成取色打字、字体大小、滤镜处理、修补移动和文字修改五段"
+        ]
+      },
+      {
+        h: "第一步：先取色，再打字",
+        params: [
+          ["第一动作", "先别急着打字，先用吸管工具吸取原文字的颜色，新字直接用这个颜色"],
+          ["字体", "普通宋体再加粗；原片属性面板里是思源宋体 CN、Medium，理由是绝大多数文件都是宋体"],
+          ["字号", "先约 100 pt，打完再调到约 90 pt，和原字差不多大就行，不必分毫不差"],
+          ["提交", "Ctrl+回车"]
+        ],
+        steps: [
+          "用吸管工具在原文字上点一下，把原字的颜色吸为前景色",
+          "在原字下方先把新字打出来，不要一上来就盖在原字上",
+          "选中新字，换成宋体并加粗，再把字号调到与原字差不多大",
+          "按 Ctrl+回车提交文字"
+        ]
+      },
+      {
+        h: "第二步：五个滤镜把数码感做成印刷感",
+        paras: [
+          "原理只有一句：键盘打出来的字边缘很硬、是数码感，纸上印出来的字边缘柔和、带毛绒感；下面五个滤镜就是按这条原理逐项补出来的",
+          "给文字图层加滤镜时会弹窗，这里选转换为智能对象，不要选栅格化；转成智能对象之后，滤镜都挂成智能滤镜，后面还能回头改字"
+        ],
+        params: [
+          ["中间值", "滤镜 → 杂色 → 中间值，半径 1 像素；把过硬的边缘轻微柔化"],
+          ["添加杂色", "滤镜 → 杂色 → 添加杂色，数量约 11.59%，平均分布，勾选单色；模仿纸上的墨水颗粒和噪点"],
+          ["高斯模糊", "滤镜 → 模糊 → 高斯模糊，半径 0.5 像素；模拟镜头对焦带来的轻微发虚"],
+          ["动感模糊", "滤镜 → 模糊 → 动感模糊，角度 0 度、距离 2 像素；模拟横向的轻微抖动"],
+          ["波纹", "滤镜 → 扭曲 → 波纹，数量 45%，大小选小；模拟墨水在纸纤维里乱跑的感觉"]
+        ],
+        steps: [
+          "先执行中间值，半径只轻微调到 1 像素",
+          "再执行添加杂色，按左侧参数设好后确定",
+          "接着依次执行高斯模糊和动感模糊，数值都只给一点点",
+          "最后执行波纹，大小选小、数量调到 45%"
+        ],
+        callout: { t: "分寸", text: "五个滤镜的数值都小，目的是补出印刷的毛边和颗粒，不是把字做模糊；数值一大，新字反而比原字更糊" }
+      },
+      {
+        h: "第三步：修掉原字，把新字放回去",
+        steps: [
+          "选回原图图层，用修补工具圈住原文字",
+          "把选区拖到旁边干净的纸面处松开，原文字被干净纸面补掉",
+          "切到移动工具，把处理好的新字拖到原文字的位置上，对齐放好"
+        ]
+      },
+      {
+        h: "改完还能再改",
+        paras: [
+          "因为文字是转成智能对象而不是栅格化，双击智能对象就能打开里面的文字文件继续改字；原片最后把新名字又改成了另一个名字演示这一点",
+          "收尾口诀就是：只要不把文字图层栅格化，随时能改"
+        ],
+        callout: { t: "评论区补充", text: "有评论给了一个更严谨的对齐法：先打原文字、选字体并调好大小和间距，盖在原文字上对齐透视，两层看着几乎没差别后，再把内容换成新字；这是评论区经验，不是作者步骤" }
+      },
+      {
+        h: "使用边界",
+        paras: [
+          "这一招只用在自己有权修改的材料和设计稿上，示范里的证明本身也是虚构样张"
+        ]
+      }
+    ]
+  },
+  {
+    id: "channel-mix",
+    group: "PS技巧",
+    no: "第 十五 本",
+    title: "通道混合器调色，秋天变春天",
+    sub: "只动红色输出通道，绿进红、蓝拉下",
+    author: "设计师(PS+AI合成教学)",
+    date: "2026-11-23",
+    duration: "原片 48 秒",
+    douyin: "7711168799445717369",
+    backup: "https://drive.google.com/file/d/1Rzj-AuFxNyzxHtnjEkZii69JdpjpjiHS/view?usp=drivesdk",
+    colors: ["#4a7a3d", "#33552b"],
+    lede: "往画面里直接加绿，叶子只会变橙；真正的做法是在通道混合器里对红色输出通道下手，绿加进去、蓝拉下来，秋天就变回了春天",
+    sections: [
+      {
+        h: "这一招在解决什么",
+        paras: [
+          "想把秋天的黄叶调回春天的绿叶，直觉是往画面里加绿色，但原片先演示了这条直觉为什么行不通",
+          "示范图是森林路边的秋景，文件名叫春天.jpg，高树加石板路，满眼黄橙色的秋叶"
+        ]
+      },
+      {
+        h: "先看反例：只加绿为什么不行",
+        paras: [
+          "作者先用色彩平衡试了一次，中间调洋红-绿色拉到 +82，阴影再拉到 +50，保留明度勾着，叶子没有变绿，反而更橙",
+          "原因藏在混色里：红加绿先得到橙色，绿是加进去了，但它先跟红色混成了橙，根本到不了绿色"
+        ],
+        callout: { t: "原理", text: "红加绿等于橙，想变绿不能只加绿，还要把蓝色拉下来" }
+      },
+      {
+        h: "正解：通道混合器只动红色输出通道",
+        params: [
+          ["调整层", "通道混合器，输出通道选红"],
+          ["起始状态", "红色 +100%，绿色 0%，蓝色 0%，总计 +100%，常数 0%"],
+          ["第一步", "绿色拉到 +103%，总计 +203%，这时画面先变橙"],
+          ["第二步", "蓝色拉到 -110%，总计回到 +93%，秋叶变绿"],
+          ["单色", "不勾选"],
+          ["图层状态", "混合模式正常，不透明度与填充均为 100%"]
+        ],
+        steps: [
+          "新建通道混合器调整层，输出通道选红，预设先保持默认值",
+          "把绿色滑块拉到 +103%，这一步画面先变橙，别停",
+          "再把蓝色滑块一路拉到 -110%，总计回到 +93% 附近，树叶和草地就绿了",
+          "演示里蓝色滑块是来回拖着讲的，数值是现场演示值，不是死配方，盯着画面变绿就停手"
+        ]
+      },
+      {
+        h: "反向一例：同一招用在秋天.jpg 上",
+        paras: [
+          "第二张示范图是秋天.jpg，一座白色小教堂加石墙，石板路上落满叶子，四周都是秋树",
+          "同一个通道混合器里，绿色一路拉到 -114%，蓝色补到 +138%，画面同样变回了绿色的春天",
+          "两段演示的滑块数值符号相反，因为演示是拖着滑块边讲边变的，照抄数值不如盯着画面走"
+        ]
+      },
+      {
+        h: "反面教材：只拧色相会越调越脏",
+        paras: [
+          "作者最后又加了一个色相/饱和度调整层做对比，选黄色通道把色相拉到 +105，画面立刻变得荧光绿、很脏",
+          "结尾作者开关两个调整层的眼睛做前后对比：通道混合器是干净的绿，色相硬拧是脏绿",
+          "原片点赞 1928、收藏 1503，评论区问得最多的是为什么还要拉蓝色，一条评论区回复解释蓝色互补黄色，降蓝等于加黄，配合绿进红才能走到绿",
+          "字幕按画面逐帧抄录，网页播放器无声未转录音频，个别一闪而过的字幕行可能有遗漏"
+        ],
+        callout: { t: "口诀", text: "红通道加绿先变橙，再拉蓝才变绿；只为改色而改色，画面只会越来越脏" }
+      }
+    ]
+  },
+  {
+    id: "stitch-line",
+    group: "PS技巧",
+    no: "第 十六 本",
+    title: "PS 车线效果，绳子图案沿路径缝一圈",
+    sub: "黄麻绳当线，横着排成针脚",
+    author: "琎哥哥探设计",
+    date: "2026-09-14",
+    duration: "原片 36 秒",
+    douyin: "7685328281633164554",
+    backup: "https://drive.google.com/file/d/19-A1ateDQ7HFbbYVWxwVr7tqbREwn27k/view?usp=drivesdk",
+    colors: ["#2f4562", "#1f2f45"],
+    lede: "车线不用一针一针描；把一小段黄麻绳定义成图案，再让图案沿着收缩过的选区路径自动排一圈，图案缩到 0.2、间距 19 像素、角度转到 90 度，绳段就横过来排成了缝线",
+    sections: [
+      {
+        h: "这一招在解决什么",
+        paras: [
+          "示范对象是一个深色牛仔布纹理的字母 a，文件名就叫车线教程.psd，要沿字母边缘内侧加一圈像缝纫机车出来的线",
+          "手描虚线只有形状、没有材质，这一招借的是真绳子的纹理：让一小段绳子沿轮廓反复排下去，排出来的每一针都带着绳纹",
+          "原片点赞约 2.15 万、收藏约 1.58 万，作者标注为 AI 生成内容，整套动作拆开只有三步"
+        ]
+      },
+      {
+        h: "第一步：选区收缩 40 像素，再转成工作路径",
+        params: [
+          ["建选区", "对象选择工具，对素材建立选区"],
+          ["收缩入口", "菜单 选择 → 修改 → 收缩"],
+          ["收缩量", "40 像素（字幕只说几十个像素，数值以画面对话框为准）"],
+          ["转路径", "确定后在选区上右键，选建立工作路径，容差未展示、保持默认"]
+        ],
+        steps: [
+          "用对象选择工具对字母 a 建立选区，先把整个轮廓选出来",
+          "走菜单 选择 → 修改 → 收缩，收缩量填 40 像素，让选区往里收一圈，这圈的内缩量就是车线离边缘的距离",
+          "点确定后右键，选建立工作路径，收缩后的选区就变成一条蓝色工作路径，后面图案就沿它排"
+        ]
+      },
+      {
+        h: "第二步：找一段直的黄麻绳，定义成图案",
+        paras: [
+          "接着找一张绳子素材，作者给的搜图词是黄麻绳，因为这种材质的效果最接近缝线",
+          "挑素材只看一个标准：尽量找比较直的绳子；示范用的是一张透明底的绳子素材.png，一根竖直的绳子带着绳结和绳圈，只取上面竖直的那一小段"
+        ],
+        steps: [
+          "把绳子素材在 PS 里打开",
+          "用选框工具在绳结上方框选一小段竖直的直绳，框里只留绳身、不要带绳结",
+          "走菜单 编辑 → 定义图案，把这一小段存成图案，名字保持默认即可"
+        ]
+      },
+      {
+        h: "第三步：新图层上填充图案，脚本选沿路径置入",
+        params: [
+          ["图层", "回到车线教程.psd，新建一个空白图层，车线单独成层"],
+          ["填充入口", "Shift+F5 打开填充"],
+          ["内容", "选图案，自定图案选刚保存的那段绳子"],
+          ["脚本", "勾选脚本，下拉选沿路径置入"],
+          ["混合", "模式 正常，不透明度 100%，保留透明区域不勾"]
+        ],
+        steps: [
+          "切回车线教程.psd，先新建一个空白图层，填充要落在这个空层上",
+          "按 Shift+F5 打开填充，内容选图案，自定图案里选刚保存的绳子图案",
+          "勾选脚本并选沿路径置入，点确定，会再弹出沿路径置入的设置窗"
+        ],
+        callout: { t: "关键一步", text: "不用脚本的普通图案填充只会把绳子平铺满画布；沿路径置入才会让图案一个个沿着工作路径排队" }
+      },
+      {
+        h: "第四步：沿路径置入照这组数调",
+        params: [
+          ["预设", "自定"],
+          ["图案缩放", "0.2（打开时是 1，绳段太大，先缩到 0.2）"],
+          ["间距", "19 像素（打开时是 100，拉到 19 针脚才连成线）"],
+          ["与路径的角度", "90 度"],
+          ["与路径的距离", "0 像素，针脚正压在路径上"],
+          ["替代图案", "勾选，缩放连续性 100%"],
+          ["其余", "调整间距以适合不勾，跳过符号旋转不勾，颜色随机性 0，亮度随机性 0"]
+        ],
+        steps: [
+          "先把图案缩放从 1 拉到 0.2，预览里的大绳段缩成短短一截",
+          "再把间距从 100 拉到 19 像素，绳段之间的空档收到刚好断开",
+          "最后把与路径的角度拉到 90 度，绳段整体横过来，跟路径垂直",
+          "点确定，填充立刻沿字母那圈路径排满"
+        ],
+        callout: { t: "为什么是 90 度", text: "角度 0 度时绳段顺着路径躺平，排出来是一条绳子；转到 90 度绳段横着跨在路径上，才是缝纫机一针一针的样子" }
+      },
+      {
+        h: "完成后的效果与复现说明",
+        paras: [
+          "确定之后，字母 a 边缘内侧均匀排满一圈米白色的短绳段，像真的用缝纫机沿边车了一圈线，每一针上都留着绳子的纹理和色泽",
+          "图案缩放 0.2 与间距 19 是照这张示范图和这段绳子素材调出来的现场值，换一张绳子素材要跟着绳段大小重调，角度 90 度与距离 0 可以照搬",
+          "本篇参数以原片画面里的对话框实测为准，步骤与字幕、口播逐项核对过；收缩量字幕只说几十个像素，对话框里填的是 40"
+        ],
+        callout: { t: "口诀", text: "选区收缩四十转路径，黄麻直绳定义成图案；沿路径置入排一圈，缩放零点二、间距十九、角度九十" }
+      }
+    ]
+  },
+  {
+    id: "seal-cutout",
+    group: "PS技巧",
+    no: "第 十七 本",
+    title: "PS 快速抠取印章",
+    sub: "颜色范围取章红，容差拉到 200",
+    author: "设计师欣哥",
+    date: "2026-11-11",
+    duration: "原片 21 秒",
+    douyin: "7706757158252311656",
+    backup: "https://drive.google.com/file/d/1jfi02dx1oHXpGT4SKudRaVfQ8E_tEOY_/view?usp=drivesdk",
+    colors: ["#a83226", "#74231a"],
+    lede: "印章压在黑字上，圈出来拖走会连纸带字一起走、原地还留个洞；正解是按颜色下手，颜色范围只取章红，容差拉到 200 把整章选全，Ctrl+J 复制成层，再叠一层纯红把章色拉齐",
+    sections: [
+      {
+        h: "先看错误示范：圈出来拖走为什么不行",
+        paras: [
+          "示范文件是一张合同页，文件名设计师欣哥.psd，椭圆红章压在乙方盖章和委托代理人签字那几行黑字上，环字能认出文化传播有限公司，中间是五角星",
+          "原片一开头先演示错的：用椭圆选框沿章的外沿圈一个圆，往旁边一拖，整块圆连纸带字被一起拖走，原地留下一个透明的圆洞，画面打了个大红叉",
+          "错不在手生，是路子不对：章和字叠在同一片像素里，按形状选就必然连纸一起端走，只能按颜色把章单独挑出来",
+          "原片点赞约 2.11 万、收藏约 2.26 万，全片没有口播也没有字幕，步骤全靠画面演示，下面按逐帧画面还原"
+        ]
+      },
+      {
+        h: "第一步：矩形选框先把章框住",
+        steps: [
+          "换矩形选框工具，把整个章框进来，四边留一点余量，示范里框约 259×266 像素，这个尺寸只是示范大小、不用照抄",
+          "框的作用是把颜色范围的取样和预览圈在章附近，不是抠图的选区本身，下一步才是真正的选取"
+        ]
+      },
+      {
+        h: "第二步：颜色范围取章红，容差从 50 拉到 200",
+        params: [
+          ["入口", "菜单 选择 → 颜色范围"],
+          ["选择", "取样颜色，用吸管在章的红色上点一下取样"],
+          ["颜色容差", "先是 50，预览里只有断续的轮廓发白；改成 200，整章在预览里变全白"],
+          ["其余", "本地化颜色簇不勾，反相不勾，选区预览选无"]
+        ],
+        steps: [
+          "打开颜色范围，先用吸管点章上最正的一块红取样",
+          "盯着预览看：容差 50 时圆环和环字只出来一部分，说明红色深浅跨度没盖全",
+          "把颜色容差直接改到 200，预览里圆环、环字、五角星全白，黑字和白纸还是黑的，没被选进",
+          "点确定回到页面，蚂蚁线只贴在章的红色笔画上，和章重叠的黑字一个没沾"
+        ],
+        callout: { t: "关键参数", text: "容差就是这招的全部手感：小了章选不全，大了才盖住章红的深浅跨度；黑字不沾不是运气，是取样只认红色这一系" }
+      },
+      {
+        h: "第三步：Ctrl+J 复制成层，原稿不动",
+        steps: [
+          "保持选区，按 Ctrl+J，选中的章被复制成新图层图层 6，缩略图是透明底上一个红章",
+          "原图层图层 5 一个像素没动，原位置的章还在，抠出来的是一份能自由搬走的复制品",
+          "画面上专门标了 Ctrl+J 复制这一行字，是全片唯一的操作标注"
+        ]
+      },
+      {
+        h: "第四步：颜色叠加纯红，把章色拉齐",
+        params: [
+          ["入口", "图层面板下方 fx → 图层样式 → 颜色叠加"],
+          ["颜色", "纯红色"],
+          ["混合模式", "正常"],
+          ["不透明度", "100%"]
+        ],
+        steps: [
+          "选中图层 6，点 fx 打开图层样式，进颜色叠加",
+          "颜色选纯红，混合模式正常，不透明度 100%，点确定",
+          "图层 6 下面挂上效果 / 颜色叠加，抠章完成"
+        ],
+        callout: { t: "这一步图什么", text: "取样抠出来的章带着原稿里深浅不一的红，叠一层纯红等于把整章重新刷成统一的章红，盖到别的文件上也不露怯" }
+      },
+      {
+        h: "完成后的效果与复现说明",
+        paras: [
+          "原片结尾把图层 6 的章拖到页面上方，放在代表人签字并加盖单位公章那一行上：章干干净净坐在白纸上，透明底、边缘没白边、没黑字残留",
+          "复现时只记三个数和一个顺序：先框后取色，容差 200，Ctrl+J 之后再叠纯红；容差要不要到 200 看章的褪色程度，预览里整章全白、黑字不白就是对的",
+          "本篇按原片画面逐帧还原，章的环字被合同黑字压住的部分认不全，只确认有文化传播有限公司字样"
+        ],
+        callout: { t: "口诀", text: "矩形框圈章，颜色范围取章红；容差二百选全章，Ctrl+J 复制再叠纯红" }
+      }
+    ]
+  },
+  {
+    id: "ps-shortcuts",
+    group: "PS技巧",
+    no: "第 十八 本",
+    title: "超实用的 PS 快捷键合集",
+    sub: "六条快捷键，各管一个效果",
+    author: "PS小虾",
+    date: "2026-11-21",
+    duration: "原片 31 秒",
+    douyin: "7710238178732559635",
+    backup: "https://drive.google.com/file/d/1xCKZ_voqwK89fLC_CcJmB4qX5gBKUJ9y/view?usp=drivesdk",
+    colors: ["#c96a2e", "#8f4517"],
+    lede: "六个常见效果不用翻菜单，全在键盘上：去黑底是滤色、去白底是变暗、剪贴蒙版、花纹贴合走线性加深、照片去灰是自动颜色，再加一条把选区剪成新图层的图层分割",
+    sections: [
+      {
+        h: "这一篇在讲什么",
+        paras: [
+          "演示文件是一块纵向长画布，排了 6 个演示位，每个演示位右边标一条快捷键和一个效果名，录屏从上往下逐个演示、滚动过场",
+          "六条里有四条其实是混合模式的快捷键：作者不说混合模式，只按效果起名，去黑底、去白底、线性加深都是这么来的，记住效果比记模式名好上手",
+          "原片点赞约 3.28 万、收藏约 2.84 万，全片没有口播也没有字幕，信息全在标注和演示里，下面逐条还原"
+        ]
+      },
+      {
+        h: "六条总表：组合键照原片标注抄录",
+        params: [
+          ["shift+Alt+S", "去黑底，本质是把图层混合模式切为滤色"],
+          ["shift+Alt+K", "去白底，本质是把图层混合模式切为变暗"],
+          ["Ctrl+Alt+G", "剪贴蒙版，创建剪贴蒙版"],
+          ["Ctrl+shift+J", "图层分割，即通过剪切的图层，把选区剪成新图层"],
+          ["Alt+shift+A", "线性加深，把图层混合模式切为线性加深"],
+          ["Ctrl+shift+B", "照片去灰，即自动颜色"]
+        ],
+        callout: { t: "先认本质", text: "标注给的是效果名不是功能名；去黑底和去白底不是抠图命令，是滤色和变暗在黑底、白底素材上的自然结果" }
+      },
+      {
+        h: "第 1、2 条：去黑底与去白底",
+        paras: [
+          "去黑底的演示：黑底白字的书法图拖到蓝底小狗海报上，书法字主文是新起点 新征程，按 shift+Alt+S，黑色底瞬间消失，只剩白色书法字落在海报上方，狗头完整露出",
+          "去白底的演示：白底黑影的女巫剪影图盖到万圣节月亮图上，带变换框调好大小位置，按 shift+Alt+K，白底消失，女巫正好骑在圆月前面，蝙蝠散在月亮周围",
+          "两条是一对：底是黑的用滤色把黑透掉，底是白的用变暗把白透掉，前提都是素材本身是黑底或白底、主体不含要保留的纯黑或纯白"
+        ]
+      },
+      {
+        h: "第 3、4 条：剪贴蒙版与图层分割",
+        paras: [
+          "剪贴蒙版的演示：一小块粉白玫瑰花卉图拖到粗黑大字母 K 中间，再放大到完全盖住 K，按 Ctrl+Alt+G，花卉只在 K 的笔画范围内显示，笔画外全隐藏，K 变成一个玫瑰花填满的花卉字",
+          "图层分割的演示：白底上一整个带绿叶的菠萝，换矩形选框工具、羽化 0，框选菠萝的右半部分，按 Ctrl+shift+J，右半边被剪切成一个新图层，往右拖开，菠萝从中间分成两半、留出一道白缝",
+          "两条也是一对：一进一出，剪贴蒙版是把上层关进下层的形状里，图层分割是把一个图层按选区切成两个图层"
+        ]
+      },
+      {
+        h: "第 5、6 条：线性加深贴花纹，自动颜色去灰",
+        paras: [
+          "线性加深的演示：户外人像里模特穿白色吊带长裙，把黄色柠檬花纹布料图拖到裙子上，先盖裙摆再放大盖满整条裙子，按 Alt+shift+A，花纹跟着裙子原有的明暗和褶皱走，亮处浅、阴影处深，白裙变成有真实光影的花裙，不是平贴一张图",
+          "照片去灰的演示：一张发灰发雾的海边小镇照片，蓝天、海、黄色房子、沿海公路全蒙着一层灰，选中照片图层按 Ctrl+shift+B，灰雾去掉，天空海水变蓝、黄房子变鲜亮、暗部压下去，像揭掉一层灰纱",
+          "这两条一个管贴合、一个管抢救：花纹要贴出光影靠线性加深，老照片和雾感照片先按一遍自动颜色，再看还缺什么"
+        ]
+      },
+      {
+        h: "复现说明与缺口",
+        paras: [
+          "复现不用背全名，对着效果找键：黑底 S、白底 K、花纹贴合 A、去灰 B，剪贴蒙版是 G、图层分割是 J，按之前先选中要生效的那个图层",
+          "画面没有按键浮层，每条键的按下点是按效果出现在哪两帧之间定的，误差在一秒以内",
+          "第 1 条书法图下方有一行小字英文副标，画面里字号太小、逐字认不全，没有硬猜；其余标注和演示都逐帧看清，无缺段"
+        ],
+        callout: { t: "口诀", text: "黑底滤色 S，白底变暗 K；蒙版 G、分割 J，花纹加深 A，去灰自动 B" }
+      }
+    ]
+  },
+  {
+    id: "remove-white-edge",
+    group: "PS技巧",
+    no: "第 十九 本",
+    title: "PS 消除锯齿白边",
+    sub: "羽化压平锯齿，移边收掉白边",
+    author: "阿明不设计",
+    date: "2026-09-06",
+    duration: "原片 26 秒",
+    douyin: "7682365723913986683",
+    backup: "https://drive.google.com/file/d/10iGa8m63isGnYS_jtaMYq5dD4HSvTSAa/view?usp=drivesdk",
+    colors: ["#e0aa1e", "#96700d"],
+    lede: "抠出来的图边缘全是锯齿白边，不用重抠；双击蒙版进选择并遮住，羽化 10 像素先把边缘压平，对比度 81% 把边缘收锐，移动边缘 -29% 再把白边往里收掉",
+    sections: [
+      {
+        h: "先讲原理：齿轮为什么能变平滑",
+        paras: [
+          "示范文件叫阿明不设计1.psd，开头先拿一个黑色齿轮讲原理：齿轮外缘全是锯齿，中间是一个白色圆孔",
+          "先把齿轮变模糊，边缘会蒙上一层灰色的软过渡；再提高对比度，锯齿边缘就重新变回平滑锐利",
+          "这一招的本质只有一句：模糊负责把锯齿的硬台阶化成过渡，对比度负责把过渡压回一条干净的线，后面的香蕉就是照这个原理调蒙版边缘"
+        ]
+      },
+      {
+        h: "实战对象：深绿底上的黄色香蕉",
+        paras: [
+          "接着切到正题：深绿色背景上一根黄色香蕉，在图层 1 拷贝上，轮廓一圈都是白色锯齿边，右侧和蒂部最明显",
+          "白边是抠图时原背景的浅色像素残留在边缘上，底色越深越显眼；只压锯齿还不够，白边要单独靠移边往里收",
+          "原片点赞约 2.65 万、收藏约 2.13 万，全片 26 秒，动作只在蒙版上做，不动原图像素"
+        ]
+      },
+      {
+        h: "第一步：调出选区，加蒙版，双击进选择并遮住",
+        steps: [
+          "按住 Ctrl 点图层 1 拷贝的蒙版缩略图，调出选区，香蕉被蚂蚁线围住",
+          "点图层面板下方的添加图层蒙版按钮，给它加上图层蒙版",
+          "双击蒙版缩略图打开属性，直接进选择并遮住的工作区；原片没有走选择菜单，也没有点单独的选择并遮住按钮"
+        ]
+      },
+      {
+        h: "第二步：全局调整照定版值调",
+        params: [
+          ["平滑", "0，全程没有动"],
+          ["羽化", "10.0 像素，从 0 一路拉起来"],
+          ["对比度", "81%，从 0 拉起来"],
+          ["移动边缘", "-29%，负值就是往里收缩"]
+        ],
+        steps: [
+          "先把羽化拉到 10.0 像素，边缘先软下来，锯齿的硬台阶被过渡盖住",
+          "再把对比度拉到 81%，软过渡被压回锐利边缘，锯齿原地消失",
+          "这时白边还在，香蕉轮廓上仍有一圈白线，不要在这一步收尾",
+          "最后把移动边缘拉到 -29%，整个边缘往里收一圈，白边被收掉，画面停在这组定版值上"
+        ],
+        callout: { t: "分工", text: "羽化管平滑，对比度管锐利，移动边缘管白边；三步顺序不能换，白边必须最后收" }
+      },
+      {
+        h: "两个容易看错的点",
+        paras: [
+          "面板刚打开那一秒，画面闪过一组羽化 11.5 像素、对比度 80%、移动边缘 -29% 的状态，随后滑块全部归零再逐步调到定版值；抄参数抄定版的羽化 10.0、对比度 81%、移动边缘 -29%，不要抄闪过的那一组",
+          "输出设置里的净化颜色全程没有勾选，数量一栏是灰的、不可调；原片没有展示输出到选项，也没有点确定收尾，这两处不要凭空补",
+          "本篇内容来自画面上的黄色字幕与 PS 界面逐帧核对，播放器静音、口播未转出，未看清处不编造"
+        ],
+        callout: { t: "口诀", text: "Ctrl 点蒙版调选区，双击蒙版进遮住；羽化十、对比八十一，移边负二十九收白边" }
+      }
+    ]
+  }
+
+];
+
+/* ==================== SVG 图解 ==================== */
+function diagramSVG(kind) {
+  var ink = "currentColor";
+  if (kind === "grey") {
+    return '<svg viewBox="0 0 640 250" role="img" aria-label="灰色观察层图层结构示意">' +
+      '<rect x="30" y="30" width="250" height="150" rx="10" fill="#8f8f8f"/>' +
+      '<circle cx="105" cy="105" r="34" fill="#bdbdbd"/><rect x="165" y="70" width="80" height="70" rx="6" fill="#6f6f6f"/>' +
+      '<text x="155" y="205" font-size="14" fill="var(--ink-2)" text-anchor="middle">盖上灰层后只剩明度关系</text>' +
+      '<path d="M300 105 h44" stroke="var(--accent)" stroke-width="2.5"/><path d="M336 96 l12 9 -12 9" fill="var(--accent)"/>' +
+      '<rect x="368" y="30" width="110" height="150" rx="8" fill="var(--surface-2)" stroke="var(--line)"/>' +
+      '<rect x="380" y="44" width="86" height="26" rx="5" fill="#9a9a9a"/><text x="423" y="62" font-size="12.5" fill="#fff" text-anchor="middle">灰色观察层</text>' +
+      '<rect x="380" y="80" width="86" height="26" rx="5" fill="#c98a5e"/><text x="423" y="98" font-size="12.5" fill="#fff" text-anchor="middle">色相/饱和度</text>' +
+      '<rect x="380" y="116" width="86" height="26" rx="5" fill="#5e8ac9"/><text x="423" y="134" font-size="12.5" fill="#fff" text-anchor="middle">自然饱和度</text>' +
+      '<rect x="380" y="152" width="86" height="20" rx="5" fill="#7a9a5e"/><text x="423" y="166" font-size="12.5" fill="#fff" text-anchor="middle">色彩平衡</text>' +
+      '<text x="423" y="205" font-size="14" fill="var(--ink-2)" text-anchor="middle">观察层在最上方，只看不动色</text>' +
+      '<rect x="510" y="62" width="100" height="86" rx="10" fill="#e8b64c"/>' +
+      '<circle cx="545" cy="92" r="15" fill="#f4e3b2"/><rect x="520" y="118" width="80" height="18" rx="4" fill="#3f7fbf"/>' +
+      '<text x="560" y="205" font-size="14" fill="var(--ink-2)" text-anchor="middle">明度顺后再回到彩色调色</text>' +
+      '</svg>';
+  }
+  if (kind === "eraser") {
+    return '<svg viewBox="0 0 640 240" role="img" aria-label="背景橡皮擦擦除网眼背景示意">' +
+      '<rect x="30" y="25" width="270" height="170" rx="10" fill="#3f7fbf"/>' +
+      '<path d="M60 60 L270 60 M60 105 L270 105 M60 150 L270 150 M85 35 L85 185 M140 35 L140 185 M195 35 L195 185 M245 35 L245 185" stroke="#e8ddc4" stroke-width="5"/>' +
+      '<circle cx="112" cy="82" r="17" fill="#a8c256"/><circle cx="168" cy="128" r="19" fill="#e8a13c"/><circle cx="222" cy="80" r="16" fill="#d9e26a"/>' +
+      '<text x="165" y="222" font-size="14" fill="var(--ink-2)" text-anchor="middle">擦之前：网眼里全是蓝色背景</text>' +
+      '<path d="M318 110 h40" stroke="var(--accent)" stroke-width="2.5"/><path d="M350 101 l12 9 -12 9" fill="var(--accent)"/>' +
+      '<g>' +
+      '<rect x="378" y="25" width="232" height="170" rx="10" fill="var(--surface-2)" stroke="var(--line)"/>' +
+      '<path d="M378 68 h58 M378 111 h58 M378 154 h58 M436 25 v43 M494 25 v43 M552 25 v43 M436 111 v43 M494 111 v43 M552 111 v43 M378 68 M436 154 h58 M494 154 h58 M552 154 h58" stroke="var(--line)" stroke-width="1"/>' +
+      '<path d="M406 60 L578 60 M406 105 L578 105 M406 150 L578 150 M433 35 L433 185 M488 35 L488 185 M543 35 L543 185" stroke="#c9b995" stroke-width="5"/>' +
+      '<circle cx="460" cy="82" r="17" fill="#a8c256"/><circle cx="516" cy="128" r="19" fill="#e8a13c"/><circle cx="556" cy="80" r="15" fill="#d9e26a"/>' +
+      '</g>' +
+      '<text x="494" y="222" font-size="14" fill="var(--ink-2)" text-anchor="middle">擦之后：背景变透明，网兜和水果都在</text>' +
+      '</svg>';
+  }
+  if (kind === "blend") {
+    return '<svg viewBox="0 0 640 240" role="img" aria-label="自动混合图层融合前后对比示意">' +
+      '<rect x="30" y="25" width="250" height="160" rx="10" fill="#7fb3c9"/>' +
+      '<path d="M30 140 q40 -14 80 0 t80 0 t80 0 V185 H30 Z" fill="#5b93ad"/>' +
+      '<rect x="95" y="52" width="120" height="78" fill="#2c3e50"/>' +
+      '<path d="M118 96 q20 -20 44 -6 q22 -12 38 4 q-14 12 -38 10 q-28 4 -44 -8Z" fill="#dfe9ee"/>' +
+      '<text x="155" y="222" font-size="14" fill="var(--ink-2)" text-anchor="middle">融合前：元素是硬贴的长方形</text>' +
+      '<path d="M298 105 h40" stroke="var(--accent)" stroke-width="2.5"/><path d="M330 96 l12 9 -12 9" fill="var(--accent)"/>' +
+      '<rect x="360" y="25" width="250" height="160" rx="10" fill="#7fb3c9"/>' +
+      '<path d="M360 140 q40 -14 80 0 t80 0 t80 0 V185 H360 Z" fill="#5b93ad"/>' +
+      '<path d="M398 100 q22 -22 48 -7 q24 -13 42 5 q-16 13 -42 11 q-30 4 -48 -9Z" fill="#eef5f8" opacity="0.95"/>' +
+      '<path d="M492 76 q16 -16 36 -5 q18 -9 30 4 q-12 9 -30 8 q-22 3 -36 -7Z" fill="#eef5f8" opacity="0.85"/>' +
+      '<rect x="540" y="44" width="34" height="16" rx="2" fill="#f2f2f2"/><rect x="552" y="34" width="8" height="10" fill="#d8d8d8"/>' +
+      '<text x="485" y="222" font-size="14" fill="var(--ink-2)" text-anchor="middle">融合后：接缝消失，像本来就在海里</text>' +
+      '</svg>';
+  }
+  if (kind === "lamp") {
+    return '<svg viewBox="0 0 640 240" role="img" aria-label="开灯效果点光前后对比示意">' +
+      '<rect x="30" y="25" width="250" height="160" rx="10" fill="#26262b"/>' +
+      '<circle cx="120" cy="92" r="26" fill="#3a3a41"/>' +
+      '<rect x="182" y="66" width="34" height="52" rx="8" fill="none" stroke="#8a8a92" stroke-width="3"/>' +
+      '<path d="M199 52 v14 M186 118 h26 l4 14 h-34 Z" fill="#55555e"/>' +
+      '<text x="155" y="222" font-size="14" fill="var(--ink-2)" text-anchor="middle">点光之前：灯是灭的，画面全暗</text>' +
+      '<path d="M298 105 h40" stroke="var(--accent)" stroke-width="2.5"/><path d="M330 96 l12 9 -12 9" fill="var(--accent)"/>' +
+      '<rect x="360" y="25" width="250" height="160" rx="10" fill="#26262b"/>' +
+      '<circle cx="528" cy="92" r="58" fill="#ffe79e" opacity="0.28"/>' +
+      '<circle cx="528" cy="92" r="34" fill="#ffd76e" opacity="0.45"/>' +
+      '<circle cx="450" cy="92" r="26" fill="#6b5636"/>' +
+      '<rect x="512" y="66" width="34" height="52" rx="8" fill="#ffdf8e" stroke="#e8a13c" stroke-width="3"/>' +
+      '<path d="M529 82 q8 12 0 22 q-8 -10 0 -22Z" fill="#ff8c2e"/>' +
+      '<path d="M529 52 v14 M516 118 h26 l4 14 h-34 Z" fill="#8a6a30"/>' +
+      '<text x="485" y="222" font-size="14" fill="var(--ink-2)" text-anchor="middle">点光之后：灯亮了，光只落在主体上</text>' +
+      '</svg>';
+  }
+  /* combo 流程图 */
+  return '<svg viewBox="0 0 640 300" role="img" aria-label="三合一流程图：抠图到融合再到调色验收">' +
+    '<rect x="20" y="86" width="168" height="118" rx="14" fill="#2f5d8a"/>' +
+    '<text x="104" y="128" font-size="21" font-weight="700" fill="#fff" text-anchor="middle" font-family="Noto Serif SC,serif">抠 图</text>' +
+    '<text x="104" y="156" font-size="13" fill="#dbe7f2" text-anchor="middle">纯色底用背景橡皮擦</text>' +
+    '<text x="104" y="178" font-size="13" fill="#dbe7f2" text-anchor="middle">杂背景用套索加羽化</text>' +
+    '<path d="M196 145 h34" stroke="var(--accent)" stroke-width="3"/><path d="M222 135 l14 10 -14 10" fill="var(--accent)"/>' +
+    '<rect x="244" y="86" width="168" height="118" rx="14" fill="#2e6f6a"/>' +
+    '<text x="328" y="128" font-size="21" font-weight="700" fill="#fff" text-anchor="middle" font-family="Noto Serif SC,serif">融 合</text>' +
+    '<text x="328" y="156" font-size="13" fill="#d8efec" text-anchor="middle">自动混合图层选堆叠图像</text>' +
+    '<text x="328" y="178" font-size="13" fill="#d8efec" text-anchor="middle">让 PS 算光影与接缝</text>' +
+    '<path d="M420 145 h34" stroke="var(--accent)" stroke-width="3"/><path d="M446 135 l14 10 -14 10" fill="var(--accent)"/>' +
+    '<rect x="468" y="86" width="152" height="118" rx="14" fill="#8a4b2f"/>' +
+    '<text x="544" y="128" font-size="21" font-weight="700" fill="#fff" text-anchor="middle" font-family="Noto Serif SC,serif">调色验收</text>' +
+    '<text x="544" y="156" font-size="13" fill="#f2e2d5" text-anchor="middle">灰层先看明度</text>' +
+    '<text x="544" y="178" font-size="13" fill="#f2e2d5" text-anchor="middle">顺了再动饱和度</text>' +
+    '<text x="104" y="52" font-size="14" fill="var(--ink-2)" text-anchor="middle">第 一 步</text>' +
+    '<text x="328" y="52" font-size="14" fill="var(--ink-2)" text-anchor="middle">第 二 步</text>' +
+    '<text x="544" y="52" font-size="14" fill="var(--ink-2)" text-anchor="middle">第 三 步</text>' +
+    '<text x="320" y="248" font-size="14.5" fill="var(--ink)" text-anchor="middle">顺序不能反：先把主体拿干净，再融进去，最后才验收颜色</text>' +
+    '<text x="320" y="274" font-size="13" fill="var(--ink-3)" text-anchor="middle">任何一步跳过，后面都会露出贴纸感</text>' +
+    '</svg>';
+}
+
+/* ==================== 视图层 ==================== */
+var $ = function (s) { return document.querySelector(s); };
+var current = -1;
+
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+var ICON_USER = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.6" stroke="currentColor" stroke-width="1.8"/><path d="M5 19.5c1.4-3.2 4-4.5 7-4.5s5.6 1.3 7 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+var ICON_CAL = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="6" width="16" height="14" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+var ICON_CLOCK = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var ICON_LINK = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 5h5v5M19 5l-8.5 8.5M10 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var ICON_COPY = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M5 15V6a2 2 0 0 1 2-2h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+var ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var ICON_NEXT = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var SUN = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+var MOON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+
+var GROUPS = ["PS技巧", "运镜", "提示词", "视频制作", "配音", "配乐"];
+
+function renderShelf() {
+  $("#countChip").textContent = "共 " + ARTICLES.length + " 本";
+  var html = "", nav = "";
+  GROUPS.forEach(function (g, gi) {
+    var idxs = [];
+    ARTICLES.forEach(function (a, i) { if (a.group === g) idxs.push(i); });
+    if (!idxs.length) return;
+    nav += '<a href="#g' + gi + '">' + esc(g) + ' ' + idxs.length + '</a>';
+    html += '<section class="shelf-block" id="g' + gi + '" aria-label="' + esc(g) + '">' +
+      '<div class="shelf-label"><h2>' + esc(g) + '</h2><span>' + idxs.length + ' 本</span></div>' +
+      '<div class="shelf"><div class="books">';
+    idxs.forEach(function (i) {
+      var a = ARTICLES[i];
+      html += '<button class="book" type="button" data-open="' + i + '" aria-label="打开《' + esc(a.title) + '》">' +
+        '<span class="book-cover" style="--c1:' + a.colors[0] + ';--c2:' + a.colors[1] + '">' +
+        '<span class="book-no">' + esc(a.no) + '</span>' +
+        '<span class="book-title">' + esc(a.title) + '</span>' +
+        '<span class="book-sub">' + esc(a.sub) + '</span>' +
+        '<span class="book-author">' + esc(a.author) + '</span>' +
+        '</span>' +
+        '<span class="book-meta"><b>' + esc(a.date) + '</b>' + esc(a.duration) + '</span>' +
+        '</button>';
+    });
+    html += '</div><div class="shelf-board"></div><div class="shelf-shadow"></div></div></section>';
+  });
+  $("#shelves").innerHTML = html;
+  $("#side").innerHTML = nav;
+  var btns = document.querySelectorAll("[data-open]");
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function () { openArticle(parseInt(this.getAttribute("data-open"), 10)); });
+  }
+}
+
+var sideEl=$("#side");
+$("#brandBtn").onclick=function(){sideEl.classList.toggle("open")};
+sideEl.onclick=function(){sideEl.classList.remove("open")};
+var swX=null,swY=null,swOpen=false,swOn=false;
+ontouchstart=function(e){
+  swOpen=sideEl.classList.contains("open");
+  swX=e.touches[0].clientX;swY=e.touches[0].clientY;swOn=false;
+  if(!swOpen&&swX>24)swX=null;
+};
+ontouchmove=function(e){
+  if(swX===null)return;
+  var dx=e.touches[0].clientX-swX,dy=e.touches[0].clientY-swY;
+  if(!swOn){
+    if(Math.abs(dx)<8)return;
+    if(Math.abs(dy)>Math.abs(dx)){swX=null;return}
+    swOn=true;sideEl.classList.add("open");
+  }
+  var p=swOpen?1+dx/180:dx/180;
+  p=Math.max(0,Math.min(1,p));
+  sideEl.style.transform="translateX("+(-(1-p)*105)+"%)";
+  sideEl.style.setProperty("--p",p);
+};
+ontouchend=ontouchcancel=function(e){
+  if(swX===null)return;
+  if(swOn){
+    var dx=e.changedTouches[0].clientX-swX;
+    var p=swOpen?1+dx/180:dx/180;
+    if(p<=0.5)sideEl.classList.remove("open");
+    sideEl.style.cssText="";
+  }
+  swX=null;
+};
+
+function sectionHTML(sec) {
+  var h = '<h2>' + esc(sec.h) + '</h2>';
+  (sec.paras || []).forEach(function (p) { h += '<p>' + esc(p) + '</p>'; });
+  if (sec.params) {
+    h += '<table class="params"><tbody>';
+    sec.params.forEach(function (row) {
+      h += '<tr><th scope="row">' + esc(row[0]) + '</th><td>' + esc(row[1]) + '</td></tr>';
+    });
+    h += '</tbody></table>';
+  }
+  if (sec.steps) {
+    h += '<ol class="steps">';
+    sec.steps.forEach(function (s) { h += '<li>' + esc(s) + '</li>'; });
+    h += '</ol>';
+  }
+  if (sec.callout) {
+    h += '<div class="callout"><span class="callout-t">' + esc(sec.callout.t) + '</span>' + esc(sec.callout.text) + '</div>';
+  }
+  return h;
+}
+
+function renderArticle(i) {
+  var a = ARTICLES[i];
+  var h = '';
+  h += '<div class="article-head">' +
+    '<div class="article-kicker">' + esc(a.no) + ' · 媒体笔记</div>' +
+    '<h1>' + esc(a.title) + '</h1>' +
+    '<p class="lede">' + esc(a.lede) + '</p>' +
+    '<div class="meta-row">' +
+    '<span class="meta-chip">' + ICON_USER + esc(a.author) + '</span>' +
+    '<span class="meta-chip">' + ICON_CAL + esc(a.date) + '</span>' +
+    '<span class="meta-chip">' + ICON_CLOCK + esc(a.duration) + '</span>' +
+    '</div></div>';
+
+  h += '<div class="article-body">';
+  if (a.diagram) {
+    var cap = a.id === "combo-prompt" ? "三合一总流程：抠图、融合、调色验收" :
+      a.id === "grey-layer" ? "灰色观察层的图层位置与用法" :
+      a.id === "bg-eraser" ? "背景橡皮擦处理网眼背景的前后对比" :
+      a.id === "lamp-light" ? "开灯效果点光前后的画面差别" : "自动混合前后的画面差别";
+    h += '<figure class="diagram" style="margin-top:14px">' + diagramSVG(a.diagram) + '<figcaption>' + cap + '</figcaption></figure>';
+  }
+  a.sections.forEach(function (sec) { h += sectionHTML(sec); });
+
+  if (a.prompt) {
+    h += '<h2>提示词正文</h2>';
+    h += '<div class="prompt-box"><div class="prompt-head"><span>' + esc(a.promptTitle) + '</span>' +
+      '<button class="copy-btn" id="copyBtn" type="button">' + ICON_COPY + '<span>复制提示词</span></button></div>' +
+      '<p class="prompt-text" id="promptText">' + esc(a.prompt) + '</p></div>';
+    h += '<div class="mnemonic"><span class="callout-t">PS 口诀版</span>' + esc(a.mnemonic) + '</div>';
+    h += '<p>这一篇是前三篇的合成版，没有单独的原片；三条出处分别在前三篇的文末，照着顺序读就能对上每一步的来历</p>';
+  }
+  h += '</div>';
+
+  if (a.douyin) {
+    var url = "https://www.douyin.com/video/" + a.douyin;
+    h += '<div class="source-box"><div><div class="sb-t">原片出处</div>' +
+      '<div class="sb-s">' + esc(a.author) + ' · 抖音视频 ' + esc(a.douyin) + '</div></div>' +
+      '<a class="source-link" href="' + url + '" target="_blank" rel="noopener noreferrer">打开原片 ' + ICON_LINK + '</a></div>';
+  }
+  if (a.backup) {
+    h += '<a href="' + a.backup + '" style="display:none" aria-hidden="true"></a>';
+  }
+  if (a.backups) {
+    for (var bi = 0; bi < a.backups.length; bi++) {
+      h += '<a href="' + a.backups[bi] + '" style="display:none" aria-hidden="true"></a>';
+    }
+  }
+
+  if (a.source) {
+    h += '<div class="source-box"><div><div class="sb-t">出处</div>' +
+      '<div class="sb-s">' + esc(a.source.note) + '</div></div>' +
+      '<a class="source-link" href="' + a.source.url + '" target="_blank" rel="noopener noreferrer">打开出处 ' + ICON_LINK + '</a></div>';
+  }
+
+  $("#articleRoot").innerHTML = h;
+
+  var copyBtn = $("#copyBtn");
+  if (copyBtn) {
+    copyBtn.addEventListener("click", function () { copyPrompt(a.prompt, copyBtn); });
+  }
+
+  /* 上一篇 / 下一篇 */
+  $("#prevBtn").disabled = i === 0;
+  $("#nextBtn").disabled = i === ARTICLES.length - 1;
+  var nb = "";
+  if (i < ARTICLES.length - 1) {
+    var n = ARTICLES[i + 1];
+    nb = '<button class="next-btn" id="nextCard" type="button"><span><small>接着读下一篇</small><b>《' + esc(n.title) + '》</b></span>' + ICON_NEXT + '</button>';
+  } else {
+    nb = '<button class="next-btn" id="nextCard" type="button"><span><small>已经读到最后一本</small><b>回书架再挑一本</b></span>' + ICON_NEXT + '</button>';
+  }
+  $("#nextBar").innerHTML = nb;
+  $("#nextCard").addEventListener("click", function () {
+    if (i < ARTICLES.length - 1) { openArticle(i + 1); } else { closeArticle(); }
+  });
+}
+
+function copyPrompt(text, btn) {
+  function done() {
+    var label = btn.querySelector("span");
+    var old = label.textContent;
+    btn.classList.add("copied");
+    btn.innerHTML = ICON_CHECK + "<span>已复制，去粘贴吧</span>";
+    setTimeout(function () {
+      btn.classList.remove("copied");
+      btn.innerHTML = ICON_COPY + "<span>" + old + "</span>";
+    }, 2200);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text) {
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+function openArticle(i) {
+  if (ARTICLES[i].href) { window.location.href = ARTICLES[i].href; return; }
+  current = i;
+  renderArticle(i);
+  document.body.classList.add("reading");
+  window.scrollTo(0, 0);
+  try { history.replaceState(null, "", "#/" + ARTICLES[i].id); } catch (e) {}
+}
+function closeArticle() {
+  current = -1;
+  document.body.classList.remove("reading");
+  window.scrollTo(0, 0);
+  try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+}
+
+$("#backBtn").addEventListener("click", closeArticle);
+$("#prevBtn").addEventListener("click", function () { if (current > 0) openArticle(current - 1); });
+$("#nextBtn").addEventListener("click", function () { if (current < ARTICLES.length - 1) openArticle(current + 1); });
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape" && current >= 0) closeArticle();
+});
+
+/* ---------- 主题与语言接线：实现委托公共件 SiteCommon，本站只留状态与字典；三态 light / dark / black 对应 Cookie A 日夜位 1 / 0 / 2，图标按 mode 三值切换（light 太阳、dark 半实心圆、black 全实心月亮），界面不显示状态名；仲裁 A 优先，其次 mp-theme / mp-theme-idx 存档，最后跟随系统 ---------- */
+var SC=window.SiteCommon,G=function(id){return document.getElementById(id)};
+var LANG="zh",MODE="light",THEME_IDX=11;
+var HALF='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>';
+var MOONF='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z" fill="currentColor"/></svg>';
+var STR={en:{brand:"Media Notes",footer:"Every piece credits its author and source, with links at the end",back:"Back to shelf",prev:"Previous",next:"Next"}};
+var ZH={};document.querySelectorAll("[data-i18n]").forEach(function(el){ZH[el.getAttribute("data-i18n")]=el.textContent});
+function savePrefs(){SC.writeA({lang:LANG,mode:MODE,themeIdx:THEME_IDX});try{localStorage.setItem("mp-theme",MODE==="light"?"light":"dark");localStorage.setItem("mp-theme-idx",String(THEME_IDX));localStorage.setItem("mp-lang",LANG)}catch(e){}}
+function loadPrefs(){var a=SC.readA();if(a){LANG=a.l==="1"?"en":"zh";MODE=a.m==="2"?"black":a.m==="0"?"dark":"light";THEME_IDX=a.t-1;return}try{var t=localStorage.getItem("mp-theme"),i=localStorage.getItem("mp-theme-idx"),l=localStorage.getItem("mp-lang");if(t)MODE=t==="dark"?"dark":"light";if(i!==null){var n=parseInt(i,10);if(n>=0&&n<12)THEME_IDX=n}if(l==="en"||l==="zh")LANG=l;if(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)MODE="dark"}catch(e){}}
+var themeBtn=$("#themeBtn");
+function applyThemeVars(){var t=SC.THEMES[THEME_IDX],r=document.documentElement.style;if(MODE==="light"){r.setProperty("--bg",t.pageBg);r.setProperty("--accent",t.accent);r.setProperty("--accent-soft",t.tagBg)}else{r.removeProperty("--bg");r.removeProperty("--accent");r.removeProperty("--accent-soft")}document.querySelectorAll(".swatch-item").forEach(function(el){el.classList.toggle("active",Number(el.getAttribute("data-theme-idx"))===THEME_IDX)})}
+function applyMode(save){var root=document.documentElement;root.setAttribute("data-theme",MODE==="light"?"light":"dark");root.setAttribute("data-mode",MODE);themeBtn.innerHTML=MODE==="light"?SUN:MODE==="dark"?HALF:MOONF;applyThemeVars();var tcm=document.getElementById("tcMeta");if(tcm)tcm.setAttribute("content",MODE==="black"?"#000000":getComputedStyle(root).getPropertyValue("--bg").trim());if(save)savePrefs()}
+function renderSwatches(){G("themeSwatchGrid").innerHTML=SC.swatchHTML(LANG,THEME_IDX);document.querySelectorAll(".swatch-item").forEach(function(el){el.addEventListener("click",function(){THEME_IDX=Number(el.getAttribute("data-theme-idx"));applyThemeVars();savePrefs();themeStack.requestClose()})})}
+function applyLang(save){var d=LANG==="en"?STR.en:ZH;document.documentElement.lang=LANG==="en"?"en":"zh-CN";document.title=d.brand;document.querySelectorAll("[data-i18n]").forEach(function(el){var k=el.getAttribute("data-i18n");if(d[k])el.textContent=d[k]});$("#countChip").textContent=LANG==="en"?ARTICLES.length+" books":"共 "+ARTICLES.length+" 本";G("panelTitle").textContent=SC.PANEL_TEXT.title[LANG];G("panelHint").textContent=SC.PANEL_TEXT.hint[LANG];G("langBtn").innerHTML=SC.langCapsuleInner(LANG);renderSwatches();if(save)savePrefs()}
+var themeStack=SC.createStack();
+loadPrefs();applyMode(false);applyLang(false);
+SC.pressDrag({el:themeBtn,itemSelector:".swatch-item",onTap:function(){if(themeStack.isOpen(G("themePopover")))themeStack.requestClose();else{MODE=MODE==="light"?"dark":MODE==="dark"?"black":"light";applyMode(true)}},onOpen:function(){themeStack.open(G("themePopover"))},onSlide:function(item){if(item){THEME_IDX=Number(item.getAttribute("data-theme-idx"));applyThemeVars();savePrefs()}},onSelect:function(){themeStack.requestClose()}});
+G("langBtn").addEventListener("click",function(){LANG=LANG==="zh"?"en":"zh";applyLang(true)});
+
+/* ---------- 启动 ---------- */
+renderShelf();
+function routeFromHash(){
+  var m=(location.hash||"").match(/^#\/(.+)$/);
+  if(!m){if(current>=0)closeArticle();return}
+  for(var i=0;i<ARTICLES.length;i++)if(ARTICLES[i].id===m[1]&&i!==current)openArticle(i);
+}
+addEventListener("hashchange",routeFromHash);
+routeFromHash();
+</script>
+<script>
+/* 长按禁原生菜单（ken 定版）：控件 contextmenu 全局委托拦截，输入区放行 */
+document.addEventListener("contextmenu",function(e){if(e.target.closest("input,textarea,[contenteditable]"))return;if(e.target.closest("button,a,[role='button']"))e.preventDefault()});
+</script>
+</body>
+</html>

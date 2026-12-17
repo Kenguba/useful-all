@@ -1,0 +1,31 @@
+<!-- Diff 对比模板（ken 2026-12-04 定：git 式 diff；代码感——等宽代码字体、双列行号动态宽、@@ -旧,旧长 +新,新长 @@ 区间头、文件头栏、签名列红绿；同日晚修：删旧表格版整段死 CSS、行宽改 100% 自适应不再按最长行撑宽、去掉双层边框） -->
+<style>
+.df{font:12.5px/1.55 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;color:var(--hatch-widget-text);background:var(--hatch-widget-surface);border:1px solid var(--hatch-widget-border);border-radius:12px;padding:12px;box-sizing:border-box;overflow:hidden}
+.df h3{margin:0 0 2px;font-size:15px;font-weight:700;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.df .meta{color:var(--hatch-widget-muted);font-size:12px;margin-bottom:10px;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.df .sum{display:inline-block;border:1px solid var(--hatch-widget-border);border-radius:6px;padding:2px 8px;font-size:12px;margin-bottom:10px;background:var(--hatch-widget-surface-muted)}
+.df .file{border:1px solid var(--hatch-widget-border);border-radius:8px;overflow:hidden;margin-bottom:10px;box-shadow:0 1px 2px color-mix(in srgb,#0F172A 5%,transparent);background:color-mix(in srgb,var(--hatch-widget-surface-muted) 35%,var(--hatch-widget-surface))}
+.df .fh{padding:5px 9px;font-size:12px;white-space:pre-wrap;word-break:break-all;background:var(--hatch-widget-surface-muted);border-bottom:1px solid var(--hatch-widget-border)}
+.df .fh .cmd{color:var(--hatch-widget-muted)}
+.df .hunk{color:var(--hatch-widget-accent);background:color-mix(in srgb,var(--hatch-widget-accent) 7%,transparent);padding:2px 9px;font-size:12px;border-bottom:1px solid color-mix(in srgb,var(--hatch-widget-border) 45%,transparent)}
+.df .cb{overflow-x:hidden}
+.df .ln{display:flex;align-items:flex-start;width:100%;box-sizing:border-box;gap:1px;padding-left:2px}
+.df .no{flex:0 0 var(--nw,2ch);text-align:right;color:var(--hatch-widget-muted);font-size:11px;user-select:none}
+.df .sg{flex:0 0 1ch;text-align:center;font-weight:700;user-select:none}
+.df .cd{flex:1 1 auto;min-width:0;padding-left:1px;white-space:pre-wrap;word-break:break-all;padding-right:10px}
+.df .ln.del{background:color-mix(in srgb,#cf222e 9%,transparent)}
+.df .ln.del .sg{color:#cf222e}
+.df .ln.del .cd strong{background:color-mix(in srgb,#cf222e 34%,transparent);border-radius:3px;padding:0 1px}
+.df .ln.add{background:color-mix(in srgb,#2da44e 10%,transparent)}
+.df .ln.add .sg{color:#2da44e}
+.df .ln.add .cd strong{background:color-mix(in srgb,#2da44e 36%,transparent);border-radius:3px;padding:0 1px}
+.df .ln.ctx .cd{color:var(--hatch-widget-muted)}
+.df .foot{margin-top:2px;padding-top:10px;border-top:1px dashed var(--hatch-widget-border);font-size:12.5px;color:var(--hatch-widget-muted);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+</style>
+<div class="df">
+<h3>{{TITLE}}</h3>
+<div class="meta">{{META}}</div>
+<div><span class="sum">{{SUMMARY}}</span></div>
+{{HUNKS}}
+<div class="foot">{{FOOT}}</div>
+</div>

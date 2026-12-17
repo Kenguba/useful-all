@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "ui": {
+    "themeMode": "SYSTEM",
+    "defaultMailView": "HTML",
+    "pageSize": 20,
+    "drawerMode": "full_page",
+    "drawerRatios": {
+      "full_page": 100,
+      "overlay": 90,
+      "push": 90
+    },
+    "overlayPreset": "shallow",
+    "overlaySinkScale": 0.02,
+    "overlayMaskAlpha": 0.30,
+    "swipeLinePercent": 30,
+    "drawerSensitivity": 50,
+    "springZeta": 0.88,
+    "springOmega": 7.1,
+    "accountsPanelExpanded": false,
+    "predictiveBack": true
+  },
+  "pages": {
+    "swipeLinePercents": {}
+  },
+  "backup": {
+    "cloudBackupUrl": "https://api.mail.jpedu.asia/kv-backup"
+  },
+  "notifications": {
+    "defaultEnabled": true,
+    "accounts": {}
+  },
+  "data": {}
+}

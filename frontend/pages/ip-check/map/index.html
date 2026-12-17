@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>IP 出口地图 - 位置与经纬度 | IPPure</title>
+<meta name="description" content="当前出口 IP 的大致位置（城市级）地图与经纬度，多源共识定位">
+<meta name="theme-color" content="#EEF6FA">
+<link rel="icon" href="../shared/favicon.svg?v=20261208">
+<link rel="preload" href="../shared/ipc-common.css?v=59" as="style">
+<link rel="preload" href="https://jpedu.asia/frontend/shared/site-common.js" as="script">
+<link rel="preload" href="../shared/ipc-common.js?v=57" as="script">
+<script src="https://jpedu.asia/frontend/shared/site-common.js" onerror="document.write('<script src=\'../shared/site-common.js?v=1\'><\/script>')"></script>
+<script>window.SiteCommon||document.write('<script src="../shared/site-common.js?v=1"><\/script>');</script>
+<script src="../shared/ipc.boot.js?v=57"></script>
+<link rel="stylesheet" href="../shared/ipc-common.css?v=59">
+</head>
+<body>
+<div class="app-wrap">
+  <div data-view="map">
+  <header class="hero-hd">
+    <div id="ipcHead"></div>
+    <div class="pg-head">
+      <div class="pg-title">IP 出口地图</div>
+      <div class="page-sub">当前出口 IP 的大致位置（精度到城市级），坐标取多源定位共识</div>
+    </div>
+  </header>
+  <main>
+    <section class="ipc-card rv" style="--d:0s"><div class="ipc-hd"><span class="ipc-title">出口地图定位</span><span class="chip" id="coordChip">检测中</span></div><div id="mapBox" data-skel="map"></div><div class="ipc-note">地图：OpenStreetMap，标记为 IP 大致位置，精度到城市级</div></section>
+    <section class="ipc-card rv" style="--d:.05s"><div class="ipc-hd"><span class="ipc-title">定位摘要</span></div><div id="sumBox" data-skel="kv:6"></div></section>
+  </main>
+  </div>
+</div>
+<div class="toast-bar" id="ipcToast"></div>
+<script src="https://jpedu.asia/frontend/shared/site-common.js" onerror="document.write('<script src=\'../shared/site-common.js?v=1\'><\/script>')"></script>
+<script>window.SiteCommon||document.write('<script src="../shared/site-common.js?v=1"><\/script>');</script>
+<script src="../shared/ipc-common.js?v=57"></script>
+<script src="../shared/ipc-router.js?v=52"></script>
+<script>
+ipcChrome("map");reveal();
+async function run(){
+  const vsig=ipcVsig(); /* SPA 换页后本视图已卸载：在途查询的迟到回写一律停手 */
+  const ip=await ownExitIp().catch(()=> "");
+  if(vsig&&vsig.aborted)return;
+  if(!ip){$("mapBox").innerHTML="<div class='emp-note'>"+L("未测到本机出口 IP","Exit IP not measured")+"</div>";return}
+  const g=await geoMulti(ip).catch(()=>null);
+  if(vsig&&vsig.aborted)return;
+  if(!g){$("mapBox").innerHTML="<div class='emp-note'>"+L("定位数据源未返回","No geolocation data")+"</div>";return}
+  const cons=ipcConsensus(g.rows);
+  const place=[cons.country,cons.region,cons.city].filter(Boolean).join(", ");
+  $("sumBox").innerHTML=[
+    kvRow(L("出口 IP","Exit IP"),"<span class='mono'>"+escHtml(ip)+"</span>"),
+    kvRow(L("国家 / 地区","Country / region"),flagImg(cons.cc)+escHtml([cons.country,cons.region].filter(Boolean).join(" · ")||"—")),
+    kvRow(L("城市","City"),escHtml(cons.city||"—")),
+    kvRow(L("经纬度","Coordinates"),(cons.lat!=null&&cons.lon!=null)?(Number(cons.lat).toFixed(4)+", "+Number(cons.lon).toFixed(4)):"—"),
+    kvRow(L("时区","Time zone"),escHtml(cons.tz||"—")),
+    kvRow(L("共识来源","Consensus sources"),cons.agree+" / "+cons.total)
+  ].join("");
+  if(cons.lat!=null&&cons.lon!=null){
+    const la=Number(cons.lat),lo=Number(cons.lon);
+    $("coordChip").textContent=la.toFixed(4)+", "+lo.toFixed(4);
+    $("mapBox").innerHTML="<iframe id='mapFrame' class='ipc-map-frame' title='IP 位置地图'></iframe><div class='kv-row' style='margin-top:8px'><span class='kv-k'>"+flagImg(cons.cc)+escHtml(place||"—")+"</span><span class='kv-v'></span></div>";
+    const ms="https://www.openstreetmap.org/export/embed.html?bbox="+(lo-0.09)+"%2C"+(la-0.05)+"%2C"+(lo+0.09)+"%2C"+(la+0.05)+"&layer=mapnik&marker="+la+"%2C"+lo;
+    const mf=$("mapFrame");if(mf)mf.src=ms;
+  }else{
+    $("coordChip").textContent="—";
+    $("mapBox").innerHTML="<div class='emp-note'>"+L("未测到经纬度，地图无法定位","No coordinates measured")+"</div>";
+  }
+}
+if(window.IPC&&IPC.onRevisit)IPC.onRevisit(()=>run());
+run();
+</script>
+</body>
+</html>

@@ -1,0 +1,2498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+<meta name="theme-color" id="tcMeta" content="#FBF8F3">
+  <title>博客笔记</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <script src="https://jpedu.asia/frontend/shared/site-common.js" onerror="document.write('<script src=\'site-common.js\'><\/script>')"></script>
+<script>window.SiteCommon||document.write('<script src="site-common.js"><\/script>');</script>
+
+  <style>
+    :root {
+      --bg-paper: #FBF8F3;
+      --bg-card: #F4EFE6;
+      --bg-card-hover: #EFE8DC;
+      --bg-elevated: #FFFFFF;
+      --text-main: #1C1917;
+      --text-secondary: #57534E;
+      --text-muted: #78716C;
+      --border-subtle: #E7E0D3;
+      --border-strong: #D6CCBA;
+      --accent-gold: #B47824;
+      --accent-gold-bg: #FEF6E6;
+      --accent-gold-border: #E9C88B;
+      --grid-line: rgba(180, 160, 130, 0.11);
+      --book-page-bg: #FCF9F2;
+      --book-page-line: #DDD3C2;
+      --book-shadow: 0 8px 18px -5px rgba(28, 25, 23, 0.16), 0 2px 6px -2px rgba(28, 25, 23, 0.09);
+      --book-shadow-hover: 0 18px 30px -6px rgba(28, 25, 23, 0.25), 0 6px 12px -3px rgba(28, 25, 23, 0.14);
+    }
+    html.dark {
+      --bg-paper: #090D16;
+      --bg-card: #151F32;
+      --bg-card-hover: #1B273D;
+      --bg-elevated: #1B273D;
+      --text-main: #F8FAFC;
+      --text-secondary: #A1A1AA;
+      --text-muted: #71717A;
+      --border-subtle: rgba(255,255,255,0.08);
+      --border-strong: rgba(255,255,255,0.16);
+      --accent-gold: #E5A94C;
+      --accent-gold-bg: rgba(229, 169, 76, 0.14);
+      --accent-gold-border: rgba(229, 169, 76, 0.38);
+      --grid-line: rgba(255, 255, 255, 0.035);
+      --book-page-bg: #E6E0D4;
+      --book-page-line: #B8B0A0;
+      --book-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.55), 0 3px 8px -2px rgba(0, 0, 0, 0.4);
+      --book-shadow-hover: 0 20px 34px -6px rgba(0, 0, 0, 0.72), 0 6px 14px -3px rgba(0, 0, 0, 0.5);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    html, body {
+      overscroll-behavior: none;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-paper);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--text-main);
+      font-family: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .font-serif-reader {
+      font-family: 'Noto Serif SC', Georgia, 'Songti SC', serif;
+    }
+    .font-sans-reader {
+      font-family: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .paper-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .paper-card-elevated {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+    }
+    .paper-card-hover:hover {
+      background-color: var(--bg-card-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+    .pro-badge {
+      background-color: var(--accent-gold-bg);
+      color: var(--accent-gold);
+      border: 1px solid var(--accent-gold-border);
+    }
+    .gold-btn {
+      background: linear-gradient(135deg, #D4953A 0%, #B47824 100%);
+      color: #FFFDF9;
+    }
+    .gold-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    /* =====================================================================
+       1. 顶部导航栏响应式布局（杜绝固定高度溢出与文字挤压）
+       ===================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      width: 100%;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      background-color: rgba(251, 248, 243, 0.92);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    html.dark .site-header {
+      background-color: rgba(9, 13, 22, 0.92);
+    }
+    .header-inner {
+      position: relative;
+      max-width: 1152px;
+      margin: 0 auto;
+      padding: 16px 18px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+    }
+    @media (min-width: 640px) {
+      .header-inner {
+        padding: 16px 24px 12px;
+      }
+    }
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    @media (min-width: 960px) {
+      .header-brand {
+        flex: 0 1 auto;
+      }
+    }
+    .header-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      order: 4;
+      width: 100%;
+      padding-top: 8px;
+      margin-top: 2px;
+      border-top: 1px solid var(--border-subtle);
+      overflow-x: auto;
+    }
+    .header-nav button {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    @media (min-width: 960px) {
+      .header-nav {
+        order: 3;
+        width: auto;
+        padding-top: 0;
+        margin-top: 0;
+        border-top: none;
+        gap: 6px;
+      }
+    }
+    .header-brand{flex:1 1 auto;order:1;height:38px}.header-brand button{min-height:38px}
+    .header-top-actions{display:flex;align-items:center;gap:10px;order:2;margin-left:auto;flex-shrink:0}
+    .header-top-actions button{white-space:nowrap}
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      order: 3;
+      width: 100%;
+      flex-wrap: wrap;
+      max-width: 100%;
+    }
+    @media (min-width: 960px) {
+      .header-actions{order:4;width:auto;margin-left:auto}
+    }
+    .header-actions button {
+      white-space: nowrap;
+    }
+
+    /* =====================================================================
+       2. 首页“我平时使用的模型”响应式双栏与内部多列布局
+       ===================================================================== */
+    .models-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    @media (min-width: 1024px) {
+      .models-layout {
+        grid-template-columns: 54fr 46fr;
+        gap: 24px;
+      }
+    }
+    .models-left-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+    /* 第 2 行：02 高性价比执行 (2/3) + 04 图片生成 (1/3) 并排 */
+    .models-row-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+    @media (min-width: 640px) {
+      .models-row-split {
+        grid-template-columns: 2fr 1fr;
+      }
+    }
+    /* 分类内部模型小卡片网格 */
+    .model-cards-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (min-width: 640px) {
+      .model-cards-grid-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+    }
+    @media (max-width: 370px) {
+      .model-cards-grid-3 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    .model-cards-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 370px) {
+      .model-cards-grid-2 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    .model-cards-grid-1 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
+
+    /* =====================================================================
+       3. 竖版 3:4 实体书架网格（手机 2 列 / 平板 3 列 / 桌面 4 列）
+       ===================================================================== */
+    .books-shelf-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px 16px;
+      width: 100%;
+    }
+    @media (min-width: 640px) {
+      .books-shelf-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 32px 22px;
+      }
+    }
+    @media (min-width: 1024px) {
+      .books-shelf-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 36px 24px;
+      }
+    }
+
+    .book-item-group {
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      width: 100%;
+    }
+    .book-stage-outer {
+      width: 100%;
+      padding-right: 7px; /* 预留右侧书页厚度条空间，防止溢出网格 */
+      margin-bottom: 12px;
+    }
+    .book-3d-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      border-radius: 3px 10px 10px 3px;
+      box-shadow: var(--book-shadow);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      user-select: none;
+    }
+    .book-item-group:hover .book-3d-stage {
+      transform: translateY(-5px);
+      box-shadow: var(--book-shadow-hover);
+    }
+    .book-page-edges {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      right: -6px;
+      width: 7px;
+      border-radius: 0 4px 4px 0;
+      background: repeating-linear-gradient(
+        to right,
+        var(--book-page-bg) 0px,
+        var(--book-page-bg) 1.4px,
+        var(--book-page-line) 1.4px,
+        var(--book-page-line) 2.2px
+      );
+      border-top: 1px solid rgba(0, 0, 0, 0.12);
+      border-right: 1px solid rgba(0, 0, 0, 0.18);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.15);
+      z-index: 1;
+    }
+    .book-front-cover {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 3px 10px 10px 3px;
+      overflow: hidden;
+      z-index: 2;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.10), inset -1px 0 2px rgba(255, 255, 255, 0.22);
+    }
+    .book-spine-crease {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 14px;
+      z-index: 15;
+      pointer-events: none;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.24) 0%,
+        rgba(0, 0, 0, 0.08) 22%,
+        rgba(0, 0, 0, 0.26) 54%,
+        rgba(255, 255, 255, 0.32) 68%,
+        rgba(0, 0, 0, 0.04) 85%,
+        transparent 100%
+      );
+    }
+    .book-cover-sheen {
+      position: absolute;
+      inset: 0;
+      z-index: 14;
+      pointer-events: none;
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.12) 0%,
+        rgba(255, 255, 255, 0.0) 45%,
+        rgba(0, 0, 0, 0.06) 100%
+      );
+    }
+
+    /* =====================================================================
+       4. 文章详情页响应式双栏阅读器（桌面左目录右正文，手机手风琴目录）
+       ===================================================================== */
+    .reader-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+    .reader-sidebar-desktop {
+      display: none;
+    }
+    .reader-toc-mobile {
+      display: block;
+    }
+    @media (min-width: 1024px) {
+      .reader-layout {
+        grid-template-columns: 220px minmax(0, 1fr);
+        gap: 32px;
+      }
+      .reader-sidebar-desktop {
+        display: block;
+        position: sticky;
+        top: 84px;
+      }
+      .reader-toc-mobile {
+        display: none;
+      }
+    }
+
+    .reader-fade-mask {
+      mask-image: linear-gradient(to bottom, black 35%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, black 35%, transparent 100%);
+    }
+    .diamond-list li {
+      position: relative;
+      padding-left: 1.35rem;
+    }
+    .spark{width:1em;height:1em;display:inline-block;vertical-align:-.12em;flex:none}
+    .diamond-list li::before {
+      content: ""; width:.45em; height:.45em; background:var(--accent-gold); transform:rotate(45deg);
+      position: absolute;
+      left: 0;
+      top: .55em;
+    }
+
+    /* =====================================================================
+       内置完整原子化与响应式 CSS 引擎（零外部 CDN 依赖、0ms 首屏渲染）
+       ===================================================================== */
+    ul, ol { list-style: none; margin: 0; padding: 0; }
+    h1, h2, h3, h4, p, blockquote, figure { margin: 0; }
+    button, input, textarea {
+      font: inherit;
+      color: inherit;
+      background: transparent;
+      border: none;
+      margin: 0;
+    }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    svg { display: block; flex-shrink: 0; }
+
+    .block { display: block; }
+    .inline-block { display: inline-block; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .grid { display: grid; }
+    .hidden { display: none; }
+    .drop-shadow-xs { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.12)); }
+    .divide-\[var\(--border-subtle\)\] > :not([hidden]) ~ :not([hidden]) { border-color: var(--border-subtle); }
+    html.dark .dark\:bg-white\/10 { background-color: rgba(255, 255, 255, 0.10); }
+    .flex-col { flex-direction: column; }
+    .flex-row { flex-direction: row; }
+    .flex-wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1 1 0%; }
+    .flex-grow { flex-grow: 1; }
+    .flex-shrink, .shrink { flex-shrink: 1; }
+    .shrink-0 { flex-shrink: 0; }
+    .items-start { align-items: flex-start; }
+    .items-center { align-items: center; }
+    .items-end { align-items: flex-end; }
+    .justify-start { justify-content: flex-start; }
+    .justify-center { justify-content: center; }
+    .justify-end { justify-content: flex-end; }
+    .justify-between { justify-content: space-between; }
+    .self-start { align-self: flex-start; }
+
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .fixed { position: fixed; }
+    .sticky { position: sticky; }
+    .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+    .bottom-5 { bottom: 1.25rem; }
+    .right-5 { right: 1.25rem; }
+    .z-10 { z-index: 10; }
+    .z-40 { z-index: 40; }
+    .z-50 { z-index: 50; }
+
+    .min-h-screen { min-height: 100vh; }
+    .min-w-0 { min-width: 0px; }
+    .w-full { width: 100%; }
+    .h-full { height: 100%; }
+    .w-3\.5 { width: 0.875rem; }
+    .h-3\.5 { height: 0.875rem; }
+    .w-4 { width: 1rem; }
+    .h-4 { height: 1rem; }
+    .w-6 { width: 1.5rem; }
+    .w-7 { width: 1.75rem; }
+    .w-8 { width: 2rem; }
+    .h-8 { height: 2rem; }
+    .h-9 { height: 2.25rem; }
+    .w-10 { width: 2.5rem; }
+    .h-11 { height: 2.75rem; }
+    .w-14 { width: 3.5rem; }
+    .w-16 { width: 4rem; }
+    .w-\[76px\] { width: 76px; }
+    .max-w-lg { max-width: 32rem; }
+    .max-w-6xl { max-width: 72rem; }
+    .max-w-\[180px\] { max-width: 180px; }
+    .max-w-\[90vw\] { max-width: 90vw; }
+    .max-h-\[90vh\] { max-height: 90vh; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .mx-3 { margin-left: 0.75rem; margin-right: 0.75rem; }
+
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mt-1 { margin-top: 0.25rem; }
+    .mt-1\.5 { margin-top: 0.375rem; }
+    .mt-2 { margin-top: 0.5rem; }
+    .mt-3 { margin-top: 0.75rem; }
+    .mt-3\.5 { margin-top: 0.875rem; }
+    .mt-4 { margin-top: 1rem; }
+    .mt-5 { margin-top: 1.25rem; }
+    .mt-6 { margin-top: 1.5rem; }
+    .mt-12 { margin-top: 3rem; }
+    .mb-1 { margin-bottom: 0.25rem; }
+    .mb-1\.5 { margin-bottom: 0.375rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
+    .mb-2\.5 { margin-bottom: 0.625rem; }
+    .mb-3 { margin-bottom: 0.75rem; }
+    .mb-5 { margin-bottom: 1.25rem; }
+    .mb-6 { margin-bottom: 1.5rem; }
+    .mb-8 { margin-bottom: 2rem; }
+    .mb-14 { margin-bottom: 3.5rem; }
+
+    .p-0\.5 { padding: 0.125rem; }
+    .p-1\.5 { padding: 0.375rem; }
+    .p-2 { padding: 0.5rem; }
+    .p-2\.5 { padding: 0.625rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-3\.5 { padding: 0.875rem; }
+    .p-4 { padding: 1rem; }
+    .p-5 { padding: 1.25rem; }
+    .p-6 { padding: 1.5rem; }
+    .p-10 { padding: 2.5rem; }
+    .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .py-0\.2 { padding-top: 0.08rem; padding-bottom: 0.08rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .py-3\.5 { padding-top: 0.875rem; padding-bottom: 0.875rem; }
+    .py-6 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+    .py-8 { padding-top: 2rem; padding-bottom: 2rem; }
+    .pt-0\.5 { padding-top: 0.125rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .pt-2\.5 { padding-top: 0.625rem; }
+    .pt-3 { padding-top: 0.75rem; }
+    .pb-3\.5 { padding-bottom: 0.875rem; }
+    .pb-5 { padding-bottom: 1.25rem; }
+    .pb-6 { padding-bottom: 1.5rem; }
+    .pl-1 { padding-left: 0.25rem; }
+
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-3\.5 { gap: 0.875rem; }
+    .gap-4 { gap: 1rem; }
+    .gap-x-2\.5 { column-gap: 0.625rem; }
+    .gap-y-1 { row-gap: 0.25rem; }
+
+    .space-y-1 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.25rem; }
+    .space-y-1\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.375rem; }
+    .space-y-2\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.625rem; }
+    .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.75rem; }
+    .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
+    .space-y-5 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.25rem; }
+    .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.5rem; }
+    .space-y-8 > :not([hidden]) ~ :not([hidden]) { margin-top: 2rem; }
+    .space-y-12 > :not([hidden]) ~ :not([hidden]) { margin-top: 3rem; }
+    .divide-y > :not([hidden]) ~ :not([hidden]) { border-top: 1px solid var(--border-subtle); }
+
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+
+    .rounded { border-radius: 0.25rem; }
+    .rounded-md { border-radius: 0.375rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-full { border-radius: 9999px; }
+
+    .border { border: 1px solid var(--border-subtle); }
+    .border-2 { border: 2px solid var(--accent-gold-border); }
+    .border-t { border-top: 1px solid var(--border-subtle); }
+    .border-b { border-bottom: 1px solid var(--border-subtle); }
+    .border-l-3 { border-left: 3px solid var(--accent-gold); }
+    .border-dashed { border-style: dashed; }
+    .border-\[var\(--border-subtle\)\] { border-color: var(--border-subtle); }
+    .border-\[var\(--border-strong\)\] { border-color: var(--border-strong); }
+    .border-\[var\(--accent-gold\)\] { border-color: var(--accent-gold); }
+    .border-\[var\(--accent-gold-border\)\] { border-color: var(--accent-gold-border); }
+    .border-emerald-500\/20 { border-color: rgba(16, 185, 129, 0.22); }
+    .border-amber-500\/20 { border-color: rgba(245, 158, 11, 0.22); }
+
+    .bg-\[var\(--bg-card\)\] { background-color: var(--bg-card); }
+    .bg-\[var\(--bg-elevated\)\] { background-color: var(--bg-elevated); }
+    .bg-\[var\(--bg-paper\)\]\/60, .bg-\[var\(--bg-paper\)\]\/70 { background-color: var(--bg-paper); }
+    .bg-amber-400\/80 { background-color: rgba(251, 191, 36, 0.85); }
+    .bg-amber-500\/5 { background-color: rgba(245, 158, 11, 0.06); }
+    .bg-amber-500\/10 { background-color: rgba(245, 158, 11, 0.10); }
+    .bg-amber-500\/15 { background-color: rgba(245, 158, 11, 0.15); }
+    .bg-emerald-500\/5 { background-color: rgba(16, 185, 129, 0.06); }
+    .bg-emerald-500\/10 { background-color: rgba(16, 185, 129, 0.12); }
+    .bg-stone-500\/10, .bg-stone-500\/15 { background-color: rgba(120, 113, 108, 0.12); }
+    .bg-black\/5 { background-color: rgba(0, 0, 0, 0.05); }
+    .bg-black\/50 { background-color: rgba(0, 0, 0, 0.55); }
+    .bg-stone-900 { background-color: #1C1917; }
+
+    .text-\[9px\] { font-size: 9px; }
+    .text-\[10px\] { font-size: 10px; }
+    .text-\[11px\] { font-size: 11px; }
+    .text-xs { font-size: 0.75rem; line-height: 1.125rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.35rem; }
+    .text-base { font-size: 1rem; line-height: 1.65rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.65rem; }
+    .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+    .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+
+    .font-normal { font-weight: 400; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+    .leading-none { line-height: 1; }
+    .leading-tight { line-height: 1.28; }
+    .leading-snug { line-height: 1.4; }
+    .leading-relaxed { line-height: 1.68; }
+    .leading-8 { line-height: 1.95rem; }
+    .leading-9 { line-height: 2.25rem; }
+
+    .tracking-tight { letter-spacing: -0.02em; }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .uppercase { text-transform: uppercase; }
+    .underline { text-decoration: underline; }
+    .underline-offset-8 { text-underline-offset: 6px; }
+    .decoration-2 { text-decoration-thickness: 2px; }
+    .decoration-\[var\(--accent-gold\)\] { text-decoration-color: var(--accent-gold); }
+
+    .text-left { text-align: left; }
+    .text-center { text-align: center; }
+    .text-\[var\(--text-main\)\] { color: var(--text-main); }
+    .text-\[var\(--text-secondary\)\] { color: var(--text-secondary); }
+    .text-\[var\(--text-muted\)\] { color: var(--text-muted); }
+    .text-\[var\(--accent-gold\)\] { color: var(--accent-gold); }
+    .text-emerald-700 { color: #047857; }
+    .text-amber-700 { color: #B45309; }
+    .text-amber-600 { color: #D97706; }
+    .text-amber-400 { color: #FBBF24; }
+    .text-stone-100 { color: #F5F5F4; }
+    .text-stone-900 { color: #1C1917; }
+    html.dark .dark\:text-emerald-400 { color: #34D399; }
+    html.dark .dark\:text-amber-400 { color: #FBBF24; }
+
+    .truncate {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .break-words {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+    .break-all { word-break: break-all; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-y-auto { overflow-y: auto; }
+    .-rotate-3 { transform: rotate(-3deg); }
+
+    /* 响应式断点 sm (>=640px) */
+    @media (min-width: 640px) {
+      .sm\:inline { display: inline; }
+      .sm\:inline-flex { display: inline-flex; }
+      .sm\:flex-row { flex-direction: row; }
+      .sm\:items-center { align-items: center; }
+      .sm\:items-end { align-items: flex-end; }
+      .sm\:self-auto { align-self: auto; }
+      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm\:w-8 { width: 2rem; }
+      .sm\:h-9 { height: 2.25rem; }
+      .sm\:w-16 { width: 4rem; }
+      .sm\:w-64 { width: 16rem; }
+      .sm\:w-\[108px\] { width: 108px; }
+      .sm\:p-2 { padding: 0.5rem; }
+      .sm\:p-3 { padding: 0.75rem; }
+      .sm\:p-4 { padding: 1rem; }
+      .sm\:p-6 { padding: 1.5rem; }
+      .sm\:p-7 { padding: 1.75rem; }
+      .sm\:p-8 { padding: 2rem; }
+      .sm\:px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+      .sm\:px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+      .sm\:px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+      .sm\:px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+      .sm\:py-10 { padding-top: 2.5rem; padding-bottom: 2.5rem; }
+      .sm\:mb-10 { margin-bottom: 2.5rem; }
+      .sm\:mb-16 { margin-bottom: 4rem; }
+      .sm\:gap-2 { gap: 0.5rem; }
+      .sm\:gap-6 { gap: 1.5rem; }
+      .sm\:text-\[13px\] { font-size: 13px; }
+      .sm\:text-sm { font-size: 0.875rem; line-height: 1.35rem; }
+      .sm\:text-lg { font-size: 1.125rem; line-height: 1.65rem; }
+      .sm\:text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+      .sm\:text-2xl { font-size: 1.5rem; line-height: 2rem; }
+      .sm\:text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+    }
+
+    /* 响应式断点 md (>=768px) */
+    @media (min-width: 768px) {
+      .md\:flex { display: flex; }
+      .md\:flex-row { flex-direction: row; }
+      .md\:items-center { align-items: center; }
+      .md\:justify-end { justify-content: flex-end; }
+      .md\:p-10 { padding: 2.5rem; }
+      .md\:text-\[15px\] { font-size: 15px; line-height: 1.45; }
+      .md\:text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+    }
+
+    /* 响应式断点 lg (>=1024px) */
+    @media (min-width: 1024px) {
+      .lg\:inline-flex { display: inline-flex; }
+      .lg\:max-w-\[320px\] { max-width: 320px; }
+    }
+
+
+    .shadow-xs { box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); }
+    .shadow-sm { box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.08), 0 1px 2px -1px rgba(0, 0, 0, 0.06); }
+    .shadow-md { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.08); }
+    .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.12), 0 4px 6px -4px rgba(0, 0, 0, 0.08); }
+    .shadow-2xl { box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.28); }
+    .ring-1 { box-shadow: 0 0 0 1px rgba(180, 120, 36, 0.35); }
+    .backdrop-blur-xs { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+    .transition-all { transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, opacity 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease; }
+    .transition-colors { transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease; }
+    .transition-opacity { transition: opacity 0.15s ease; }
+    .transition-transform { transition: transform 0.2s ease; }
+    .cursor-pointer { cursor: pointer; }
+    .select-none { user-select: none; }
+    .focus\:outline-none:focus { outline: none; }
+    .focus\:border-\[var\(--accent-gold\)\]:focus { border-color: var(--accent-gold); }
+    .hover\:underline:hover { text-decoration: underline; }
+    .hover\:opacity-90:hover { opacity: 0.9; }
+    .hover\:text-\[var\(--text-main\)\]:hover { color: var(--text-main); }
+    .hover\:text-\[var\(--accent-gold\)\]:hover { color: var(--accent-gold); }
+    .hover\:border-\[var\(--border-strong\)\]:hover { border-color: var(--border-strong); }
+    .hover\:border-\[var\(--accent-gold\)\]:hover { border-color: var(--accent-gold); }
+    .hover\:bg-\[var\(--bg-elevated\)\]:hover { background-color: var(--bg-elevated); }
+    .hover\:bg-\[var\(--bg-card\)\]\/50:hover { background-color: var(--bg-card); }
+    .group:hover .group-hover\:text-\[var\(--accent-gold\)\] { color: var(--accent-gold); }
+    .group:hover .group-hover\:-rotate-6 { transform: rotate(-6deg); }
+    @media (min-width: 640px) {
+      .sm\:space-y-14 > :not([hidden]) ~ :not([hidden]) { margin-top: 3.5rem; }
+    }
+
+    *::-webkit-scrollbar{display:none}
+
+    /* 主题面板与语言接线（实现委托公共件 site-common，本站只留样式接线） */
+    html.ipc-lock,body.ipc-lock{overflow:hidden}
+    .site-header:has(.theme-popover-panel.open){z-index:100;background:transparent;border-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+    body.ipc-lock .header-brand [data-i18n="brand"]{color:#F8FAFC}
+    .ipc-backdrop{position:fixed;inset:0;z-index:98;background:rgba(15,23,42,.82);opacity:0;pointer-events:none}
+    .ipc-backdrop.open{opacity:1;pointer-events:auto}
+    html.dark .ipc-backdrop{background:rgba(3,7,18,.9)}
+    .theme-popover-panel{position:absolute;top:64px;right:18px;width:min(360px,calc(100vw - 24px));background:rgba(255,255,255,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.9);border-radius:22px;padding:14px;box-shadow:0 20px 40px -10px rgba(15,23,42,.18);z-index:101;opacity:0;pointer-events:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+@media (max-width:640px){.theme-popover-panel{width:calc(100vw - 36px)}}
+    html.dark .theme-popover-panel{background:rgba(21,31,50,.94);border-color:rgba(255,255,255,.12)}
+    @media (min-width:640px){.theme-popover-panel{right:24px}}
+    .theme-popover-panel.open{opacity:1;pointer-events:auto}
+    .panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 4px}
+    .panel-title{font-size:12px;font-weight:800;color:var(--text-main)}
+    .panel-hint{font-size:11px;font-weight:500;color:var(--text-secondary)}
+    .theme-swatch-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+    .swatch-item{min-width:0;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:rgba(248,250,252,.75);border:1.5px solid transparent;cursor:pointer;user-select:none;-webkit-touch-callout:none}
+    html.dark .swatch-item{background:rgba(30,41,59,.75)}
+    .swatch-item.active,.swatch-item.sliding-hover{background:var(--accent-gold-bg);border-color:var(--accent-gold);transform:scale(1.04);box-shadow:0 6px 16px -4px rgba(15,23,42,.25)}
+    html.dark .swatch-item.active,html.dark .swatch-item.sliding-hover{background:rgba(30,41,59,.75)}
+    .swatch-orb{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:inset 0 1px 3px rgba(255,255,255,.6),0 2px 5px rgba(15,23,42,.1)}
+    .swatch-label{font-size:11.5px;font-weight:600;color:var(--text-main);white-space:nowrap;pointer-events:none}
+    .lang-pill-btn{display:inline-flex;align-items:center;gap:7px;height:38px;min-height:38px;padding:0 16px;border-radius:999px;background:var(--bg-elevated);border:1px solid var(--border-subtle);box-shadow:0 6px 20px rgba(15,23,42,.06),0 2px 6px rgba(15,23,42,.03);font-size:13.5px;font-weight:600;letter-spacing:.5px;cursor:pointer}
+    .lang-pill-btn svg{width:18px;height:18px;flex:none;stroke:var(--accent-gold);fill:none;stroke-width:1.9}
+    #theme-toggle-btn{touch-action:none;position:relative;z-index:102;width:38px;height:38px;min-width:38px;min-height:38px;padding:0;border-radius:50%;background:var(--bg-elevated);border:1px solid var(--border-subtle);box-shadow:0 6px 20px rgba(15,23,42,.06),0 2px 6px rgba(15,23,42,.03);display:inline-flex;align-items:center;justify-content:center;color:var(--text-main)}
+    #theme-toggle-btn svg{width:19px;height:19px}
+    /* 纯黑态 black：独立标记 data-mode="black"（同时带 dark 类共用深色卡面），关掉 body 网格渐变罩，只剩 #000000 底 */
+    html[data-mode="black"]{--bg-paper:#000000;--bg-card:#1C1C1E;--bg-card-hover:#2C2C2E;--bg-elevated:#2C2C2E;--text-main:#FFFFFF;--text-secondary:#8D8D93;--border-subtle:#38383A;--border-strong:#38383A}
+    html[data-mode="black"] .theme-popover-panel{background:#1C1C1E;border:1px solid #38383A}
+    html[data-mode="black"] .theme-popover-panel .swatch-item,html[data-mode="black"] .theme-popover-panel .swatch-item.active{background:#2C2C2E}
+    html[data-mode="black"] body{background-color:#000000;background-image:none}
+/* 长按禁原生复制面板（ken 定版）：控件层全局，正文与输入区不列 */
+button,a,[role="button"],summary,label,select,[onclick]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+@media (max-width:860px){button{min-height:40px}footer a,footer button{display:inline-flex;align-items:center;min-height:40px}#theme-toggle-btn{min-width:38px;min-height:38px}.lang-pill-btn{min-height:38px}}
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-200/60 dark:selection:bg-amber-700/40">
+
+  <!-- 顶部全局导航栏 -->
+  <header class="site-header">
+    <div class="header-inner">
+      <!-- 左侧品牌：立体黄色小书本图标 + 博客笔记 + 胶囊 + 文章页桌面面包屑 -->
+      <div class="header-brand">
+        <button type="button" onclick="navigateTo('/')" class="flex items-center gap-2 text-left group focus:outline-none shrink-0">
+          <!-- 微倾立体黄色小书本 Logo -->
+          <span class="relative w-7 h-8 sm:w-8 sm:h-9 flex items-center justify-center shrink-0 transition-transform group-hover:-rotate-6 -rotate-3">
+            <svg class="w-full h-full drop-shadow-xs" viewBox="0 0 36 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M8 6H31C32.6569 6 34 7.34315 34 9V34C34 35.6569 32.6569 37 31 37H7C5.89543 37 5 36.1046 5 35V9C5 7.34315 6.34315 6 8 6Z" fill="#FFFDF9" stroke="#574326" stroke-width="1.6"/>
+              <line x1="31.5" y1="8" x2="31.5" y2="35" stroke="#D6CBB8" stroke-width="1"/>
+              <path d="M5 4.5C5 3.67157 5.67157 3 6.5 3H27.5C29.433 3 31 4.567 31 6.5V31.5C31 33.433 29.433 35 27.5 35H6.5C5.67157 35 5 34.3284 5 33.5V4.5Z" fill="#FACC15" stroke="#422006" stroke-width="1.6"/>
+              <line x1="9.2" y1="3.8" x2="9.2" y2="34.2" stroke="#A16207" stroke-width="1.2" stroke-opacity="0.65"/>
+              <circle cx="20" cy="16.5" r="5.5" fill="#FEF08A" stroke="#422006" stroke-width="1.3"/>
+              <circle cx="18.3" cy="15.5" r="0.9" fill="#422006"/>
+              <circle cx="21.7" cy="15.5" r="0.9" fill="#422006"/>
+              <path d="M18.2 18C19 19 21 19 21.8 18" stroke="#422006" stroke-width="1.2" stroke-linecap="round"/>
+              <line x1="14" y1="26.5" x2="26" y2="26.5" stroke="#422006" stroke-width="1.4" stroke-linecap="round"/>
+              <line x1="16" y1="29.5" x2="24" y2="29.5" stroke="#A16207" stroke-width="1.2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="font-bold text-base sm:text-lg tracking-tight text-[var(--text-main)] whitespace-nowrap" data-i18n="brand">博客笔记</span>
+          <span id="header-domain-badge" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--bg-card)] border border-dashed border-[var(--border-strong)] text-[var(--text-secondary)] whitespace-nowrap">
+            blog <span class="text-[var(--accent-gold)]">✦</span> jpedu <span class="text-[var(--accent-gold)]">✦</span> asia
+          </span>
+        </button>
+        <div id="header-breadcrumb" class="hidden md:flex items-center gap-1.5 text-xs text-[var(--text-muted)] min-w-0 truncate"></div>
+      </div>
+
+      <!-- 中间主导航（在首页/列表页显示，窄屏自动排在第二行居中；在文章详情页自动隐藏） -->
+      <nav id="header-main-nav" class="header-nav" aria-label="主导航">
+        <button type="button" id="nav-home" onclick="navigateTo('/')" class="px-2.5 py-1 text-xs sm:text-sm font-medium rounded-md transition-colors" data-i18n="navHome">首页</button>
+        <button type="button" id="nav-articles" onclick="navigateTo('/articles')" class="px-2.5 py-1 text-xs sm:text-sm font-medium rounded-md transition-colors" data-i18n="navOrig">原创</button>
+        <button type="button" id="nav-curated" onclick="navigateTo('/curated')" class="px-2.5 py-1 text-xs sm:text-sm font-medium rounded-md transition-colors" data-i18n="navCur">精选收录</button>
+        <button type="button" id="nav-routes" onclick="navigateTo('/routes')" class="px-2.5 py-1 text-xs sm:text-sm font-medium rounded-md transition-colors inline-flex items-center gap-1" title="查看 blog.jpedu.asia 全站路由索引">
+          <span data-i18n="navRoutes">全站路由</span>
+          <span id="nav-routes-count" class="text-[10px] px-1.5 py-0.2 rounded-full pro-badge font-semibold"></span>
+        </button>
+      </nav>
+
+      <!-- 右侧功能按钮区 -->
+      <div class="header-top-actions">
+        <button type="button" id="langBtn" class="lang-pill-btn paper-card text-[var(--text-main)]" aria-label="切换语言 / Switch language"></button>
+        <button type="button" id="theme-toggle-btn" class="p-1.5 sm:p-2 rounded-lg paper-card hover:border-[var(--border-strong)] text-[var(--text-secondary)]" title="单击切换三态，长按滑动选 12 色主题" aria-label="切换三态模式，长按选择主题"><svg id="theme-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></svg></button>
+        <div class="theme-popover-panel" id="themePopover"><div class="panel-header"><span class="panel-title" id="panelTitle">12色弥散主题</span><span class="panel-hint" id="panelHint">长按滑动或点击选择</span></div><div class="theme-swatch-grid" id="themeSwatchGrid"></div></div>
+      </div>
+      <div class="header-actions">
+        <button type="button" onclick="openModal('submit')" class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-medium paper-card hover:border-[var(--border-strong)] text-[var(--text-main)]">
+          <svg class="w-3.5 h-3.5 text-[var(--text-secondary)] hidden sm:inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+          </svg>
+          <span data-i18n="submit">投稿</span>
+        </button>
+        <button type="button" onclick="openModal('login')" id="header-login-btn" class="px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-medium paper-card hover:border-[var(--border-strong)] text-[var(--text-main)]" data-i18n="login">登录
+        </button>
+        <button type="button" onclick="openModal('pro')" id="header-pro-btn" class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold gold-btn shadow-xs">
+          <svg class="spark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>
+          <span id="header-pro-text" data-i18n="pro">订阅 Pro</span>
+        </button>
+      </div>
+    </div>
+  </header>
+  <div class="ipc-backdrop"></div>
+
+  <!-- 主视图容器 -->
+  <main id="app-main" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10"></main>
+
+  <!-- 全局页脚 -->
+  <footer class="border-t border-[var(--border-subtle)] py-8 mt-12 bg-[var(--bg-paper)]/60">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--text-muted)]">
+      <div class="flex items-center gap-2">
+        <span class="text-[var(--accent-gold)] font-bold">✦</span>
+        <span class="font-medium text-[var(--text-secondary)]" data-i18n="brand">博客笔记</span>
+        <span>·</span>
+        <a href="https://blog.jpedu.asia/" target="_blank" rel="noopener noreferrer" class="underline hover:text-[var(--text-main)]">blog.jpedu.asia ↗</a>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-4">
+        <button type="button" onclick="navigateTo('/')" class="hover:text-[var(--text-main)]" data-i18n="navHome">首页</button>
+        <button type="button" onclick="navigateTo('/articles')" class="hover:text-[var(--text-main)]" id="foot-orig"></button>
+        <button type="button" onclick="navigateTo('/curated')" class="hover:text-[var(--text-main)]" id="foot-cur"></button>
+        <button type="button" onclick="navigateTo('/routes')" class="hover:text-[var(--text-main)]" id="foot-routes"></button>
+        <a href="https://book.oiloil.org/" target="_blank" rel="noopener noreferrer" class="hover:text-[var(--text-main)]">精选出处 · Oil Book ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 全局模态弹窗容器 -->
+  <div id="modal-backdrop" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4" onclick="handleBackdropClick(event)">
+    <div id="modal-content" class="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl paper-card-elevated shadow-2xl border border-[var(--border-strong)]" onclick="event.stopPropagation()"></div>
+  </div>
+
+  <!-- 轻提示 Toast -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-stone-900 text-stone-100 text-xs font-medium shadow-lg flex items-center gap-2 max-w-[90vw]">
+    <span class="text-amber-400 shrink-0"><svg class="spark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg></span>
+    <span id="toast-message" class="truncate"></span>
+  </div>
+
+  <script src="data/articles.js?v=20261127"></script>
+  <script src="data/roles.js?v=20261117"></script>
+  <script>
+    // =========================================================================
+    // 1. 全站核心数据源 — 内容为本站现有文章与分工数据（data/articles.js + data/roles.js），结构按新版 UI 的数据契约组装
+    // =========================================================================
+    const OIL_BOOK_DATA = Object.assign({}, window.BLOG_ARTICLES, window.BLOG_ROLES);
+    const SPARK = '<svg class="spark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>';
+
+    // =========================================================================
+    // 2. 应用全局状态 (STATE)
+    // =========================================================================
+    const state = {
+      currentRoute: "/",          // '/', '/articles', '/curated', '/routes', '/articles/<slug>'
+      activeModelId: "muse",
+      originalFilterCat: "all",
+      originalSearch: "",
+      curatedFilterCat: "all",
+      curatedSearch: "",
+      readerFont: "sans",         // 'sans' | 'serif'
+      readerSize: "md",           // 'sm' | 'md' | 'lg'
+      mobileTocOpen: false,       // 手机端文章目录折叠状态
+      proUnlocked: false,         // 用户可在 Pro 弹窗中一键开启“体验 Pro 已解锁全文态”
+      loggedInUser: null,         // 登录状态
+      activeModal: null,          // null | 'submit' | 'login' | 'pro'
+      submitTab: "选题建议",
+      submitDraft: "",
+      feedbackTag: "很有启发",
+      feedbackText: "",
+      audioPlayingSlug: null,
+      audioProgressSec: 0,
+      countdownSec: 12 * 86400 + 22 * 3600 + 54 * 60 + 32 // 12 天 22:54:32
+    };
+
+    let audioTimer = null;
+    let countdownTimer = null;
+
+    // =========================================================================
+    // 3. 竖版 3:4 实体书封面生成器 (自适应等比缩放 SVG，任何屏幕尺寸零文字溢出)
+    // =========================================================================
+    function renderVerticalPublicationSVG(art) {
+      const lines = art.coverLines || [art.title.slice(0, 6), art.title.slice(6, 12), "博客笔记"];
+      const l1 = lines[0] || "";
+      const l2 = lines[1] || "";
+      const l3 = lines[2] || "";
+      const style = art.coverStyle || "warm-yellow-wave";
+
+      if (style === "warm-yellow-wave") {
+        return `
+          <svg class="w-full h-full block" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid meet" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="300" height="400" fill="#F5E1A4"/>
+            <rect x="20" y="18" width="260" height="364" rx="4" stroke="#785A28" stroke-width="0.9" stroke-opacity="0.35"/>
+            <text x="34" y="44" fill="#5C4018" font-size="9.5" font-weight="700" letter-spacing="0.14em">博客笔记 · FIELD GUIDE</text>
+            <text x="34" y="102" fill="#1F1916" font-size="25" font-weight="900">${l1}</text>
+            <text x="34" y="140" fill="#1F1916" font-size="25" font-weight="900">${l2}</text>
+            <path d="M34 154 Q 68 146, 102 154 T 170 154 T 236 154" fill="none" stroke="#D93829" stroke-width="3.6" stroke-linecap="round"/>
+            <text x="34" y="184" fill="#5C4018" font-size="15" font-weight="700">${l3}</text>
+            <g stroke="#2B5B84" stroke-width="1.1" opacity="0.72">
+              <path d="M20 265 Q 95 230, 165 265 T 280 255"/>
+              <path d="M20 285 Q 95 250, 165 285 T 280 275"/>
+              <path d="M20 305 Q 95 270, 165 305 T 280 295"/>
+              <path d="M20 325 Q 95 290, 165 325 T 280 315"/>
+              <path d="M20 345 Q 95 310, 165 345 T 280 335"/>
+              <line x1="55" y1="252" x2="35" y2="355"/>
+              <line x1="105" y1="248" x2="90" y2="355"/>
+              <line x1="155" y1="262" x2="150" y2="355"/>
+              <line x1="205" y1="258" x2="215" y2="355"/>
+              <line x1="255" y1="252" x2="270" y2="355"/>
+            </g>
+            <rect x="34" y="352" width="68" height="18" rx="3" fill="#1F1916"/>
+            <text x="43" y="364" fill="#F5E1A4" font-size="9" font-weight="700" letter-spacing="0.12em">博客笔记</text>
+          </svg>
+        `;
+      } else if (style === "charcoal-vintage") {
+        return `
+          <svg class="w-full h-full block" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid meet" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="300" height="400" fill="#1C1917"/>
+            <rect x="22" y="20" width="256" height="360" rx="4" stroke="#D4A359" stroke-width="1.5"/>
+            <rect x="28" y="26" width="244" height="348" rx="2" stroke="#D4A359" stroke-width="0.7" stroke-opacity="0.6"/>
+            <circle cx="38" cy="36" r="3.5" fill="#D4A359"/>
+            <circle cx="262" cy="36" r="3.5" fill="#D4A359"/>
+            <circle cx="38" cy="364" r="3.5" fill="#D4A359"/>
+            <circle cx="262" cy="364" r="3.5" fill="#D4A359"/>
+            <text x="150" y="56" text-anchor="middle" fill="#D4A359" font-size="8.5" font-weight="700" letter-spacing="0.16em">PRODUCT &amp; MONETIZATION</text>
+            <circle cx="150" cy="142" r="44" stroke="#D4A359" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <polygon points="150,108 180,158 120,158" fill="none" stroke="#F59E0B" stroke-width="1.8"/>
+            <text x="150" y="236" text-anchor="middle" fill="#FAF8F5" font-size="23" font-weight="900">${l1}</text>
+            <text x="150" y="270" text-anchor="middle" fill="#FDE68A" font-size="23" font-weight="900">${l2}</text>
+            <text x="150" y="304" text-anchor="middle" fill="#D6D3D1" font-size="14.5" font-weight="600">${l3}</text>
+            <text x="150" y="354" text-anchor="middle" fill="#D4A359" font-size="9.5" font-weight="700" letter-spacing="0.2em">✦ 博客笔记 ✦</text>
+          </svg>
+        `;
+      } else if (style === "parchment-blueprint") {
+        return `
+          <svg class="w-full h-full block" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid meet" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="300" height="400" fill="#EFE7DA"/>
+            <g stroke="#57534E" stroke-width="0.9" opacity="0.45">
+              <line x1="22" y1="36" x2="278" y2="36"/>
+              <line x1="40" y1="26" x2="60" y2="56"/>
+              <line x1="90" y1="26" x2="110" y2="56"/>
+              <line x1="140" y1="26" x2="160" y2="56"/>
+              <line x1="190" y1="26" x2="210" y2="56"/>
+              <line x1="240" y1="26" x2="260" y2="56"/>
+            </g>
+            <text x="32" y="84" fill="#78716C" font-size="9.5" font-weight="700" letter-spacing="0.14em">博客笔记 · ARCHITECTURE</text>
+            <text x="32" y="126" fill="#1C1917" font-size="24" font-weight="900">${l1}</text>
+            <text x="32" y="162" fill="#1C1917" font-size="24" font-weight="900">${l2}</text>
+            <text x="32" y="194" fill="#B45309" font-size="13" font-weight="700" font-family="monospace">${l3}</text>
+            <g stroke="#334155" stroke-width="1.1" opacity="0.72">
+              <ellipse cx="155" cy="285" rx="78" ry="36"/>
+              <ellipse cx="155" cy="285" rx="58" ry="24"/>
+              <ellipse cx="155" cy="285" rx="36" ry="13"/>
+              <ellipse cx="155" cy="285" rx="36" ry="60"/>
+              <line x1="68" y1="285" x2="242" y2="285" stroke-dasharray="3 3"/>
+              <line x1="155" y1="218" x2="155" y2="352" stroke-dasharray="3 3"/>
+            </g>
+            <text x="32" y="372" fill="#44403C" font-size="10" font-weight="700" letter-spacing="0.14em">博客笔记</text>
+          </svg>
+        `;
+      } else if (style === "teal-hyperbolic") {
+        return `
+          <svg class="w-full h-full block" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid meet" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="300" height="400" fill="#1F4E4B"/>
+            <text x="32" y="44" fill="#A7F3D0" font-size="9.5" font-weight="700" letter-spacing="0.16em">博客笔记 · PRACTICAL</text>
+            <text x="32" y="96" fill="#ECFDF5" font-size="24" font-weight="900">${l1}</text>
+            <text x="32" y="134" fill="#FDE047" font-size="24" font-weight="900">${l2}</text>
+            <text x="32" y="166" fill="#A7F3D0" font-size="13.5" font-weight="700" font-family="monospace">${l3}</text>
+            <rect x="32" y="194" width="236" height="114" rx="4" fill="#163B39" stroke="#6EE7B7" stroke-width="1"/>
+            <g stroke="#FACC15" stroke-width="1.15" opacity="0.85">
+              <line x1="42" y1="202" x2="258" y2="300"/>
+              <line x1="82" y1="202" x2="218" y2="300"/>
+              <line x1="122" y1="202" x2="178" y2="300"/>
+              <line x1="150" y1="202" x2="150" y2="300"/>
+              <line x1="178" y1="202" x2="122" y2="300"/>
+              <line x1="218" y1="202" x2="82" y2="300"/>
+              <line x1="258" y1="202" x2="42" y2="300"/>
+            </g>
+            <line x1="32" y1="336" x2="268" y2="336" stroke="#6EE7B7" stroke-width="0.8" stroke-opacity="0.4"/>
+            <line x1="32" y1="352" x2="220" y2="352" stroke="#6EE7B7" stroke-width="0.8" stroke-opacity="0.4"/>
+          </svg>
+        `;
+      } else {
+        return `
+          <svg class="w-full h-full block" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid meet" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="300" height="400" fill="#3B4D5E"/>
+            <text x="32" y="44" fill="#CBD5E1" font-size="10" font-weight="700" letter-spacing="0.16em">博客笔记</text>
+            <text x="32" y="100" fill="#F8FAFC" font-size="24" font-weight="900">${l1}</text>
+            <text x="32" y="138" fill="#FDE047" font-size="24" font-weight="900">${l2}</text>
+            <path d="M32 152 Q 82 144, 132 152 T 232 152" fill="none" stroke="#FACC15" stroke-width="3" stroke-linecap="round"/>
+            <text x="32" y="182" fill="#E2E8F0" font-size="15.5" font-weight="700">${l3}</text>
+            <g stroke="#94A3B8" stroke-width="1.1" opacity="0.75">
+              <line x1="48" y1="260" x2="118" y2="295"/>
+              <line x1="118" y1="295" x2="195" y2="255"/>
+              <line x1="195" y1="255" x2="252" y2="310"/>
+              <line x1="118" y1="295" x2="155" y2="345"/>
+              <line x1="155" y1="345" x2="252" y2="310"/>
+              <circle cx="48" cy="260" r="4.5" fill="#FDE047"/>
+              <circle cx="118" cy="295" r="5.5" fill="#F8FAFC"/>
+              <circle cx="195" cy="255" r="5" fill="#FDE047"/>
+              <circle cx="252" cy="310" r="4.5" fill="#F8FAFC"/>
+              <circle cx="155" cy="345" r="4.5" fill="#FDE047"/>
+            </g>
+          </svg>
+        `;
+      }
+    }
+
+    // 渲染 3D 竖版实体书本封皮组件 (纯矢量等比自适应，杜绝外链裂图或 alt 溢出)
+    function renderPhysicalBookCover(art) {
+      return `
+        <div class="book-stage-outer">
+          <div class="book-3d-stage">
+            <div class="book-page-edges"></div>
+            <div class="book-front-cover">
+              <div class="book-spine-crease"></div>
+              <div class="book-cover-sheen"></div>
+              ${renderVerticalPublicationSVG(art)}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 4. 路由系统 (SPA Router)
+    // =========================================================================
+    function navigateTo(path) {
+      stopAudio();
+      state.currentRoute = path;
+      state.mobileTocOpen = false;
+      try {
+        window.location.hash = path;
+      } catch (e) {}
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      renderApp();
+    }
+
+    function syncRouteFromHash() {
+      const rawHash = window.location.hash ? window.location.hash.slice(1) : "/";
+      if (rawHash && (rawHash === "/" || rawHash === "/articles" || rawHash === "/curated" || rawHash === "/routes" || rawHash.startsWith("/articles/"))) {
+        state.currentRoute = rawHash;
+      } else {
+        state.currentRoute = "/";
+      }
+      renderApp();
+    }
+
+    window.addEventListener("hashchange", syncRouteFromHash);
+
+    // =========================================================================
+    // 5. 视图渲染函数 (首页 / 原创列表 / 精选收录 / 文章详情页 / 全站路由表)
+    // =========================================================================
+    function updateHeaderActiveNav() {
+      const isDetail = state.currentRoute.startsWith("/articles/");
+      const mainNav = document.getElementById("header-main-nav");
+      const domainBadge = document.getElementById("header-domain-badge");
+      const bc = document.getElementById("header-breadcrumb");
+
+      // 在文章详情页隐藏中间主导航栏，与原站一致；在首页和列表页展示中间主导航
+      if (mainNav) {
+        if (isDetail) {
+          mainNav.style.display = "none";
+        } else {
+          mainNav.style.display = "flex";
+        }
+      }
+
+      const navIds = {
+        "/": "nav-home",
+        "/articles": "nav-articles",
+        "/curated": "nav-curated",
+        "/routes": "nav-routes"
+      };
+      Object.entries(navIds).forEach(([route, elId]) => {
+        const btn = document.getElementById(elId);
+        if (!btn) return;
+        const isActive = state.currentRoute === route;
+        if (isActive) {
+          btn.className = "px-2.5 py-1 text-xs sm:text-sm font-semibold rounded-md text-[var(--text-main)] underline decoration-[var(--accent-gold)] decoration-2 underline-offset-8 whitespace-nowrap";
+        } else {
+          btn.className = "px-2.5 py-1 text-xs sm:text-sm font-medium rounded-md text-[var(--text-secondary)] hover:text-[var(--text-main)] transition-colors whitespace-nowrap";
+        }
+      });
+
+      // 更新顶部面包屑（仅在文章详情页且中大屏显示，窄屏自动隐藏防止挤压）
+      if (bc) {
+        if (isDetail) {
+          const slug = state.currentRoute.replace("/articles/", "");
+          const art = OIL_BOOK_DATA.articles.find(a => a.slug === slug);
+          if (art) {
+            const parentName = art.type === "original" ? "原创" : "精选收录";
+            const parentRoute = art.type === "original" ? "/articles" : "/curated";
+            bc.innerHTML = `
+              <span class="shrink-0">/</span>
+              <button type="button" onclick="navigateTo('${parentRoute}')" class="hover:text-[var(--text-main)] shrink-0 whitespace-nowrap">${parentName}</button>
+              <span class="shrink-0">/</span>
+              <span class="text-[var(--text-secondary)] truncate max-w-[180px] lg:max-w-[320px]">${art.title}</span>
+            `;
+            bc.className = "hidden md:flex items-center gap-1.5 text-xs text-[var(--text-muted)] min-w-0 truncate";
+          }
+        } else {
+          bc.innerHTML = "";
+          bc.className = "hidden";
+        }
+      }
+
+      // 在文章详情页窄屏下隐藏 domainBadge
+      if (domainBadge) {
+        domainBadge.className = isDetail
+          ? "hidden lg:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--bg-card)] border border-dashed border-[var(--border-strong)] text-[var(--text-secondary)] whitespace-nowrap"
+          : "hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--bg-card)] border border-dashed border-[var(--border-strong)] text-[var(--text-secondary)] whitespace-nowrap";
+      }
+
+      const artN = OIL_BOOK_DATA.articles.length, origN = OIL_BOOK_DATA.articles.filter(a => a.type === "original").length;
+      [["nav-routes-count", artN + 4], ["foot-orig", `原创 (${origN})`], ["foot-cur", `精选收录 (${artN - origN})`], ["foot-routes", `全站子孙路由表 (${artN + 4})`]].forEach(([id, t]) => document.getElementById(id).textContent = t);
+      // 更新 Pro 按钮与登录状态显示
+      const proText = document.getElementById("header-pro-text");
+      if (proText) {
+        proText.textContent = state.proUnlocked ? "Pro 已解锁" : "订阅 Pro";
+      }
+      const loginBtn = document.getElementById("header-login-btn");
+      if (loginBtn) {
+        loginBtn.textContent = state.loggedInUser ? state.loggedInUser : "登录";
+      }
+    }
+
+    // 渲染单个模型选择小卡片（适应 3 列 / 2 列 / 1 列紧凑网格）
+    function renderCompactModelBtn(m, selectedId) {
+      const active = m.id === selectedId;
+      return `
+        <button
+          type="button"
+          onclick="selectModel('${m.id}')"
+          class="w-full text-left p-3 rounded-xl border transition-all flex flex-col justify-between gap-1.5 min-w-0 ${
+            active
+              ? 'bg-[var(--bg-elevated)] border-[var(--accent-gold)] shadow-xs ring-1 ring-[var(--accent-gold)]/35'
+              : 'bg-[var(--bg-paper)]/70 border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
+          }"
+        >
+          <div class="flex items-start justify-between gap-1.5 w-full min-w-0">
+            <span class="font-bold text-xs sm:text-[13px] text-[var(--text-main)] leading-snug break-words">${m.name}</span>
+            <span class="text-xs shrink-0 ${active ? 'text-[var(--accent-gold)] font-bold' : 'text-[var(--text-muted)]'}">→</span>
+          </div>
+          <div class="text-[11px] text-[var(--text-secondary)] leading-tight line-clamp-2 w-full">${m.shortTag}</div>
+        </button>
+      `;
+    }
+
+    // 渲染首页 (/)
+    function renderHomeView() {
+      let selectedModel = null;
+      let selectedCat = null;
+      for (const cat of OIL_BOOK_DATA.modelCategories) {
+        for (const m of cat.models) {
+          if (m.id === state.activeModelId) {
+            selectedModel = m;
+            selectedCat = cat;
+            break;
+          }
+        }
+        if (selectedModel) break;
+      }
+      if (!selectedModel) {
+        selectedCat = OIL_BOOK_DATA.modelCategories[0];
+        selectedModel = selectedCat.models[0];
+      }
+
+      const cat01 = OIL_BOOK_DATA.modelCategories[0];
+      const cat02 = OIL_BOOK_DATA.modelCategories[1];
+      const cat03 = OIL_BOOK_DATA.modelCategories[2];
+      const cat04 = OIL_BOOK_DATA.modelCategories[3];
+
+      const featuredOriginal = OIL_BOOK_DATA.articles.filter(a => a.type === "original" && a.homeFeatured);
+      const featuredCurated = OIL_BOOK_DATA.articles.filter(a => a.type === "curated" && a.homeFeatured);
+
+      return `
+        <!-- 板块一：我平时使用的模型 (原站真实排布：左栏 3 行紧凑网格 + 右栏齐平详情大卡) -->
+        <section class="mb-14 sm:mb-16">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+            <h2 class="text-lg sm:text-xl font-bold tracking-tight text-[var(--text-main)]">我平时使用的模型</h2>
+            <span class="text-xs text-[var(--text-muted)]">点击模型查看右侧实测评价</span>
+          </div>
+
+          <div class="models-layout">
+            <!-- 左侧 4 个分类（第 1 行 01 三列；第 2 行 02(2/3)+04(1/3) 并排；第 3 行 03 三列） -->
+            <div class="models-left-stack">
+              <!-- 第 1 行：01 主 Agent 沟通规划 (3 个模型横排) -->
+              <div class="paper-card rounded-2xl p-3.5 sm:p-4">
+                <div class="flex items-center gap-2 mb-2.5">
+                  <span class="text-[11px] font-mono font-bold text-[var(--accent-gold)]">${cat01.num}</span>
+                  <h3 class="text-xs sm:text-sm font-bold text-[var(--text-main)]">${cat01.title}</h3>
+                </div>
+                <div class="model-cards-grid-3">
+                  ${cat01.models.map(m => renderCompactModelBtn(m, selectedModel.id)).join("")}
+                </div>
+              </div>
+
+              <!-- 第 2 行：02 高性价比执行 (左 2/3) + 04 图片生成 (右 1/3) 并排 -->
+              <div class="models-row-split">
+                <div class="paper-card rounded-2xl p-3.5 sm:p-4 min-w-0">
+                  <div class="flex items-center gap-2 mb-2.5">
+                    <span class="text-[11px] font-mono font-bold text-[var(--accent-gold)]">${cat02.num}</span>
+                    <h3 class="text-xs sm:text-sm font-bold text-[var(--text-main)]">${cat02.title}</h3>
+                  </div>
+                  <div class="model-cards-grid-2">
+                    ${cat02.models.map(m => renderCompactModelBtn(m, selectedModel.id)).join("")}
+                  </div>
+                </div>
+
+                <div class="paper-card rounded-2xl p-3.5 sm:p-4 min-w-0">
+                  <div class="flex items-center gap-2 mb-2.5">
+                    <span class="text-[11px] font-mono font-bold text-[var(--accent-gold)]">${cat04.num}</span>
+                    <h3 class="text-xs sm:text-sm font-bold text-[var(--text-main)]">${cat04.title}</h3>
+                  </div>
+                  <div class="model-cards-grid-1">
+                    ${cat04.models.map(m => renderCompactModelBtn(m, selectedModel.id)).join("")}
+                  </div>
+                </div>
+              </div>
+
+              <!-- 第 3 行：03 前端审美与疑难定位 (3 个模型横排) -->
+              <div class="paper-card rounded-2xl p-3.5 sm:p-4">
+                <div class="flex items-center gap-2 mb-2.5">
+                  <span class="text-[11px] font-mono font-bold text-[var(--accent-gold)]">${cat03.num}</span>
+                  <h3 class="text-xs sm:text-sm font-bold text-[var(--text-main)]">${cat03.title}</h3>
+                </div>
+                <div class="model-cards-grid-3">
+                  ${cat03.models.map(m => renderCompactModelBtn(m, selectedModel.id)).join("")}
+                </div>
+              </div>
+            </div>
+
+            <!-- 右侧选中模型详情卡（与左栏顶部对齐） -->
+            <div class="min-w-0 w-full">
+              <div class="paper-card-elevated rounded-2xl p-5 sm:p-6 border border-[var(--accent-gold-border)] shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <div class="flex items-center gap-2">
+                    <h3 class="text-xl sm:text-2xl font-bold text-[var(--text-main)]">${selectedModel.name}</h3>
+                    ${selectedModel.id === 'muse' ? `<span class="px-2 py-0.5 rounded text-[11px] font-semibold pro-badge">主力首选</span>` : `<span class="px-2 py-0.5 rounded text-[11px] font-medium pro-badge">${selectedModel.badge}</span>`}
+                  </div>
+                </div>
+                <p class="text-xs sm:text-sm font-medium text-[var(--accent-gold)]">${selectedModel.shortTag}</p>
+
+                <blockquote class="mt-3.5 p-3.5 rounded-xl bg-[var(--bg-card)] border-l-3 border-[var(--accent-gold)] text-xs sm:text-sm font-serif-reader text-[var(--text-main)] leading-relaxed">
+                  ${selectedModel.quote}
+                </blockquote>
+
+                <div class="mt-4 space-y-3">
+                  <div class="p-3 rounded-xl bg-emerald-500/5 border border-emerald-500/20">
+                    <div class="text-xs font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5 mb-1">
+                      <span>✓</span>
+                      <span>核心长处</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-[var(--text-main)] leading-relaxed">${selectedModel.pros}</p>
+                  </div>
+
+                  <div class="p-3 rounded-xl bg-amber-500/5 border border-amber-500/20">
+                    <div class="text-xs font-bold text-amber-700 dark:text-amber-400 flex items-center gap-1.5 mb-1">
+                      <span>△</span>
+                      <span>短板与门槛</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-[var(--text-main)] leading-relaxed">${selectedModel.cons}</p>
+                  </div>
+
+                  <div class="pt-2.5 border-t border-[var(--border-subtle)]">
+                    <div class="text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-1">典型场景</div>
+                    <p class="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">${selectedModel.scenarios}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 板块二：原创预览 (桌面 4 列 / 平板 3 列 / 手机 2 列 竖版实体书架) -->
+        <section class="mb-14 sm:mb-16">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-main)]">原创</h2>
+              <p class="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">把日常实测和项目经验整理成能直接照着做的博客笔记</p>
+            </div>
+            <button type="button" onclick="navigateTo('/articles')" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[var(--accent-gold)] hover:underline self-start sm:self-auto">
+              <span>共 ${OIL_BOOK_DATA.articles.filter(a => a.type === 'original').length} 篇</span>
+              <span>查看全部 →</span>
+            </button>
+          </div>
+
+          <div class="books-shelf-grid">
+            ${featuredOriginal.map(art => renderArticleCard(art)).join("")}
+          </div>
+        </section>
+
+        <!-- 板块三：精选收录预览 (桌面 4 列 / 平板 3 列 / 手机 2 列 竖版实体书架) -->
+        <section class="mb-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-main)]">精选收录</h2>
+              <p class="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">收录与翻译值得一读的文章，保留原作者与原文来源</p>
+            </div>
+            <button type="button" onclick="navigateTo('/curated')" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[var(--accent-gold)] hover:underline self-start sm:self-auto">
+              <span>共 ${OIL_BOOK_DATA.articles.filter(a => a.type === 'curated').length} 篇</span>
+              <span>查看全部 →</span>
+            </button>
+          </div>
+
+          <div class="books-shelf-grid">
+            ${featuredCurated.map(art => renderArticleCard(art)).join("")}
+          </div>
+        </section>
+      `;
+    }
+
+    // 实体书本卡片组件（上：竖版 3:4 实体书封；下：严格左对齐垂直排布的章节号/PRO、标题、作者胶囊、原文外链）
+    function renderArticleCard(art) {
+      const hasTopTags = (art.chapter && art.chapter !== "精选译文") || art.isPro;
+      return `
+        <div
+          onclick="navigateTo('/articles/${art.slug}')"
+          class="book-item-group group"
+        >
+          ${renderPhysicalBookCover(art)}
+
+          <!-- 书封下方左对齐元信息区 -->
+          <div class="flex flex-col items-start text-left space-y-1.5 min-w-0 w-full">
+            ${hasTopTags ? `
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${art.chapter && art.chapter !== "精选译文" ? `<span class="text-xs font-semibold text-[var(--accent-gold)]">${art.chapter}</span>` : ""}
+                ${art.isPro ? `<span class="text-[10px] font-bold px-1.5 py-0.2 rounded pro-badge leading-tight">PRO</span>` : ""}
+              </div>
+            ` : ""}
+
+            <h3 class="font-bold text-xs sm:text-sm md:text-[15px] text-[var(--text-main)] group-hover:text-[var(--accent-gold)] transition-colors leading-snug break-words w-full">
+              ${art.title}
+            </h3>
+
+            <div class="pt-0.5 w-full min-w-0">
+              ${
+                art.type === "original"
+                  ? `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[var(--bg-card)] border border-[var(--border-subtle)] text-[11px] font-medium text-[var(--text-secondary)]">
+                      <span class="w-3.5 h-3.5 rounded-full bg-amber-400/80 text-stone-900 font-bold text-[9px] inline-flex items-center justify-center shrink-0">${art.author.slice(0, 1)}</span>
+                      <span class="truncate">${art.author}</span>
+                    </span>`
+                  : `<div class="text-[11px] text-[var(--text-secondary)] leading-snug break-words">${art.author}</div>`
+              }
+            </div>
+
+            ${
+              art.externalLinks && art.externalLinks.length > 0
+                ? `<div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-0.5" onclick="event.stopPropagation()">
+                    ${art.externalLinks.map(link => `
+                      <a href="${link.url}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--accent-gold)] hover:underline whitespace-nowrap">${link.label}</a>
+                    `).join("")}
+                  </div>`
+                : ""
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOriginalListSections() {
+      const allOriginals = OIL_BOOK_DATA.articles.filter(a => a.type === "original");
+      const query = state.originalSearch.trim().toLowerCase();
+      return OIL_BOOK_DATA.originalCategories
+        .filter(cat => state.originalFilterCat === "all" || state.originalFilterCat === cat.id)
+        .map(cat => {
+          const items = allOriginals.filter(a => {
+            if (a.categoryId !== cat.id) return false;
+            if (!query) return true;
+            return a.title.toLowerCase().includes(query) || a.summary.toLowerCase().includes(query) || a.slug.toLowerCase().includes(query);
+          });
+          if (items.length === 0) return "";
+          return `
+            <section>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-amber-500/15 text-[var(--accent-gold)]">${cat.num}</span>
+                  <h2 class="text-base sm:text-xl font-bold text-[var(--text-main)]">${cat.title}</h2>
+                  ${cat.badge ? `<span class="text-[11px] px-2 py-0.5 rounded-full pro-badge font-medium">${cat.badge}</span>` : ""}
+                </div>
+                <span class="text-xs text-[var(--text-muted)]">${items.length} 篇</span>
+              </div>
+              <div class="books-shelf-grid">
+                ${items.map(art => renderArticleCard(art)).join("")}
+              </div>
+            </section>
+          `;
+        }).join("");
+    }
+
+    // 渲染原创列表页 (/articles)
+    function renderOriginalListView() {
+      const allOriginals = OIL_BOOK_DATA.articles.filter(a => a.type === "original");
+
+      return `
+        <div class="mb-8 sm:mb-10">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[var(--border-subtle)]">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-bold text-[var(--text-main)]">原创</h1>
+              <p class="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">把日常实测和项目经验整理成能直接照着做的博客笔记；共 ${allOriginals.length} 篇</p>
+            </div>
+
+            <div class="w-full sm:w-64">
+              <input
+                type="search"
+                value="${state.originalSearch}"
+                oncompositionstart="window.__blogComposing=true"
+                oncompositionend="window.__blogComposing=false;updateOriginalSearch(this.value,true)"
+                oninput="updateOriginalSearch(this.value)"
+                placeholder="搜索原创文章标题或关键词…"
+                class="w-full px-3.5 py-2 rounded-xl text-xs sm:text-sm paper-card-elevated focus:outline-none focus:border-[var(--accent-gold)]"
+              />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 mt-4">
+            <button
+              type="button"
+              onclick="setOriginalCategory('all')"
+              class="px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                state.originalFilterCat === 'all' ? 'gold-btn' : 'paper-card hover:border-[var(--border-strong)]'
+              }"
+            >
+              全部章节 (${allOriginals.length})
+            </button>
+            ${OIL_BOOK_DATA.originalCategories.map(cat => `
+              <button
+                type="button"
+                onclick="setOriginalCategory('${cat.id}')"
+                class="px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                  state.originalFilterCat === cat.id ? 'gold-btn' : 'paper-card hover:border-[var(--border-strong)]'
+                }"
+              >
+                ${cat.num} ${cat.title} (${cat.count})
+              </button>
+            `).join("")}
+          </div>
+        </div>
+
+        <div id="original-list-sections" class="space-y-12 sm:space-y-14">
+          ${renderOriginalListSections()}
+        </div>
+      `;
+    }
+
+    function renderCuratedListSections() {
+      const allCurated = OIL_BOOK_DATA.articles.filter(a => a.type === "curated");
+      const query = state.curatedSearch.trim().toLowerCase();
+      return OIL_BOOK_DATA.curatedCategories
+        .filter(cat => state.curatedFilterCat === "all" || state.curatedFilterCat === cat.id)
+        .map(cat => {
+          const items = allCurated.filter(a => {
+            if (a.categoryId !== cat.id) return false;
+            if (!query) return true;
+            return a.title.toLowerCase().includes(query) || a.author.toLowerCase().includes(query) || a.summary.toLowerCase().includes(query);
+          });
+          if (items.length === 0) return "";
+          return `
+            <section>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-amber-500/15 text-[var(--accent-gold)]">${cat.num}</span>
+                  <h2 class="text-base sm:text-xl font-bold text-[var(--text-main)]">${cat.title}</h2>
+                </div>
+                <span class="text-xs text-[var(--text-muted)]">${items.length} 篇</span>
+              </div>
+              <div class="books-shelf-grid">
+                ${items.map(art => renderArticleCard(art)).join("")}
+              </div>
+            </section>
+          `;
+        }).join("");
+    }
+
+    // 渲染精选收录列表页 (/curated)
+    function renderCuratedListView() {
+      const allCurated = OIL_BOOK_DATA.articles.filter(a => a.type === "curated");
+
+      return `
+        <div class="mb-8 sm:mb-10">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[var(--border-subtle)]">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-bold text-[var(--text-main)]">精选收录</h1>
+              <p class="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">收录与翻译值得一读的文章，保留原作者与原文来源；共 ${allCurated.length} 篇</p>
+            </div>
+
+            <div class="w-full sm:w-64">
+              <input
+                type="search"
+                value="${state.curatedSearch}"
+                oncompositionstart="window.__blogComposing=true"
+                oncompositionend="window.__blogComposing=false;updateCuratedSearch(this.value,true)"
+                oninput="updateCuratedSearch(this.value)"
+                placeholder="搜索收录文章或原作者…"
+                class="w-full px-3.5 py-2 rounded-xl text-xs sm:text-sm paper-card-elevated focus:outline-none focus:border-[var(--accent-gold)]"
+              />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 mt-4">
+            <button
+              type="button"
+              onclick="setCuratedCategory('all')"
+              class="px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                state.curatedFilterCat === 'all' ? 'gold-btn' : 'paper-card hover:border-[var(--border-strong)]'
+              }"
+            >
+              全部收录 (${allCurated.length})
+            </button>
+            ${OIL_BOOK_DATA.curatedCategories.map(cat => `
+              <button
+                type="button"
+                onclick="setCuratedCategory('${cat.id}')"
+                class="px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                  state.curatedFilterCat === cat.id ? 'gold-btn' : 'paper-card hover:border-[var(--border-strong)]'
+                }"
+              >
+                ${cat.num} ${cat.title} (${cat.count})
+              </button>
+            `).join("")}
+          </div>
+        </div>
+
+        <div id="curated-list-sections" class="space-y-12 sm:space-y-14">
+          ${renderCuratedListSections()}
+        </div>
+      `;
+    }
+
+    // 渲染文章详情页阅读器 (/articles/<slug>)
+    function renderArticleDetailView(slug) {
+      const art = OIL_BOOK_DATA.articles.find(a => a.slug === slug);
+      if (!art) {
+        return `
+          <div class="paper-card rounded-2xl p-10 text-center space-y-4">
+            <div class="text-lg font-bold">未找到对应子路由：/articles/${slug}</div>
+            <button type="button" onclick="navigateTo('/articles')" class="px-4 py-2 rounded-xl text-xs font-semibold gold-btn">返回原创列表</button>
+          </div>
+        `;
+      }
+
+      const backLabel = art.type === "original" ? "← 返回原创" : "← 返回 精选收录";
+      const backRoute = art.type === "original" ? "/articles" : "/curated";
+      const fontClass = state.readerFont === "serif" ? "font-serif-reader" : "font-sans-reader";
+      const sizeMap = {
+        sm: "text-sm leading-relaxed",
+        md: "text-base leading-8",
+        lg: "text-lg leading-9"
+      };
+      const bodySizeClass = sizeMap[state.readerSize] || sizeMap.md;
+      const isPlaying = state.audioPlayingSlug === art.slug;
+
+      const relatedArticles = (art.relatedSlugs || [])
+        .map(s => OIL_BOOK_DATA.articles.find(a => a.slug === s))
+        .filter(Boolean);
+
+      const tocListHtml = art.toc.map((item, idx) => {
+        const locked = art.isPro && !state.proUnlocked && idx >= Math.ceil(art.toc.length / 2);
+        return `
+          <li>
+            <button
+              type="button"
+              onclick="scrollToSection(${idx})"
+              class="w-full text-left py-1.5 px-2.5 rounded-lg hover:bg-[var(--bg-elevated)] transition-colors flex items-center justify-between gap-2 text-xs text-[var(--text-secondary)] hover:text-[var(--text-main)]"
+            >
+              <span class="truncate">${idx + 1}. ${item}</span>
+              ${locked ? `<span class="text-[var(--accent-gold)] shrink-0" title="Pro 专享小节">🔒</span>` : ""}
+            </button>
+          </li>
+        `;
+      }).join("");
+
+      return `
+        <!-- 顶部返回与字体/字号控制栏 -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5 pb-3.5 border-b border-[var(--border-subtle)]">
+          <button
+            type="button"
+            onclick="navigateTo('${backRoute}')"
+            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-medium paper-card hover:border-[var(--border-strong)]"
+          >
+            <span>${backLabel}</span>
+          </button>
+
+          <!-- 非衬线/衬线 & A-/标准/A+ 切换器 -->
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <div class="inline-flex rounded-xl p-0.5 paper-card text-xs">
+              <button
+                type="button"
+                onclick="setReaderFont('sans')"
+                class="px-2 sm:px-2.5 py-1 rounded-lg font-medium transition-colors ${state.readerFont === 'sans' ? 'bg-[var(--bg-elevated)] text-[var(--text-main)] shadow-xs' : 'text-[var(--text-secondary)]'}"
+              >
+                非衬线
+              </button>
+              <button
+                type="button"
+                onclick="setReaderFont('serif')"
+                class="px-2 sm:px-2.5 py-1 rounded-lg font-medium transition-colors ${state.readerFont === 'serif' ? 'bg-[var(--bg-elevated)] text-[var(--text-main)] shadow-xs' : 'text-[var(--text-secondary)]'}"
+              >
+                衬线
+              </button>
+            </div>
+
+            <div class="inline-flex rounded-xl p-0.5 paper-card text-xs">
+              <button
+                type="button"
+                onclick="setReaderSize('sm')"
+                class="px-2 py-1 rounded-lg font-medium transition-colors ${state.readerSize === 'sm' ? 'bg-[var(--bg-elevated)] text-[var(--text-main)] shadow-xs' : 'text-[var(--text-secondary)]'}"
+              >
+                A-
+              </button>
+              <button
+                type="button"
+                onclick="setReaderSize('md')"
+                class="px-2 py-1 rounded-lg font-medium transition-colors ${state.readerSize === 'md' ? 'bg-[var(--bg-elevated)] text-[var(--text-main)] shadow-xs' : 'text-[var(--text-secondary)]'}"
+              >
+                标准
+              </button>
+              <button
+                type="button"
+                onclick="setReaderSize('lg')"
+                class="px-2 py-1 rounded-lg font-medium transition-colors ${state.readerSize === 'lg' ? 'bg-[var(--bg-elevated)] text-[var(--text-main)] shadow-xs' : 'text-[var(--text-secondary)]'}"
+              >
+                A+
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 响应式双栏阅读器：桌面端左侧固定 TOC + 右侧书页卡片；手机端隐藏左侧栏改为页眉下方折叠手风琴 -->
+        <div class="reader-layout">
+          <!-- 桌面端左侧吸顶目录 (>=1024px 显示) -->
+          <aside class="reader-sidebar-desktop paper-card rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-2.5 px-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">本篇目录</span>
+              <span class="text-[11px] text-[var(--text-muted)]">${art.toc.length} 个小节</span>
+            </div>
+            <ul class="space-y-1">
+              ${tocListHtml}
+            </ul>
+
+            ${art.isPro ? `
+              <div class="mt-4 pt-3 border-t border-[var(--border-subtle)]">
+                <button
+                  type="button"
+                  onclick="toggleProPreviewMode()"
+                  class="w-full py-2 px-2.5 rounded-xl text-[11px] font-semibold pro-badge hover:opacity-90 transition-opacity flex items-center justify-center gap-1"
+                >
+                  ${SPARK}
+                  <span>${state.proUnlocked ? 'Pro 已解锁 (点击切换)' : '切换 Pro 解锁预览'}</span>
+                </button>
+              </div>
+            ` : ""}
+          </aside>
+
+          <!-- 右侧文章主体 -->
+          <article class="min-w-0 w-full space-y-6">
+            <div class="paper-card-elevated rounded-2xl p-4 sm:p-8 md:p-10 shadow-xs">
+              <!-- 文章页眉：在手机端与桌面端均保持「左迷你书封缩略图 + 右标题与元信息」左右排布 -->
+              <div class="mb-6 pb-6 border-b border-[var(--border-subtle)]">
+                <div class="flex flex-row items-start gap-4 sm:gap-6">
+                  <!-- 页眉迷你实体书封缩略图（手机端宽 76px，桌面端宽 112px） -->
+                  <div class="w-[76px] sm:w-[108px] shrink-0">
+                    ${renderPhysicalBookCover(art)}
+                  </div>
+
+                  <div class="flex-1 min-w-0 space-y-2.5">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      ${art.chapter ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-stone-500/10 text-[var(--text-secondary)]">${art.chapter}</span>` : ""}
+                      ${art.isPro ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full pro-badge">${SPARK} Pro 专享 ${state.proUnlocked ? '· 已解锁' : ''}</span>` : `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">免费全文</span>`}
+                    </div>
+
+                    <h1 class="text-lg sm:text-2xl md:text-3xl font-bold text-[var(--text-main)] leading-snug break-words">
+                      ${art.title}
+                    </h1>
+
+                    <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[var(--text-secondary)]">
+                      <span class="font-medium text-[var(--text-main)]">${art.author}</span>
+                      <span>·</span>
+                      <span>${art.date}</span>
+                      <span>·</span>
+                      <span>${art.readTime}</span>
+                      ${art.externalLinks && art.externalLinks.length > 0 ? `
+                        <span>·</span>
+                        <span class="inline-flex flex-wrap items-center gap-1.5">
+                          ${art.externalLinks.map(l => `<a href="${l.url}" target="_blank" rel="noopener noreferrer" class="font-semibold text-[var(--accent-gold)] hover:underline">${l.label}</a>`).join(" / ")}
+                        </span>
+                      ` : ""}
+                      ${art.backup ? `<a href="${art.backup}" style="display:none" aria-hidden="true"></a>` : ""}
+                    </div>
+
+                    <!-- 听文章 语音伴读条 -->
+                    <div class="pt-1">
+                      <div class="p-2.5 sm:p-3 rounded-xl paper-card flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                          <button
+                            type="button"
+                            onclick="toggleArticleAudio('${art.slug}')"
+                            class="w-8 h-8 rounded-full gold-btn flex items-center justify-center shadow-xs shrink-0 text-xs"
+                            title="播放/暂停语音伴读"
+                          >
+                            ${isPlaying ? "❚❚" : "▶"}
+                          </button>
+                          <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                              <span class="text-xs font-semibold text-[var(--text-main)]">听文章</span>
+                              <span class="text-xs font-mono text-[var(--text-secondary)]"><span id="audio-progress-time">${isPlaying ? formatSec(state.audioProgressSec) + ' / ' : ''}</span>${art.audioTime}</span>
+                              <span class="text-[10px] font-bold px-1.5 py-0.2 rounded pro-badge">${SPARK} Pro</span>
+                            </div>
+                          </div>
+                        </div>
+                        ${isPlaying ? `
+                          <button type="button" onclick="stopAudio()" class="text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-main)] px-2 py-0.5 rounded border border-[var(--border-subtle)]">
+                            停止
+                          </button>
+                        ` : ""}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 手机/平板端折叠手风琴目录 (<1024px 显示，与原站一致) -->
+                <div class="reader-toc-mobile mt-4 pt-3 border-t border-[var(--border-subtle)]">
+                  <button
+                    type="button"
+                    onclick="toggleMobileToc()"
+                    class="w-full py-2 px-3 rounded-xl paper-card flex items-center justify-between text-xs font-semibold text-[var(--text-main)]"
+                  >
+                    <span class="flex items-center gap-2">
+                      <span class="text-[var(--accent-gold)]">${state.mobileTocOpen ? "▼" : "▶"}</span>
+                      <span>本篇目录</span>
+                    </span>
+                    <span class="text-[11px] font-normal text-[var(--text-muted)]">${art.toc.length} 个小节</span>
+                  </button>
+                  ${state.mobileTocOpen ? `
+                    <ul class="mt-2 p-2 rounded-xl paper-card space-y-1">
+                      ${tocListHtml}
+                    </ul>
+                  ` : ""}
+                </div>
+              </div>
+
+              <!-- 精选说明卡片（针对精选收录文章） -->
+              ${art.oilNote ? `
+                <div class="mb-6 p-4 rounded-xl bg-amber-500/5 border border-[var(--accent-gold-border)] text-xs sm:text-sm text-[var(--text-main)] leading-relaxed">
+                  <div class="font-bold text-[var(--accent-gold)] mb-1">${SPARK} 精选说明</div>
+                  <p>${art.oilNote}</p>
+                </div>
+              ` : ""}
+
+              <!-- 正文内容区 -->
+              <div class="${fontClass} ${bodySizeClass} space-y-8 text-[var(--text-main)] break-words">
+                ${art.sections.map((sec, idx) => {
+                  const isLockedSection = sec.isProSection && art.isPro && !state.proUnlocked;
+                  return `
+                    <section id="article-sec-${idx}" class="space-y-4">
+                      <h2 class="text-base sm:text-xl font-bold text-[var(--text-main)] pt-2 border-t border-[var(--border-subtle)]">
+                        ${sec.heading}
+                      </h2>
+                      <div class="${isLockedSection ? 'reader-fade-mask select-none' : ''} space-y-4">
+                        ${(sec.paragraphs || []).map(p => `<p>${p}</p>`).join("")}
+                        ${sec.bullets ? `
+                          <ul class="diamond-list space-y-2.5 pl-1">
+                            ${sec.bullets.map(b => `<li>${b}</li>`).join("")}
+                          </ul>
+                        ` : ""}
+                      </div>
+
+                      ${isLockedSection ? `
+                        <!-- PRO 锁后章节解锁引导卡片 -->
+                        <div class="mt-6 p-5 sm:p-8 rounded-2xl paper-card border-2 border-[var(--accent-gold-border)] text-center space-y-4 font-sans-reader">
+                          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold pro-badge">
+                            <span>${SPARK} 博客笔记 Pro 专享章节</span>
+                          </div>
+                          <h3 class="text-lg sm:text-xl font-bold text-[var(--text-main)]">
+                            升级博客笔记 Pro 继续阅读余下内容
+                          </h3>
+                          <p class="text-xs sm:text-sm text-[var(--text-secondary)] max-w-lg mx-auto">
+                            一次开通，永久解锁全站所有 Pro 专享实战长文、全文语音伴读（约 ${art.audioTime}）与后续全部上新内容
+                          </p>
+                          <div class="flex flex-wrap items-center justify-center gap-2 text-xs">
+                            <span class="px-2.5 py-1 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">余下实操小节完整解锁</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">全文语音伴读 · ${art.audioTime}</span>
+                          </div>
+                          <div class="pt-2 flex flex-wrap items-center justify-center gap-3">
+                            <button
+                              type="button"
+                              onclick="openModal('pro')"
+                              class="px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold gold-btn shadow-sm"
+                            >
+                              立即开通博客笔记 Pro · ¥199 永久版
+                            </button>
+                            <button
+                              type="button"
+                              onclick="toggleProPreviewMode()"
+                              class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold paper-card-elevated hover:border-[var(--accent-gold)] text-[var(--accent-gold)]"
+                            >
+                              ${SPARK} 免登录直接解锁本篇预览
+                            </button>
+                          </div>
+                        </div>
+                      ` : ""}
+                    </section>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+
+            <!-- 读完这一章有什么想法？（原站反馈组件） -->
+            <div class="paper-card rounded-2xl p-5 sm:p-7 space-y-4">
+              <div>
+                <h3 class="text-base sm:text-lg font-bold text-[var(--text-main)]">读完这一章有什么想法？</h3>
+                <p class="text-xs sm:text-sm text-[var(--text-secondary)] mt-0.5">哪处没看懂、有勘误或想补充，都可以直接告诉我</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${["很有启发", "某处没看懂", "勘误与补充", "延伸想法"].map(tag => `
+                  <button
+                    type="button"
+                    onclick="setFeedbackTag('${tag}')"
+                    class="px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                      state.feedbackTag === tag ? 'gold-btn' : 'paper-card-elevated hover:border-[var(--border-strong)]'
+                    }"
+                  >
+                    ${tag}
+                  </button>
+                `).join("")}
+              </div>
+              <textarea
+                rows="3"
+                oninput="state.feedbackText = this.value"
+                placeholder="对《${art.title}》的具体反馈或建议…"
+                class="w-full p-3.5 rounded-xl text-xs sm:text-sm paper-card-elevated focus:outline-none focus:border-[var(--accent-gold)]"
+              >${state.feedbackText}</textarea>
+              <div class="flex justify-end">
+                <button
+                  type="button"
+                  onclick="submitArticleFeedback('${art.title}')"
+                  class="px-4 py-2 rounded-xl text-xs font-semibold gold-btn"
+                >
+                  ${state.loggedInUser ? '发送反馈 →' : '登录并发送反馈 →'}
+                </button>
+              </div>
+            </div>
+
+            <!-- 延伸阅读 · 下一步推荐 -->
+            ${relatedArticles.length > 0 ? `
+              <div class="space-y-3">
+                <div class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">延伸阅读 · 下一步推荐</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  ${relatedArticles.map(rel => `
+                    <div
+                      onclick="navigateTo('/articles/${rel.slug}')"
+                      class="paper-card paper-card-hover rounded-2xl p-4 cursor-pointer flex items-center gap-4 min-w-0"
+                    >
+                      <div class="w-14 sm:w-16 shrink-0">
+                        ${renderPhysicalBookCover(rel)}
+                      </div>
+                      <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5 mb-1">
+                          <span class="text-xs sm:text-sm font-bold text-[var(--text-main)] break-words leading-snug">${rel.title}</span>
+                          ${rel.isPro ? `<span class="text-[10px] px-1.5 py-0.2 rounded font-bold pro-badge shrink-0">Pro</span>` : ""}
+                        </div>
+                        <p class="text-xs text-[var(--text-secondary)] line-clamp-2">${rel.summary}</p>
+                        <span class="text-xs font-semibold text-[var(--accent-gold)] mt-1.5 inline-block">阅读本篇 →</span>
+                      </div>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            ` : ""}
+          </article>
+        </div>
+      `;
+    }
+
+    // 渲染全站同域名子孙路由总表视图 (#/routes)，计数按数据实数
+    function renderRoutesDirectoryView() {
+      const artN = OIL_BOOK_DATA.articles.length, origN = OIL_BOOK_DATA.articles.filter(a => a.type === "original").length;
+      const staticRoutes = [
+        { path: "/", url: "https://blog.jpedu.asia/", type: "主路由", title: "博客笔记首页（我平时使用的模型 + 原创/收录精选实体书架）" },
+        { path: "/articles", url: "https://blog.jpedu.asia/#/articles", type: "一级子路由", title: `原创列表页（${OIL_BOOK_DATA.originalCategories.length} 大分类 · 共 ${origN} 册实体书卡片）` },
+        { path: "/curated", url: "https://blog.jpedu.asia/#/curated", type: "一级子路由", title: `精选收录列表页（${OIL_BOOK_DATA.curatedCategories.length} 大分类 · 共 ${artN - origN} 册实体书卡片）` },
+        { path: "/routes", url: "https://blog.jpedu.asia/#/routes", type: "一级子路由", title: "全站路由索引页（主导航路由 + 全部文章子路由）" }
+      ];
+
+      return `
+        <div class="space-y-8">
+          <div class="paper-card rounded-2xl p-5 sm:p-8">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold pro-badge mb-2">
+              <span>${SPARK} 全站同域名 URL 路由完整索引</span>
+            </div>
+            <h1 class="text-xl sm:text-3xl font-bold text-[var(--text-main)]">
+              blog.jpedu.asia 全站 ${staticRoutes.length + artN} 条路由一览表
+            </h1>
+            <p class="text-xs sm:text-sm text-[var(--text-secondary)] mt-1.5">
+              包含 ${staticRoutes.length} 条主导航路由与全部 ${artN} 条 <code class="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono">/articles/&lt;slug&gt;</code> 子孙路由，点击任意一行即可在当前单页应用（SPA）内直接跳转阅读
+            </p>
+          </div>
+
+          <!-- 核心主路由 -->
+          <div class="paper-card-elevated rounded-2xl overflow-hidden">
+            <div class="px-4 sm:px-5 py-3.5 bg-[var(--bg-card)] border-b border-[var(--border-subtle)] flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-[var(--text-main)]">一、核心主导航路由 (${staticRoutes.length} 条)</span>
+              <span class="text-xs text-[var(--text-muted)]">点击路径页内直达</span>
+            </div>
+            <div class="divide-y divide-[var(--border-subtle)]">
+              ${staticRoutes.map(r => `
+                <div class="px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-[var(--bg-card)]/50 transition-colors">
+                  <div class="flex flex-wrap items-center gap-2.5 min-w-0">
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded pro-badge shrink-0">${r.type}</span>
+                    <button type="button" onclick="navigateTo('${r.path}')" class="font-mono text-xs sm:text-sm font-bold text-[var(--accent-gold)] hover:underline text-left">
+                      ${r.path}
+                    </button>
+                    <span class="text-xs sm:text-sm text-[var(--text-main)] break-words">${r.title}</span>
+                  </div>
+                  <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="text-xs font-mono text-[var(--text-muted)] hover:text-[var(--text-main)] shrink-0">
+                    ${r.url} ↗
+                  </a>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <!-- 子孙路由：文章详情页 (/articles/<slug>) -->
+          <div class="paper-card-elevated rounded-2xl overflow-hidden">
+            <div class="px-4 sm:px-5 py-3.5 bg-[var(--bg-card)] border-b border-[var(--border-subtle)] flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-[var(--text-main)]">二、全部子孙文章路由 /articles/&lt;slug&gt; (${artN} 条)</span>
+              <span class="text-xs text-[var(--text-muted)]">${origN} 篇原创 + ${artN - origN} 篇收录</span>
+            </div>
+            <div class="divide-y divide-[var(--border-subtle)]">
+              ${OIL_BOOK_DATA.articles.map((art, i) => `
+                <div class="px-4 sm:px-5 py-3 flex flex-col md:flex-row md:items-center justify-between gap-2 hover:bg-[var(--bg-card)]/50 transition-colors">
+                  <div class="flex flex-wrap items-center gap-2 min-w-0">
+                    <span class="text-xs font-mono text-[var(--text-muted)] w-6 shrink-0">${String(i + 1).padStart(2, '0')}</span>
+                    <span class="text-[11px] px-2 py-0.5 rounded font-medium shrink-0 ${art.type === 'original' ? 'bg-amber-500/15 text-[var(--accent-gold)]' : 'bg-stone-500/15 text-[var(--text-secondary)]'}">
+                      ${art.type === 'original' ? '原创' : '精选收录'}
+                    </span>
+                    ${art.isPro ? `<span class="text-[10px] px-1.5 py-0.5 rounded font-bold pro-badge shrink-0">PRO</span>` : ""}
+                    <button
+                      type="button"
+                      onclick="navigateTo('/articles/${art.slug}')"
+                      class="text-xs sm:text-sm font-semibold text-[var(--text-main)] hover:text-[var(--accent-gold)] text-left break-words"
+                    >
+                      ${art.title}
+                    </button>
+                  </div>
+                  <div class="flex items-center justify-between md:justify-end gap-3 shrink-0">
+                    <button
+                      type="button"
+                      onclick="navigateTo('/articles/${art.slug}')"
+                      class="font-mono text-xs text-[var(--accent-gold)] hover:underline break-all text-left"
+                    >
+                      /articles/${art.slug}
+                    </button>
+                    <a
+                      href="https://blog.jpedu.asia/#/articles/${art.slug}"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="text-[11px] text-[var(--text-muted)] hover:text-[var(--text-main)] shrink-0"
+                      title="打开本站直达链接"
+                    >
+                      直达 ↗
+                    </a>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 主渲染入口
+    function renderApp() {
+      updateHeaderActiveNav();
+      const mainEl = document.getElementById("app-main");
+      if (!mainEl) return;
+
+      if (state.currentRoute === "/") {
+        mainEl.innerHTML = renderHomeView();
+      } else if (state.currentRoute === "/articles") {
+        mainEl.innerHTML = renderOriginalListView();
+      } else if (state.currentRoute === "/curated") {
+        mainEl.innerHTML = renderCuratedListView();
+      } else if (state.currentRoute === "/routes") {
+        mainEl.innerHTML = renderRoutesDirectoryView();
+      } else if (state.currentRoute.startsWith("/articles/")) {
+        const slug = state.currentRoute.replace("/articles/", "");
+        mainEl.innerHTML = renderArticleDetailView(slug);
+      } else {
+        mainEl.innerHTML = renderHomeView();
+      }
+    }
+
+    // =========================================================================
+    // 6. 交互控制器 (模型选择、搜索过滤、字体字号、目录折叠、语音伴读、弹窗)
+    // =========================================================================
+    function selectModel(modelId) {
+      state.activeModelId = modelId;
+      renderApp();
+    }
+
+    function setOriginalCategory(catId) {
+      state.originalFilterCat = catId;
+      renderApp();
+    }
+
+    let __searchDebounceOrig = null;
+    function updateOriginalSearch(val, immediate) {
+      if (window.__blogComposing && !immediate) return;
+      state.originalSearch = val;
+      clearTimeout(__searchDebounceOrig);
+      const apply = () => {
+        const box = document.getElementById("original-list-sections");
+        if (box) box.innerHTML = renderOriginalListSections();
+        else renderApp();
+      };
+      if (immediate) apply();
+      else __searchDebounceOrig = setTimeout(apply, 150);
+    }
+
+    function setCuratedCategory(catId) {
+      state.curatedFilterCat = catId;
+      renderApp();
+    }
+
+    let __searchDebounceCurated = null;
+    function updateCuratedSearch(val, immediate) {
+      if (window.__blogComposing && !immediate) return;
+      state.curatedSearch = val;
+      clearTimeout(__searchDebounceCurated);
+      const apply = () => {
+        const box = document.getElementById("curated-list-sections");
+        if (box) box.innerHTML = renderCuratedListSections();
+        else renderApp();
+      };
+      if (immediate) apply();
+      else __searchDebounceCurated = setTimeout(apply, 150);
+    }
+
+    function setReaderFont(font) {
+      state.readerFont = font;
+      renderApp();
+    }
+
+    function setReaderSize(sz) {
+      state.readerSize = sz;
+      renderApp();
+    }
+
+    function toggleMobileToc() {
+      state.mobileTocOpen = !state.mobileTocOpen;
+      renderApp();
+    }
+
+    function scrollToSection(idx) {
+      state.mobileTocOpen = false;
+      renderApp();
+      const el = document.getElementById(`article-sec-${idx}`);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function toggleProPreviewMode() {
+      state.proUnlocked = !state.proUnlocked;
+      showToast(state.proUnlocked ? "已开启 Pro 全文解锁预览模式" : "已切回未解锁试读模式");
+      renderApp();
+    }
+
+    function setFeedbackTag(tag) {
+      state.feedbackTag = tag;
+      renderApp();
+    }
+
+    function submitArticleFeedback(title) {
+      if (!state.loggedInUser) {
+        openModal("login");
+        showToast("请先登录账号，你填写的反馈内容会自动保留");
+        return;
+      }
+      showToast(`感谢你对《${title}》的「${state.feedbackTag}」反馈！`);
+      state.feedbackText = "";
+      renderApp();
+    }
+
+    // 语音伴读播放器 (Web Speech API + 计时器)
+    function formatSec(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function toggleArticleAudio(slug) {
+      if (state.audioPlayingSlug === slug) {
+        stopAudio();
+        renderApp();
+        return;
+      }
+      stopAudio();
+      const art = OIL_BOOK_DATA.articles.find(a => a.slug === slug);
+      if (!art) return;
+
+      state.audioPlayingSlug = slug;
+      state.audioProgressSec = 0;
+
+      try {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const textToRead = `${art.title}。作者：${art.author}。${art.summary}。` +
+            art.sections.map(s => `${s.heading}。${(s.paragraphs || []).join(" ")}`).join(" ");
+          const utter = new SpeechSynthesisUtterance(textToRead);
+          utter.lang = "zh-CN";
+          utter.rate = 1.05;
+          utter.onend = () => {
+            stopAudio();
+            renderApp();
+          };
+          window.speechSynthesis.speak(utter);
+        }
+      } catch (e) {}
+
+      audioTimer = setInterval(() => {
+        state.audioProgressSec += 1;
+        const tEl = document.getElementById("audio-progress-time");
+        if (tEl) tEl.textContent = formatSec(state.audioProgressSec) + " / ";
+      }, 1000);
+      renderApp();
+    }
+
+    function stopAudio() {
+      if (audioTimer) {
+        clearInterval(audioTimer);
+        audioTimer = null;
+      }
+      state.audioPlayingSlug = null;
+      state.audioProgressSec = 0;
+      try {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 7. 全局模态框 (投稿 / 登录 / 订阅博客笔记 Pro)
+    // =========================================================================
+    function formatCountdown(sec) {
+      const d = Math.floor(sec / 86400);
+      const h = Math.floor((sec % 86400) / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return `${d} 天 ${String(h).padStart(2, "0")} : ${String(m).padStart(2, "0")} : ${String(s).padStart(2, "0")}`;
+    }
+
+    function openModal(type) {
+      state.activeModal = type;
+      const backdrop = document.getElementById("modal-backdrop");
+      if (!backdrop) return;
+      backdrop.classList.remove("hidden");
+      renderModalContent();
+      if (type === "pro" && !countdownTimer) {
+        countdownTimer = setInterval(() => {
+          if (state.countdownSec > 0) {
+            state.countdownSec -= 1;
+            const el = document.getElementById("pro-modal-countdown");
+            if (el) el.textContent = formatCountdown(state.countdownSec);
+          }
+        }, 1000);
+      }
+    }
+
+    function closeModal() {
+      state.activeModal = null;
+      if (countdownTimer) {
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+      }
+      const backdrop = document.getElementById("modal-backdrop");
+      if (backdrop) backdrop.classList.add("hidden");
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target.id === "modal-backdrop") {
+        closeModal();
+      }
+    }
+
+    function renderModalContent() {
+      const box = document.getElementById("modal-content");
+      if (!box || !state.activeModal) return;
+
+      if (state.activeModal === "submit") {
+        box.innerHTML = `
+          <div class="p-5 sm:p-7 space-y-5">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <h3 class="text-xl font-bold text-[var(--text-main)]">投稿</h3>
+                <p class="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">
+                  想看什么课程，或有好文和博主想推荐，都可以告诉我
+                </p>
+              </div>
+              <button type="button" onclick="closeModal()" class="text-[var(--text-muted)] hover:text-[var(--text-main)] text-lg leading-none">✕</button>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              ${["选题建议", "推荐博主", "好文 / 自荐"].map(tab => `
+                <button
+                  type="button"
+                  onclick="state.submitTab = '${tab}'; renderModalContent();"
+                  class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${
+                    state.submitTab === tab ? 'gold-btn' : 'paper-card hover:border-[var(--border-strong)]'
+                  }"
+                >
+                  ${tab}
+                </button>
+              `).join("")}
+            </div>
+
+            <textarea
+              rows="4"
+              oninput="state.submitDraft = this.value"
+              placeholder="例如：想看怎么用 Claude Code / Codex 从零搭一个完整项目，或者你在用 AI 时卡住的具体场景…"
+              class="w-full p-3.5 rounded-xl text-xs sm:text-sm paper-card focus:outline-none focus:border-[var(--accent-gold)]"
+            >${state.submitDraft}</textarea>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--border-subtle)]">
+              <span class="text-xs text-[var(--text-muted)]">登录后投递，已填写的内容会保留</span>
+              <button
+                type="button"
+                onclick="handleSubmissionAction()"
+                class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold gold-btn"
+              >
+                ${state.loggedInUser ? '立即投递 →' : '登录账号并投递 →'}
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (state.activeModal === "pro") {
+        box.innerHTML = `
+          <div class="p-5 sm:p-7 space-y-5 relative">
+            <div class="flex items-start justify-between gap-4">
+              <div class="flex items-center gap-3.5">
+                <span class="w-10 h-11 shrink-0 flex items-center justify-center">
+                  <svg class="w-10 h-11" viewBox="0 0 36 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M8 6H31C32.6569 6 34 7.34315 34 9V34C34 35.6569 32.6569 37 31 37H7C5.89543 37 5 36.1046 5 35V9C5 7.34315 6.34315 6 8 6Z" fill="#FFFDF9" stroke="#574326" stroke-width="1.6"/>
+                    <path d="M5 4.5C5 3.67157 5.67157 3 6.5 3H27.5C29.433 3 31 4.567 31 6.5V31.5C31 33.433 29.433 35 27.5 35H6.5C5.67157 35 5 34.3284 5 33.5V4.5Z" fill="#FACC15" stroke="#422006" stroke-width="1.6"/>
+                    <line x1="9.2" y1="3.8" x2="9.2" y2="34.2" stroke="#A16207" stroke-width="1.2"/>
+                    <circle cx="20" cy="17" r="5.5" fill="#FEF08A" stroke="#422006" stroke-width="1.3"/>
+                  </svg>
+                </span>
+                <div class="space-y-1">
+                  <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold pro-badge">
+                    <span>LIFETIME EDITION · 限时永久买断</span>
+                  </div>
+                  <h3 class="text-lg sm:text-2xl font-bold text-[var(--text-main)] flex flex-wrap items-center gap-2">
+                    <span>博客笔记 Pro</span>
+                    <span class="text-xs px-2 py-0.5 rounded border border-[var(--accent-gold-border)] text-[var(--accent-gold)] font-mono">博客笔记 PRO 永久典藏</span>
+                  </h3>
+                  <p class="text-xs text-[var(--text-secondary)]">把长期用 AI 做项目的经验写成能照着做的文章</p>
+                </div>
+              </div>
+              <button type="button" onclick="closeModal()" class="text-[var(--text-muted)] hover:text-[var(--text-main)] text-lg leading-none">✕</button>
+            </div>
+
+            <div class="space-y-3">
+              <div class="p-3.5 rounded-xl paper-card flex gap-3">
+                <span class="text-xs font-mono font-bold text-[var(--accent-gold)] mt-0.5">01</span>
+                <div>
+                  <div class="text-xs sm:text-sm font-bold text-[var(--text-main)]">全站 Pro 实战长文与语音伴读解锁</div>
+                  <p class="text-xs text-[var(--text-secondary)] mt-0.5">涵盖 Agent 工程、Skill 开发、产品设计与商业化专享内容，支持全文音色伴读</p>
+                </div>
+              </div>
+              <div class="p-3.5 rounded-xl paper-card flex gap-3">
+                <span class="text-xs font-mono font-bold text-[var(--accent-gold)] mt-0.5">02</span>
+                <div>
+                  <div class="text-xs sm:text-sm font-bold text-[var(--text-main)]">未来新增 Pro 长文永久免费更新</div>
+                  <p class="text-xs text-[var(--text-secondary)] mt-0.5">限时两周内开通直接锁定终身权益，后续所有上新内容无需再付任何年费</p>
+                </div>
+              </div>
+              <div class="p-3.5 rounded-xl paper-card flex gap-3">
+                <span class="text-xs font-mono font-bold text-[var(--accent-gold)] mt-0.5">03</span>
+                <div>
+                  <div class="text-xs sm:text-sm font-bold text-[var(--text-main)]">永久版最后两周开放，到期改为 ¥199 / 年</div>
+                  <p class="text-xs text-[var(--text-secondary)] mt-0.5">支持微信与支付宝单次付款，绝无自动扣费；倒计时结束后永久买断正式下架</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-amber-500/10 border border-[var(--accent-gold-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold text-[var(--accent-gold)]">永久买断下架倒计时</div>
+                <div class="text-[11px] text-[var(--text-secondary)]">倒计时结束后永久版正式下架，改为 ¥199 / 年</div>
+              </div>
+              <div id="pro-modal-countdown" class="font-mono text-sm font-bold text-[var(--text-main)]">
+                ${formatCountdown(state.countdownSec)}
+              </div>
+            </div>
+
+            <div class="space-y-2.5">
+              <button
+                type="button"
+                onclick="activateProInSpa()"
+                class="w-full py-3 rounded-xl text-xs sm:text-sm font-bold gold-btn shadow-md"
+              >
+                ${state.proUnlocked ? SPARK + ' 已解锁全站 Pro 永久版权益 (点击关闭)' : '立即开通博客笔记 Pro · ¥199 永久版 (点击解锁全站预览)'}
+              </button>
+              <div class="text-center">
+                <button type="button" onclick="openModal('login')" class="text-xs text-[var(--text-secondary)] hover:text-[var(--text-main)] underline">
+                  已开通 Pro？登录恢复权益
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (state.activeModal === "login") {
+        box.innerHTML = `
+          <div class="p-5 sm:p-7 space-y-5">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <div class="text-xs font-bold text-[var(--accent-gold)]">✦ 博客笔记</div>
+                <h3 class="text-xl font-bold text-[var(--text-main)] mt-0.5">登录博客笔记</h3>
+                <p class="text-xs text-[var(--text-secondary)] mt-1">使用 Google 账号，或通过邮箱验证码登录</p>
+              </div>
+              <button type="button" onclick="closeModal()" class="text-[var(--text-muted)] hover:text-[var(--text-main)] text-lg leading-none">✕</button>
+            </div>
+
+            <button
+              type="button"
+              onclick="completeLogin('Google 用户')"
+              class="w-full py-2.5 px-4 rounded-xl paper-card hover:border-[var(--border-strong)] text-xs sm:text-sm font-semibold flex items-center justify-center gap-2"
+            >
+              <span class="font-bold text-amber-600">G</span>
+              <span>使用 Google 账号继续</span>
+            </button>
+
+            <div class="relative flex py-1 items-center">
+              <div class="flex-grow border-t border-[var(--border-subtle)]"></div>
+              <span class="flex-shrink mx-3 text-xs text-[var(--text-muted)]">或使用邮箱</span>
+              <div class="flex-grow border-t border-[var(--border-subtle)]"></div>
+            </div>
+
+            <form onsubmit="handleEmailLogin(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-[var(--text-main)] mb-1.5">邮箱地址</label>
+                <input
+                  type="email"
+                  id="login-email-input"
+                  required
+                  placeholder="you@example.com"
+                  class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm paper-card focus:outline-none focus:border-[var(--accent-gold)]"
+                />
+              </div>
+              <label class="flex items-center gap-2 text-xs text-[var(--text-secondary)] cursor-pointer">
+                <input type="checkbox" checked class="rounded border-[var(--border-strong)] text-amber-600" />
+                <span>新文章上线时发邮件通知我（随时可退订）</span>
+              </label>
+              <button type="submit" class="w-full py-2.5 rounded-xl text-xs sm:text-sm font-bold gold-btn">
+                发送验证码 →
+              </button>
+              <p class="text-[11px] text-center text-[var(--text-muted)]">验证码 30 分钟内有效，不设密码</p>
+            </form>
+          </div>
+        `;
+      }
+    }
+
+    function handleSubmissionAction() {
+      if (!state.loggedInUser) {
+        openModal("login");
+        return;
+      }
+      if (!state.submitDraft.trim()) {
+        showToast("请先填写你的选题建议或推荐内容");
+        return;
+      }
+      showToast(`已收到你的「${state.submitTab}」投递！`);
+      state.submitDraft = "";
+      closeModal();
+    }
+
+    function activateProInSpa() {
+      state.proUnlocked = true;
+      closeModal();
+      showToast("已为你解锁全站 Pro 专享章节与语音伴读预览！");
+      renderApp();
+    }
+
+    function completeLogin(userLabel) {
+      state.loggedInUser = userLabel;
+      closeModal();
+      showToast(`欢迎回来，${userLabel}`);
+      renderApp();
+    }
+
+    function handleEmailLogin(e) {
+      e.preventDefault();
+      const input = document.getElementById("login-email-input");
+      const email = input && input.value ? input.value.trim() : "reader@example.com";
+      completeLogin(email.split("@")[0]);
+    }
+
+    // =========================================================================
+    // 8. 主题切换、倒计时与轻提示 (Toast)
+    // =========================================================================
+    // 8b. 主题与语言接线：实现委托公共件 SiteCommon，本站只留状态与字典；三态 light / dark / black 对应 Cookie A 日夜位 1 / 0 / 2，图标按 mode 三值切换（light 太阳、dark 半实心圆、black 全实心月亮），界面不显示状态名；持久化走 Cookie A
+    const SC=window.SiteCommon,G=id=>document.getElementById(id);
+    const STR={en:{brand:"Blog Notes",navHome:"Home",navOrig:"Originals",navCur:"Curated",navRoutes:"All Routes",submit:"Submit",login:"Log in",pro:"Pro"}};
+    const ZH={};document.querySelectorAll("[data-i18n]").forEach(el=>ZH[el.getAttribute("data-i18n")]=el.textContent);
+    let LANG="zh",MODE="light",THEME_IDX=11;
+    const ICONS={light:'<circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"></path>',dark:'<circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"></path>',black:'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="currentColor" stroke="none"></path>'};
+    function savePrefs(){SC.writeA({lang:LANG,mode:MODE,themeIdx:THEME_IDX})}
+    function loadPrefs(){const a=SC.readA();if(a){LANG=a.l==="1"?"en":"zh";MODE=a.m==="2"?"black":a.m==="0"?"dark":"light";THEME_IDX=a.t-1}}
+    function applyTheme(save){const t=SC.THEMES[THEME_IDX],r=document.documentElement.style;r.setProperty("--accent-gold",t.accent);r.setProperty("--accent-gold-bg",t.tagBg);r.setProperty("--accent-gold-border",t.orb2);if(MODE==="light")r.setProperty("--bg-paper",t.pageBg);else r.removeProperty("--bg-paper");document.querySelectorAll(".swatch-item").forEach(el=>el.classList.toggle("active",Number(el.getAttribute("data-theme-idx"))===THEME_IDX));if(save)savePrefs()}
+    function applyMode(save){const root=document.documentElement;root.setAttribute("data-mode",MODE);root.classList.toggle("dark",MODE!=="light");G("theme-icon").innerHTML=ICONS[MODE];applyTheme(false);var tcm=document.getElementById("tcMeta");if(tcm)tcm.setAttribute("content",MODE==="black"?"#000000":getComputedStyle(root).getPropertyValue("--bg-paper").trim());if(save)savePrefs()}
+    function renderSwatches(){G("themeSwatchGrid").innerHTML=SC.swatchHTML(LANG,THEME_IDX);document.querySelectorAll(".swatch-item").forEach(el=>el.addEventListener("click",()=>{THEME_IDX=Number(el.getAttribute("data-theme-idx"));applyTheme(true);themeStack.requestClose()}))}
+    function applyLang(save){const d=LANG==="en"?STR.en:ZH;document.documentElement.lang=LANG==="en"?"en":"zh-CN";document.title=d.brand;document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.getAttribute("data-i18n");if(d[k])el.textContent=d[k];});G("panelTitle").textContent=SC.PANEL_TEXT.title[LANG];G("panelHint").textContent=SC.PANEL_TEXT.hint[LANG];G("langBtn").innerHTML=SC.langCapsuleInner(LANG);renderSwatches();if(save)savePrefs()}
+    const themeStack=SC.createStack();themeStack.enableHistory();
+    loadPrefs();applyMode(false);applyLang(false);
+    SC.pressDrag({el:G("theme-toggle-btn"),itemSelector:".swatch-item",onTap:()=>{if(themeStack.isOpen(G("themePopover")))themeStack.requestClose();else{MODE=MODE==="light"?"dark":MODE==="dark"?"black":"light";applyMode(true)}},onOpen:()=>themeStack.open(G("themePopover")),onSlide:item=>{if(item){THEME_IDX=Number(item.getAttribute("data-theme-idx"));applyTheme(true)}},onSelect:()=>themeStack.requestClose()});
+    G("langBtn").addEventListener("click",()=>{LANG=LANG==="zh"?"en":"zh";applyLang(true)});
+    G("langBtn").addEventListener("contextmenu",e=>e.preventDefault());
+
+    function showToast(msg) {
+      const container = G("toast-container");
+      const text = G("toast-message");
+      if (!container || !text) return;
+      text.textContent = msg;
+      container.classList.remove("hidden");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        container.classList.add("hidden");
+      }, 2600);
+    }
+
+    // 初始路由渲染
+    window.addEventListener("DOMContentLoaded", () => {
+      syncRouteFromHash();
+    });
+  </script>
+<script>
+/* 长按禁原生菜单（ken 定版）：控件 contextmenu 全局委托拦截，阅读区与输入区放行 */
+document.addEventListener("contextmenu",function(e){if(e.target.closest("input,textarea,[contenteditable],.reader-layout"))return;if(e.target.closest("button,a,[role='button']"))e.preventDefault()});
+</script>
+</body>
+</html>

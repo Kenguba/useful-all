@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ChatGPT · Codex IP 检测 | IPPure</title>
+<meta name="description" content="ChatGPT 与 Codex 出口 IP 纯净度、信任评分、属性、DNS、UDP 与指纹检测">
+<meta name="theme-color" content="#EEF6FA">
+<link rel="icon" href="../shared/favicon.svg?v=20261208">
+<link rel="preload" href="../shared/ipc-common.css?v=59" as="style">
+<link rel="preload" href="https://jpedu.asia/frontend/shared/site-common.js" as="script">
+<link rel="preload" href="../shared/ipc-common.js?v=57" as="script">
+<script src="https://jpedu.asia/frontend/shared/site-common.js" onerror="document.write('<script src=\'../shared/site-common.js?v=1\'><\/script>')"></script>
+<script>window.SiteCommon||document.write('<script src="../shared/site-common.js?v=1"><\/script>');</script>
+<script src="../shared/ipc.boot.js?v=57"></script>
+<link rel="stylesheet" href="../shared/ipc-common.css?v=59">
+</head>
+<body>
+<div class="app-wrap">
+  <div data-view="gpt">
+  <header class="hero-hd">
+    <div id="ipcHead"></div>
+    <div class="pg-head">
+      <div class="pg-title">ChatGPT · Codex IP 风险检测</div>
+      <div class="page-sub">检测当前 ChatGPT 出口 IP 的纯净度、风险与属性；chatgpt.com 与 api.openai.com 分开测，Codex 走的是后者</div>
+    </div>
+  </header>
+  <main>
+    <section class="ipc-card rv" style="--d:0s"><div class="ipc-hd"><span class="ipc-title">出口 IP</span></div><div id="exitsBox"></div></section>
+    <section class="ipc-card rv" style="--d:.05s"><div class="ipc-hd"><span class="ipc-title">ChatGPT 信任评分（Trust Score）</span></div><div id="trustBox" data-skel="trust:5"></div></section>
+    <section class="ipc-card rv" style="--d:.1s"><div class="ipc-hd"><span class="ipc-title">ChatGPT 出口 IP 属性</span></div><div id="attrBox" data-skel="kv:6"></div></section>
+    <section class="ipc-card rv" style="--d:.15s"><div class="ipc-hd"><span class="ipc-title">ChatGPT 出口 IP 安全检测</span></div><div id="secBox" data-skel="kv:5"></div></section>
+    <section class="ipc-card rv" style="--d:.2s"><div class="ipc-hd"><span class="ipc-title">GPT · Codex 可用性检测</span><button class="btn-pill" type="button" onclick="location.reload()">刷新</button></div><div id="availBox" data-skel="kv:3"></div></section>
+    <section class="ipc-card rv" style="--d:.25s"><div class="ipc-hd"><span class="ipc-title">DNS 泄露检测</span></div><div id="dnsBox" data-skel="kv:4"></div></section>
+    <section class="ipc-card rv" style="--d:.3s"><div class="ipc-hd"><span class="ipc-title">WebRTC UDP 泄露检测</span></div><div id="rtcBox" data-skel="kv:4"></div></section>
+    <section class="ipc-card rv" style="--d:.35s"><div class="ipc-hd"><span class="ipc-title">ChatGPT 出口 IP 用户设备信息</span></div><div id="devBox"></div></section>
+    <section class="ipc-card rv" style="--d:.4s"><div class="ipc-hd"><span class="ipc-title">ChatGPT 出口 IP 历史记录</span><button class="btn-pill" type="button" id="histClear">清除</button></div><div id="histBox"></div><div class="ipc-note">历史数据仅保存在浏览器本地，不上传</div></section>
+  </main>
+  </div>
+</div>
+<div class="toast-bar" id="ipcToast"></div>
+<script src="https://jpedu.asia/frontend/shared/site-common.js" onerror="document.write('<script src=\'../shared/site-common.js?v=1\'><\/script>')"></script>
+<script>window.SiteCommon||document.write('<script src="../shared/site-common.js?v=1"><\/script>');</script>
+<script src="../shared/ipc-common.js?v=57"></script>
+<script src="../shared/ipc-data.js?v=52"></script>
+<script src="../shared/ipc-router.js?v=52"></script>
+<script>
+initVendorPage(window.__vCfg_gpt=({
+  key:"gpt",supportName:"ChatGPT",exitHost:"chatgpt.com",exitLabel:"ChatGPT 出口 IP",
+  avail:[{name:"chatgpt.com",host:"chatgpt.com",trace:true},{name:"api.openai.com",host:"api.openai.com",trace:true}]
+}));
+if(window.IPC&&IPC.onRevisit)IPC.onRevisit(()=>initVendorPage(window.__vCfg_gpt));
+</script>
+</body>
+</html>
