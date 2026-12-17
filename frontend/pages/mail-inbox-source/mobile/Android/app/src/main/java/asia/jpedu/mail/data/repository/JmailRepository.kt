@@ -47,9 +47,6 @@ import kotlinx.coroutines.withContext
 import retrofit2.Response
 import java.io.File
 
-private val HTML_TAG_REGEX = Regex("<[^>]+>")
-private val WHITESPACE_REGEX = Regex("""\s+""")
-
 class JmailRepository(private val sessionStore: SessionStore) {
 
     @Volatile
@@ -607,9 +604,8 @@ class JmailRepository(private val sessionStore: SessionStore) {
                     .orEmpty().ifBlank { "(无主题)" }
                 val content = parsedJson.get("content")?.takeIf { !it.isJsonNull }?.asString.orEmpty()
                 val isHtml = parsedJson.get("is_html")?.takeIf { !it.isJsonNull }?.asBoolean ?: false
-                val head = content.take(4096)
-                val snippetSource = if (isHtml) head.replace(HTML_TAG_REGEX, " ") else head
-                val snippet = snippetSource.replace(WHITESPACE_REGEX, " ").trim().take(140)
+                val snippetSource = if (isHtml) content.replace(Regex("<[^>]+>"), " ") else content
+                val snippet = snippetSource.replace(Regex("""\s+"""), " ").trim().take(140)
                 return SentMailItem(
                     id = dto.id,
                     fromAddress = fromAddr,
@@ -628,7 +624,7 @@ class JmailRepository(private val sessionStore: SessionStore) {
                 )
             }
         }
-        val snippet = raw.take(1024).replace(WHITESPACE_REGEX, " ").trim().take(140)
+        val snippet = raw.replace(Regex("""\s+"""), " ").trim().take(140)
         return SentMailItem(
             id = dto.id,
             fromAddress = fromAddr,

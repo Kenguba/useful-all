@@ -75,10 +75,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.ui.graphics.ImageBitmap
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -531,10 +527,13 @@ fun MailDetailScreen(
                             }
                         },
                         update = { webView ->
-                            if (webView.tag != htmlDoc) {
-                                webView.tag = htmlDoc
-                                webView.loadDataWithBaseURL(null, htmlDoc, "text/html", "utf-8", null)
-                            }
+                            webView.loadDataWithBaseURL(
+                                null,
+                                htmlDoc,
+                                "text/html",
+                                "utf-8",
+                                null
+                            )
                         },
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -600,18 +599,8 @@ fun MailDetailScreen(
     }
 }
 
-private val SAFE_FILENAME_REGEX = Regex("[^a-zA-Z0-9._\\--]")
-
-private fun decodeSampledImageBitmap(data: ByteArray, maxDim: Int): ImageBitmap? = runCatching {
-    val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-    BitmapFactory.decodeByteArray(data, 0, data.size, opts)
-    var sample = 1
-    while (opts.outWidth / sample > maxDim || opts.outHeight / sample > maxDim) sample *= 2
-    BitmapFactory.decodeByteArray(data, 0, data.size, BitmapFactory.Options().apply { inSampleSize = sample })?.asImageBitmap()
-}.getOrNull()
-
 private fun sanitizeFilename(name: String): String {
-    return name.replace(SAFE_FILENAME_REGEX, "_").ifBlank { "attachment.bin" }
+    return name.replace(Regex("[^a-zA-Z0-9._\\--]"), "_").ifBlank { "attachment.bin" }
 }
 
 private fun writeAttachmentToCache(context: Context, att: MailAttachment): File {
@@ -715,8 +704,13 @@ private fun AttachmentCard(
     }
     val isImage = attachment.mimeType.startsWith("image/", ignoreCase = true)
     val isVideo = attachment.mimeType.startsWith("video/", ignoreCase = true)
-    val imageBitmap by produceState<ImageBitmap?>(null, attachment.filename, attachment.sizeBytes) {
-        value = if (isImage && attachment.data.isNotEmpty()) withContext(Dispatchers.IO) { decodeSampledImageBitmap(attachment.data, 720) } else null
+    val imageBitmap = remember(attachment.filename, attachment.sizeBytes) {
+        if (isImage && attachment.data.isNotEmpty()) {
+            runCatching { BitmapFactory.decodeByteArray(attachment.data, 0, attachment.data.size)?.asImageBitmap() }
+                .getOrNull()
+        } else {
+            null
+        }
     }
 
     Surface(
@@ -726,19 +720,18 @@ private fun AttachmentCard(
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            val cardBitmap = imageBitmap
-            if (cardBitmap != null) {
+            if (imageBitmap != null) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(if (cardBitmap.height > cardBitmap.width) 220.dp else 180.dp)
+                        .height(if (imageBitmap.height > imageBitmap.width) 220.dp else 180.dp)
                         .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f))
                         .clickable { onPreviewImage() }
                         .padding(10.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Image(
-                        bitmap = cardBitmap,
+                        bitmap = imageBitmap,
                         contentDescription = attachment.filename,
                         contentScale = ContentScale.Fit,
                         modifier = Modifier
@@ -821,8 +814,9 @@ private fun ImageAttachmentPreviewDialog(
     onDownload: () -> Unit,
     onShare: () -> Unit
 ) {
-    val bitmap by produceState<ImageBitmap?>(null, attachment.filename, attachment.sizeBytes) {
-        value = if (attachment.data.isNotEmpty()) withContext(Dispatchers.IO) { decodeSampledImageBitmap(attachment.data, 2048) } else null
+    val bitmap = remember(attachment.filename, attachment.sizeBytes) {
+        runCatching { BitmapFactory.decodeByteArray(attachment.data, 0, attachment.data.size)?.asImageBitmap() }
+            .getOrNull()
     }
     Dialog(
         onDismissRequest = onDismiss,
@@ -833,10 +827,9 @@ private fun ImageAttachmentPreviewDialog(
                 .fillMaxSize()
                 .background(Color.Black.copy(alpha = 0.94f))
         ) {
-            val previewBitmap = bitmap
-            if (previewBitmap != null) {
+            if (bitmap != null) {
                 Image(
-                    bitmap = previewBitmap,
+                    bitmap = bitmap,
                     contentDescription = attachment.filename,
                     contentScale = ContentScale.Fit,
                     modifier = Modifier

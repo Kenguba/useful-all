@@ -132,10 +132,8 @@ internal object SettingsSearchIndex {
         )
     )
 
-    private val WHITESPACE_REGEX = Regex("\\s+")
-
     fun search(query: String, isAdmin: Boolean): List<SettingsIndexItem> {
-        val tokens = query.trim().lowercase().split(WHITESPACE_REGEX).filter { it.isNotEmpty() }
+        val tokens = query.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
         if (tokens.isEmpty()) return emptyList()
         return items.filter { item ->
             if (item.adminOnly && !isAdmin) return@filter false
