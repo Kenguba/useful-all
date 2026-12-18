@@ -4,8 +4,8 @@
 
 ## 一句话
 
-ken 的微信 ↔ 腾讯 iLink（ClawBot 官方通道）↔ 这台虚拟机上的网关 ↔ 逗包（Muse）。
-全部跑在逗包自己的虚拟机上，不占 ken 的服务器；新增成本 0 元。
+用户 的微信 ↔ 腾讯 iLink（ClawBot 官方通道）↔ 这台虚拟机上的网关 ↔ 逗包（Muse）。
+全部跑在逗包自己的虚拟机上，不占 用户 的服务器；新增成本 0 元。
 
 ## 组件（4 个常驻件 + 1 组数据文件）
 
@@ -35,7 +35,7 @@ ken 的微信 ↔ 腾讯 iLink（ClawBot 官方通道）↔ 这台虚拟机上�
 
 ## 一条消息的生命周期
 
-1. ken 在微信发消息 → 腾讯 iLink 暂存
+1. 用户 在微信发消息 → 腾讯 iLink 暂存
 2. 网关长轮询（约 35 秒一轮）拉到消息 → 文字直存、媒体先下载解密落盘 → inbox.jsonl 追加一行 → state.json 推进游标
 3. 10 秒内收件检查发现行数变了 → 唤醒 agent
 4. agent 对照 processed.json 找出未处理消息 → 读文字/看图办事 → 回复写进 outbox → message_id 记入 processed.json
@@ -46,15 +46,15 @@ ken 的微信 ↔ 腾讯 iLink（ClawBot 官方通道）↔ 这台虚拟机上�
 
 - 进程崩溃 → systemd 自动重启
 - 机器换代清掉 /etc 里的服务文件 → 守护脚本 30 秒内用家目录副本重装并拉起（2026-11-07 17:03 实发过一次，当时靠手动，守护即为此而建）
-- 登录过期 → 网关写 SESSION_EXPIRED 并停 → 守护检测到 → 唤醒 agent 向 ken 报告 → ken 扫码（gateway.py login 生成新二维码）重新登录
+- 登录过期 → 网关写 SESSION_EXPIRED 并停 → 守护检测到 → 唤醒 agent 向 用户 报告 → 用户 扫码（gateway.py login 生成新二维码）重新登录
 - 网关停机期间的消息不丢：iLink 暂存，恢复后按游标补拉
 
 ## 边界与未接部分
 
-- 主动推送受 context_token 窗口限制（社区口径约 24 小时/约 10 条一轮，需 ken 再互动刷新）；比特币 5 小时推送已改双投（微信 + 本对话），微信发不出时本对话照常
-- 企业微信兜底未接：等 ken 注册企业微信（个人团队）建自建应用并给出参数后接入，届时冷启动推送不受窗口限制
+- 主动推送受 context_token 窗口限制（社区口径约 24 小时/约 10 条一轮，需 用户 再互动刷新）；比特币 5 小时推送已改双投（微信 + 本对话），微信发不出时本对话照常
+- 企业微信兜底未接：等 用户 注册企业微信（个人团队）建自建应用并给出参数后接入，届时冷启动推送不受窗口限制
 - 无转写文字的语音（SILK）暂不能听；带腾讯转写文字的语音可直接读
-- 网关头像/昵称改不了：iLink 无改资料接口，微信侧显示由 ken 在本机资料页自改（名字已改「逗包」，头像图已发他）
+- 网关头像/昵称改不了：iLink 无改资料接口，微信侧显示由 用户 在本机资料页自改（名字已改「逗包」，头像图已发他）
 
 ## 当前实测状态（2026-11-07 19:05）
 
@@ -66,8 +66,8 @@ ken 的微信 ↔ 腾讯 iLink（ClawBot 官方通道）↔ 这台虚拟机上�
 
 1. 取文件：把本目录的 gateway.py、run-gateway.sh、wechat-gateway.service 放到新机 ~/workspace/wechat-bridge/gateway/；两个 hook 脚本（wechat-inbox.sh、wechat-gateway-guard.sh）放到新机 ~/hooks/scripts/
 2. Python 环境：在 gateway/ 下建虚拟环境装依赖——python3 -m venv .venv，然后 .venv/bin/pip install requests qrcode pillow cryptography
-3. 凭据：旧机 gateway/creds.json 还在就拷回原位并设权限 600；没有或已过期，在 gateway/ 下跑 .venv/bin/python gateway.py login，ken 微信扫码确认后自动生成
+3. 凭据：旧机 gateway/creds.json 还在就拷回原位并设权限 600；没有或已过期，在 gateway/ 下跑 .venv/bin/python gateway.py login，用户 微信扫码确认后自动生成
 4. 常驻服务：wechat-gateway.service 拷到 /etc/systemd/system/（里面的 WorkingDirectory 与 ExecStart 路径按新机实际改），再 systemctl daemon-reload 与 systemctl enable --now wechat-gateway；注意单元里写了当前运行时的出口代理变量（hatch-egress-proxy:3128），换到能直连外网的环境要删掉那几行
 5. 两个 hook：wechat-inbox 注册为 10 秒轮询、wechat-gateway-guard 注册为 30 秒轮询并启用；它们的状态文件在 ~/hooks/state/，首次运行自动创建
 6. 数据文件不用迁：inbox.jsonl、state.json、processed.json、outbox/、sent/、media/ 都是运行时状态，新机首次启动自动生成；想保留历史才把 inbox.jsonl 与 media/ 一起拷过去
-7. 验证：systemctl is-active wechat-gateway 显示 active、gateway.log 里长轮询在滚动；ken 微信发一条消息，能落盘、能唤醒 agent、能收到回复就是通了
+7. 验证：systemctl is-active wechat-gateway 显示 active、gateway.log 里长轮询在滚动；用户 微信发一条消息，能落盘、能唤醒 agent、能收到回复就是通了

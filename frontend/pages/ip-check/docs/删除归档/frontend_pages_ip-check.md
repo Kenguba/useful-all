@@ -222,7 +222,7 @@ function showToast(msg){const t=$("toastBanner");if(!t)return;t.textContent=msg;
 
 ## [E6] 首页分流出口汇总板块迁出（2026-12-03／v36／已归档）
 - 位置锚点：index.html 的 </article>（主卡）之后、</main> 之前（splitCard 板块）；splitFallback 函数与分流桩 IIFE 在分流注释段（详情桩之后）
-- 删除原因：ken 定——首页只保留之前的九个板块，批量逐站探测的多余板块挪到独立页 split/（分流测试）；渲染逻辑随板块迁到 split/index.html 内联脚本，样式迁入 shared/ipc-common.css
+- 删除原因：用户 定——首页只保留之前的九个板块，批量逐站探测的多余板块挪到独立页 split/（分流测试）；渲染逻辑随板块迁到 split/index.html 内联脚本，样式迁入 shared/ipc-common.css
 - 恢复方法：把下方板块原文放回主卡之后，splitFallback 与分流桩放回原位，CHUNK_CSS 改回 {report:1,split:1}，并恢复 home/ipc-home-split.js 与 .css（原文在 home 归档 [E6]）
 - 原文：
 【splitCard 板块】
@@ -266,7 +266,7 @@ function splitFallback(){
 
 ## [E7] 分流测试并入网络连通：菜单／路由／样式移除（2026-12-03／v38／已归档）
 - 位置锚点：shared/ipc-common.js 的 NAV_MODULES（link 条目之后）、index.html 的 NAV_ITEMS（link 条目之后）、shared/ipc-router.js 的 SPA_KEYS、shared/ipc-common.css 的分流样式段
-- 删除原因：ken 定分流并入网络连通页，split 菜单项、SPA 键与分流表样式（.split-sum/.split-table/.split-lat）随之移除；.split-ip/.split-loc 两条被网络连通页的出口行复用、保留
+- 删除原因：用户 定分流并入网络连通页，split 菜单项、SPA 键与分流表样式（.split-sum/.split-table/.split-lat）随之移除；.split-ip/.split-loc 两条被网络连通页的出口行复用、保留
 - 恢复方法：按下文原文把条目与规则放回各锚点，split 页原文见 frontend_pages_ip-check_split.md [E7]
 - 原文：
 NAV_MODULES: {key:"split",path:"split/",zh:"分流测试",en:"Split Test",dzh:"逐站出口 IP 与分流判定",den:"Per-site exit IP & routing",icon:ipcIcon('<path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="19.4" r="1.1" fill="currentColor" stroke="none"/>')},
@@ -280,7 +280,7 @@ CSS: .split-lat{color:var(--ts);font-variant-numeric:tabular-nums;white-space:no
 
 ### [E8] 连通页汇总说明句（2026-12-03，v42）
 - 位置锚点：link/index.html renderSummary 末尾（exitLine 之后）
-- 原因：ken 定汇总只留两行（计数行＋分流出口行），说明句删除
+- 原因：用户 定汇总只留两行（计数行＋分流出口行），说明句删除
 - 状态：已删除（可恢复）
 - 原文：L("超时通常意味着该站点被当前网络屏蔽或线路不通；国内站直连快、国际站走代理的差异正好验证分流是否符合预期","Timeouts usually mean blocked or unrouted on this network")
 

@@ -110,7 +110,7 @@ signal.addEventListener( → ae(signal,（1 处）
 
 ### [E10] IPC.lazyStart 近视口启动助手（2026-12-03，v46）
 - 位置锚点：shared/ipc-common.js IPC 工具组（idle 之前）
-- 原因：ken 定检测类内容不许懒加载，全站调用点（主页地图、地图页、主页详情块门）已全改立即执行，助手无人调用
+- 原因：用户 定检测类内容不许懒加载，全站调用点（主页地图、地图页、主页详情块门）已全改立即执行，助手无人调用
 - 状态：已删除（可恢复）
 ```js
 function lazyStart(el,fn,margin){

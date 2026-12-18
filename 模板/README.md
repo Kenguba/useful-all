@@ -1,6 +1,6 @@
 # 模板
 
-Muse 给 ken 汇报时用的三个图文卡模板，三仓 (jpcard / draft / useful-budget) 各存一份、内容保持一致。
+Muse 给 用户 汇报时用的三个图文卡模板，三仓 (jpcard / draft / useful-budget) 各存一份、内容保持一致。
 
 - analysis-report/ — 分析报告卡：测试复测、审查结论、数据分析类汇报用，表格 + 结论条
 - increment-report/ — 增量报账卡：代码/文件/用量增减报账用，含目录树排版 (CSS 实线树线、说明小字、数值右对齐)

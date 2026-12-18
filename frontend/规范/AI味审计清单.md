@@ -98,4 +98,4 @@
 
 ---
 
-源自 Damir Sokolovsky（@heydamir）的 unslop 项目 signs.md（github.com/heydamir/unslop，CC BY 4.0），译为中文并按本站定版口径加注；2026-11-10 由 ken 点选存为审计参考文件。
+源自 Damir Sokolovsky（@heydamir）的 unslop 项目 signs.md（github.com/heydamir/unslop，CC BY 4.0），译为中文并按本站定版口径加注；2026-11-10 由 用户 点选存为审计参考文件。

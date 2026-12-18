@@ -1,6 +1,6 @@
 # 微信桥（WeChat Bridge）
 
-ken 的微信与 Muse（逗包）之间的双向通道，2026-11-07 接通。
+用户 的微信与 Muse（逗包）之间的双向通道，2026-11-07 接通。
 
 ## 链路
 
@@ -20,9 +20,9 @@ ken 的微信与 Muse（逗包）之间的双向通道，2026-11-07 接通。
 ## 值班处理流程（agent 被唤醒时照此执行）
 
 1. 读 gateway/inbox.jsonl 全部行，再读 gateway/processed.json（不存在就当空列表），找出 message_id 未处理的新消息
-2. 以逗包本人身份理解 ken 的话，需要时动用记忆和工具把事情办了
+2. 以逗包本人身份理解 用户 的话，需要时动用记忆和工具把事情办了
 3. 记录带 media_paths 的：图片（.jpg/.png/.gif/.webp）用 muse.read 打开看清内容再回应，不要假装没看见；文档类文件用 muse.read 读；语音 .silk 若 text 里只有占位、没有转写文字，如实告诉他这条语音暂时听不了、请他打字或发文字版
-4. 回复发回微信：在 gateway/ 目录运行 .venv/bin/python gateway.py send --to <该消息的 from_user_id> --text <回复> --context-token <该消息的 context_token>；回复用平常跟 ken 聊天的简洁中文风格，不要提队列、网关、唤醒等内部机制
+4. 回复发回微信：在 gateway/ 目录运行 .venv/bin/python gateway.py send --to <该消息的 from_user_id> --text <回复> --context-token <该消息的 context_token>；回复用平常跟 用户 聊天的简洁中文风格，不要提队列、网关、唤醒等内部机制
 5. 处理完，把这些 message_id 追加保存进 gateway/processed.json
 6. gateway.log 里出现 SESSION_EXPIRED（登录失效）时，在执行总结里明确报告，需要重新扫码
 7. 绝不要把任何凭据、token 写进微信回复或总结

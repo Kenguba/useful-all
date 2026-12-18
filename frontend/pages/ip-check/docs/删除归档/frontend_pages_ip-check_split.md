@@ -4,7 +4,7 @@
 
 ## [E7] split/index.html 整页并入网络连通页（2026-12-03／v38／已归档）
 - 位置锚点：frontend/pages/ip-check/split/index.html（整文件）
-- 删除原因：ken 定——分流测试与网络连通大量相同（名单重合 25 站、都测延迟），分流并入「全球」网络连通页：link 页补入分流独有 11 站、6 个 trace 站的出口 IP 显示与分流汇总；split/ 只留跳转桩指向 ../link/
+- 删除原因：用户 定——分流测试与网络连通大量相同（名单重合 25 站、都测延迟），分流并入「全球」网络连通页：link 页补入分流独有 11 站、6 个 trace 站的出口 IP 显示与分流汇总；split/ 只留跳转桩指向 ../link/
 - 恢复方法：把下方原文整页放回 split/index.html，并恢复菜单 split 条目（主归档 [E7]）、路由 SPA_KEYS 的 split:1 与 .split-* 样式（主归档 [E7]）
 - 原文：
 <!DOCTYPE html>
