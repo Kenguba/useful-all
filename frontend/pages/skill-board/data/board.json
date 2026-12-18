@@ -1,6 +1,6 @@
 {
  "date": "2026-12-18",
- "generatedAt": "2026-12-18T20:10:00.778530Z",
+ "generatedAt": "2026-12-18T20:16:43.968289Z",
  "stats": {
   "trackedSkills": "10,000+",
   "dataSources": 4,
@@ -124,8 +124,8 @@
   {
    "rank": 1,
    "repo": "morluto/rea",
-   "stars": 503860,
-   "starsDelta1d": 936,
+   "stars": 503863,
+   "starsDelta1d": 939,
    "blurb": "用 Agent 做软件逆向与二进制分析",
    "maintainer": "社区",
    "url": "https://github.com/morluto/rea"
@@ -133,7 +133,7 @@
   {
    "rank": 2,
    "repo": "mattpocock/skills",
-   "stars": 351912,
+   "stars": 351914,
    "starsDelta1d": 1248,
    "blurb": "实战技能：作者 .agents 目录原样公开",
    "maintainer": "知名开发者",
@@ -142,7 +142,7 @@
   {
    "rank": 3,
    "repo": "obra/superpowers",
-   "stars": 340356,
+   "stars": 340360,
    "starsDelta1d": 573,
    "blurb": "技能框架 + 软件开发方法论",
    "maintainer": "知名开发者",
@@ -160,8 +160,8 @@
   {
    "rank": 5,
    "repo": "multica-ai/andrej-karpathy-skills",
-   "stars": 241905,
-   "starsDelta1d": 152,
+   "stars": 241904,
+   "starsDelta1d": 151,
    "blurb": "一个 CLAUDE.md 纠正编码坏习惯",
    "maintainer": "社区",
    "url": "https://github.com/multica-ai/andrej-karpathy-skills"
@@ -169,7 +169,7 @@
   {
    "rank": 6,
    "repo": "DietrichGebert/ponytail",
-   "stars": 215957,
+   "stars": 215958,
    "starsDelta1d": 702,
    "blurb": "让 Agent 像最懒的资深工程师",
    "maintainer": "社区",
@@ -187,7 +187,7 @@
   {
    "rank": 8,
    "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
-   "stars": 165331,
+   "stars": 165333,
    "starsDelta1d": 418,
    "blurb": "专业 UI/UX 设计智能技能",
    "maintainer": "社区",
