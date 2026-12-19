@@ -890,7 +890,7 @@ public class MainActivity extends Activity {
         // 空着查当前牌组；有词就查全部牌组任何字段/标签，也可直接写 Anki 搜索语法
         String query = word.isEmpty() ? "deck:\"" + deck + "\"" : word;
         Cursor notes = getContentResolver().query(Uri.parse(AUTHORITY + "/notes"),
-                new String[]{"_id", "flds"}, query, null, null);
+                new String[]{"_id", "mid", "flds", "tags"}, query, null, null);
         JSONArray array = new JSONArray();
         JSONObject result = new JSONObject();
         if (notes == null) {
@@ -902,16 +902,32 @@ public class MainActivity extends Activity {
             result.put("offset", offset);
             if (offset > 0) notes.moveToPosition(offset - 1);
             while (notes.moveToNext() && array.length() < 100) {
-                String[] values = notes.getString(1) == null
-                        ? new String[0] : notes.getString(1).split(SEP, -1);
+                String[] values = notes.getString(2) == null
+                        ? new String[0] : notes.getString(2).split(SEP, -1);
                 String title = values.length > 0 ? stripHtml(values[0]).trim() : "";
                 String sub = "";
                 for (int i = 1; i < values.length; i++) {
                     String value = stripHtml(values[i]).trim();
                     if (!value.isEmpty() && !value.equals(title)) { sub = value; break; }
                 }
+                StringBuilder meta = new StringBuilder();
+                String modelName = loadModelNames().get(notes.getLong(1));
+                if (modelName != null && !modelName.isEmpty()) meta.append(modelName);
+                String tags = notes.getString(3) == null ? "" : notes.getString(3).trim();
+                if (!tags.isEmpty()) {
+                    if (meta.length() > 0) meta.append(" · 标签 ");
+                    meta.append(tags);
+                }
+                for (int i = 1; i < values.length; i++) {
+                    String value = stripHtml(values[i]).trim();
+                    if (!value.isEmpty() && !value.equals(title) && !value.equals(sub)) {
+                        if (meta.length() > 0) meta.append(" · ");
+                        meta.append(value);
+                    }
+                }
                 JSONObject item = new JSONObject();
                 item.put("id", notes.getLong(0));
+                item.put("meta", meta.length() > 200 ? meta.substring(0, 200) : meta.toString());
                 item.put("title", title.length() > 120 ? title.substring(0, 120) : title);
                 item.put("sub", sub.length() > 160 ? sub.substring(0, 160) : sub);
                 array.put(item);

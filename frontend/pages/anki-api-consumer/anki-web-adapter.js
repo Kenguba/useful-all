@@ -125,7 +125,12 @@
         var title = n.values[0] || '';
         var sub = '';
         for (var i = 1; i < n.values.length; i++) if (n.values[i] && n.values[i] !== title) { sub = n.values[i]; break; }
-        return { id: n.id, title: title, sub: sub };
+        var model = db.models.find(function (m) { return m.id === n.modelId; });
+        var metaParts = [];
+        if (model) metaParts.push(model.name);
+        if (n.tags) metaParts.push('标签 ' + n.tags);
+        n.values.forEach(function (v, i) { if (i > 0 && v && v !== title && v !== sub) metaParts.push(v); });
+        return { id: n.id, title: title, sub: sub, meta: metaParts.join(' · ').slice(0, 200) };
       });
       setNoteList(JSON.stringify({ total: all.length, offset: offset || 0, notes: page }));
     },
