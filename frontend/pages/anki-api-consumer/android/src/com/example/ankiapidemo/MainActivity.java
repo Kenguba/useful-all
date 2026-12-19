@@ -32,7 +32,6 @@ public class MainActivity extends Activity {
 
     private WebView webView;
     private boolean autoLoadPending;
-    private boolean autoLoadDone;
 
 
     @Override
@@ -45,16 +44,13 @@ public class MainActivity extends Activity {
         webView.setHapticFeedbackEnabled(false);
         webView.setWebViewClient(new WebViewClient() {
             @Override
-            public void onPageFinished(WebView view, String url) {
-                // 打开页面第一件事：自动查全部牌组装进下拉列表，不用先点按钮
-                if (!autoLoadDone) {
-                    autoLoadDone = true;
-                    loadDecksInternal(true);
-                }
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                // 桥接能读写 Anki 数据库，只允许加载自家网页版，跳去别处一律拦下
+                return !url.startsWith("https://kenguba.github.io/useful-all/frontend/pages/anki-api-consumer/");
             }
         });
         webView.addJavascriptInterface(new Bridge(), "Android");
-        webView.loadUrl("file:///android_asset/index.html");
+        webView.loadUrl("https://kenguba.github.io/useful-all/frontend/pages/anki-api-consumer/");
         setContentView(webView);
     }
 
@@ -225,7 +221,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void loadDecks() {
-            loadDecksInternal(false);
+            loadDecksInternal(true);
         }
 
         @JavascriptInterface
@@ -291,12 +287,12 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void listNotes(final String deckName, final String keyword) {
+        public void listNotes(final String deckName, final String keyword, final int offset) {
             runWithPermission(new Runnable() {
                 @Override public void run() {
                     try {
                         callJs("setNoteList(" + JSONObject.quote(
-                                doListNotesJson(deckName, keyword)) + ")");
+                                doListNotesJson(deckName, keyword, offset)) + ")");
                     } catch (Exception e) { showResult(failureText(e)); }
                 }
             });
@@ -888,16 +884,24 @@ public class MainActivity extends Activity {
                 + html + "</table>";
     }
 
-    private String doListNotesJson(String deckName, String keyword) throws Exception {
+    private String doListNotesJson(String deckName, String keyword, int offset) throws Exception {
         String deck = deckName == null ? "" : deckName.trim().replace("\"", "");
         String word = keyword == null ? "" : keyword.trim();
-        String query = "deck:\"" + deck + "\"" + (word.isEmpty() ? "" : " " + word);
+        // 空着查当前牌组；有词就查全部牌组任何字段/标签，也可直接写 Anki 搜索语法
+        String query = word.isEmpty() ? "deck:\"" + deck + "\"" : word;
         Cursor notes = getContentResolver().query(Uri.parse(AUTHORITY + "/notes"),
                 new String[]{"_id", "flds"}, query, null, null);
         JSONArray array = new JSONArray();
-        if (notes == null) return array.toString();
+        JSONObject result = new JSONObject();
+        if (notes == null) {
+            result.put("total", 0); result.put("offset", offset); result.put("notes", array);
+            return result.toString();
+        }
         try {
-            while (notes.moveToNext() && array.length() < 200) {
+            result.put("total", notes.getCount());
+            result.put("offset", offset);
+            if (offset > 0) notes.moveToPosition(offset - 1);
+            while (notes.moveToNext() && array.length() < 100) {
                 String[] values = notes.getString(1) == null
                         ? new String[0] : notes.getString(1).split(SEP, -1);
                 String title = values.length > 0 ? stripHtml(values[0]).trim() : "";
@@ -915,7 +919,8 @@ public class MainActivity extends Activity {
         } finally {
             notes.close();
         }
-        return array.toString();
+        result.put("notes", array);
+        return result.toString();
     }
 
     private String doGetNote(String noteId) throws Exception {

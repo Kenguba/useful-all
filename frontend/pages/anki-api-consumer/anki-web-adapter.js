@@ -62,6 +62,7 @@
   }
   window.Android = {
     hideKeyboard: function () { if (document.activeElement) document.activeElement.blur(); },
+    loadDecks: function () { refresh(load()); },
     loadModels: function () { var db = load(); setModelList(JSON.stringify(db.models)); },
     deckInfo: function (deckName) {
       var db = load();
@@ -111,18 +112,22 @@
       refresh(db); setCustomModel(JSON.stringify(model));
       showResult('加好了：编号 ' + note.id + '\n牌组：' + note.deck);
     },
-    listNotes: function (deckName, keyword) {
+    listNotes: function (deckName, keyword, offset) {
       var db = load();
       var word = String(keyword || '').trim().toLowerCase();
-      var list = db.notes.filter(function (n) {
-        return n.deck === deckName && (!word || n.values.join(' ').toLowerCase().indexOf(word) >= 0);
-      }).slice(0, 200).map(function (n) {
+      var all = db.notes.filter(function (n) {
+        if (!word) return n.deck === deckName;
+        var model = db.models.find(function (m) { return m.id === n.modelId; });
+        var hay = (n.deck + ' ' + n.tags + ' ' + (model ? model.name : '') + ' ' + n.values.join(' ')).toLowerCase();
+        return hay.indexOf(word) >= 0;
+      });
+      var page = all.slice(offset || 0, (offset || 0) + 100).map(function (n) {
         var title = n.values[0] || '';
         var sub = '';
         for (var i = 1; i < n.values.length; i++) if (n.values[i] && n.values[i] !== title) { sub = n.values[i]; break; }
         return { id: n.id, title: title, sub: sub };
       });
-      setNoteList(JSON.stringify(list));
+      setNoteList(JSON.stringify({ total: all.length, offset: offset || 0, notes: page }));
     },
     getNote: function (noteId) {
       var db = load();

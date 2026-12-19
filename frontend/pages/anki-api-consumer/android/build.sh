@@ -13,7 +13,6 @@ mkdir -p "$OUT/classes" "$OUT/dex"
 # 1. aapt2 link 生成未签名 APK 骨架（无自有资源）
 "$BT/aapt2" link -o "$OUT/base.apk" \
     --manifest AndroidManifest.xml \
-    -A assets \
     -I "$ANDROID_JAR" \
     --min-sdk-version 26 --target-sdk-version 34
 
