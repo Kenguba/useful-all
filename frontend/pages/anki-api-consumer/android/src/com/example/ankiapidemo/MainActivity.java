@@ -361,8 +361,7 @@ public class MainActivity extends Activity {
             runWithPermission(new Runnable() {
                 @Override public void run() {
                     try {
-                        callJs("showInfo(" + JSONObject.quote("笔记字段")
-                                + "," + JSONObject.quote(doGetNote(noteId)) + ")");
+                        callJs("showNoteEditor(" + JSONObject.quote(doGetNoteJson(noteId)) + ")");
                     } catch (Exception e) { showResult(failureText(e)); }
                 }
             });
@@ -379,6 +378,13 @@ public class MainActivity extends Activity {
             });
         }
 
+        @JavascriptInterface public void updateNoteFields(final String noteId,
+                final String valuesJson, final String tags) {
+            runWithPermission(new Runnable() { @Override public void run() {
+                try { showResult(doUpdateNoteFields(noteId, valuesJson, tags));
+                      callJs("afterNoteChange()"); }
+                catch (Exception e) { showResult(failureText(e)); } } });
+        }
         @JavascriptInterface
         public void moveNote(final String noteId, final String deckName) {
             runWithPermission(new Runnable() {
@@ -393,7 +399,7 @@ public class MainActivity extends Activity {
         public void deleteNote(final String noteId) {
             runWithPermission(new Runnable() {
                 @Override public void run() {
-                    try { showResult(doDeleteNote(noteId)); }
+                    try { showResult(doDeleteNote(noteId)); callJs("afterNoteChange()"); }
                     catch (Exception e) { showResult(failureText(e)); }
                 }
             });
@@ -1017,6 +1023,41 @@ public class MainActivity extends Activity {
         }
     }
 
+    private String doGetNoteJson(String noteId) throws Exception {
+        long id = parseNoteId(noteId);
+        Cursor note = getContentResolver().query(Uri.parse(AUTHORITY + "/notes/" + id),
+                new String[]{"_id", "mid", "flds", "tags"}, null, null, null);
+        if (note == null || !note.moveToFirst()) { if (note != null) note.close();
+            throw new Exception("没找到编号 " + id); }
+        try {
+            String[] values = note.getString(2) == null ? new String[0]
+                    : note.getString(2).split(SEP, -1);
+            long mid = note.getLong(1);
+            String[] names = loadModelFields().containsKey(mid)
+                    ? loadModelFields().get(mid) : new String[0];
+            JSONObject out = new JSONObject();
+            out.put("id", id); out.put("tags", note.getString(3) == null ? "" : note.getString(3));
+            out.put("model", loadModelNames().containsKey(mid) ? loadModelNames().get(mid) : "");
+            JSONArray fs = new JSONArray();
+            int rows = Math.max(names.length, values.length);
+            for (int i = 0; i < rows; i++) { JSONObject f = new JSONObject();
+                f.put("name", i < names.length ? names[i] : "字段" + (i + 1));
+                f.put("value", i < values.length ? stripHtml(values[i]) : ""); fs.put(f); }
+            out.put("fields", fs); return out.toString();
+        } finally { note.close(); }
+    }
+    private String doUpdateNoteFields(String noteId, String valuesJson, String tags)
+            throws Exception {
+        long id = parseNoteId(noteId);
+        JSONArray arr = new JSONArray(valuesJson);
+        StringBuilder flds = new StringBuilder();
+        for (int i = 0; i < arr.length(); i++) {
+            if (i > 0) flds.append(SEP); flds.append(arr.optString(i)); }
+        ContentValues cv = new ContentValues();
+        cv.put("flds", flds.toString()); cv.put("tags", tags == null ? "" : tags);
+        int n = getContentResolver().update(Uri.parse(AUTHORITY + "/notes/" + id), cv, null, null);
+        return n > 0 ? "已保存编号 " + id : "没找到编号 " + id + "，保存不了";
+    }
     private String doUpdateNote(String noteId, String front, String back, String tags)
             throws Exception {
         long id = parseNoteId(noteId);

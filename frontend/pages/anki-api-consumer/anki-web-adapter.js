@@ -139,11 +139,18 @@
       var note = db.notes.find(function (n) { return String(n.id) === String(noteId); });
       if (!note) { showResult('没找到编号 ' + noteId); return; }
       var model = db.models.find(function (m) { return m.id === note.modelId; }) || { name: '', fields: [] };
-      var html = "<table class='ftable'><tr><th colspan='3'>编号 " + note.id + ' · ' + esc(model.name) + ' · 标签 ' + esc(note.tags) + '</th></tr>';
-      model.fields.forEach(function (f, i) {
-        html += '<tr><td>' + (i + 1) + '</td><td>' + esc(f) + '</td><td>' + esc(note.values[i] || '') + '</td></tr>';
-      });
-      showInfo('笔记字段', html + '</table>');
+      showNoteEditor(JSON.stringify({ id: note.id, model: model.name, tags: note.tags || '',
+        fields: model.fields.map(function (f, i) { return { name: f, value: note.values[i] || '' }; }) }));
+    },
+    updateNoteFields: function (noteId, valuesJson, tags) {
+      var db = load(); var note = db.notes.find(function (n) { return String(n.id) === String(noteId); });
+      if (!note) { showResult('没找到编号 ' + noteId); return; }
+      note.values = JSON.parse(valuesJson); note.tags = tags || ''; save(db);
+      showResult('已保存编号 ' + noteId); afterNoteChange();
+    },
+    deleteNote: function (noteId) {
+      var db = load(); db.notes = db.notes.filter(function (n) { return String(n.id) !== String(noteId); });
+      save(db); showResult('已删除编号 ' + noteId); afterNoteChange();
     }
   };
   window.addEventListener('load', function () { refresh(load()); });
