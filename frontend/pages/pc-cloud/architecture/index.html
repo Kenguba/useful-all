@@ -1646,7 +1646,7 @@ function ensureChain(cb){
   if(window.__CHAIN_DATA__){startChain();return;}
   chainLoading=true;
   var sc=document.createElement("script");
-  sc.src="../chain-data.js?v=20261219c";
+  sc.src="../chain-data.js?v=20261219d";
   sc.onload=function(){chainLoading=false;startChain();};
   sc.onerror=function(){chainLoading=false;};
   document.head.appendChild(sc);
