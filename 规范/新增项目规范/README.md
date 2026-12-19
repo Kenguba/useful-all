@@ -5,3 +5,5 @@
 3. 项目需要定时更新的，在 `.github/workflows/` 里处理：脚本路径写全（含项目目录前缀，如 `frontend/pages/skill-board/scripts/refresh.py`），数据提交范围写明项目目录（如 `git add frontend/pages/skill-board/data/`）。
 4. 发布方式全局统一：workflow 用 `actions/upload-pages-artifact` 上传仓库根目录（`path: .`），根导航与所有项目一次发布，不给单个项目单独建发布流程。
 5. 项目下线：删其目录 + 删导航页对应卡片，两处缺一不可。
+
+> 本仓差异状态：**diff：无**（原空壳 `diff_` 已归档至 `文档/删除归档/`，原位留指针）。
