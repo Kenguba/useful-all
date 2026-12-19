@@ -89,6 +89,8 @@ public class MainActivity extends Activity {
         setContentView(webView);
     }
 
+    @Override protected void onResume() { super.onResume();
+        if (webView != null) webView.evaluateJavascript("window.reprobeStatus&&reprobeStatus()", null); }
     @Override
     public void onBackPressed() {
         webView.evaluateJavascript("handleBack()", new ValueCallback<String>() {
@@ -178,6 +180,27 @@ public class MainActivity extends Activity {
             });
         }
 
+        @JavascriptInterface public void checkStatus() {
+            new Thread(new Runnable() { @Override public void run() {
+                String state;
+                try {
+                    if (getPackageManager().resolveContentProvider("com.ichi2.anki.flashcards", 0) == null) state = "noapp";
+                    else if (checkSelfPermission(PERMISSION) != PackageManager.PERMISSION_GRANTED) state = "noperm";
+                    else { queryDecksJson(); state = "ok"; }
+                } catch (SecurityException e) { state = "noperm"; }
+                  catch (Exception e) { state = "apioff"; }
+                callJs("setAnkiStatus(" + JSONObject.quote(state) + ")");
+            } }).start();
+        }
+        @JavascriptInterface public void requestAnkiPermission() {
+            runOnUiThread(new Runnable() { @Override public void run() {
+                autoLoadPending = true; requestPermissions(new String[]{PERMISSION}, 1); } });
+        }
+        @JavascriptInterface public void openAnki() {
+            runOnUiThread(new Runnable() { @Override public void run() {
+                android.content.Intent it = getPackageManager().getLaunchIntentForPackage("com.ichi2.anki");
+                if (it != null) startActivity(it); } });
+        }
         @JavascriptInterface
         public void addCard(final String front, final String back,
                             final String deckName, final String tags) {
