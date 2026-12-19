@@ -952,8 +952,13 @@ public class MainActivity extends Activity {
         String deck = deckName == null ? "" : deckName.trim().replace("\"", "");
         String word = keyword == null ? "" : keyword.trim();
         // 选全部才搜全部；选具体牌组严格只搜那个，不贪婪跨牌组
-        String query = deck.isEmpty() ? word
-                : "deck:\"" + deck + "\"" + (word.isEmpty() ? "" : " (" + word + ")");
+        String model = "";
+        int sep = deck.indexOf("\n");
+        if (sep >= 0) { model = deck.substring(sep + 1).replace("\"", ""); deck = deck.substring(0, sep); }
+        String query = (deck.isEmpty() ? "" : "deck:\"" + deck + "\" ")
+                + (model.isEmpty() ? "" : "note:\"" + model + "\" ")
+                + (word.isEmpty() ? "" : "(" + word + ")");
+        query = query.trim();
         Cursor notes = getContentResolver().query(Uri.parse(AUTHORITY + "/notes"),
                 new String[]{"_id", "mid", "flds", "tags"}, query, null, null);
         JSONArray array = new JSONArray();
