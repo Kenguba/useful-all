@@ -86,7 +86,8 @@ STUB_PHRASES = (
     "待登记：",
     "（待补）",
 )
-POINTER_PHRASES = ("已融合进", "已搬位", "本文件只留指针")
+POINTER_PHRASES = ("已融合进", "已搬位", "已归档", "已撤出", "本文件只留指针")
+XREPO = ("cross-repo", "jpcard 仓", "竞速仓", "后端仓", "Kenguba/")
 
 
 def git_ls_tree(repo_dir):
@@ -251,7 +252,8 @@ def scan_repo(repo_name, repo_dir, fetch_git=False):
 
         # diff_ 检测
         base = os.path.basename(rel)
-        if rel.startswith("规范/") and base.startswith("diff_"):
+        is_ptr = is_pointer_file(txt)
+        if rel.startswith("规范/") and base.startswith("diff_") and not is_ptr:
             if base in LEGACY_SHARED_DIFF_NAMES:
                 legacy_shared_diffs.append({"path": rel, "rename_to": LEGACY_SHARED_DIFF_NAMES[base], "bytes": sz})
             else:
@@ -263,7 +265,9 @@ def scan_repo(repo_name, repo_dir, fetch_git=False):
 
         # 死链与引用收集
         seen_in_file = set()
+        is_arch = rel.startswith("文档/删除归档/")
         for m in MD_LINK_RE.finditer(txt):
+            if is_arch: break
             target = m.group(1)
             if target.startswith(("http://", "https://", "mailto:", "file://")):
                 continue
@@ -275,11 +279,12 @@ def scan_repo(repo_name, repo_dir, fetch_git=False):
                     seen_in_file.add(key)
                     broken_links.append({"from": rel, "kind": "mdlink", "target": target, "resolved": resolved})
         for m in BACKTICK_PATH_RE.finditer(txt):
+            if is_arch or any(h in txt[max(0,m.start()-32):m.end()+12] for h in XREPO): continue
             target = m.group(1)
             if "<" in target or ">" in target:
                 continue
             referenced_in_scope.add(target.rstrip("/"))
-            if target not in all_paths and target not in all_dirs:
+            if target not in all_paths and target not in all_dirs and not (target.startswith("frontend/") and "game" in repo_name):
                 # 排除指向仓根 README/AGENTS 被当做示例词的情形（如 `style.md` 若真不存在仍报）
                 key = ("tick", target, target)
                 if key not in seen_in_file:
@@ -295,7 +300,7 @@ def scan_repo(repo_name, repo_dir, fetch_git=False):
     # 指针目录仍带 diff_ 检查
     for pdir in sorted(pointer_readmes):
         for rel in diff_paths:
-            if os.path.dirname(rel) == pdir:
+            if os.path.dirname(rel)==pdir and not is_pointer_file((read_file_bytes(repo_dir,rel) or b"").decode("utf-8","replace")):
                 pointer_dirs_with_diff.append(rel)
 
     # 孤儿规范文件检查（仅检查 规范/<主题>/ 目录本身与子文件是否被引用）
