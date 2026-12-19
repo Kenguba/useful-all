@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.example.ankiapidemo"
-    android:versionCode="61"
-    android:versionName="8.4">
+    android:versionCode="62"
+    android:versionName="8.5">
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
 
@@ -14,7 +14,7 @@
     </queries>
 
     <application
-        android:label="Anki API 演示"
+        android:label="Anki 增删改查"
         android:icon="@android:drawable/sym_def_app_icon"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity
