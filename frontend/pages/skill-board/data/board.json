@@ -1,6 +1,6 @@
 {
  "date": "2026-12-19",
- "generatedAt": "2026-12-19T03:07:42.271404Z",
+ "generatedAt": "2026-12-19T03:19:54.223938Z",
  "stats": {
   "trackedSkills": "10,000+",
   "dataSources": 4,
@@ -124,8 +124,8 @@
   {
    "rank": 1,
    "repo": "morluto/rea",
-   "stars": 504046,
-   "starsDelta1d": 56,
+   "stars": 504050,
+   "starsDelta1d": 60,
    "blurb": "用 Agent 做软件逆向与二进制分析",
    "maintainer": "社区",
    "url": "https://github.com/morluto/rea"
@@ -133,7 +133,7 @@
   {
    "rank": 2,
    "repo": "mattpocock/skills",
-   "stars": 352124,
+   "stars": 352138,
    "starsDelta1d": 1207,
    "blurb": "实战技能：作者 .agents 目录原样公开",
    "maintainer": "知名开发者",
@@ -142,7 +142,7 @@
   {
    "rank": 3,
    "repo": "obra/superpowers",
-   "stars": 340488,
+   "stars": 340494,
    "starsDelta1d": 658,
    "blurb": "技能框架 + 软件开发方法论",
    "maintainer": "知名开发者",
@@ -151,8 +151,8 @@
   {
    "rank": 4,
    "repo": "affaan-m/ECC",
-   "stars": 324743,
-   "starsDelta1d": 16,
+   "stars": 324745,
+   "starsDelta1d": 18,
    "blurb": "Agent 优化：技能、记忆、安全",
    "maintainer": "社区",
    "url": "https://github.com/affaan-m/ECC"
@@ -160,8 +160,8 @@
   {
    "rank": 5,
    "repo": "multica-ai/andrej-karpathy-skills",
-   "stars": 241921,
-   "starsDelta1d": 7,
+   "stars": 241923,
+   "starsDelta1d": 9,
    "blurb": "一个 CLAUDE.md 纠正编码坏习惯",
    "maintainer": "社区",
    "url": "https://github.com/multica-ai/andrej-karpathy-skills"
@@ -169,7 +169,7 @@
   {
    "rank": 6,
    "repo": "DietrichGebert/ponytail",
-   "stars": 216079,
+   "stars": 216083,
    "starsDelta1d": 610,
    "blurb": "让 Agent 像最懒的资深工程师",
    "maintainer": "社区",
@@ -178,7 +178,7 @@
   {
    "rank": 7,
    "repo": "anthropics/skills",
-   "stars": 209549,
+   "stars": 209553,
    "starsDelta1d": 435,
    "blurb": "官方 Agent Skills 公开仓库",
    "maintainer": "官方组织",
@@ -187,7 +187,7 @@
   {
    "rank": 8,
    "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
-   "stars": 165394,
+   "stars": 165395,
    "starsDelta1d": 392,
    "blurb": "专业 UI/UX 设计智能技能",
    "maintainer": "社区",
@@ -196,7 +196,7 @@
   {
    "rank": 9,
    "repo": "anthropics/claude-code",
-   "stars": 159636,
+   "stars": 159639,
    "starsDelta1d": 96,
    "blurb": "Claude Code 官方仓库",
    "maintainer": "官方组织",
@@ -205,7 +205,7 @@
   {
    "rank": 10,
    "repo": "shadcn-ui/ui",
-   "stars": 130982,
+   "stars": 130983,
    "starsDelta1d": 70,
    "blurb": "可组合 React 组件库",
    "maintainer": "官方组织",
