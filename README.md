@@ -19,6 +19,7 @@
 | [`规范/统一风格style/README.md`](规范/统一风格style/README.md) | 令牌、颜色、间距、输入框 | `diff_差异化风格.md` + `diff_多语言风格.md` | 非 UI 禁读 |
 | [`规范/性能优化/README.md`](规范/性能优化/README.md) | 动画、重排、缓存 | `stack_界面.md` + `diff_性能优化.md` | 纯文档禁读 |
 | [`规范/设计模型/README.md`](规范/设计模型/README.md) | 策略/插件/组件抽取 | `diff_设计模型.md` | 一次性小改禁读 |
+| [`规范/网盘同步/README.md`](规范/网盘同步/README.md) | 同步/网盘/限流/待同步 | `diff`：无 | 非同步禁读 |
 | [`规范/通用前端/README.md`](规范/通用前端/README.md) | Jmail 安卓端（Web 网页暂不套） | 同名 `diff_`（`diff_踩坑清单`：无） | Web 网页禁读 |
 | [`规范/协作与效率/README.md`](规范/协作与效率/README.md) | 派子 Agent / 多 Agent 效率评估 | `diff`：无 | 单 Agent 禁读 |
 | [`文档/README.md`](文档/README.md) | 通用/科普（5b 全文保留）及选型参考 | 未命中禁读 | 未命中禁读 |
