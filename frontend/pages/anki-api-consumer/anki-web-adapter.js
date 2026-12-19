@@ -114,7 +114,7 @@
     },
     listNotes: function (deckName, keyword, offset) {
       var db = load();
-      var word = String(keyword || '').trim().toLowerCase();
+      var word = String(keyword || '').replace(/\(\*/g,'').replace(/\* or tag:\*[^)]*\)/g,'').replace(/\*/g,'').trim().toLowerCase();
       var all = db.notes.filter(function (n) {
         if (!word) return n.deck === deckName;
         var model = db.models.find(function (m) { return m.id === n.modelId; });
