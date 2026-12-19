@@ -56,7 +56,7 @@ renderListDeckRows('');box.style.display='block';}
 function filterListDecks(word){renderListDeckRows(word.trim());}
 function renderListDeckRows(word){var box=document.getElementById('listdeckrows');box.innerHTML='';
 [''].concat(deckList.map(function(d){return d.name;})).filter(function(name){return !word||(name||'全部牌组').indexOf(word)>=0;}).forEach(function(name){
-var row=document.createElement('div');row.textContent=name||'全部牌组';
+var row=document.createElement('div');var parts=name.split('::');row.textContent=name?(parts.length>1?'　'.repeat(parts.length-1)+parts[parts.length-1]:name):'全部牌组';row.title=name;
 row.style.cssText='padding:12px;border-radius:9px;'+(name==listScope?'background:#e6f2ee;font-weight:700':'');
 row.onclick=function(){listScope=name;document.getElementById('listdeck').textContent=(name||'全部牌组')+' ▾';document.getElementById('listdecks').style.display='none';document.getElementById('listdeckmask').style.display='none';listQuery(true);};
 box.appendChild(row);});}</script></body></html>
