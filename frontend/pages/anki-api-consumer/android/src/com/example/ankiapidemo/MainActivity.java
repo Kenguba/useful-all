@@ -976,7 +976,6 @@ public class MainActivity extends Activity {
                 }
                 StringBuilder meta = new StringBuilder();
                 String modelName = loadModelNames().get(notes.getLong(1));
-                if (modelName != null && !modelName.isEmpty()) meta.append(modelName);
                 String tags = notes.getString(3) == null ? "" : notes.getString(3).trim();
                 if (!tags.isEmpty()) {
                     if (meta.length() > 0) meta.append(" · 标签 ");
