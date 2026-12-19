@@ -951,8 +951,9 @@ public class MainActivity extends Activity {
     private String doListNotesJson(String deckName, String keyword, int offset) throws Exception {
         String deck = deckName == null ? "" : deckName.trim().replace("\"", "");
         String word = keyword == null ? "" : keyword.trim();
-        // 空着查当前牌组；有词就查全部牌组任何字段/标签，也可直接写 Anki 搜索语法
-        String query = word.isEmpty() ? "deck:\"" + deck + "\"" : word;
+        // 选全部才搜全部；选具体牌组严格只搜那个，不贪婪跨牌组
+        String query = deck.isEmpty() ? word
+                : "deck:\"" + deck + "\"" + (word.isEmpty() ? "" : " (" + word + ")");
         Cursor notes = getContentResolver().query(Uri.parse(AUTHORITY + "/notes"),
                 new String[]{"_id", "mid", "flds", "tags"}, query, null, null);
         JSONArray array = new JSONArray();
