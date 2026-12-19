@@ -13,12 +13,12 @@
 | --- | --- | --- |
 | **前端 · 页面 / UI / 交互** | [`frontend/README.md`](frontend/README.md) → 再进 `frontend/pages/<project>/README.md` | 改前端结构、交互、样式或新页面时必读；视觉细节按需进 `frontend/规范/` |
 | **手机端通用前端规范** | [`规范/通用前端/README.md`](规范/通用前端/README.md) | 仅 `frontend/pages/mail-inbox-source/mobile/Android/` 的 Jmail 手机端适用，Web 网页暂不套用；入口分流按需加载 |
-| **前端 · 仅改数据或刷新脚本** | [`规范/现有项目/README.md`](规范/现有项目/README.md)（只看对应项目一行） | 只改 `data/` 或 `scripts/refresh.py` 时，**不必读取 `frontend/README.md` 视觉规范** |
+| **前端 · 仅改数据或刷新脚本** | [`frontend/规范/现有项目.md`](frontend/规范/现有项目.md)（只看对应项目一行） | 只改 `data/` 或 `scripts/refresh.py` 时，**不必读取 `frontend/README.md` 视觉规范** |
 | **后端 · Worker / 接口 / 微信桥** | [`backend/README.md`](backend/README.md) | 动 Cloudflare Worker 留档（`*.js.back`）或 `backend/wechat-bridge/` 时读 |
 | **总汇壳 / 管线集成** | `frontend/hub/modules/<name>/audit.md` | 仅动根总汇整合外壳时读对应模块审查清单 |
 | **运维 · 服务器 / Tunnel / 免费机** | [`脚本/README.md`](脚本/README.md) | 仅做部署、守卫、迁移、Cloudflare Tunnel 或免费机派发时读 |
-| **新建或下线项目** | [`规范/新增项目规范/README.md`](规范/新增项目规范/README.md) | 目录命名、根 `index.html` 卡片、workflow 及下线同步删两处 |
-| **子域名 / 路由 / 首页收录** | [`规范/子域名/README.md`](规范/子域名/README.md) | 仅动域名、Cloudflare 转发或首页 7 站收录规则时读 |
+| **新建或下线项目** | [`frontend/规范/新增项目规范.md`](frontend/规范/新增项目规范.md) | 目录命名、根 `index.html` 卡片、workflow 及下线同步删两处 |
+| **子域名 / 路由 / 首页收录** | [`backend/docs/子域名.md`](backend/docs/子域名.md) | 仅动域名、Cloudflare 转发或首页 7 站收录规则时读 |
 | **代码瘦身 / 减量** | [`规范/无伤安全减量/README.md`](规范/无伤安全减量/README.md) | 仅当次任务涉及瘦身、减少或减小代码、代码量时读 |
 | **设计模式 / 模式抽取** | [`规范/设计模型/README.md`](规范/设计模型/README.md) | 涉及通用模式选型、组件抽取或跨仓复用边界时按需读 |
 
@@ -92,3 +92,5 @@
 
 > 以下 8 份 `规范/` 下 `diff_` 文件经核验无实质本仓差异，已归档至 `文档/删除归档/` 并在原位留指针；未列出或日后新增实质条目的主题仍按「正本 + `diff_` 成对读取」执行：
 - **diff：无（已归档）**：`协作与效率/diff_协作与效率.md`、`子域名/diff_子域名.md`、`新增项目规范/diff_新增项目规范.md`、`无伤安全减量/diff_无伤安全减量.md`、`现有项目/diff_现有项目.md`、`设计模型/diff_设计模型.md`、`通用前端/diff_踩坑清单.md`、`邮箱部署与重建/diff_邮箱部署与重建.md`
+
+- **网页邮箱部署与重建**（单仓运维，批 3 归位）：[`backend/docs/邮箱部署与重建.md`](backend/docs/邮箱部署与重建.md)
