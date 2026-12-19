@@ -53,6 +53,21 @@ public class MainActivity extends Activity {
             window.setAttributes(lp);
         }
         webView = new WebView(this);
+        // 把刘海/状态栏安全高度注入 WebView，暴露为 CSS 变量 --safe-top，页面据此避开
+        webView.setOnApplyWindowInsetsListener(new android.view.View.OnApplyWindowInsetsListener() {
+            @Override public android.view.WindowInsets onApplyWindowInsets(
+                    android.view.View v, android.view.WindowInsets insets) {
+                int top = insets.getSystemWindowInsetTop();
+                if (android.os.Build.VERSION.SDK_INT >= 28
+                        && insets.getDisplayCutout() != null) {
+                    top = Math.max(top, insets.getDisplayCutout().getSafeInsetTop());
+                }
+                final float dp = top / getResources().getDisplayMetrics().density;
+                webView.evaluateJavascript("document.documentElement.style.setProperty("
+                        + "'--safe-top','" + dp + "px')", null);
+                return insets;
+            }
+        });
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setDomStorageEnabled(true);
         webView.setLongClickable(false);
@@ -62,6 +77,9 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
                 // 桥接能读写 Anki 数据库，只允许加载自家网页版，跳去别处一律拦下
                 return !url.startsWith("https://kenguba.github.io/useful-all/frontend/pages/anki-api-consumer/");
+            }
+            @Override public void onPageFinished(WebView view, String url) {
+                view.requestApplyInsets();
             }
         });
         webView.addJavascriptInterface(new Bridge(), "Android");
