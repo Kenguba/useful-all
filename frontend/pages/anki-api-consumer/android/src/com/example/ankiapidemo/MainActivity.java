@@ -54,7 +54,7 @@ public class MainActivity extends Activity {
         }
         webView = new WebView(this);
         // 把刘海/状态栏安全高度注入 WebView，暴露为 CSS 变量 --safe-top，页面据此避开
-        webView.setOnApplyWindowInsetsListener(new android.view.View.OnApplyWindowInsetsListener() {
+        window.getDecorView().setOnApplyWindowInsetsListener(new android.view.View.OnApplyWindowInsetsListener() {
             @Override public android.view.WindowInsets onApplyWindowInsets(
                     android.view.View v, android.view.WindowInsets insets) {
                 int top = insets.getSystemWindowInsetTop();
