@@ -32,7 +32,7 @@ var c=(customModel&&sameFields(draftFields,customModel.fields))?{kind:'custom',m
 var q=pendingQueue();q.push(c);localStorage.setItem('pendingCards',JSON.stringify(q));setAnkiStatus(ankiState);
 showInfo('已存本地','Anki 没连通，这张卡先存本地队列，通了自动补上，待补 '+q.length+' 张');};
 reprobeStatus();</script><script>var editingNote=null;function escHtml(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
-function showNoteEditor(json){var n=JSON.parse(json);editingNote=n;var g=document.getElementById('iguide');g.style.display='flex';g.style.gap='8px';g.innerHTML='<button class=red style="flex:1;margin:0" onclick="deleteEditingNote(this)">删除</button><button class=gray style="flex:1;margin:0" onclick="closeInfo(false)">关闭</button><button style="flex:1.4;margin:0" onclick="saveEditingNote()">保存</button>';
+function showNoteEditor(json){var n=JSON.parse(json);editingNote=n;var g=document.getElementById('iguide');g.style.display='flex';g.style.gap='8px';g.innerHTML='<button class=red style="flex:1;margin:0;white-space:nowrap" onclick="deleteEditingNote(this)">删除</button><button class=gray style="flex:1;margin:0" onclick="closeInfo(false)">关闭</button><button style="flex:1.4;margin:0" onclick="saveEditingNote()">保存</button>';
 document.getElementById('ititle').textContent=n.fields.length?n.fields[0].value||'笔记':'笔记';
 var html='<div style="font-size:12px;color:#93a49e;margin-bottom:6px">'+escHtml(n.model)+(n.tags?' · '+escHtml(n.tags):'')+'</div>';
 n.fields.forEach(function(f,i){html+='<label>'+escHtml(f.name)+'</label><input id="editfield'+i+'" value="'+escHtml(f.value)+'">';});
@@ -43,7 +43,7 @@ document.getElementById('imask').style.display='block';document.getElementById('
 document.body.classList.add('info-open');}
 function saveEditingNote(){if(!editingNote)return;var values=editingNote.fields.map(function(f,i){return document.getElementById('editfield'+i).value;});
 Android.updateNoteFields(String(editingNote.id),JSON.stringify(values),document.getElementById('edittags').value);}
-function deleteEditingNote(btn){if(!editingNote)return;if(!btn||btn.textContent!='确认删除'){if(btn)btn.textContent='确认删除';return;}Android.deleteNote(String(editingNote.id));}
+function deleteEditingNote(btn){if(!editingNote)return;if(!btn||btn.textContent!='再点删除'){if(btn)btn.textContent='再点删除';return;}Android.deleteNote(String(editingNote.id));}
 function afterNoteChange(){closeInfo(false);if(document.body.classList.contains('list-open'))listQuery(true);}</script><script>var listScope='';
 function toggleListDecks(){var box=document.getElementById('listdecks');
 if(box.style.display=='block'){box.style.display='none';document.getElementById('listdeckmask').style.display='none';return;}
