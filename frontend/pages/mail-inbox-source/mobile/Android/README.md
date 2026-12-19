@@ -40,7 +40,7 @@ gradle assembleRelease
 
 ## 本仓模式代码落点（完整路径）
 
-- 统一风格：`frontend/shareStyle/`、`frontend/pages/mail-inbox-source/mobile/Android/app/src/main/java/asia/jpedu/mail/patterns/style/Theme.kt`
+- 统一风格：`规范/统一风格style/`、`frontend/pages/mail-inbox-source/mobile/Android/app/src/main/java/asia/jpedu/mail/patterns/style/Theme.kt`
 - 方向锁与跟随抽屉：`frontend/pages/mail-inbox-source/mobile/Android/app/src/main/java/asia/jpedu/mail/patterns/gesture/DirectionalDrag.kt`、`DrawerSpec.kt`、`FollowDrawer.kt`
 - 插件化预返回：`frontend/pages/mail-inbox-source/mobile/Android/app/src/main/java/asia/jpedu/mail/patterns/back/PredictiveBackPlugin.kt`
 - 通用组件：`frontend/pages/mail-inbox-source/mobile/Android/app/src/main/java/asia/jpedu/mail/patterns/components/MyTopAppBar.kt`、`DeferredDeleteController.kt`、`PullToRefreshContainer.kt`

@@ -31,7 +31,7 @@
 | `.github/workflows/` | 自动化（定时刷新 + 发布 Pages） |
 | `index.html` | 全站入口导航页，只放项目卡片链接，不放具体业务 |
 | `README.md` | 本总纲与分流入口 |
-| `frontend/` | 全部前端项目与 UI 规范（`frontend/pages/<project>/` 内含 `index.html`、`data/`、`scripts/`、`icons/`；总汇壳 `frontend/hub/`、风格规范 `frontend/shareStyle/`、邮箱源码文件夹 `frontend/pages/mail-inbox-source/`（网页源码 `frontend/pages/mail-inbox-source/web/`、邮箱 App `frontend/pages/mail-inbox-source/mobile/`，打包成品 `frontend/pages/mail-inbox/`）） |
+| `frontend/` | 全部前端项目与 UI 规范（`frontend/pages/<project>/` 内含 `index.html`、`data/`、`scripts/`、`icons/`；总汇壳 `frontend/hub/`、风格规范 `规范/统一风格style/`、邮箱源码文件夹 `frontend/pages/mail-inbox-source/`（网页源码 `frontend/pages/mail-inbox-source/web/`、邮箱 App `frontend/pages/mail-inbox-source/mobile/`，打包成品 `frontend/pages/mail-inbox/`）） |
 | `backend/` | Cloudflare Worker 源码留档（`*.js.back`）与 `wechat-bridge/` |
 | `规范/` | 按需规范（新增项目、现有项目清单、子域名、无伤安全减量、采用设计模式） |
 | `脚本/` | 服务器部署、守卫、Tunnel 与免费机文档 |
