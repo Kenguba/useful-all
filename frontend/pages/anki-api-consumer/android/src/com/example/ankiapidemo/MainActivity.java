@@ -70,6 +70,8 @@ public class MainActivity extends Activity {
         });
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setDomStorageEnabled(true);
+        webView.getSettings().setCacheMode(android.webkit.WebSettings.LOAD_NO_CACHE);
+        webView.clearCache(true);
         webView.setLongClickable(false);
         webView.setHapticFeedbackEnabled(false);
         webView.setWebViewClient(new WebViewClient() {
