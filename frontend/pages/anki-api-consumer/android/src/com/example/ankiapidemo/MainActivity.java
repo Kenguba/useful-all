@@ -534,7 +534,7 @@ public class MainActivity extends Activity {
                     bestCount = entry.getValue();
                 }
             }
-            log.append("<br>已自动匹配结构类型：<b>")
+            log.append("<br>牌组里条数最多的结构类型：<b>")
                     .append(escapeHtml(modelNames.containsKey(bestMid)
                             ? modelNames.get(bestMid) : ("编号 " + bestMid)))
                     .append("</b>（这个牌组里 ").append(bestCount).append(" 条，最多）");
