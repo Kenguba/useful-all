@@ -233,7 +233,7 @@ def scan_repo(repo_name, repo_dir, fetch_git=False):
             continue
         sz = len(raw)
         txt = raw.decode("utf-8", errors="replace")
-        file_hashes[rel] = {"sha256": sha256_hex(raw), "git_sha1": tree[rel], "bytes": sz}
+        file_hashes[rel] = {"sha256": sha256_hex(raw), "git_sha1": tree[rel], "bytes": sz, "ptr": is_pointer_file(txt)}
 
         # 体量预算
         if rel == "AGENTS.md" and sz > AGENTS_MAX_BYTES:
@@ -279,7 +279,7 @@ def scan_repo(repo_name, repo_dir, fetch_git=False):
                     seen_in_file.add(key)
                     broken_links.append({"from": rel, "kind": "mdlink", "target": target, "resolved": resolved})
         for m in BACKTICK_PATH_RE.finditer(txt):
-            if is_arch or any(h in txt[max(0,m.start()-32):m.end()+12] for h in XREPO): continue
+            if is_arch or any(h in txt[max(0,m.start()-64):m.end()+16] for h in XREPO): continue
             target = m.group(1)
             if "<" in target or ">" in target:
                 continue
@@ -307,7 +307,7 @@ def scan_repo(repo_name, repo_dir, fetch_git=False):
     spec_dirs = sorted(set("/".join(p.split("/")[:2]) for p in spec_paths if len(p.split("/")) >= 3))
     orphan_dirs = []
     for sd in spec_dirs:
-        if f"{sd}/README.md" not in referenced_in_scope and sd not in referenced_in_scope:
+        if f"{sd}/README.md" not in referenced_in_scope and sd not in referenced_in_scope and not file_hashes.get(f"{sd}/README.md", {}).get("ptr"):
             orphan_dirs.append(sd)
 
     # 旧仓名 useful-budget 检查
@@ -364,7 +364,7 @@ def cross_repo_sync_check(results):
             is_universal_spec = rel.startswith("规范/") and not base.startswith("diff_")
             is_legacy_stack = rel.startswith("规范/") and base in LEGACY_SHARED_DIFF_NAMES
             is_universal_doc = rel in UNIVERSAL_DOCS
-            if is_universal_spec or is_legacy_stack or is_universal_doc:
+            if (is_universal_spec or is_legacy_stack or is_universal_doc) and not meta.get("ptr"):
                 sync_targets[rel][name] = meta["sha256"]
 
     drifts = []
