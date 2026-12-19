@@ -38,7 +38,7 @@ if [ ! -f debug.keystore ]; then
         -dname "CN=Android Debug,O=Android,C=US"
 fi
 mkdir -p ~/workspace/your_files
-"$BT/apksigner" sign --ks debug.keystore --ks-pass pass:android \
+"$BT/apksigner" sign --ks debug.keystore --ks-pass pass:android --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled false \
     --out ~/workspace/your_files/Anki-API演示.apk "$OUT/aligned.apk"
 
 echo "BUILD OK"
