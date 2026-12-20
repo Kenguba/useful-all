@@ -1,42 +1,398 @@
 [
   {
+    "id": "canopy",
+    "label": "Canopy",
+    "x": 25.25,
+    "y": 0,
+    "w": 52.88,
+    "h": 11,
+    "importance": "secondary"
+  },
+  {
+    "id": "awning-left",
+    "label": "Awning",
+    "x": 0,
+    "y": 0,
+    "w": 33.12,
+    "h": 10,
+    "importance": "secondary"
+  },
+  {
+    "id": "awning-right",
+    "label": "Awning",
+    "x": 70.25,
+    "y": 3,
+    "w": 29.75,
+    "h": 11,
+    "importance": "secondary"
+  },
+  {
+    "id": "pole-left",
+    "label": "Wooden pole",
+    "x": 0,
+    "y": 0,
+    "w": 1.62,
+    "h": 45,
+    "importance": "secondary"
+  },
+  {
+    "id": "pole-right",
+    "label": "Wooden pole",
+    "x": 63.5,
+    "y": 10,
+    "w": 2.25,
+    "h": 35,
+    "importance": "secondary"
+  },
+  {
+    "id": "building-left",
+    "label": "Building",
+    "x": 0,
+    "y": 3,
+    "w": 14.0,
+    "h": 28,
+    "importance": "secondary"
+  },
+  {
+    "id": "stone-wall",
+    "label": "Stone wall",
+    "x": 41.0,
+    "y": 8,
+    "w": 24.75,
+    "h": 28,
+    "importance": "secondary"
+  },
+  {
+    "id": "shop",
+    "label": "Shop",
+    "x": 86.0,
+    "y": 8,
+    "w": 14.0,
+    "h": 30,
+    "importance": "secondary"
+  },
+  {
+    "id": "stall-distant-left",
+    "label": "Market stall",
+    "x": 14.0,
+    "y": 15,
+    "w": 28.13,
+    "h": 20,
+    "importance": "secondary"
+  },
+  {
+    "id": "stall-distant-right",
+    "label": "Market stall",
+    "x": 55.63,
+    "y": 15,
+    "w": 28.13,
+    "h": 22,
+    "importance": "secondary"
+  },
+  {
+    "id": "people-center",
+    "label": "People",
+    "x": 46.62,
+    "y": 24,
+    "w": 6.75,
+    "h": 12,
+    "importance": "secondary"
+  },
+  {
+    "id": "person-right",
+    "label": "Person",
+    "x": 64.63,
+    "y": 22,
+    "w": 5.63,
+    "h": 10,
+    "importance": "secondary"
+  },
+  {
+    "id": "lights",
+    "label": "Lights",
+    "x": 97.25,
+    "y": 20,
+    "w": 2.75,
+    "h": 6,
+    "importance": "secondary"
+  },
+  {
+    "id": "street",
+    "label": "Street",
+    "x": 43.25,
+    "y": 36,
+    "w": 38.25,
+    "h": 20,
+    "importance": "secondary"
+  },
+  {
+    "id": "greens-far-left",
+    "label": "Leafy greens",
+    "x": 7.25,
+    "y": 29,
+    "w": 9.0,
+    "h": 6,
+    "importance": "main"
+  },
+  {
+    "id": "bok-choy",
+    "label": "Bok choy",
+    "x": 9.5,
+    "y": 30,
+    "w": 22.5,
+    "h": 14,
+    "importance": "main"
+  },
+  {
+    "id": "sack-bok-choy",
+    "label": "Sack",
+    "x": 10.62,
+    "y": 39,
+    "w": 19.13,
+    "h": 8,
+    "importance": "main"
+  },
+  {
+    "id": "basket-left",
+    "label": "Basket",
+    "x": 2.19,
+    "y": 38,
+    "w": 7.88,
+    "h": 7,
+    "importance": "main"
+  },
+  {
+    "id": "sacks-left",
+    "label": "Sacks",
+    "x": 0,
+    "y": 39,
+    "w": 2.75,
+    "h": 9,
+    "importance": "main"
+  },
+  {
+    "id": "vegetable-stall-left",
+    "label": "Vegetable stall",
+    "x": 1.62,
+    "y": 43,
+    "w": 32.63,
+    "h": 14,
+    "importance": "main"
+  },
+  {
+    "id": "basket-background",
+    "label": "Basket",
+    "x": 25.25,
+    "y": 31,
+    "w": 9.0,
+    "h": 5,
+    "importance": "main"
+  },
+  {
+    "id": "vegetables-background",
+    "label": "Vegetables",
+    "x": 26.37,
+    "y": 27,
+    "w": 19.13,
+    "h": 8,
+    "importance": "main"
+  },
+  {
+    "id": "stall-center",
+    "label": "Market stall",
+    "x": 29.75,
+    "y": 34,
+    "w": 18.0,
+    "h": 15,
+    "importance": "main"
+  },
+  {
+    "id": "basket-floor",
+    "label": "Basket",
+    "x": 42.12,
+    "y": 42,
+    "w": 4.5,
+    "h": 5,
+    "importance": "main"
+  },
+  {
+    "id": "bucket-center",
+    "label": "Basket",
+    "x": 59.0,
+    "y": 37,
+    "w": 7.88,
+    "h": 9,
+    "importance": "main"
+  },
+  {
+    "id": "apples-background",
+    "label": "Apple",
+    "x": 79.25,
+    "y": 34,
+    "w": 11.25,
+    "h": 6,
+    "importance": "main"
+  },
+  {
+    "id": "cabbage",
+    "label": "Cabbage",
+    "x": 84.88,
+    "y": 36,
+    "w": 14.63,
+    "h": 8,
+    "importance": "main"
+  },
+  {
+    "id": "greens-right",
+    "label": "Leafy greens",
+    "x": 95.0,
+    "y": 32,
+    "w": 5.0,
+    "h": 8,
+    "importance": "main"
+  },
+  {
+    "id": "vegetable-stall-right",
+    "label": "Vegetable stall",
+    "x": 77.0,
+    "y": 39,
+    "w": 23.0,
+    "h": 15,
+    "importance": "main"
+  },
+  {
+    "id": "crate-background-right",
+    "label": "Wooden crate",
+    "x": 78.13,
+    "y": 40,
+    "w": 7.88,
+    "h": 5,
+    "importance": "main"
+  },
+  {
+    "id": "table",
+    "label": "Table",
+    "x": 12.87,
+    "y": 90,
+    "w": 74.25,
+    "h": 10,
+    "importance": "main"
+  },
+  {
+    "id": "crate-apple",
+    "label": "Wooden crate",
+    "x": 0,
+    "y": 82,
+    "w": 12.87,
+    "h": 18,
+    "importance": "main"
+  },
+  {
+    "id": "crate-orange",
+    "label": "Wooden crate",
+    "x": 12.87,
+    "y": 82,
+    "w": 27.0,
+    "h": 10,
+    "importance": "main"
+  },
+  {
+    "id": "crate-banana",
+    "label": "Wooden crate",
+    "x": 38.19,
+    "y": 82,
+    "w": 23.63,
+    "h": 10,
+    "importance": "main"
+  },
+  {
+    "id": "crate-grape",
+    "label": "Wooden crate",
+    "x": 61.25,
+    "y": 80,
+    "w": 27.0,
+    "h": 11,
+    "importance": "main"
+  },
+  {
+    "id": "crate-watermelon",
+    "label": "Wooden crate",
+    "x": 87.13,
+    "y": 80,
+    "w": 12.87,
+    "h": 20,
+    "importance": "main"
+  },
+  {
+    "id": "straw",
+    "label": "Straw",
+    "x": 0,
+    "y": 80,
+    "w": 17.37,
+    "h": 5,
+    "importance": "main"
+  },
+  {
+    "id": "basket-banana",
+    "label": "Basket",
+    "x": 38.75,
+    "y": 79,
+    "w": 22.5,
+    "h": 6,
+    "importance": "main"
+  },
+  {
+    "id": "leaves-grape",
+    "label": "Leaves",
+    "x": 61.25,
+    "y": 74,
+    "w": 27.0,
+    "h": 10,
+    "importance": "main"
+  },
+  {
     "id": "apple",
     "label": "Apple",
     "x": 0,
     "y": 48,
-    "w": 21,
-    "h": 36
+    "w": 17.37,
+    "h": 36,
+    "importance": "main"
   },
   {
     "id": "orange",
     "label": "Orange",
-    "x": 21,
+    "x": 17.37,
     "y": 49,
-    "w": 19.5,
-    "h": 35
+    "w": 21.94,
+    "h": 35,
+    "importance": "main"
   },
   {
     "id": "banana",
     "label": "Banana",
-    "x": 40.5,
+    "x": 39.31,
     "y": 49.5,
-    "w": 19,
-    "h": 34.5
+    "w": 21.38,
+    "h": 34.5,
+    "importance": "main"
   },
   {
     "id": "grape",
     "label": "Grape",
-    "x": 59.5,
+    "x": 60.69,
     "y": 49,
-    "w": 21,
-    "h": 35
+    "w": 23.63,
+    "h": 35,
+    "importance": "main"
   },
   {
     "id": "watermelon",
     "label": "Watermelon",
-    "x": 80.5,
+    "x": 84.31,
     "y": 44,
-    "w": 19.5,
-    "h": 40
+    "w": 15.69,
+    "h": 40,
+    "importance": "main"
   }
 ]
