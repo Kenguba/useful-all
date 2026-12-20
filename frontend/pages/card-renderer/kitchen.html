@@ -55,8 +55,8 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;just
   <button class="clear-fab hidden" id="clearBtn">Clear</button>
 </div>
 <div class="controls" id="controls">
-  <button class="btn active" data-mode="hidden">Hidden</button>
-  <button class="btn" data-mode="keep">Tap &amp; keep</button>
+  <button class="btn" data-mode="hidden">Hidden</button>
+  <button class="btn active" data-mode="keep">Tap &amp; keep</button>
   <button class="btn" data-mode="all">Show all</button>
   <button class="btn heat" id="heatBtn">Heatmap</button>
 </div>
@@ -65,7 +65,7 @@ const DATA_URL = "data/annotations/kitchen.json?v=id460";
 
 const state = {
   data: null,
-  mode: "hidden",
+  mode: "keep",
   heatmap: false,
   hiddenHit: null,
   kept: new Map()
