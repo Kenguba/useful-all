@@ -56,9 +56,9 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;just
   <button class="clear-fab hidden" id="clearBtn">Clear</button>
 </div>
 <div style="position:relative;width:min(100%,410px)">
-<div id="orderMenu" style="display:none;position:absolute;bottom:44px;left:0;z-index:30;background:rgba(15,23,42,.95);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:6px;min-width:180px;box-shadow:0 10px 30px rgba(0,0,0,.5)"></div>
-<div id="heatMenu" style="display:none;position:absolute;bottom:44px;right:0;z-index:30;background:rgba(15,23,42,.95);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:6px;min-width:140px;box-shadow:0 10px 30px rgba(0,0,0,.5)"></div>
-<div class="controls" id="controls">
+<div class="controls" id="controls"><div id="orderMenu" style="display:none;position:absolute;bottom:calc(100% + 2px);left:0;z-index:30;background:rgba(15,23,42,.95);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:6px;min-width:180px;box-shadow:0 10px 30px rgba(0,0,0,.5)"></div>
+<div id="heatMenu" style="display:none;position:absolute;bottom:calc(100% + 2px);right:0;z-index:30;background:rgba(15,23,42,.95);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:6px;min-width:140px;box-shadow:0 10px 30px rgba(0,0,0,.5)"></div>
+
   <button class="btn" id="autoBtn">Auto</button>
   <button class="btn" data-mode="hidden">Hidden</button>
   <button class="btn active" data-mode="keep">Keep</button>
@@ -363,7 +363,7 @@ orderSel.addEventListener("change", () => { if (autoTimer) { autoList = sortedIt
 
 const orderMenu = document.getElementById("orderMenu");
 const orderOpts = Array.from(orderSel.options);
-orderMenu.innerHTML = orderOpts.map(o => '<div data-v="' + o.value + '" style="padding:6px 12px;border-radius:8px;color:#fff;font-size:12px;line-height:1.3">' + o.textContent + '</div>').join("");
+orderMenu.innerHTML = orderOpts.map(o => '<div data-v="' + o.value + '" style="padding:3px 10px;border-radius:8px;color:#fff;font-size:12px;line-height:1.3">' + o.textContent + '</div>').join("");
 let menuOpen = false;
 function paintMenu() {
   orderMenu.querySelectorAll("[data-v]").forEach(el => {
@@ -377,7 +377,7 @@ function pickAt(clientY) {
     if (clientY >= r.top && clientY <= r.bottom) { orderSel.value = el.dataset.v; paintMenu(); return; }
   }
 }
-autoBtn.addEventListener("pointermove", (ev) => { if (menuOpen) pickAt(ev.clientY); });
+document.addEventListener("pointermove", (ev) => { if (menuOpen) pickAt(ev.clientY); });
 autoBtn.addEventListener("pointerup", () => {
   if (menuOpen) {
     menuOpen = false;
@@ -387,15 +387,15 @@ autoBtn.addEventListener("pointerup", () => {
 });
 
 const heatMenu = document.getElementById("heatMenu");
-heatMenu.innerHTML = [["single", "Single point"], ["all", "All"]].map(([v, label]) => '<div data-v="' + v + '" style="padding:6px 12px;border-radius:8px;color:#fff;font-size:12px;line-height:1.3">' + label + '</div>').join("");
+heatMenu.innerHTML = [["single", "Single point"], ["all", "All"]].map(([v, label]) => '<div data-v="' + v + '" style="padding:3px 10px;border-radius:8px;color:#fff;font-size:12px;line-height:1.3">' + label + '</div>').join("");
 let heatMenuOpen = false, heatLong = false, heatTimer = null;
 function paintHeatMenu() { heatMenu.querySelectorAll("[data-v]").forEach(el => { el.style.background = el.dataset.v === heatScope ? "#2563eb" : "transparent"; }); }
 heatBtn.addEventListener("pointerdown", () => { heatLong = false; heatTimer = setTimeout(() => { heatLong = true; heatMenuOpen = true; heatMenu.style.display = ""; paintHeatMenu(); }, 500); });
-heatBtn.addEventListener("pointermove", (ev) => {
+document.addEventListener("pointermove", (ev) => {
   if (!heatMenuOpen) return;
   for (const el of heatMenu.querySelectorAll("[data-v]")) { const r = el.getBoundingClientRect(); if (ev.clientY >= r.top && ev.clientY <= r.bottom) { heatScope = el.dataset.v; paintHeatMenu(); } }
 });
-["pointerup", "pointerleave", "pointercancel"].forEach(ev => heatBtn.addEventListener(ev, () => {
+["pointerup", "pointercancel"].forEach(ev => document.addEventListener(ev, () => {
   clearTimeout(heatTimer);
   if (heatMenuOpen) { heatMenuOpen = false; heatMenu.style.display = "none"; state.heatmap = true; heatBtn.classList.add("active"); renderHeatmap(); }
 }));
