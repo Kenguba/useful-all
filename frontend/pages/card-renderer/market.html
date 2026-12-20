@@ -28,7 +28,7 @@ h1{margin:2px 0 0;font-size:clamp(44px,11.5vw,76px);line-height:.98;letter-spaci
 .core{font-size:clamp(20px,5.2vw,29px);font-weight:800;line-height:1.32}
 .modes{margin-top:14px;display:flex;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:4px;backdrop-filter:blur(10px)}
 .modes button{flex:1;border:0;background:transparent;color:#f7efdd;border-radius:999px;padding:9px 4px;font:inherit;font-size:clamp(12px,3.4vw,15px);font-weight:750;cursor:pointer}
-.modes button.active{background:#ffb703;color:#1d2a22}
+.modes button.active{background:#ffb703;color:#1d2a22}.modes button[data-heat]{margin-left:6px;border-left:1px solid rgba(255,255,255,.35);border-radius:0 999px 999px 0}.modes button.heat-on{background:#ff6b35;color:#fff}
 .row{margin-top:10px;display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:clamp(12px,3.3vw,15px);opacity:.92}
 .row button{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#f7efdd;border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer}
 a{color:#ffd166;text-decoration:none;font-weight:700}
@@ -46,15 +46,15 @@ a{color:#ffd166;text-decoration:none;font-weight:700}
 <button type="button" data-mode="hidden" class="active">Hidden</button>
 <button type="button" data-mode="keep">Tap &amp; keep</button>
 <button type="button" data-mode="all">Show all</button>
-<button type="button" data-mode="heatmap">Heatmap</button>
+<button type="button" data-heat="1" aria-pressed="false">Heatmap</button>
 </div>
 <div class="row"><span id="hint">Tap anything in the picture</span><span><button type="button" id="clear">Clear</button> <a href="%E5%9B%BE%E7%89%87%E7%94%9F%E6%88%90%E4%B8%8E%E6%A0%87%E6%B3%A8%E6%95%B0%E6%8D%AE%E8%A7%84%E8%8C%83.md">Spec</a></span></div>
 </footer>
 </main>
 <script>
 const stage=document.getElementById('stage'),pop=document.getElementById('pop'),hint=document.getElementById('hint');
-let mode='hidden',items=[];
-const hints={hidden:'Tap anything in the picture',keep:'Tap one by one — labels stay',all:'All labels shown, none overlapping',heatmap:'Heatmap: every coordinate connected'};
+let mode='hidden',heatOn=false,items=[];
+const hints={hidden:'Tap anything in the picture',keep:'Tap one by one — labels stay',all:'All labels shown, none overlapping',heatmap:'Heatmap on — every coordinate connected'};
 function layoutTags(){
   const W=stage.clientWidth,H=stage.clientHeight,visible=items.filter(i=>i.tag.classList.contains('on'));
   visible.forEach(i=>{
@@ -110,9 +110,9 @@ function refresh(){
     i.tag.classList.toggle('on',mode==='all'||(mode==='keep'&&i.kept));
     i.tag.classList.remove('hot');
   });
-  hint.textContent=hints[mode];
-  document.getElementById('heat').classList.toggle('on',mode==='heatmap');
-  if(mode==='heatmap')requestAnimationFrame(drawHeat);
+  hint.textContent=heatOn?hints[mode]+' · Heatmap on':hints[mode];
+  document.getElementById('heat').classList.toggle('on',heatOn);
+  if(heatOn)requestAnimationFrame(drawHeat);
   requestAnimationFrame(layoutTags);
 }
 fetch('data/annotations/market.json').then(r=>r.json()).then(annotations=>{
@@ -123,12 +123,15 @@ fetch('data/annotations/market.json').then(r=>r.json()).then(annotations=>{
     box.style.zIndex=10+Math.round(10000-Math.min(9999,a.w*a.h*10));
     tag.className='tag '+a.importance;tag.textContent=a.label;
     const item={a,box,tag,kept:false};
-    box.addEventListener('click',()=>{
+    box.addEventListener('click',event=>{
       if(mode==='hidden'){
         pop.innerHTML='<b>'+a.label+'</b>';
-        pop.style.left=Math.min(86,Math.max(14,a.x+a.w/2))+'%';
-        pop.classList.toggle('below',a.y<18);
-        pop.style.top=(a.y<18?a.y+a.h:a.y)+'%';
+        const r=stage.getBoundingClientRect();
+        const px=Math.min(88,Math.max(12,(event.clientX-r.left)/r.width*100));
+        const py=(event.clientY-r.top)/r.height*100;
+        pop.style.left=px+'%';
+        pop.classList.toggle('below',py<18);
+        pop.style.top=py+'%';
         pop.classList.add('show');
       }else if(mode==='keep'){
         item.kept=!item.kept;refresh();
@@ -141,14 +144,16 @@ fetch('data/annotations/market.json').then(r=>r.json()).then(annotations=>{
   });
   refresh();
 });
-document.querySelectorAll('.modes button').forEach(btn=>btn.addEventListener('click',()=>{
+document.querySelectorAll('.modes button[data-mode]').forEach(btn=>btn.addEventListener('click',()=>{
   mode=btn.dataset.mode;
-  document.querySelectorAll('.modes button').forEach(b=>b.classList.toggle('active',b===btn));
+  document.querySelectorAll('.modes button[data-mode]').forEach(b=>b.classList.toggle('active',b===btn));
   refresh();
 }));
+const heatBtn=document.querySelector('.modes button[data-heat]');
+heatBtn.addEventListener('click',()=>{heatOn=!heatOn;heatBtn.classList.toggle('heat-on',heatOn);heatBtn.setAttribute('aria-pressed',heatOn);refresh();});
 document.getElementById('clear').addEventListener('click',()=>{items.forEach(i=>i.kept=false);refresh();});
 stage.addEventListener('click',event=>{
   if(event.target===stage||event.target.tagName==='IMG')pop.classList.remove('show');
 });
-addEventListener('resize',()=>{requestAnimationFrame(layoutTags);if(mode==='heatmap')requestAnimationFrame(drawHeat);});
+addEventListener('resize',()=>{requestAnimationFrame(layoutTags);if(heatOn)requestAnimationFrame(drawHeat);});
 </script></body></html>
