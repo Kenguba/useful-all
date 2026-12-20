@@ -2,52 +2,124 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Market</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:#101a15;color:#f5eedd;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;display:grid;place-items:center;overflow:hidden}
-.card{position:relative;width:min(100vw,56.25dvh);aspect-ratio:9/16;overflow:hidden;background:#14201a;display:flex;flex-direction:column}
-.bg{position:absolute;inset:-6%;background:url("assets/media/market/main.jpg") center/cover;filter:blur(22px) brightness(.48) saturate(.85);transform:scale(1.08)}
-.top,.bottom{position:relative;z-index:2;padding:5% 7%;text-shadow:0 2px 14px rgba(0,0,0,.45)}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:#0d1712;color:#f7efdd;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;display:grid;place-items:center;overflow:hidden}
+.card{position:relative;width:min(100vw,56.25dvh);aspect-ratio:9/16;overflow:hidden;display:flex;flex-direction:column;background:#14201a}
+.bg{position:absolute;inset:-7%;background:url("assets/media/market/main.jpg") center/cover;filter:blur(24px) brightness(.42) saturate(1.05);transform:scale(1.08)}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,20,15,.18),rgba(10,20,15,0) 34%,rgba(10,20,15,0) 62%,rgba(10,20,15,.42))}
+.top,.bottom{position:relative;z-index:3;padding:5% 7%;text-shadow:0 2px 16px rgba(0,0,0,.5)}
 .top{flex:1;display:flex;flex-direction:column;justify-content:flex-end}
-.eyebrow{color:#ffb703;font-size:clamp(11px,2.6vw,14px);letter-spacing:.18em;font-weight:700}
-h1{margin:2px 0 0;font-size:clamp(42px,11vw,72px);line-height:1}
-.meta{margin-top:8px;font-size:clamp(15px,3.8vw,20px);opacity:.92}
-.stage{position:relative;z-index:1;width:100%;aspect-ratio:4/3;overflow:hidden;background:#000;box-shadow:0 14px 42px rgba(0,0,0,.38)}
-.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.eyebrow{color:#ffb703;font-size:clamp(11px,2.6vw,14px);letter-spacing:.18em;font-weight:800}
+h1{margin:2px 0 0;font-size:clamp(44px,11.5vw,76px);line-height:.98;letter-spacing:-.02em}
+.meta{margin-top:8px;font-size:clamp(15px,3.8vw,20px);opacity:.94}
+.stage{position:relative;z-index:2;width:100%;aspect-ratio:4/3;overflow:hidden;background:#000;box-shadow:0 16px 46px rgba(0,0,0,.42)}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;filter:saturate(1.06) contrast(1.03)}
 .box{position:absolute;border:0;background:transparent;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
-.pop{position:absolute;z-index:5;max-width:72%;transform:translate(-50%,calc(-100% - 10px));background:rgba(20,32,26,.94);color:#fff7e6;border:1px solid rgba(255,209,102,.8);border-radius:999px;padding:8px 14px;line-height:1.2;box-shadow:0 12px 32px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;white-space:nowrap}
+.tag{position:absolute;z-index:4;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap;background:rgba(16,28,22,.88);color:#fff7e6;border:1px solid rgba(255,209,102,.72);border-radius:999px;padding:2px 7px;font-size:11px;line-height:1.35;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.32);opacity:0;transition:opacity .18s}
+.tag.main{border-color:rgba(255,183,3,.95);color:#ffe9b0}
+.tag.on{opacity:1}
+.tag.hot{background:#ffb703;color:#1d2a22;border-color:#ffe9b0}
+.pop{position:absolute;z-index:6;max-width:72%;transform:translate(-50%,calc(-100% - 10px));background:rgba(20,32,26,.95);color:#fff7e6;border:1px solid rgba(255,209,102,.85);border-radius:999px;padding:8px 15px;line-height:1.2;box-shadow:0 12px 32px rgba(0,0,0,.38);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;white-space:nowrap}
 .pop.show{opacity:1;transform:translate(-50%,calc(-100% - 14px))}
 .pop.below{transform:translate(-50%,10px)}.pop.below.show{transform:translate(-50%,14px)}
-.pop b{color:#ffd166;font-size:clamp(17px,4.6vw,24px)}
-.bottom{flex:1.15}
-.core{font-size:clamp(19px,5vw,28px);font-weight:700;line-height:1.35}
-.hint{margin-top:10px;font-size:clamp(13px,3.4vw,17px);line-height:1.55;opacity:.88}
-a{color:#ffd166}
+.pop b{color:#ffd166;font-size:clamp(18px,4.8vw,25px)}
+.bottom{flex:1.18}
+.core{font-size:clamp(20px,5.2vw,29px);font-weight:800;line-height:1.32}
+.modes{margin-top:14px;display:flex;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:4px;backdrop-filter:blur(10px)}
+.modes button{flex:1;border:0;background:transparent;color:#f7efdd;border-radius:999px;padding:9px 4px;font:inherit;font-size:clamp(12px,3.4vw,15px);font-weight:750;cursor:pointer}
+.modes button.active{background:#ffb703;color:#1d2a22}
+.row{margin-top:10px;display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:clamp(12px,3.3vw,15px);opacity:.92}
+.row button{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#f7efdd;border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer}
+a{color:#ffd166;text-decoration:none;font-weight:700}
 </style></head><body><main class="card">
-<div class="bg"></div>
+<div class="bg"></div><div class="shade"></div>
 <header class="top"><div class="eyebrow">CORE MEANING · 核心画面</div><h1>market</h1><div class="meta">/ˈmɑːrkɪt/ · 市场</div></header>
 <section class="stage" id="stage">
 <img src="assets/media/market/main.jpg" alt="Market fruit stall with apples, oranges, bananas, grapes, watermelons, baskets and vegetables">
 <div class="pop" id="pop" role="status" aria-live="polite"></div>
 </section>
-<footer class="bottom"><div class="core">人们摆摊卖东西的地方</div><div class="hint">Tap anything in the picture to see its English name. The main subject is in the middle 4:3; less important information is outside it. · <a href="%E5%9B%BE%E7%89%87%E7%94%9F%E6%88%90%E4%B8%8E%E6%A0%87%E6%B3%A8%E6%95%B0%E6%8D%AE%E8%A7%84%E8%8C%83.md">Spec</a> · <a href="./">Back to word cards</a></div></footer>
+<footer class="bottom">
+<div class="core">人们摆摊卖东西的地方</div>
+<div class="modes" role="group" aria-label="Annotation mode">
+<button type="button" data-mode="hidden" class="active">Hidden</button>
+<button type="button" data-mode="keep">Tap &amp; keep</button>
+<button type="button" data-mode="all">Show all</button>
+</div>
+<div class="row"><span id="hint">Tap anything in the picture</span><span><button type="button" id="clear">Clear</button> <a href="%E5%9B%BE%E7%89%87%E7%94%9F%E6%88%90%E4%B8%8E%E6%A0%87%E6%B3%A8%E6%95%B0%E6%8D%AE%E8%A7%84%E8%8C%83.md">Spec</a></span></div>
+</footer>
 </main>
 <script>
-const stage=document.getElementById('stage'),pop=document.getElementById('pop');
+const stage=document.getElementById('stage'),pop=document.getElementById('pop'),hint=document.getElementById('hint');
+let mode='hidden',items=[];
+const hints={hidden:'Tap anything in the picture',keep:'Tap one by one — labels stay',all:'All labels shown, none overlapping'};
+function layoutTags(){
+  const W=stage.clientWidth,H=stage.clientHeight,visible=items.filter(i=>i.tag.classList.contains('on'));
+  visible.forEach(i=>{
+    i.px=(i.a.x+i.a.w/2)/100*W;i.py=(i.a.y+i.a.h/2)/100*H;
+    i.x=i.px;i.y=i.py;i.tw=i.tag.offsetWidth;i.th=i.tag.offsetHeight;
+  });
+  for(let n=0;n<260;n++){
+    let moved=false;
+    for(let i=0;i<visible.length;i++)for(let j=i+1;j<visible.length;j++){
+      const a=visible[i],b=visible[j];
+      const ox=(a.tw+b.tw)/2+4-Math.abs(a.x-b.x),oy=(a.th+b.th)/2+3-Math.abs(a.y-b.y);
+      if(ox>0&&oy>0){
+        moved=true;
+        if(ox<oy){const s=(a.x<=b.x?-1:1)*ox/2;a.x+=s;b.x-=s;}
+        else{const s=(a.y<=b.y?-1:1)*oy/2;a.y+=s;b.y-=s;}
+      }
+    }
+    visible.forEach(i=>{
+      i.x+=(i.px-i.x)*.012;i.y+=(i.py-i.y)*.012;
+      i.x=Math.min(W-i.tw/2-2,Math.max(i.tw/2+2,i.x));
+      i.y=Math.min(H-i.th/2-2,Math.max(i.th/2+2,i.y));
+    });
+    if(!moved)break;
+  }
+  visible.forEach(i=>{i.tag.style.left=i.x+'px';i.tag.style.top=i.y+'px';});
+}
+function refresh(){
+  pop.classList.remove('show');
+  items.forEach(i=>{
+    i.tag.classList.toggle('on',mode==='all'||(mode==='keep'&&i.kept));
+    i.tag.classList.remove('hot');
+  });
+  hint.textContent=hints[mode];
+  requestAnimationFrame(layoutTags);
+}
 fetch('data/annotations/market.json').then(r=>r.json()).then(annotations=>{
-  annotations.slice().sort((a,b)=>(b.w*b.h)-(a.w*a.h)).forEach(a=>{
-    const box=document.createElement('button');
+  items=annotations.map(a=>{
+    const box=document.createElement('button'),tag=document.createElement('span');
     box.className='box';box.type='button';box.setAttribute('aria-label',a.label);
     box.style.left=a.x+'%';box.style.top=a.y+'%';box.style.width=a.w+'%';box.style.height=a.h+'%';
+    box.style.zIndex=10+Math.round(10000-Math.min(9999,a.w*a.h*10));
+    tag.className='tag '+a.importance;tag.textContent=a.label;
+    const item={a,box,tag,kept:false};
     box.addEventListener('click',()=>{
-      pop.innerHTML='<b>'+a.label+'</b>';
-      pop.style.left=Math.min(86,Math.max(14,a.x+a.w/2))+'%';
-      pop.classList.toggle('below',a.y<18);
-      pop.style.top=(a.y<18?a.y+a.h:a.y)+'%';
-      pop.classList.add('show');
+      if(mode==='hidden'){
+        pop.innerHTML='<b>'+a.label+'</b>';
+        pop.style.left=Math.min(86,Math.max(14,a.x+a.w/2))+'%';
+        pop.classList.toggle('below',a.y<18);
+        pop.style.top=(a.y<18?a.y+a.h:a.y)+'%';
+        pop.classList.add('show');
+      }else if(mode==='keep'){
+        item.kept=!item.kept;refresh();
+      }else{
+        items.forEach(i=>i.tag.classList.toggle('hot',i===item));
+      }
     });
-    stage.appendChild(box);
+    stage.append(box,tag);
+    return item;
   });
+  refresh();
 });
+document.querySelectorAll('.modes button').forEach(btn=>btn.addEventListener('click',()=>{
+  mode=btn.dataset.mode;
+  document.querySelectorAll('.modes button').forEach(b=>b.classList.toggle('active',b===btn));
+  refresh();
+}));
+document.getElementById('clear').addEventListener('click',()=>{items.forEach(i=>i.kept=false);refresh();});
 stage.addEventListener('click',event=>{
   if(event.target===stage||event.target.tagName==='IMG')pop.classList.remove('show');
 });
+addEventListener('resize',()=>requestAnimationFrame(layoutTags));
 </script></body></html>
