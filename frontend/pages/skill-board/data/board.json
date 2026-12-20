@@ -1,6 +1,6 @@
 {
  "date": "2026-12-20",
- "generatedAt": "2026-12-20T22:33:03.339989Z",
+ "generatedAt": "2026-12-20T22:35:58.155645Z",
  "stats": {
   "trackedSkills": "10,000+",
   "dataSources": 4,
@@ -123,8 +123,8 @@
   {
    "rank": 1,
    "repo": "morluto/rea",
-   "stars": 505617,
-   "starsDelta1d": 795,
+   "stars": 505619,
+   "starsDelta1d": 797,
    "blurb": "用 Agent 做软件逆向与二进制分析",
    "maintainer": "社区",
    "url": "https://github.com/morluto/rea"
@@ -132,7 +132,7 @@
   {
    "rank": 2,
    "repo": "mattpocock/skills",
-   "stars": 353792,
+   "stars": 353793,
    "starsDelta1d": 1009,
    "blurb": "实战技能：作者 .agents 目录原样公开",
    "maintainer": "知名开发者",
@@ -150,8 +150,8 @@
   {
    "rank": 4,
    "repo": "affaan-m/ECC",
-   "stars": 325735,
-   "starsDelta1d": 573,
+   "stars": 325736,
+   "starsDelta1d": 574,
    "blurb": "Agent 优化：技能、记忆、安全",
    "maintainer": "社区",
    "url": "https://github.com/affaan-m/ECC"
@@ -168,7 +168,7 @@
   {
    "rank": 6,
    "repo": "DietrichGebert/ponytail",
-   "stars": 217163,
+   "stars": 217164,
    "starsDelta1d": 617,
    "blurb": "让 Agent 像最懒的资深工程师",
    "maintainer": "社区",
@@ -195,7 +195,7 @@
   {
    "rank": 9,
    "repo": "anthropics/claude-code",
-   "stars": 159889,
+   "stars": 159890,
    "starsDelta1d": 149,
    "blurb": "Claude Code 官方仓库",
    "maintainer": "官方组织",
