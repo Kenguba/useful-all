@@ -1,6 +1,6 @@
 {
  "date": "2026-12-20",
- "generatedAt": "2026-12-20T06:35:32.796030Z",
+ "generatedAt": "2026-12-20T06:44:45.979913Z",
  "stats": {
   "trackedSkills": "10,000+",
   "dataSources": 4,
@@ -123,8 +123,8 @@
   {
    "rank": 1,
    "repo": "morluto/rea",
-   "stars": 505001,
-   "starsDelta1d": 179,
+   "stars": 505009,
+   "starsDelta1d": 187,
    "blurb": "用 Agent 做软件逆向与二进制分析",
    "maintainer": "社区",
    "url": "https://github.com/morluto/rea"
@@ -132,7 +132,7 @@
   {
    "rank": 2,
    "repo": "mattpocock/skills",
-   "stars": 353238,
+   "stars": 353248,
    "starsDelta1d": 1009,
    "blurb": "实战技能：作者 .agents 目录原样公开",
    "maintainer": "知名开发者",
@@ -141,7 +141,7 @@
   {
    "rank": 3,
    "repo": "obra/superpowers",
-   "stars": 340983,
+   "stars": 340988,
    "starsDelta1d": 461,
    "blurb": "技能框架 + 软件开发方法论",
    "maintainer": "知名开发者",
@@ -150,8 +150,8 @@
   {
    "rank": 4,
    "repo": "affaan-m/ECC",
-   "stars": 325268,
-   "starsDelta1d": 106,
+   "stars": 325272,
+   "starsDelta1d": 110,
    "blurb": "Agent 优化：技能、记忆、安全",
    "maintainer": "社区",
    "url": "https://github.com/affaan-m/ECC"
@@ -168,7 +168,7 @@
   {
    "rank": 6,
    "repo": "DietrichGebert/ponytail",
-   "stars": 216782,
+   "stars": 216788,
    "starsDelta1d": 617,
    "blurb": "让 Agent 像最懒的资深工程师",
    "maintainer": "社区",
@@ -177,7 +177,7 @@
   {
    "rank": 7,
    "repo": "anthropics/skills",
-   "stars": 209968,
+   "stars": 209972,
    "starsDelta1d": 385,
    "blurb": "官方 Agent Skills 公开仓库",
    "maintainer": "官方组织",
@@ -186,7 +186,7 @@
   {
    "rank": 8,
    "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
-   "stars": 165782,
+   "stars": 165787,
    "starsDelta1d": 350,
    "blurb": "专业 UI/UX 设计智能技能",
    "maintainer": "社区",
