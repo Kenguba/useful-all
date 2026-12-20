@@ -1,6 +1,6 @@
 {
  "date": "2026-12-20",
- "generatedAt": "2026-12-20T16:09:02.460719Z",
+ "generatedAt": "2026-12-20T16:43:48.101083Z",
  "stats": {
   "trackedSkills": "10,000+",
   "dataSources": 4,
@@ -123,8 +123,8 @@
   {
    "rank": 1,
    "repo": "morluto/rea",
-   "stars": 505396,
-   "starsDelta1d": 574,
+   "stars": 505426,
+   "starsDelta1d": 604,
    "blurb": "用 Agent 做软件逆向与二进制分析",
    "maintainer": "社区",
    "url": "https://github.com/morluto/rea"
@@ -132,7 +132,7 @@
   {
    "rank": 2,
    "repo": "mattpocock/skills",
-   "stars": 353619,
+   "stars": 353641,
    "starsDelta1d": 1009,
    "blurb": "实战技能：作者 .agents 目录原样公开",
    "maintainer": "知名开发者",
@@ -141,7 +141,7 @@
   {
    "rank": 3,
    "repo": "obra/superpowers",
-   "stars": 341190,
+   "stars": 341200,
    "starsDelta1d": 461,
    "blurb": "技能框架 + 软件开发方法论",
    "maintainer": "知名开发者",
@@ -150,8 +150,8 @@
   {
    "rank": 4,
    "repo": "affaan-m/ECC",
-   "stars": 325560,
-   "starsDelta1d": 398,
+   "stars": 325578,
+   "starsDelta1d": 416,
    "blurb": "Agent 优化：技能、记忆、安全",
    "maintainer": "社区",
    "url": "https://github.com/affaan-m/ECC"
@@ -159,8 +159,8 @@
   {
    "rank": 5,
    "repo": "multica-ai/andrej-karpathy-skills",
-   "stars": 242167,
-   "starsDelta1d": 99,
+   "stars": 242171,
+   "starsDelta1d": 103,
    "blurb": "一个 CLAUDE.md 纠正编码坏习惯",
    "maintainer": "社区",
    "url": "https://github.com/multica-ai/andrej-karpathy-skills"
@@ -168,7 +168,7 @@
   {
    "rank": 6,
    "repo": "DietrichGebert/ponytail",
-   "stars": 217030,
+   "stars": 217045,
    "starsDelta1d": 617,
    "blurb": "让 Agent 像最懒的资深工程师",
    "maintainer": "社区",
@@ -177,7 +177,7 @@
   {
    "rank": 7,
    "repo": "anthropics/skills",
-   "stars": 210119,
+   "stars": 210127,
    "starsDelta1d": 385,
    "blurb": "官方 Agent Skills 公开仓库",
    "maintainer": "官方组织",
@@ -186,7 +186,7 @@
   {
    "rank": 8,
    "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
-   "stars": 165947,
+   "stars": 165963,
    "starsDelta1d": 350,
    "blurb": "专业 UI/UX 设计智能技能",
    "maintainer": "社区",
@@ -204,7 +204,7 @@
   {
    "rank": 10,
    "repo": "shadcn-ui/ui",
-   "stars": 131100,
+   "stars": 131103,
    "starsDelta1d": 76,
    "blurb": "可组合 React 组件库",
    "maintainer": "官方组织",
@@ -224,8 +224,8 @@
   {
    "rank": 2,
    "repo": "alchaincyf/huashu-design",
-   "stars": 32587,
-   "starsDelta1d": 28,
+   "stars": 32589,
+   "starsDelta1d": 30,
    "blurb": "Huashu Design：在 Agent 里打一句话，拿回能交付的设计——网页 / App 原型 / 可编辑 PPTX / 动画 / 信息图",
    "maintainer": "知名开发者",
    "url": "https://github.com/alchaincyf/huashu-design"
