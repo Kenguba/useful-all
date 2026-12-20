@@ -1,53 +1,157 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kitchen</title>
 <style>
-*{box-sizing:border-box;margin:0}body{background:#111;color:#fff;font-family:system-ui,sans-serif}
-.card{position:relative;width:min(100vw,56.25dvh);aspect-ratio:9/16;margin:0 auto;overflow:hidden;background:#222}
-.blur{position:absolute;inset:0;background:url(assets/media/kitchen/main.webp) center/cover;filter:blur(28px) brightness(.55);transform:scale(1.2)}
-.stage{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);aspect-ratio:4/3}
-.stage img{width:100%;height:100%;object-fit:cover;display:block}
-.zone{position:absolute;background:transparent;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.pop{position:absolute;transform:translate(-50%,-130%);background:rgba(0,0,0,.85);color:#fff;padding:6px 12px;border-radius:999px;font-size:15px;font-weight:600;white-space:nowrap;pointer-events:none;z-index:5}
-.tag{position:absolute;transform:translate(-50%,-50%);background:rgba(0,0,0,.75);padding:2px 7px;border-radius:999px;font-size:11px;white-space:nowrap;pointer-events:none;z-index:4}
-.heat{position:absolute;border:1.5px solid rgba(255,255,255,.8);background:rgba(255,120,0,.28);pointer-events:none;z-index:3}
-.bar{position:absolute;left:0;right:0;bottom:14px;display:flex;gap:8px;justify-content:center;z-index:9}
-.bar button{background:rgba(0,0,0,.65);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 14px;font-size:13px}
-.bar button.on{background:#fff;color:#111}
-.title{position:absolute;top:26px;left:0;right:0;text-align:center;font-size:20px;font-weight:700;z-index:9;text-shadow:0 1px 8px #000}
-</style></head><body>
-<div class="card"><div class="blur"></div><div class="title">Kitchen</div>
-<div class="stage" id="stage"><img src="assets/media/kitchen/main.webp" alt="Kitchen"></div>
-<div class="bar">
-<button data-m="hidden" class="on">Hidden</button><button data-m="keep">Tap &amp; keep</button>
-<button data-m="all">Show all</button><button data-m="heat">Heatmap</button>
-</div></div>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:#0d1712;color:#f7efdd;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;display:grid;place-items:center;overflow:hidden}
+.card{position:relative;width:min(100vw,56.25dvh);aspect-ratio:9/16;overflow:hidden;display:flex;flex-direction:column;background:#14201a}
+.bg{position:absolute;inset:-7%;background:url("assets/media/kitchen/main.webp") center/cover;filter:blur(24px) brightness(.42) saturate(1.05);transform:scale(1.08)}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,20,15,.18),rgba(10,20,15,0) 34%,rgba(10,20,15,0) 62%,rgba(10,20,15,.42))}
+.top,.bottom{position:relative;z-index:3;padding:5% 7%;text-shadow:0 2px 16px rgba(0,0,0,.5)}
+.top{flex:1;display:flex;flex-direction:column;justify-content:flex-end}
+.eyebrow{color:#ffb703;font-size:clamp(11px,2.6vw,14px);letter-spacing:.18em;font-weight:800}
+h1{margin:2px 0 0;font-size:clamp(44px,11.5vw,76px);line-height:.98;letter-spacing:-.02em}
+.meta{margin-top:8px;font-size:clamp(15px,3.8vw,20px);opacity:.94}
+.stage{position:relative;z-index:2;width:100%;aspect-ratio:4/3;overflow:hidden;background:#000;box-shadow:0 16px 46px rgba(0,0,0,.42)}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;filter:saturate(1.06) contrast(1.03)}
+.box{position:absolute;border:0;background:transparent;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+.tag{position:absolute;z-index:4;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap;background:rgba(16,28,22,.88);color:#fff7e6;border:1px solid rgba(255,209,102,.72);border-radius:999px;padding:2px 7px;font-size:11px;line-height:1.35;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.32);opacity:0;transition:opacity .18s}
+.tag.main{border-color:rgba(255,183,3,.95);color:#ffe9b0}
+.tag.on{opacity:1}
+.tag.hot{background:#ffb703;color:#1d2a22;border-color:#ffe9b0}
+#heat{position:absolute;inset:0;z-index:3;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .2s}
+#heat.on{opacity:1}
+.pop{position:absolute;z-index:6;max-width:72%;transform:translate(-50%,calc(-100% - 10px));background:rgba(20,32,26,.95);color:#fff7e6;border:1px solid rgba(255,209,102,.85);border-radius:999px;padding:8px 15px;line-height:1.2;box-shadow:0 12px 32px rgba(0,0,0,.38);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;white-space:nowrap}
+.pop.show{opacity:1;transform:translate(-50%,calc(-100% - 14px))}
+.pop.below{transform:translate(-50%,10px)}.pop.below.show{transform:translate(-50%,14px)}
+.pop b{color:#ffd166;font-size:clamp(18px,4.8vw,25px)}
+.bottom{flex:1.18}
+.core{font-size:clamp(20px,5.2vw,29px);font-weight:800;line-height:1.32}
+.modes{margin-top:14px;display:flex;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:4px;backdrop-filter:blur(10px)}
+.modes button{flex:1;border:0;background:transparent;color:#f7efdd;border-radius:999px;padding:9px 4px;font:inherit;font-size:clamp(12px,3.4vw,15px);font-weight:750;cursor:pointer}
+.modes button.active{background:#ffb703;color:#1d2a22}
+.row{margin-top:10px;display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:clamp(12px,3.3vw,15px);opacity:.92}
+.row button{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#f7efdd;border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer}
+a{color:#ffd166;text-decoration:none;font-weight:700}
+</style></head><body><main class="card">
+<div class="bg"></div><div class="shade"></div>
+<header class="top"><div class="eyebrow">CORE MEANING · 核心画面</div><h1>kitchen</h1><div class="meta">/ˈkɪtʃɪn/ · 厨房</div></header>
+<section class="stage" id="stage">
+<img src="assets/media/kitchen/main.webp" alt="Kitchen with refrigerator, microwave, sink, stove, cabinets and dining table">
+<canvas id="heat"></canvas>
+<div class="pop" id="pop" role="status" aria-live="polite"></div>
+</section>
+<footer class="bottom">
+<div class="core">做饭和吃饭的地方</div>
+<div class="modes" role="group" aria-label="Annotation mode">
+<button type="button" data-mode="hidden" class="active">Hidden</button>
+<button type="button" data-mode="keep">Tap &amp; keep</button>
+<button type="button" data-mode="all">Show all</button>
+<button type="button" data-mode="heatmap">Heatmap</button>
+</div>
+<div class="row"><span id="hint">Tap anything in the picture</span><span><button type="button" id="clear">Clear</button> <a href="%E5%9B%BE%E7%89%87%E7%94%9F%E6%88%90%E4%B8%8E%E6%A0%87%E6%B3%A8%E6%95%B0%E6%8D%AE%E8%A7%84%E8%8C%83.md">Spec</a></span></div>
+</footer>
+</main>
 <script>
+const stage=document.getElementById('stage'),pop=document.getElementById('pop'),hint=document.getElementById('hint');
 let mode='hidden',items=[];
-const stage=document.getElementById('stage');
-fetch('data/annotations/kitchen.json').then(r=>r.json()).then(d=>{items=d.items;build();});
-function clear(cls){stage.querySelectorAll('.'+cls).forEach(e=>e.remove());}
-function build(){items.forEach(it=>{
-  const b=document.createElement('button');b.className='zone';
-  b.style.cssText='left:'+it.x+'%;top:'+it.y+'%;width:'+it.w+'%;height:'+it.h+'%';
-  b.onclick=e=>tap(it,e);stage.appendChild(b);});}
-function tap(it,e){
-  if(mode==='all'||mode==='heat')return;
-  if(mode==='hidden')clear('pop');
-  const r=stage.getBoundingClientRect();
-  const x=(e.clientX-r.left)/r.width*100, y=(e.clientY-r.top)/r.height*100;
-  const p=document.createElement('div');p.className='pop';p.textContent=it.name;
-  p.style.left=Math.min(88,Math.max(12,x))+'%';
-  p.style.top=Math.max(8,y)+'%';
-  stage.appendChild(p);}
-document.querySelectorAll('.bar button').forEach(btn=>btn.onclick=()=>{
-  mode=btn.dataset.m;
-  document.querySelectorAll('.bar button').forEach(x=>x.classList.toggle('on',x===btn));
-  clear('pop');clear('tag');clear('heat');
-  if(mode==='all'||mode==='heat')items.forEach(it=>{
-    if(mode==='heat'){const h=document.createElement('div');h.className='heat';
-      h.style.cssText='left:'+it.x+'%;top:'+it.y+'%;width:'+it.w+'%;height:'+it.h+'%';stage.appendChild(h);}
-    const t=document.createElement('div');t.className='tag';t.textContent=it.name;
-    t.style.left=(it.x+it.w/2)+'%';t.style.top=(it.y+it.h/2)+'%';stage.appendChild(t);});});
+const hints={hidden:'Tap anything in the picture',keep:'Tap one by one — labels stay',all:'All labels shown, none overlapping',heatmap:'Heatmap: every coordinate connected'};
+function layoutTags(){
+  const W=stage.clientWidth,H=stage.clientHeight,visible=items.filter(i=>i.tag.classList.contains('on'));
+  visible.forEach(i=>{
+    i.px=(i.a.x+i.a.w/2)/100*W;i.py=(i.a.y+i.a.h/2)/100*H;
+    i.x=i.px;i.y=i.py;i.tw=i.tag.offsetWidth;i.th=i.tag.offsetHeight;
+  });
+  for(let n=0;n<260;n++){
+    let moved=false;
+    for(let i=0;i<visible.length;i++)for(let j=i+1;j<visible.length;j++){
+      const a=visible[i],b=visible[j];
+      const ox=(a.tw+b.tw)/2+4-Math.abs(a.x-b.x),oy=(a.th+b.th)/2+3-Math.abs(a.y-b.y);
+      if(ox>0&&oy>0){
+        moved=true;
+        if(ox<oy){const s=(a.x<=b.x?-1:1)*ox/2;a.x+=s;b.x-=s;}
+        else{const s=(a.y<=b.y?-1:1)*oy/2;a.y+=s;b.y-=s;}
+      }
+    }
+    visible.forEach(i=>{
+      i.x+=(i.px-i.x)*.012;i.y+=(i.py-i.y)*.012;
+      i.x=Math.min(W-i.tw/2-2,Math.max(i.tw/2+2,i.x));
+      i.y=Math.min(H-i.th/2-2,Math.max(i.th/2+2,i.y));
+    });
+    if(!moved)break;
+  }
+  visible.forEach(i=>{i.tag.style.left=i.x+'px';i.tag.style.top=i.y+'px';});
+}
+function drawHeat(){
+  const c=document.getElementById('heat'),W=stage.clientWidth,H=stage.clientHeight,dpr=devicePixelRatio||1;
+  c.width=W*dpr;c.height=H*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);g.clearRect(0,0,W,H);
+  const pts=items.map(i=>({x:(i.a.x+i.a.w/2)/100*W,y:(i.a.y+i.a.h/2)/100*H,a:i.a}));
+  items.forEach(i=>{
+    const x=i.a.x/100*W,y=i.a.y/100*H,w=i.a.w/100*W,h=i.a.h/100*H;
+    g.fillStyle=i.a.importance==='main'?'rgba(255,120,0,.28)':'rgba(0,180,255,.22)';
+    g.strokeStyle=i.a.importance==='main'?'rgba(255,183,3,.95)':'rgba(80,200,255,.9)';g.lineWidth=2;
+    g.beginPath();g.roundRect(x,y,w,h,10);g.fill();g.stroke();
+    const cx=x+w/2,cy=y+h/2,r=Math.max(18,Math.min(64,Math.sqrt(w*h)*.55));
+    const grad=g.createRadialGradient(cx,cy,0,cx,cy,r);
+    grad.addColorStop(0,i.a.importance==='main'?'rgba(255,60,0,.5)':'rgba(0,140,255,.42)');
+    grad.addColorStop(1,'rgba(255,60,0,0)');g.fillStyle=grad;
+    g.beginPath();g.arc(cx,cy,r,0,7);g.fill();
+  });
+  g.strokeStyle='rgba(255,255,255,.65)';g.lineWidth=1.5;g.beginPath();
+  pts.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.closePath();g.stroke();
+  const cx=pts.reduce((s,p)=>s+p.x,0)/pts.length,cy=pts.reduce((s,p)=>s+p.y,0)/pts.length;
+  const outer=pts.slice().sort((a,b)=>Math.atan2(a.y-cy,a.x-cx)-Math.atan2(b.y-cy,b.x-cx));
+  g.strokeStyle='rgba(255,209,102,.95)';g.lineWidth=3;g.beginPath();
+  outer.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.closePath();g.stroke();
+  pts.forEach(p=>{g.fillStyle='#fff';g.strokeStyle='#14201a';g.lineWidth=2;g.beginPath();g.arc(p.x,p.y,5,0,7);g.fill();g.stroke();});
+}
+function refresh(){
+  pop.classList.remove('show');
+  items.forEach(i=>{
+    i.tag.classList.toggle('on',mode==='all'||(mode==='keep'&&i.kept));
+    i.tag.classList.remove('hot');
+  });
+  hint.textContent=hints[mode];
+  document.getElementById('heat').classList.toggle('on',mode==='heatmap');
+  if(mode==='heatmap')requestAnimationFrame(drawHeat);
+  requestAnimationFrame(layoutTags);
+}
+fetch('data/annotations/kitchen.json').then(r=>r.json()).then(data=>{const annotations=data.items.map(i=>({id:i.name.toLowerCase().replace(/[^a-z0-9]+/g,'-'),label:i.name,x:i.x,y:i.y,w:i.w,h:i.h,importance:'main'}));
+  items=annotations.map(a=>{
+    const box=document.createElement('button'),tag=document.createElement('span');
+    box.className='box';box.type='button';box.setAttribute('aria-label',a.label);
+    box.style.left=a.x+'%';box.style.top=a.y+'%';box.style.width=a.w+'%';box.style.height=a.h+'%';
+    box.style.zIndex=10+Math.round(10000-Math.min(9999,a.w*a.h*10));
+    tag.className='tag '+a.importance;tag.textContent=a.label;
+    const item={a,box,tag,kept:false};
+    box.addEventListener('click',event=>{
+      if(mode==='hidden'){
+        pop.innerHTML='<b>'+a.label+'</b>';
+        const r=stage.getBoundingClientRect();
+        const px=Math.min(88,Math.max(12,(event.clientX-r.left)/r.width*100));
+        const py=(event.clientY-r.top)/r.height*100;
+        pop.style.left=px+'%';
+        pop.classList.toggle('below',py<18);
+        pop.style.top=py+'%';
+        pop.classList.add('show');
+      }else if(mode==='keep'){
+        item.kept=!item.kept;refresh();
+      }else{
+        items.forEach(i=>i.tag.classList.toggle('hot',i===item));
+      }
+    });
+    stage.append(box,tag);
+    return item;
+  });
+  refresh();
+});
+document.querySelectorAll('.modes button').forEach(btn=>btn.addEventListener('click',()=>{
+  mode=btn.dataset.mode;
+  document.querySelectorAll('.modes button').forEach(b=>b.classList.toggle('active',b===btn));
+  refresh();
+}));
+document.getElementById('clear').addEventListener('click',()=>{items.forEach(i=>i.kept=false);refresh();});
+stage.addEventListener('click',event=>{
+  if(event.target===stage||event.target.tagName==='IMG')pop.classList.remove('show');
+});
+addEventListener('resize',()=>{requestAnimationFrame(layoutTags);if(mode==='heatmap')requestAnimationFrame(drawHeat);});
 </script></body></html>
