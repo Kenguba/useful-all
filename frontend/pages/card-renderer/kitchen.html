@@ -271,7 +271,7 @@ stage.addEventListener("click", (ev) => {
   const px = ((ev.clientX - rect.left) / rect.width) * 100;
   const py = ((ev.clientY - rect.top) / rect.height) * 100;
   const hit = hitTest(px, py);
-  if (hit) { lastHitId = hit.id; heatKept.add(hit.id); }
+  if (hit) { lastHitId = hit.id; heatKept.add(hit.id); speakWord(hit.label); }
   if (!hit) {
     if (state.mode === "hidden") { state.hiddenHit = null; renderPills(); }
     return;
@@ -348,7 +348,7 @@ function stepAuto() {
   const it = autoList[autoIdx % autoList.length];
   autoIdx++;
   autoBtn.textContent = "Stop " + ((autoIdx - 1) % autoList.length + 1) + "/" + autoList.length;
-  autoCurrent = it; heatKept.add(it.id);
+  autoCurrent = it; heatKept.add(it.id); speakWord(it.label);
   if (state.mode === "keep") state.kept.set(it.id, { id: it.id, label: it.label, count: 1, ax: it._center[0], ay: it._center[1] });
   if (state.mode === "hidden") state.hiddenHit = { id: it.id, label: it.label, count: 1, ax: it._center[0], ay: it._center[1] };
   renderPills();
@@ -445,6 +445,8 @@ document.addEventListener("pointerdown", (ev) => {
   pillTimer = setTimeout(() => { glassMenu.style.display = ""; paintGlass(); }, 500);
 });
 ["pointerup", "pointercancel"].forEach(ev => document.addEventListener(ev, () => clearTimeout(pillTimer)));
+
+function speakWord(text) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = 0.92; speechSynthesis.speak(u); } catch (e) {} }
 
 async function init() {
   try {
