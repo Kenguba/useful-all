@@ -204,7 +204,20 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void requestAnkiPermission() {
             runOnUiThread(new Runnable() { @Override public void run() {
-                autoLoadPending = true; requestPermissions(PERMISSIONS, 1); } });
+                autoLoadPending = true;
+                android.widget.Toast.makeText(MainActivity.this,
+                        "正在申请 Anki 数据库权限", android.widget.Toast.LENGTH_SHORT).show();
+                requestPermissions(PERMISSIONS, 1);
+                new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
+                        new Runnable() { @Override public void run() {
+                            if (!hasPermission()) {
+                                android.content.Intent it = new android.content.Intent(
+                                        android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                        android.net.Uri.parse("package:" + getPackageName()));
+                                startActivity(it);
+                            }
+                        } }, 1200);
+            } });
         }
         @JavascriptInterface public void openAnki() {
             runOnUiThread(new Runnable() { @Override public void run() {
