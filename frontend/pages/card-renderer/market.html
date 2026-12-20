@@ -20,10 +20,10 @@ h1{margin:2px 0 0;font-size:clamp(44px,11.5vw,76px);line-height:.98;letter-spaci
 .tag.hot{background:#ffb703;color:#1d2a22;border-color:#ffe9b0}
 #heat{position:absolute;inset:0;z-index:3;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .2s}
 #heat.on{opacity:1}
-.pop{position:absolute;z-index:6;max-width:72%;transform:translate(-50%,calc(-100% - 10px));background:rgba(20,32,26,.95);color:#fff7e6;border:1px solid rgba(255,209,102,.85);border-radius:999px;padding:8px 15px;line-height:1.2;box-shadow:0 12px 32px rgba(0,0,0,.38);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;white-space:nowrap}
+.pop{position:absolute;z-index:6;max-width:72%;transform:translate(-50%,calc(-100% - 10px));background:rgba(20,32,26,.95);color:#fff7e6;border:1px solid rgba(255,209,102,.85);border-radius:999px;padding:2px 7px;line-height:1.2;box-shadow:0 12px 32px rgba(0,0,0,.38);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;white-space:nowrap}
 .pop.show{opacity:1;transform:translate(-50%,calc(-100% - 14px))}
 .pop.below{transform:translate(-50%,10px)}.pop.below.show{transform:translate(-50%,14px)}
-.pop b{color:#ffd166;font-size:clamp(18px,4.8vw,25px)}
+.pop b{color:#ffe9b0;font-size:11px;line-height:1.35;font-weight:700}
 .bottom{flex:1.18}
 .core{font-size:clamp(20px,5.2vw,29px);font-weight:800;line-height:1.32}
 .modes{margin-top:14px;display:flex;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:4px;backdrop-filter:blur(10px)}
@@ -58,7 +58,7 @@ const hints={hidden:'Tap anything in the picture',keep:'Tap one by one — label
 function layoutTags(){
   const W=stage.clientWidth,H=stage.clientHeight,visible=items.filter(i=>i.tag.classList.contains('on'));
   visible.forEach(i=>{
-    i.px=(i.a.x+i.a.w/2)/100*W;i.py=(i.a.y+i.a.h/2)/100*H;
+    i.px=((mode==='keep'&&i.tapX!=null)?i.tapX:(i.a.x+i.a.w/2))/100*W;i.py=((mode==='keep'&&i.tapY!=null)?i.tapY:(i.a.y+i.a.h/2))/100*H;
     i.x=i.px;i.y=i.py;i.tw=i.tag.offsetWidth;i.th=i.tag.offsetHeight;
   });
   for(let n=0;n<260;n++){
@@ -152,7 +152,7 @@ fetch('data/annotations/market.json').then(r=>r.json()).then(annotations=>{
         pop.style.top=py+'%';
         pop.classList.add('show');
       }else if(mode==='keep'){
-        item2.kept=!item2.kept;refresh();
+        item2.kept=!item2.kept;if(item2.kept){item2.tapX=(event.clientX-r0.left)/r0.width*100;item2.tapY=(event.clientY-r0.top)/r0.height*100;}refresh();
       }else{
         items.forEach(i=>i.tag.classList.toggle('hot',i===item2));
       }
