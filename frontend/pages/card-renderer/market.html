@@ -18,6 +18,8 @@ h1{margin:2px 0 0;font-size:clamp(44px,11.5vw,76px);line-height:.98;letter-spaci
 .tag.main{border-color:rgba(255,183,3,.95);color:#ffe9b0}
 .tag.on{opacity:1}
 .tag.hot{background:#ffb703;color:#1d2a22;border-color:#ffe9b0}
+#heat{position:absolute;inset:0;z-index:3;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .2s}
+#heat.on{opacity:1}
 .pop{position:absolute;z-index:6;max-width:72%;transform:translate(-50%,calc(-100% - 10px));background:rgba(20,32,26,.95);color:#fff7e6;border:1px solid rgba(255,209,102,.85);border-radius:999px;padding:8px 15px;line-height:1.2;box-shadow:0 12px 32px rgba(0,0,0,.38);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;white-space:nowrap}
 .pop.show{opacity:1;transform:translate(-50%,calc(-100% - 14px))}
 .pop.below{transform:translate(-50%,10px)}.pop.below.show{transform:translate(-50%,14px)}
@@ -35,6 +37,7 @@ a{color:#ffd166;text-decoration:none;font-weight:700}
 <header class="top"><div class="eyebrow">CORE MEANING · 核心画面</div><h1>market</h1><div class="meta">/ˈmɑːrkɪt/ · 市场</div></header>
 <section class="stage" id="stage">
 <img src="assets/media/market/main.jpg" alt="Market fruit stall with apples, oranges, bananas, grapes, watermelons, baskets and vegetables">
+<canvas id="heat"></canvas>
 <div class="pop" id="pop" role="status" aria-live="polite"></div>
 </section>
 <footer class="bottom">
@@ -43,6 +46,7 @@ a{color:#ffd166;text-decoration:none;font-weight:700}
 <button type="button" data-mode="hidden" class="active">Hidden</button>
 <button type="button" data-mode="keep">Tap &amp; keep</button>
 <button type="button" data-mode="all">Show all</button>
+<button type="button" data-mode="heatmap">Heatmap</button>
 </div>
 <div class="row"><span id="hint">Tap anything in the picture</span><span><button type="button" id="clear">Clear</button> <a href="%E5%9B%BE%E7%89%87%E7%94%9F%E6%88%90%E4%B8%8E%E6%A0%87%E6%B3%A8%E6%95%B0%E6%8D%AE%E8%A7%84%E8%8C%83.md">Spec</a></span></div>
 </footer>
@@ -50,7 +54,7 @@ a{color:#ffd166;text-decoration:none;font-weight:700}
 <script>
 const stage=document.getElementById('stage'),pop=document.getElementById('pop'),hint=document.getElementById('hint');
 let mode='hidden',items=[];
-const hints={hidden:'Tap anything in the picture',keep:'Tap one by one — labels stay',all:'All labels shown, none overlapping'};
+const hints={hidden:'Tap anything in the picture',keep:'Tap one by one — labels stay',all:'All labels shown, none overlapping',heatmap:'Heatmap: every coordinate connected'};
 function layoutTags(){
   const W=stage.clientWidth,H=stage.clientHeight,visible=items.filter(i=>i.tag.classList.contains('on'));
   visible.forEach(i=>{
@@ -77,6 +81,29 @@ function layoutTags(){
   }
   visible.forEach(i=>{i.tag.style.left=i.x+'px';i.tag.style.top=i.y+'px';});
 }
+function drawHeat(){
+  const c=document.getElementById('heat'),W=stage.clientWidth,H=stage.clientHeight,dpr=devicePixelRatio||1;
+  c.width=W*dpr;c.height=H*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);g.clearRect(0,0,W,H);
+  const pts=items.map(i=>({x:(i.a.x+i.a.w/2)/100*W,y:(i.a.y+i.a.h/2)/100*H,a:i.a}));
+  items.forEach(i=>{
+    const x=i.a.x/100*W,y=i.a.y/100*H,w=i.a.w/100*W,h=i.a.h/100*H;
+    g.fillStyle=i.a.importance==='main'?'rgba(255,120,0,.28)':'rgba(0,180,255,.22)';
+    g.strokeStyle=i.a.importance==='main'?'rgba(255,183,3,.95)':'rgba(80,200,255,.9)';g.lineWidth=2;
+    g.beginPath();g.roundRect(x,y,w,h,10);g.fill();g.stroke();
+    const cx=x+w/2,cy=y+h/2,r=Math.max(18,Math.min(64,Math.sqrt(w*h)*.55));
+    const grad=g.createRadialGradient(cx,cy,0,cx,cy,r);
+    grad.addColorStop(0,i.a.importance==='main'?'rgba(255,60,0,.5)':'rgba(0,140,255,.42)');
+    grad.addColorStop(1,'rgba(255,60,0,0)');g.fillStyle=grad;
+    g.beginPath();g.arc(cx,cy,r,0,7);g.fill();
+  });
+  g.strokeStyle='rgba(255,255,255,.65)';g.lineWidth=1.5;g.beginPath();
+  pts.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.closePath();g.stroke();
+  const cx=pts.reduce((s,p)=>s+p.x,0)/pts.length,cy=pts.reduce((s,p)=>s+p.y,0)/pts.length;
+  const outer=pts.slice().sort((a,b)=>Math.atan2(a.y-cy,a.x-cx)-Math.atan2(b.y-cy,b.x-cx));
+  g.strokeStyle='rgba(255,209,102,.95)';g.lineWidth=3;g.beginPath();
+  outer.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.closePath();g.stroke();
+  pts.forEach(p=>{g.fillStyle='#fff';g.strokeStyle='#14201a';g.lineWidth=2;g.beginPath();g.arc(p.x,p.y,5,0,7);g.fill();g.stroke();});
+}
 function refresh(){
   pop.classList.remove('show');
   items.forEach(i=>{
@@ -84,6 +111,8 @@ function refresh(){
     i.tag.classList.remove('hot');
   });
   hint.textContent=hints[mode];
+  document.getElementById('heat').classList.toggle('on',mode==='heatmap');
+  if(mode==='heatmap')requestAnimationFrame(drawHeat);
   requestAnimationFrame(layoutTags);
 }
 fetch('data/annotations/market.json').then(r=>r.json()).then(annotations=>{
@@ -121,5 +150,5 @@ document.getElementById('clear').addEventListener('click',()=>{items.forEach(i=>
 stage.addEventListener('click',event=>{
   if(event.target===stage||event.target.tagName==='IMG')pop.classList.remove('show');
 });
-addEventListener('resize',()=>requestAnimationFrame(layoutTags));
+addEventListener('resize',()=>{requestAnimationFrame(layoutTags);if(mode==='heatmap')requestAnimationFrame(drawHeat);});
 </script></body></html>
