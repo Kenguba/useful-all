@@ -89,7 +89,10 @@ function drawHeat(){
     const x=i.a.x/100*W,y=i.a.y/100*H,w=i.a.w/100*W,h=i.a.h/100*H;
     g.fillStyle=i.a.importance==='main'?'rgba(255,120,0,.28)':'rgba(0,180,255,.22)';
     g.strokeStyle=i.a.importance==='main'?'rgba(255,183,3,.95)':'rgba(80,200,255,.9)';g.lineWidth=2;
-    g.beginPath();g.roundRect(x,y,w,h,10);g.fill();g.stroke();
+    g.beginPath();
+    if(i.a.points){i.a.points.forEach((q,n)=>n?g.lineTo(q[0]/100*W,q[1]/100*H):g.moveTo(q[0]/100*W,q[1]/100*H));g.closePath();}
+    else g.roundRect(x,y,w,h,10);
+    g.fill();g.stroke();
     const cx=x+w/2,cy=y+h/2,r=Math.max(18,Math.min(64,Math.sqrt(w*h)*.55));
     const grad=g.createRadialGradient(cx,cy,0,cx,cy,r);
     grad.addColorStop(0,i.a.importance==='main'?'rgba(255,60,0,.5)':'rgba(0,140,255,.42)');
@@ -119,6 +122,13 @@ function refresh(){
   if(heatOn)requestAnimationFrame(drawHeat);
   requestAnimationFrame(layoutTags);
 }
+function inPoly(px,py,poly){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1];if(((yi>py)!==(yj>py))&&(px<(xj-xi)*(py-yi)/(yj-yi)+xi))inside=!inside;}return inside;}
+function polyArea(poly){let s=0;for(let i=0;i<poly.length;i++){const q=poly[(i+1)%poly.length];s+=poly[i][0]*q[1]-q[0]*poly[i][1];}return Math.abs(s/2);}
+function pickItem(px,py){
+  const hits=items.filter(i=>i.a.points?inPoly(px,py,i.a.points):(px>=i.a.x&&px<=i.a.x+i.a.w&&py>=i.a.y&&py<=i.a.y+i.a.h));
+  hits.sort((a,b)=>((a.a.points?polyArea(a.a.points):a.a.w*a.a.h)-(b.a.points?polyArea(b.a.points):b.a.w*b.a.h))||((b.a.z||0)-(a.a.z||0)));
+  return hits[0]||null;
+}
 fetch('data/annotations/kitchen.json').then(r=>r.json()).then(data=>{const annotations=data.items.map(i=>({id:i.name.toLowerCase().replace(/[^a-z0-9]+/g,'-'),label:i.name,x:i.x,y:i.y,w:i.w,h:i.h,importance:'main'}));
   items=annotations.map(a=>{
     const box=document.createElement('button'),tag=document.createElement('span');
@@ -128,8 +138,11 @@ fetch('data/annotations/kitchen.json').then(r=>r.json()).then(data=>{const annot
     tag.className='tag '+a.importance;tag.textContent=a.label;
     const item={a,box,tag,kept:false};
     box.addEventListener('click',event=>{
+      const r0=stage.getBoundingClientRect();
+      const picked=pickItem((event.clientX-r0.left)/r0.width*100,(event.clientY-r0.top)/r0.height*100);
+      const item2=picked||item;const a2=item2.a;
       if(mode==='hidden'){
-        pop.innerHTML='<b>'+a.label+'</b>';
+        pop.innerHTML='<b>'+a2.label+'</b>';
         const r=stage.getBoundingClientRect();
         const half=pop.offsetWidth/2+4;
         const px=Math.min((r.width-half)/r.width*100,Math.max(half/r.width*100,(event.clientX-r.left)/r.width*100));
@@ -139,9 +152,9 @@ fetch('data/annotations/kitchen.json').then(r=>r.json()).then(data=>{const annot
         pop.style.top=py+'%';
         pop.classList.add('show');
       }else if(mode==='keep'){
-        item.kept=!item.kept;refresh();
+        item2.kept=!item2.kept;refresh();
       }else{
-        items.forEach(i=>i.tag.classList.toggle('hot',i===item));
+        items.forEach(i=>i.tag.classList.toggle('hot',i===item2));
       }
     });
     stage.append(box,tag);
