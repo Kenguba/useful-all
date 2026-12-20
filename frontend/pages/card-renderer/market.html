@@ -59,6 +59,17 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;just
   <button class="btn active" data-mode="keep">Tap &amp; keep</button>
   <button class="btn" data-mode="all">Show all</button>
   <button class="btn heat" id="heatBtn">Heatmap</button>
+  <button class="btn" id="autoBtn">Auto play</button>
+  <select class="btn" id="orderSel">
+    <option value="lr">Left to right</option>
+    <option value="rl">Right to left</option>
+    <option value="tb">Top to bottom</option>
+    <option value="bt">Bottom to top</option>
+    <option value="freq">Most frequent</option>
+    <option value="freqAsc">Least frequent</option>
+    <option value="az">A to Z</option>
+    <option value="za">Z to A</option>
+  </select>
 </div>
 <script>
 const DATA_URL = "data/annotations/market.json?v=id460";
@@ -265,7 +276,50 @@ heatBtn.addEventListener("click", () => {
   heatBtn.classList.toggle("active", state.heatmap);
   renderHeatmap();
 });
+document.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", stopAuto));
+stage.addEventListener("click", () => { if (autoTimer) stopAuto(); });
 window.addEventListener("resize", () => { renderHeatmap(); renderPills(); });
+
+const WORD_FREQ = {"Apple": 3200, "Apron": 14000, "Awning": 16000, "Banana": 5200, "Building": 900, "Cabbage": 11000, "Door": 1100, "Grape": 6800, "Kiwi": 12000, "Napa cabbage": 26000, "Orange": 3400, "Potted plant": 15000, "Shopper": 9000, "Sky": 1800, "Stall counter": 24000, "Street": 1300, "Tomato": 5600, "Tote bag": 19000, "Tree": 2100, "Tree trunk": 13000, "Vendor": 9500, "Wall lamp": 21000, "Watermelon": 13000, "Weighing scale": 22000, "Wicker basket": 23000, "Window": 1400, "Wooden bench": 17000, "Wooden crate": 20000, "Wooden post": 18000, "Backsplash": 28000, "Cabinet door": 16000, "Cabinet plinth": 34000, "Ceiling": 4200, "Countertop": 15000, "Cutting board": 17000, "Drawer": 7200, "Faucet": 14000, "Frying pan": 16000, "Kettle": 11000, "Kitchen mat": 24000, "Knife": 3600, "Microwave": 8200, "Mug": 6800, "Oven": 6200, "Pendant light": 22000, "Pot": 3800, "Range hood": 24000, "Refrigerator": 7800, "Rice cooker": 20000, "Sink": 7600, "Stove": 7800, "Trees": 2400, "Upper cabinet": 21000, "Wall": 1200, "Wall clock": 19000, "Wooden floor": 18000}; // AI查得的英语单词频率排名,数字越小越常用
+let autoTimer = null, autoList = [], autoIdx = 0;
+const autoBtn = document.getElementById("autoBtn");
+const orderSel = document.getElementById("orderSel");
+function sortedItems() {
+  const items = state.data.items.slice();
+  const freq = { get: (label) => WORD_FREQ[label] || 99999 };
+  const by = {
+    lr: (a, b) => a._center[0] - b._center[0],
+    rl: (a, b) => b._center[0] - a._center[0],
+    tb: (a, b) => a._center[1] - b._center[1],
+    bt: (a, b) => b._center[1] - a._center[1],
+    freq: (a, b) => (freq.get(a.label) - freq.get(b.label)) || a.label.localeCompare(b.label),
+    freqAsc: (a, b) => (freq.get(b.label) - freq.get(a.label)) || a.label.localeCompare(b.label),
+    az: (a, b) => a.label.localeCompare(b.label),
+    za: (a, b) => b.label.localeCompare(a.label)
+  };
+  return items.sort(by[orderSel.value] || by.lr);
+}
+function stopAuto() {
+  if (autoTimer) clearInterval(autoTimer);
+  autoTimer = null;
+  autoBtn.textContent = "Auto play";
+  autoBtn.classList.remove("active");
+}
+function stepAuto() {
+  const it = autoList[autoIdx % autoList.length];
+  autoIdx++;
+  autoBtn.textContent = "Stop " + ((autoIdx - 1) % autoList.length + 1) + "/" + autoList.length;
+  placePills([{ id: it.id, label: it.label, count: 1, ax: it._center[0], ay: it._center[1] }], false);
+}
+autoBtn.addEventListener("click", () => {
+  if (!state.data) return;
+  if (autoTimer) { stopAuto(); renderPills(); return; }
+  autoList = sortedItems(); autoIdx = 0;
+  autoBtn.classList.add("active");
+  stepAuto();
+  autoTimer = setInterval(stepAuto, 1400);
+});
+orderSel.addEventListener("change", () => { if (autoTimer) { autoList = sortedItems(); autoIdx = 0; stepAuto(); } });
 
 async function init() {
   try {
