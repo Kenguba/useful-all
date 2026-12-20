@@ -36,6 +36,9 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;just
 #orderMenu,#heatMenu,#orderMenu div,#heatMenu div{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 html,body{overflow:hidden;height:100dvh;overscroll-behavior:none}
+
+body[data-glass="eg"] .pill{background:rgba(15,23,42,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.12);box-shadow:0 20px 25px -5px rgba(0,0,0,.5)}
+body[data-glass="clear"] .pill{background:rgba(15,23,42,.18);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);border:1px solid rgba(255,255,255,.25);box-shadow:none}
 </style>
 </head>
 <body><svg width="0" height="0" style="position:absolute"><filter id="liquid"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="18"/></filter></svg>
@@ -290,7 +293,7 @@ document.querySelectorAll("[data-mode]").forEach(btn => {
   });
 });
 
-clearBtn.addEventListener("click", () => { state.kept.clear(); heatKept.clear(); renderPills(); });
+clearBtn.addEventListener("click", () => { if (glassLong) { glassLong = false; return; } state.kept.clear(); heatKept.clear(); renderPills(); });
 heatBtn.addEventListener("click", () => {
   if (heatLong) { heatLong = false; return; }
   state.heatmap = !state.heatmap;
@@ -406,6 +409,21 @@ document.addEventListener("pointerdown", (ev) => { if (heatMenuOpen && !heatMenu
 
 document.addEventListener("contextmenu", (ev) => ev.preventDefault());
 document.addEventListener("selectstart", (ev) => ev.preventDefault());
+const SETTINGS_KEY = "card-settings-v1";
+function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ mode: state.mode, heatmap: state.heatmap, heatScope, order: orderSel.value, glass: document.body.dataset.glass || "liquid" })); } catch (e) {} }
+function loadSettings() { try { const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}"); if (s.mode) { state.mode = s.mode; document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("active", b.dataset.mode === s.mode)); } if (s.heatmap) { state.heatmap = true; heatBtn.classList.add("active"); } if (s.heatScope) heatScope = s.heatScope; if (s.order) orderSel.value = s.order; document.body.dataset.glass = s.glass || "liquid"; } catch (e) {} }
+const glassMenu = document.createElement("div");
+glassMenu.style.cssText = "display:none;position:absolute;top:52px;right:12px;z-index:40;background:rgba(15,23,42,.95);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:2px;min-width:170px";
+glassMenu.innerHTML = [["liquid", "Liquid glass"], ["eg", "Dark glass"], ["clear", "Most transparent"]].map(([v, label]) => '<div data-v="' + v + '" style="padding:6px 12px;border-radius:8px;color:#fff;font-size:12px">' + label + '</div>').join("");
+document.querySelector(".card").appendChild(glassMenu);
+function paintGlass() { glassMenu.querySelectorAll("[data-v]").forEach(el => el.style.background = el.dataset.v === (document.body.dataset.glass || "liquid") ? "#2563eb" : "transparent"); }
+let glassTimer = null, glassLong = false;
+clearBtn.addEventListener("pointerdown", () => { glassLong = false; glassTimer = setTimeout(() => { glassLong = true; glassMenu.style.display = ""; paintGlass(); }, 500); });
+clearBtn.addEventListener("pointerup", () => clearTimeout(glassTimer));
+glassMenu.addEventListener("click", (ev) => { const el = ev.target.closest("[data-v]"); if (el) { document.body.dataset.glass = el.dataset.v; glassMenu.style.display = "none"; saveSettings(); } });
+document.addEventListener("pointerdown", (ev) => { if (glassMenu.style.display !== "none" && !glassMenu.contains(ev.target) && ev.target !== clearBtn) glassMenu.style.display = "none"; saveSettings(); });
+loadSettings();
+
 async function init() {
   try {
     const res = await fetch(DATA_URL);
