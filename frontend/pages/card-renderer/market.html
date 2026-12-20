@@ -24,7 +24,8 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;just
 /* Unified compact pill across Hidden / Tap & keep / Show all */
 .pill{position:absolute;transform:translate(-50%,-50%);padding:4px 9px;border-radius:999px;background:rgba(15,23,42,.88);color:#fff;font-size:12px;font-weight:600;line-height:1.2;white-space:nowrap;border:1px solid rgba(255,255,255,.28);box-shadow:0 3px 10px rgba(0,0,0,.35);backdrop-filter:blur(6px);pointer-events:none;transition:left .14s ease,top .14s ease,opacity .14s ease}
 .pill .cnt{margin-left:4px;font-size:11px;color:#93c5fd;font-weight:700}
-.controls{position:relative;z-index:4;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;width:min(100%,410px)}
+.sep{width:1px;align-self:stretch;background:rgba(255,255,255,.25);margin:2px 4px}
+.controls{position:relative;z-index:4;display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:6px;width:min(100%,410px)}
 .btn{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#e5e7eb;font-size:12px;font-weight:600;padding:6px 11px;border-radius:999px;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
 .btn.active{background:#2563eb;border-color:#60a5fa;color:#fff}
 .btn.heat.active{background:#d97706;border-color:#fbbf24;color:#fff}
@@ -54,13 +55,15 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;just
   <div class="err-tip" id="errTip"></div>
   <button class="clear-fab hidden" id="clearBtn">Clear</button>
 </div>
+<div style="position:relative;width:min(100%,410px)">
+<div id="orderMenu" style="display:none;position:absolute;bottom:64px;left:12px;z-index:30;background:rgba(15,23,42,.95);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:6px;min-width:180px;box-shadow:0 10px 30px rgba(0,0,0,.5)"></div>
 <div class="controls" id="controls">
+  <button class="btn" id="autoBtn">Auto</button>
   <button class="btn" data-mode="hidden">Hidden</button>
   <button class="btn active" data-mode="keep">Tap &amp; keep</button>
   <button class="btn" data-mode="all">Show all</button>
   <button class="btn heat" id="heatBtn">Heatmap</button>
-  <button class="btn" id="autoBtn">Auto play</button>
-  <select class="btn" id="orderSel">
+  <select class="btn hidden" id="orderSel" style="display:none">
     <option value="lr">Left to right</option>
     <option value="rl">Right to left</option>
     <option value="tb">Top to bottom</option>
@@ -70,6 +73,7 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;just
     <option value="az">A to Z</option>
     <option value="za">Z to A</option>
   </select>
+</div>
 </div>
 <script>
 const DATA_URL = "data/annotations/market.json?v=id460";
@@ -302,16 +306,37 @@ function sortedItems() {
 function stopAuto() {
   if (autoTimer) clearInterval(autoTimer);
   autoTimer = null;
-  autoBtn.textContent = "Auto play";
+  autoBtn.textContent = "Auto";
   autoBtn.classList.remove("active");
+  if (!state.heatmap) { heatCanvas.classList.remove("on"); const c = heatCanvas.getContext("2d"); c.clearRect(0, 0, heatCanvas.width, heatCanvas.height); }
+}
+function drawSingleHeat(it) {
+  const rect = stage.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(1, Math.round(rect.width * dpr));
+  const h = Math.max(1, Math.round(rect.height * dpr));
+  if (heatCanvas.width !== w || heatCanvas.height !== h) { heatCanvas.width = w; heatCanvas.height = h; }
+  const ctx = heatCanvas.getContext("2d");
+  ctx.clearRect(0, 0, w, h);
+  heatCanvas.classList.add("on");
+  ctx.beginPath();
+  it.points.forEach(([x, y], idx) => { const cx = (x / 100) * w, cy = (y / 100) * h; if (idx === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy); });
+  ctx.closePath();
+  ctx.fillStyle = "rgba(255,115,29,0.32)"; ctx.fill();
+  ctx.lineWidth = Math.max(1, 1.6 * dpr); ctx.strokeStyle = "rgba(255,200,87,0.95)"; ctx.stroke();
 }
 function stepAuto() {
   const it = autoList[autoIdx % autoList.length];
   autoIdx++;
   autoBtn.textContent = "Stop " + ((autoIdx - 1) % autoList.length + 1) + "/" + autoList.length;
+  drawSingleHeat(it);
   placePills([{ id: it.id, label: it.label, count: 1, ax: it._center[0], ay: it._center[1] }], false);
 }
+let pressTimer = null, longPressed = false;
+autoBtn.addEventListener("pointerdown", () => { longPressed = false; pressTimer = setTimeout(() => { longPressed = true; menuOpen = true; orderMenu.style.display = ""; paintMenu(); }, 500); });
+["pointerup", "pointerleave", "pointercancel"].forEach(ev => autoBtn.addEventListener(ev, () => clearTimeout(pressTimer)));
 autoBtn.addEventListener("click", () => {
+  if (longPressed) { longPressed = false; return; }
   if (!state.data) return;
   if (autoTimer) { stopAuto(); renderPills(); return; }
   autoList = sortedItems(); autoIdx = 0;
@@ -320,6 +345,31 @@ autoBtn.addEventListener("click", () => {
   autoTimer = setInterval(stepAuto, 1400);
 });
 orderSel.addEventListener("change", () => { if (autoTimer) { autoList = sortedItems(); autoIdx = 0; stepAuto(); } });
+
+const orderMenu = document.getElementById("orderMenu");
+const orderOpts = Array.from(orderSel.options);
+orderMenu.innerHTML = orderOpts.map(o => '<div data-v="' + o.value + '" style="padding:10px 14px;border-radius:9px;color:#fff;font-size:13px">' + o.textContent + '</div>').join("");
+let menuOpen = false;
+function paintMenu() {
+  orderMenu.querySelectorAll("[data-v]").forEach(el => {
+    const on = el.dataset.v === orderSel.value;
+    el.style.background = on ? "#2563eb" : "transparent";
+  });
+}
+function pickAt(clientY) {
+  for (const el of orderMenu.querySelectorAll("[data-v]")) {
+    const r = el.getBoundingClientRect();
+    if (clientY >= r.top && clientY <= r.bottom) { orderSel.value = el.dataset.v; paintMenu(); return; }
+  }
+}
+autoBtn.addEventListener("pointermove", (ev) => { if (menuOpen) pickAt(ev.clientY); });
+autoBtn.addEventListener("pointerup", () => {
+  if (menuOpen) {
+    menuOpen = false;
+    orderMenu.style.display = "none";
+    orderSel.dispatchEvent(new Event("change"));
+  }
+});
 
 async function init() {
   try {
