@@ -127,7 +127,8 @@ fetch('data/annotations/kitchen.json').then(r=>r.json()).then(data=>{const annot
       if(mode==='hidden'){
         pop.innerHTML='<b>'+a.label+'</b>';
         const r=stage.getBoundingClientRect();
-        const px=Math.min(88,Math.max(12,(event.clientX-r.left)/r.width*100));
+        const half=pop.offsetWidth/2+4;
+        const px=Math.min((r.width-half)/r.width*100,Math.max(half/r.width*100,(event.clientX-r.left)/r.width*100));
         const py=(event.clientY-r.top)/r.height*100;
         pop.style.left=px+'%';
         pop.classList.toggle('below',py<18);
