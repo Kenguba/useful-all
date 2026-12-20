@@ -14,6 +14,7 @@
 // 2026-12-04 改名留档更新：pc 改指 pc-cloud（原 cloud-computer 目录按命名规矩改名，横杠前段＝子域名）；同日已部署到 Cloudflare，pc.jpedu.asia 实测 200、新入口在位
 // 2026-12-04 路由补齐留档更新：主域名新增短路径别名表 HUB_ALIAS（pc/mail/blog/media/tech/word/eg 七个未进总汇的子域名，主域名 /<名> 302 跳对应子域名、余下路径与查询串原样带过，HUB_SHORT 七个总汇模块未动）；同日已部署到 Cloudflare（site-router 部署 2a260726），七个短路径与 /pc/architecture/ 实测落点正确
 // 2026-12-05 留档更新：主域名新增 shared 专属规则（/shared/site-common.js 回源仓库 frontend/shared/site-common.js，对外缓存 300 秒、透传 ETag、条件请求回 304，回源失败时回 CF 缓存里的上一版，内缓存留一天）；同日已部署到 Cloudflare（site-router 部署 fbea7502），实测 200、内容与正本 md5 一致、/ai /ip /pc 回归正常
+// 2026-12-20 留档更新：ROUTES 新增 card 子域名（数据驱动单词卡渲染器，仅子域名、不进总汇，HUB_SHORT 未动）；同日已部署到 Cloudflare（site-router 部署 b776bab3），card.jpedu.asia 实测打开渲染器、wind down 与 duck 切换和重播正常
 // 把副本放在仓库里，是为了迁移时直接拿这一份部署，不用去控制台翻。
 // 同步规则：线上代码有任何改动，先部署到 Cloudflare，再同步回本文件。
 //
@@ -42,6 +43,7 @@ const ROUTES = {
 "tech": "frontend/pages/tech-notes",
 "media": "frontend/pages/media-notes",
 "mail": "frontend/pages/mail-inbox",
+"card": "frontend/pages/card-renderer",
 };
 
 const HUB_SHORT = { ai: 1, phone: 1, skill: 1, ip: 1, pan: 1, '2fa': 1, ui: 1 };
