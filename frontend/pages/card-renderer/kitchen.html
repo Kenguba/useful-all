@@ -15,8 +15,8 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;just
 .title-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .card-title{font-size:18px;font-weight:700;letter-spacing:.2px}
 .phonetic{font-size:12px;color:rgba(255,255,255,.78)}
-.meaning{font-size:13px;color:rgba(255,255,255,.88)}
-.sentence{font-size:12.5px;line-height:1.45;color:rgba(255,255,255,.92)}
+.meaning{font-size:13px;color:rgba(255,255,255,.92);background:rgba(0,0,0,.45);padding:2px 8px;border-radius:8px;width:fit-content}
+.sentence{font-size:12.5px;line-height:1.45;color:rgba(255,255,255,.94);background:rgba(0,0,0,.45);padding:4px 8px;border-radius:8px;width:fit-content}
 .stage{position:relative;z-index:3;width:100%;aspect-ratio:4/3;overflow:hidden;background:#0d1015;cursor:pointer;user-select:none;touch-action:manipulation}
 .stage img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .heat-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .18s ease}
@@ -29,7 +29,7 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;just
 .btn{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#e5e7eb;font-size:12px;font-weight:600;padding:6px 11px;border-radius:999px;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
 .btn.active{background:#2563eb;border-color:#60a5fa;color:#fff}
 .btn.heat.active{background:#d97706;border-color:#fbbf24;color:#fff}
-.btn.clear{background:rgba(239,68,68,.18);border-color:rgba(248,113,113,.4);color:#fecaca}
+.btn.clear{position:fixed;right:12px;bottom:12px;z-index:10;background:rgba(239,68,68,.32);border-color:rgba(248,113,113,.55);color:#fecaca;backdrop-filter:blur(6px)}
 .btn.hidden{display:none}
 </style>
 </head>
