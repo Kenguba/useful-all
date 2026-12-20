@@ -1,53 +1,12 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>数据驱动单词卡 HTML 渲染器</title>
-  <link rel="stylesheet" href="src/styles.css">
-  <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100dvh; background: #101713; color: #1f2b26; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; }
-    .app { min-height: 100dvh; display: grid; place-items: center; }
-    #stage { width: min(100vw, calc(100dvh * 9 / 16)); }
-    #stage .wc-card { border-radius: 0; }
-    .panel { position: fixed; right: 12px; bottom: 12px; z-index: 10; width: min(360px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; background: rgba(255,252,245,.94); border: 1px solid rgba(31,43,38,.14); border-radius: 20px; padding: 14px 16px; box-shadow: 0 16px 48px rgba(0,0,0,.28); }
-    .panel:not([open]) { width: auto; }
-    .panel > summary { cursor: pointer; font-weight: 750; white-space: nowrap; }
-    h1 { margin: 0 0 8px; font-size: 28px; }
-    p { line-height: 1.65; }
-    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
-    button { border: 1px solid rgba(31,43,38,.22); background: #fffaf0; color: #1f2b26; border-radius: 999px; padding: 10px 16px; font: inherit; cursor: pointer; }
-    button.is-current { background: #1f4d3e; color: #fffaf0; border-color: #1f4d3e; }
-    .status { padding: 12px 14px; border-radius: 12px; background: #eef3ec; line-height: 1.55; }
-    .status.error { background: #f7e3dc; }
-    details { margin-top: 16px; }
-    pre { max-height: 420px; overflow: auto; background: #17211d; color: #e8f0e8; padding: 16px; border-radius: 14px; font-size: 12px; line-height: 1.55; }
-    @media (min-width: 761px) { #stage { width: min(calc(100vw - 24px), calc((100dvh - 24px) * 9 / 16)); } #stage .wc-card { border-radius: 18px; } }
-  </style>
-</head>
-<body>
-  <main class="app">
-    <section id="stage" aria-label="单词卡预览"></section>
-    <details class="panel">
-      <summary>切换</summary>
-      <h1>数据驱动 HTML 渲染器</h1>
-      <p>同一套模板、主题和渲染代码，只换 JSON 与主图，就能渲染 wind down 和 duck。中间主图保持干净无字，文字在图外，上下延伸由 HTML 模糊。</p>
-      <div class="controls" id="switcher"></div>
-      <div class="controls">
-        <button type="button" id="play">暂停动画</button>
-        <button type="button" id="restart">重新播放</button>
-        <button type="button" onclick="location.href='market.html'">Fruit stall</button>
-        <button type="button" onclick="location.href='kitchen.html'">Kitchen</button>
-      </div>
-      <div class="status" id="status">正在加载数据……</div>
-      <details>
-        <summary>查看当前卡片 JSON</summary>
-        <pre id="data-view"></pre>
-      </details>
-    </details>
-  </main>
-  <script src="src/renderer.js"></script>
-  <script src="src/app.js"></script>
-</body>
-</html>
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>英语use</title>
+<style>*{box-sizing:border-box}html,body{margin:0;height:100dvh;overflow:hidden;background:#0f1216;color:#fff;font-family:-apple-system,sans-serif;padding:28px 18px}
+h1{font-size:26px;margin:10px 4px 4px}.sub{color:#9fb0c3;font-size:13px;margin:0 4px 20px}
+a{display:block;color:#fff;text-decoration:none;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:18px;margin:12px 0;font-size:18px}
+a span{display:block;color:#9fb0c3;font-size:13px;margin-top:4px}</style></head><body>
+<h1>英语use</h1><p class="sub">点链接进入二级页面</p>
+<a href="market.html">水果摊 Market<span>点单词发音 Auto自动播放 热力图</span></a>
+<a href="kitchen.html">厨房 Kitchen<span>点单词发音 Auto自动播放 热力图</span></a>
+<a href="character360.html">人物360度<span>长按拖动旋转</span></a>
+<a href="character3d.html">人物3D<span>拖住旋转</span></a>
+</body></html>
