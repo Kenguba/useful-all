@@ -276,8 +276,7 @@ stage.addEventListener("click", (ev) => {
   if (state.mode === "hidden") {
     state.hiddenHit = { id: hit.id, label: hit.label, count: 1, ax: px, ay: py };
   } else if (state.mode === "keep") {
-    if (state.kept.has(hit.id)) state.kept.delete(hit.id);
-    else state.kept.set(hit.id, { id: hit.id, label: hit.label, count: 1, ax: px, ay: py });
+    state.kept.set(hit.id, { id: hit.id, label: hit.label, count: 1, ax: px, ay: py });
   }
   renderPills();
 });
