@@ -26,8 +26,18 @@ import org.json.JSONObject;
  */
 public class MainActivity extends Activity {
 
-    private static final String PERMISSION = "asia.jpedu.anki.permission.READ_WRITE_DATABASE";
-    private static final String AUTHORITY = "content://asia.jpedu.anki.flashcards";
+    private static final String[] PERMISSIONS = {
+            "asia.jpedu.anki.permission.READ_WRITE_DATABASE",
+            "com.ichi2.anki.permission.READ_WRITE_DATABASE"};
+    private String authority() {
+        return getPackageManager().resolveContentProvider("asia.jpedu.anki.flashcards", 0) != null
+                ? "content://asia.jpedu.anki.flashcards" : "content://com.ichi2.anki.flashcards";
+    }
+    private boolean hasPermission() {
+        for (String p : PERMISSIONS)
+            if (checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED) return true;
+        return false;
+    }
     private static final String DEFAULT_DECK = "API演示";
     private static final String SEP = "\u001f";
 
@@ -131,7 +141,7 @@ public class MainActivity extends Activity {
 
     private JSONArray queryModelsJson() throws Exception {
         JSONArray models = new JSONArray();
-        Cursor cursor = getContentResolver().query(Uri.parse(AUTHORITY + "/models/"),
+        Cursor cursor = getContentResolver().query(Uri.parse(authority() + "/models/"),
                 new String[]{"_id", "name", "field_names"}, null, null, null);
         if (cursor != null) {
             try {
@@ -184,8 +194,8 @@ public class MainActivity extends Activity {
             new Thread(new Runnable() { @Override public void run() {
                 String state;
                 try {
-                    if (getPackageManager().resolveContentProvider("asia.jpedu.anki.flashcards", 0) == null) state = "noapp";
-                    else if (checkSelfPermission(PERMISSION) != PackageManager.PERMISSION_GRANTED) state = "noperm";
+                    if (getPackageManager().resolveContentProvider("asia.jpedu.anki.flashcards", 0) == null && getPackageManager().resolveContentProvider("com.ichi2.anki.flashcards", 0) == null) state = "noapp";
+                    else if (!hasPermission()) state = "noperm";
                     else { queryDecksJson(); state = "ok"; }
                 } catch (SecurityException e) { state = "noperm"; }
                   catch (Exception e) { state = "apioff"; }
@@ -194,7 +204,7 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void requestAnkiPermission() {
             runOnUiThread(new Runnable() { @Override public void run() {
-                autoLoadPending = true; requestPermissions(new String[]{PERMISSION}, 1); } });
+                autoLoadPending = true; requestPermissions(PERMISSIONS, 1); } });
         }
         @JavascriptInterface public void openAnki() {
             runOnUiThread(new Runnable() { @Override public void run() {
@@ -411,11 +421,11 @@ public class MainActivity extends Activity {
     }
 
     private void runWithPermission(final Runnable work, final boolean autoReload) {
-        if (checkSelfPermission(PERMISSION) != PackageManager.PERMISSION_GRANTED) {
+        if (!hasPermission()) {
             if (autoReload) autoLoadPending = true;
             runOnUiThread(new Runnable() {
                 @Override public void run() {
-                    requestPermissions(new String[]{PERMISSION}, 1);
+                    requestPermissions(PERMISSIONS, 1);
                 }
             });
             showResult(autoReload
@@ -438,7 +448,7 @@ public class MainActivity extends Activity {
 
     /** 查全部牌组，provider 没响应时自动重试 3 次。 */
     private Cursor queryDecksWithRetry(StringBuilder log) throws Exception {
-        Uri decksUri = Uri.parse(AUTHORITY + "/decks/");
+        Uri decksUri = Uri.parse(authority() + "/decks/");
         for (int attempt = 1; attempt <= 3; attempt++) {
             Cursor decks = getContentResolver().query(decksUri,
                     new String[]{"deck_id", "deck_name", "deck_count"}, null, null, null);
@@ -500,7 +510,7 @@ public class MainActivity extends Activity {
         if (deckId < 0) {
             ContentValues values = new ContentValues();
             values.put("deck_name", deckName);
-            Uri uri = getContentResolver().insert(Uri.parse(AUTHORITY + "/decks/"), values);
+            Uri uri = getContentResolver().insert(Uri.parse(authority() + "/decks/"), values);
             if (uri == null) throw new IllegalStateException("新建牌组失败");
             deckId = Long.parseLong(uri.getLastPathSegment());
             log.append("已新建牌组「").append(deckName).append("」\n");
@@ -510,7 +520,7 @@ public class MainActivity extends Activity {
 
     private JSONObject dominantModelForDeck(String deckName) throws Exception {
         java.util.Map<Long, Integer> countByMid = new java.util.LinkedHashMap<>();
-        Cursor notes = getContentResolver().query(Uri.parse(AUTHORITY + "/notes"),
+        Cursor notes = getContentResolver().query(Uri.parse(authority() + "/notes"),
                 new String[]{"mid"}, "deck:\"" + deckName + "\"", null, null);
         if (notes != null) {
             try {
@@ -557,7 +567,7 @@ public class MainActivity extends Activity {
         // 全部结构类型：编号 -> 名字、字段名数组
         java.util.Map<Long, String> modelNames = new java.util.HashMap<>();
         java.util.Map<Long, String[]> modelFields = new java.util.HashMap<>();
-        Cursor models = getContentResolver().query(Uri.parse(AUTHORITY + "/models/"),
+        Cursor models = getContentResolver().query(Uri.parse(authority() + "/models/"),
                 new String[]{"_id", "name", "field_names"}, null, null, null);
         if (models != null) {
             try {
@@ -573,7 +583,7 @@ public class MainActivity extends Activity {
         java.util.Map<Long, String[]> sampleByMid = new java.util.LinkedHashMap<>();
         java.util.Map<Long, Integer> countByMid = new java.util.LinkedHashMap<>();
         int noteCount = 0;
-        Cursor notes = getContentResolver().query(Uri.parse(AUTHORITY + "/notes"),
+        Cursor notes = getContentResolver().query(Uri.parse(authority() + "/notes"),
                 new String[]{"_id", "mid", "flds"}, "deck:\"" + deckName + "\"", null, null);
         if (notes != null) {
             try {
@@ -664,7 +674,7 @@ public class MainActivity extends Activity {
 
     private String doListModels() throws Exception {
         StringBuilder log = new StringBuilder();
-        Cursor models = getContentResolver().query(Uri.parse(AUTHORITY + "/models/"),
+        Cursor models = getContentResolver().query(Uri.parse(authority() + "/models/"),
                 new String[]{"_id", "name", "field_names"}, null, null, null);
         if (models == null) return "查结构类型没响应，请确认 API 开关开着。";
         int count = 0;
@@ -700,7 +710,7 @@ public class MainActivity extends Activity {
         }
         if (fields.size() < 2) throw new IllegalArgumentException("至少写 2 个字段，一行一个");
 
-        Uri modelsUri = Uri.parse(AUTHORITY + "/models/");
+        Uri modelsUri = Uri.parse(authority() + "/models/");
         java.util.Map<String, Long> existingIds = new java.util.HashMap<>();
         java.util.Map<String, String[]> existingFields = new java.util.HashMap<>();
         Cursor existing = getContentResolver().query(modelsUri,
@@ -745,7 +755,7 @@ public class MainActivity extends Activity {
         template.put("card_template_name", "Card 1");
         template.put("question_format", "{{" + fields.get(0) + "}}");
         template.put("answer_format", answer.toString());
-        getContentResolver().update(Uri.parse(AUTHORITY + "/models/" + modelId + "/templates/0"),
+        getContentResolver().update(Uri.parse(authority() + "/models/" + modelId + "/templates/0"),
                 template, null, null);
 
         JSONObject model = new JSONObject();
@@ -778,7 +788,7 @@ public class MainActivity extends Activity {
         noteValues.put("mid", modelId);
         noteValues.put("flds", String.join(SEP, values));
         noteValues.put("tags", tags == null ? "" : tags.trim());
-        Uri noteUri = getContentResolver().insert(Uri.parse(AUTHORITY + "/notes"), noteValues);
+        Uri noteUri = getContentResolver().insert(Uri.parse(authority() + "/notes"), noteValues);
         if (noteUri == null) throw new IllegalStateException("加卡失败");
         String noteId = noteUri.getLastPathSegment();
         moveCardsToDeck(noteUri, deckId);
@@ -795,7 +805,7 @@ public class MainActivity extends Activity {
 
     private java.util.Map<Long, String> loadModelNames() {
         java.util.Map<Long, String> names = new java.util.HashMap<>();
-        Cursor models = getContentResolver().query(Uri.parse(AUTHORITY + "/models/"),
+        Cursor models = getContentResolver().query(Uri.parse(authority() + "/models/"),
                 new String[]{"_id", "name"}, null, null, null);
         if (models != null) {
             try {
@@ -807,7 +817,7 @@ public class MainActivity extends Activity {
 
     private java.util.Map<Long, String[]> loadModelFields() {
         java.util.Map<Long, String[]> fields = new java.util.HashMap<>();
-        Cursor models = getContentResolver().query(Uri.parse(AUTHORITY + "/models/"),
+        Cursor models = getContentResolver().query(Uri.parse(authority() + "/models/"),
                 new String[]{"_id", "field_names"}, null, null, null);
         if (models != null) {
             try {
@@ -829,7 +839,7 @@ public class MainActivity extends Activity {
         long deckId = ensureDeck(deckName, log);
 
         // 选 2 字段结构类型，没有就新建
-        Uri modelsUri = Uri.parse(AUTHORITY + "/models/");
+        Uri modelsUri = Uri.parse(authority() + "/models/");
         long modelId = -1, fallbackId = -1;
         String modelName = null, fallbackName = null;
         Cursor models = resolver.query(modelsUri,
@@ -870,7 +880,7 @@ public class MainActivity extends Activity {
             tv.put("card_template_name", "Card 1");
             tv.put("question_format", "{{Front}}");
             tv.put("answer_format", "{{FrontSide}}<hr id=\"answer\">{{Back}}");
-            resolver.update(Uri.parse(AUTHORITY + "/models/" + modelId + "/templates/0"),
+            resolver.update(Uri.parse(authority() + "/models/" + modelId + "/templates/0"),
                     tv, null, null);
             log.append("已新建结构类型「API演示基础」\n");
         }
@@ -879,7 +889,7 @@ public class MainActivity extends Activity {
         noteValues.put("mid", modelId);
         noteValues.put("flds", front + SEP + back);
         noteValues.put("tags", tags == null ? "" : tags.trim());
-        Uri noteUri = resolver.insert(Uri.parse(AUTHORITY + "/notes"), noteValues);
+        Uri noteUri = resolver.insert(Uri.parse(authority() + "/notes"), noteValues);
         if (noteUri == null) throw new IllegalStateException("加卡失败");
         String noteId = noteUri.getLastPathSegment();
         moveCardsToDeck(noteUri, deckId);
@@ -934,7 +944,7 @@ public class MainActivity extends Activity {
     private String doSearchNotes(String keyword) throws Exception {
         java.util.Map<Long, String> modelNames = loadModelNames();
         java.util.Map<Long, String[]> modelFields = loadModelFields();
-        Cursor notes = getContentResolver().query(Uri.parse(AUTHORITY + "/notes"),
+        Cursor notes = getContentResolver().query(Uri.parse(authority() + "/notes"),
                 new String[]{"_id", "mid", "flds", "tags"}, keyword, null, null);
         if (notes == null) return "搜「" + escapeHtml(keyword) + "」没有结果。";
         StringBuilder html = new StringBuilder();
@@ -967,7 +977,7 @@ public class MainActivity extends Activity {
                 + (model.isEmpty() ? "" : "note:\"" + model + "\" ")
                 + (word.isEmpty() ? "" : "(" + word + ")");
         query = query.trim();
-        Cursor notes = getContentResolver().query(Uri.parse(AUTHORITY + "/notes"),
+        Cursor notes = getContentResolver().query(Uri.parse(authority() + "/notes"),
                 new String[]{"_id", "mid", "flds", "tags"}, query, null, null);
         JSONArray array = new JSONArray();
         JSONObject result = new JSONObject();
@@ -1018,7 +1028,7 @@ public class MainActivity extends Activity {
 
     private String doGetNote(String noteId) throws Exception {
         long id = parseNoteId(noteId);
-        Cursor note = getContentResolver().query(Uri.parse(AUTHORITY + "/notes/" + id),
+        Cursor note = getContentResolver().query(Uri.parse(authority() + "/notes/" + id),
                 new String[]{"_id", "mid", "flds", "tags"}, null, null, null);
         if (note == null || !note.moveToFirst()) {
             if (note != null) note.close();
@@ -1038,7 +1048,7 @@ public class MainActivity extends Activity {
 
     private String doGetNoteJson(String noteId) throws Exception {
         long id = parseNoteId(noteId);
-        Cursor note = getContentResolver().query(Uri.parse(AUTHORITY + "/notes/" + id),
+        Cursor note = getContentResolver().query(Uri.parse(authority() + "/notes/" + id),
                 new String[]{"_id", "mid", "flds", "tags"}, null, null, null);
         if (note == null || !note.moveToFirst()) { if (note != null) note.close();
             throw new Exception("没找到编号 " + id); }
@@ -1068,13 +1078,13 @@ public class MainActivity extends Activity {
             if (i > 0) flds.append(SEP); flds.append(arr.optString(i)); }
         ContentValues cv = new ContentValues();
         cv.put("flds", flds.toString()); cv.put("tags", tags == null ? "" : tags);
-        int n = getContentResolver().update(Uri.parse(AUTHORITY + "/notes/" + id), cv, null, null);
+        int n = getContentResolver().update(Uri.parse(authority() + "/notes/" + id), cv, null, null);
         return n > 0 ? "已保存编号 " + id : "没找到编号 " + id + "，保存不了";
     }
     private String doUpdateNote(String noteId, String front, String back, String tags)
             throws Exception {
         long id = parseNoteId(noteId);
-        Uri noteUri = Uri.parse(AUTHORITY + "/notes/" + id);
+        Uri noteUri = Uri.parse(authority() + "/notes/" + id);
         Cursor note = getContentResolver().query(noteUri,
                 new String[]{"flds"}, null, null, null);
         if (note == null || !note.moveToFirst()) {
@@ -1105,7 +1115,7 @@ public class MainActivity extends Activity {
                 ? DEFAULT_DECK : deckNameInput.trim();
         StringBuilder log = new StringBuilder();
         long deckId = ensureDeck(deckName, log);
-        moveCardsToDeck(Uri.parse(AUTHORITY + "/notes/" + id), deckId);
+        moveCardsToDeck(Uri.parse(authority() + "/notes/" + id), deckId);
         log.append("挪好了：编号 ").append(id).append(" 已移到牌组「").append(deckName).append("」。");
         return log.toString();
     }
@@ -1113,7 +1123,7 @@ public class MainActivity extends Activity {
     private String doDeleteNote(String noteId) throws Exception {
         long id = parseNoteId(noteId);
         int deleted = getContentResolver().delete(
-                Uri.parse(AUTHORITY + "/notes/" + id), null, null);
+                Uri.parse(authority() + "/notes/" + id), null, null);
         return deleted > 0
                 ? "删好了：编号 " + id + " 已删除，连它的卡片一起没了。"
                 : "没删掉：编号 " + id + " 可能不存在，检查数字抄对没有。";

@@ -1,16 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.example.ankiapidemo"
-    android:versionCode="72"
-    android:versionName="9.5">
+    android:versionCode="73"
+    android:versionName="9.6">
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
 
     <uses-permission android:name="asia.jpedu.anki.permission.READ_WRITE_DATABASE" />
+    <uses-permission android:name="com.ichi2.anki.permission.READ_WRITE_DATABASE" />
     <uses-permission android:name="android.permission.INTERNET" />
 
     <queries>
         <package android:name="asia.jpedu.anki" />
+        <package android:name="com.ichi2.anki" />
     </queries>
 
     <application
