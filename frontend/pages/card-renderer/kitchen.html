@@ -380,7 +380,7 @@ function pickAt(clientY) {
 let orderDragged = false;
 document.addEventListener("pointermove", (ev) => { if (menuOpen) { const r = orderMenu.getBoundingClientRect(); if (ev.clientY < r.bottom) orderDragged = true; pickAt(ev.clientY); } });
 function closeOrderMenu(apply) { menuOpen = false; orderMenu.style.display = "none"; if (apply) orderSel.dispatchEvent(new Event("change")); }
-autoBtn.addEventListener("pointerup", () => { if (menuOpen && orderDragged) closeOrderMenu(true); orderDragged = false; });
+autoBtn.addEventListener("pointerup", (ev) => { if (menuOpen && orderDragged) { const r = orderMenu.getBoundingClientRect(); if (ev.clientY >= r.top && ev.clientY <= r.bottom && ev.clientX >= r.left && ev.clientX <= r.right) closeOrderMenu(true); } orderDragged = false; });
 orderMenu.addEventListener("click", (ev) => { const el = ev.target.closest("[data-v]"); if (el) { orderSel.value = el.dataset.v; paintMenu(); closeOrderMenu(true); } });
 document.addEventListener("pointerdown", (ev) => { if (menuOpen && !orderMenu.contains(ev.target) && ev.target !== autoBtn) closeOrderMenu(false); });
 
@@ -396,7 +396,7 @@ document.addEventListener("pointermove", (ev) => {
   for (const el of heatMenu.querySelectorAll("[data-v]")) { const r = el.getBoundingClientRect(); if (ev.clientY >= r.top && ev.clientY <= r.bottom) { heatScope = el.dataset.v; paintHeatMenu(); } }
 });
 function closeHeatMenu(apply) { heatMenuOpen = false; heatMenu.style.display = "none"; if (apply) { state.heatmap = true; heatBtn.classList.add("active"); renderHeatmap(); } }
-heatBtn.addEventListener("pointerup", () => { clearTimeout(heatTimer); if (heatMenuOpen && heatDragged) closeHeatMenu(true); heatDragged = false; });
+heatBtn.addEventListener("pointerup", (ev) => { clearTimeout(heatTimer); if (heatMenuOpen && heatDragged) { const r = heatMenu.getBoundingClientRect(); if (ev.clientY >= r.top && ev.clientY <= r.bottom && ev.clientX >= r.left && ev.clientX <= r.right) closeHeatMenu(true); } heatDragged = false; });
 heatMenu.addEventListener("click", (ev) => { const el = ev.target.closest("[data-v]"); if (el) { heatScope = el.dataset.v; paintHeatMenu(); closeHeatMenu(true); } });
 document.addEventListener("pointerdown", (ev) => { if (heatMenuOpen && !heatMenu.contains(ev.target) && ev.target !== heatBtn) closeHeatMenu(false); });
 
