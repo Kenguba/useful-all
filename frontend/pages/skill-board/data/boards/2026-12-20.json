@@ -1,6 +1,6 @@
 {
  "date": "2026-12-20",
- "generatedAt": "2026-12-20T06:25:57.532200Z",
+ "generatedAt": "2026-12-20T06:35:32.796030Z",
  "stats": {
   "trackedSkills": "10,000+",
   "dataSources": 4,
@@ -123,8 +123,8 @@
   {
    "rank": 1,
    "repo": "morluto/rea",
-   "stars": 504993,
-   "starsDelta1d": 171,
+   "stars": 505001,
+   "starsDelta1d": 179,
    "blurb": "用 Agent 做软件逆向与二进制分析",
    "maintainer": "社区",
    "url": "https://github.com/morluto/rea"
@@ -132,7 +132,7 @@
   {
    "rank": 2,
    "repo": "mattpocock/skills",
-   "stars": 353235,
+   "stars": 353238,
    "starsDelta1d": 1009,
    "blurb": "实战技能：作者 .agents 目录原样公开",
    "maintainer": "知名开发者",
@@ -141,7 +141,7 @@
   {
    "rank": 3,
    "repo": "obra/superpowers",
-   "stars": 340981,
+   "stars": 340983,
    "starsDelta1d": 461,
    "blurb": "技能框架 + 软件开发方法论",
    "maintainer": "知名开发者",
@@ -150,8 +150,8 @@
   {
    "rank": 4,
    "repo": "affaan-m/ECC",
-   "stars": 325265,
-   "starsDelta1d": 103,
+   "stars": 325268,
+   "starsDelta1d": 106,
    "blurb": "Agent 优化：技能、记忆、安全",
    "maintainer": "社区",
    "url": "https://github.com/affaan-m/ECC"
@@ -159,8 +159,8 @@
   {
    "rank": 5,
    "repo": "multica-ai/andrej-karpathy-skills",
-   "stars": 242097,
-   "starsDelta1d": 29,
+   "stars": 242098,
+   "starsDelta1d": 30,
    "blurb": "一个 CLAUDE.md 纠正编码坏习惯",
    "maintainer": "社区",
    "url": "https://github.com/multica-ai/andrej-karpathy-skills"
@@ -168,7 +168,7 @@
   {
    "rank": 6,
    "repo": "DietrichGebert/ponytail",
-   "stars": 216778,
+   "stars": 216782,
    "starsDelta1d": 617,
    "blurb": "让 Agent 像最懒的资深工程师",
    "maintainer": "社区",
@@ -177,7 +177,7 @@
   {
    "rank": 7,
    "repo": "anthropics/skills",
-   "stars": 209966,
+   "stars": 209968,
    "starsDelta1d": 385,
    "blurb": "官方 Agent Skills 公开仓库",
    "maintainer": "官方组织",
@@ -186,7 +186,7 @@
   {
    "rank": 8,
    "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
-   "stars": 165779,
+   "stars": 165782,
    "starsDelta1d": 350,
    "blurb": "专业 UI/UX 设计智能技能",
    "maintainer": "社区",
@@ -195,7 +195,7 @@
   {
    "rank": 9,
    "repo": "anthropics/claude-code",
-   "stars": 159800,
+   "stars": 159801,
    "starsDelta1d": 149,
    "blurb": "Claude Code 官方仓库",
    "maintainer": "官方组织",
@@ -204,7 +204,7 @@
   {
    "rank": 10,
    "repo": "shadcn-ui/ui",
-   "stars": 131066,
+   "stars": 131067,
    "starsDelta1d": 76,
    "blurb": "可组合 React 组件库",
    "maintainer": "官方组织",
@@ -215,8 +215,8 @@
   {
    "rank": 1,
    "repo": "alchaincyf/nuwa-skill",
-   "stars": 40820,
-   "starsDelta1d": 18,
+   "stars": 40821,
+   "starsDelta1d": 19,
    "blurb": "女娲：蒸馏任何人的思维方式——心智模型、决策启发式与表达 DNA",
    "maintainer": "知名开发者",
    "url": "https://github.com/alchaincyf/nuwa-skill"
