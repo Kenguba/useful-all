@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>高马尾大学生 3D人物</title>
+<style>*{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}html,body{margin:0;height:100dvh;overflow:hidden;background:#0f1216;color:#fff;font-family:-apple-system,sans-serif}#c{width:100%;height:82dvh;touch-action:none;display:block}#info{padding:10px 14px;font-size:13px;line-height:1.55;color:#dbe4f0}</style>
+<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script></head><body>
+<canvas id="c"></canvas>
+<div id="info">长按住人物左右拖动旋转360度<br>头部脸部鼻子眼睛嘴巴耳朵颈部肩部手臂肘部手腕手指胸部腹部背部臀部大腿膝盖小腿脚踝脚趾</div>
+<script>
+const canvas=document.getElementById('c'),renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x141a22);
+const camera=new THREE.PerspectiveCamera(38,1,.1,100);camera.position.set(0,1.55,4.6);camera.lookAt(0,.95,0);
+scene.add(new THREE.HemisphereLight(0xffffff,0x334155,1.15));
+const key=new THREE.DirectionalLight(0xffffff,1.6);key.position.set(2,4,3);scene.add(key);
+const rim=new THREE.DirectionalLight(0x93c5fd,.8);rim.position.set(-3,2,-3);scene.add(rim);
+const skin=new THREE.MeshStandardMaterial({color:0xf2c9a4,roughness:.55});
+const hairM=new THREE.MeshStandardMaterial({color:0x2b1d16,roughness:.7});
+const jacket=new THREE.MeshStandardMaterial({color:0x1f2937,roughness:.6});
+const shirt=new THREE.MeshStandardMaterial({color:0xf8fafc,roughness:.7});
+const pants=new THREE.MeshStandardMaterial({color:0x111827,roughness:.65});
+const shoe=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.5});
+const girl=new THREE.Group();scene.add(girl);
+function add(geo,mat,x,y,z,sx=1,sy=1,sz=1,rx=0,rz=0){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.rotation.x=rx;m.rotation.z=rz;girl.add(m);return m}
+const sph=new THREE.SphereGeometry(1,32,24),cap=new THREE.CapsuleGeometry(1,1,8,20),cyl=new THREE.CylinderGeometry(1,1,1,24);
+// head face nose eyes mouth ears
+add(sph,skin,0,1.68,0,.145,.17,.15);
+add(sph,skin,0,1.665,.145,.025,.035,.03); // nose
+add(sph,new THREE.MeshStandardMaterial({color:0x1f2937}),-.055,1.70,.135,.016,.022,.012);
+add(sph,new THREE.MeshStandardMaterial({color:0x1f2937}),.055,1.70,.135,.016,.022,.012);
+add(sph,new THREE.MeshStandardMaterial({color:0xc25e6e}),0,1.605,.14,.035,.012,.012); // mouth
+add(sph,skin,-.145,1.68,0,.025,.04,.03);add(sph,skin,.145,1.68,0,.025,.04,.03); // ears
+// hair + high ponytail
+add(sph,hairM,0,1.735,-.025,.155,.16,.155);
+add(sph,skin,0,1.67,.035,.135,.155,.13);
+add(sph,hairM,0,1.88,-.06,.07,.07,.07);
+add(cap,hairM,0,1.58,-.19,.055,.34,.055,.18);
+add(cap,hairM,-.13,1.52,-.02,.035,.18,.035);add(cap,hairM,.13,1.52,-.02,.035,.18,.035);
+// neck torso jacket shirt
+add(cyl,skin,0,1.50,0,.045,.09,.045);
+add(cap,shirt,0,1.22,0,.17,.30,.115);
+add(cap,jacket,-.14,1.22,-.01,.085,.30,.12);add(cap,jacket,.14,1.22,-.01,.085,.30,.12);
+add(cap,jacket,0,1.22,-.075,.20,.30,.07);
+// arms elbows wrists hands fingers
+for(const s of[-1,1]){
+ add(sph,jacket,s*.235,1.40,0,.075,.075,.075); // shoulder
+ add(cap,jacket,s*.27,1.20,0,.055,.20,.055,0,s*.10); // upper arm
+ add(sph,jacket,s*.29,1.02,0,.05,.05,.05); // elbow
+ add(cap,jacket,s*.30,.86,0,.045,.16,.045,0,s*.05); // forearm
+ add(sph,skin,s*.31,.70,0,.04,.07,.025); // hand
+ for(let i=0;i<4;i++)add(cap,skin,s*.31+(i-1.5)*.018,.625,.005,.008,.035,.008);
+}
+// hips legs knees ankles feet toes
+add(cap,pants,0,.93,0,.185,.13,.12);
+for(const s of[-1,1]){
+ add(sph,pants,s*.095,.90,0,.075,.075,.075); // hip
+ add(cap,pants,s*.10,.68,0,.075,.24,.075); // thigh
+ add(sph,pants,s*.10,.47,0,.06,.06,.06); // knee
+ add(cap,pants,s*.10,.27,0,.055,.20,.055); // calf
+ add(sph,skin,s*.10,.09,0,.04,.04,.04); // ankle
+ add(new THREE.BoxGeometry(.11,.07,.26),shoe,s*.10,.035,.045); // shoe foot
+}
+const ground=new THREE.Mesh(new THREE.CircleGeometry(1.15,48),new THREE.MeshStandardMaterial({color:0x1e293b,roughness:.9}));
+ground.rotation.x=-Math.PI/2;scene.add(ground);
+function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+let dragging=false,sx=0,ry=0,startRy=0,vel=0;
+canvas.addEventListener('pointerdown',e=>{dragging=true;sx=e.clientX;startRy=ry;vel=0;canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{if(!dragging)return;const nr=startRy+(e.clientX-sx)*.012;vel=nr-ry;ry=nr});
+['pointerup','pointercancel'].forEach(ev=>canvas.addEventListener(ev,()=>dragging=false));
+document.addEventListener('contextmenu',e=>e.preventDefault());
+(function loop(){requestAnimationFrame(loop);if(!dragging&&Math.abs(vel)>.0004){ry+=vel;vel*=.94}girl.rotation.y=ry;renderer.render(scene,camera)})();
+</script></body></html>
