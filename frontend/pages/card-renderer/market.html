@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>菜市场水果摊 · 点水果看是什么</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:#14201a;color:#f5eedd;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;display:grid;place-items:center;padding:14px}
+.wrap{width:min(1080px,100%)}h1{font-size:22px;margin:0 0 6px}p{margin:0 0 12px;opacity:.86}
+.stage{position:relative;width:100%;aspect-ratio:3/2;overflow:hidden;border-radius:16px;background:#000;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.box{position:absolute;border:0;background:transparent;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+.pop{position:absolute;z-index:5;max-width:min(260px,72%);transform:translate(-50%,calc(-100% - 10px));background:rgba(20,32,26,.94);color:#fff7e6;border:1px solid rgba(255,209,102,.75);border-radius:12px;padding:10px 12px;line-height:1.45;box-shadow:0 12px 32px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
+.pop.show{opacity:1;transform:translate(-50%,calc(-100% - 14px))}
+.pop b{display:block;color:#ffd166;font-size:18px;margin-bottom:2px}
+.hint{margin-top:10px;font-size:14px;opacity:.78}a{color:#ffd166}
+</style></head><body><main class="wrap">
+<h1>菜市场水果摊</h1><p>点一堆水果，弹出它是什么</p>
+<section class="stage" id="stage">
+<img src="assets/media/market/main.jpg" alt="菜市场水果摊，依次摆着苹果、橘子、香蕉、葡萄和西瓜">
+<div class="pop" id="pop" role="status" aria-live="polite"></div>
+</section>
+<div class="hint">点击区域完全隐藏，看不到框；坐标按图片宽高百分比记录，点中才弹出文字 · <a href="./">回单词卡</a></div>
+</main>
+<script>
+const stage=document.getElementById('stage'),pop=document.getElementById('pop');
+fetch('data/annotations/market.json').then(r=>r.json()).then(annotations=>{
+  annotations.forEach(a=>{
+    const box=document.createElement('button');
+    box.className='box';box.type='button';box.setAttribute('aria-label',a.label);
+    box.style.left=a.x+'%';box.style.top=a.y+'%';box.style.width=a.w+'%';box.style.height=a.h+'%';
+    box.addEventListener('click',()=>{
+      pop.innerHTML='<b>'+a.label+'</b>'+a.text;
+      pop.style.left=Math.min(86,Math.max(14,a.x+a.w/2))+'%';
+      pop.style.top=a.y+'%';
+      pop.classList.add('show');
+    });
+    stage.appendChild(box);
+  });
+});
+stage.addEventListener('click',event=>{
+  if(event.target===stage||event.target.tagName==='IMG')pop.classList.remove('show');
+});
+</script></body></html>
