@@ -1,17 +1,20 @@
 <!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>高马尾大学生 360度24帧</title>
+<title>高马尾大学生 360度</title>
 <style>*{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}html,body{margin:0;height:100dvh;overflow:hidden;background:#0f1216;color:#fff;font-family:-apple-system,sans-serif}
-#view{height:82dvh;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;background:#fff}
-#frame{height:100%;aspect-ratio:2/3;background-image:url(turntable24.webp);background-size:600% 400%;background-repeat:no-repeat}
+#view{height:82dvh;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;background:#fff;position:relative}
+#view img{height:100%;position:absolute;pointer-events:none}
 #info{padding:10px 14px;font-size:13px;line-height:1.55;color:#dbe4f0}</style></head><body>
-<div id="view"><div id="frame"></div></div>
-<div id="info"><span id="deg">0°</span> 长按住人物左右拖动旋转360度，24张图片每张15度<br>头部脸部鼻子眼睛嘴巴耳朵颈部肩部手臂肘部手腕手指胸部腹部背部臀部大腿膝盖小腿脚踝脚趾</div>
+<div id="view"><img src="girl0.webp"><img src="girl90.webp"><img src="girl180.webp"><img src="girl270.webp"></div>
+<div id="info"><span id="deg">0° 正面</span> 长按住人物左右拖动旋转360度，同一个人逐角度生成身材一致<br>头部脸部鼻子眼睛嘴巴耳朵颈部肩部手臂肘部手腕手指胸部腹部背部臀部大腿膝盖小腿脚踝脚趾</div>
 <script>
-const frame=document.getElementById('frame'),deg=document.getElementById('deg'),view=document.getElementById('view');
-function show(d){d=((d%360)+360)%360;const i=Math.round(d/15)%24;frame.style.backgroundPosition=`${(i%6)*20}% ${Math.floor(i/6)*33.333}%`;deg.textContent=(i*15)+'° 第'+(i+1)+'张'}
+const imgs=[...document.querySelectorAll('#view img')],deg=document.getElementById('deg'),view=document.getElementById('view');
+const names=['正面','左侧面','背面','右侧面'];
+function show(d){d=((d%360)+360)%360;const pos=d/90,i=Math.floor(pos)%4,f=pos-Math.floor(pos);
+imgs.forEach((im,k)=>{im.style.opacity=k===i?1-f:k===(i+1)%4?f:0;im.style.transform=`scaleX(${k===i?1-f*.35:k===(i+1)%4?.65+f*.35:1})`});
+deg.textContent=Math.round(d)+'° '+names[Math.round(d/90)%4]}
 let dragging=false,sx=0,sd=0,cur=0,vel=0;
 view.addEventListener('pointerdown',e=>{dragging=true;sx=e.clientX;sd=cur;vel=0;view.setPointerCapture(e.pointerId)});
-view.addEventListener('pointermove',e=>{if(!dragging)return;const nd=sd+(e.clientX-sx)*.6;vel=nd-cur;cur=nd;show(cur)});
+view.addEventListener('pointermove',e=>{if(!dragging)return;const nd=sd+(e.clientX-sx)*.7;vel=nd-cur;cur=nd;show(cur)});
 ['pointerup','pointercancel'].forEach(ev=>view.addEventListener(ev,()=>dragging=false));
 document.addEventListener('contextmenu',e=>e.preventDefault());
 (function loop(){requestAnimationFrame(loop);if(!dragging&&Math.abs(vel)>.05){cur+=vel;vel*=.94;show(cur)}})();
