@@ -1,0 +1,16 @@
+{
+  "id": "dive",
+  "durationMs": 3000,
+  "fps": 12,
+  "loop": true,
+  "holdEndMs": 800,
+  "tracks": [
+    {"target": "media.scale", "from": 1.04, "to": 1.1, "easing": "easeInOutCubic"},
+    {"target": "media.translateY", "from": -1.2, "to": 1.2, "easing": "easeInOutCubic"},
+    {"target": "media.brightness", "from": 1.03, "to": 1.0, "easing": "easeOutCubic"},
+    {"target": "background.brightness", "from": 0.66, "to": 0.6, "easing": "easeOutCubic"},
+    {"target": "title.emphasisY", "from": 0, "to": 1.2, "easing": "easeInOutCubic"},
+    {"target": "evolution.activeIndex", "from": 0, "to": 2, "easing": "step"},
+    {"target": "accentRule.progress", "from": 0, "to": 1, "easing": "easeInOutCubic"}
+  ]
+}

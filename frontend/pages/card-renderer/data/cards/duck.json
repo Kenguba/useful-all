@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "id": "duck",
+  "lexeme": {
+    "headword": "duck",
+    "displayParts": [
+      {
+        "text": "duck",
+        "emphasis": true
+      }
+    ],
+    "pronunciation": "/dʌk/",
+    "partOfSpeech": "noun / verb",
+    "language": "en"
+  },
+  "meaning": {
+    "shortGlossZh": "鸭子 · 低头闪避",
+    "coreMeaningZh": "头猛地往下沉，躲开上方或迎面来的东西",
+    "coreImageZh": "鸭子扎头入水，人猛地低头沉身"
+  },
+  "evolution": {
+    "originType": "animal-action",
+    "originZh": "鸭子扎头入水",
+    "mechanismZh": "鸭子因潜水动作得名，同一动作转到人身上就是猛地低头沉身",
+    "steps": [
+      {
+        "id": "animal",
+        "type": "object",
+        "titleZh": "物体",
+        "textZh": "鸭子扎头入水",
+        "visualCue": "duck diving"
+      },
+      {
+        "id": "action",
+        "type": "action",
+        "titleZh": "动作",
+        "textZh": "头猛地往下沉",
+        "visualCue": "head dropping down"
+      },
+      {
+        "id": "extension",
+        "type": "extension",
+        "titleZh": "引申",
+        "textZh": "低头躲开，回避问题",
+        "visualCue": "person ducking"
+      }
+    ],
+    "senseLinks": [
+      {
+        "senseZh": "鸭子",
+        "fromStepId": "animal"
+      },
+      {
+        "senseZh": "闪避",
+        "fromStepId": "action"
+      },
+      {
+        "senseZh": "回避责任或问题",
+        "fromStepId": "extension"
+      }
+    ]
+  },
+  "examples": [
+    {
+      "en": "He ducked to avoid the ball.",
+      "zh": "他低头躲开了球",
+      "showOnCard": true
+    }
+  ],
+  "contrasts": [],
+  "media": {
+    "assetId": "duck-main-4x3",
+    "kind": "image",
+    "path": "assets/media/duck/main-4x3.jpg",
+    "width": 1080,
+    "height": 810,
+    "aspectRatio": "4:3",
+    "cleanNoText": true,
+    "focalPoint": {
+      "x": 0.5,
+      "y": 0.45
+    },
+    "motionHint": "dive",
+    "altZh": "鸭子扎头入水，旁边的人低头躲开飞来的球"
+  },
+  "presentation": {
+    "templateId": "magazine-9x16",
+    "templateVersion": 1,
+    "themeId": "deep-green-orange",
+    "animationId": "dive",
+    "overrides": {}
+  }
+}

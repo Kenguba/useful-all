@@ -1,0 +1,17 @@
+{
+  "id": "deep-green-orange",
+  "colors": {
+    "background": "#141d19",
+    "text": "#f3ead9",
+    "accent": "#d98f2b",
+    "muted": "#bee2d2",
+    "line": "rgba(243,234,217,.35)"
+  },
+  "fonts": {
+    "display": "Georgia, 'Times New Roman', serif",
+    "body": "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif"
+  },
+  "backgroundBlurPx": 34,
+  "backgroundBrightness": 0.62,
+  "borderRadiusPx": 18
+}

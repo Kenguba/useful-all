@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>数据驱动单词卡 HTML 渲染器</title>
+  <link rel="stylesheet" href="src/styles.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100dvh; background: #e9e2d4; color: #1f2b26; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+    .app { width: min(1120px, 100%); margin: 0 auto; padding: 24px; display: grid; grid-template-columns: minmax(300px, 430px) 1fr; gap: 28px; align-items: start; }
+    .panel { background: rgba(255,252,245,.82); border: 1px solid rgba(31,43,38,.14); border-radius: 20px; padding: 20px; }
+    h1 { margin: 0 0 8px; font-size: 28px; }
+    p { line-height: 1.65; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+    button { border: 1px solid rgba(31,43,38,.22); background: #fffaf0; color: #1f2b26; border-radius: 999px; padding: 10px 16px; font: inherit; cursor: pointer; }
+    button.is-current { background: #1f4d3e; color: #fffaf0; border-color: #1f4d3e; }
+    .status { padding: 12px 14px; border-radius: 12px; background: #eef3ec; line-height: 1.55; }
+    .status.error { background: #f7e3dc; }
+    details { margin-top: 16px; }
+    pre { max-height: 420px; overflow: auto; background: #17211d; color: #e8f0e8; padding: 16px; border-radius: 14px; font-size: 12px; line-height: 1.55; }
+    @media (max-width: 760px) { .app { grid-template-columns: 1fr; padding: 14px; } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section id="stage" aria-label="单词卡预览"></section>
+    <section class="panel">
+      <h1>数据驱动 HTML 渲染器</h1>
+      <p>同一套模板、主题和渲染代码，只换 JSON 与主图，就能渲染 wind down 和 duck。中间主图保持干净无字，文字在图外，上下延伸由 HTML 模糊。</p>
+      <div class="controls" id="switcher"></div>
+      <div class="controls">
+        <button type="button" id="play">暂停动画</button>
+        <button type="button" id="restart">重新播放</button>
+      </div>
+      <div class="status" id="status">正在加载数据……</div>
+      <details>
+        <summary>查看当前卡片 JSON</summary>
+        <pre id="data-view"></pre>
+      </details>
+    </section>
+  </main>
+  <script src="src/renderer.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>

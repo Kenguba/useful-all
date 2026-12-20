@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "word-card/card.schema.json",
+  "title": "Word Card",
+  "type": "object",
+  "required": ["schemaVersion", "id", "lexeme", "meaning", "evolution", "examples", "media", "presentation"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "id": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"},
+    "lexeme": {
+      "type": "object",
+      "required": ["headword", "displayParts", "pronunciation", "language"],
+      "properties": {
+        "headword": {"type": "string", "minLength": 1},
+        "displayParts": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "required": ["text", "emphasis"],
+            "properties": {"text": {"type": "string", "minLength": 1}, "emphasis": {"type": "boolean"}}
+          }
+        },
+        "pronunciation": {"type": "string"},
+        "partOfSpeech": {"type": "string"},
+        "language": {"type": "string"}
+      }
+    },
+    "meaning": {
+      "type": "object",
+      "required": ["shortGlossZh", "coreMeaningZh", "coreImageZh"],
+      "properties": {
+        "shortGlossZh": {"type": "string", "minLength": 1},
+        "coreMeaningZh": {"type": "string", "minLength": 1},
+        "coreImageZh": {"type": "string", "minLength": 1},
+        "usageNoteZh": {"type": "string"}
+      }
+    },
+    "evolution": {
+      "type": "object",
+      "required": ["originType", "originZh", "mechanismZh", "steps"],
+      "properties": {
+        "originType": {"type": "string"},
+        "originZh": {"type": "string"},
+        "mechanismZh": {"type": "string"},
+        "steps": {
+          "type": "array", "minItems": 2, "maxItems": 5,
+          "items": {
+            "type": "object", "required": ["id", "type", "titleZh", "textZh"],
+            "properties": {
+              "id": {"type": "string"}, "type": {"type": "string"},
+              "titleZh": {"type": "string"}, "textZh": {"type": "string"},
+              "visualCue": {"type": "string"}
+            }
+          }
+        },
+        "senseLinks": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["senseZh", "fromStepId"],
+            "properties": {"senseZh": {"type": "string"}, "fromStepId": {"type": "string"}}
+          }
+        }
+      }
+    },
+    "examples": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "required": ["en", "zh", "showOnCard"],
+        "properties": {"en": {"type": "string"}, "zh": {"type": "string"}, "showOnCard": {"type": "boolean"}}
+      }
+    },
+    "contrasts": {"type": "array"},
+    "media": {
+      "type": "object",
+      "required": ["assetId", "kind", "path", "width", "height", "aspectRatio", "cleanNoText", "focalPoint"],
+      "properties": {
+        "assetId": {"type": "string"},
+        "kind": {"enum": ["image", "animatedImage", "video"]},
+        "path": {"type": "string"},
+        "width": {"type": "integer", "minimum": 1},
+        "height": {"type": "integer", "minimum": 1},
+        "aspectRatio": {"const": "4:3"},
+        "cleanNoText": {"const": true},
+        "focalPoint": {
+          "type": "object", "required": ["x", "y"],
+          "properties": {"x": {"type": "number", "minimum": 0, "maximum": 1}, "y": {"type": "number", "minimum": 0, "maximum": 1}}
+        },
+        "motionHint": {"type": "string"},
+        "altZh": {"type": "string"}
+      }
+    },
+    "presentation": {
+      "type": "object",
+      "required": ["templateId", "templateVersion", "themeId", "animationId"],
+      "properties": {
+        "templateId": {"type": "string"}, "templateVersion": {"type": "integer"},
+        "themeId": {"type": "string"}, "animationId": {"type": "string"},
+        "overrides": {"type": "object"}
+      }
+    },
+    "provenance": {"type": "object"},
+    "review": {"type": "object"}
+  }
+}

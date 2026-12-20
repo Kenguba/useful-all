@@ -1,0 +1,16 @@
+{
+  "id": "magazine-9x16",
+  "version": 1,
+  "canvasAspectRatio": "9:16",
+  "mediaAspectRatio": "4:3",
+  "eyebrow": "CORE MEANING · 核心画面",
+  "maxEvolutionSteps": 3,
+  "textBudgets": {
+    "shortGlossZh": 14,
+    "coreMeaningZh": 36,
+    "stepTitleZh": 4,
+    "stepTextZh": 18,
+    "exampleEn": 72
+  },
+  "slots": ["eyebrow", "title", "pronunciation", "shortGloss", "media", "coreMeaning", "evolution", "example"]
+}

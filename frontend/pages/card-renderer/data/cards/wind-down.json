@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "id": "wind-down",
+  "lexeme": {
+    "headword": "wind down",
+    "displayParts": [
+      {
+        "text": "wind",
+        "emphasis": false
+      },
+      {
+        "text": "down",
+        "emphasis": true
+      }
+    ],
+    "pronunciation": "/waɪnd daʊn/",
+    "partOfSpeech": "phrasal verb",
+    "language": "en"
+  },
+  "meaning": {
+    "shortGlossZh": "逐渐放松 · 慢下来",
+    "coreMeaningZh": "紧绷慢慢松开，活动强度或紧张程度一点点降下来",
+    "coreImageZh": "发条松开，速度和紧张一起降下来"
+  },
+  "evolution": {
+    "originType": "object",
+    "originZh": "发条玩具",
+    "mechanismZh": "上紧时运转快，松开后强度逐渐降低直至停下",
+    "steps": [
+      {
+        "id": "object",
+        "type": "object",
+        "titleZh": "物体",
+        "textZh": "发条上紧了跑，松开慢慢停",
+        "visualCue": "clockwork unwinding"
+      },
+      {
+        "id": "action",
+        "type": "action",
+        "titleZh": "动作",
+        "textZh": "强度一点点降下来",
+        "visualCue": "energy decreasing"
+      },
+      {
+        "id": "extension",
+        "type": "extension",
+        "titleZh": "引申",
+        "textZh": "人放松，活动收尾",
+        "visualCue": "person relaxing"
+      }
+    ],
+    "senseLinks": [
+      {
+        "senseZh": "放松下来",
+        "fromStepId": "action"
+      },
+      {
+        "senseZh": "活动接近尾声",
+        "fromStepId": "extension"
+      }
+    ]
+  },
+  "examples": [
+    {
+      "en": "I wind down with a good book after work.",
+      "zh": "下班后，我看本好书慢慢放松",
+      "showOnCard": true
+    }
+  ],
+  "contrasts": [
+    {
+      "headword": "slow down",
+      "differenceZh": "速度降下来",
+      "showOnCard": false
+    },
+    {
+      "headword": "calm down",
+      "differenceZh": "情绪平复下来",
+      "showOnCard": false
+    }
+  ],
+  "media": {
+    "assetId": "wind-down-main-4x3-v3",
+    "kind": "image",
+    "path": "assets/media/wind-down/main-4x3.jpg",
+    "width": 1080,
+    "height": 810,
+    "aspectRatio": "4:3",
+    "cleanNoText": true,
+    "focalPoint": {
+      "x": 0.38,
+      "y": 0.48
+    },
+    "motionHint": "unwind",
+    "altZh": "发条钥匙和弹簧慢慢松开，背景里的人沉进扶手椅放松"
+  },
+  "presentation": {
+    "templateId": "magazine-9x16",
+    "templateVersion": 1,
+    "themeId": "deep-green-orange",
+    "animationId": "unwind",
+    "overrides": {}
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "unwind",
+  "durationMs": 4200,
+  "fps": 12,
+  "loop": true,
+  "holdEndMs": 700,
+  "tracks": [
+    {"target": "media.scale", "from": 1.08, "to": 1.0, "easing": "easeOutCubic"},
+    {"target": "media.brightness", "from": 1.06, "to": 0.96, "easing": "easeOutCubic"},
+    {"target": "background.brightness", "from": 0.66, "to": 0.58, "easing": "easeOutCubic"},
+    {"target": "title.emphasisY", "from": 0, "to": 5, "easing": "easeOutCubic"},
+    {"target": "evolution.activeIndex", "from": 0, "to": 2, "easing": "step"},
+    {"target": "accentRule.progress", "from": 0, "to": 1, "easing": "easeOutCubic"}
+  ]
+}
