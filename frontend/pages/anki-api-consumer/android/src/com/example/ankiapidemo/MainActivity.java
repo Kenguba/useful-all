@@ -26,8 +26,8 @@ import org.json.JSONObject;
  */
 public class MainActivity extends Activity {
 
-    private static final String PERMISSION = "com.ichi2.anki.permission.READ_WRITE_DATABASE";
-    private static final String AUTHORITY = "content://com.ichi2.anki.flashcards";
+    private static final String PERMISSION = "asia.jpedu.anki.permission.READ_WRITE_DATABASE";
+    private static final String AUTHORITY = "content://asia.jpedu.anki.flashcards";
     private static final String DEFAULT_DECK = "API演示";
     private static final String SEP = "\u001f";
 
@@ -184,7 +184,7 @@ public class MainActivity extends Activity {
             new Thread(new Runnable() { @Override public void run() {
                 String state;
                 try {
-                    if (getPackageManager().resolveContentProvider("com.ichi2.anki.flashcards", 0) == null) state = "noapp";
+                    if (getPackageManager().resolveContentProvider("asia.jpedu.anki.flashcards", 0) == null) state = "noapp";
                     else if (checkSelfPermission(PERMISSION) != PackageManager.PERMISSION_GRANTED) state = "noperm";
                     else { queryDecksJson(); state = "ok"; }
                 } catch (SecurityException e) { state = "noperm"; }
@@ -198,7 +198,7 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void openAnki() {
             runOnUiThread(new Runnable() { @Override public void run() {
-                android.content.Intent it = getPackageManager().getLaunchIntentForPackage("com.ichi2.anki");
+                android.content.Intent it = getPackageManager().getLaunchIntentForPackage("asia.jpedu.anki");
                 if (it != null) startActivity(it); } });
         }
         @JavascriptInterface
