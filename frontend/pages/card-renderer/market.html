@@ -1,177 +1,296 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Market</title>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Fruit & Vegetable Stall — Card Renderer</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:#0d1712;color:#f7efdd;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;display:grid;place-items:center;overflow:hidden}
-.card{position:relative;width:min(100vw,56.25dvh);aspect-ratio:9/16;overflow:hidden;display:flex;flex-direction:column;background:#14201a}
-.bg{position:absolute;inset:-7%;background:url("assets/media/market/main.jpg") center/cover;filter:blur(24px) brightness(.42) saturate(1.05);transform:scale(1.08)}
-.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,20,15,.18),rgba(10,20,15,0) 34%,rgba(10,20,15,0) 62%,rgba(10,20,15,.42))}
-.top,.bottom{position:relative;z-index:3;padding:5% 7%;text-shadow:0 2px 16px rgba(0,0,0,.5)}
-.top{flex:1;display:flex;flex-direction:column;justify-content:flex-end}
-.eyebrow{color:#ffb703;font-size:clamp(11px,2.6vw,14px);letter-spacing:.18em;font-weight:800}
-h1{margin:2px 0 0;font-size:clamp(44px,11.5vw,76px);line-height:.98;letter-spacing:-.02em}
-.meta{margin-top:8px;font-size:clamp(15px,3.8vw,20px);opacity:.94}
-.stage{position:relative;z-index:2;width:100%;aspect-ratio:4/3;overflow:hidden;background:#000;box-shadow:0 16px 46px rgba(0,0,0,.42)}
-.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;filter:saturate(1.06) contrast(1.03)}
-.box{position:absolute;border:0;background:transparent;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
-.tag{position:absolute;z-index:4;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap;background:rgba(16,28,22,.88);color:#fff7e6;border:1px solid rgba(255,209,102,.72);border-radius:999px;padding:2px 7px;font-size:11px;line-height:1.35;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.32);opacity:0;transition:opacity .18s}
-.tag.main{border-color:rgba(255,183,3,.95);color:#ffe9b0}
-.tag.on{opacity:1}
-.tag.hot{background:#ffb703;color:#1d2a22;border-color:#ffe9b0}
-#heat{position:absolute;inset:0;z-index:3;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .2s}
-#heat.on{opacity:1}
-.pop{position:absolute;z-index:6;max-width:72%;transform:translate(-50%,calc(-100% - 10px));background:rgba(20,32,26,.95);color:#fff7e6;border:1px solid rgba(255,209,102,.85);border-radius:999px;padding:2px 7px;line-height:1.2;box-shadow:0 12px 32px rgba(0,0,0,.38);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;white-space:nowrap}
-.pop.show{opacity:1;transform:translate(-50%,calc(-100% - 14px))}
-.pop.below{transform:translate(-50%,10px)}.pop.below.show{transform:translate(-50%,14px)}
-.pop b{color:#ffe9b0;font-size:11px;line-height:1.35;font-weight:700}
-.bottom{flex:1.18}
-.core{font-size:clamp(20px,5.2vw,29px);font-weight:800;line-height:1.32}
-.modes{margin-top:14px;display:flex;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:4px;backdrop-filter:blur(10px)}
-.modes button{flex:1;border:0;background:transparent;color:#f7efdd;border-radius:999px;padding:9px 4px;font:inherit;font-size:clamp(12px,3.4vw,15px);font-weight:750;cursor:pointer}
-.modes button.active{background:#ffb703;color:#1d2a22}.modes button[data-heat]{margin-left:6px;border-left:1px solid rgba(255,255,255,.35);border-radius:0 999px 999px 0}.modes button.heat-on{background:#ff6b35;color:#fff}
-.row{margin-top:10px;display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:clamp(12px,3.3vw,15px);opacity:.92}
-.row button{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#f7efdd;border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer}
-a{color:#ffd166;text-decoration:none;font-weight:700}
-</style></head><body><main class="card">
-<div class="bg"></div><div class="shade"></div>
-<header class="top"><div class="eyebrow">CORE MEANING · 核心画面</div><h1>market</h1><div class="meta">/ˈmɑːrkɪt/ · 市场</div></header>
-<section class="stage" id="stage">
-<img src="assets/media/market/main.jpg" alt="Market fruit stall with apples, oranges, bananas, grapes, watermelons, baskets and vegetables">
-<canvas id="heat"></canvas>
-<div class="pop" id="pop" role="status" aria-live="polite"></div>
-</section>
-<footer class="bottom">
-<div class="core">人们摆摊卖东西的地方</div>
-<div class="modes" role="group" aria-label="Annotation mode">
-<button type="button" data-mode="hidden" class="active">Hidden</button>
-<button type="button" data-mode="keep">Tap &amp; keep</button>
-<button type="button" data-mode="all">Show all</button>
-<button type="button" data-heat="1" aria-pressed="false">Heatmap</button>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#111418;color:#f5f7fa;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:12px;gap:10px}
+.card{position:relative;width:min(100%,410px);aspect-ratio:9/16;border-radius:20px;overflow:hidden;background:#1b1f26;box-shadow:0 18px 48px rgba(0,0,0,.5);display:flex;flex-direction:column;justify-content:space-between}
+.blur-bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:blur(22px) brightness(.62) saturate(1.15);transform:scale(1.12);z-index:0}
+.band{position:relative;z-index:2;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.band-top{background:linear-gradient(180deg,rgba(12,16,22,.72),rgba(12,16,22,.12))}
+.band-bot{background:linear-gradient(0deg,rgba(12,16,22,.82),rgba(12,16,22,.18))}
+.title-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.card-title{font-size:18px;font-weight:700;letter-spacing:.2px}
+.phonetic{font-size:12px;color:rgba(255,255,255,.78)}
+.meaning{font-size:13px;color:rgba(255,255,255,.88)}
+.sentence{font-size:12.5px;line-height:1.45;color:rgba(255,255,255,.92)}
+.stage{position:relative;z-index:3;width:100%;aspect-ratio:4/3;overflow:hidden;background:#0d1015;cursor:pointer;user-select:none;touch-action:manipulation}
+.stage img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.heat-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .18s ease}
+.heat-layer.on{opacity:1}
+.pill-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+/* Unified compact pill across Hidden / Tap & keep / Show all */
+.pill{position:absolute;transform:translate(-50%,-50%);padding:4px 9px;border-radius:999px;background:rgba(15,23,42,.88);color:#fff;font-size:12px;font-weight:600;line-height:1.2;white-space:nowrap;border:1px solid rgba(255,255,255,.28);box-shadow:0 3px 10px rgba(0,0,0,.35);backdrop-filter:blur(6px);pointer-events:none;transition:left .14s ease,top .14s ease,opacity .14s ease}
+.pill .cnt{margin-left:4px;font-size:11px;color:#93c5fd;font-weight:700}
+.controls{position:relative;z-index:4;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;width:min(100%,410px)}
+.btn{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#e5e7eb;font-size:12px;font-weight:600;padding:6px 11px;border-radius:999px;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.btn.active{background:#2563eb;border-color:#60a5fa;color:#fff}
+.btn.heat.active{background:#d97706;border-color:#fbbf24;color:#fff}
+.btn.clear{background:rgba(239,68,68,.18);border-color:rgba(248,113,113,.4);color:#fecaca}
+.btn.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="blur-bg" id="blurBg"></div>
+  <div class="band band-top">
+    <div class="title-row">
+      <div class="card-title" id="cardTitle"></div>
+      <div class="phonetic" id="cardPhonetic"></div>
+    </div>
+    <div class="meaning" id="cardMeaning"></div>
+  </div>
+  <div class="stage" id="stage">
+    <img id="mainImg" alt="">
+    <canvas class="heat-layer" id="heatCanvas"></canvas>
+    <div class="pill-layer" id="pillLayer"></div>
+  </div>
+  <div class="band band-bot">
+    <div class="sentence" id="cardSentence"></div>
+  </div>
 </div>
-<div class="row"><span id="hint">Tap anything in the picture</span><span><button type="button" id="clear">Clear</button> <a href="%E5%9B%BE%E7%89%87%E7%94%9F%E6%88%90%E4%B8%8E%E6%A0%87%E6%B3%A8%E6%95%B0%E6%8D%AE%E8%A7%84%E8%8C%83.md">Spec</a></span></div>
-</footer>
-</main>
+<div class="controls" id="controls">
+  <button class="btn active" data-mode="hidden">Hidden</button>
+  <button class="btn" data-mode="keep">Tap &amp; keep</button>
+  <button class="btn" data-mode="all">Show all</button>
+  <button class="btn clear hidden" id="clearBtn">Clear</button>
+  <button class="btn heat" id="heatBtn">Heatmap</button>
+</div>
 <script>
-const stage=document.getElementById('stage'),pop=document.getElementById('pop'),hint=document.getElementById('hint');
-let mode='hidden',heatOn=false,items=[];
-const hints={hidden:'Tap anything in the picture',keep:'Tap one by one — labels stay',all:'All labels shown, none overlapping',heatmap:'Heatmap on — every coordinate connected'};
-function layoutTags(){
-  const W=stage.clientWidth,H=stage.clientHeight,visible=items.filter(i=>i.tag.classList.contains('on'));
-  visible.forEach(i=>{
-    i.px=((mode==='keep'&&i.tapX!=null)?i.tapX:(i.a.x+i.a.w/2))/100*W;i.py=((mode==='keep'&&i.tapY!=null)?i.tapY:(i.a.y+i.a.h/2))/100*H;
-    i.x=i.px;i.y=i.py;i.tw=i.tag.offsetWidth;i.th=i.tag.offsetHeight;
-  });
-  for(let n=0;n<260;n++){
-    let moved=false;
-    for(let i=0;i<visible.length;i++)for(let j=i+1;j<visible.length;j++){
-      const a=visible[i],b=visible[j];
-      const ox=(a.tw+b.tw)/2+4-Math.abs(a.x-b.x),oy=(a.th+b.th)/2+3-Math.abs(a.y-b.y);
-      if(ox>0&&oy>0){
-        moved=true;
-        if(ox<oy){const s=(a.x<=b.x?-1:1)*ox/2;a.x+=s;b.x-=s;}
-        else{const s=(a.y<=b.y?-1:1)*oy/2;a.y+=s;b.y-=s;}
-      }
-    }
-    visible.forEach(i=>{
-      i.x+=(i.px-i.x)*.012;i.y+=(i.py-i.y)*.012;
-      i.x=Math.min(W-i.tw/2-2,Math.max(i.tw/2+2,i.x));
-      i.y=Math.min(H-i.th/2-2,Math.max(i.th/2+2,i.y));
-    });
-    if(!moved)break;
+const DATA_URL = "data/annotations/market.json";
+const FALLBACK_DATA = {"scene":"market","version":"2.0","aspect":"4:3","image":"assets/media/market/main.jpg","card":{"title":"Fruit & Vegetable Stall","phonetic":"/ˈmɑːrkɪt stɔːl/","shortMeaning":"露天蔬果摊位","coreSentence":"Tap any item at the stall to reveal its English name."},"items":[{"id":"sky","label":"Sky","x":52.5,"y":0.0,"w":33.0,"h":14.5,"importance":"secondary","points":[[52.5,0.0],[85.5,0.0],[83.5,11.5],[71.0,14.5],[60.0,11.0],[52.5,5.0]],"z":1},{"id":"building_left","label":"Building","x":0.0,"y":0.0,"w":53.0,"h":68.0,"importance":"secondary","points":[[0.0,0.0],[53.0,0.0],[53.0,10.0],[16.0,15.0],[14.0,63.0],[0.0,68.0]],"z":1},{"id":"building_mid","label":"Building","x":51.5,"y":2.0,"w":15.0,"h":49.0,"importance":"secondary","points":[[52.8,2.0],[66.5,18.0],[66.5,51.0],[51.5,51.0],[51.5,28.0]],"z":1},{"id":"building_far","label":"Building","x":68.0,"y":28.0,"w":9.5,"h":22.5,"importance":"secondary","points":[[68.0,28.0],[77.5,28.0],[77.5,50.5],[68.0,50.5]],"z":1},{"id":"building_right","label":"Building","x":82.5,"y":0.0,"w":17.5,"h":55.5,"importance":"secondary","points":[[83.5,0.0],[100.0,0.0],[100.0,55.5],[86.5,54.5],[82.5,48.0],[82.5,10.0]],"z":1},{"id":"street","label":"Street","x":0.0,"y":50.5,"w":100.0,"h":49.5,"importance":"secondary","points":[[0.0,66.5],[14.0,63.0],[66.0,50.5],[85.0,50.5],[100.0,55.5],[100.0,100.0],[0.0,100.0]],"z":1},{"id":"tree_bg","label":"Tree","x":69.5,"y":1.0,"w":22.0,"h":42.0,"importance":"secondary","points":[[74.5,1.0],[85.0,4.5],[91.5,16.5],[89.0,32.5],[82.0,43.0],[74.5,40.5],[69.5,29.0],[70.0,12.0]],"z":2},{"id":"door_left","label":"Door","x":0.0,"y":29.5,"w":4.8,"h":38.0,"importance":"secondary","points":[[0.0,29.5],[4.8,31.5],[4.8,66.5],[0.0,67.5]],"z":2},{"id":"window_left","label":"Window","x":15.8,"y":31.0,"w":6.4,"h":19.0,"importance":"secondary","points":[[15.8,31.0],[22.2,32.0],[22.2,50.0],[15.8,49.5]],"z":2},{"id":"door_far","label":"Door","x":71.8,"y":43.2,"w":2.6,"h":7.0,"importance":"secondary","points":[[71.8,43.2],[74.4,43.2],[74.4,50.2],[71.8,50.2]],"z":2},{"id":"bg_stall","label":"Market stall","x":29.0,"y":48.0,"w":8.5,"h":12.5,"importance":"secondary","points":[[29.0,49.0],[37.5,48.0],[37.5,60.0],[29.0,60.5]],"z":2},{"id":"plant_bg","label":"Plant","x":24.5,"y":46.0,"w":7.0,"h":12.0,"importance":"secondary","points":[[24.5,51.0],[26.8,46.0],[30.5,47.5],[31.5,53.5],[30.0,58.0],[25.5,57.5]],"z":3},{"id":"post_back_left","label":"Wooden post","x":26.5,"y":29.5,"w":1.7,"h":19.5,"importance":"secondary","points":[[26.5,29.5],[28.2,29.5],[28.2,49.0],[26.5,49.0]],"z":3},{"id":"stall_counter","label":"Stall counter","x":10.0,"y":63.0,"w":65.5,"h":37.0,"importance":"main","points":[[16.8,63.0],[75.5,63.0],[75.5,73.5],[71.5,95.0],[16.8,100.0],[10.0,100.0],[10.0,65.5]],"z":3},{"id":"post_left","label":"Wooden post","x":16.8,"y":6.5,"w":2.7,"h":50.0,"importance":"secondary","points":[[16.8,6.5],[19.5,6.5],[19.5,56.5],[16.8,56.5]],"z":4},{"id":"post_right","label":"Wooden post","x":66.5,"y":27.0,"w":2.1,"h":28.5,"importance":"secondary","points":[[66.5,27.0],[68.6,27.0],[68.6,55.5],[66.5,55.5]],"z":4},{"id":"vendor","label":"Vendor","x":36.5,"y":30.5,"w":17.0,"h":28.0,"importance":"main","points":[[42.8,31.0],[46.8,30.5],[49.2,33.5],[48.8,39.5],[51.5,43.0],[53.5,52.5],[53.5,58.0],[36.5,58.5],[36.5,50.5],[38.2,43.5],[41.8,40.5]],"z":4},{"id":"bench_left","label":"Wooden bench","x":0.0,"y":80.5,"w":25.5,"h":19.5,"importance":"secondary","points":[[0.0,80.5],[25.5,85.0],[25.5,90.5],[23.5,100.0],[11.5,100.0],[10.5,88.5],[2.5,100.0],[0.0,100.0]],"z":4},{"id":"bench_front","label":"Wooden bench","x":24.0,"y":81.5,"w":53.5,"h":18.5,"importance":"secondary","points":[[24.0,91.0],[77.5,81.5],[77.5,87.5],[76.8,100.0],[72.5,100.0],[72.0,90.5],[38.5,100.0],[24.5,100.0]],"z":4},{"id":"crate_apples","label":"Wooden crate","x":12.2,"y":53.5,"w":18.3,"h":14.5,"importance":"main","points":[[12.2,53.5],[14.2,53.5],[14.2,55.8],[30.5,55.5],[30.5,63.5],[17.0,68.0],[12.2,66.5]],"z":4},{"id":"crate_kiwis","label":"Wooden crate","x":53.8,"y":53.2,"w":12.7,"h":5.3,"importance":"main","points":[[53.8,53.2],[66.5,54.0],[66.5,58.0],[53.8,58.5]],"z":4},{"id":"crate_far_left","label":"Wooden crate","x":0.0,"y":69.5,"w":14.0,"h":13.3,"importance":"main","points":[[0.0,71.0],[9.8,69.5],[14.0,72.0],[14.0,77.0],[5.2,82.8],[0.0,80.0]],"z":4},{"id":"crate_under_right","label":"Wooden crate","x":71.5,"y":82.5,"w":16.7,"h":14.0,"importance":"secondary","points":[[71.5,84.5],[88.2,82.5],[88.2,93.5],[76.5,96.5],[71.5,93.5]],"z":4},{"id":"awning","label":"Awning","x":3.5,"y":3.5,"w":82.7,"h":27.5,"importance":"main","points":[[13.5,3.5],[31.0,6.0],[57.0,11.5],[85.0,21.5],[86.2,29.0],[80.5,29.5],[74.5,27.0],[67.0,27.5],[58.5,26.0],[50.5,30.0],[38.5,29.5],[27.0,30.0],[17.5,31.0],[7.0,30.5],[3.5,23.5],[9.5,12.5]],"z":5},{"id":"apron","label":"Apron","x":41.8,"y":40.5,"w":8.4,"h":24.0,"importance":"main","points":[[42.8,40.5],[48.8,41.0],[49.8,54.0],[50.2,64.0],[44.5,64.5],[41.8,55.0]],"z":5},{"id":"shopper","label":"Shopper","x":73.2,"y":34.0,"w":13.3,"h":66.0,"importance":"main","points":[[75.5,35.5],[79.2,34.0],[82.5,36.5],[83.5,43.0],[85.8,47.5],[86.5,59.5],[84.5,66.5],[82.5,82.0],[85.8,100.0],[78.8,100.0],[76.8,82.0],[75.5,67.0],[75.0,59.5],[73.2,57.5],[75.5,53.5],[78.0,46.0],[75.5,41.0]],"z":5},{"id":"apples","label":"Apple","x":14.0,"y":51.2,"w":14.8,"h":5.0,"importance":"main","points":[[14.0,52.8],[17.5,51.5],[21.5,51.2],[25.5,51.5],[28.8,53.8],[28.2,56.2],[14.2,56.2]],"z":5},{"id":"kiwis","label":"Kiwi","x":55.5,"y":50.8,"w":10.0,"h":4.0,"importance":"main","points":[[55.5,52.2],[58.5,50.8],[62.5,51.2],[65.5,53.2],[65.5,54.8],[55.5,54.5]],"z":5},{"id":"basket_bananas","label":"Wicker basket","x":19.8,"y":62.0,"w":15.4,"h":8.2,"importance":"main","points":[[19.8,62.0],[35.2,62.0],[34.5,68.5],[30.5,70.2],[24.0,70.2],[21.0,68.5]],"z":5},{"id":"basket_oranges","label":"Wicker basket","x":35.0,"y":62.5,"w":11.8,"h":6.0,"importance":"main","points":[[35.0,62.5],[46.8,62.5],[46.0,67.5],[43.2,68.5],[38.2,68.5],[35.8,67.2]],"z":5},{"id":"basket_grapes","label":"Wicker basket","x":62.2,"y":59.5,"w":11.3,"h":5.0,"importance":"main","points":[[62.2,59.8],[73.5,59.5],[72.5,63.5],[69.5,64.5],[65.2,64.5],[62.8,63.2]],"z":5},{"id":"basket_napa","label":"Wicker basket","x":26.8,"y":84.8,"w":22.0,"h":10.7,"importance":"main","points":[[26.8,85.5],[28.2,84.8],[36.5,88.5],[47.5,84.8],[48.8,85.5],[48.2,91.8],[34.5,95.5],[28.2,92.0]],"z":5},{"id":"crate_cabbages","label":"Wooden crate","x":44.5,"y":76.5,"w":20.7,"h":14.0,"importance":"main","points":[[44.5,77.5],[47.0,76.5],[52.0,81.0],[64.5,77.5],[65.2,78.5],[64.8,86.5],[52.0,90.5],[44.5,86.5]],"z":5},{"id":"basket_tomatoes","label":"Wicker basket","x":64.5,"y":78.5,"w":10.3,"h":6.3,"importance":"main","points":[[64.5,79.5],[74.8,78.5],[74.5,82.8],[71.5,84.5],[66.5,84.8],[64.5,83.2]],"z":5},{"id":"watermelon_1","label":"Watermelon","x":5.5,"y":75.8,"w":6.5,"h":7.7,"importance":"main","points":[[5.5,79.5],[6.8,76.5],[9.5,75.8],[11.8,77.2],[12.0,80.8],[10.0,83.5],[7.0,83.5],[5.5,81.8]],"z":5},{"id":"watermelon_2","label":"Watermelon","x":12.2,"y":74.5,"w":5.6,"h":5.3,"importance":"main","points":[[12.2,76.5],[13.8,74.5],[16.2,74.5],[17.8,76.5],[17.5,79.0],[15.5,79.8],[12.8,79.0]],"z":5},{"id":"tote_bag","label":"Tote bag","x":77.0,"y":58.0,"w":11.8,"h":25.5,"importance":"main","points":[[80.8,58.0],[84.2,58.0],[85.2,66.5],[88.0,67.0],[88.8,82.5],[77.8,83.5],[77.0,67.5],[79.5,67.0]],"z":6},{"id":"bananas","label":"Banana","x":21.0,"y":56.5,"w":13.5,"h":7.3,"importance":"main","points":[[21.2,59.0],[23.8,56.8],[26.8,58.5],[29.5,56.5],[32.8,58.5],[34.5,62.5],[32.5,63.8],[22.0,63.8],[21.0,61.5]],"z":6},{"id":"oranges","label":"Orange","x":35.8,"y":57.2,"w":10.0,"h":6.6,"importance":"main","points":[[35.8,61.5],[37.8,58.2],[41.0,57.2],[43.8,58.5],[45.5,61.5],[45.8,63.8],[36.0,63.8]],"z":6},{"id":"scale","label":"Weighing scale","x":50.8,"y":56.8,"w":11.7,"h":9.2,"importance":"main","points":[[50.8,57.5],[56.5,57.2],[62.2,56.8],[62.5,59.5],[60.2,61.0],[61.2,64.8],[52.5,66.0],[52.2,62.0],[50.8,59.5]],"z":6},{"id":"grapes","label":"Grape","x":62.5,"y":55.5,"w":10.7,"h":5.3,"importance":"main","points":[[62.5,58.5],[65.5,56.2],[69.2,55.5],[72.2,57.2],[73.2,59.8],[71.5,60.8],[62.8,60.8]],"z":6},{"id":"watermelon_3","label":"Watermelon","x":9.2,"y":77.5,"w":7.0,"h":8.5,"importance":"main","points":[[9.2,81.5],[10.8,78.0],[13.8,77.5],[16.0,79.8],[16.2,83.5],[14.0,86.0],[10.8,85.8],[9.2,83.8]],"z":6},{"id":"watermelon_4","label":"Watermelon","x":16.0,"y":76.2,"w":6.8,"h":8.6,"importance":"main","points":[[16.0,80.0],[17.5,76.8],[20.5,76.2],[22.5,78.2],[22.8,82.0],[20.8,84.8],[17.8,84.8],[16.0,82.8]],"z":6},{"id":"napa_cabbage_1","label":"Napa cabbage","x":27.8,"y":79.5,"w":9.4,"h":9.7,"importance":"main","points":[[27.8,84.5],[28.8,79.8],[32.2,79.5],[35.2,83.0],[37.2,87.5],[35.2,89.2],[31.5,88.8],[28.5,86.8]],"z":6},{"id":"napa_cabbage_2","label":"Napa cabbage","x":34.0,"y":77.0,"w":8.5,"h":11.2,"importance":"main","points":[[34.0,80.0],[35.8,77.0],[38.8,77.8],[41.5,82.5],[42.5,86.5],[39.5,88.2],[36.5,86.5],[34.5,83.0]],"z":6},{"id":"napa_cabbage_3","label":"Napa cabbage","x":39.5,"y":76.8,"w":6.7,"h":10.0,"importance":"main","points":[[39.5,79.5],[41.2,76.8],[43.8,77.8],[45.8,82.5],[46.2,85.8],[43.2,86.8],[40.8,84.5]],"z":6},{"id":"cabbage_1","label":"Cabbage","x":46.5,"y":73.2,"w":6.7,"h":7.8,"importance":"main","points":[[46.5,76.5],[48.2,73.5],[51.2,73.2],[53.2,75.5],[52.8,79.5],[50.2,81.0],[47.2,80.0]],"z":6},{"id":"cabbage_2","label":"Cabbage","x":52.8,"y":70.5,"w":6.4,"h":6.3,"importance":"main","points":[[52.8,73.5],[54.5,70.5],[57.5,70.5],[59.2,73.2],[58.5,76.2],[55.5,76.8],[53.2,75.8]],"z":6},{"id":"cabbage_3","label":"Cabbage","x":51.5,"y":76.2,"w":6.5,"h":6.3,"importance":"main","points":[[51.5,79.2],[53.2,76.2],[56.2,76.2],[58.0,78.8],[57.5,81.8],[54.2,82.5],[51.8,81.2]],"z":6},{"id":"cabbage_4","label":"Cabbage","x":57.5,"y":74.8,"w":5.5,"h":6.0,"importance":"main","points":[[57.5,77.5],[59.0,74.8],[61.8,74.8],[63.0,77.2],[62.5,80.2],[59.8,80.8],[57.5,79.8]],"z":6},{"id":"tomatoes","label":"Tomato","x":62.5,"y":73.8,"w":12.3,"h":6.7,"importance":"main","points":[[62.5,76.5],[64.8,74.2],[69.2,73.8],[73.5,75.2],[74.8,78.5],[72.5,80.2],[65.0,80.5],[62.8,78.8]],"z":6}]};
+
+const state = {
+  data: null,
+  mode: "hidden",
+  heatmap: false,
+  hiddenHit: null,
+  kept: new Map()
+};
+
+const stage = document.getElementById("stage");
+const mainImg = document.getElementById("mainImg");
+const blurBg = document.getElementById("blurBg");
+const heatCanvas = document.getElementById("heatCanvas");
+const pillLayer = document.getElementById("pillLayer");
+const clearBtn = document.getElementById("clearBtn");
+const heatBtn = document.getElementById("heatBtn");
+
+function polyArea(pts) {
+  let s = 0;
+  for (let i = 0, n = pts.length; i < n; i++) {
+    const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % n];
+    s += x1 * y2 - x2 * y1;
   }
-  visible.forEach(i=>{i.tag.style.left=i.x+'px';i.tag.style.top=i.y+'px';});
+  return Math.abs(s) * 0.5;
 }
-function drawHeat(){
-  const c=document.getElementById('heat'),W=stage.clientWidth,H=stage.clientHeight,dpr=devicePixelRatio||1;
-  c.width=W*dpr;c.height=H*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);g.clearRect(0,0,W,H);
-  const pts=items.map(i=>({x:(i.a.x+i.a.w/2)/100*W,y:(i.a.y+i.a.h/2)/100*H,a:i.a}));
-  items.forEach(i=>{
-    const x=i.a.x/100*W,y=i.a.y/100*H,w=i.a.w/100*W,h=i.a.h/100*H;
-    g.fillStyle=i.a.importance==='main'?'rgba(255,120,0,.28)':'rgba(0,180,255,.22)';
-    g.strokeStyle=i.a.importance==='main'?'rgba(255,183,3,.95)':'rgba(80,200,255,.9)';g.lineWidth=2;
-    g.beginPath();
-    if(i.a.points){i.a.points.forEach((q,n)=>n?g.lineTo(q[0]/100*W,q[1]/100*H):g.moveTo(q[0]/100*W,q[1]/100*H));g.closePath();}
-    else g.roundRect(x,y,w,h,10);
-    g.fill();g.stroke();
-    const cx=x+w/2,cy=y+h/2,r=Math.max(18,Math.min(64,Math.sqrt(w*h)*.55));
-    const grad=g.createRadialGradient(cx,cy,0,cx,cy,r);
-    grad.addColorStop(0,i.a.importance==='main'?'rgba(255,60,0,.5)':'rgba(0,140,255,.42)');
-    grad.addColorStop(1,'rgba(255,60,0,0)');g.fillStyle=grad;
-    g.beginPath();g.arc(cx,cy,r,0,7);g.fill();
-  });
-  g.strokeStyle='rgba(255,255,255,.65)';g.lineWidth=1.5;g.beginPath();
-  pts.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.closePath();g.stroke();
-  const cx=pts.reduce((s,p)=>s+p.x,0)/pts.length,cy=pts.reduce((s,p)=>s+p.y,0)/pts.length;
-  const outer=pts.slice().sort((a,b)=>Math.atan2(a.y-cy,a.x-cx)-Math.atan2(b.y-cy,b.x-cx));
-  g.strokeStyle='rgba(255,209,102,.95)';g.lineWidth=3;g.beginPath();
-  outer.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.closePath();g.stroke();
-  pts.forEach(p=>{g.fillStyle='#fff';g.strokeStyle='#14201a';g.lineWidth=2;g.beginPath();g.arc(p.x,p.y,5,0,7);g.fill();g.stroke();});
+
+function polyCentroid(pts) {
+  let sx = 0, sy = 0;
+  for (const [x, y] of pts) { sx += x; sy += y; }
+  return [sx / pts.length, sy / pts.length];
 }
-function refresh(){
-  pop.classList.remove('show');
-  const seen={};
-  items.forEach(i=>{
-    const dup=items.filter(j=>j.a.label===i.a.label).length;
-    i.tag.textContent=dup>1&&mode==='all'?i.a.label+' ×'+dup:i.a.label;
-    const firstOfLabel=!seen[i.a.label];seen[i.a.label]=true;
-    i.tag.classList.toggle('on',(mode==='all'&&firstOfLabel)||(mode==='keep'&&i.kept));
-    i.tag.classList.remove('hot');
-  });
-  hint.textContent=heatOn?hints[mode]+' · Heatmap on':hints[mode];
-  document.getElementById('heat').classList.toggle('on',heatOn);
-  if(heatOn)requestAnimationFrame(drawHeat);
-  requestAnimationFrame(layoutTags);
+
+function pointInPoly(px, py, pts) {
+  let inside = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, yi] = pts[i], [xj, yj] = pts[j];
+    const hit = ((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / ((yj - yi) || 1e-9) + xi);
+    if (hit) inside = !inside;
+  }
+  return inside;
 }
-function inPoly(px,py,poly){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1];if(((yi>py)!==(yj>py))&&(px<(xj-xi)*(py-yi)/(yj-yi)+xi))inside=!inside;}return inside;}
-function polyArea(poly){let s=0;for(let i=0;i<poly.length;i++){const q=poly[(i+1)%poly.length];s+=poly[i][0]*q[1]-q[0]*poly[i][1];}return Math.abs(s/2);}
-function pickItem(px,py){
-  const hits=items.filter(i=>i.a.points?inPoly(px,py,i.a.points):(px>=i.a.x&&px<=i.a.x+i.a.w&&py>=i.a.y&&py<=i.a.y+i.a.h));
-  hits.sort((a,b)=>((a.a.points?polyArea(a.a.points):a.a.w*a.a.h)-(b.a.points?polyArea(b.a.points):b.a.w*b.a.h))||((b.a.z||0)-(a.a.z||0)));
-  return hits[0]||null;
+
+function hitTest(px, py) {
+  const hits = [];
+  for (const it of state.data.items) {
+    if (px < it.x || px > it.x + it.w || py < it.y || py > it.y + it.h) continue;
+    if (pointInPoly(px, py, it.points)) hits.push(it);
+  }
+  if (!hits.length) return null;
+  hits.sort((a, b) => (a._area - b._area) || (b.z - a.z));
+  return hits[0];
 }
-fetch('data/annotations/market.json').then(r=>r.json()).then(annotations=>{
-  items=annotations.map(a=>{
-    const box=document.createElement('button'),tag=document.createElement('span');
-    box.className='box';box.type='button';box.setAttribute('aria-label',a.label);
-    box.style.left=a.x+'%';box.style.top=a.y+'%';box.style.width=a.w+'%';box.style.height=a.h+'%';
-    box.style.zIndex=10+Math.round(10000-Math.min(9999,a.w*a.h*10));
-    tag.className='tag '+a.importance;tag.textContent=a.label;
-    const item={a,box,tag,kept:false};
-    box.addEventListener('click',event=>{
-      const r0=stage.getBoundingClientRect();
-      const picked=pickItem((event.clientX-r0.left)/r0.width*100,(event.clientY-r0.top)/r0.height*100);
-      const item2=picked||item;const a2=item2.a;
-      if(mode==='hidden'){
-        pop.innerHTML='<b>'+a2.label+'</b>';
-        const r=stage.getBoundingClientRect();
-        const half=pop.offsetWidth/2+4;
-        const px=Math.min((r.width-half)/r.width*100,Math.max(half/r.width*100,(event.clientX-r.left)/r.width*100));
-        const py=(event.clientY-r.top)/r.height*100;
-        pop.style.left=px+'%';
-        pop.classList.toggle('below',py<18);
-        pop.style.top=py+'%';
-        pop.classList.add('show');
-      }else if(mode==='keep'){
-        item2.kept=!item2.kept;if(item2.kept){item2.tapX=(event.clientX-r0.left)/r0.width*100;item2.tapY=(event.clientY-r0.top)/r0.height*100;}refresh();
-      }else{
-        items.forEach(i=>i.tag.classList.toggle('hot',i===item2));
-      }
+
+function renderHeatmap() {
+  heatCanvas.classList.toggle("on", state.heatmap);
+  if (!state.heatmap || !state.data) return;
+  const rect = stage.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(1, Math.round(rect.width * dpr));
+  const h = Math.max(1, Math.round(rect.height * dpr));
+  if (heatCanvas.width !== w || heatCanvas.height !== h) {
+    heatCanvas.width = w;
+    heatCanvas.height = h;
+  }
+  const ctx = heatCanvas.getContext("2d");
+  ctx.clearRect(0, 0, w, h);
+  // Density pass: additive alpha makes overlapping regions warmer
+  for (const it of state.data.items) {
+    ctx.beginPath();
+    it.points.forEach(([x, y], idx) => {
+      const cx = (x / 100) * w, cy = (y / 100) * h;
+      if (idx === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
     });
-    stage.append(box,tag);
-    return item;
+    ctx.closePath();
+    ctx.fillStyle = it.importance === "main" ? "rgba(255,115,29,0.24)" : "rgba(56,189,248,0.18)";
+    ctx.fill();
+    ctx.lineWidth = Math.max(1, 1.2 * dpr);
+    ctx.strokeStyle = it.importance === "main" ? "rgba(255,200,87,0.85)" : "rgba(125,211,252,0.7)";
+    ctx.stroke();
+    const [mx, my] = it._center;
+    ctx.beginPath();
+    ctx.arc((mx / 100) * w, (my / 100) * h, 2.4 * dpr, 0, Math.PI * 2);
+    ctx.fillStyle = "#fff";
+    ctx.fill();
+  }
+}
+
+function placePills(entries, avoidCollisions) {
+  pillLayer.innerHTML = "";
+  const W = stage.clientWidth || 360;
+  const H = stage.clientHeight || 270;
+  const pad = 6;
+  const nodes = entries.map(e => {
+    const el = document.createElement("div");
+    el.className = "pill";
+    el.textContent = e.label;
+    if (e.count > 1) {
+      const sp = document.createElement("span");
+      sp.className = "cnt";
+      sp.textContent = "×" + e.count;
+      el.appendChild(sp);
+    }
+    pillLayer.appendChild(el);
+    const bw = el.offsetWidth || 64;
+    const bh = el.offsetHeight || 24;
+    let x = (e.ax / 100) * W;
+    let y = (e.ay / 100) * H;
+    x = Math.max(bw / 2 + pad, Math.min(W - bw / 2 - pad, x));
+    y = Math.max(bh / 2 + pad, Math.min(H - bh / 2 - pad, y));
+    return { el, x, y, w: bw + 4, h: bh + 4 };
   });
-  refresh();
+
+  if (avoidCollisions && nodes.length > 1) {
+    for (let iter = 0; iter < 48; iter++) {
+      let moved = false;
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          const a = nodes[i], b = nodes[j];
+          const dx = b.x - a.x, dy = b.y - a.y;
+          const ox = (a.w + b.w) * 0.5 - Math.abs(dx);
+          const oy = (a.h + b.h) * 0.5 - Math.abs(dy);
+          if (ox > 0 && oy > 0) {
+            moved = true;
+            if (oy < ox) {
+              const push = oy * 0.52 * (dy >= 0 ? 1 : -1);
+              a.y -= push; b.y += push;
+            } else {
+              const push = ox * 0.52 * (dx >= 0 ? 1 : -1);
+              a.x -= push; b.x += push;
+            }
+          }
+        }
+      }
+      for (const n of nodes) {
+        n.x = Math.max(n.w / 2 + pad, Math.min(W - n.w / 2 - pad, n.x));
+        n.y = Math.max(n.h / 2 + pad, Math.min(H - n.h / 2 - pad, n.y));
+      }
+      if (!moved) break;
+    }
+  }
+
+  for (const n of nodes) {
+    n.el.style.left = n.x.toFixed(1) + "px";
+    n.el.style.top = n.y.toFixed(1) + "px";
+  }
+}
+
+function renderPills() {
+  if (!state.data) return;
+  if (state.mode === "hidden") {
+    placePills(state.hiddenHit ? [state.hiddenHit] : [], false);
+  } else if (state.mode === "keep") {
+    placePills(Array.from(state.kept.values()), true);
+  } else {
+    // Show all: merge identical labels into Label ×N
+    const groups = new Map();
+    for (const it of state.data.items) {
+      if (!groups.has(it.label)) groups.set(it.label, { label: it.label, count: 0, sx: 0, sy: 0 });
+      const g = groups.get(it.label);
+      g.count++;
+      g.sx += it._center[0];
+      g.sy += it._center[1];
+    }
+    const entries = Array.from(groups.values()).map(g => ({
+      label: g.label, count: g.count, ax: g.sx / g.count, ay: g.sy / g.count
+    }));
+    placePills(entries, true);
+  }
+  clearBtn.classList.toggle("hidden", state.mode !== "keep" || state.kept.size === 0);
+}
+
+stage.addEventListener("click", (ev) => {
+  if (!state.data || state.mode === "all") return;
+  const rect = stage.getBoundingClientRect();
+  const px = ((ev.clientX - rect.left) / rect.width) * 100;
+  const py = ((ev.clientY - rect.top) / rect.height) * 100;
+  const hit = hitTest(px, py);
+  if (!hit) {
+    if (state.mode === "hidden") { state.hiddenHit = null; renderPills(); }
+    return;
+  }
+  if (state.mode === "hidden") {
+    state.hiddenHit = { id: hit.id, label: hit.label, count: 1, ax: px, ay: py };
+  } else if (state.mode === "keep") {
+    if (state.kept.has(hit.id)) state.kept.delete(hit.id);
+    else state.kept.set(hit.id, { id: hit.id, label: hit.label, count: 1, ax: px, ay: py });
+  }
+  renderPills();
 });
-document.querySelectorAll('.modes button[data-mode]').forEach(btn=>btn.addEventListener('click',()=>{
-  mode=btn.dataset.mode;
-  document.querySelectorAll('.modes button[data-mode]').forEach(b=>b.classList.toggle('active',b===btn));
-  refresh();
-}));
-const heatBtn=document.querySelector('.modes button[data-heat]');
-heatBtn.addEventListener('click',()=>{heatOn=!heatOn;heatBtn.classList.toggle('heat-on',heatOn);heatBtn.setAttribute('aria-pressed',heatOn);refresh();});
-document.getElementById('clear').addEventListener('click',()=>{items.forEach(i=>i.kept=false);refresh();});
-stage.addEventListener('click',event=>{
-  if(event.target===stage||event.target.tagName==='IMG')pop.classList.remove('show');
+
+document.querySelectorAll("[data-mode]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    state.mode = btn.dataset.mode;
+    document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("active", b === btn));
+    if (state.mode !== "hidden") state.hiddenHit = null;
+    renderPills();
+  });
 });
-addEventListener('resize',()=>{requestAnimationFrame(layoutTags);if(heatOn)requestAnimationFrame(drawHeat);});
-</script></body></html>
+
+clearBtn.addEventListener("click", () => { state.kept.clear(); renderPills(); });
+heatBtn.addEventListener("click", () => {
+  state.heatmap = !state.heatmap;
+  heatBtn.classList.toggle("active", state.heatmap);
+  renderHeatmap();
+});
+window.addEventListener("resize", () => { renderHeatmap(); renderPills(); });
+
+async function init() {
+  let data = FALLBACK_DATA;
+  try {
+    const res = await fetch(DATA_URL);
+    if (res.ok) data = await res.json();
+  } catch (_) {}
+  for (const it of data.items) {
+    it._area = polyArea(it.points);
+    it._center = polyCentroid(it.points);
+  }
+  state.data = data;
+  document.getElementById("cardTitle").textContent = data.card.title;
+  document.getElementById("cardPhonetic").textContent = data.card.phonetic;
+  document.getElementById("cardMeaning").textContent = data.card.shortMeaning;
+  document.getElementById("cardSentence").textContent = data.card.coreSentence;
+  mainImg.src = data.image;
+  mainImg.alt = data.card.title;
+  blurBg.style.backgroundImage = `url('${data.image}')`;
+  renderHeatmap();
+  renderPills();
+}
+init();
+</script>
+</body>
+</html>
