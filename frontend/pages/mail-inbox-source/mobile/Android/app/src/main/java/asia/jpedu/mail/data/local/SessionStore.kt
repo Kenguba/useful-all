@@ -452,11 +452,11 @@ class SessionStore(context: Context) {
         jmSettings.applyBatch(if (ov) mapOf("ui.overlayPreset" to def.preset, "ui.overlaySinkScale" to s.toDouble(), "ui.overlayMaskAlpha" to m.toDouble()) else mapOf("ui.drawerScales.$k" to s.toDouble(), "ui.drawerMasks.$k" to m.toDouble()))
         return OverlayConfig(def.preset, s, m)
     }
-    fun drawerSensitivity(): Int = jmSettings.getInt("ui.drawerSensitivity", 50).coerceIn(0, 100)
+    fun drawerSensitivity(): Int = jmSettings.getInt("ui.drawerSensitivity", 100).coerceIn(0, 100)
     fun setDrawerSensitivity(v: Int) { jmSettings.put("ui.drawerSensitivity", v.coerceIn(0, 100)) }
-    fun springZeta(): Float = DrawerSpec.clampZeta(jmSettings.getDouble("ui.springZeta", 0.88).toFloat())
+    fun springZeta(): Float = DrawerSpec.clampZeta(jmSettings.getDouble("ui.springZeta", 0.75).toFloat())
     fun setSpringZeta(v: Float) { jmSettings.put("ui.springZeta", DrawerSpec.clampZeta(v).toDouble()) }
-    fun springOmega(): Float = DrawerSpec.clampOmega(jmSettings.getDouble("ui.springOmega", 7.1).toFloat())
+    fun springOmega(): Float = DrawerSpec.clampOmega(jmSettings.getDouble("ui.springOmega", 14.0).toFloat())
     fun setSpringOmega(v: Float) { jmSettings.put("ui.springOmega", DrawerSpec.clampOmega(v).toDouble()) }
     fun setLo(k: String, o: Boolean) { if (k.isNotBlank()) updMeta { if (o == (k in it.lo)) it else it.copy(lo = if (o) it.lo + k else it.lo - k) } }
     fun updMeta(f: (FcmMeta) -> FcmMeta): FcmMeta = synchronized(ML) { f(fcmMeta()).also { notifPrefs.edit().putString("fcm_m", gson.toJson(it)).commit() } }

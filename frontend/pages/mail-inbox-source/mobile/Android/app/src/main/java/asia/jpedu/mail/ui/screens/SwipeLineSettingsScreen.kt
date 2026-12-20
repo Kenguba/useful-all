@@ -692,7 +692,7 @@ private fun SpringTrial(zeta: Float, omega: Float, onInteractionChange: (Boolean
                 orientation = Orientation.Horizontal,
                 onDragStopped = { velocity ->
                     scope.launch {
-                        offset.animateTo(0f, spring(dampingRatio = zeta, stiffness = omega * omega), initialVelocity = (velocity * 0.5f).coerceIn(-2000f, 2000f))
+                        offset.animateTo(0f, spring(dampingRatio = zeta, stiffness = omega * omega), initialVelocity = (velocity * 0.45f).coerceIn(-2000f, 2000f))
                     }
                 }
             )

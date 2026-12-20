@@ -1,6 +1,5 @@
 package asia.jpedu.mail.patterns.gesture
 
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.exponentialDecay
 import androidx.compose.animation.core.spring
@@ -59,7 +58,7 @@ import kotlin.math.sign
 // internal),抽屉只能整段动画弹开、无法跟手;这里用 foundation 公开的 AnchoredDraggableState 自建宿主,
 // 对外语义与原 DrawerState 对齐(open/close 走动画、isOpen 看当前锚点值),闸门拖拽改走
 // dispatchDrag/settleDrag 直接驱动偏移,实现 1:1 跟手(修改 19.5 起闸门先读位移、后 consume)。
-/** 灵敏度(0..100,默认 50)到去留位置线的分段线性映射:0 → 0.5、50 → 0.06、100 → 0.03。 */
+/** 灵敏度(0..100,默认 100)到去留位置线的分段线性映射:0 → 0.5、50 → 0.06、100 → 0.03。 */
 internal fun drawerSensitivityFraction(sensitivity: Int): Float {
     val s = sensitivity.coerceIn(0, 100)
     return if (s <= 50) 0.5f - 0.0088f * s else 0.06f - 0.0006f * (s - 50)
@@ -100,7 +99,7 @@ class FollowDrawerState internal constructor(
     val posFraction: Float get() = fractionState.floatValue
 
     /** 当前弹簧规格(宿主按 jm_settings 的 ζ/ω 写入,k=ω²;settleDrag 与 open/close 共用,不走框架构造规格)。 */
-    internal var springSpec: AnimationSpec<Float> = spring(dampingRatio = 0.88f, stiffness = 50f, visibilityThreshold = SETTLE_EPS)
+    internal var springSpec: AnimationSpec<Float> = spring(dampingRatio = 0.75f, stiffness = 196f, visibilityThreshold = SETTLE_EPS)
     internal var openOffsetPx: Float = 0f
     internal var screenWidthPx: Float = 0f
     internal var gateDragging: Boolean by mutableStateOf(false)
@@ -141,7 +140,7 @@ class FollowDrawerState internal constructor(
             return if (screenWidthPx > 0f) (o / screenWidthPx).coerceIn(0f, 1f) else 0f
         }
 
-    suspend fun open() = settleTo(FollowDrawerValue.Open)
+    suspend fun open() = settleTo(FollowDrawerValue.Open, 10f * openOffsetPx)
 
     suspend fun close() = settleTo(FollowDrawerValue.Closed)
 
@@ -174,7 +173,7 @@ class FollowDrawerState internal constructor(
         return anchoredState.dispatchRawDelta(delta)
     }
 
-    /** 按起点对称落实先到先算(位置/速度任一先达即翻页,反向速度不否决已过线位置),落位初速 ×0.5 封顶 ±2000 px/s 且与落点同向。 */
+    /** 按起点对称落实先到先算(位置/速度任一先达即翻页,反向速度不否决已过线位置),落位初速 ×0.45 封顶 ±2000 px/s 且与落点同向。 */
     suspend fun settleDrag(velocity: Float) {
         val fromOpen = dragStartOpen ?: (progress >= 0.5f); dragStartOpen = null
         val target = if (fromOpen) {
@@ -182,7 +181,7 @@ class FollowDrawerState internal constructor(
         } else {
             if (progress >= posFraction || velocity >= velTh) FollowDrawerValue.Open else FollowDrawerValue.Closed
         }
-        val rawV = (velocity * 0.5f).coerceIn(-2000f, 2000f)
+        val rawV = (velocity * 0.45f).coerceIn(-2000f, 2000f)
         val initV = if ((target == FollowDrawerValue.Open && rawV < 0f) || (target == FollowDrawerValue.Closed && rawV > 0f)) 0f else rawV
         settleTo(target, initV)
     }
@@ -228,8 +227,8 @@ internal class LastSegmentVelocity {
     }
 }
 
-// 面板直拖:与闸门同一套拖拽-落位(原位替换框架 anchoredDraggable——其默认落位把 fling 速度原样喂弹簧、没有 ×0.5 换算,快滑即快消失)。
-// Initial 段先于面板内子项判定:横向占优过 touchSlop 才认领,认领后位移经 dispatchDrag 1:1 跟手,松手走 settleDrag(原始速度判去留、落位初速 ×0.5 封顶 ±2000);纵滑不认领,面板内滚动与子项点按照常。
+// 面板直拖:与闸门同一套拖拽-落位(原位替换框架 anchoredDraggable——其默认落位把 fling 速度原样喂弹簧、没有 ×0.45 换算,快滑即快消失)。
+// Initial 段先于面板内子项判定:横向占优过 touchSlop 才认领,认领后位移经 dispatchDrag 1:1 跟手,松手走 settleDrag(原始速度判去留、落位初速 ×0.45 封顶 ±2000);纵滑不认领,面板内滚动与子项点按照常。
 @Composable
 private fun Modifier.panelDrawerDrag(state: FollowDrawerState): Modifier {
     val scope = rememberCoroutineScope()
@@ -284,8 +283,8 @@ private fun Modifier.panelDrawerDrag(state: FollowDrawerState): Modifier {
 @Composable
 fun rememberFollowDrawerState(): FollowDrawerState {
     val density = LocalDensity.current
-    val velocityThresholdPx = with(density) { drawerSensitivityVelocityDp(50).dp.toPx() }
-    val fractionState = remember { mutableFloatStateOf(drawerSensitivityFraction(50)) }
+    val velocityThresholdPx = with(density) { drawerSensitivityVelocityDp(100).dp.toPx() }
+    val fractionState = remember { mutableFloatStateOf(drawerSensitivityFraction(100)) }
     return remember {
         FollowDrawerState(
             AnchoredDraggableState(
@@ -294,7 +293,7 @@ fun rememberFollowDrawerState(): FollowDrawerState {
                 velocityThreshold = { velocityThresholdPx },
                 // 开合/settle 走弹簧(弹性沉降;阻尼 0.88(ken 定版):几乎不回弹、不晃,顺滑收尾);拖拽直驱不经此规格、仍 1:1。
                 // 刚度 MediumLow→Low→VeryLow(ken 两度指出落位返回过快、逐档放缓):阻尼 0.88 不变,开合与 settle 共用此规格、一处生效。
-                snapAnimationSpec = spring(dampingRatio = 0.88f, stiffness = Spring.StiffnessVeryLow),
+                snapAnimationSpec = spring(dampingRatio = 0.75f, stiffness = 196f),
                 decayAnimationSpec = exponentialDecay()
             ),
             velocityThresholdPx,
@@ -329,9 +328,9 @@ fun FollowNavigationDrawer(
     modifier: Modifier = Modifier,
     drawerWidth: Dp = 304.dp,
     mode: FollowDrawerMode = FollowDrawerMode.FullPage,
-    sensitivity: Int = 50,
-    springZeta: Float = 0.88f,
-    springOmega: Float = 7.1f,
+    sensitivity: Int = 100,
+    springZeta: Float = 0.75f,
+    springOmega: Float = 14.0f,
     overlay: OverlayConfig = DrawerSpec.defaultConfig(mode.key),
     content: @Composable () -> Unit
 ) {

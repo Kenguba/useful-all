@@ -14,9 +14,9 @@
     "overlaySinkScale": 0.02,
     "overlayMaskAlpha": 0.30,
     "swipeLinePercent": 30,
-    "drawerSensitivity": 50,
-    "springZeta": 0.88,
-    "springOmega": 7.1,
+    "drawerSensitivity": 100,
+    "springZeta": 0.75,
+    "springOmega": 14.0,
     "accountsPanelExpanded": false,
     "predictiveBack": true
   },
