@@ -106,8 +106,12 @@ function drawHeat(){
 }
 function refresh(){
   pop.classList.remove('show');
+  const seen={};
   items.forEach(i=>{
-    i.tag.classList.toggle('on',mode==='all'||(mode==='keep'&&i.kept));
+    const dup=items.filter(j=>j.a.label===i.a.label).length;
+    i.tag.textContent=dup>1&&mode==='all'?i.a.label+' ×'+dup:i.a.label;
+    const firstOfLabel=!seen[i.a.label];seen[i.a.label]=true;
+    i.tag.classList.toggle('on',(mode==='all'&&firstOfLabel)||(mode==='keep'&&i.kept));
     i.tag.classList.remove('hot');
   });
   hint.textContent=heatOn?hints[mode]+' · Heatmap on':hints[mode];
