@@ -607,14 +607,22 @@ public class MainActivity extends Activity {
             log.append("<br>还没有笔记，没有字段可看。加一张卡后这里会用表格显示全部字段。");
             return log.toString();
         }
-        for (java.util.Map.Entry<Long, String[]> entry : sampleByMid.entrySet()) {
+        java.util.List<java.util.Map.Entry<Long, String[]>> sorted =
+                new java.util.ArrayList<>(sampleByMid.entrySet());
+        sorted.sort((a, b) -> countByMid.get(b.getKey()) - countByMid.get(a.getKey()));
+        for (java.util.Map.Entry<Long, String[]> entry : sorted) {
             long mid = entry.getKey();
             String[] fieldNames = modelFields.containsKey(mid)
                     ? modelFields.get(mid) : new String[0];
             String[] sample = entry.getValue();
-            log.append("<br><br><b>结构类型：")
-                    .append(escapeHtml(modelNames.containsKey(mid) ? modelNames.get(mid) : ("编号 " + mid)))
-                    .append("（").append(countByMid.get(mid)).append(" 条）</b>")
+            String mName = modelNames.containsKey(mid) ? modelNames.get(mid) : ("编号 " + mid);
+            log.append("<div class='deck-model-card'><b>结构类型：")
+                    .append(escapeHtml(mName))
+                    .append("（").append(countByMid.get(mid)).append(" 条 · ")
+                    .append(fieldNames.length).append(" 字段）</b>")
+                    .append("<button class='gray deck-model-switch' data-m=\"")
+                    .append(escapeHtml(mName).replace("\"", "&quot;"))
+                    .append("\" onclick='switchDeckModel(this.dataset.m)'>切换到这一套</button>")
                     .append("<table class='ftable'><tr><th>序号</th><th>字段名</th><th>示例（第一条）</th></tr>");
             int rows = Math.max(fieldNames.length, sample.length);
             for (int i = 0; i < rows; i++) {
@@ -624,7 +632,7 @@ public class MainActivity extends Activity {
                         .append(escapeHtml(i < sample.length ? stripHtml(sample[i]) : ""))
                         .append("</td></tr>");
             }
-            log.append("</table>");
+            log.append("</table></div>");
         }
         return log.toString();
     }
