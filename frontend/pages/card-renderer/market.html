@@ -137,9 +137,11 @@ function hitTest(px, py) {
 let autoCurrent = null;
 let heatScope = "single";
 let lastHitId = null;
+const heatKept = new Set();
 function heatItems() {
   if (!state.data) return [];
   if (heatScope === "all") return state.data.items;
+  if (heatScope === "keep") return state.data.items.filter(it => heatKept.has(it.id));
   const id = autoCurrent ? autoCurrent.id : lastHitId;
   return state.data.items.filter(it => it.id === id);
 }
@@ -266,7 +268,7 @@ stage.addEventListener("click", (ev) => {
   const px = ((ev.clientX - rect.left) / rect.width) * 100;
   const py = ((ev.clientY - rect.top) / rect.height) * 100;
   const hit = hitTest(px, py);
-  if (hit) lastHitId = hit.id;
+  if (hit) { lastHitId = hit.id; heatKept.add(hit.id); }
   if (!hit) {
     if (state.mode === "hidden") { state.hiddenHit = null; renderPills(); }
     return;
@@ -289,7 +291,7 @@ document.querySelectorAll("[data-mode]").forEach(btn => {
   });
 });
 
-clearBtn.addEventListener("click", () => { state.kept.clear(); renderPills(); });
+clearBtn.addEventListener("click", () => { state.kept.clear(); heatKept.clear(); renderPills(); });
 heatBtn.addEventListener("click", () => {
   if (heatLong) { heatLong = false; return; }
   state.heatmap = !state.heatmap;
@@ -344,7 +346,7 @@ function stepAuto() {
   const it = autoList[autoIdx % autoList.length];
   autoIdx++;
   autoBtn.textContent = "Stop " + ((autoIdx - 1) % autoList.length + 1) + "/" + autoList.length;
-  autoCurrent = it;
+  autoCurrent = it; heatKept.add(it.id);
   if (state.mode === "keep") state.kept.set(it.id, { id: it.id, label: it.label, count: 1, ax: it._center[0], ay: it._center[1] });
   if (state.mode === "hidden") state.hiddenHit = { id: it.id, label: it.label, count: 1, ax: it._center[0], ay: it._center[1] };
   renderPills();
@@ -388,7 +390,7 @@ orderMenu.addEventListener("click", (ev) => { const el = ev.target.closest("[dat
 document.addEventListener("pointerdown", (ev) => { if (menuOpen && !orderMenu.contains(ev.target) && ev.target !== autoBtn) closeOrderMenu(false); });
 
 const heatMenu = document.getElementById("heatMenu");
-heatMenu.innerHTML = [["single", "Single point"], ["all", "All"]].map(([v, label]) => '<div data-v="' + v + '" style="padding:3px 10px;border-radius:8px;color:#fff;font-size:12px;line-height:1.3">' + label + '</div>').join("");
+heatMenu.innerHTML = [["single", "Single point"], ["keep", "Keep"], ["all", "All"]].map(([v, label]) => '<div data-v="' + v + '" style="padding:3px 10px;border-radius:8px;color:#fff;font-size:12px;line-height:1.3">' + label + '</div>').join("");
 let heatMenuOpen = false, heatLong = false, heatTimer = null;
 function paintHeatMenu() { heatMenu.querySelectorAll("[data-v]").forEach(el => { el.style.background = el.dataset.v === heatScope ? "#2563eb" : "transparent"; }); }
 heatBtn.addEventListener("pointerdown", () => { heatLong = false; heatTimer = setTimeout(() => { heatLong = true; heatMenuOpen = true; heatMenu.style.display = ""; paintHeatMenu(); }, 500); });
