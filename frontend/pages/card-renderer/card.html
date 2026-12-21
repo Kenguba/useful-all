@@ -39,7 +39,7 @@ html,body{overflow:hidden;height:100dvh;overscroll-behavior:none}
 
 body[data-glass="eg"] .pill{background:rgba(15,23,42,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.12);box-shadow:0 20px 25px -5px rgba(0,0,0,.5)}
 body[data-glass="clear"] .pill{background:rgba(15,23,42,.18);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);border:1px solid rgba(255,255,255,.25);box-shadow:none}
-.grid .pill{transform:translate(-50%,-50%);white-space:pre;text-align:center;border-radius:14px;font-size:12px;letter-spacing:-.2px;padding:6px 10px;max-width:23.5%;line-height:1.25}
+.grid .pill{transform:translate(-50%,-50%);white-space:pre;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:14px;font-size:12px;letter-spacing:-.2px;padding:6px 10px;max-width:23.5%;line-height:1.25}
 .grid .pill .zh{display:block;font-size:calc(1em - 1px)}
 </style>
 </head>
@@ -86,7 +86,7 @@ body[data-glass="clear"] .pill{background:rgba(15,23,42,.18);backdrop-filter:blu
 </div>
 <script>
 const SCENE = new URLSearchParams(location.search).get("scene") || "market";
-const DATA_URL = "json/" + SCENE + ".json?v=data5";
+const DATA_URL = "json/" + SCENE + ".json?v=data6";
 
 const state = {
   data: null,
@@ -466,7 +466,7 @@ async function init() {
     document.getElementById("cardPhonetic").textContent = data.card.phonetic;
     document.getElementById("cardMeaning").textContent = data.card.shortMeaning;
     document.getElementById("cardSentence").textContent = data.card.coreSentence;
-    mainImg.src = data.image + "?v=data5"; document.title = data.card.title; document.body.classList.toggle("grid", data.layout && data.layout.type === "grid");
+    mainImg.src = data.image + "?v=data6"; document.title = data.card.title; document.body.classList.toggle("grid", data.layout && data.layout.type === "grid");
     mainImg.alt = data.card.title;
     renderHeatmap();
     renderPills();
