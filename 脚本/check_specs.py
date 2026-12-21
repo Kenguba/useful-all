@@ -55,6 +55,9 @@ UNIVERSAL_DOCS = {
 UPSTREAM_PROTECTED = {
     "Anki-Android": ["README.md", "AI_POLICY.md", "SECURITY.md", "CLAUDE.md", "docs/"],
 }
+STORAGE_ONLY_DIRS = {"useful-all": ["frontend/pages"]}
+ROUTER_REQUIRED_COLS = ("索引词汇", "文件全名", "类别", "方向")
+FORBIDDEN_ROUTER_TERMS = ("独立模块",)
 
 # 扩展名 → 栈分类
 STACK_EXTS = {
@@ -100,6 +103,11 @@ def git_ls_tree(repo_dir):
         _, _, sha = meta.split()
         paths[path] = sha
     return paths
+
+
+def git_working_tree(repo_dir):
+    out = subprocess.check_output(["git", "-C", repo_dir, "-c", "core.quotepath=false", "ls-files", "--cached", "--others", "--exclude-standard"]).decode("utf-8", errors="replace")
+    return {r: sha256_hex(open(os.path.join(repo_dir, r), "rb").read())[:12] for r in out.splitlines() if os.path.isfile(os.path.join(repo_dir, r))}
 
 
 def git_head(repo_dir):
@@ -173,9 +181,9 @@ def detect_stacks(paths):
     return dict(counts), dict(ext_counts.most_common(15))
 
 
-def scan_repo(repo_name, repo_dir, fetch_git=False):
+def scan_repo(repo_name, repo_dir, fetch_git=False, working_tree=False):
     head = git_head(repo_dir)
-    tree = git_ls_tree(repo_dir)
+    tree = git_working_tree(repo_dir) if working_tree else git_ls_tree(repo_dir)
     all_paths = set(tree.keys())
     all_dirs = set()
     for p in all_paths:
@@ -207,7 +215,7 @@ def scan_repo(repo_name, repo_dir, fetch_git=False):
         if p.endswith(".md")
         and (
             p in ("AGENTS.md", "README.md", "仓根目录地图.md", "保留与删除清单.md")
-            or p.startswith(("规范/", "文档/"))
+            or p.startswith(("规范/", "文档/")) or p.endswith("/规范/README.md")
         )
     )
 
@@ -324,6 +332,42 @@ def scan_repo(repo_name, repo_dir, fetch_git=False):
             if raw is not None:
                 file_hashes[rel] = {"sha256": sha256_hex(raw), "git_sha1": tree[rel], "bytes": len(raw)}
 
+    # 3. 根路由必有 + 存放层禁规范 + 子项目路由与向上锚点 + 双向同步
+    missing_root_spec_router = [] if "规范/README.md" in all_paths else ["规范/README.md"]
+    storage_dir_spec_violations = [
+        f"{d}/规范/" for d in STORAGE_ONLY_DIRS.get(repo_name, [])
+        if any(p.startswith(f"{d}/规范/") for p in all_paths)
+    ]
+    sub_spec_dirs = sorted(set(
+        p.split("/规范/")[0] + "/规范" for p in all_paths
+        if "/规范/" in p and not p.startswith(("规范/", "文档/删除归档/"))
+    ))
+    project_spec_router_issues, router_sync_issues = [], []
+
+    def check_router(rrel, expected):
+        raw = read_file_bytes(repo_dir, rrel, fetch_git=fetch_git)
+        if not raw: return
+        txt = raw.decode("utf-8", errors="replace")
+        for c in ROUTER_REQUIRED_COLS:
+            if c not in txt: router_sync_issues.append({"router": rrel, "issue": f"missing_col:{c}"})
+        for bad in FORBIDDEN_ROUTER_TERMS:
+            if bad in txt: project_spec_router_issues.append({"router": rrel, "issue": f"forbidden:{bad}"})
+        links = [t for t in MD_LINK_RE.findall(txt) if not t.startswith(("http://", "https://", "mailto:", "file://"))]
+        if not any(t.startswith("../") and (t.endswith("规范/README.md") or t.endswith("AGENTS.md")) for t in links):
+            project_spec_router_issues.append({"router": rrel, "issue": "missing_upward_anchor"})
+        rdir_rel = os.path.dirname(rrel)
+        linked = {os.path.normpath(os.path.join(rdir_rel, t)).rstrip("/") for t in links}
+        for exp in sorted(expected):
+            if exp not in linked and os.path.basename(exp) not in txt:
+                router_sync_issues.append({"router": rrel, "issue": f"unindexed:{exp}"})
+
+    if "规范/README.md" in all_paths:
+        check_router("规范/README.md", [f"{sd}/README.md" for sd in spec_dirs if f"{sd}/README.md" in all_paths and not file_hashes.get(f"{sd}/README.md", {}).get("ptr")])
+    for sd in sub_spec_dirs:
+        rf = f"{sd}/README.md"
+        if rf not in all_paths: project_spec_router_issues.append({"router": sd, "issue": "missing_readme"})
+        else: check_router(rf, [p for p in all_paths if os.path.dirname(p) == sd and p.endswith(".md") and p != rf])
+
     # 同样补录未在 scan_targets 中的 diff_ 或 stack_
     return {
         "repo": repo_name,
@@ -347,6 +391,10 @@ def scan_repo(repo_name, repo_dir, fetch_git=False):
         "size_alerts": size_alerts,
         "old_repo_refs": old_repo_refs,
         "upstream_alerts": upstream_alerts,
+        "missing_root_spec_router": missing_root_spec_router,
+        "storage_dir_spec_violations": storage_dir_spec_violations,
+        "project_spec_router_issues": project_spec_router_issues,
+        "router_sync_issues": router_sync_issues,
         "spec_versions": spec_versions,
         "unfetched": unfetched,
         "file_hashes": file_hashes,
@@ -361,9 +409,9 @@ def cross_repo_sync_check(results):
         name = r["repo"]
         for rel, meta in r["file_hashes"].items():
             base = os.path.basename(rel)
-            is_universal_spec = rel.startswith("规范/") and not base.startswith("diff_")
+            is_universal_spec = rel.startswith("规范/") and rel != "规范/README.md" and not base.startswith("diff_")
             is_legacy_stack = rel.startswith("规范/") and base in LEGACY_SHARED_DIFF_NAMES
-            is_universal_doc = rel in UNIVERSAL_DOCS
+            is_universal_doc = rel in UNIVERSAL_DOCS or rel == "AGENTS.md"
             if (is_universal_spec or is_legacy_stack or is_universal_doc) and not meta.get("ptr"):
                 sync_targets[rel][name] = meta["sha256"]
 
@@ -393,6 +441,7 @@ def main():
     ap.add_argument("--root", required=True, help="包含七仓目录的父目录")
     ap.add_argument("--repos", nargs="*", default=DEFAULT_REPOS)
     ap.add_argument("--fetch-git", action="store_true", help="本地未检出时经 git show 读取 HEAD blob")
+    ap.add_argument("--working-tree", action="store_true", help="扫描工作区而非 HEAD")
     ap.add_argument("--json", help="输出 JSON 路径")
     ap.add_argument("--strict", action="store_true", help="发现任一 ERROR 项时返回非零退出码")
     args = ap.parse_args()
@@ -403,7 +452,7 @@ def main():
         if not os.path.isdir(os.path.join(rdir, ".git")):
             print(f"[SKIP] {r}: not a git repo at {rdir}", file=sys.stderr)
             continue
-        results.append(scan_repo(r, rdir, fetch_git=args.fetch_git))
+        results.append(scan_repo(r, rdir, fetch_git=args.fetch_git, working_tree=args.working_tree))
 
     drifts, synced = cross_repo_sync_check(results)
 
@@ -423,6 +472,10 @@ def main():
         "orphan_dirs": sum(len(r["orphan_dirs"]) for r in results),
         "old_repo_refs": sum(len(r["old_repo_refs"]) for r in results),
         "upstream_alerts": sum(len(r["upstream_alerts"]) for r in results),
+        "missing_root_spec_router": sum(len(r["missing_root_spec_router"]) for r in results),
+        "storage_dir_spec_violations": sum(len(r["storage_dir_spec_violations"]) for r in results),
+        "project_spec_router_issues": sum(len(r["project_spec_router_issues"]) for r in results),
+        "router_sync_issues": sum(len(r["router_sync_issues"]) for r in results),
         "unfetched": sum(len(r["unfetched"]) for r in results),
         "drifts": len(drifts),
         "synced": len(synced),
@@ -453,6 +506,10 @@ def main():
         + totals["drifts"]
         + totals["upstream_alerts"]
         + totals["legacy_shared_diffs"]
+        + totals["missing_root_spec_router"]
+        + totals["storage_dir_spec_violations"]
+        + totals["project_spec_router_issues"]
+        + totals["router_sync_issues"]
     )
     if args.strict and error_count > 0:
         sys.exit(1)
