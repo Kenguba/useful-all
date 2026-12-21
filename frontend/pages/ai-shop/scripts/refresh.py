@@ -192,29 +192,55 @@ def is_weekly(t):
         return True
     return has(t, '周限', '周额度')
 
+_GROUP_RULES = None
+def group_rules():
+    """分组剔除规则与人工标注合并维护在 data/group-rules.json（ken 2026-12-22 定版）：
+    剔除词/主体判定参数/人工标注都在那一个 JSON，改规则只改 JSON 不改代码。"""
+    global _GROUP_RULES
+    if _GROUP_RULES is None:
+        try:
+            with open(os.path.join(DATA, 'group-rules.json'), encoding='utf-8') as f:
+                _GROUP_RULES = json.load(f)
+        except Exception:
+            _GROUP_RULES = {}
+    return _GROUP_RULES
+
 def gpt_groups(rows):
     g1, g2, g3 = [], [], []
+    rule = group_rules().get('gpt', {})
+    exclude = [w.lower() for w in rule.get('剔除词', [])]
+    subj = rule.get('主体判定', {})
+    other_words = [w.lower() for w in subj.get('别家主体词', [])]
+    own_words = [w.lower() for w in subj.get('本组主体词', [])]
+    manual = {m.get('url'): m.get('判定') for m in rule.get('人工标注', [])}
     for o in rows:
         t = o.get('ctitle') or o['title']
         low = t.lower()
+        # 人工标注优先级最高（ken 2026-12-22）：按商品链接强制排除/强制进组，
+        # 自动判定分不清或判错的条目靠它纠正；强制进组只绕过剔除词与主体判定，
+        # 成品号/周限/接马路由照常
+        verdict = manual.get(o.get('url'))
+        if verdict == '排除':
+            continue
         # 不再用聚合站的分类做准入否决（2026-11-06 ken 质疑后审计）：AI价网把「已接马 Plus 成品号」
         # 归进 phone-verification 类，旧的分类白名单把 ¥14.8/¥15.29 的真货整批挡在门外；
-        # 分类只作参考，分组一律以标题口径为准，误入的杂品靠下面的标题排除词挡
+        # 分类只作参考，分组一律以标题口径为准，误入的杂品靠 group-rules.json 的剔除规则挡
         if 'plus' not in low:
             continue
         if 'free' in low:
             continue  # Free 普号不是 Plus 成品号
-        if has(t, 'Team', 'TEAM', 'team', '席位', '教程', '资格', '学生优惠',
-               '不含plus', '不含Plus', '非plus', '非Plus', '普通账号', '送plus', '送Plus',
-               'Gemini', 'gemini', 'TextPlus', 'textplus', '非成品号',
-               'Notion', 'notion', 'Facebook', 'facebook', '共享', '镜像', '非会员', '有限使用',
-               'Microsoft', 'microsoft', 'Office', 'office'):
-            continue  # Gemini/TextPlus 不是 GPT Plus；「非成品号」是激活链接类、不是成品号；
-            # Notion/Facebook/Microsoft Office 是别家产品（plus 来自其产品名/邮箱域名）；
-            # 共享/镜像不是独享成品号；
-            # 「非会员」「有限使用Plus」是免费号蹭 Plus 功能
-        if 'chatgpt-api' in low or '微软-chatgpt' in low:
-            continue
+        if verdict != '进组':
+            if any(w in low for w in exclude):
+                continue  # 剔除词在 group-rules.json 维护（Gemini/Notion/Facebook 等别家产品、
+                # 共享/镜像非独享、「非会员」蹭 Plus 等），不在代码里散写
+            # 主体判定（ken 2026-12-22）：别家主体词（microsoft/office）与本组主体词
+            # （gpt/chatgpt/openai）比谁先出现——别家在前主体是别家挡掉，本组在前
+            # 主体是 GPT 放行，只有别家没本组挡掉；不再一刀切误杀带 GPT 的真商品
+            other_pos = min([low.find(w) for w in other_words if w in low], default=-1)
+            if other_pos >= 0:
+                own_pos = min([low.find(w) for w in own_words if w in low], default=-1)
+                if own_pos < 0 or other_pos < own_pos:
+                    continue
         if not has(t, '成品号', '成品账号', '账号', '帐号', '账密', '张密', '已接马', '未接马'):
             continue
         if is_weekly(t):
