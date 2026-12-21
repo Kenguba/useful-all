@@ -44,7 +44,7 @@ jobs:
           git config user.email "bot@localhost"
           git add frontend/pages/skill-board/data/ frontend/pages/ai-shop/data/ frontend/pages/phone-cloud/data/ frontend/pages/ai-shop/index.html
           git diff --cached --quiet || git commit -m "data: refresh $(date -u +%F)"
-          git push
+          git push origin HEAD:main || (git pull --rebase -X theirs origin main && git push origin HEAD:main)
       - name: Dispatch Deploy Pages
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
