@@ -162,7 +162,8 @@ def fetch_latest_board():
         'BOARD_RAW_URL',
         'https://raw.githubusercontent.com/Kenguba/useful-all/main/frontend/pages/ai-shop/data/board.json')
     try:
-        return json.loads(fetch(url, timeout=15).decode('utf-8', 'ignore'))
+        import board_sidecars as _bc
+        return _bc.unpack_board(json.loads(fetch(url, timeout=15).decode('utf-8', 'ignore')))
     except Exception:
         return None
 
@@ -171,8 +172,9 @@ def main():
     interval = load_interval()
     now = time.time()
     board_path = os.path.join(DATA, 'board.json')
+    import board_sidecars as _bc
     with open(board_path, encoding='utf-8') as f:
-        board = json.load(f)
+        board = _bc.unpack_board(json.load(f))
 
     board_checked_ts = bjts(board.get('stock_checked_at'))
     board_updated_ts = bjts(board.get('updated_at'))
@@ -274,7 +276,7 @@ def main():
         print(f'removed {removed} items (not found / out of stock)')
     base['stock_checked_at'] = datetime.now(BJ).strftime('%Y-%m-%d %H:%M')
     with open(board_path, 'w', encoding='utf-8') as f:
-        json.dump(base, f, ensure_ascii=False, separators=(',', ':'))
+        json.dump(_bc.pack_board(base), f, ensure_ascii=False, separators=(',', ':'))
     try:
         import board_backup
         board_backup.backup_board(base, DATA)  # history 每轮 JSON 原件备份；失败不影响主产出
@@ -285,7 +287,7 @@ def main():
     with open(page_path, encoding='utf-8') as f:
         page = f.read()
     # 内嵌段只放 groups 等展示结构：prices 段（变价记录）不进 HTML，页面运行时从 board.json 读
-    inline_base = {k: v for k, v in base.items() if k != 'prices'}
+    inline_base = _bc.pack_board({k: v for k, v in base.items() if k != 'prices'})
     inline_json = json.dumps(inline_base, ensure_ascii=False, separators=(',', ':')) \
         .replace('<', '\\u003c').replace(' ', '\\u2028').replace(' ', '\\u2029')
     block = '<!--INLINE-BOARD-START--><script>window.INLINE_BOARD=' + inline_json \

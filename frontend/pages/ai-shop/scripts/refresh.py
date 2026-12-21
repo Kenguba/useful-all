@@ -1788,8 +1788,9 @@ def main():
     except Exception as e:
         print(f'price-log skipped: {e}', file=sys.stderr)
     os.makedirs(DATA, exist_ok=True)
+    import board_sidecars as _bc
     with open(os.path.join(DATA, 'board.json'), 'w', encoding='utf-8') as f:
-        json.dump(board, f, ensure_ascii=False, separators=(',', ':'))
+        json.dump(_bc.pack_board(board), f, ensure_ascii=False, separators=(',', ':'))
     try:
         import board_backup
         board_backup.backup_board(board, DATA)  # history 每轮 JSON 原件备份；失败不影响主产出
@@ -1814,7 +1815,7 @@ def main():
         with open(index_path, encoding='utf-8') as f:
             page = f.read()
         # 内嵌段只含 groups 等展示结构：prices 价格史段不进 HTML（页面从 board.json 取）
-        inline_board = {k: v for k, v in board.items() if k != 'prices'}
+        inline_board = _bc.pack_board({k: v for k, v in board.items() if k != 'prices'})
         inline_json = json.dumps(inline_board, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
         block = '<!--INLINE-BOARD-START--><script>window.INLINE_BOARD=' + inline_json + ';</script><!--INLINE-BOARD-END-->'
         new_page, n = re.subn(r'<!--INLINE-BOARD-START-->.*?<!--INLINE-BOARD-END-->', lambda m: block, page, flags=re.S)
@@ -1856,7 +1857,7 @@ def main():
         shops = (sorted((v[1] for v in best.values()), key=lambda x: (x['platform'], x['name']))
                  + sorted((v[1] for v in dead.values()), key=lambda x: (x['platform'], x['name'])))
         with open(os.path.join(DATA, 'shops.json'), 'w', encoding='utf-8') as f:
-            json.dump(dict(updated_at=board['updated_at'], total=len(shops), shops=shops),
+            json.dump(_bc.pack_shops(dict(updated_at=board['updated_at'], total=len(shops), shops=shops)),
                       f, ensure_ascii=False, separators=(',', ':'))
         print(f'shops: {len(shops)}', file=sys.stderr)
 

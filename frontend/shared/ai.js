@@ -10,6 +10,20 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const nmW=s=>{s=String(s??'');var i=s.indexOf(' — ');return i<0?esc(s):esc(s.slice(0,i+3))+'<span style="white-space:nowrap">'+esc(s.slice(i+3))+'</span>';};
 const fmtN=p=>(Number.isInteger(p)?String(p):p.toFixed(2).replace(/0$/,''));
 const fmtP=p=>'¥'+fmtN(p);
+
+/* 传输优化数组化还原（2026-12-22）：board/shops v2 数组 -> 原对象，下游零改 */
+const _GP={'16688':'https://www.16688.com.cn/goods/','wzyp':'https://wzyp.cn/item/','catfk':'https://catfk.com/item/','aicdks':'https://aicdks.com/product/','huabf':'https://sms.huabfoo.store/#'};
+const _uu=k=>{const i=String(k).indexOf(':');const p=i>0&&_GP[String(k).slice(0,i)];return p?p+String(k).slice(i+1):k;};
+function expandBoard(b){ if(!b||b.v!==2) return b; const S=b.shops||[],P=b.plats||[];
+ b.groups=(b.groups||[]).map(g=>({id:g.id,name:g.name,items:(g.items||[]).map(r=>{const it={price:r[0],shop:S[r[1]],platform:P[r[2]],stock:r[3],title:r[4],url:_uu(r[5]),kind:r[6]||'',same_source:r[7]||1};
+  if(r[9])it.minq=r[9]; const src=r[10]||[];
+  if(src.length)it.sources=[{price:r[0],shop:it.shop,platform:it.platform,stock:src[0].length>5?src[0][5]:r[3],url:it.url}].concat(src.map(s=>({price:s[0],shop:S[s[1]],platform:P[s[2]],stock:s[3],url:_uu(s[4])})));
+  if(r[8])it.pc=r[8]; return it;})}));
+ delete b.shops; delete b.plats; delete b.v; return b; }
+function expandShops(s){ if(!s||s.v!==2) return s; const P=s.plats||[];
+ s.shops=(s.shops||[]).map(r=>({platform:P[r[0]][0],name:r[1],url:r.length>3?r[3]:(P[r[0]][1]+r[2]),code:r[2]}));
+ delete s.plats; delete s.v; return s; }
+
 let board=null, shops=null, shopFilter='全部', shopShown=300, shopListTotal=0, shopLoading=false;
 let shopsFailed=false, shopsRetry=0, shopsLoading=false;
 const SKEL_PC='<div class="pc-row" aria-hidden="true"><span class="skblock" style="width:84px;height:13px"></span><span class="skblock" style="width:48px;height:14px"></span><span class="skblock" style="width:58px;height:13px;margin-left:auto"></span></div><div class="pc-row" aria-hidden="true"><span class="skblock" style="width:84px;height:13px"></span><span class="skblock" style="width:48px;height:14px"></span><span class="skblock" style="width:58px;height:13px;margin-left:auto"></span></div><div class="pc-row" aria-hidden="true"><span class="skblock" style="width:84px;height:13px"></span><span class="skblock" style="width:48px;height:14px"></span><span class="skblock" style="width:58px;height:13px;margin-left:auto"></span></div><div class="pc-row" aria-hidden="true"><span class="skblock" style="width:84px;height:13px"></span><span class="skblock" style="width:48px;height:14px"></span><span class="skblock" style="width:58px;height:13px;margin-left:auto"></span></div><div class="pc-row" aria-hidden="true"><span class="skblock" style="width:84px;height:13px"></span><span class="skblock" style="width:48px;height:14px"></span><span class="skblock" style="width:58px;height:13px;margin-left:auto"></span></div>';
@@ -751,7 +765,7 @@ async function verifyStocks(){
   }catch(e){}
 }
 function showToast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1800)}
-async function reloadData(){const [b,s,mp]=await Promise.all([fetch('data/board.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()),(shops?fetch('data/shops.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()):Promise.resolve(null)),fetch('data/maps.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>null)]);board=b;if(s)shops=s;if(mp&&mp.platforms){mapsData=mp;pcPlat=mp.platforms;try{localStorage.setItem(MAPS_LS_KEY,JSON.stringify({platforms:pcPlat}));}catch(e){}}fillMeta(b);renderBoard();renderShops();verifyStocks();}
+async function reloadData(){const [b,s,mp]=await Promise.all([fetch('data/board.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()),(shops?fetch('data/shops.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()):Promise.resolve(null)),fetch('data/maps.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>null)]);board=expandBoard(b);if(s)shops=expandShops(s);if(mp&&mp.platforms){mapsData=mp;pcPlat=mp.platforms;try{localStorage.setItem(MAPS_LS_KEY,JSON.stringify({platforms:pcPlat}));}catch(e){}}fillMeta(b);renderBoard();renderShops();verifyStocks();}
 $('#refreshBtn').onclick=async()=>{const btn=$('#refreshBtn');const oldMeta=board?board.updated_at:null;btn.disabled=true;btn.classList.add('loading');try{const r=await fetch(REFRESH_API,{method:'POST'});const j=await r.json().catch(()=>({}));if(j&&j.mode==='cooldown'){await reloadData();showToast(j.source==='auto'?'系统刚自动刷新过，数据更新中':'5 分钟内已刷新过，已加载最新快照');}else if(j&&j.ok){showToast('正在刷新，稍等片刻');let done=false;for(let i=0;i<20;i++){await new Promise(res=>setTimeout(res,8000));try{const nb=await fetch('data/board.json?t='+Date.now(),{cache:'no-store'}).then(x=>x.json());if(nb.updated_at&&nb.updated_at!==oldMeta){await reloadData();showToast('已刷新到最新数据');done=true;break;}}catch(e){}}if(!done)showToast('刷新超时，请稍后再点一次');}else{showToast('刷新服务暂不可用');}}catch(e){showToast('刷新服务暂不可用');}btn.disabled=false;btn.classList.remove('loading');};
 function fitStatusRow(){
   const row=document.querySelector('.status-row'),btn=$('#refreshBtn');
@@ -774,7 +788,7 @@ let statusRsz;
 window.addEventListener('resize',()=>{ clearTimeout(statusRsz); statusRsz=setTimeout(fitStatusRow,150); });
 function fillMeta(b){const mt=$('#metaTime'),mc=$('#metaCount');mt.textContent=b.updated_at.replace(/^\d{4}-/,'');mt.className='';mc.textContent=b.groups.reduce((a,g)=>a+g.items.length,0);mc.className='';const lc=$('#listCount');if(lc&&$('#viewShops').classList.contains('hide')&&!$('#q').value.trim()&&allSel()&&!window.selBait)lc.textContent=b.groups.length+' 组 · '+mc.textContent+' 条报价';requestAnimationFrame(fitStatusRow);}
 if(window.INLINE_BOARD){
-  board=window.INLINE_BOARD;
+  board=expandBoard(window.INLINE_BOARD);
   fillMeta(board);
   renderBoard();
   setTimeout(jumpToHash,60);
@@ -788,12 +802,12 @@ fetch('data/board-ver.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>null
   if(board&&v&&v.updated_at===board.updated_at){ $('#refreshBtn').classList.remove('loading'); verifyStocks(); return; }
   fetch('data/board.json',{cache:'no-store'}).then(r=>r.json()).then(b=>{
     $('#refreshBtn').classList.remove('loading');
-    if(!board||b.updated_at!==board.updated_at){board=b;fillMeta(board);renderBoard();}
+    if(!board||b.updated_at!==board.updated_at){board=expandBoard(b);fillMeta(board);renderBoard();}
     verifyStocks();
   }).catch(e=>{$('#refreshBtn').classList.remove('loading');if(board){verifyStocks();return;}const mt=$('#metaTime'),mc=$('#metaCount');mt.textContent='—';mt.className='';mc.textContent='—';mc.className='';const sr=document.querySelector('.status-row');if(sr)sr.classList.add('ready');$('#leaders').innerHTML='';$('#groups').innerHTML='<p class="sub">数据加载失败，请稍后刷新。</p>';});
 });
 function loadShops(){ if(shops||shopsLoading) return; shopsLoading=true; fetch('data/shops.json').then(r=>r.json()).then(s=>{
-  shops=s; shopsLoading=false;
+  shops=expandShops(s); s=shops; shopsLoading=false;
   const counts=new Map();
   for(const item of s.shops) counts.set(item.platform,(counts.get(item.platform)||0)+1);
   const plats=['全部',...[...counts.keys()].sort((a,b)=>counts.get(b)-counts.get(a))];
