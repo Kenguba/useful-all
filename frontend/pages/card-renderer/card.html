@@ -85,7 +85,7 @@ body[data-glass="clear"] .pill{background:rgba(15,23,42,.18);backdrop-filter:blu
 </div>
 <script>
 const SCENE = new URLSearchParams(location.search).get("scene") || "market";
-const DATA_URL = "data/annotations/" + SCENE + ".json?v=data1";
+const DATA_URL = "json/" + SCENE + ".json?v=data2";
 
 const state = {
   data: null,
@@ -465,7 +465,7 @@ async function init() {
     document.getElementById("cardPhonetic").textContent = data.card.phonetic;
     document.getElementById("cardMeaning").textContent = data.card.shortMeaning;
     document.getElementById("cardSentence").textContent = data.card.coreSentence;
-    mainImg.src = data.image + "?v=data1"; document.title = data.card.title; document.body.classList.toggle("grid", data.layout && data.layout.type === "grid");
+    mainImg.src = data.image + "?v=data2"; document.title = data.card.title; document.body.classList.toggle("grid", data.layout && data.layout.type === "grid");
     mainImg.alt = data.card.title;
     renderHeatmap();
     renderPills();
