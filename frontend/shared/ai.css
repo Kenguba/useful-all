@@ -406,9 +406,14 @@
       border: 1px solid var(--card-border);
       background-color: var(--card-bg);
       color: var(--text-secondary);
-      padding: 6px 14px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 14px;
       border-radius: 999px;
       font-size: 12px;
+      line-height: 1;
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
@@ -1009,6 +1014,5 @@
 
 [data-mod="ai"] .refresh-btn{padding:7px 15px 9px}
 [data-mod="ai"] .gemini-tab-btn{padding:7px 24px 9px}
-[data-mod="ai"] .cat-chip{padding:5px 14px 7px}
 [data-mod="ai"] .product-tag{padding:2px 8.5px 3px}
 
