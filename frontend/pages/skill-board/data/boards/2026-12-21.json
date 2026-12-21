@@ -1,6 +1,6 @@
 {
  "date": "2026-12-21",
- "generatedAt": "2026-12-21T23:08:01.975810Z",
+ "generatedAt": "2026-12-21T23:13:41.554910Z",
  "stats": {
   "trackedSkills": "10,000+",
   "dataSources": 4,
@@ -11,7 +11,7 @@
  "highlights": [
   "社交声量第一：frontend-design，近 7 天 X 提及 59+ 次、GitHub 提及 90 次",
   "30 天新星第一：tiandao-tianji-business-search 首次上榜仅 21 天，热度 0.979",
-  "星标日增最高：morluto/rea 单日 +1,086★"
+  "星标日增最高：morluto/rea 单日 +1,089★"
  ],
  "installs": [
   {
@@ -123,8 +123,8 @@
   {
    "rank": 1,
    "repo": "morluto/rea",
-   "stars": 506753,
-   "starsDelta1d": 1086,
+   "stars": 506756,
+   "starsDelta1d": 1089,
    "blurb": "用 Agent 做软件逆向与二进制分析",
    "maintainer": "社区",
    "url": "https://github.com/morluto/rea"
@@ -132,7 +132,7 @@
   {
    "rank": 2,
    "repo": "mattpocock/skills",
-   "stars": 354610,
+   "stars": 354611,
    "starsDelta1d": 788,
    "blurb": "实战技能：作者 .agents 目录原样公开",
    "maintainer": "知名开发者",
@@ -141,7 +141,7 @@
   {
    "rank": 3,
    "repo": "obra/superpowers",
-   "stars": 341820,
+   "stars": 341821,
    "starsDelta1d": 430,
    "blurb": "技能框架 + 软件开发方法论",
    "maintainer": "知名开发者",
@@ -150,8 +150,8 @@
   {
    "rank": 4,
    "repo": "affaan-m/ECC",
-   "stars": 326279,
-   "starsDelta1d": 493,
+   "stars": 326281,
+   "starsDelta1d": 495,
    "blurb": "Agent 优化：技能、记忆、安全",
    "maintainer": "社区",
    "url": "https://github.com/affaan-m/ECC"
@@ -168,7 +168,7 @@
   {
    "rank": 6,
    "repo": "DietrichGebert/ponytail",
-   "stars": 217765,
+   "stars": 217769,
    "starsDelta1d": 554,
    "blurb": "让 Agent 像最懒的资深工程师",
    "maintainer": "社区",
@@ -177,7 +177,7 @@
   {
    "rank": 7,
    "repo": "anthropics/skills",
-   "stars": 210559,
+   "stars": 210560,
    "starsDelta1d": 348,
    "blurb": "官方 Agent Skills 公开仓库",
    "maintainer": "官方组织",
