@@ -22,7 +22,7 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;just
 .meaning{align-self:flex-start;padding:4px 10px;border-radius:8px;background:rgba(0,0,0,.8);font-size:13px;color:#fff;backdrop-filter:blur(4px)}
 .sentence{padding:8px 12px;border-radius:10px;background:rgba(0,0,0,.8);font-size:12.5px;line-height:1.45;color:#fff;backdrop-filter:blur(4px)}
 /* Unified compact pill across Hidden / Tap & keep / Show all */
-.pill{position:absolute;transform:translate(-50%,-50%);padding:4px 10px;border-radius:999px;background:linear-gradient(135deg,rgba(255,255,255,.38),rgba(255,255,255,.10) 45%,rgba(15,23,42,var(--pill-alpha,.35)));backdrop-filter:blur(var(--pill-blur,3px)) saturate(190%) url(#liquid);-webkit-backdrop-filter:blur(var(--pill-blur,3px)) saturate(190%);color:#fff;font-size:12px;font-weight:600;line-height:1.2;white-space:nowrap;border:1px solid rgba(255,255,255,var(--pill-border,.55));box-shadow:inset 0 1px 1px rgba(255,255,255,.75),inset 0 -6px 12px rgba(255,255,255,.16),inset 6px 0 12px rgba(255,255,255,.12),0 10px 28px rgba(0,0,0,.30);text-shadow:0 1px 4px rgba(0,0,0,.50);pointer-events:auto;transition:left .14s ease,top .14s ease,opacity .14s ease}
+.pill{position:absolute;transform:translate(-50%,-50%);padding:4px 10px;background:linear-gradient(135deg,rgba(255,255,255,.38),rgba(255,255,255,.10) 45%,rgba(15,23,42,var(--pill-alpha,.35)));backdrop-filter:blur(var(--pill-blur,3px)) saturate(190%) url(#liquid);-webkit-backdrop-filter:blur(var(--pill-blur,3px)) saturate(190%);color:#fff;font-size:12px;font-weight:600;line-height:1.2;white-space:pre-line;text-align:center;border-radius:14px;border:1px solid rgba(255,255,255,var(--pill-border,.55));box-shadow:inset 0 1px 1px rgba(255,255,255,.75),inset 0 -6px 12px rgba(255,255,255,.16),inset 6px 0 12px rgba(255,255,255,.12),0 10px 28px rgba(0,0,0,.30);text-shadow:0 1px 4px rgba(0,0,0,.50);pointer-events:auto;transition:left .14s ease,top .14s ease,opacity .14s ease}
 .pill .cnt{margin-left:4px;font-size:11px;color:#93c5fd;font-weight:700}
 .sep{width:1px;align-self:stretch;background:rgba(255,255,255,.25);margin:2px 4px}
 .controls{position:relative;z-index:4;display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:6px;width:min(100%,410px)}
@@ -83,7 +83,7 @@ body[data-glass="clear"] .pill{background:rgba(15,23,42,.18);backdrop-filter:blu
 </div>
 </div>
 <script>
-const DATA_URL = "data/annotations/texture.json?v=texture1";
+const DATA_URL = "data/annotations/texture.json?v=texture2";
 
 const state = {
   data: null,
@@ -303,7 +303,7 @@ heatBtn.addEventListener("click", () => {
 stage.addEventListener("click", () => { if (autoTimer) stopAuto(); });
 window.addEventListener("resize", () => { renderHeatmap(); renderPills(); });
 
-const WORD_FREQ = {"Apple": 3200, "Apron": 14000, "Awning": 16000, "Banana": 5200, "Building": 900, "Cabbage": 11000, "Door": 1100, "Grape": 6800, "Kiwi": 12000, "Napa cabbage": 26000, "Orange": 3400, "Potted plant": 15000, "Shopper": 9000, "Sky": 1800, "Stall counter": 24000, "Street": 1300, "Tomato": 5600, "Tote bag": 19000, "Tree": 2100, "Tree trunk": 13000, "Vendor": 9500, "Wall lamp": 21000, "Watermelon": 13000, "Weighing scale": 22000, "Wicker basket": 23000, "Window": 1400, "Wooden bench": 17000, "Wooden crate": 20000, "Wooden post": 18000, "Backsplash": 28000, "Cabinet door": 16000, "Cabinet plinth": 34000, "Ceiling": 4200, "Countertop": 15000, "Cutting board": 17000, "Drawer": 7200, "Faucet": 14000, "Frying pan": 16000, "Kettle": 11000, "Kitchen mat": 24000, "Knife": 3600, "Microwave": 8200, "Mug": 6800, "Oven": 6200, "Pendant light": 22000, "Pot": 3800, "Range hood": 24000, "Refrigerator": 7800, "Rice cooker": 20000, "Sink": 7600, "Stove": 7800, "Trees": 2400, "Upper cabinet": 21000, "Wall": 1200, "Wall clock": 19000, "Wooden floor": 18000, "tender 嫩的": 6000, "refreshing 爽口的": 9000, "fluffy 松软的": 12000, "juicy 多汁的": 8000, "stringy 拉丝的": 20000, "crispy 酥脆的": 9000, "crunchy 硬脆的": 11000, "chewy 有嚼劲的": 14000, "mushy 煮的烂糊的": 18000, "numbing 麻的": 22000, "tough 柴的": 3000, "mealy 面的": 24000, "grainy 沙沙的": 16000, "smooth 滑溜的": 3500, "slimy 黏滑的": 19000, "velvety 醇厚的": 20000}; // AI查得的英语单词频率排名,数字越小越常用
+const WORD_FREQ = {"Apple": 3200, "Apron": 14000, "Awning": 16000, "Banana": 5200, "Building": 900, "Cabbage": 11000, "Door": 1100, "Grape": 6800, "Kiwi": 12000, "Napa cabbage": 26000, "Orange": 3400, "Potted plant": 15000, "Shopper": 9000, "Sky": 1800, "Stall counter": 24000, "Street": 1300, "Tomato": 5600, "Tote bag": 19000, "Tree": 2100, "Tree trunk": 13000, "Vendor": 9500, "Wall lamp": 21000, "Watermelon": 13000, "Weighing scale": 22000, "Wicker basket": 23000, "Window": 1400, "Wooden bench": 17000, "Wooden crate": 20000, "Wooden post": 18000, "Backsplash": 28000, "Cabinet door": 16000, "Cabinet plinth": 34000, "Ceiling": 4200, "Countertop": 15000, "Cutting board": 17000, "Drawer": 7200, "Faucet": 14000, "Frying pan": 16000, "Kettle": 11000, "Kitchen mat": 24000, "Knife": 3600, "Microwave": 8200, "Mug": 6800, "Oven": 6200, "Pendant light": 22000, "Pot": 3800, "Range hood": 24000, "Refrigerator": 7800, "Rice cooker": 20000, "Sink": 7600, "Stove": 7800, "Trees": 2400, "Upper cabinet": 21000, "Wall": 1200, "Wall clock": 19000, "Wooden floor": 18000, "tender\n嫩的": 6000, "refreshing\n爽口的": 9000, "fluffy\n松软的": 12000, "juicy\n多汁的": 8000, "stringy\n拉丝的": 20000, "crispy\n酥脆的": 9000, "crunchy\n硬脆的": 11000, "chewy\n有嚼劲的": 14000, "mushy\n煮的烂糊的": 18000, "numbing\n麻的": 22000, "tough\n柴的": 3000, "mealy\n面的": 24000, "grainy\n沙沙的": 16000, "smooth\n滑溜的": 3500, "slimy\n黏滑的": 19000, "velvety\n醇厚的": 20000}; // AI查得的英语单词频率排名,数字越小越常用
 let autoTimer = null, autoList = [], autoIdx = 0;
 const autoBtn = document.getElementById("autoBtn");
 const orderSel = document.getElementById("orderSel");
@@ -446,7 +446,7 @@ document.addEventListener("pointerdown", (ev) => {
 });
 ["pointerup", "pointercancel"].forEach(ev => document.addEventListener(ev, () => clearTimeout(pillTimer)));
 
-function speakWord(text) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = 0.92; speechSynthesis.speak(u); } catch (e) {} }
+function speakWord(text) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text.split("\n")[0]); u.lang = "en-US"; u.rate = 0.92; speechSynthesis.speak(u); } catch (e) {} }
 
 async function init() {
   try {
