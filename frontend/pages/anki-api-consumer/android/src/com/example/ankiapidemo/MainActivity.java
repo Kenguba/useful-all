@@ -194,9 +194,16 @@ public class MainActivity extends Activity {
             new Thread(new Runnable() { @Override public void run() {
                 String state;
                 try {
-                    if (getPackageManager().resolveContentProvider("asia.jpedu.anki.flashcards", 0) == null && getPackageManager().resolveContentProvider("com.ichi2.anki.flashcards", 0) == null) state = "noapp";
-                    else if (!hasPermission()) state = "noperm";
+                    boolean a = getPackageManager().resolveContentProvider("asia.jpedu.anki.flashcards", 0) != null;
+                    boolean b = getPackageManager().resolveContentProvider("com.ichi2.anki.flashcards", 0) != null;
+                    if (!a && !b) state = "noapp";
                     else { queryDecksJson(); state = "ok"; }
+                    final String diag = "门牌新" + a + "旧" + b + " 权限新"
+                            + (checkSelfPermission(PERMISSIONS[0]) == PackageManager.PERMISSION_GRANTED)
+                            + "旧" + (checkSelfPermission(PERMISSIONS[1]) == PackageManager.PERMISSION_GRANTED);
+                    runOnUiThread(new Runnable() { @Override public void run() {
+                        android.widget.Toast.makeText(MainActivity.this, diag,
+                                android.widget.Toast.LENGTH_LONG).show(); } });
                 } catch (SecurityException e) { state = "noperm"; }
                   catch (Exception e) { state = "apioff"; }
                 callJs("setAnkiStatus(" + JSONObject.quote(state) + ")");
@@ -207,16 +214,7 @@ public class MainActivity extends Activity {
                 autoLoadPending = true;
                 android.widget.Toast.makeText(MainActivity.this,
                         "正在申请 Anki 数据库权限", android.widget.Toast.LENGTH_SHORT).show();
-                requestPermissions(PERMISSIONS, 1);
-                new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
-                        new Runnable() { @Override public void run() {
-                            if (!hasPermission()) {
-                                android.content.Intent it = new android.content.Intent(
-                                        android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                        android.net.Uri.parse("package:" + getPackageName()));
-                                startActivity(it);
-                            }
-                        } }, 1200);
+                requestPermissions(new String[]{PERMISSIONS[0]}, 1);
             } });
         }
         @JavascriptInterface public void openAnki() {
@@ -438,7 +436,7 @@ public class MainActivity extends Activity {
             if (autoReload) autoLoadPending = true;
             runOnUiThread(new Runnable() {
                 @Override public void run() {
-                    requestPermissions(PERMISSIONS, 1);
+                    requestPermissions(new String[]{PERMISSIONS[0]}, 1);
                 }
             });
             showResult(autoReload
