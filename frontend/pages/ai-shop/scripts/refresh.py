@@ -207,9 +207,11 @@ def gpt_groups(rows):
         if has(t, 'Team', 'TEAM', 'team', '席位', '教程', '资格', '学生优惠',
                '不含plus', '不含Plus', '非plus', '非Plus', '普通账号', '送plus', '送Plus',
                'Gemini', 'gemini', 'TextPlus', 'textplus', '非成品号',
-               'Notion', 'notion', 'Facebook', 'facebook', '共享', '镜像', '非会员', '有限使用'):
+               'Notion', 'notion', 'Facebook', 'facebook', '共享', '镜像', '非会员', '有限使用',
+               'Microsoft', 'microsoft', 'Office', 'office'):
             continue  # Gemini/TextPlus 不是 GPT Plus；「非成品号」是激活链接类、不是成品号；
-            # Notion/Facebook 是别家产品（plus 来自其产品名/邮箱域名）；共享/镜像不是独享成品号；
+            # Notion/Facebook/Microsoft Office 是别家产品（plus 来自其产品名/邮箱域名）；
+            # 共享/镜像不是独享成品号；
             # 「非会员」「有限使用Plus」是免费号蹭 Plus 功能
         if 'chatgpt-api' in low or '微软-chatgpt' in low:
             continue
