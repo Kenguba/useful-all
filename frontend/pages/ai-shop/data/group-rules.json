@@ -800,7 +800,6 @@
  ],
  "人工标注": [
   {
-   "url": "https://www.16688.com.cn/goods/G16373593",
    "group": [
     1,
     2,
@@ -808,10 +807,10 @@
    ],
    "判定": "排除",
    "src": "manual",
-   "备注": "2026-12-22 示范:2.2元自营 Microsoft Office 365 Plus 独享账号误入GPT组,人工标注排除"
+   "备注": "2026-12-22 示范:2.2元自营 Microsoft Office 365 Plus 独享账号误入GPT组,人工标注排除",
+   "pid": "G16373593"
   },
   {
-   "url": "https://www.aiyu.store/item/489",
    "group": [
     1,
     2,
@@ -819,7 +818,8 @@
    ],
    "判定": "排除",
    "src": "manual",
-   "备注": "Microsoft Office 365 plus 成品账号-12个月,同类误入一并标注"
+   "备注": "Microsoft Office 365 plus 成品账号-12个月,同类误入一并标注",
+   "pid": "489"
   }
  ]
 }

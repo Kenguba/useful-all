@@ -193,54 +193,63 @@ def is_weekly(t):
     return has(t, '周限', '周额度')
 
 _GROUP_RULES = None
+_RULES = None
 def group_rules():
-    """分组剔除规则与人工标注合并维护在 data/group-rules.json（ken 2026-12-22 定版）：
-    剔除词/主体判定参数/人工标注都在那一个 JSON，改规则只改 JSON 不改代码。"""
-    global _GROUP_RULES
-    if _GROUP_RULES is None:
+    # 归类对照+人工标注合并维护在 data/group-rules.json，改规则只改 JSON（ken 2026-12-22）
+    global _RULES
+    if _RULES is None:
         try:
-            with open(os.path.join(DATA, 'group-rules.json'), encoding='utf-8') as f:
-                _GROUP_RULES = json.load(f)
+            _RULES = json.load(open(os.path.join(DATA, 'group-rules.json'), encoding='utf-8'))
         except Exception:
-            _GROUP_RULES = {}
-    return _GROUP_RULES
+            _RULES = {}
+    return _RULES
+
+def _pid(url):
+    return (url or '').split('?')[0].rstrip('/').rsplit('/', 1)[-1]
+
+def _words(v):
+    return [(w['w'] if isinstance(w, dict) else w).lower() for w in v]
+
+def _subject_block(low, subj):
+    # 主体判定：别家主体词与本组主体词比谁先出现，别家在前/只有别家挡
+    other = min([low.find(w) for w in subj.get('别家主体词', []) if w in low], default=-1)
+    if other < 0:
+        return False
+    own = min([low.find(w) for w in subj.get('本组主体词', []) if w in low], default=-1)
+    return own < 0 or other < own
+
+def classify(title, pid='', category=''):
+    # 归类对照执行：只读 group-rules.json 组对照，返回组编号数组可多组如[1,2]；
+    # 人工标注 group 数组优先，排除去掉/进组加入；每条规则 src 分 auto/manual
+    low, out = title.lower(), []
+    for g in group_rules().get('组对照', []):
+        def hit(words):
+            return any(category == w[9:] if w.startswith('category:') else w in low for w in _words(words))
+        if g.get('品牌词') and not hit(g['品牌词']):
+            continue
+        if g.get('特征词') and not hit(g['特征词']):
+            continue
+        if hit(g.get('剔除词', [])) or _subject_block(low, g.get('主体判定', {})):
+            continue
+        out.append(g['id'])
+    for m in group_rules().get('人工标注', []):
+        if m.get('pid') == pid:
+            out = [i for i in out if i not in m['group']] if m['判定'] == '排除' else sorted(set(out) | set(m['group']))
+    return out
 
 def gpt_groups(rows):
     g1, g2, g3 = [], [], []
-    rule = next((g for g in group_rules().get('组对照', []) if g.get('id') == 1), {})
-    exclude = [(w['w'] if isinstance(w, dict) else w).lower() for w in rule.get('剔除词', [])]  # 每条带 src: auto 脚本自动/manual 人工
-    subj = rule.get('主体判定', {})
-    other_words = [w.lower() for w in subj.get('别家主体词', [])]
-    own_words = [w.lower() for w in subj.get('本组主体词', [])]
-    manual = {m.get('url'): m.get('判定') for m in group_rules().get('人工标注', []) if 1 in m.get('group', [1])}
+    rule = next((g for g in group_rules().get('组对照', []) if g['id'] == 1), {})
+    exclude = _words(rule.get('剔除词', []))
+    manual = {m['pid']: m['判定'] for m in group_rules().get('人工标注', []) if 1 in m['group']}
     for o in rows:
         t = o.get('ctitle') or o['title']
         low = t.lower()
-        # 人工标注优先级最高（ken 2026-12-22）：按商品链接强制排除/强制进组，
-        # 自动判定分不清或判错的条目靠它纠正；强制进组只绕过剔除词与主体判定，
-        # 成品号/周限/接马路由照常
-        verdict = manual.get(o.get('url'))
-        if verdict == '排除':
+        verdict = manual.get(_pid(o.get('url')))  # 人工标注最高优先，按 pid
+        if verdict == '排除' or 'plus' not in low or 'free' in low:
             continue
-        # 不再用聚合站的分类做准入否决（2026-11-06 ken 质疑后审计）：AI价网把「已接马 Plus 成品号」
-        # 归进 phone-verification 类，旧的分类白名单把 ¥14.8/¥15.29 的真货整批挡在门外；
-        # 分类只作参考，分组一律以标题口径为准，误入的杂品靠 group-rules.json 的剔除规则挡
-        if 'plus' not in low:
+        if verdict != '进组' and (any(w in low for w in exclude) or _subject_block(low, rule.get('主体判定', {}))):
             continue
-        if 'free' in low:
-            continue  # Free 普号不是 Plus 成品号
-        if verdict != '进组':
-            if any(w in low for w in exclude):
-                continue  # 剔除词在 group-rules.json 维护（Gemini/Notion/Facebook 等别家产品、
-                # 共享/镜像非独享、「非会员」蹭 Plus 等），不在代码里散写
-            # 主体判定（ken 2026-12-22）：别家主体词（microsoft/office）与本组主体词
-            # （gpt/chatgpt/openai）比谁先出现——别家在前主体是别家挡掉，本组在前
-            # 主体是 GPT 放行，只有别家没本组挡掉；不再一刀切误杀带 GPT 的真商品
-            other_pos = min([low.find(w) for w in other_words if w in low], default=-1)
-            if other_pos >= 0:
-                own_pos = min([low.find(w) for w in own_words if w in low], default=-1)
-                if own_pos < 0 or other_pos < own_pos:
-                    continue
         if not has(t, '成品号', '成品账号', '账号', '帐号', '账密', '张密', '已接马', '未接马'):
             continue
         if is_weekly(t):
@@ -250,38 +259,6 @@ def gpt_groups(rows):
             continue
         (g2 if is_bound(t) else g1).append(o)
     return g1, g2, g3
-
-def classify(title, url='', category=''):
-    """归类对照执行（ken 2026-12-22 定版）：只读 data/group-rules.json 的组对照表，
-    返回组编号数组，一条商品可同时归多个组如 [1, 2]；人工标注 group 数组优先级最高，
-    判定排除从数组去掉、判定进组加入数组。品牌词任一命中、特征词非空时任一命中、
-    剔除词任一命中挡、主体判定别家在前挡；特征词 category:xxx 查聚合类目。"""
-    low = title.lower()
-    out = []
-    for g in group_rules().get('组对照', []):
-        brand = [w.lower() for w in g.get('品牌词', [])]
-        if brand and not any((category == w[9:]) if w.startswith('category:') else (w in low) for w in brand):
-            continue
-        feat = [w.lower() for w in g.get('特征词', [])]
-        if feat and not any((category == w[9:]) if w.startswith('category:') else (w in low) for w in feat):
-            continue
-        if any((w['w'] if isinstance(w, dict) else w).lower() in low for w in g.get('剔除词', [])):
-            continue
-        subj = g.get('主体判定', {})
-        other = min([low.find(w) for w in subj.get('别家主体词', []) if w in low], default=-1)
-        if other >= 0:
-            own = min([low.find(w) for w in subj.get('本组主体词', []) if w in low], default=-1)
-            if own < 0 or other < own:
-                continue
-        out.append(g['id'])
-    for m in group_rules().get('人工标注', []):
-        if m.get('url') == url:
-            if m.get('判定') == '排除':
-                out = [i for i in out if i not in m.get('group', [])]
-            elif m.get('判定') == '进组':
-                out = sorted(set(out) | set(m.get('group', [])))
-    return out
-
 
 def ag_type(t):
     if has(t, '人机'):
