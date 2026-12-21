@@ -421,6 +421,100 @@ function decodePc(rec){ const pts=[]; if(typeof rec[0]==='number'){ let ts=rec[0
     if(rec[i].length>2){ base=pcDec92(rec[i]); pts.push({ts:base,price:rec[i+1],src:src}); }
     else pts.push({ts:base+pcDec92(rec[i])*5+rem,price:rec[i+1],src:src}); } return pts; }
 function fmtPcT(ts,wy){ const d=new Date(ts*60000); const p=n=>String(n).padStart(2,'0'); return (wy?d.getFullYear()+'-':'')+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()); }
+/*PB-START Protocol Buffers 手写解码（ken 2026-12-21 定版：看板与全量池都上
+   Protocol Buffers，不引 protobufjs）。字段编号与原始 key 名以
+   frontend/pages/ai-shop/proto/ai-shop.proto 为唯一配置表，与 Python 侧
+   scripts/proto_codec.py 共用；解码结果与 board.json / prices.json 逐项等价，
+   prices 段还原为原三元数组，下游 decodePc 不变。.bin 拉不到或解码失败时
+   退回 JSON（备份/回滚通道）。*/
+const PB_PLAT={1:'16688',2:'wzyp',3:'catfk',4:'aicdks',5:'huabf'}; /* 平台枚举，编号永不改义 */
+function pbFields(buf){
+  const out=[]; let pos=0;
+  const varint=()=>{ let r=0n,s=0n; while(true){ const b=buf[pos++]; r|=BigInt(b&127)<<s; if(!(b&128)) return r; s+=7n; } };
+  while(pos<buf.length){
+    const tag=Number(varint()), field=tag>>3, wire=tag&7; let value;
+    if(wire===0) value=varint();
+    else if(wire===2){ const n=Number(varint()); value=buf.subarray(pos,pos+n); pos+=n; }
+    else if(wire===1){ value=new DataView(buf.buffer,buf.byteOffset+pos,8).getFloat64(0,true); pos+=8; }
+    else if(wire===5){ value=buf.subarray(pos,pos+4); pos+=4; }
+    else throw new Error('pb wire '+wire);
+    out.push([field,value]);
+  }
+  return out;
+}
+function pbPacked(buf){ const out=[]; let pos=0; while(pos<buf.length){ let r=0n,s=0n; while(true){ const b=buf[pos++]; r|=BigInt(b&127)<<s; if(!(b&128)) break; s+=7n; } out.push(r); } return out; }
+function pbStr(buf){ return new TextDecoder().decode(buf); }
+function pcEnc92(n){ let s=''; do{ s=PC_B92[n%92]+s; n=Math.floor(n/92); }while(n); return s; }
+function pbRecord(buf){
+  let key='',platform=0,times=[],prices=[],sources=[],escapes=[];
+  for(const [f,v] of pbFields(buf)){
+    if(f===1) key=pbStr(v);
+    else if(f===2) times=pbPacked(v);
+    else if(f===3) prices=pbPacked(v);
+    else if(f===4) sources=pbPacked(v);
+    else if(f===5) platform=Number(v);
+    else if(f===6){ const dv=new DataView(v.buffer,v.byteOffset,v.length); for(let i=0;i+8<=v.length;i+=8) escapes.push(dv.getFloat64(i,true)); }
+  }
+  if(PB_PLAT[platform]) key=PB_PLAT[platform]+':'+key;
+  const rec=[];
+  for(let i=0;i<times.length;i++){
+    const p=prices[i];
+    rec.push(pcEnc92(Number(times[i]>>1n)), (p&1n)?escapes[Number(p>>1n)]:Number(p>>1n)/100, Number(sources[i]));
+  }
+  return [key,rec];
+}
+function pbPrices(buf){ const out={}; for(const [f,v] of pbFields(buf)) if(f===1){ const [k,rec]=pbRecord(v); out[k]=rec; } return out; }
+function pbPriceStock(obj,f,v,pf,rf,sf,nf){
+  if(f===pf) obj.price=Number(v>>1n)/100;
+  else if(f===rf) obj.price=v;
+  else if(f===sf) obj.stock=Number((v>>1n)^(-(v&1n)));
+  else if(f===nf) obj.stock=null;
+}
+function pbSource(buf){
+  const o={};
+  for(const [f,v] of pbFields(buf)){
+    pbPriceStock(o,f,v,1,7,4,6);
+    if(f===2) o.shop=pbStr(v); else if(f===3) o.platform=pbStr(v);
+    else if(f===5) o.url=pbStr(v); else if(f===15) Object.assign(o,JSON.parse(pbStr(v)));
+  }
+  return o;
+}
+function pbItem(buf){
+  const o={};
+  for(const [f,v] of pbFields(buf)){
+    pbPriceStock(o,f,v,1,13,4,12);
+    if(f===2) o.shop=pbStr(v); else if(f===3) o.platform=pbStr(v);
+    else if(f===5) o.title=pbStr(v); else if(f===6) o.url=pbStr(v);
+    else if(f===7) o.kind=pbStr(v); else if(f===8) o.same_source=Number(v);
+    else if(f===9) (o.sources=o.sources||[]).push(pbSource(v));
+    else if(f===10) o.pc=pbStr(v); else if(f===11) o.minq=Number(v);
+    else if(f===15) Object.assign(o,JSON.parse(pbStr(v)));
+  }
+  return o;
+}
+function pbBoard(buf){
+  const o={};
+  for(const [f,v] of pbFields(buf)){
+    if(f===1) o.updated_at=pbStr(v);
+    else if(f===2) o.source=pbStr(v);
+    else if(f===3){ const g={items:[]};
+      for(const [gf,gv] of pbFields(v)){
+        if(gf===1) g.id=pbStr(gv); else if(gf===2) g.name=pbStr(gv);
+        else if(gf===3) g.items.push(pbItem(gv));
+        else if(gf===15) Object.assign(g,JSON.parse(pbStr(gv)));
+      }
+      (o.groups=o.groups||[]).push(g);
+    }
+    else if(f===4){ const [k,rec]=pbRecord(v); (o.prices=o.prices||{})[k]=rec; }
+    else if(f===5) o.stock_checked_at=pbStr(v);
+    else if(f===15) Object.assign(o,JSON.parse(pbStr(v)));
+  }
+  return o;
+}
+function fetchBoard(){ /* 看板数组化JSON(78KB)小于proto版(97KB)，看板走数组化映射解码 */
+  return fetch('data/board.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());
+}
+/*PB-END*/
 /* maps.json 全页只拉一次；platforms 在设备本地存一份：弹窗与粘贴链接搜索先秒用存货，后台校准完成再替换 */
 const MAPS_LS_KEY='aishop.maps.v4';
 function pcStored(){ try{ const s=JSON.parse(localStorage.getItem(MAPS_LS_KEY)||'null'); if(s&&s.platforms){ pcPlat=s.platforms; return s.platforms; } }catch(e){} return null; }
@@ -444,9 +538,9 @@ function loadPcLog(){
   if(pcLogCache&&pcLogVer===ver) return Promise.resolve(pcLogCache);
   return loadMaps().then(()=>{
     if(board&&board.prices){ pcLogCache=board.prices; pcLogVer=ver; return pcLogCache; }
-    return fetch('data/prices.json?t='+Date.now()).then(r=>{ if(!r.ok) throw new Error('prices '+r.status); return r.json(); }).then(p=>{
+    return fetch('data/prices.bin?t='+Date.now()).then(r=>{ if(!r.ok) throw new Error('prices.bin '+r.status); return r.arrayBuffer(); }).then(b=>pbPrices(new Uint8Array(b))).catch(()=>fetch('data/prices.json?t='+Date.now()).then(r=>{ if(!r.ok) throw new Error('prices '+r.status); return r.json(); })).then(p=>{
       pcLogCache=p||{}; pcLogVer=ver; return pcLogCache;
-    }).catch(()=>fetch('data/board.json?t='+Date.now()).then(r=>r.json()).then(b=>{
+    }).catch(()=>fetchBoard().then(b=>{
       pcLogCache=(b&&b.prices)||{}; pcLogVer=ver; return pcLogCache;
     }).catch(()=>{ pcLogCache={}; pcLogVer=ver; return pcLogCache; }));
   });
@@ -765,8 +859,8 @@ async function verifyStocks(){
   }catch(e){}
 }
 function showToast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1800)}
-async function reloadData(){const [b,s,mp]=await Promise.all([fetch('data/board.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()),(shops?fetch('data/shops.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()):Promise.resolve(null)),fetch('data/maps.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>null)]);board=expandBoard(b);if(s)shops=expandShops(s);if(mp&&mp.platforms){mapsData=mp;pcPlat=mp.platforms;try{localStorage.setItem(MAPS_LS_KEY,JSON.stringify({platforms:pcPlat}));}catch(e){}}fillMeta(b);renderBoard();renderShops();verifyStocks();}
-$('#refreshBtn').onclick=async()=>{const btn=$('#refreshBtn');const oldMeta=board?board.updated_at:null;btn.disabled=true;btn.classList.add('loading');try{const r=await fetch(REFRESH_API,{method:'POST'});const j=await r.json().catch(()=>({}));if(j&&j.mode==='cooldown'){await reloadData();showToast(j.source==='auto'?'系统刚自动刷新过，数据更新中':'5 分钟内已刷新过，已加载最新快照');}else if(j&&j.ok){showToast('正在刷新，稍等片刻');let done=false;for(let i=0;i<20;i++){await new Promise(res=>setTimeout(res,8000));try{const nb=await fetch('data/board.json?t='+Date.now(),{cache:'no-store'}).then(x=>x.json());if(nb.updated_at&&nb.updated_at!==oldMeta){await reloadData();showToast('已刷新到最新数据');done=true;break;}}catch(e){}}if(!done)showToast('刷新超时，请稍后再点一次');}else{showToast('刷新服务暂不可用');}}catch(e){showToast('刷新服务暂不可用');}btn.disabled=false;btn.classList.remove('loading');};
+async function reloadData(){const [b,s,mp]=await Promise.all([fetchBoard(),(shops?fetch('data/shops.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()):Promise.resolve(null)),fetch('data/maps.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>null)]);board=expandBoard(b);if(s)shops=expandShops(s);if(mp&&mp.platforms){mapsData=mp;pcPlat=mp.platforms;try{localStorage.setItem(MAPS_LS_KEY,JSON.stringify({platforms:pcPlat}));}catch(e){}}fillMeta(b);renderBoard();renderShops();verifyStocks();}
+$('#refreshBtn').onclick=async()=>{const btn=$('#refreshBtn');const oldMeta=board?board.updated_at:null;btn.disabled=true;btn.classList.add('loading');try{const r=await fetch(REFRESH_API,{method:'POST'});const j=await r.json().catch(()=>({}));if(j&&j.mode==='cooldown'){await reloadData();showToast(j.source==='auto'?'系统刚自动刷新过，数据更新中':'5 分钟内已刷新过，已加载最新快照');}else if(j&&j.ok){showToast('正在刷新，稍等片刻');let done=false;for(let i=0;i<20;i++){await new Promise(res=>setTimeout(res,8000));try{const nb=await fetchBoard();if(nb.updated_at&&nb.updated_at!==oldMeta){await reloadData();showToast('已刷新到最新数据');done=true;break;}}catch(e){}}if(!done)showToast('刷新超时，请稍后再点一次');}else{showToast('刷新服务暂不可用');}}catch(e){showToast('刷新服务暂不可用');}btn.disabled=false;btn.classList.remove('loading');};
 function fitStatusRow(){
   const row=document.querySelector('.status-row'),btn=$('#refreshBtn');
   if(!row||!btn) return;
@@ -800,7 +894,7 @@ if(window.INLINE_BOARD){
    才走原路径拉全量看板（ken 2026-12-07） */
 fetch('data/board-ver.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>null).then(v=>{
   if(board&&v&&v.updated_at===board.updated_at){ $('#refreshBtn').classList.remove('loading'); verifyStocks(); return; }
-  fetch('data/board.json',{cache:'no-store'}).then(r=>r.json()).then(b=>{
+  fetchBoard().then(b=>{
     $('#refreshBtn').classList.remove('loading');
     if(!board||b.updated_at!==board.updated_at){board=expandBoard(b);fillMeta(board);renderBoard();}
     verifyStocks();

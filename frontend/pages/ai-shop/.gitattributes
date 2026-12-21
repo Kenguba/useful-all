@@ -1,0 +1,4 @@
+# Protocol Buffers 二进制数据（board.bin / prices.bin / price-log 分片）：
+# 按二进制处理，禁止换行转换与文本 diff，避免字节被改写
+data/*.bin binary
+data/price-log/*.bin binary

@@ -30,7 +30,7 @@ jobs:
         run: |
           git config user.name "skills-board-bot"
           git config user.email "bot@localhost"
-          git add frontend/pages/ai-shop/data/board.json frontend/pages/ai-shop/index.html
+          git add frontend/pages/ai-shop/data/board.json frontend/pages/ai-shop/data/board.bin frontend/pages/ai-shop/data/prices.json frontend/pages/ai-shop/data/prices.bin frontend/pages/ai-shop/data/board-ver.json frontend/pages/ai-shop/index.html
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else

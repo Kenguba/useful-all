@@ -12,7 +12,7 @@
 店铺目录由 data/shops.csv 转 data/shops.json（独立文件，不进映射表）。
 
 用法：python3 scripts/refresh.py
-产出：data/board.json（含 prices 价格史段）、data/bait.json（引流待审清单）、data/shops.json、data/maps.json（仅平台映射）、data/price-log/（按来源分片）
+产出：data/board.json（含 prices 价格史段，另派生 Protocol Buffers 版 board.bin/prices.bin）、data/bait.json（引流待审清单）、data/shops.json、data/maps.json（仅平台映射）、data/price-log/（按来源分片，Protocol Buffers 二进制 .bin，JSON 分片冻结保留）
 """
 import csv, html, io, json, os, re, sys, time, urllib.parse, urllib.request
 
@@ -1167,7 +1167,9 @@ def _shard_of(key):
 
 
 def _load_price_log_shards(data_dir):
-    """读 data/price-log/ 分片并合并为一张表；无分片目录时返回 None（走旧单文件兜底）。"""
+    """读 data/price-log/ 分片并合并为一张表；无分片目录时返回 None（走旧单文件兜底）。
+    Protocol Buffers 分片（.bin，ken 2026-12-21 定版）优先，缺失或解码失败的片
+    退回同名 JSON 分片（迁移前快照，备份/回滚通道）。"""
     sdir = os.path.join(data_dir, 'price-log')
     idx_path = os.path.join(sdir, 'index.json')
     if not os.path.isfile(idx_path):
@@ -1176,16 +1178,28 @@ def _load_price_log_shards(data_dir):
         idx = json.load(f)
     log = {}
     for name in idx.get('shards', {}):
+        bin_path = os.path.join(sdir, name + '.bin')
+        if os.path.isfile(bin_path):
+            try:
+                import proto_codec
+                with open(bin_path, 'rb') as f:
+                    log.update(proto_codec.decode_price_log(f.read()))
+                continue
+            except Exception as e:
+                print(f'price-log {name}.bin decode failed, fallback json: {e}', file=sys.stderr)
         with open(os.path.join(sdir, name + '.json'), encoding='utf-8') as f:
             log.update(json.load(f).get('items', {}))
     return log
 
 
 def _save_price_log_shards(data_dir, log, now_bj):
-    """按来源把全量表写回分片：只重写内容变了的片，刷新 index.json 清单，旧单文件
-    price-log.json 在场时一并删除（迁移收尾）。表为空时不落盘，防止读失败误清池。"""
+    """按来源把全量表写回分片：Protocol Buffers 二进制（.bin，schema 见
+    proto/ai-shop.proto），只重写内容变了的片，刷新 index.json 清单。
+    JSON 分片不再更新、冻结为迁移前快照作备份/回滚通道，不删除。
+    表为空时不落盘，防止读失败误清池。"""
     if not log:
         return
+    import proto_codec
     sdir = os.path.join(data_dir, 'price-log')
     os.makedirs(sdir, exist_ok=True)
     groups = {}
@@ -1193,24 +1207,26 @@ def _save_price_log_shards(data_dir, log, now_bj):
         groups.setdefault(_shard_of(k), {})[k] = v
     shards = {}
     for name, items in sorted(groups.items()):
-        payload = json.dumps(dict(v=4, items=items), ensure_ascii=False, separators=(',', ':'))
-        path = os.path.join(sdir, name + '.json')
+        payload = proto_codec.encode_price_log(items)
+        path = os.path.join(sdir, name + '.bin')
         old = None
         try:
-            with open(path, encoding='utf-8') as f:
+            with open(path, 'rb') as f:
                 old = f.read()
         except Exception:
             old = None
         if old != payload:
-            with open(path, 'w', encoding='utf-8') as f:
+            with open(path, 'wb') as f:
                 f.write(payload)
-        shards[name] = dict(keys=len(items), bytes=len(payload.encode('utf-8')))
-    idx = dict(v=1, updated_at=now_bj.strftime('%Y-%m-%d %H:%M'), total=len(log), shards=shards)
+        entry = dict(keys=len(items), bytes=len(payload))
+        json_path = os.path.join(sdir, name + '.json')
+        if os.path.isfile(json_path):
+            entry['json_bytes'] = os.path.getsize(json_path)
+        shards[name] = entry
+    idx = dict(v=2, format='protocol-buffers',
+               updated_at=now_bj.strftime('%Y-%m-%d %H:%M'), total=len(log), shards=shards)
     with open(os.path.join(sdir, 'index.json'), 'w', encoding='utf-8') as f:
         json.dump(idx, f, ensure_ascii=False, indent=1)
-    legacy = os.path.join(data_dir, 'price-log.json')
-    if os.path.isfile(legacy):
-        os.remove(legacy)
 
 
 def main():

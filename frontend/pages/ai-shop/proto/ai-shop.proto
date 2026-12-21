@@ -1,0 +1,113 @@
+// Protocol Buffers schema — AI账号商铺（ai-shop）看板与全量价格池
+//
+// ken 2026-12-21 定版：看板（data/board.bin、data/prices.bin）与全量池
+// （data/price-log/<分片>.bin）都上 Protocol Buffers 二进制格式。
+// 原始 key 名与 JSON 原名一致（updated_at / groups / items / price /
+// stock / sources / prices 等不改名），前后端共用本文件这一份配置表做
+// 字段映射：Python 编码在 scripts/proto_codec.py，前端手写 varint 解码
+// 在 frontend/shared/ai.js（PB-START..PB-END 段），字段编号以本文件为准。
+// 不引 protobufjs 等第三方库。旧 JSON 全部保留：board.json / prices.json
+// 每轮双写，全量池 JSON 分片冻结为迁移前快照作备份/回滚通道。
+//
+// 版本兼容规矩：字段编号只增不改、不复用；新字段用新编号，旧解码器
+// 跳过未知编号；删字段先 reserved 编号与名字。未知 JSON 键不丢弃，
+// 编码进各消息的 extra_json（JSON 字符串），解码时并回原对象。
+syntax = "proto3";
+
+package aishop;
+
+// 平台枚举：商品键去平台前缀后，平台改存枚举（原键「短码:剩余段」）。
+// 0 = 无平台（整链接键，个人店铺/自建站，key 存完整链接）。
+// 编号一经分配永不改义；新平台只往后加，未知平台键整键存 key、platform=0。
+enum Platform {
+  PLATFORM_NONE = 0;
+  PLATFORM_16688 = 1;
+  PLATFORM_WZYP = 2;
+  PLATFORM_CATFK = 3;
+  PLATFORM_AICDKS = 4;
+  PLATFORM_HUABF = 5;
+}
+
+// 一件商品的价格史记录，与 JSON 三元数组 [时刻, 价, 来源] 逐点等价：
+// - key：商品键。平台键只存剩余段，平台在 platform 字段；
+//   整链接键存全链接、platform=0。解码拼回原键。
+// - times：packed。地基点存 (完整 epoch 分钟 << 1) | 1；段内点存
+//   (距地基 5 分钟单位偏移 << 1)，偏移余数（0-4 分钟）打包在 sources
+//   槽内，与 92 进制分段地基格式同一口径（每段 ≤4096 点或跨度
+//   <42320 分钟换地基，编码侧在 refresh.py _encode_points）。
+// - prices：packed uint64。整数分价存 (分 << 1)（64 位 varint，天价
+//   饵价 6,666,666,666,666,666 元无损）；非整数分价存
+//   (price_escape 下标 << 1) | 1，原值 double 存 price_escape 逃逸表。
+// - sources：packed。来源余数打包值 (来源-1)*5+余数+1，
+//   来源 1=脚本抓、2=浏览器抓、3=人工补充；地基点余数恒 0。
+message PriceRecord {
+  string key = 1;
+  repeated uint32 times = 2 [packed = true];
+  repeated uint64 prices = 3 [packed = true];
+  repeated uint32 sources = 4 [packed = true];
+  Platform platform = 5;
+  repeated double price_escape = 6 [packed = true];
+}
+
+// 全量池分片文件 data/price-log/<分片>.bin（分片归属同 JSON 时代：
+// 平台短码键按短码分片，整链接键归 web 片，其余归 misc 片）。
+message PriceLog {
+  repeated PriceRecord items = 1;
+  uint32 v = 2;  // 格式版本，Protocol Buffers 版为 5（JSON 分片为 4）
+}
+
+// 看板价格史段单独成文 data/prices.bin（原 prices.json 的二进制版）：
+// 变价弹窗打开时按需拉取，解码为 {商品键: 三元数组} 与 JSON 版一致。
+message Prices {
+  repeated PriceRecord items = 1;
+}
+
+// 同源合并的来源条目（JSON items[].sources[]，键名不变）。
+// price：整数分存 (分 << 1)，非整数分改存 price_raw 原值 double；
+// stock：optional 区分「无记录」与有值，stock_null=true 表示 JSON null
+// （失效）；三者互斥，解码还原原键的有无与 null。
+message Source {
+  optional uint64 price = 1;
+  string shop = 2;
+  string platform = 3;
+  optional sint64 stock = 4;
+  string url = 5;
+  bool stock_null = 6;
+  optional double price_raw = 7;
+  string extra_json = 15;
+}
+
+// 看板条目（JSON groups[].items[]，键名不变，字段有无与 null 逐项还原）。
+message Item {
+  optional uint64 price = 1;
+  string shop = 2;
+  string platform = 3;
+  optional sint64 stock = 4;
+  string title = 5;
+  string url = 6;
+  optional string kind = 7;
+  optional uint32 same_source = 8;
+  repeated Source sources = 9;
+  optional string pc = 10;    // 最近一次变价日期（北京时间 YYYY-MM-DD）
+  optional uint32 minq = 11;  // 起购量
+  bool stock_null = 12;
+  optional double price_raw = 13;
+  string extra_json = 15;
+}
+
+message Group {
+  string id = 1;
+  string name = 2;
+  repeated Item items = 3;
+  string extra_json = 15;
+}
+
+// 看板本体 data/board.bin（原 board.json 的二进制版，含 prices 段）。
+message Board {
+  string updated_at = 1;
+  string source = 2;
+  repeated Group groups = 3;
+  repeated PriceRecord prices = 4;
+  optional string stock_checked_at = 5;
+  string extra_json = 15;
+}

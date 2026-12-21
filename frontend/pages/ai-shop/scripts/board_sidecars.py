@@ -8,6 +8,9 @@ board 与 index.html 派生的小文件（三件都可由本体随时重建，�
   整份拉 board.json（ken 2026-12-07）
 - data/prices.json：board 的 prices 价格史段单独成文；内嵌看板不带该段，
   变价弹窗打开时按需拉这一份，不再整份拉 board.json
+- data/prices.bin：prices 段的 Protocol Buffers 二进制版（schema 见
+  proto/ai-shop.proto），前端优先拉 .bin 手写解码失败退回 JSON；
+  看板本体数组化 JSON(78KB)小于 proto 版(97KB)走数组化映射
 - fragment.html：index.html 的 [data-mod] 标记片段（去掉内嵌看板脚本块），
   供总汇 hub 抓取装配；此前 hub 抓整页 276KB 只为约 11KB 标记，内嵌看板
   数据传过去又被剥掉从不消费
@@ -35,6 +38,11 @@ def write_sidecars(board, base_dir, data_dir):
     with open(prices_path, 'w', encoding='utf-8') as f:
         json.dump(board.get('prices') or {}, f, ensure_ascii=False, separators=(',', ':'))
     out.append(prices_path)
+    import proto_codec
+    prices_bin_path = os.path.join(data_dir, 'prices.bin')
+    with open(prices_bin_path, 'wb') as f:
+        f.write(proto_codec.encode_prices(board.get('prices') or {}))
+    out.append(prices_bin_path)
     with open(os.path.join(base_dir, 'index.html'), encoding='utf-8') as f:
         page = f.read()
     frag_path = os.path.join(base_dir, 'fragment.html')
