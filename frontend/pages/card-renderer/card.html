@@ -199,7 +199,7 @@ function placePills(entries, avoidCollisions) {
       el.appendChild(sp);
     }
     pillLayer.appendChild(el);
-    if (state.data.layout && state.data.layout.type === "grid" && e.it) { e = {...e, ax: e.it.x + e.it.w / 2, ay: e.it.y + e.it.h - 2.4}; const maxW = W * 0.235; if (el.scrollWidth > maxW) { el.style.width = maxW + "px"; let fs = 10; while (el.scrollWidth > maxW && fs > 6) { fs -= 0.5; el.style.fontSize = fs + "px"; } } }
+    if (state.data.layout && state.data.layout.type === "grid" && e.it) { e = {...e, ax: e.it.x + e.it.w / 2, ay: e.it.y + e.it.h + 1.6}; const maxW = W * 0.235; if (el.scrollWidth > maxW) { el.style.width = maxW + "px"; let fs = 10; while (el.scrollWidth > maxW && fs > 6) { fs -= 0.5; el.style.fontSize = fs + "px"; } } }
     const bw = el.offsetWidth || 64;
     const bh = el.offsetHeight || 24;
     let x = (e.ax / 100) * W;
