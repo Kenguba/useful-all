@@ -400,7 +400,12 @@ function pcKeyOf(it){
   /* 非平台（个人店铺/自建站）不做键变换：归一后的整链接本身即键 */
   return String(it&&it.url||'').split('?')[0].replace(/^(https?:\/\/)www\./,'$1');
 }
-function decodePc(rec){ const pts=[]; let ts=rec[0]; pts.push({ts:ts,price:rec[1],src:rec[2]}); for(let i=3;i+2<rec.length;i+=3){ ts+=rec[i]; pts.push({ts:ts,price:rec[i+1],src:rec[i+2]}); } return pts; }
+const PC_B92="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_!#$%&'()*+,./:;<=>?@[]^`{|}~";
+function pcDec92(s){ let v=0; for(let i=0;i<s.length;i++) v=v*92+PC_B92.indexOf(s[i]); return v; }
+function decodePc(rec){ const pts=[]; if(typeof rec[0]==='number'){ let ts=rec[0]; pts.push({ts:ts,price:rec[1],src:rec[2]}); for(let i=3;i+2<rec.length;i+=3){ ts+=rec[i]; pts.push({ts:ts,price:rec[i+1],src:rec[i+2]}); } return pts; }
+  let base=0; for(let i=0;i+2<rec.length;i+=3){ const v=rec[i+2]-1, src=Math.floor(v/5)+1, rem=v%5;
+    if(rec[i].length>2){ base=pcDec92(rec[i]); pts.push({ts:base,price:rec[i+1],src:src}); }
+    else pts.push({ts:base+pcDec92(rec[i])*5+rem,price:rec[i+1],src:src}); } return pts; }
 function fmtPcT(ts,wy){ const d=new Date(ts*60000); const p=n=>String(n).padStart(2,'0'); return (wy?d.getFullYear()+'-':'')+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()); }
 /* maps.json 全页只拉一次；platforms 在设备本地存一份：弹窗与粘贴链接搜索先秒用存货，后台校准完成再替换 */
 const MAPS_LS_KEY='aishop.maps.v4';

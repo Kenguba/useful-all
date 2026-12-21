@@ -841,6 +841,96 @@ def _split_prefix(u):
     i = u.rfind('/')
     return (u[:i + 1], u[i + 1:]) if i >= 0 else (u, '')
 
+
+# 历史价格编码（ken 2026-12-21 定版）：三元组 [时刻,价,来源] 不变，时刻槽改 92 进制
+# 字符串（字符表常用 64 在前）。分段地基：地基点存完整分钟时刻（4 字符），段内点存
+# 距地基的 5 分钟单位偏移（≤2 字符，92^2=8464）；每段最多 4096 个点或跨度
+# 42320 分钟（29.4 天）先到换地基。偏移余数（0-4 分钟）打包进来源槽
+# (来源-1)*5+余数+1，解码还原来源与精确分钟，无损往返；地基点余数恒 0。
+_B92 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_!#$%&'()*+,./:;<=>?@[]^`{|}~"
+_B92_IDX = {c: i for i, c in enumerate(_B92)}
+_SEG_MAX_PTS = 4096
+_SEG_MAX_SPAN = 42320
+
+def _enc92(n):
+    out = ''
+    while True:
+        out = _B92[n % 92] + out
+        n //= 92
+        if not n:
+            return out
+
+def _dec92(s):
+    v = 0
+    for c in s:
+        v = v * 92 + _B92_IDX[c]
+    return v
+
+def _pack_src(src, rem):
+    return (int(src) - 1) * 5 + rem + 1
+
+def _unpack_src(v):
+    v = int(v) - 1
+    return v // 5 + 1, v % 5
+
+def _encode_points(pts):
+    """[(时刻分钟,价,来源)] -> 分段地基三元数组。"""
+    rec = []
+    base = None
+    cnt = 0
+    for ts, price, src in pts:
+        if base is None or cnt >= _SEG_MAX_PTS or ts - base >= _SEG_MAX_SPAN or ts < base:
+            rec += [_enc92(ts), price, _pack_src(src, 0)]
+            base = ts
+            cnt = 1
+        else:
+            d = ts - base
+            rec += [_enc92(d // 5), price, _pack_src(src, d % 5)]
+            cnt += 1
+    return rec
+
+def _decode_rec(rec):
+    """三元数组 -> [(时刻分钟,价,来源)]；兼容旧差分数字格式。"""
+    pts = []
+    if isinstance(rec[0], (int, float)):
+        ts = rec[0]
+        pts.append((ts, rec[1], rec[2]))
+        for i in range(3, len(rec), 3):
+            ts += rec[i]
+            pts.append((ts, rec[i + 1], rec[i + 2]))
+        return pts
+    base = None
+    for i in range(0, len(rec), 3):
+        src, rem = _unpack_src(rec[i + 2])
+        if len(rec[i]) > 2:
+            base = _dec92(rec[i])
+            pts.append((base, rec[i + 1], src))
+        else:
+            pts.append((base + _dec92(rec[i]) * 5 + rem, rec[i + 1], src))
+    return pts
+
+def _migrate_rec(rec):
+    return rec if isinstance(rec[0], str) else _encode_points(_decode_rec(rec))
+
+def _seg_state(rec):
+    """返回 (地基时刻, 段内点数, 最后点时刻, 最后点余数)。"""
+    base = None
+    cnt = 0
+    last_ts = None
+    last_rem = 0
+    for i in range(0, len(rec), 3):
+        _, rem = _unpack_src(rec[i + 2])
+        if len(rec[i]) > 2:
+            base = _dec92(rec[i])
+            cnt = 1
+            last_ts = base
+            last_rem = 0
+        else:
+            cnt += 1
+            last_ts = base + _dec92(rec[i]) * 5 + rem
+            last_rem = rem
+    return base, cnt, last_ts, last_rem
+
 def _points(rec):
     return (len(rec) + 2) // 3
 
@@ -997,34 +1087,35 @@ def _apply_overrides(lst, overrides):
 
 def apply_pool_round(log, pool, pool_src, ovr_pool, now_min):
     """把本轮全量池价并入历史表（原地更新 log），返回 (new, changed, overridden)。
-    记录为三元交错差分数组 [首时刻, 首价, 首来源, 间隔, 新价, 新来源, …]，每个价格点
-    带来源码：1=脚本抓（聚合/PriceAI/接口）、2=浏览器抓（browser-pool 植入）、3=人工
-    补充（overrides 植入）。变价追加一点（三元一组）；植入价就地覆盖脚本最后一点时
-    改写价格与来源码、不新增点（不产生假涨跌）；同价时一手价更新鲜且优先级更高才
-    就地升级最后一点来源码（不加点）；价格不变不追加。ovr_pool: {键: (价, 植入时刻
-    分钟, 来源码)}；pool_src: {键: 本轮池价来源码}，缺省 '1'；同轮多来源命中以写入
-    顺序 3>2>1 为准。"""
+    记录为分段地基三元数组（见 _encode_points），每点带来源码：1=脚本抓、2=浏览器
+    抓、3=人工补充。变价追加一点；植入价就地覆盖脚本最后一点时改写价格与来源码、
+    不新增点（不产生假涨跌）；同价时一手价更新鲜且优先级更高才就地升级来源码；
+    价格不变不追加。ovr_pool: {键: (价, 植入时刻分钟, 来源码)}。"""
     n_new = n_chg = n_ovr = 0
     for key, price in pool.items():
         sc = int(pool_src.get(key, '1'))
         rec = log.get(key)
         if rec is None:
-            log[key] = [now_min, price, sc]
+            log[key] = [_enc92(now_min), price, _pack_src(sc, 0)]
             n_new += 1
             continue
-        last_ts = rec[0] + sum(rec[3::3])
+        base, cnt, last_ts, last_rem = _seg_state(rec)
         ov = ovr_pool.get(key)
         if price != rec[-2]:
             if ov and last_ts <= ov[1]:
                 rec[-2] = price
-                rec[-1] = int(ov[2])
+                rec[-1] = _pack_src(ov[2], last_rem)
                 n_ovr += 1
             else:
-                delta = now_min - last_ts
-                rec += [delta if delta > 0 else 0, price, sc]
+                ts = now_min if now_min > last_ts else last_ts
+                if cnt >= _SEG_MAX_PTS or ts - base >= _SEG_MAX_SPAN:
+                    rec += [_enc92(ts), price, _pack_src(sc, 0)]
+                else:
+                    d = ts - base
+                    rec += [_enc92(d // 5), price, _pack_src(sc, d % 5)]
                 n_chg += 1
-        elif ov and last_ts <= ov[1] and _src_prio(ov[2]) > _src_prio(str(rec[-1])):
-            rec[-1] = int(ov[2])
+        elif ov and last_ts <= ov[1] and _src_prio(ov[2]) > _src_prio(str(_unpack_src(rec[-1])[0])):
+            rec[-1] = _pack_src(ov[2], last_rem)
     return n_new, n_chg, n_ovr
 
 def _shard_of(key):
@@ -1065,7 +1156,7 @@ def _save_price_log_shards(data_dir, log, now_bj):
         groups.setdefault(_shard_of(k), {})[k] = v
     shards = {}
     for name, items in sorted(groups.items()):
-        payload = json.dumps(dict(v=3, items=items), ensure_ascii=False, separators=(',', ':'))
+        payload = json.dumps(dict(v=4, items=items), ensure_ascii=False, separators=(',', ':'))
         path = os.path.join(sdir, name + '.json')
         old = None
         try:
@@ -1597,6 +1688,7 @@ def main():
             _log = {}
         if _plat is None:
             _plat = PlatformMap()
+        _log = {k: _migrate_rec(v) for k, v in _log.items() if v}
         _pool = {}
         for _o in _full_rows + _full_pai:
             if _o['price'] is None or _o['price'] <= 0:
@@ -1637,7 +1729,7 @@ def main():
             for it in g['items']:
                 _rec = _log.get(_plat.encode(it['url']))
                 if _rec and len(_rec) > 3:
-                    _last_ts = _rec[0] + sum(_rec[3::3])
+                    _last_ts = _seg_state(_rec)[2]
                     it['pc'] = _dt.fromtimestamp(_last_ts * 60, _bj).strftime('%Y-%m-%d')
         _save_price_log_shards(DATA, _log, _now)
         print(f'price-log: {len(_log)} keys (pool {len(_pool)}, new {_n_new}, renamed {_n_ren}, changed {_n_chg}, overridden {_n_ovr}, {int((_time.time() - _t0) * 1000)}ms)', file=sys.stderr)
