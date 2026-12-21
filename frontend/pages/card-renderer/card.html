@@ -21,7 +21,6 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;just
 .grid .card-title{color:#0f172a}
 .phonetic,.meaning,.clear-fab{align-self:flex-start;padding:4px 10px;border-radius:10px;background:linear-gradient(135deg,rgba(255,255,255,.38),rgba(255,255,255,.10) 45%,rgba(15,23,42,var(--pill-alpha,.35)));backdrop-filter:blur(var(--pill-blur,3px)) saturate(190%) url(#liquid);-webkit-backdrop-filter:blur(var(--pill-blur,3px)) saturate(190%);border:1px solid rgba(255,255,255,var(--pill-border,.55));box-shadow:inset 0 1px 1px rgba(255,255,255,.75),0 6px 18px rgba(0,0,0,.22);text-shadow:0 1px 4px rgba(0,0,0,.5);font-size:12px;color:#fff}
 .meaning{font-size:13px}
-.sentence{padding:8px 12px;border-radius:10px;background:rgba(0,0,0,.8);font-size:12.5px;line-height:1.45;color:#fff;backdrop-filter:blur(4px)}
 /* Unified compact pill across Hidden / Tap & keep / Show all */
 .pill{position:absolute;transform:translate(-50%,-50%);padding:3px 8px;border-radius:999px;background:linear-gradient(135deg,rgba(255,255,255,.38),rgba(255,255,255,.10) 45%,rgba(15,23,42,var(--pill-alpha,.35)));backdrop-filter:blur(var(--pill-blur,3px)) saturate(190%) url(#liquid);-webkit-backdrop-filter:blur(var(--pill-blur,3px)) saturate(190%);color:#fff;font-size:12px;font-weight:600;line-height:1.2;white-space:nowrap;border:1px solid rgba(255,255,255,var(--pill-border,.55));box-shadow:inset 0 1px 1px rgba(255,255,255,.75),inset 0 -6px 12px rgba(255,255,255,.16),inset 6px 0 12px rgba(255,255,255,.12),0 10px 28px rgba(0,0,0,.30);text-shadow:0 1px 4px rgba(0,0,0,.50);pointer-events:auto;transition:left .14s ease,top .14s ease,opacity .14s ease}
 .pill .cnt{margin-left:4px;font-size:11px;color:#93c5fd;font-weight:700}
@@ -60,7 +59,6 @@ body[data-glass="clear"] :is(.pill,.phonetic,.meaning,.clear-fab){background:rgb
     <div class="meaning" id="cardMeaning"></div>
   </div>
   <div class="band band-bot">
-    <div class="sentence" id="cardSentence"></div>
   </div>
   <div class="err-tip" id="errTip"></div>
   <button class="clear-fab hidden" id="clearBtn">Clear</button>
@@ -88,7 +86,7 @@ body[data-glass="clear"] :is(.pill,.phonetic,.meaning,.clear-fab){background:rgb
 </div>
 <script>
 const SCENE = new URLSearchParams(location.search).get("scene") || "market";
-const DATA_URL = "json/" + SCENE + ".json?v=data15";
+const DATA_URL = "json/" + SCENE + ".json?v=data16";
 
 const state = {
   data: null,
@@ -467,8 +465,7 @@ async function init() {
     document.getElementById("cardTitle").textContent = data.card.title;
     document.getElementById("cardPhonetic").textContent = data.card.phonetic;
     document.getElementById("cardMeaning").textContent = data.card.shortMeaning;
-    document.getElementById("cardSentence").textContent = data.card.coreSentence;
-    mainImg.src = data.image + "?v=data15"; document.title = data.card.title; document.body.classList.toggle("grid", data.layout && data.layout.type === "grid");
+    mainImg.src = data.image + "?v=data16"; document.title = data.card.title; document.body.classList.toggle("grid", data.layout && data.layout.type === "grid");
     mainImg.alt = data.card.title;
     renderHeatmap();
     renderPills();
