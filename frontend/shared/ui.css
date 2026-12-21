@@ -1310,3 +1310,13 @@
 /* 深/黑去发光（ken 2026-12-06）：彩色光晕在深色/纯黑下屏蔽，浅色不受影响 */
 [data-mod="ui"][data-dark="true"]{--search-glow:rgba(0,0,0,0)!important}
 [data-mod="ui"][data-dark="true"] .sidebar-brand-dot{box-shadow:none}
+
+/* 视觉中心Y轴微调20261222：只调Y轴，X轴不动 */
+
+[data-mod="ui"] .refresh-btn{padding:6.5px 15px 8.5px}
+[data-mod="ui"] .subtag-chip{line-height:16px;padding:5px 14px 7px}
+[data-mod="ui"] .show-all-btn{padding:6px 16px 8px}
+[data-mod="ui"] .sidebar-nav-btn{padding:7px 12px 9px}
+[data-mod="ui"] .submit-cta-btn{padding:8.5px 16px 10.5px}
+[data-mod="ui"] .login-trigger-btn{padding:7.5px 14px 9.5px}
+

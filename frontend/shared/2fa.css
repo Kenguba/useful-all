@@ -1394,3 +1394,11 @@
 [data-mod="2fa"][data-dark="true"][data-holo="true"] .primary-aura-btn{background:var(--refresh-btn-bg)}
 /* 深/黑去发光（ken 2026-12-06）：彩色光晕在深色/纯黑下屏蔽，浅色不受影响 */
 [data-mod="2fa"][data-dark="true"]{--search-glow:rgba(0,0,0,0)!important}
+
+/* 视觉中心Y轴微调20261222：只调Y轴，X轴不动 */
+
+[data-mod="2fa"] .sidebar-nav-item{padding-top:6px;padding-bottom:6px}
+[data-mod="2fa"] .tool-chip{padding:8px 10px}
+[data-mod="2fa"] .status-badge-pill{padding:4px 12px 6px}
+[data-mod="2fa"] .mask-toggle-btn{padding:2px 8px 4px}
+

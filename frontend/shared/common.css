@@ -90,3 +90,9 @@ html,body{overscroll-behavior:none}
 /* 12色面板打开态照 ip 原机制：蒙层98在第一行容器外，第一行容器整行提层100在蒙层上、无底带，站名转亮 */
 [data-mod] .hero-header:has(.theme-popover-panel.open)>.top-nav-bar{z-index:100}
 [data-mod] .hero-header:has(.theme-popover-panel.open)>.top-nav-bar :is(.shop-title,.brand-tag){color:#F8FAFC}
+
+/* 视觉中心Y轴微调20261222：只调Y轴，X轴不动 */
+
+[data-mod="phone"] .lang-text,[data-mod="ai"] .lang-text,[data-mod="2fa"] .lang-text,[data-mod="ui"] .lang-text{transform:translateY(-1px)}
+[data-mod="phone"] .theme-swatch-item,[data-mod="ai"] .theme-swatch-item,[data-mod="skill"] .theme-swatch-item{padding-top:9.5px;padding-bottom:6.5px}
+

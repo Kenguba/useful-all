@@ -1,5 +1,10 @@
 <!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>jmail 开发交接板</title>
-<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:0 auto;padding:20px;line-height:1.7}h1{font-size:22px}h2{font-size:17px;margin-top:28px}.card{border:1px solid #ddd;border-radius:14px;padding:14px;margin:12px 0}b{color:#0a7}video,img{max-width:100%;border-radius:10px}code{background:#f2f2f2;padding:1px 5px;border-radius:5px;word-break:break-all}pre{background:#f7f7f7;padding:12px;border-radius:10px;overflow:auto;font-size:13px}input,button{font-size:15px;padding:8px;margin:4px 0}</style></head><body>
+<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:0 auto;padding:20px;line-height:1.7}h1{font-size:22px}h2{font-size:17px;margin-top:28px}.card{border:1px solid #ddd;border-radius:14px;padding:14px;margin:12px 0}b{color:#0a7}video,img{max-width:100%;border-radius:10px}code{background:#f2f2f2;padding:1px 5px;border-radius:5px;word-break:break-all}pre{background:#f7f7f7;padding:12px;border-radius:10px;overflow:auto;font-size:13px}input,button{font-size:15px;padding:8px;margin:4px 0}
+/* 视觉中心Y轴微调20261222：只调Y轴，X轴不动 */
+
+button#up{padding:7px 8px 9px}
+
+</style></head><body>
 <h1>jmail 开发交接板</h1><p>邮箱额度暂停期间临时交流页。基线 1906c769，最新包 26.12.11-00012R。</p>
 <div class="card"><b>重发 14:38</b><br>批准开工四件：①持久化施工（策略模式+增量备忘录）②圆角钳位修复（下限改 4dp+取非零最小角，圆角=设备R角原值）③设置页底部固定搜索索引跳转 ④侧边栏模式页滑块振动。请连 MCP 报口号 <code>jmail</code> 拉取施工，或下载附件区 <code>jmail_reply_bundle.zip</code>，二选一；交付完整文件+字节账传回附件区（line=jmail）。</div>
 <div class="card"><b>待做 1 持久化</b><br>策略模式+增量备忘录：一套存储不同名字分离；设置存储策略（导入导出前端/后端）；页面优化策略（先缓存后台刷新）；增量记最小单位、全量才快照；六大原则对表。直接施工交付完整文件+字节账。</div>

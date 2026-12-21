@@ -1099,3 +1099,11 @@
 
 /* 深/黑去发光（ken 2026-12-06）：彩色光晕在深色/纯黑下屏蔽，浅色不受影响 */
 [data-mod="phone"][data-dark="true"]{--search-glow:rgba(0,0,0,0)!important}
+
+/* 视觉中心Y轴微调20261222：只调Y轴，X轴不动 */
+
+[data-mod="phone"] .gemini-tab-btn{padding:7px 22px 9px}
+[data-mod="phone"] .cat-chip{height:30px;padding-bottom:2px}
+[data-mod="phone"] .filter-toggle-pill,[data-mod="phone"] .filter-status-count{padding-bottom:2px}
+[data-mod="phone"] .product-tag{padding:3.5px 8px 1.5px}
+

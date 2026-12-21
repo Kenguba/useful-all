@@ -382,3 +382,14 @@ a,button,[role="button"],.chip,.theme-popover-panel,.swatch-item{-webkit-touch-c
 section.blk a.src-link{display:flex;width:fit-content;max-width:100%;align-items:center;gap:10px;margin:8px 0;padding:8px 12px;background:var(--card2);border:1px solid var(--line);border-radius:12px;color:var(--t100);font-size:14px;line-height:1.45}
 .src-link svg{flex:none;display:block}
 .src-link span{word-break:break-all}
+
+/* 视觉中心Y轴微调20261222：只调Y轴，X轴不动 */
+
+.fbtn{padding:5px 14px 7px}
+.chip{padding:5px 10px 3px}
+.topnav a{padding-top:7px;padding-bottom:5px}
+.lang-btn{padding-bottom:2px}
+.backlink{padding-top:5px;padding-bottom:7px}
+.swatch-item{padding:9.5px 10px 6.5px}
+@media(max-width:640px){.toc a{padding:7.5px 10px 4.5px}.topnav a{padding-top:7px;padding-bottom:5px}}
+

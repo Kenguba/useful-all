@@ -1004,3 +1004,11 @@
 [data-mod="ai"] .bait-keybar{ display: flex; align-items: center; gap: 8px; padding: 10px 15px; border-bottom: 1px solid var(--card-border); font-size: 13px; color: var(--text-secondary); flex-wrap: wrap; }
 [data-mod="ai"] .bait-keybar input{ flex: 1; min-width: 120px; padding: 7px 10px; border: 1px solid var(--card-border); border-radius: 8px; background: var(--card-bg); color: var(--text-primary); font-size: 13px; }
 [data-mod="ai"] .bait-keybar button{ padding: 7px 14px; border: 1px solid var(--card-border); border-radius: 8px; background: var(--card-bg); color: var(--text-primary); font-size: 13px; cursor: pointer; }
+
+/* 视觉中心Y轴微调20261222：只调Y轴，X轴不动 */
+
+[data-mod="ai"] .refresh-btn{padding:7px 15px 9px}
+[data-mod="ai"] .gemini-tab-btn{padding:7px 24px 9px}
+[data-mod="ai"] .cat-chip{padding:5px 14px 7px}
+[data-mod="ai"] .product-tag{padding:2px 8.5px 3px}
+
