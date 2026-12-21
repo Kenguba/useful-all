@@ -18,8 +18,8 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;just
 .band-bot{bottom:0;padding-bottom:18px}
 .title-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;text-shadow:0 2px 8px rgba(0,0,0,.65)}
 .card-title{font-size:18px;font-weight:700;letter-spacing:.2px;color:#fff}
-.phonetic{align-self:flex-start;padding:4px 10px;border-radius:8px;background:rgba(0,0,0,.8);font-size:12px;color:#fff;backdrop-filter:blur(4px)}
-.meaning{align-self:flex-start;padding:4px 10px;border-radius:8px;background:rgba(0,0,0,.8);font-size:13px;color:#fff;backdrop-filter:blur(4px)}
+.phonetic{align-self:flex-start;padding:4px 10px;border-radius:8px;background:linear-gradient(135deg,rgba(255,255,255,.38),rgba(255,255,255,.10) 45%,rgba(15,23,42,var(--pill-alpha,.35)));font-size:12px;color:#fff;backdrop-filter:blur(var(--pill-blur,3px)) saturate(190%) url(#liquid);border:1px solid rgba(255,255,255,var(--pill-border,.55))}
+.meaning{align-self:flex-start;padding:4px 10px;border-radius:8px;background:linear-gradient(135deg,rgba(255,255,255,.38),rgba(255,255,255,.10) 45%,rgba(15,23,42,var(--pill-alpha,.35)));font-size:13px;color:#fff;backdrop-filter:blur(var(--pill-blur,3px)) saturate(190%) url(#liquid);border:1px solid rgba(255,255,255,var(--pill-border,.55))}
 .sentence{padding:8px 12px;border-radius:10px;background:rgba(0,0,0,.8);font-size:12.5px;line-height:1.45;color:#fff;backdrop-filter:blur(4px)}
 /* Unified compact pill across Hidden / Tap & keep / Show all */
 .pill{position:absolute;transform:translate(-50%,-50%);padding:3px 8px;border-radius:999px;background:linear-gradient(135deg,rgba(255,255,255,.38),rgba(255,255,255,.10) 45%,rgba(15,23,42,var(--pill-alpha,.35)));backdrop-filter:blur(var(--pill-blur,3px)) saturate(190%) url(#liquid);-webkit-backdrop-filter:blur(var(--pill-blur,3px)) saturate(190%);color:#fff;font-size:12px;font-weight:600;line-height:1.2;white-space:nowrap;border:1px solid rgba(255,255,255,var(--pill-border,.55));box-shadow:inset 0 1px 1px rgba(255,255,255,.75),inset 0 -6px 12px rgba(255,255,255,.16),inset 6px 0 12px rgba(255,255,255,.12),0 10px 28px rgba(0,0,0,.30);text-shadow:0 1px 4px rgba(0,0,0,.50);pointer-events:auto;transition:left .14s ease,top .14s ease,opacity .14s ease}
@@ -200,7 +200,7 @@ function placePills(entries, avoidCollisions) {
       el.appendChild(sp);
     }
     pillLayer.appendChild(el);
-    if (state.data.layout && state.data.layout.type === "grid" && e.it) { e = {...e, ax: e.it.x + e.it.w / 2, ay: e.it.y + e.it.h + 2.2}; const maxW = W * 0.235; if (el.scrollWidth > maxW) { el.style.width = maxW + "px"; let fs = 12; while (el.scrollWidth > maxW && fs > 6) { fs -= 0.5; el.style.fontSize = fs + "px"; } } }
+    if (state.data.layout && state.data.layout.type === "grid" && e.it) { e = {...e, ax: e.it.x + e.it.w / 2, ay: e.it.labelCell ? e.it.labelCell.y + e.it.labelCell.h / 2 : e.it.y + e.it.h + 2.2}; const maxW = W * (e.it.labelCell ? e.it.labelCell.w / 100 - 0.015 : 0.235); if (el.scrollWidth > maxW) { el.style.width = maxW + "px"; let fs = 12; while (el.scrollWidth > maxW && fs > 6) { fs -= 0.5; el.style.fontSize = fs + "px"; } } }
     const bw = el.offsetWidth || 64;
     const bh = el.offsetHeight || 24;
     let x = (e.ax / 100) * W;
