@@ -159,10 +159,10 @@ footer.site .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
 .doc-sub .sep{color:var(--t30)}
 .doc-status{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--t60)}
 .doc-status.done{color:var(--green);border-color:rgba(48,209,88,.45)}
-.toc{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 6px}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 6px}
 .toc a{
-  border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:14px;
-  color:var(--t100);background:var(--card);min-height:40px;display:inline-flex;align-items:center;
+  border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;
+  color:var(--t100);background:var(--card);min-height:32px;display:inline-flex;align-items:center;
 }
 .toc a:active{background:var(--card3)}
 section.blk{padding-top:32px;scroll-margin-top:76px}
@@ -323,7 +323,7 @@ code.inl{font-family:var(--mono);font-size:.88em;color:var(--orange);background:
   .hero{padding:16px 0 4px}
   .shelf{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 14px}
   .book-title{font-size:17px}
-  .toc a{font-size:13.5px;padding:8px 12px}
+  .toc a{font-size:12px;padding:6px 10px}
   /* 表格在手机上改为逐行堆叠卡，不横向滚动 */
   .tablecard table,.tablecard tbody,.tablecard tr,.tablecard td{display:block;width:100%}
   .tablecard thead{display:none}
@@ -391,7 +391,7 @@ html[data-mode="black"] .swatch-item.active,html[data-mode="black"] .swatch-item
 #themeBtn svg{width:19px;height:19px;display:block}
 /* 长按禁原生复制面板（ken 定版）：控件层全局——按钮/胶囊/药丸/页签/卡片一律，正文与输入框不列 */
 a,button,[role="button"],.chip,.theme-popover-panel,.swatch-item{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
-.src-link{display:flex;align-items:center;gap:10px;margin:10px 0;padding:11px 14px;background:var(--card2);border:1px solid var(--line);border-radius:12px;color:var(--t100);font-size:14.5px;line-height:1.45}
+section.blk a.src-link{display:flex;width:fit-content;max-width:100%;align-items:center;gap:10px;margin:8px 0;padding:11px 14px;background:var(--card2);border:1px solid var(--line);border-radius:12px;color:var(--t100);font-size:14.5px;line-height:1.45}
 .src-link svg{flex:none;display:block}
 .src-link span{word-break:break-all}
 </style>
