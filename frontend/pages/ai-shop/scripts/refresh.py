@@ -208,7 +208,7 @@ def group_rules():
 def gpt_groups(rows):
     g1, g2, g3 = [], [], []
     rule = group_rules().get('gpt', {})
-    exclude = [w.lower() for w in rule.get('剔除词', [])]
+    exclude = [(w['w'] if isinstance(w, dict) else w).lower() for w in rule.get('剔除词', [])]  # 每条带 src: auto 脚本自动/manual 人工
     subj = rule.get('主体判定', {})
     other_words = [w.lower() for w in subj.get('别家主体词', [])]
     own_words = [w.lower() for w in subj.get('本组主体词', [])]

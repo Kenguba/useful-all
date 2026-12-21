@@ -1,28 +1,88 @@
 {
- "_说明": "AI比价分组剔除规则与人工标注合并维护文件,刷新脚本 scripts/refresh.py 读此文件分组;改规则只改这里不改代码",
+ "_说明": "AI比价分组剔除规则与人工标注合并维护文件,刷新脚本 scripts/refresh.py 读此文件分组;改规则只改这里不改代码;每条规则与标注带 src 来源字段,auto 是脚本自动规则,manual 是人工标注,可区分可统计",
  "gpt": {
   "_说明": "GPT Plus成品号组:剔除词命中直接挡;主体判定比别家主体词与本组主体词谁先出现,别家在前挡本组在前放行,只有别家挡;人工标注优先级最高,按商品链接强制排除或强制进组",
   "剔除词": [
-   "Team",
-   "席位",
-   "教程",
-   "资格",
-   "学生优惠",
-   "不含plus",
-   "非plus",
-   "普通账号",
-   "送plus",
-   "Gemini",
-   "TextPlus",
-   "非成品号",
-   "Notion",
-   "Facebook",
-   "共享",
-   "镜像",
-   "非会员",
-   "有限使用",
-   "chatgpt-api",
-   "微软-chatgpt"
+   {
+    "w": "Team",
+    "src": "auto"
+   },
+   {
+    "w": "席位",
+    "src": "auto"
+   },
+   {
+    "w": "教程",
+    "src": "auto"
+   },
+   {
+    "w": "资格",
+    "src": "auto"
+   },
+   {
+    "w": "学生优惠",
+    "src": "auto"
+   },
+   {
+    "w": "不含plus",
+    "src": "auto"
+   },
+   {
+    "w": "非plus",
+    "src": "auto"
+   },
+   {
+    "w": "普通账号",
+    "src": "auto"
+   },
+   {
+    "w": "送plus",
+    "src": "auto"
+   },
+   {
+    "w": "Gemini",
+    "src": "auto"
+   },
+   {
+    "w": "TextPlus",
+    "src": "auto"
+   },
+   {
+    "w": "非成品号",
+    "src": "auto"
+   },
+   {
+    "w": "Notion",
+    "src": "auto"
+   },
+   {
+    "w": "Facebook",
+    "src": "auto"
+   },
+   {
+    "w": "共享",
+    "src": "auto"
+   },
+   {
+    "w": "镜像",
+    "src": "auto"
+   },
+   {
+    "w": "非会员",
+    "src": "auto"
+   },
+   {
+    "w": "有限使用",
+    "src": "auto"
+   },
+   {
+    "w": "chatgpt-api",
+    "src": "auto"
+   },
+   {
+    "w": "微软-chatgpt",
+    "src": "auto"
+   }
   ],
   "主体判定": {
    "别家主体词": [
@@ -33,18 +93,21 @@
     "gpt",
     "chatgpt",
     "openai"
-   ]
+   ],
+   "src": "auto"
   },
   "人工标注": [
    {
     "url": "https://www.16688.com.cn/goods/G16373593",
     "判定": "排除",
-    "备注": "2026-12-22 示范:2.2元自营 Microsoft Office 365 Plus 独享账号误入GPT组,人工标注排除"
+    "备注": "2026-12-22 示范:2.2元自营 Microsoft Office 365 Plus 独享账号误入GPT组,人工标注排除",
+    "src": "manual"
    },
    {
     "url": "https://www.aiyu.store/item/489",
     "判定": "排除",
-    "备注": "Microsoft Office 365 plus 成品账号-12个月,同类误入一并标注"
+    "备注": "Microsoft Office 365 plus 成品账号-12个月,同类误入一并标注",
+    "src": "manual"
    }
   ]
  }
