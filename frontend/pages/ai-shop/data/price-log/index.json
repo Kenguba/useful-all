@@ -1,31 +1,38 @@
 {
- "v": 1,
- "updated_at": "2026-12-22 05:13",
- "total": 352972,
+ "v": 2,
+ "format": "protocol-buffers",
+ "updated_at": "2026-12-22 05:19",
+ "total": 352971,
  "shards": {
   "16688": {
-   "keys": 49000,
-   "bytes": 3205639
+   "keys": 48999,
+   "bytes": 2034522,
+   "json_bytes": 3205500
   },
   "aicdks": {
    "keys": 10069,
-   "bytes": 548077
+   "bytes": 348967,
+   "json_bytes": 548077
   },
   "catfk": {
    "keys": 5659,
-   "bytes": 227917
+   "bytes": 167946,
+   "json_bytes": 227917
   },
   "huabf": {
    "keys": 110148,
-   "bytes": 4067602
+   "bytes": 3300157,
+   "json_bytes": 4067602
   },
   "web": {
    "keys": 45355,
-   "bytes": 3286710
+   "bytes": 2926190,
+   "json_bytes": 3286710
   },
   "wzyp": {
    "keys": 132741,
-   "bytes": 8213125
+   "bytes": 5129092,
+   "json_bytes": 8213125
   }
  }
 }
