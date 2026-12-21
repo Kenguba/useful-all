@@ -39,7 +39,7 @@ html,body{overflow:hidden;height:100dvh;overscroll-behavior:none}
 
 body[data-glass="eg"] .pill{background:rgba(15,23,42,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.12);box-shadow:0 20px 25px -5px rgba(0,0,0,.5)}
 body[data-glass="clear"] .pill{background:rgba(15,23,42,.18);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);border:1px solid rgba(255,255,255,.25);box-shadow:none}
-.grid .pill{transform:translate(-50%,-50%);white-space:pre;text-align:center;border-radius:14px;font-size:10px;letter-spacing:-.2px;padding:4px 2px;max-width:23.5%}
+.grid .pill{transform:translate(-50%,-50%);white-space:pre;text-align:center;border-radius:14px;font-size:12px;letter-spacing:-.2px;padding:4px 2px;max-width:23.5%}
 </style>
 </head>
 <body><svg width="0" height="0" style="position:absolute"><filter id="liquid"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="18"/></filter></svg>
@@ -199,7 +199,7 @@ function placePills(entries, avoidCollisions) {
       el.appendChild(sp);
     }
     pillLayer.appendChild(el);
-    if (state.data.layout && state.data.layout.type === "grid" && e.it) { e = {...e, ax: e.it.x + e.it.w / 2, ay: e.it.y + e.it.h + 1.6}; const maxW = W * 0.235; if (el.scrollWidth > maxW) { el.style.width = maxW + "px"; let fs = 10; while (el.scrollWidth > maxW && fs > 6) { fs -= 0.5; el.style.fontSize = fs + "px"; } } }
+    if (state.data.layout && state.data.layout.type === "grid" && e.it) { e = {...e, ax: e.it.x + e.it.w / 2, ay: e.it.y + e.it.h + 1.6}; const maxW = W * 0.235; if (el.scrollWidth > maxW) { el.style.width = maxW + "px"; let fs = 12; while (el.scrollWidth > maxW && fs > 6) { fs -= 0.5; el.style.fontSize = fs + "px"; } } }
     const bw = el.offsetWidth || 64;
     const bh = el.offsetHeight || 24;
     let x = (e.ax / 100) * W;
