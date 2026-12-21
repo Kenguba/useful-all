@@ -395,7 +395,7 @@
 [data-mod="ai"] .category-bar{
       display: flex;
       gap: 8px;
-      padding: 12px 18px 12px;
+      padding: 16px 18px 4px;
       overflow-x: auto;
       scrollbar-width: none;
     }
