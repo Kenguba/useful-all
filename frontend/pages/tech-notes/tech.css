@@ -36,7 +36,7 @@ button{font-family:inherit;cursor:pointer}
 .brand svg{flex:none}
 .topnav{display:flex;gap:4px;margin-left:8px;overflow-x:auto;scrollbar-width:none;min-width:0}
 .topnav::-webkit-scrollbar{display:none}
-.topnav a{padding:6px 14px;border-radius:999px;font-size:14px;color:var(--t60);min-height:36px;display:inline-flex;align-items:center;white-space:nowrap;flex:none}
+.topnav a{padding:6px 14px;border-radius:999px;font-size:14px;color:var(--t60);min-height:38px;line-height:1.2;display:inline-flex;align-items:center;white-space:nowrap;flex:none}
 .topnav a.on{color:var(--t100);background:color-mix(in srgb,var(--bg) 55%,var(--card3))}
 .topbar .sp{flex:1}
 .count-badge{
@@ -149,7 +149,7 @@ footer.site .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
 .doc-status.done{color:var(--green);border-color:rgba(48,209,88,.45)}
 .toc{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 6px}
 .toc a{
-  border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;
+  border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;line-height:1.2;
   color:var(--t100);background:var(--card);min-height:32px;display:inline-flex;align-items:center;
 }
 .toc a:active{background:var(--card3)}

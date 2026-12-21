@@ -774,7 +774,7 @@
     @media (min-width:640px){.theme-popover-panel{right:24px}}
     .theme-popover-panel.open{opacity:1;pointer-events:auto}
     .panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 4px}
-    .panel-title{font-size:12px;font-weight:800;color:var(--text-main)}
+    .panel-title{font-size:12px;font-weight:800;color:var(--text-main);letter-spacing:.3px}
     .panel-hint{font-size:11px;font-weight:500;color:var(--text-secondary)}
     .theme-swatch-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
     .swatch-item{min-width:0;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:rgba(248,250,252,.75);border:1.5px solid transparent;cursor:pointer;user-select:none;-webkit-touch-callout:none}
@@ -794,7 +794,7 @@
     html[data-mode="black"] body{background-color:#000000;background-image:none}
 /* 长按禁原生复制面板（ken 定版）：控件层全局，正文与输入区不列 */
 button,a,[role="button"],summary,label,select,[onclick]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-@media (max-width:860px){button{min-height:34px}footer a,footer button{display:inline-flex;align-items:center;min-height:34px}#theme-toggle-btn{min-width:38px;min-height:38px}.lang-pill-btn{min-height:38px}}
+@media (max-width:860px){button{min-height:34px;display:inline-flex;align-items:center}.header-actions button,.header-nav button{min-height:38px}button.gold-btn{padding-top:8px;padding-bottom:8px}button.w-full.py-2{padding-top:6px;padding-bottom:6px}button.w-full.text-left.p-3{padding:8px 12px;line-height:1.2}input[type="search"],input[type="email"]{min-height:42px;padding-top:11px;padding-bottom:11px}button.w-full.py-2\.5{padding-top:8px;padding-bottom:8px}footer a,footer button{display:inline-flex;align-items:center;min-height:34px}#theme-toggle-btn{min-width:38px;min-height:38px}.lang-pill-btn{min-height:38px}}
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-amber-200/60 dark:selection:bg-amber-700/40">
