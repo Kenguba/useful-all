@@ -1,6 +1,6 @@
 {
  "date": "2026-12-20",
- "generatedAt": "2026-12-21T00:43:54.547255Z",
+ "generatedAt": "2026-12-21T00:50:56.360605Z",
  "stats": {
   "trackedSkills": "10,000+",
   "dataSources": 4,
@@ -123,8 +123,8 @@
   {
    "rank": 1,
    "repo": "morluto/rea",
-   "stars": 505666,
-   "starsDelta1d": 844,
+   "stars": 505667,
+   "starsDelta1d": 845,
    "blurb": "用 Agent 做软件逆向与二进制分析",
    "maintainer": "社区",
    "url": "https://github.com/morluto/rea"
@@ -132,7 +132,7 @@
   {
    "rank": 2,
    "repo": "mattpocock/skills",
-   "stars": 353849,
+   "stars": 353854,
    "starsDelta1d": 1009,
    "blurb": "实战技能：作者 .agents 目录原样公开",
    "maintainer": "知名开发者",
@@ -141,7 +141,7 @@
   {
    "rank": 3,
    "repo": "obra/superpowers",
-   "stars": 341329,
+   "stars": 341331,
    "starsDelta1d": 461,
    "blurb": "技能框架 + 软件开发方法论",
    "maintainer": "知名开发者",
@@ -159,8 +159,8 @@
   {
    "rank": 5,
    "repo": "multica-ai/andrej-karpathy-skills",
-   "stars": 242232,
-   "starsDelta1d": 164,
+   "stars": 242234,
+   "starsDelta1d": 166,
    "blurb": "一个 CLAUDE.md 纠正编码坏习惯",
    "maintainer": "社区",
    "url": "https://github.com/multica-ai/andrej-karpathy-skills"
@@ -168,7 +168,7 @@
   {
    "rank": 6,
    "repo": "DietrichGebert/ponytail",
-   "stars": 217199,
+   "stars": 217201,
    "starsDelta1d": 617,
    "blurb": "让 Agent 像最懒的资深工程师",
    "maintainer": "社区",
@@ -177,7 +177,7 @@
   {
    "rank": 7,
    "repo": "anthropics/skills",
-   "stars": 210245,
+   "stars": 210250,
    "starsDelta1d": 385,
    "blurb": "官方 Agent Skills 公开仓库",
    "maintainer": "官方组织",
@@ -215,8 +215,8 @@
   {
    "rank": 1,
    "repo": "alchaincyf/nuwa-skill",
-   "stars": 40887,
-   "starsDelta1d": 85,
+   "stars": 40888,
+   "starsDelta1d": 86,
    "blurb": "女娲：蒸馏任何人的思维方式——心智模型、决策启发式与表达 DNA",
    "maintainer": "知名开发者",
    "url": "https://github.com/alchaincyf/nuwa-skill"
