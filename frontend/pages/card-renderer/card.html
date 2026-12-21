@@ -87,7 +87,7 @@ body:not([data-glass="eg"]) .on-light{color:#0f172a!important;text-shadow:none!i
 </div>
 <script>
 const SCENE = new URLSearchParams(location.search).get("scene") || "market";
-const DATA_URL = "json/" + SCENE + ".json?v=data27";
+const DATA_URL = "json/" + SCENE + ".json?v=data28";
 
 const state = {
   data: null,
@@ -452,7 +452,7 @@ let pillTimer = null;
 document.addEventListener("pointerdown", (ev) => {
   const pill = ev.target.closest(".pill");
   if (!pill) return;
-  pillTimer = setTimeout(() => { const r=document.querySelector(".card").getBoundingClientRect(); glassMenu.style.left=Math.min(ev.clientX-r.left, r.width-182)+"px"; glassMenu.style.top=(ev.clientY-r.top+12)+"px"; glassMenu.style.right="auto"; glassMenu.style.display = ""; paintGlass(); }, 500);
+  pillTimer = setTimeout(() => { const r=document.querySelector(".card").getBoundingClientRect(); glassMenu.style.left=Math.min(ev.clientX-r.left, r.width-182)+"px"; glassMenu.style.top=(ev.clientY-r.top>r.height-140?ev.clientY-r.top-120:ev.clientY-r.top+12)+"px"; glassMenu.style.right="auto"; glassMenu.style.display = ""; paintGlass(); }, 500);
 });
 ["pointerup", "pointercancel"].forEach(ev => document.addEventListener(ev, () => clearTimeout(pillTimer)));
 
@@ -471,7 +471,7 @@ async function init() {
     document.getElementById("cardTitle").textContent = data.card.title;
     document.getElementById("cardPhonetic").textContent = data.card.phonetic;
     document.getElementById("cardMeaning").textContent = data.card.shortMeaning;
-    mainImg.src = data.image + "?v=data27"; document.title = data.card.title; document.body.classList.toggle("grid", data.layout && data.layout.type === "grid");
+    mainImg.src = data.image + "?v=data28"; document.title = data.card.title; document.body.classList.toggle("grid", data.layout && data.layout.type === "grid");
     mainImg.alt = data.card.title;
     renderHeatmap();
     renderPills();
