@@ -391,6 +391,9 @@ html[data-mode="black"] .swatch-item.active,html[data-mode="black"] .swatch-item
 #themeBtn svg{width:19px;height:19px;display:block}
 /* 长按禁原生复制面板（ken 定版）：控件层全局——按钮/胶囊/药丸/页签/卡片一律，正文与输入框不列 */
 a,button,[role="button"],.chip,.theme-popover-panel,.swatch-item{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.src-link{display:flex;align-items:center;gap:10px;margin:10px 0;padding:11px 14px;background:var(--card2);border:1px solid var(--line);border-radius:12px;color:var(--t100);font-size:14.5px;line-height:1.45}
+.src-link svg{flex:none;display:block}
+.src-link span{word-break:break-all}
 </style>
 </head>
 <body>
@@ -2819,8 +2822,16 @@ function renderShelf(){
 function renderHome(){ renderFilters(); renderShelf(); }
 
 /* ---------- 阅读页渲染 ---------- */
+/* 来源链接排版（规范：frontend/规范/资源的来源备份.md 三）：独自一行一块，左侧平台 logo 图标不写文字标签，按域名识别 */
+var SRC_ICONS = { douyin: "<svg width='22' height='22' viewBox='0 0 24 24' aria-label='抖音'><rect width='24' height='24' rx='6' fill='#000'/><g fill='#25F4EE' transform='translate(-.9,.7)'><circle cx='9' cy='15.5' r='3.1'/><rect x='11.3' y='4.5' width='2' height='11'/><path d='M13.3 4.5q5 .8 4.7 5-1.9-2.7-4.7-2.7z'/></g><g fill='#FE2C55' transform='translate(.9,-.7)'><circle cx='9' cy='15.5' r='3.1'/><rect x='11.3' y='4.5' width='2' height='11'/><path d='M13.3 4.5q5 .8 4.7 5-1.9-2.7-4.7-2.7z'/></g><g fill='#fff'><circle cx='9' cy='15.5' r='3.1'/><rect x='11.3' y='4.5' width='2' height='11'/><path d='M13.3 4.5q5 .8 4.7 5-1.9-2.7-4.7-2.7z'/></g></svg>", bilibili: "<svg width='22' height='22' viewBox='0 0 24 24' aria-label='B站'><rect width='24' height='24' rx='6' fill='#FB7299'/><path d='M7 5.5 10.5 9M17 5.5 13.5 9' stroke='#fff' stroke-width='1.7' stroke-linecap='round'/><rect x='4' y='9' width='16' height='10.5' rx='2.5' fill='none' stroke='#fff' stroke-width='1.7'/><circle cx='9' cy='13.8' r='1.15' fill='#fff'/><circle cx='15' cy='13.8' r='1.15' fill='#fff'/><path d='M9.5 16.8q2.5 1.4 5 0' fill='none' stroke='#fff' stroke-width='1.5' stroke-linecap='round'/></svg>" };
+function srcLinks(html){
+  return html.replace(/(?:<br>\s*)?(?:抖音|B\s*站)?\s*<a href="(https:\/\/(?:v\.douyin\.com|www\.douyin\.com|www\.bilibili\.com)[^"]*)">([^<]*)<\/a>/g, function(m, url, text){
+    var ico = url.indexOf("bilibili") >= 0 ? SRC_ICONS.bilibili : SRC_ICONS.douyin;
+    return '<a class="src-link" href="' + url + '">' + ico + "<span>" + text + "</span></a>";
+  });
+}
 function blockHTML(b){
-  if (b.t === "p") return "<p>" + b.html + "</p>";
+  if (b.t === "p") return "<p>" + srcLinks(b.html) + "</p>";
   if (b.t === "ul") return "<ul>" + b.items.map(function(i){ return "<li>" + i + "</li>"; }).join("") + "</ul>";
   if (b.t === "code") return '<div class="codecard"><div class="cc-head"><span class="dot" style="background:#FF5F57"></span><span class="dot" style="background:#FEBC2E"></span><span class="dot" style="background:#28C840"></span><span>' + b.lang + '</span></div><pre>' + highlightCode(b.code, b.lang) + "</pre></div>";
   if (b.t === "table"){
