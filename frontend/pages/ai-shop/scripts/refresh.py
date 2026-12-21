@@ -207,12 +207,12 @@ def group_rules():
 
 def gpt_groups(rows):
     g1, g2, g3 = [], [], []
-    rule = group_rules().get('gpt', {})
+    rule = next((g for g in group_rules().get('组对照', []) if g.get('id') == 1), {})
     exclude = [(w['w'] if isinstance(w, dict) else w).lower() for w in rule.get('剔除词', [])]  # 每条带 src: auto 脚本自动/manual 人工
     subj = rule.get('主体判定', {})
     other_words = [w.lower() for w in subj.get('别家主体词', [])]
     own_words = [w.lower() for w in subj.get('本组主体词', [])]
-    manual = {m.get('url'): m.get('判定') for m in rule.get('人工标注', [])}
+    manual = {m.get('url'): m.get('判定') for m in group_rules().get('人工标注', []) if 1 in m.get('group', [1])}
     for o in rows:
         t = o.get('ctitle') or o['title']
         low = t.lower()
@@ -250,6 +250,38 @@ def gpt_groups(rows):
             continue
         (g2 if is_bound(t) else g1).append(o)
     return g1, g2, g3
+
+def classify(title, url='', category=''):
+    """归类对照执行（ken 2026-12-22 定版）：只读 data/group-rules.json 的组对照表，
+    返回组编号数组，一条商品可同时归多个组如 [1, 2]；人工标注 group 数组优先级最高，
+    判定排除从数组去掉、判定进组加入数组。品牌词任一命中、特征词非空时任一命中、
+    剔除词任一命中挡、主体判定别家在前挡；特征词 category:xxx 查聚合类目。"""
+    low = title.lower()
+    out = []
+    for g in group_rules().get('组对照', []):
+        brand = [w.lower() for w in g.get('品牌词', [])]
+        if brand and not any((category == w[9:]) if w.startswith('category:') else (w in low) for w in brand):
+            continue
+        feat = [w.lower() for w in g.get('特征词', [])]
+        if feat and not any((category == w[9:]) if w.startswith('category:') else (w in low) for w in feat):
+            continue
+        if any((w['w'] if isinstance(w, dict) else w).lower() in low for w in g.get('剔除词', [])):
+            continue
+        subj = g.get('主体判定', {})
+        other = min([low.find(w) for w in subj.get('别家主体词', []) if w in low], default=-1)
+        if other >= 0:
+            own = min([low.find(w) for w in subj.get('本组主体词', []) if w in low], default=-1)
+            if own < 0 or other < own:
+                continue
+        out.append(g['id'])
+    for m in group_rules().get('人工标注', []):
+        if m.get('url') == url:
+            if m.get('判定') == '排除':
+                out = [i for i in out if i not in m.get('group', [])]
+            elif m.get('判定') == '进组':
+                out = sorted(set(out) | set(m.get('group', [])))
+    return out
+
 
 def ag_type(t):
     if has(t, '人机'):

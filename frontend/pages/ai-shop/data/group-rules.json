@@ -1,114 +1,825 @@
 {
- "_说明": "AI比价分组剔除规则与人工标注合并维护文件,刷新脚本 scripts/refresh.py 读此文件分组;改规则只改这里不改代码;每条规则与标注带 src 来源字段,auto 是脚本自动规则,manual 是人工标注,可区分可统计",
- "gpt": {
-  "_说明": "GPT Plus成品号组:剔除词命中直接挡;主体判定比别家主体词与本组主体词谁先出现,别家在前挡本组在前放行,只有别家挡;人工标注优先级最高,按商品链接强制排除或强制进组",
-  "剔除词": [
-   {
-    "w": "Team",
-    "src": "auto"
-   },
-   {
-    "w": "席位",
-    "src": "auto"
-   },
-   {
-    "w": "教程",
-    "src": "auto"
-   },
-   {
-    "w": "资格",
-    "src": "auto"
-   },
-   {
-    "w": "学生优惠",
-    "src": "auto"
-   },
-   {
-    "w": "不含plus",
-    "src": "auto"
-   },
-   {
-    "w": "非plus",
-    "src": "auto"
-   },
-   {
-    "w": "普通账号",
-    "src": "auto"
-   },
-   {
-    "w": "送plus",
-    "src": "auto"
-   },
-   {
-    "w": "Gemini",
-    "src": "auto"
-   },
-   {
-    "w": "TextPlus",
-    "src": "auto"
-   },
-   {
-    "w": "非成品号",
-    "src": "auto"
-   },
-   {
-    "w": "Notion",
-    "src": "auto"
-   },
-   {
-    "w": "Facebook",
-    "src": "auto"
-   },
-   {
-    "w": "共享",
-    "src": "auto"
-   },
-   {
-    "w": "镜像",
-    "src": "auto"
-   },
-   {
-    "w": "非会员",
-    "src": "auto"
-   },
-   {
-    "w": "有限使用",
-    "src": "auto"
-   },
-   {
-    "w": "chatgpt-api",
-    "src": "auto"
-   },
-   {
-    "w": "微软-chatgpt",
+ "_说明": "AI比价归类对照与人工标注合并维护文件,刷新脚本 scripts/refresh.py 只读此对照表执行归类;归类结果是组编号数组,一条商品可同时归多个组如[1,2];每条规则与标注带 src 来源字段,auto 脚本自动规则,manual 人工标注,可区分可统计;改规则只改这里不改代码",
+ "组对照": [
+  {
+   "id": 1,
+   "code": "gpt-unbound",
+   "name": "GPT 日抛/Plus 成品号 — 未接马",
+   "品牌词": [
+    "plus"
+   ],
+   "特征词": [
+    "成品号",
+    "成品账号",
+    "账号",
+    "帐号",
+    "账密"
+   ],
+   "剔除词": [
+    {
+     "w": "Team",
+     "src": "auto"
+    },
+    {
+     "w": "席位",
+     "src": "auto"
+    },
+    {
+     "w": "教程",
+     "src": "auto"
+    },
+    {
+     "w": "资格",
+     "src": "auto"
+    },
+    {
+     "w": "学生优惠",
+     "src": "auto"
+    },
+    {
+     "w": "不含plus",
+     "src": "auto"
+    },
+    {
+     "w": "非plus",
+     "src": "auto"
+    },
+    {
+     "w": "普通账号",
+     "src": "auto"
+    },
+    {
+     "w": "送plus",
+     "src": "auto"
+    },
+    {
+     "w": "Gemini",
+     "src": "auto"
+    },
+    {
+     "w": "TextPlus",
+     "src": "auto"
+    },
+    {
+     "w": "非成品号",
+     "src": "auto"
+    },
+    {
+     "w": "Notion",
+     "src": "auto"
+    },
+    {
+     "w": "Facebook",
+     "src": "auto"
+    },
+    {
+     "w": "共享",
+     "src": "auto"
+    },
+    {
+     "w": "镜像",
+     "src": "auto"
+    },
+    {
+     "w": "非会员",
+     "src": "auto"
+    },
+    {
+     "w": "有限使用",
+     "src": "auto"
+    },
+    {
+     "w": "chatgpt-api",
+     "src": "auto"
+    },
+    {
+     "w": "微软-chatgpt",
+     "src": "auto"
+    }
+   ],
+   "主体判定": {
+    "别家主体词": [
+     "microsoft",
+     "office"
+    ],
+    "本组主体词": [
+     "gpt",
+     "chatgpt",
+     "openai"
+    ],
     "src": "auto"
    }
-  ],
-  "主体判定": {
-   "别家主体词": [
-    "microsoft",
-    "office"
-   ],
-   "本组主体词": [
-    "gpt",
-    "chatgpt",
-    "openai"
-   ],
-   "src": "auto"
   },
-  "人工标注": [
-   {
-    "url": "https://www.16688.com.cn/goods/G16373593",
-    "判定": "排除",
-    "备注": "2026-12-22 示范:2.2元自营 Microsoft Office 365 Plus 独享账号误入GPT组,人工标注排除",
-    "src": "manual"
-   },
-   {
-    "url": "https://www.aiyu.store/item/489",
-    "判定": "排除",
-    "备注": "Microsoft Office 365 plus 成品账号-12个月,同类误入一并标注",
-    "src": "manual"
+  {
+   "id": 2,
+   "code": "gpt-bound",
+   "name": "GPT 日抛/Plus 成品号 — 已接马",
+   "品牌词": [
+    "plus"
+   ],
+   "特征词": [
+    "已接马",
+    "已接码",
+    "已绑定手机号"
+   ],
+   "剔除词": [
+    {
+     "w": "Team",
+     "src": "auto"
+    },
+    {
+     "w": "席位",
+     "src": "auto"
+    },
+    {
+     "w": "教程",
+     "src": "auto"
+    },
+    {
+     "w": "资格",
+     "src": "auto"
+    },
+    {
+     "w": "学生优惠",
+     "src": "auto"
+    },
+    {
+     "w": "不含plus",
+     "src": "auto"
+    },
+    {
+     "w": "非plus",
+     "src": "auto"
+    },
+    {
+     "w": "普通账号",
+     "src": "auto"
+    },
+    {
+     "w": "送plus",
+     "src": "auto"
+    },
+    {
+     "w": "Gemini",
+     "src": "auto"
+    },
+    {
+     "w": "TextPlus",
+     "src": "auto"
+    },
+    {
+     "w": "非成品号",
+     "src": "auto"
+    },
+    {
+     "w": "Notion",
+     "src": "auto"
+    },
+    {
+     "w": "Facebook",
+     "src": "auto"
+    },
+    {
+     "w": "共享",
+     "src": "auto"
+    },
+    {
+     "w": "镜像",
+     "src": "auto"
+    },
+    {
+     "w": "非会员",
+     "src": "auto"
+    },
+    {
+     "w": "有限使用",
+     "src": "auto"
+    },
+    {
+     "w": "chatgpt-api",
+     "src": "auto"
+    },
+    {
+     "w": "微软-chatgpt",
+     "src": "auto"
+    }
+   ],
+   "主体判定": {
+    "别家主体词": [
+     "microsoft",
+     "office"
+    ],
+    "本组主体词": [
+     "gpt",
+     "chatgpt",
+     "openai"
+    ],
+    "src": "auto"
    }
-  ]
- }
+  },
+  {
+   "id": 3,
+   "code": "gpt-weekly",
+   "name": "GPT 周限号",
+   "品牌词": [
+    "plus"
+   ],
+   "特征词": [
+    "周限",
+    "周额度",
+    "无5小时",
+    "无5h"
+   ],
+   "剔除词": [
+    {
+     "w": "Team",
+     "src": "auto"
+    },
+    {
+     "w": "席位",
+     "src": "auto"
+    },
+    {
+     "w": "教程",
+     "src": "auto"
+    },
+    {
+     "w": "资格",
+     "src": "auto"
+    },
+    {
+     "w": "学生优惠",
+     "src": "auto"
+    },
+    {
+     "w": "不含plus",
+     "src": "auto"
+    },
+    {
+     "w": "非plus",
+     "src": "auto"
+    },
+    {
+     "w": "普通账号",
+     "src": "auto"
+    },
+    {
+     "w": "送plus",
+     "src": "auto"
+    },
+    {
+     "w": "Gemini",
+     "src": "auto"
+    },
+    {
+     "w": "TextPlus",
+     "src": "auto"
+    },
+    {
+     "w": "非成品号",
+     "src": "auto"
+    },
+    {
+     "w": "Notion",
+     "src": "auto"
+    },
+    {
+     "w": "Facebook",
+     "src": "auto"
+    },
+    {
+     "w": "共享",
+     "src": "auto"
+    },
+    {
+     "w": "镜像",
+     "src": "auto"
+    },
+    {
+     "w": "非会员",
+     "src": "auto"
+    },
+    {
+     "w": "有限使用",
+     "src": "auto"
+    },
+    {
+     "w": "chatgpt-api",
+     "src": "auto"
+    },
+    {
+     "w": "微软-chatgpt",
+     "src": "auto"
+    }
+   ],
+   "主体判定": {
+    "别家主体词": [
+     "microsoft",
+     "office"
+    ],
+    "本组主体词": [
+     "gpt",
+     "chatgpt",
+     "openai"
+    ],
+    "src": "auto"
+   }
+  },
+  {
+   "id": 4,
+   "code": "ag-cheapest",
+   "name": "Antigravity 反重力 — 最便宜",
+   "品牌词": [
+    "反重力",
+    "antigravity",
+    "argon 4"
+   ],
+   "特征词": [],
+   "剔除词": [
+    {
+     "w": "不可使用反重力",
+     "src": "auto"
+    },
+    {
+     "w": "不可用反重力",
+     "src": "auto"
+    },
+    {
+     "w": "不包反重力",
+     "src": "auto"
+    },
+    {
+     "w": "不支持反重力",
+     "src": "auto"
+    },
+    {
+     "w": "无反重力",
+     "src": "auto"
+    },
+    {
+     "w": "教程",
+     "src": "auto"
+    },
+    {
+     "w": "盲盒",
+     "src": "auto"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "code": "ag-verified",
+   "name": "Antigravity 反重力 — 已过验证成品号",
+   "品牌词": [
+    "反重力",
+    "antigravity",
+    "argon 4"
+   ],
+   "特征词": [
+    "已过验证",
+    "已经过验证",
+    "已通过验证",
+    "成品号"
+   ],
+   "剔除词": [
+    {
+     "w": "人机验证",
+     "src": "auto"
+    },
+    {
+     "w": "没验证过",
+     "src": "auto"
+    },
+    {
+     "w": "未过验证",
+     "src": "auto"
+    },
+    {
+     "w": "未验证",
+     "src": "auto"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "code": "grok-heavy",
+   "name": "Grok Heavy（SuperGrok Heavy/Ultra）",
+   "品牌词": [
+    "grok",
+    "supergrok"
+   ],
+   "特征词": [
+    "heavy",
+    "ultra",
+    "category:supergrok-heavy"
+   ],
+   "剔除词": [
+    {
+     "w": "号池",
+     "src": "auto"
+    },
+    {
+     "w": "额度",
+     "src": "auto"
+    },
+    {
+     "w": "速刷",
+     "src": "auto"
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "code": "claude",
+   "name": "Claude — 最便宜",
+   "品牌词": [
+    "claude",
+    "克劳德"
+   ],
+   "特征词": [
+    "成品号",
+    "代充",
+    "订阅",
+    "月卡",
+    "会员"
+   ],
+   "剔除词": [
+    {
+     "w": "接码",
+     "src": "auto"
+    },
+    {
+     "w": "接马",
+     "src": "auto"
+    },
+    {
+     "w": "验证码",
+     "src": "auto"
+    },
+    {
+     "w": "短信",
+     "src": "auto"
+    },
+    {
+     "w": "邮箱",
+     "src": "auto"
+    },
+    {
+     "w": "outlook",
+     "src": "auto"
+    },
+    {
+     "w": "hotmail",
+     "src": "auto"
+    },
+    {
+     "w": "令牌",
+     "src": "auto"
+    },
+    {
+     "w": "api",
+     "src": "auto"
+    },
+    {
+     "w": "中转",
+     "src": "auto"
+    },
+    {
+     "w": "号池",
+     "src": "auto"
+    },
+    {
+     "w": "卡密",
+     "src": "auto"
+    },
+    {
+     "w": "镜像",
+     "src": "auto"
+    },
+    {
+     "w": "教程",
+     "src": "auto"
+    },
+    {
+     "w": "方法",
+     "src": "auto"
+    },
+    {
+     "w": "普号",
+     "src": "auto"
+    },
+    {
+     "w": "免费",
+     "src": "auto"
+    },
+    {
+     "w": "free",
+     "src": "auto"
+    },
+    {
+     "w": "白号",
+     "src": "auto"
+    },
+    {
+     "w": "kyc",
+     "src": "auto"
+    },
+    {
+     "w": "速刷",
+     "src": "auto"
+    },
+    {
+     "w": "按量",
+     "src": "auto"
+    },
+    {
+     "w": "余额",
+     "src": "auto"
+    },
+    {
+     "w": "注册号",
+     "src": "auto"
+    },
+    {
+     "w": "拼车",
+     "src": "auto"
+    },
+    {
+     "w": "软件",
+     "src": "auto"
+    },
+    {
+     "w": "窗口",
+     "src": "auto"
+    },
+    {
+     "w": "notion",
+     "src": "auto"
+    },
+    {
+     "w": "cursor",
+     "src": "auto"
+    },
+    {
+     "w": "perplexity",
+     "src": "auto"
+    },
+    {
+     "w": "kling",
+     "src": "auto"
+    },
+    {
+     "w": "防封",
+     "src": "auto"
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "code": "codex-sms",
+   "name": "Codex 接码 — 单次",
+   "品牌词": [
+    "codex",
+    "openai",
+    "gpt"
+   ],
+   "特征词": [
+    "接码",
+    "接马",
+    "短信",
+    "验证码",
+    "收码",
+    "号码",
+    "手机验证"
+   ],
+   "剔除词": [
+    {
+     "w": "成品号",
+     "src": "auto"
+    },
+    {
+     "w": "成品账号",
+     "src": "auto"
+    },
+    {
+     "w": "普号",
+     "src": "auto"
+    },
+    {
+     "w": "除codex",
+     "src": "auto"
+    },
+    {
+     "w": "非codex",
+     "src": "auto"
+    },
+    {
+     "w": "不支持codex",
+     "src": "auto"
+    },
+    {
+     "w": "邮箱",
+     "src": "auto"
+    },
+    {
+     "w": "paypal",
+     "src": "auto"
+    },
+    {
+     "w": "平台",
+     "src": "auto"
+    },
+    {
+     "w": "谷歌账号",
+     "src": "auto"
+    },
+    {
+     "w": "gmail",
+     "src": "auto"
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "code": "muse",
+   "name": "Muse — 最便宜",
+   "品牌词": [
+    "muse"
+   ],
+   "特征词": [
+    "成品号",
+    "成品账号",
+    "账号",
+    "帐号"
+   ],
+   "剔除词": [
+    {
+     "w": "接码",
+     "src": "auto"
+    },
+    {
+     "w": "接马",
+     "src": "auto"
+    },
+    {
+     "w": "短信",
+     "src": "auto"
+    },
+    {
+     "w": "验证码",
+     "src": "auto"
+    },
+    {
+     "w": "cdk",
+     "src": "auto"
+    },
+    {
+     "w": "自助",
+     "src": "auto"
+    },
+    {
+     "w": "刷满",
+     "src": "auto"
+    },
+    {
+     "w": "刷量",
+     "src": "auto"
+    },
+    {
+     "w": "visa",
+     "src": "auto"
+    },
+    {
+     "w": "虚拟卡",
+     "src": "auto"
+    },
+    {
+     "w": "实体卡",
+     "src": "auto"
+    },
+    {
+     "w": "api",
+     "src": "auto"
+    },
+    {
+     "w": "中转",
+     "src": "auto"
+    },
+    {
+     "w": "教程",
+     "src": "auto"
+    },
+    {
+     "w": "方法",
+     "src": "auto"
+    },
+    {
+     "w": "邀请码",
+     "src": "auto"
+    },
+    {
+     "w": "下线",
+     "src": "auto"
+    },
+    {
+     "w": "代理价",
+     "src": "auto"
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "code": "vcc",
+   "name": "虚拟卡 — 最便宜",
+   "品牌词": [
+    "虚拟卡",
+    "0刀卡",
+    "category:vcc"
+   ],
+   "特征词": [
+    "卡",
+    "visa",
+    "master",
+    "万事达"
+   ],
+   "剔除词": [
+    {
+     "w": "实体卡",
+     "src": "auto"
+    },
+    {
+     "w": "接码",
+     "src": "auto"
+    },
+    {
+     "w": "接马",
+     "src": "auto"
+    },
+    {
+     "w": "短信",
+     "src": "auto"
+    },
+    {
+     "w": "教程",
+     "src": "auto"
+    },
+    {
+     "w": "方法",
+     "src": "auto"
+    },
+    {
+     "w": "测试商品",
+     "src": "auto"
+    },
+    {
+     "w": "虚假",
+     "src": "auto"
+    },
+    {
+     "w": "充值卡",
+     "src": "auto"
+    },
+    {
+     "w": "礼品卡",
+     "src": "auto"
+    },
+    {
+     "w": "兑换卡",
+     "src": "auto"
+    },
+    {
+     "w": "渠道推荐",
+     "src": "auto"
+    },
+    {
+     "w": "渠道介绍",
+     "src": "auto"
+    }
+   ]
+  }
+ ],
+ "人工标注": [
+  {
+   "url": "https://www.16688.com.cn/goods/G16373593",
+   "group": [
+    1,
+    2,
+    3
+   ],
+   "判定": "排除",
+   "src": "manual",
+   "备注": "2026-12-22 示范:2.2元自营 Microsoft Office 365 Plus 独享账号误入GPT组,人工标注排除"
+  },
+  {
+   "url": "https://www.aiyu.store/item/489",
+   "group": [
+    1,
+    2,
+    3
+   ],
+   "判定": "排除",
+   "src": "manual",
+   "备注": "Microsoft Office 365 plus 成品账号-12个月,同类误入一并标注"
+  }
+ ]
 }
