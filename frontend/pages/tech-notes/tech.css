@@ -36,7 +36,7 @@ button{font-family:inherit;cursor:pointer}
 .brand svg{flex:none}
 .topnav{display:flex;gap:4px;margin-left:8px;overflow-x:auto;scrollbar-width:none;min-width:0}
 .topnav::-webkit-scrollbar{display:none}
-.topnav a{padding:8px 14px;border-radius:999px;font-size:14px;color:var(--t60);min-height:40px;display:inline-flex;align-items:center;white-space:nowrap;flex:none}
+.topnav a{padding:6px 14px;border-radius:999px;font-size:14px;color:var(--t60);min-height:36px;display:inline-flex;align-items:center;white-space:nowrap;flex:none}
 .topnav a.on{color:var(--t100);background:color-mix(in srgb,var(--bg) 55%,var(--card3))}
 .topbar .sp{flex:1}
 .count-badge{
@@ -55,7 +55,7 @@ button{font-family:inherit;cursor:pointer}
 .chip{
   font-family:var(--sans);font-size:12.5px;color:var(--orange);line-height:1.5;
   background:var(--card2);border:1px solid rgba(255,159,10,.45);
-  padding:4px 8px;border-radius:8px;white-space:nowrap;
+  padding:4px 10px;border-radius:8px;display:inline-flex;align-items:center;min-height:28px;white-space:nowrap;
 }
 .chip.gray{color:var(--t60);border-color:var(--line)}
 
@@ -67,14 +67,14 @@ button{font-family:inherit;cursor:pointer}
 .filterbar::-webkit-scrollbar{display:none}
 .fbtn{
   flex:none;border:1px solid var(--line);background:var(--card);color:var(--t60);
-  font-size:14px;padding:8px 16px;border-radius:999px;min-height:40px;
+  font-size:14px;padding:6px 14px;border-radius:999px;min-height:36px;display:inline-flex;align-items:center;
 }
 .fbtn.on{color:var(--bg);background:var(--t100);border-color:var(--t100);font-weight:700}
 .searchbox{position:relative;margin-bottom:8px}
 .searchbox svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);pointer-events:none}
 .searchbox input{
   width:100%;background:var(--card2);border:1px solid var(--line);border-radius:12px;
-  color:var(--t100);font-size:15px;padding:13px 14px 13px 42px;outline:none;font-family:inherit;min-height:48px;
+  color:var(--t100);font-size:15px;padding:10px 14px 10px 42px;outline:none;font-family:inherit;min-height:42px;
 }
 .searchbox input:focus{border-color:rgba(255,159,10,.6)}
 .searchbox input::placeholder{color:var(--t30)}
@@ -139,7 +139,7 @@ footer.site .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
 .doc-head{padding:16px 0 6px}
 .backlink{
   display:inline-flex;align-items:center;gap:6px;color:var(--t60);font-size:14px;
-  padding:8px 4px;min-height:40px;background:none;border:none;
+  padding:6px 4px;min-height:36px;background:none;border:none;
 }
 .backlink:active{color:var(--t100)}
 .doc-head h1{font-size:clamp(30px,5.4vw,50px);line-height:1.18;font-weight:900;margin:10px 0 16px}
@@ -159,7 +159,7 @@ section.blk h2{
   padding-left:14px;border-left:4px solid var(--blue);
 }
 section.blk p{color:var(--t60);font-size:15.5px;margin:0 0 14px}
-section.blk a{display:inline-flex;align-items:center;min-height:40px}
+section.blk a{display:inline-flex;align-items:center}
 section.blk p b,section.blk li b{color:var(--t100)}
 section.blk ul{margin:0 0 14px;padding-left:20px;color:var(--t60);font-size:15.5px}
 section.blk li{margin-bottom:7px}
@@ -222,7 +222,7 @@ code.inl{font-family:var(--mono);font-size:.88em;color:var(--orange);background:
 .doc-foot-nav{margin:44px 0 10px;display:flex;gap:10px;flex-wrap:wrap}
 .doc-foot-nav button{
   border:1px solid var(--line);background:var(--card);color:var(--t100);
-  border-radius:999px;padding:10px 18px;font-size:14px;min-height:42px;
+  border-radius:999px;padding:6px 14px;font-size:14px;min-height:36px;display:inline-flex;align-items:center;
 }
 /* ---- 图三：阶梯时间轴 ---- */
 .staircard{background:linear-gradient(180deg,#0b1e3a,#081426);border:1px solid rgba(64,156,255,.25);border-radius:14px;padding:18px 16px 14px;margin:0 0 14px;overflow:hidden}
@@ -306,7 +306,7 @@ code.inl{font-family:var(--mono);font-size:.88em;color:var(--orange);background:
   .topbar-in{padding:16px 18px 8px;gap:8px 10px;flex-wrap:wrap;height:auto;min-height:58px}
   .brand{flex:none}
   .topnav{order:10;flex:1 1 100%;margin-left:0}
-  .topnav a{padding:8px 10px}
+  .topnav a{padding:6px 10px}
   .wrap{padding:0 14px}
   .hero{padding:16px 0 4px}
   .shelf{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 14px}
@@ -379,6 +379,6 @@ html[data-mode="black"] .swatch-item.active,html[data-mode="black"] .swatch-item
 #themeBtn svg{width:19px;height:19px;display:block}
 /* 长按禁原生复制面板（ken 定版）：控件层全局——按钮/胶囊/药丸/页签/卡片一律，正文与输入框不列 */
 a,button,[role="button"],.chip,.theme-popover-panel,.swatch-item{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
-section.blk a.src-link{display:flex;width:fit-content;max-width:100%;align-items:center;gap:10px;margin:8px 0;padding:11px 14px;background:var(--card2);border:1px solid var(--line);border-radius:12px;color:var(--t100);font-size:14.5px;line-height:1.45}
+section.blk a.src-link{display:flex;width:fit-content;max-width:100%;align-items:center;gap:10px;margin:8px 0;padding:8px 12px;background:var(--card2);border:1px solid var(--line);border-radius:12px;color:var(--t100);font-size:14px;line-height:1.45}
 .src-link svg{flex:none;display:block}
 .src-link span{word-break:break-all}
