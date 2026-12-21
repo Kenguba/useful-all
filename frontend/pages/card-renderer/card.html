@@ -17,8 +17,9 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;just
 .band-top{top:0}
 .band-bot{bottom:0;padding-bottom:18px}
 .title-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;text-shadow:0 2px 8px rgba(0,0,0,.65)}
-.card-title{font-size:18px;font-weight:700;letter-spacing:.2px;color:#111}
-.phonetic,.meaning{align-self:flex-start;padding:4px 10px;border-radius:10px;background:linear-gradient(135deg,rgba(255,255,255,.38),rgba(255,255,255,.10) 45%,rgba(15,23,42,var(--pill-alpha,.35)));backdrop-filter:blur(var(--pill-blur,3px)) saturate(190%) url(#liquid);-webkit-backdrop-filter:blur(var(--pill-blur,3px)) saturate(190%);border:1px solid rgba(255,255,255,var(--pill-border,.55));box-shadow:inset 0 1px 1px rgba(255,255,255,.75),0 6px 18px rgba(0,0,0,.22);text-shadow:0 1px 4px rgba(0,0,0,.5);font-size:12px;color:#fff}
+.card-title{font-size:18px;font-weight:700;letter-spacing:.2px;color:#fff}
+.grid .card-title{color:#0f172a}
+.phonetic,.meaning,.clear-fab{align-self:flex-start;padding:4px 10px;border-radius:10px;background:linear-gradient(135deg,rgba(255,255,255,.38),rgba(255,255,255,.10) 45%,rgba(15,23,42,var(--pill-alpha,.35)));backdrop-filter:blur(var(--pill-blur,3px)) saturate(190%) url(#liquid);-webkit-backdrop-filter:blur(var(--pill-blur,3px)) saturate(190%);border:1px solid rgba(255,255,255,var(--pill-border,.55));box-shadow:inset 0 1px 1px rgba(255,255,255,.75),0 6px 18px rgba(0,0,0,.22);text-shadow:0 1px 4px rgba(0,0,0,.5);font-size:12px;color:#fff}
 .meaning{font-size:13px}
 .sentence{padding:8px 12px;border-radius:10px;background:rgba(0,0,0,.8);font-size:12.5px;line-height:1.45;color:#fff;backdrop-filter:blur(4px)}
 /* Unified compact pill across Hidden / Tap & keep / Show all */
@@ -29,7 +30,7 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;just
 .btn{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#e5e7eb;font-size:12px;font-weight:600;padding:6px 11px;border-radius:999px;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
 .btn.active{background:#2563eb;border-color:#60a5fa;color:#fff}
 .btn.heat.active{background:#d97706;border-color:#fbbf24;color:#fff}
-.clear-fab{position:absolute;right:12px;top:12px;z-index:20;border:1px solid rgba(248,113,113,.55);background:rgba(127,29,29,.88);color:#fee2e2;font-size:12px;font-weight:600;padding:7px 14px;border-radius:999px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.4);backdrop-filter:blur(6px)}
+.clear-fab{position:absolute;right:12px;top:12px;z-index:20;font-weight:600;padding:7px 14px;border-radius:999px;cursor:pointer}
 .clear-fab.hidden{display:none}
 .err-tip{position:absolute;left:16px;right:16px;top:50%;transform:translateY(-50%);z-index:6;padding:10px 14px;border-radius:10px;background:rgba(0,0,0,.7);color:#fecaca;font-size:12.5px;text-align:center;display:none}
 .err-tip.show{display:block}
@@ -37,11 +38,9 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;just
 *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 html,body{overflow:hidden;height:100dvh;overscroll-behavior:none}
 
-body[data-glass="eg"] :is(.pill,.phonetic,.meaning){background:rgba(15,23,42,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.14);box-shadow:0 12px 24px -4px rgba(0,0,0,.45);color:#f8fafc;text-shadow:none}
-body[data-glass="clear"] :is(.pill,.phonetic,.meaning){background:rgba(15,23,42,.18);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);border:1px solid rgba(255,255,255,.25);box-shadow:none}
+body[data-glass="eg"] :is(.pill,.phonetic,.meaning,.clear-fab){background:rgba(15,23,42,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.14);box-shadow:0 12px 24px -4px rgba(0,0,0,.45);color:#f8fafc;text-shadow:none}
+body[data-glass="clear"] :is(.pill,.phonetic,.meaning,.clear-fab){background:rgba(15,23,42,.18);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);border:1px solid rgba(255,255,255,.25);box-shadow:none}
 .grid .title-row{text-shadow:none}
-.grid :is(.pill,.phonetic,.meaning){background:linear-gradient(135deg,rgba(255,255,255,.76),rgba(255,255,255,.44));color:#0f172a;text-shadow:none;border-color:rgba(15,23,42,.12);box-shadow:inset 0 1px 1px rgba(255,255,255,.9),0 4px 14px rgba(15,23,42,.10)}
-body.grid[data-glass="clear"] :is(.pill,.phonetic,.meaning){background:rgba(255,255,255,.30);color:#0f172a;text-shadow:none;border-color:rgba(15,23,42,.10);box-shadow:none}
 .grid .pill{transform:translate(-50%,-50%);white-space:pre;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:14px;font-size:12px;letter-spacing:-.2px;padding:6px 10px;line-height:1.25}
 .grid .pill .zh{display:block;font-size:calc(1em - 1px)}
 </style>
@@ -89,7 +88,7 @@ body.grid[data-glass="clear"] :is(.pill,.phonetic,.meaning){background:rgba(255,
 </div>
 <script>
 const SCENE = new URLSearchParams(location.search).get("scene") || "market";
-const DATA_URL = "json/" + SCENE + ".json?v=data14";
+const DATA_URL = "json/" + SCENE + ".json?v=data15";
 
 const state = {
   data: null,
@@ -469,7 +468,7 @@ async function init() {
     document.getElementById("cardPhonetic").textContent = data.card.phonetic;
     document.getElementById("cardMeaning").textContent = data.card.shortMeaning;
     document.getElementById("cardSentence").textContent = data.card.coreSentence;
-    mainImg.src = data.image + "?v=data14"; document.title = data.card.title; document.body.classList.toggle("grid", data.layout && data.layout.type === "grid");
+    mainImg.src = data.image + "?v=data15"; document.title = data.card.title; document.body.classList.toggle("grid", data.layout && data.layout.type === "grid");
     mainImg.alt = data.card.title;
     renderHeatmap();
     renderPills();
