@@ -228,17 +228,16 @@
     border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-size:15px;
   }
   .mnemonic .callout-t{font-weight:700;display:block;margin-bottom:4px;font-size:13px;letter-spacing:.14em;color:var(--accent)}
-  .source-box{
+  /* 文末来源链接块（全站定版：frontend/规范/视觉与排版.md「文章文末来源链接块」）：来源成一个板块，每链独自一行一块，块间与来源文字段到第一块均 8px，共用样式只此一处 */
+  .src-box{
     margin:26px 0 8px;padding:16px;border:1px solid var(--line);border-radius:var(--radius);
-    background:var(--surface);display:flex;gap:14px;align-items:center;flex-wrap:wrap;
+    background:var(--surface);
   }
-  .source-box .sb-t{font-weight:700;font-size:14.5px}
-  .source-box .sb-s{font-size:13px;color:var(--ink-2)}
-  .source-link{
-    margin-left:auto;display:inline-flex;align-items:center;gap:8px;text-decoration:none;
-    background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 18px;font-weight:700;font-size:14.5px;min-height:44px;
-  }
-  .source-link svg{width:16px;height:16px}
+  .src-box .sb-t{font-weight:700;font-size:14.5px}
+  .src-box .sb-s{font-size:13px;color:var(--ink-2)}
+  a.src-link{display:flex;width:fit-content;max-width:100%;align-items:center;gap:10px;margin:8px 0;padding:11px 14px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;color:var(--ink);font-size:14.5px;line-height:1.45;text-decoration:none}
+  .src-link svg{flex:none;display:block}
+  .src-link span{word-break:break-all}
   .next-bar{display:flex;gap:10px;padding:22px 0 44px;flex-wrap:wrap}
   .next-btn{
     flex:1;min-width:200px;display:flex;align-items:center;gap:10px;text-align:left;
@@ -256,7 +255,6 @@
     .book-cover{height:204px}
     .book-title{font-size:17px}
     .params th{width:40%}
-    .source-link{margin-left:0;width:100%;justify-content:center}
     .count-chip{display:none}
   }
   @media (prefers-reduced-motion:reduce){
@@ -1637,6 +1635,13 @@ function sectionHTML(sec) {
   return h;
 }
 
+/* 文末来源链接块渲染（全站定版）：按域名识别平台 logo，数据只存出处说明与 url，禁止逐篇自创样式 */
+var SRC_ICONS = { douyin: "<svg width='22' height='22' viewBox='0 0 24 24' aria-label='抖音'><rect width='24' height='24' rx='6' fill='#000'/><g fill='#25F4EE' transform='translate(-.9,.7)'><circle cx='9' cy='15.5' r='3.1'/><rect x='11.3' y='4.5' width='2' height='11'/><path d='M13.3 4.5q5 .8 4.7 5-1.9-2.7-4.7-2.7z'/></g><g fill='#FE2C55' transform='translate(.9,-.7)'><circle cx='9' cy='15.5' r='3.1'/><rect x='11.3' y='4.5' width='2' height='11'/><path d='M13.3 4.5q5 .8 4.7 5-1.9-2.7-4.7-2.7z'/></g><g fill='#fff'><circle cx='9' cy='15.5' r='3.1'/><rect x='11.3' y='4.5' width='2' height='11'/><path d='M13.3 4.5q5 .8 4.7 5-1.9-2.7-4.7-2.7z'/></g></svg>", bilibili: "<svg width='22' height='22' viewBox='0 0 24 24' aria-label='B站'><rect width='24' height='24' rx='6' fill='#FB7299'/><path d='M7 5.5 10.5 9M17 5.5 13.5 9' stroke='#fff' stroke-width='1.7' stroke-linecap='round'/><rect x='4' y='9' width='16' height='10.5' rx='2.5' fill='none' stroke='#fff' stroke-width='1.7'/><circle cx='9' cy='13.8' r='1.15' fill='#fff'/><circle cx='15' cy='13.8' r='1.15' fill='#fff'/><path d='M9.5 16.8q2.5 1.4 5 0' fill='none' stroke='#fff' stroke-width='1.5' stroke-linecap='round'/></svg>", youtube: "<svg width='22' height='22' viewBox='0 0 24 24' aria-label='YouTube'><rect width='24' height='24' rx='6' fill='#FF0000'/><path d='M10 8.2v7.6L16.4 12z' fill='#fff'/></svg>", github: "<svg width='22' height='22' viewBox='0 0 24 24' aria-label='GitHub'><rect width='24' height='24' rx='6' fill='#111'/><path fill='#fff' d='M7.2 18.4v-4.1c-1.5-.8-2.3-2.2-1.7-4.2L4.7 6.4l3 1.5a7.4 7.4 0 0 1 8.6 0l3-1.5-.8 3.7c.6 2-.2 3.4-1.7 4.2v4.1h-2.6v-3.5H9.8v3.5z'/></svg>", x: "<svg width='22' height='22' viewBox='0 0 24 24' aria-label='X'><rect width='24' height='24' rx='6' fill='#000'/><path d='M6.5 5.5l11 13M17.5 5.5l-11 13' stroke='#fff' stroke-width='2.4' stroke-linecap='round'/></svg>", other: "<svg width='22' height='22' viewBox='0 0 24 24' aria-label='外部链接'><rect width='24' height='24' rx='6' fill='#6B7280'/><path d='M9.5 14.5l5-5M10.5 7h6.5v6.5' fill='none' stroke='#fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>" };
+function srcIcon(url){ if(/douyin\.com/.test(url)) return SRC_ICONS.douyin; if(/bilibili\.com/.test(url)) return SRC_ICONS.bilibili; if(/youtube\.com|youtu\.be/.test(url)) return SRC_ICONS.youtube; if(/github\.com/.test(url)) return SRC_ICONS.github; if(/\/\/(www\.)?(x|twitter)\.com/.test(url)) return SRC_ICONS.x; return SRC_ICONS.other; }
+function srcLinkHTML(url, text) {
+  return '<a class="src-link" href="' + url + '" target="_blank" rel="noopener noreferrer">' + srcIcon(url) + '<span>' + text + '</span></a>';
+}
+
 function renderArticle(i) {
   var a = ARTICLES[i];
   var h = '';
@@ -1672,9 +1677,9 @@ function renderArticle(i) {
 
   if (a.douyin) {
     var url = "https://www.douyin.com/video/" + a.douyin;
-    h += '<div class="source-box"><div><div class="sb-t">原片出处</div>' +
-      '<div class="sb-s">' + esc(a.author) + ' · 抖音视频 ' + esc(a.douyin) + '</div></div>' +
-      '<a class="source-link" href="' + url + '" target="_blank" rel="noopener noreferrer">打开原片 ' + ICON_LINK + '</a></div>';
+    h += '<section class="src-box"><div class="sb-t">原片出处</div>' +
+      '<div class="sb-s">' + esc(a.author) + ' · 抖音视频 ' + esc(a.douyin) + '</div>' +
+      srcLinkHTML(url, '打开原片 ' + url.replace(/^https:\/\//, '')) + '</section>';
   }
   if (a.backup) {
     h += '<a href="' + a.backup + '" style="display:none" aria-hidden="true"></a>';
@@ -1686,9 +1691,9 @@ function renderArticle(i) {
   }
 
   if (a.source) {
-    h += '<div class="source-box"><div><div class="sb-t">出处</div>' +
-      '<div class="sb-s">' + esc(a.source.note) + '</div></div>' +
-      '<a class="source-link" href="' + a.source.url + '" target="_blank" rel="noopener noreferrer">打开出处 ' + ICON_LINK + '</a></div>';
+    h += '<section class="src-box"><div class="sb-t">出处</div>' +
+      '<div class="sb-s">' + esc(a.source.note) + '</div>' +
+      srcLinkHTML(a.source.url, '打开出处 ' + a.source.url.replace(/^https:\/\//, '')) + '</section>';
   }
 
   $("#articleRoot").innerHTML = h;
