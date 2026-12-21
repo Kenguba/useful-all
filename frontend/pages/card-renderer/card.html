@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>英语use</title>
+<title>英语aaa</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#111418;color:#f5f7fa;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:12px;gap:10px}
@@ -18,8 +18,8 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;just
 .band-bot{bottom:0;padding-bottom:18px}
 .title-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;text-shadow:0 2px 8px rgba(0,0,0,.65)}
 .card-title{font-size:18px;font-weight:700;letter-spacing:.2px;color:#111}
-.phonetic{align-self:flex-start;padding:4px 10px;border-radius:8px;background:rgba(15,23,42,calc(var(--pill-alpha,.35) + .3));backdrop-filter:blur(var(--pill-blur,3px)) saturate(190%) url(#liquid);border:1px solid rgba(255,255,255,var(--pill-border,.55));text-shadow:0 1px 4px rgba(0,0,0,.5);font-size:12px;color:#fff}
-.meaning{align-self:flex-start;padding:4px 10px;border-radius:8px;background:rgba(15,23,42,calc(var(--pill-alpha,.35) + .3));backdrop-filter:blur(var(--pill-blur,3px)) saturate(190%) url(#liquid);border:1px solid rgba(255,255,255,var(--pill-border,.55));text-shadow:0 1px 4px rgba(0,0,0,.5);font-size:13px;color:#fff}
+.phonetic,.meaning{align-self:flex-start;padding:4px 10px;border-radius:10px;background:linear-gradient(135deg,rgba(255,255,255,.38),rgba(255,255,255,.10) 45%,rgba(15,23,42,var(--pill-alpha,.35)));backdrop-filter:blur(var(--pill-blur,3px)) saturate(190%) url(#liquid);-webkit-backdrop-filter:blur(var(--pill-blur,3px)) saturate(190%);border:1px solid rgba(255,255,255,var(--pill-border,.55));box-shadow:inset 0 1px 1px rgba(255,255,255,.75),0 6px 18px rgba(0,0,0,.22);text-shadow:0 1px 4px rgba(0,0,0,.5);font-size:12px;color:#fff}
+.meaning{font-size:13px}
 .sentence{padding:8px 12px;border-radius:10px;background:rgba(0,0,0,.8);font-size:12.5px;line-height:1.45;color:#fff;backdrop-filter:blur(4px)}
 /* Unified compact pill across Hidden / Tap & keep / Show all */
 .pill{position:absolute;transform:translate(-50%,-50%);padding:3px 8px;border-radius:999px;background:linear-gradient(135deg,rgba(255,255,255,.38),rgba(255,255,255,.10) 45%,rgba(15,23,42,var(--pill-alpha,.35)));backdrop-filter:blur(var(--pill-blur,3px)) saturate(190%) url(#liquid);-webkit-backdrop-filter:blur(var(--pill-blur,3px)) saturate(190%);color:#fff;font-size:12px;font-weight:600;line-height:1.2;white-space:nowrap;border:1px solid rgba(255,255,255,var(--pill-border,.55));box-shadow:inset 0 1px 1px rgba(255,255,255,.75),inset 0 -6px 12px rgba(255,255,255,.16),inset 6px 0 12px rgba(255,255,255,.12),0 10px 28px rgba(0,0,0,.30);text-shadow:0 1px 4px rgba(0,0,0,.50);pointer-events:auto;transition:left .14s ease,top .14s ease,opacity .14s ease}
@@ -37,9 +37,12 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;just
 *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 html,body{overflow:hidden;height:100dvh;overscroll-behavior:none}
 
-body[data-glass="eg"] .pill{background:rgba(15,23,42,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.12);box-shadow:0 20px 25px -5px rgba(0,0,0,.5)}
-body[data-glass="clear"] .pill{background:rgba(15,23,42,.18);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);border:1px solid rgba(255,255,255,.25);box-shadow:none}
-.grid .pill{transform:translate(-50%,-50%);white-space:pre;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:14px;font-size:12px;letter-spacing:-.2px;padding:6px 10px;max-width:23.5%;line-height:1.25}
+body[data-glass="eg"] :is(.pill,.phonetic,.meaning){background:rgba(15,23,42,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.14);box-shadow:0 12px 24px -4px rgba(0,0,0,.45);color:#f8fafc;text-shadow:none}
+body[data-glass="clear"] :is(.pill,.phonetic,.meaning){background:rgba(15,23,42,.18);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);border:1px solid rgba(255,255,255,.25);box-shadow:none}
+.grid .title-row{text-shadow:none}
+.grid :is(.pill,.phonetic,.meaning){background:linear-gradient(135deg,rgba(255,255,255,.76),rgba(255,255,255,.44));color:#0f172a;text-shadow:none;border-color:rgba(15,23,42,.12);box-shadow:inset 0 1px 1px rgba(255,255,255,.9),0 4px 14px rgba(15,23,42,.10)}
+body.grid[data-glass="clear"] :is(.pill,.phonetic,.meaning){background:rgba(255,255,255,.30);color:#0f172a;text-shadow:none;border-color:rgba(15,23,42,.10);box-shadow:none}
+.grid .pill{transform:translate(-50%,-50%);white-space:pre;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:14px;font-size:12px;letter-spacing:-.2px;padding:6px 10px;line-height:1.25}
 .grid .pill .zh{display:block;font-size:calc(1em - 1px)}
 </style>
 </head>
@@ -86,7 +89,7 @@ body[data-glass="clear"] .pill{background:rgba(15,23,42,.18);backdrop-filter:blu
 </div>
 <script>
 const SCENE = new URLSearchParams(location.search).get("scene") || "market";
-const DATA_URL = "json/" + SCENE + ".json?v=data13";
+const DATA_URL = "json/" + SCENE + ".json?v=data14";
 
 const state = {
   data: null,
@@ -200,7 +203,7 @@ function placePills(entries, avoidCollisions) {
       el.appendChild(sp);
     }
     pillLayer.appendChild(el);
-    if (state.data.layout && state.data.layout.type === "grid" && e.it) { e = {...e, ax: e.it.labelCell ? e.it.labelCell.x + e.it.labelCell.w / 2 : e.it.x + e.it.w / 2, ay: e.it.labelCell ? e.it.labelCell.y + e.it.labelCell.h / 2 : e.it.y + e.it.h + 2.2}; const maxW = W * (e.it.labelCell ? e.it.labelCell.w / 100 - 0.015 : 0.235); if (el.scrollWidth > maxW) { el.style.width = maxW + "px"; let fs = 12; while (el.scrollWidth > maxW && fs > 6) { fs -= 0.5; el.style.fontSize = fs + "px"; } } }
+    if (state.data.layout && state.data.layout.type === "grid" && e.it) { const lc = e.it.labelCell, cols = state.data.layout.cols || 4; e = {...e, ax: lc ? lc.x + lc.w / 2 : e.it.x + e.it.w / 2, ay: lc ? lc.y + lc.h / 2 : e.it.y + e.it.h + 2.2}; const maxW = W * ((lc ? lc.w : 100 / cols) / 100 - 0.015); let fs = 12; while (el.scrollWidth > maxW && fs > 6) { fs -= 0.5; el.style.fontSize = fs + "px"; } }
     const bw = el.offsetWidth || 64;
     const bh = el.offsetHeight || 24;
     let x = (e.ax / 100) * W;
@@ -466,7 +469,7 @@ async function init() {
     document.getElementById("cardPhonetic").textContent = data.card.phonetic;
     document.getElementById("cardMeaning").textContent = data.card.shortMeaning;
     document.getElementById("cardSentence").textContent = data.card.coreSentence;
-    mainImg.src = data.image + "?v=data13"; document.title = data.card.title; document.body.classList.toggle("grid", data.layout && data.layout.type === "grid");
+    mainImg.src = data.image + "?v=data14"; document.title = data.card.title; document.body.classList.toggle("grid", data.layout && data.layout.type === "grid");
     mainImg.alt = data.card.title;
     renderHeatmap();
     renderPills();
