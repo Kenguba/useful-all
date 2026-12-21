@@ -220,6 +220,7 @@ def scan_repo(repo_name, repo_dir, fetch_git=False, working_tree=False):
     )
 
     broken_links = []
+    collateral_links = []
     stub_diffs = []
     real_diffs = []
     legacy_shared_diffs = []
@@ -274,6 +275,14 @@ def scan_repo(repo_name, repo_dir, fetch_git=False, working_tree=False):
         # 死链与引用收集
         seen_in_file = set()
         is_arch = rel.startswith("文档/删除归档/")
+        chk_col = ("/" in rel and "删除归档/" not in rel and not rel.startswith((".agents/skills/", "common/")) and "motion/packs/" not in rel)
+        def _chk_col(k, p):
+            if not chk_col or p.startswith("..") or p.lower().endswith((".png",".jpg",".jpeg",".gif",".webp",".svg")): return
+            if not (p.endswith(".md") or "/规范" in p or "/docs" in p or p.startswith(("规范/","docs/","文档/"))): return
+            sd, td = [x for x in os.path.dirname(rel).split("/") if x], [x for x in os.path.dirname(p).split("/") if x]
+            lp = lambda d: d[:-2] if len(d)>1 and d[-2]=="规范" else (d[:-1] if d and d[-1]=="规范" else d)
+            sp, tp = lp(sd), lp(td)
+            if td and not (sp==tp or tp[:len(sp)]==sp or sp[:len(tp)]==tp): collateral_links.append({"from": rel, "kind": k, "target": p})
         for m in MD_LINK_RE.finditer(txt):
             if is_arch: break
             target = m.group(1)
@@ -281,6 +290,7 @@ def scan_repo(repo_name, repo_dir, fetch_git=False, working_tree=False):
                 continue
             resolved = os.path.normpath(os.path.join(os.path.dirname(rel), target))
             referenced_in_scope.add(resolved.rstrip("/"))
+            _chk_col("mdlink", resolved.rstrip("/"))
             if resolved.startswith("../") or (resolved not in all_paths and resolved not in all_dirs and (resolved + "/") not in all_dirs):
                 key = ("mdlink", target, resolved)
                 if key not in seen_in_file:
@@ -292,6 +302,7 @@ def scan_repo(repo_name, repo_dir, fetch_git=False, working_tree=False):
             if "<" in target or ">" in target:
                 continue
             referenced_in_scope.add(target.rstrip("/"))
+            _chk_col("tick", target.rstrip("/"))
             if target not in all_paths and target not in all_dirs and not (target.startswith("frontend/") and "game" in repo_name):
                 # 排除指向仓根 README/AGENTS 被当做示例词的情形（如 `style.md` 若真不存在仍报）
                 key = ("tick", target, target)
@@ -395,6 +406,7 @@ def scan_repo(repo_name, repo_dir, fetch_git=False, working_tree=False):
         "storage_dir_spec_violations": storage_dir_spec_violations,
         "project_spec_router_issues": project_spec_router_issues,
         "router_sync_issues": router_sync_issues,
+        "collateral_links": collateral_links,
         "spec_versions": spec_versions,
         "unfetched": unfetched,
         "file_hashes": file_hashes,
@@ -476,6 +488,7 @@ def main():
         "storage_dir_spec_violations": sum(len(r["storage_dir_spec_violations"]) for r in results),
         "project_spec_router_issues": sum(len(r["project_spec_router_issues"]) for r in results),
         "router_sync_issues": sum(len(r["router_sync_issues"]) for r in results),
+        "collateral_links": sum(len(r["collateral_links"]) for r in results),
         "unfetched": sum(len(r["unfetched"]) for r in results),
         "drifts": len(drifts),
         "synced": len(synced),
@@ -510,6 +523,7 @@ def main():
         + totals["storage_dir_spec_violations"]
         + totals["project_spec_router_issues"]
         + totals["router_sync_issues"]
+        + totals["collateral_links"]
     )
     if args.strict and error_count > 0:
         sys.exit(1)
