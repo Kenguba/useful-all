@@ -626,7 +626,7 @@ function renderShelf(){
 function renderHome(){ renderFilters(); renderShelf(); }
 
 /* ---------- 阅读页渲染 ---------- */
-/* 来源链接排版（规范：frontend/规范/资源的来源备份.md 三）：独自一行一块，左侧平台 logo 图标不写文字标签，按域名识别 */
+/* 来源链接排版（规范：frontend/pages/tech-notes/规范/来源链接排版.md；上层：frontend/规范/资源的来源备份.md 三）：独自一行一块，左侧平台 logo 图标不写文字标签，按域名识别 */
 var SRC_ICONS = { douyin: "<svg width='22' height='22' viewBox='0 0 24 24' aria-label='抖音'><rect width='24' height='24' rx='6' fill='#000'/><g fill='#25F4EE' transform='translate(-.9,.7)'><circle cx='9' cy='15.5' r='3.1'/><rect x='11.3' y='4.5' width='2' height='11'/><path d='M13.3 4.5q5 .8 4.7 5-1.9-2.7-4.7-2.7z'/></g><g fill='#FE2C55' transform='translate(.9,-.7)'><circle cx='9' cy='15.5' r='3.1'/><rect x='11.3' y='4.5' width='2' height='11'/><path d='M13.3 4.5q5 .8 4.7 5-1.9-2.7-4.7-2.7z'/></g><g fill='#fff'><circle cx='9' cy='15.5' r='3.1'/><rect x='11.3' y='4.5' width='2' height='11'/><path d='M13.3 4.5q5 .8 4.7 5-1.9-2.7-4.7-2.7z'/></g></svg>", bilibili: "<svg width='22' height='22' viewBox='0 0 24 24' aria-label='B站'><rect width='24' height='24' rx='6' fill='#FB7299'/><path d='M7 5.5 10.5 9M17 5.5 13.5 9' stroke='#fff' stroke-width='1.7' stroke-linecap='round'/><rect x='4' y='9' width='16' height='10.5' rx='2.5' fill='none' stroke='#fff' stroke-width='1.7'/><circle cx='9' cy='13.8' r='1.15' fill='#fff'/><circle cx='15' cy='13.8' r='1.15' fill='#fff'/><path d='M9.5 16.8q2.5 1.4 5 0' fill='none' stroke='#fff' stroke-width='1.5' stroke-linecap='round'/></svg>" };
 function srcLinks(html){
   return html.replace(/(?:<br>\s*)?(?:抖音|B\s*站)?\s*<a href="(https:\/\/(?:v\.douyin\.com|www\.douyin\.com|www\.bilibili\.com)[^"]*)">([^<]*)<\/a>/g, function(m, url, text){
