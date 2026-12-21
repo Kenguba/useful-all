@@ -40,7 +40,7 @@ html,body{overflow:hidden;height:100dvh;overscroll-behavior:none}
 body[data-glass="eg"] :is(.pill,.phonetic,.meaning,.clear-fab){background:rgba(15,23,42,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.14);box-shadow:0 12px 24px -4px rgba(0,0,0,.45);color:#f8fafc;text-shadow:none}
 body[data-glass="clear"] :is(.pill,.phonetic,.meaning,.clear-fab){background:rgba(15,23,42,.18);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);border:1px solid rgba(255,255,255,.25);box-shadow:none}
 .grid .title-row{text-shadow:none}
-.grid .pill{transform:translate(-50%,-50%);white-space:pre;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:14px;font-size:12px;letter-spacing:-.2px;padding:0 10px 16px;line-height:1.25}
+.grid .pill{transform:translate(-50%,calc(-50% - 16px));white-space:pre;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:14px;font-size:12px;letter-spacing:-.2px;padding:4px 10px;line-height:1.25}
 .grid .pill .zh{display:block;font-size:calc(1em - 1px)}
 </style>
 </head>
@@ -86,7 +86,7 @@ body[data-glass="clear"] :is(.pill,.phonetic,.meaning,.clear-fab){background:rgb
 </div>
 <script>
 const SCENE = new URLSearchParams(location.search).get("scene") || "market";
-const DATA_URL = "json/" + SCENE + ".json?v=data21";
+const DATA_URL = "json/" + SCENE + ".json?v=data22";
 
 const state = {
   data: null,
@@ -465,7 +465,7 @@ async function init() {
     document.getElementById("cardTitle").textContent = data.card.title;
     document.getElementById("cardPhonetic").textContent = data.card.phonetic;
     document.getElementById("cardMeaning").textContent = data.card.shortMeaning;
-    mainImg.src = data.image + "?v=data21"; document.title = data.card.title; document.body.classList.toggle("grid", data.layout && data.layout.type === "grid");
+    mainImg.src = data.image + "?v=data22"; document.title = data.card.title; document.body.classList.toggle("grid", data.layout && data.layout.type === "grid");
     mainImg.alt = data.card.title;
     renderHeatmap();
     renderPills();
