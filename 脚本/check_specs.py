@@ -17,6 +17,7 @@ import hashlib
 import json
 import os
 import re
+import urllib.parse
 import subprocess
 import sys
 from collections import Counter, defaultdict
@@ -215,7 +216,7 @@ def scan_repo(repo_name, repo_dir, fetch_git=False, working_tree=False):
         if p.endswith(".md")
         and (
             p in ("AGENTS.md", "README.md", "仓根目录地图.md", "保留与删除清单.md")
-            or p.startswith(("规范/", "文档/")) or p.endswith("/规范/README.md")
+            or p.startswith(("规范/", "文档/")) or p.endswith("/规范/README.md") or (p.count("/") == 1 and p.endswith("/README.md") and not p.startswith("模板/"))
         )
     )
 
@@ -278,7 +279,7 @@ def scan_repo(repo_name, repo_dir, fetch_git=False, working_tree=False):
         chk_col = ("/" in rel and "删除归档/" not in rel and not rel.startswith((".agents/skills/", "common/")) and "motion/packs/" not in rel)
         def _chk_col(k, p):
             if not chk_col or p.startswith("..") or p.lower().endswith((".png",".jpg",".jpeg",".gif",".webp",".svg")): return
-            if not (p.endswith(".md") or "/规范" in p or "/docs" in p or p.startswith(("规范/","docs/","文档/"))): return
+            if not (p.endswith(".md") or "/规范" in p or "/docs" in p or p.startswith(("规范/","docs/","文档/")) or os.path.isdir(os.path.join(repo_dir, p))): return
             sd, td = [x for x in os.path.dirname(rel).split("/") if x], [x for x in os.path.dirname(p).split("/") if x]
             lp = lambda d: d[:-2] if len(d)>1 and d[-2]=="规范" else (d[:-1] if d and d[-1]=="规范" else d)
             sp, tp = lp(sd), lp(td)
@@ -288,7 +289,7 @@ def scan_repo(repo_name, repo_dir, fetch_git=False, working_tree=False):
             target = m.group(1)
             if target.startswith(("http://", "https://", "mailto:", "file://")):
                 continue
-            resolved = os.path.normpath(os.path.join(os.path.dirname(rel), target))
+            resolved = os.path.normpath(os.path.join(os.path.dirname(rel), urllib.parse.unquote(target)))
             referenced_in_scope.add(resolved.rstrip("/"))
             _chk_col("mdlink", resolved.rstrip("/"))
             if resolved.startswith("../") or (resolved not in all_paths and resolved not in all_dirs and (resolved + "/") not in all_dirs):
