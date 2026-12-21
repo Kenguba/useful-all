@@ -1,6 +1,6 @@
 {
  "date": "2026-12-21",
- "generatedAt": "2026-12-21T20:26:11.660718Z",
+ "generatedAt": "2026-12-21T20:29:30.905717Z",
  "stats": {
   "trackedSkills": "10,000+",
   "dataSources": 4,
@@ -11,7 +11,7 @@
  "highlights": [
   "社交声量第一：frontend-design，近 7 天 X 提及 59+ 次、GitHub 提及 90 次",
   "30 天新星第一：tiandao-tianji-business-search 首次上榜仅 21 天，热度 0.979",
-  "星标日增最高：morluto/rea 单日 +996★"
+  "星标日增最高：morluto/rea 单日 +999★"
  ],
  "installs": [
   {
@@ -123,8 +123,8 @@
   {
    "rank": 1,
    "repo": "morluto/rea",
-   "stars": 506663,
-   "starsDelta1d": 996,
+   "stars": 506666,
+   "starsDelta1d": 999,
    "blurb": "用 Agent 做软件逆向与二进制分析",
    "maintainer": "社区",
    "url": "https://github.com/morluto/rea"
@@ -150,8 +150,8 @@
   {
    "rank": 4,
    "repo": "affaan-m/ECC",
-   "stars": 326223,
-   "starsDelta1d": 437,
+   "stars": 326225,
+   "starsDelta1d": 439,
    "blurb": "Agent 优化：技能、记忆、安全",
    "maintainer": "社区",
    "url": "https://github.com/affaan-m/ECC"
@@ -159,8 +159,8 @@
   {
    "rank": 5,
    "repo": "multica-ai/andrej-karpathy-skills",
-   "stars": 242415,
-   "starsDelta1d": 181,
+   "stars": 242416,
+   "starsDelta1d": 182,
    "blurb": "一个 CLAUDE.md 纠正编码坏习惯",
    "maintainer": "社区",
    "url": "https://github.com/multica-ai/andrej-karpathy-skills"
@@ -168,7 +168,7 @@
   {
    "rank": 6,
    "repo": "DietrichGebert/ponytail",
-   "stars": 217719,
+   "stars": 217724,
    "starsDelta1d": 554,
    "blurb": "让 Agent 像最懒的资深工程师",
    "maintainer": "社区",
@@ -177,7 +177,7 @@
   {
    "rank": 7,
    "repo": "anthropics/skills",
-   "stars": 210534,
+   "stars": 210533,
    "starsDelta1d": 348,
    "blurb": "官方 Agent Skills 公开仓库",
    "maintainer": "官方组织",
