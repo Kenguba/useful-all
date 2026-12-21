@@ -86,7 +86,7 @@ body[data-glass="clear"] .pill{background:rgba(15,23,42,.18);backdrop-filter:blu
 </div>
 <script>
 const SCENE = new URLSearchParams(location.search).get("scene") || "market";
-const DATA_URL = "json/" + SCENE + ".json?v=data8";
+const DATA_URL = "json/" + SCENE + ".json?v=data9";
 
 const state = {
   data: null,
@@ -200,7 +200,7 @@ function placePills(entries, avoidCollisions) {
       el.appendChild(sp);
     }
     pillLayer.appendChild(el);
-    if (state.data.layout && state.data.layout.type === "grid" && e.it) { e = {...e, ax: e.it.x + e.it.w / 2, ay: e.it.labelCell ? e.it.labelCell.y + e.it.labelCell.h / 2 : e.it.y + e.it.h + 2.2}; const maxW = W * (e.it.labelCell ? e.it.labelCell.w / 100 - 0.015 : 0.235); if (el.scrollWidth > maxW) { el.style.width = maxW + "px"; let fs = 12; while (el.scrollWidth > maxW && fs > 6) { fs -= 0.5; el.style.fontSize = fs + "px"; } } }
+    if (state.data.layout && state.data.layout.type === "grid" && e.it) { e = {...e, ax: e.it.labelCell ? e.it.labelCell.x + e.it.labelCell.w / 2 : e.it.x + e.it.w / 2, ay: e.it.labelCell ? e.it.labelCell.y + e.it.labelCell.h / 2 : e.it.y + e.it.h + 2.2}; const maxW = W * (e.it.labelCell ? e.it.labelCell.w / 100 - 0.015 : 0.235); if (el.scrollWidth > maxW) { el.style.width = maxW + "px"; let fs = 12; while (el.scrollWidth > maxW && fs > 6) { fs -= 0.5; el.style.fontSize = fs + "px"; } } }
     const bw = el.offsetWidth || 64;
     const bh = el.offsetHeight || 24;
     let x = (e.ax / 100) * W;
@@ -466,7 +466,7 @@ async function init() {
     document.getElementById("cardPhonetic").textContent = data.card.phonetic;
     document.getElementById("cardMeaning").textContent = data.card.shortMeaning;
     document.getElementById("cardSentence").textContent = data.card.coreSentence;
-    mainImg.src = data.image + "?v=data8"; document.title = data.card.title; document.body.classList.toggle("grid", data.layout && data.layout.type === "grid");
+    mainImg.src = data.image + "?v=data9"; document.title = data.card.title; document.body.classList.toggle("grid", data.layout && data.layout.type === "grid");
     mainImg.alt = data.card.title;
     renderHeatmap();
     renderPills();
