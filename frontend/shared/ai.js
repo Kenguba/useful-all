@@ -717,9 +717,13 @@ $('#plusBtn').onclick=()=>{
       let rem=step; const b=g.badges,max=b.scrollWidth-b.clientWidth;
       if(step<0&&b.scrollLeft<max){const c=Math.min(-step,max-b.scrollLeft);b.scrollLeft+=c;rem=step+c;}
       else if(step>0&&b.scrollLeft>0){const c=Math.min(step,b.scrollLeft);b.scrollLeft-=c;rem=step-c;}
-      if(rem!==0){ if(g.axis===null){g.axis='x';g.row.style.transition='none';g.wrap.classList.add('is-dragging');try{g.row.setPointerCapture(g.id);}catch(_){}}
-        if(e.cancelable)e.preventDefault();
+      if(rem===0){g.edgeSince=0;}
+      else if(g.axis==='x'){ if(e.cancelable)e.preventDefault();
         g.value=clamp(g.value+rem,g.wrap); position(g.row,g.value); }
+      else{ const dir=rem<0?-1:1,now=performance.now();
+        if(g.edgeDir!==dir||!g.edgeSince||now-g.edgeLast>120){g.edgeDir=dir;g.edgeSince=now;}
+        g.edgeLast=now;
+        if(now-g.edgeSince>=300){g.axis='x';g.row.style.transition='none';g.wrap.classList.add('is-dragging');try{g.row.setPointerCapture(g.id);}catch(_){}} }
       return;
     }
     if(g.axis===null){
