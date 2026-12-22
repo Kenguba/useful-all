@@ -435,6 +435,37 @@ var DOCS = [
    "大白讲技术"
   ],
   "file": "articles/message-queue-architecture.js"
+ },
+ {
+  "id": "taobao-seven-generations",
+  "title": "淘宝技术这十年：从单机到微服务的七代架构",
+  "shortTitle": "淘宝七代架构：单机到微服务",
+  "category": "系统架构",
+  "status": "已完成",
+  "date": "2026-12-22",
+  "tags": [
+   "淘宝",
+   "微服务",
+   "架构演进",
+   "单机",
+   "缓存",
+   "应用集群",
+   "数据库扩容",
+   "负载均衡",
+   "应用拆分",
+   "老方聊架构"
+  ],
+  "desc": "2003 年整个网站跑在一台服务器上，今天一秒扛几十万笔请求：单机、分机加缓存、应用集群、数据库扩容、入口机房、应用拆分、微服务，七代每一代解决什么问题、比上一代多了什么",
+  "cover": {
+   "bg": "linear-gradient(150deg,#7c2d12 0%,#2a0e02 70%)",
+   "ink": "#FFE9C4"
+  },
+  "chips": [
+   "七代架构",
+   "微服务",
+   "老方聊架构"
+  ],
+  "file": "articles/taobao-seven-generations.js"
  }
 ];
 
