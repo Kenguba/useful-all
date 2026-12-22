@@ -71,7 +71,8 @@ function buildReport(){
   h+=rptIps.v6?rptIpCard("v6",TD("rptLocal6"),rptIps.v6,selfCc(rptIps.v6),selfLoc(rptIps.v6)):rptIpNone(TD("rptLocal6"));
   h+=rptIpCard("ip",TD("rptTarget"),rptIps.ip,d.cc,place);
   h+="<div class='rpt-card'><div class='rpt-c-title'>"+TD("rptTrust")+" <span class='rpt-muted'>TRUST SCORE</span></div><div id='rptTrustBody'>"+fillTrustHtml(d)+"</div>"
-    +"<div class='rpt-divider'></div>"+rptKv(TD("rptRegion"),rptBdg(supTxt,supCls))+"</div>";
+    +"<div class='rpt-divider'></div>"+rptKv(curLang==="zh"?"对照分 ip.net.coffee":"Ref ip.net.coffee","<span id='rptCoffee'>"+rptSkl(40)+"</span>")
+    +rptKv(TD("rptRegion"),rptBdg(supTxt,supCls))+"</div>";
   h+="<div class='rpt-card'><div class='rpt-c-title'>"+TD("rptAttrT")+"</div>"
     +rptKv(TD("rptCountry"),(d.cc?"<span class='flag-badge'>"+flagImg(d.cc)+"</span>":"")+escHtml(d.country||"—"))
     +rptKv(TD("rptCity"),escHtml(d.city||d.region||"—"))
@@ -99,6 +100,9 @@ function buildReport(){
   h+="</div>";
   h+="<div class='rpt-foot'>IPPure · ip.jpedu.asia · "+fmtTime(new Date())+"</div>";
   $("rptRoot").innerHTML=h;
+  fetch("https://ip.net.coffee/api/iprisk/"+encodeURIComponent(d.ip)).then(r=>r.json()).then(j=>{
+    const el=$("rptCoffee");if(el&&typeof j.trust_score==="number")el.innerHTML=rptBdg(j.trust_score+" / 100",j.trust_score>=75?"ok":j.trust_score>=50?"warn":"bad");rptRefit();
+  }).catch(()=>{const el=$("rptCoffee");if(el)el.textContent=curLang==="zh"?"暂无":"n/a";});
   ae($("rptOkBtn"),"click",captureReport);
   ae($("rptCloseBtn"),"click",closeReport);
   startProbes(true);

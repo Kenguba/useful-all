@@ -1742,8 +1742,8 @@ function loadChunk(name){
   if(chunkLoads[name])return chunkLoads[name];
   const view=document.querySelector("[data-view='home']")||document.body;
   let link=null;
-  if(CHUNK_CSS[name]){link=document.createElement("link");link.rel="stylesheet";link.href="home/ipc-home-"+name+".css?v=52";view.appendChild(link)}
-  const sc=document.createElement("script");sc.src="home/ipc-home-"+name+".js?v=52";
+  if(CHUNK_CSS[name]){link=document.createElement("link");link.rel="stylesheet";link.href="home/ipc-home-"+name+".css?v=53";view.appendChild(link)}
+  const sc=document.createElement("script");sc.src="home/ipc-home-"+name+".js?v=53";
   const p=new Promise((resolve,reject)=>{
     let settled=false;
     const tm=setTimeout(()=>{if(!settled){settled=true;reject(new Error("chunk timeout: "+name))}},12000);
