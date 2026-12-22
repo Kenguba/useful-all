@@ -95,7 +95,7 @@ html[data-mode="black"] body{background:#000000}
     <button class="cat-chip active" type="button" data-cat="all">全部 (10组)</button>
     <button class="cat-chip chip-skel" type="button" data-cat="__fav">收藏 (<span class="chip-count">00</span>)</button>
     <button class="cat-chip chip-skel" type="button" data-cat="__bait">引流 (<span class="chip-count">00</span>)</button>
-    <script>try{var b=parseInt(localStorage.getItem("aishop.baitcount")||"0",10)||0;var f=JSON.parse(localStorage.getItem("aishop.favs.v1")||"[]");document.querySelector("[data-cat=__bait] .chip-count").textContent=String(b).padStart(2,"0");document.querySelector("[data-cat=__fav] .chip-count").textContent=String(Array.isArray(f)?f.length:0).padStart(2,"0");}catch(e){}</script>
+    <script>try{var b=parseInt(localStorage.getItem("aishop.baitcount")||"0",10)||0;var f=JSON.parse(localStorage.getItem("aishop.favs.v1")||"[]");var be=document.querySelector("[data-cat=__bait]");be.querySelector(".chip-count").textContent=String(b).padStart(2,"0");if(b>0)be.classList.remove("chip-skel");var fe=document.querySelector("[data-cat=__fav]");fe.querySelector(".chip-count").textContent=String(Array.isArray(f)?f.length:0).padStart(2,"0");fe.classList.remove("chip-skel");}catch(e){}</script>
     <button class="cat-chip" type="button" data-cat="GPT">GPT 成品/周号</button>
     <button class="cat-chip" type="button" data-cat="Antigravity">Antigravity 反重力</button>
     <button class="cat-chip" type="button" data-cat="Codex">Codex 接码</button>
@@ -170,6 +170,6 @@ html[data-mode="black"] body{background:#000000}
    serves both shells. */
 (function(){var r=document.getElementById('appRoot'),h=document.documentElement,V='--orb-color-1 --orb-color-2 --refresh-btn-bg --send-circle-bg --theme-accent --theme-tag-bg --theme-tag-text --search-glow --page-bg'.split(' ');function sync(){var as=h.attributes;for(var i=0;i<as.length;i++){if(as[i].name.indexOf('data-')===0)r.setAttribute(as[i].name,as[i].value);}['data-dark','data-holo'].forEach(function(a){if(!h.hasAttribute(a))r.removeAttribute(a);});var c=h.getAttribute('class');if(c)r.setAttribute('class',c);else r.removeAttribute('class');V.forEach(function(k){var v=h.style.getPropertyValue(k);if(v)r.style.setProperty(k,v);else r.style.removeProperty(k);});}new MutationObserver(sync).observe(h,{attributes:true});sync();})();
 </script>
-<script src="https://jpedu.asia/frontend/shared/ai.js?v=20261223h"></script>
+<script src="https://jpedu.asia/frontend/shared/ai.js?v=20261223i"></script>
 </body>
 </html>
