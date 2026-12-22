@@ -98,7 +98,7 @@ function saveFavs(){ try{ localStorage.setItem(FKEY,JSON.stringify(favs)); }catc
 function saveHidden(){ try{ localStorage.setItem(HKEY,JSON.stringify([...hiddenSet])); }catch(e){} }
 const allSel=()=>!selFav&&selCats.size===0;
 function itemShown(g,it){ if(hiddenSet.has(it.url)) return false; if(it.stock===null) return false; if(allSel()) return true; if(selCats.has(GCAT(g.id))) return true; if(selFav&&favSet.has(it.url)) return true; return false; }
-function paintChips(){ document.querySelectorAll('#categoryBar .cat-chip').forEach(x=>{ const c=x.dataset.cat; if(c==='__bait'){ if(window.paintBaitChip)window.paintBaitChip(); return; } x.classList.toggle('active', c==='all'?allSel()&&!window.selBait:c==='__fav'?selFav:selCats.has(c)); if(c==='__fav') x.textContent='收藏'+(favs.length?' ('+favs.length+')':''); }); }
+function paintChips(){ document.querySelectorAll('#categoryBar .cat-chip').forEach(x=>{ const c=x.dataset.cat; if(c==='__bait'){ if(window.paintBaitChip)window.paintBaitChip(); return; } x.classList.toggle('active', c==='all'?allSel()&&!window.selBait:c==='__fav'?selFav:selCats.has(c)); if(c==='__fav') x.textContent='收藏 ('+String(favs.length).padStart(2,'0')+')'; }); }
 function findItem(url){ if(typeof board==='undefined'||!board||!board.groups) return null; for(const g of board.groups){ const it=g.items.find(x=>x.url===url); if(it) return {g,it}; } return null; }
 function toggleFav(url,wrap){
   if(favSet.has(url)){ favs=favs.filter(f=>f.url!==url); favSet.delete(url); }
@@ -1092,7 +1092,7 @@ window.selBait = false; window.baitCount = 0;
   }
   window.paintBaitChip = function(){
     document.querySelectorAll('#categoryBar .cat-chip').forEach(function(x){
-      if(x.dataset.cat === '__bait'){ x.classList.toggle('active', !!window.selBait); x.textContent = '引流' + (window.baitCount ? ' (' + window.baitCount + ')' : ''); }
+      if(x.dataset.cat === '__bait'){ x.classList.toggle('active', !!window.selBait); x.textContent = '引流 (' + (window.baitCount ? String(window.baitCount).padStart(2,'0') : '--') + ')'; }
     });
   };
   window.baitExit = function(){
