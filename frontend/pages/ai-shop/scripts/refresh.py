@@ -1454,6 +1454,8 @@ def main():
                    'https://www.16688.com.cn/goods/G79137209'}
     _baitq = []  # 引流待审清单（落盘 data/bait.json，页面引流页签据此渲染，ken 人工终审）
     def _q(gid, o, s):
+        if o.get('stock') is not None and o['stock'] <= 0:
+            return  # 库存0已失效：不进引流待审显示（ken 2026-12-22 定）
         d = dict(g=gid, price=o['price'], shop=o['shop'], platform=o['platform'],
                  stock=o['stock'], title=o['title'], url=o['url'], s=s, b='0')
         if o.get('minq') and o['minq'] <= 1000:
