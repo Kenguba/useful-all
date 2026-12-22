@@ -235,7 +235,7 @@ export class RefreshGate {
     // —— 临界区结束，以下与 triggerFullRefreshInner 同口径 ——
     await this.save();
     const env = this.env;
-    try { await env.REFRESH_KV.put('last', String(now)); await env.REFRESH_KV.put('last:src', src); } catch (e) {}
+    try { await env.REFRESH_KV.put('last', String(now)); } catch (e) {}
     if (await refreshInFlight(env)) {
       return json({ mode: 'cooldown', retry_after: 60, source: this.src, inflight: true });
     }
@@ -409,28 +409,24 @@ async function handleReviewPost(req, env) {
   if (!/^https?:\/\//.test(u) || !['bait', 'pass', 'clear', 'queue'].includes(a)) {
     return json({ ok: false, error: 'bad args' }, 400);
   }
-  const key = 'review:' + u;
-  if (a === 'clear') {
-    await env.REFRESH_KV.delete(key);
-    return json({ ok: true, u, cleared: true });
-  }
-  const v = { a, t: hourStamp() };
-  await env.REFRESH_KV.put(key, JSON.stringify(v));
-  return json({ ok: true, u, ...v });
+  try {
+    await env.REVIEW_DB.prepare('CREATE TABLE IF NOT EXISTS reviews (u TEXT PRIMARY KEY, a TEXT, t TEXT)').run();
+    if (a === 'clear') {
+      await env.REVIEW_DB.prepare('DELETE FROM reviews WHERE u = ?').bind(u).run();
+      return json({ ok: true, u, cleared: true });
+    }
+    const v = { a, t: hourStamp() };
+    await env.REVIEW_DB.prepare('INSERT INTO reviews (u, a, t) VALUES (?, ?, ?) ON CONFLICT(u) DO UPDATE SET a = excluded.a, t = excluded.t').bind(u, v.a, v.t).run();
+    return json({ ok: true, u, ...v });
+  } catch (e) { return json({ ok: false, error: 'db write failed' }, 502); }
 }
 async function handleReviewsGet(env) {
   const out = {};
-  let cursor;
-  do {
-    const page = await env.REFRESH_KV.list({ prefix: 'review:', cursor });
-    for (const k of page.keys) {
-      try {
-        const v = await env.REFRESH_KV.get(k.name);
-        if (v) out[k.name.slice(7)] = JSON.parse(v);
-      } catch (e) {}
-    }
-    cursor = page.list_complete ? null : page.cursor;
-  } while (cursor);
+  try {
+    await env.REVIEW_DB.prepare('CREATE TABLE IF NOT EXISTS reviews (u TEXT PRIMARY KEY, a TEXT, t TEXT)').run();
+    const rows = await env.REVIEW_DB.prepare('SELECT u, a, t FROM reviews').all();
+    for (const r of rows.results || []) out[r.u] = { a: r.a, t: r.t };
+  } catch (e) {}
   return json(out);
 }
 
