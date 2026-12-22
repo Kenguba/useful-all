@@ -1204,7 +1204,7 @@ window.selBait = false; window.baitCount = 0;
   function undoBatch(){
     var entries = batch; batch = [];
     hideUndoBar();
-    entries.forEach(function(en){ hiddenUrls.delete(en.it.url); });
+    entries.forEach(function(en){ hiddenUrls.delete(en.it.url); sendVerdict({it: en.it, act: 'clear'}); });
     updateCount();
     if(window.selBait) drawBait(document.getElementById('groups'));
     showToast('已撤销，结论未提交');
@@ -1212,7 +1212,7 @@ window.selBait = false; window.baitCount = 0;
   function flushBatch(){
     var entries = batch; batch = [];
     hideUndoBar();
-    entries.forEach(sendVerdict);
+    /* already sent immediately */
   }
   function sendVerdict(en){
     var it = en.it, act = en.act, k = key();
@@ -1276,7 +1276,7 @@ window.selBait = false; window.baitCount = 0;
     if(!it || hiddenUrls.has(url)) return;
     if(!key()){ snapBait(row); showToast('先填一次审核口令'); var inp = document.getElementById('baitKeyInput'); if(inp) inp.focus(); return; }
     hiddenUrls.add(url);
-    batch.push({it: it, act: act});
+    batch.push({it: it, act: act}); sendVerdict({it: it, act: act});
     updateCount();
     showUndoBar(act);
     var card = row.querySelector('.bait-card');
@@ -1304,8 +1304,8 @@ window.selBait = false; window.baitCount = 0;
           row.style.opacity = '0';
         });
         setTimeout(function(){ if(row.isConnected) row.remove(); }, 320);
-      }, 480);
-    }, 290);
+      }, 0);
+    }, 140);
   }
   /* ---------- 手势：横向明显大于纵向才接管 ---------- */
   var box = document.getElementById('groups');
