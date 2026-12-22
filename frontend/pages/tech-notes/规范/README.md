@@ -16,6 +16,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 来源链接、文末链接、出处、平台 logo 图标、链接间距 | [`来源链接排版.md`](来源链接排版.md) | project 项目 | 静态 HTML/CSS/JS | tech 全部文章（横向仅看 `../tech.js` 与 `../tech.css`） | 必读 | 向下 | `frontend/pages/tech-notes/规范/来源链接排版.md`（读完即停） |
 | 来源保留、原片备份、backup 字段、外部视频交付 | [`frontend/规范/资源的来源备份.md`](../../../规范/资源的来源备份.md) | project 项目 | 与技术栈无关 | tech、media、blog 三站 | 涉来源必读 | 向上 | `frontend/规范/资源的来源备份.md`（上冒≤1层） |
+| 技术商标图标、沉浸式原色图标、介绍标识、不侵权、MySQL海豚 | [`frontend/规范/资源的来源备份.md`](../../../规范/资源的来源备份.md) | project 项目 | 与技术栈无关 | tech、media、blog 三站 | 放图标必读 | 向上 | `frontend/规范/资源的来源备份.md`第四条（上冒≤1层） |
 | 前端通用底线、视觉排版、间距刻度、胶囊导航 | [`frontend/规范/README.md`](../../../规范/README.md) | project 项目 | 前端网页 | frontend 全部页面（含 `视觉与排版.md`） | 改前端按需 | 向上 | `frontend/规范/README.md`（上冒≤1层） |
 | 全仓通用规范、删代码、性能、统一风格 | [`规范/README.md`](../../../../规范/README.md) | 通用 | 跨技术栈 | 仓根通用规范总入口（跳过 `pages/` 存放层） | 未命中上冒 | 向上 | `规范/README.md`（O(1) 直达） |
 
