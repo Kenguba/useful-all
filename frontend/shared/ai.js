@@ -98,7 +98,7 @@ function saveFavs(){ try{ localStorage.setItem(FKEY,JSON.stringify(favs)); }catc
 function saveHidden(){ try{ localStorage.setItem(HKEY,JSON.stringify([...hiddenSet])); }catch(e){} }
 const allSel=()=>!selFav&&selCats.size===0;
 function itemShown(g,it){ if(hiddenSet.has(it.url)) return false; if(it.stock===null) return false; if(allSel()) return true; if(selCats.has(GCAT(g.id))) return true; if(selFav&&favSet.has(it.url)) return true; return false; }
-function paintChips(){ document.querySelectorAll('#categoryBar .cat-chip').forEach(x=>{ const c=x.dataset.cat; if(c==='__bait'){ if(window.paintBaitChip)window.paintBaitChip(); return; } x.classList.toggle('active', c==='all'?allSel()&&!window.selBait:c==='__fav'?selFav:selCats.has(c)); if(c==='__fav') x.textContent='收藏 ('+String(favs.length).padStart(2,'0')+')';x.classList.remove('chip-skel'); }); }
+function paintChips(){ document.querySelectorAll('#categoryBar .cat-chip').forEach(x=>{ const c=x.dataset.cat; if(c==='__bait'){ if(window.paintBaitChip)window.paintBaitChip(); return; } x.classList.toggle('active', c==='all'?allSel()&&!window.selBait:c==='__fav'?selFav:selCats.has(c)); if(c==='__fav') x.innerHTML='收藏 (<span class="chip-count">'+String(favs.length).padStart(2,'0')+'</span>)';x.classList.remove('chip-skel'); }); }
 function findItem(url){ if(typeof board==='undefined'||!board||!board.groups) return null; for(const g of board.groups){ const it=g.items.find(x=>x.url===url); if(it) return {g,it}; } return null; }
 function toggleFav(url,wrap){
   if(favSet.has(url)){ favs=favs.filter(f=>f.url!==url); favSet.delete(url); }
@@ -1092,7 +1092,7 @@ window.selBait = false; try{ window.baitCount = parseInt(localStorage.getItem('a
   }
   window.paintBaitChip = function(){
     document.querySelectorAll('#categoryBar .cat-chip').forEach(function(x){
-      if(x.dataset.cat === '__bait'){ x.classList.toggle('active', !!window.selBait); x.textContent = '引流 (' + String(window.baitCount||0).padStart(2,'0') + ')'; if(window.baitLoaded) x.classList.remove('chip-skel'); }
+      if(x.dataset.cat === '__bait'){ x.classList.toggle('active', !!window.selBait); x.innerHTML = '引流 (<span class="chip-count">' + String(window.baitCount||0).padStart(2,'0') + '</span>)'; if(window.baitLoaded) x.classList.remove('chip-skel'); }
     });
   };
   window.baitExit = function(){
