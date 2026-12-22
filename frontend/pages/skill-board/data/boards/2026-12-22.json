@@ -1,6 +1,6 @@
 {
  "date": "2026-12-22",
- "generatedAt": "2026-12-22T09:07:55.283867Z",
+ "generatedAt": "2026-12-22T09:11:51.660515Z",
  "stats": {
   "trackedSkills": "10,000+",
   "dataSources": 4,
@@ -124,8 +124,8 @@
   {
    "rank": 1,
    "repo": "morluto/rea",
-   "stars": 507200,
-   "starsDelta1d": 394,
+   "stars": 507202,
+   "starsDelta1d": 396,
    "blurb": "用 Agent 做软件逆向与二进制分析",
    "maintainer": "社区",
    "url": "https://github.com/morluto/rea"
@@ -133,7 +133,7 @@
   {
    "rank": 2,
    "repo": "mattpocock/skills",
-   "stars": 354973,
+   "stars": 354979,
    "starsDelta1d": 804,
    "blurb": "实战技能：作者 .agents 目录原样公开",
    "maintainer": "知名开发者",
@@ -142,7 +142,7 @@
   {
    "rank": 3,
    "repo": "obra/superpowers",
-   "stars": 342033,
+   "stars": 342038,
    "starsDelta1d": 510,
    "blurb": "技能框架 + 软件开发方法论",
    "maintainer": "知名开发者",
@@ -151,8 +151,8 @@
   {
    "rank": 4,
    "repo": "affaan-m/ECC",
-   "stars": 326510,
-   "starsDelta1d": 194,
+   "stars": 326511,
+   "starsDelta1d": 195,
    "blurb": "Agent 优化：技能、记忆、安全",
    "maintainer": "社区",
    "url": "https://github.com/affaan-m/ECC"
@@ -160,8 +160,8 @@
   {
    "rank": 5,
    "repo": "multica-ai/andrej-karpathy-skills",
-   "stars": 242550,
-   "starsDelta1d": 106,
+   "stars": 242552,
+   "starsDelta1d": 108,
    "blurb": "一个 CLAUDE.md 纠正编码坏习惯",
    "maintainer": "社区",
    "url": "https://github.com/multica-ai/andrej-karpathy-skills"
@@ -169,7 +169,7 @@
   {
    "rank": 6,
    "repo": "DietrichGebert/ponytail",
-   "stars": 217977,
+   "stars": 217980,
    "starsDelta1d": 592,
    "blurb": "让 Agent 像最懒的资深工程师",
    "maintainer": "社区",
@@ -196,7 +196,7 @@
   {
    "rank": 9,
    "repo": "anthropics/claude-code",
-   "stars": 160077,
+   "stars": 160078,
    "starsDelta1d": 131,
    "blurb": "Claude Code 官方仓库",
    "maintainer": "官方组织",
