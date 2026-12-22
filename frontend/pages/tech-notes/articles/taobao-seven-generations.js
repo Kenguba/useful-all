@@ -333,11 +333,58 @@ window.__TECH_ARTICLES["taobao-seven-generations"]={
       ]
     },
     {
+      "title": "允许放图标的技术：图标加介绍",
+      "blocks": [
+        {
+          "t": "p",
+          "html": "介绍技术时配它自己的商标图标认得快，但图标能不能放要看各家官方规矩：只放明确允许介绍性使用的，不允许或查不清的只写名称文字、不放标志图，也不暗示官方背书。这一篇核完能放的是下面 4 个"
+        },
+        {
+          "t": "p",
+          "html": "<span style=\"display:flex;flex-wrap:wrap;gap:18px;align-items:center\"><span style=\"text-align:center\"><img src=\"https://cdn.simpleicons.org/apachetomcat\" alt=\"Apache Tomcat 图标\" width=\"44\" height=\"44\" loading=\"lazy\" style=\"display:block;margin:0 auto 6px\"><b>Tomcat</b></span><span style=\"text-align:center\"><img src=\"https://cdn.simpleicons.org/apachehadoop\" alt=\"Apache Hadoop 图标\" width=\"44\" height=\"44\" loading=\"lazy\" style=\"display:block;margin:0 auto 6px\"><b>Hadoop</b></span><span style=\"text-align:center\"><img src=\"https://cdn.simpleicons.org/redis\" alt=\"Redis 图标\" width=\"44\" height=\"44\" loading=\"lazy\" style=\"display:block;margin:0 auto 6px\"><b>Redis</b></span><span style=\"text-align:center\"><img src=\"https://cdn.simpleicons.org/mongodb\" alt=\"MongoDB 图标\" width=\"44\" height=\"44\" loading=\"lazy\" style=\"display:block;margin:0 auto 6px\"><b>MongoDB</b></span></span>"
+        },
+        {
+          "t": "table",
+          "head": [
+            "技术",
+            "在七代架构里干什么",
+            "为什么可以放图标"
+          ],
+          "rows": [
+            [
+              "<b>Apache Tomcat</b>",
+              "第一到三代的应用服务器：单机时与数据库同机，分机后独占一台，集群时多台同部署",
+              "Apache 项目，官方政策允许指名性使用，项目图形标志按 Apache 许可证授权"
+            ],
+            [
+              "<b>Apache Hadoop（HDFS）</b>",
+              "第五代专用存储里管文件的部分",
+              "同属 Apache 项目，口径同 Tomcat"
+            ],
+            [
+              "<b>Redis</b>",
+              "第五代专用存储里管缓存的部分，第二代分布式缓存的典型实现",
+              "官方允许在文章网站里信息性引用，须加归属声明，见文末"
+            ],
+            [
+              "<b>MongoDB</b>",
+              "第五代专用存储里管文档的部分",
+              "官方允许用商标标识其产品，图标不改色不改形"
+            ]
+          ]
+        },
+        {
+          "t": "p",
+          "html": "另外两个 Apache 系组件 <b>SkyWalking</b> 与 <b>Seata</b> 政策上同样允许指名性使用，但常用图标库里没有现成图标文件，这次先只写名称、不硬凑图标；其余 <b>NGINX、F5、Elasticsearch、Spring 系的 OpenFeign 与 Gateway、Nacos、Sentinel</b> 没查到明确允许用标志图的官方规矩，或官方明确不授予、只许用文字商标，所以只写名称文字。举个反例：介绍 <b>MySQL</b> 时名称可以写，但海豚标志图须 Oracle 专门授权，不能随便放"
+        }
+      ]
+    },
+    {
       "title": "来源",
       "blocks": [
         {
           "t": "p",
-          "html": "整理自老方聊架构《淘宝技术这十年，从单机到微服务的七代架构捋一遍》（2026-12-15 发布，时长 04:19，作者声明：个人观点，仅供参考）；文中架构图为按原视频画面结构自绘复现<br><a href=\"https://www.douyin.com/video/7719029150996008233\">https://www.douyin.com/video/7719029150996008233</a>"
+          "html": "整理自老方聊架构《淘宝技术这十年，从单机到微服务的七代架构捋一遍》（2026-12-15 发布，时长 04:19，作者声明：个人观点，仅供参考）；文中架构图为按原视频画面结构自绘复现；技术商标图标只作介绍标识、归各自权利人所有，Redis is a registered trademark of Redis Ltd. Any rights therein are reserved to Redis Ltd.<br><a href=\"https://www.douyin.com/video/7719029150996008233\">https://www.douyin.com/video/7719029150996008233</a>"
         }
       ]
     }
