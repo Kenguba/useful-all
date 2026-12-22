@@ -16,6 +16,7 @@
 | 现有项目、子站 | [`现有项目.md`](现有项目.md) | project 项目 | Web | 现存子站台账 | 查子站按需 | 向下 | `frontend/规范/现有项目.md`（即停） |
 | 视觉、排版、字阶 | [`视觉与排版.md`](视觉与排版.md) | project 项目 | Web CSS | 全站排版(>5KB切片) | 改排版必读 | 向下 | `frontend/规范/视觉与排版.md`（切片即停） |
 | 来源保留、原片备份 | [`资源的来源备份.md`](资源的来源备份.md) | project 项目 | 跨栈 | tech/media/blog | 涉来源必读 | 向下 | `frontend/规范/资源的来源备份.md`（即停） |
+| 搜索框、光标、视觉中心 | [`搜索框统一风格.md`](搜索框统一风格.md) | project 项目 | Web/Android | 全部搜索框统一风格 | 改搜索必读 | 向下 | `frontend/规范/搜索框统一风格.md`（即停） |
 | 跨子域名偏好 | [`跨子域名共享偏好.md`](跨子域名共享偏好.md) | project 项目 | Web JS | `*.jpedu.asia` | 涉跨子域按需 | 向下 | `frontend/规范/跨子域名共享偏好.md`（即停） |
 | tech专属、来源排版 | [`tech-notes/规范/README.md`](../pages/tech-notes/规范/README.md) | project 项目 | Web | `tech-notes`子站 | 改tech按需 | 横向 | `frontend/pages/tech-notes/规范/README.md`（`hop<=1`） |
 | 全仓通用规范 | [`规范/README.md`](../../规范/README.md) | 通用 | 跨栈 | 上冒仓根总路由 | 未命中上冒 | 向上 | `规范/README.md`（上冒≤1层） |
