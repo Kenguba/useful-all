@@ -1065,7 +1065,7 @@ function applyLang(){
    POST 到 ai.jpedu.asia/api/review 落库，撤销即取消发送；refresh.py 每轮读回合并。
    主看板条目另有左滑引流（2026-11-19）：口令已存才露右侧引流按钮，点后以 a=queue 加进本待审清单。
    审核口令只第一次填、存本机 localStorage（aishop.reviewkey）。 */
-window.selBait = false; window.baitCount = 0;
+window.selBait = false; try{ window.baitCount = parseInt(localStorage.getItem('aishop.baitcount')||'0',10)||0; }catch(e){ window.baitCount = 0; } if(window.paintBaitChip) window.paintBaitChip();
 (function(){
   var API = 'https://ai.jpedu.asia/api/review';
   var KKEY = 'aishop.reviewkey';
@@ -1086,7 +1086,7 @@ window.selBait = false; window.baitCount = 0;
   function visibleItems(){ return (baitData || []).filter(function(it){ return !hiddenUrls.has(it.url); }); }
   function pendingItems(){ return visibleItems().filter(function(it){ return it.s !== 'banned'; }); }
   function updateCount(){
-    window.baitCount = pendingItems().length;
+    window.baitCount = pendingItems().length; try{ localStorage.setItem('aishop.baitcount', String(window.baitCount)); }catch(e){}
     window.paintBaitChip();
     if(window.selBait){ var lc = document.getElementById('listCount'); if(lc) lc.textContent = '待审 ' + window.baitCount + ' 条'; }
   }
