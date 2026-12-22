@@ -1092,7 +1092,7 @@ window.selBait = false; window.baitCount = 0;
   }
   window.paintBaitChip = function(){
     document.querySelectorAll('#categoryBar .cat-chip').forEach(function(x){
-      if(x.dataset.cat === '__bait'){ x.classList.toggle('active', !!window.selBait); x.textContent = '引流 (' + (window.baitCount ? String(window.baitCount).padStart(2,'0') : '--') + ')'; }
+      if(x.dataset.cat === '__bait'){ x.classList.toggle('active', !!window.selBait); x.textContent = '引流 (' + (window.baitCount ? String(window.baitCount).padStart(2,'0') : '00') + ')'; }
     });
   };
   window.baitExit = function(){
