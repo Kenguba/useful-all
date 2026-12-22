@@ -1020,4 +1020,4 @@
 [data-mod="ai"] .refresh-btn{padding:7px 15px 9px}
 [data-mod="ai"] .gemini-tab-btn{padding:7px 24px 9px}
 [data-mod="ai"] .product-tag{padding:2px 8.5px 3px}
-
+[data-mod="ai"] .swipe-actions button,[data-mod="ai"] .swipe-actions-r button{touch-action:pan-y}
