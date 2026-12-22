@@ -703,13 +703,25 @@ $('#plusBtn').onclick=()=>{
     closeOther(row);
     const isOpen=row.parentElement.dataset.open==='1';
     const isOpenR=row.parentElement.dataset.open==='r';
-    drag={id:e.pointerId,row,wrap:row.parentElement,x:e.clientX,y:e.clientY,
+    drag={id:e.pointerId,row,wrap:row.parentElement,x:e.clientX,y:e.clientY,badges:e.target.closest('.offer-badges-line'),lastX:e.clientX,
       base:isOpen?WIDTH:(isOpenR?-WIDTH_R:0),value:isOpen?WIDTH:(isOpenR?-WIDTH_R:0),wasOpen:isOpen,wasOpenR:isOpenR,axis:null,armed:true};
   });
   box.addEventListener('pointermove',e=>{
     const g=drag;
     if(!g||e.pointerId!==g.id||!g.row.isConnected) return;
     const dx=e.clientX-g.x,dy=e.clientY-g.y;
+    if(g.badges&&g.axis!=='y'){
+      const step=e.clientX-g.lastX; g.lastX=e.clientX;
+      if(g.axis===null&&Math.abs(dy)>=10&&Math.abs(dy)>=Math.abs(dx)){g.axis='y';return;}
+      if(g.axis===null&&Math.abs(dx)<10) return;
+      let rem=step; const b=g.badges,max=b.scrollWidth-b.clientWidth;
+      if(step<0&&b.scrollLeft<max){const c=Math.min(-step,max-b.scrollLeft);b.scrollLeft+=c;rem=step+c;}
+      else if(step>0&&b.scrollLeft>0){const c=Math.min(step,b.scrollLeft);b.scrollLeft-=c;rem=step-c;}
+      if(rem!==0){ if(g.axis===null){g.axis='x';g.row.style.transition='none';g.wrap.classList.add('is-dragging');try{g.row.setPointerCapture(g.id);}catch(_){}}
+        if(e.cancelable)e.preventDefault();
+        g.value=clamp(g.value+rem,g.wrap); position(g.row,g.value); }
+      return;
+    }
     if(g.axis===null){
       if(Math.abs(dy)>=10&&Math.abs(dy)>=Math.abs(dx)){g.axis='y';return;}
       if(Math.abs(dx)<10||Math.abs(dx)<=Math.abs(dy)*1.5) return;
@@ -735,7 +747,8 @@ $('#plusBtn').onclick=()=>{
     if(g.axis==='x'){
       const dx=e.clientX-g.x;
       let shouldOpen=g.wasOpen, shouldOpenR=!!g.wasOpenR;
-      if(!cancelled){
+      if(!cancelled&&g.badges){ if(g.value>=16)shouldOpen=true; else if(g.value<=-16)shouldOpenR=!!g.wrap.querySelector('.swipe-actions-r'); else {shouldOpen=false;shouldOpenR=false;} }
+      else if(!cancelled){
         if(g.wasOpenR){ if(dx>=16)shouldOpenR=false; }
         else if(g.wasOpen){ if(dx<=-16)shouldOpen=false; }
         else if(dx>=16)shouldOpen=true;
