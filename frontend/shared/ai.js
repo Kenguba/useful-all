@@ -696,7 +696,7 @@ $('#plusBtn').onclick=()=>{
   });
   box.addEventListener('pointerdown',()=>{ suppressedRow=null; },true);
   box.addEventListener('pointerdown',e=>{
-    if(e.isPrimary===false||e.button!==0||e.target.closest('.offer-badges-line')) return;
+    if(e.isPrimary===false||e.button!==0) return;
     const row=e.target.closest('.swipe .real-offer-row');
     if(!row||!box.contains(row)) return;
     if(drag) return;
@@ -704,21 +704,20 @@ $('#plusBtn').onclick=()=>{
     const isOpen=row.parentElement.dataset.open==='1';
     const isOpenR=row.parentElement.dataset.open==='r';
     drag={id:e.pointerId,row,wrap:row.parentElement,x:e.clientX,y:e.clientY,
-      base:isOpen?WIDTH:(isOpenR?-WIDTH_R:0),value:isOpen?WIDTH:(isOpenR?-WIDTH_R:0),wasOpen:isOpen,wasOpenR:isOpenR,axis:null,armed:false};
-    const gd=drag;
-    gd.lpT=setTimeout(()=>{ if(drag===gd&&gd.axis===null){ gd.armed=true; gd.wrap.classList.add('is-dragging'); if(navigator.vibrate)navigator.vibrate(10); } }, 500);
+      base:isOpen?WIDTH:(isOpenR?-WIDTH_R:0),value:isOpen?WIDTH:(isOpenR?-WIDTH_R:0),wasOpen:isOpen,wasOpenR:isOpenR,axis:null,armed:true};
   });
   box.addEventListener('pointermove',e=>{
     const g=drag;
     if(!g||e.pointerId!==g.id||!g.row.isConnected) return;
     const dx=e.clientX-g.x,dy=e.clientY-g.y;
     if(g.axis===null){
-      if(!g.armed){ if(Math.abs(dx)>9||Math.abs(dy)>9){clearTimeout(g.lpT);g.lpT=null;} return; }
-      if(Math.abs(dx)<5||Math.abs(dx)<=Math.abs(dy)) return;
-      g.axis='x';
+      if(Math.abs(dy)>=10&&Math.abs(dy)>=Math.abs(dx)){g.axis='y';return;}
+      if(Math.abs(dx)<10||Math.abs(dx)<=Math.abs(dy)*1.5) return;
+      g.axis='x';g.wrap.classList.add('is-dragging');
       g.row.style.transition='none';
       try{g.row.setPointerCapture(g.id);}catch(_){}
     }
+    if(g.axis!=='x') return;
     if(e.cancelable)e.preventDefault();
     g.value=clamp(g.base+dx,g.wrap);
     position(g.row,g.value);
@@ -1297,7 +1296,7 @@ window.selBait = false; window.baitCount = 0;
     box.addEventListener('pointerdown', function(e){
       if(!window.selBait || e.isPrimary === false || e.button !== 0) return;
       var card = e.target.closest('.bait-card');
-      if(!card||e.target.closest('.offer-badges-line')) return;
+      if(!card) return;
       var row = card.closest('.bait-row');
       bDrag = {id: e.pointerId, row: row, card: card, x: e.clientX, y: e.clientY, dx: 0, axis: null};
     }, true);
