@@ -1023,4 +1023,4 @@
 [data-mod="ai"] .swipe-actions button,[data-mod="ai"] .swipe-actions-r button{touch-action:pan-y}
 [data-mod="ai"] .cat-chip{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
 [data-mod="ai"] .cat-chip .chip-count{display:inline-block;transition:filter .45s ease,opacity .45s ease}
-[data-mod="ai"] .cat-chip.chip-skel .chip-count{filter:blur(3px);opacity:.55}
+[data-mod="ai"] .cat-chip.chip-skel .chip-count{filter:blur(1.5px);opacity:.65}
