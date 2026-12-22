@@ -87,7 +87,7 @@ body:not([data-glass="eg"]) .on-light{color:#0f172a!important;text-shadow:none!i
 </div>
 <script>
 const SCENE = new URLSearchParams(location.search).get("scene") || "market";
-const DATA_URL = "json/" + SCENE + ".json?v=data28";
+const DATA_URL = "json/" + SCENE + ".json?v=data29";
 
 const state = {
   data: null,
@@ -456,7 +456,7 @@ document.addEventListener("pointerdown", (ev) => {
 });
 ["pointerup", "pointercancel"].forEach(ev => document.addEventListener(ev, () => clearTimeout(pillTimer)));
 
-function speakWord(text) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text.split("\n")[0]); u.lang = "en-US"; u.rate = 0.92; speechSynthesis.speak(u); } catch (e) {} }
+function speakWord(text) { const w=text.split("\n")[0].trim().toLowerCase().replace(/[^a-z]+/g,"-"); const a=new Audio("audio/"+w+".mp3"); a.onerror=()=>{ try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text.split("\n")[0]); u.lang = "en-US"; u.rate = 0.92; speechSynthesis.speak(u); } catch (e) {} }; a.play().catch(()=>a.onerror()); }
 
 async function init() {
   try {
@@ -471,7 +471,7 @@ async function init() {
     document.getElementById("cardTitle").textContent = data.card.title;
     document.getElementById("cardPhonetic").textContent = data.card.phonetic;
     document.getElementById("cardMeaning").textContent = data.card.shortMeaning;
-    mainImg.src = data.image + "?v=data28"; document.title = data.card.title; document.body.classList.toggle("grid", data.layout && data.layout.type === "grid");
+    mainImg.src = data.image + "?v=data29"; document.title = data.card.title; document.body.classList.toggle("grid", data.layout && data.layout.type === "grid");
     mainImg.alt = data.card.title;
     renderHeatmap();
     renderPills();
