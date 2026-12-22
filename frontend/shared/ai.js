@@ -723,7 +723,7 @@ $('#plusBtn').onclick=()=>{
       else{ const dir=rem<0?-1:1,now=performance.now();
         if(g.edgeDir!==dir||!g.edgeSince||now-g.edgeLast>120){g.edgeDir=dir;g.edgeSince=now;}
         g.edgeLast=now;
-        if(now-g.edgeSince>=400){g.axis='x';g.row.style.transition='none';g.wrap.classList.add('is-dragging');try{g.row.setPointerCapture(g.id);}catch(_){}} }
+        if(now-g.edgeSince>=300){g.axis='x';g.row.style.transition='none';g.wrap.classList.add('is-dragging');try{g.row.setPointerCapture(g.id);}catch(_){}} }
       return;
     }
     if(g.axis===null){
