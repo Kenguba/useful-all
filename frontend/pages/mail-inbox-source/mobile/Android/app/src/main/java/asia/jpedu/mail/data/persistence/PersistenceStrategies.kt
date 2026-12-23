@@ -51,9 +51,9 @@ class SettingsStorageStrategy(
         val loaded = if (!raw.isNullOrBlank()) {
             val parsed = runCatching { JSONObject(raw) }.getOrElse { JSONObject() }
             runCatching { legacyLoader?.invoke() }.getOrNull()?.let { mergeMissing(parsed, it) }
-            parsed
+            mig(parsed); parsed
         } else {
-            runCatching { legacyLoader?.invoke() }.getOrNull() ?: JSONObject()
+            runCatching { legacyLoader?.invoke() }.getOrNull()?.also(::mig) ?: JSONObject()
         }
         cachedRoot = loaded
         return loaded
@@ -209,7 +209,7 @@ class SettingsStorageStrategy(
         val parsed = JSONObject(payload.trim())
         val version = parseVersion(parsed)
         val exportedAt = parsed.optLong("exportedAt", 0L).takeIf { it > 0L }
-        val clean = sanitize(parsed)
+        val clean = sanitize(parsed).also(::mig)
         val flatNew = LinkedHashMap<List<String>, Any?>()
         flattenLeaves(clean, emptyList(), flatNew)
         require(flatNew.isNotEmpty()) { "配置内容为空或不含可导入项" }
@@ -223,8 +223,8 @@ class SettingsStorageStrategy(
         val ui = clean.optJSONObject("ui")
         val sections = buildList {
             if (ui != null && (ui.has("themeMode") || ui.has("defaultMailView") || ui.has("pageSize"))) add("外观与阅读")
-            if (ui != null && (ui.has("drawerMode") || ui.has("drawerRatios") || ui.has("drawerScales") || ui.has("drawerMasks") || ui.has("overlayPreset") || ui.has("overlaySinkScale") || ui.has("overlayMaskAlpha") || ui.has("swipeLinePercent") || ui.has("drawerSensitivity") || ui.has("springZeta") || ui.has("springOmega") || ui.has("predictiveBack") || ui.has("accountsPanelExpanded"))) add("侧栏与手势")
-            if (clean.optJSONObject("pages")?.optJSONObject("swipeLinePercents")?.let { it.length() > 0 } == true) add("单页分界线")
+            if (ui != null && (ui.has("navigationDrawerMode") || ui.has("navigationDrawerRatios") || ui.has("drawerScales") || ui.has("drawerMasks") || ui.has("overlayPreset") || ui.has("overlaySinkScale") || ui.has("overlayMaskAlpha") || ui.has("edgeTouchRatioPercent") || ui.has("edgeTouchSensitivity") || ui.has("edgeTouchDampingRatio") || ui.has("edgeTouchStiffness") || ui.has("predictiveBack") || ui.has("accountsPanelExpanded"))) add("侧栏与手势")
+            if (clean.optJSONObject("pages")?.optJSONObject("edgeTouchPageRatioOverrides")?.let { it.length() > 0 } == true) add("单页边缘触控")
             if (clean.optJSONObject("backup")?.has("cloudBackupUrl") == true) add("云端备份")
             if (clean.has("notifications")) add("新邮件通知")
             if (isEmpty()) add("通用设置")
@@ -236,7 +236,7 @@ class SettingsStorageStrategy(
     override fun importJson(payload: String): Result<Unit> = runCatching {
         val parsed = JSONObject(payload.trim())
         parseVersion(parsed)
-        val clean = sanitize(parsed)
+        val clean = sanitize(parsed).also(::mig)
         require(countLeaves(clean) > 0) { "配置内容为空或不含可导入项" }
         val before = sanitize(mergedRoot())
         memento.recordBeforeBatchChange(
@@ -361,6 +361,11 @@ class SettingsStorageStrategy(
                 }
             }
         }
+    }
+
+    private fun mig(r: JSONObject) {
+        r.optJSONObject("ui")?.let { u -> "drawerMode:navigationDrawerMode,drawerRatios:navigationDrawerRatios,swipeLinePercent:edgeTouchRatioPercent,drawerSensitivity:edgeTouchSensitivity,springZeta:edgeTouchDampingRatio,springOmega:edgeTouchStiffness".split(",").forEach { val (o, n) = it.split(":"); if (!u.has(n)) u.opt(o)?.let { v -> u.put(n, v) }; u.remove(o) } }
+        r.optJSONObject("pages")?.let { if (!it.has("edgeTouchPageRatioOverrides")) it.opt("swipeLinePercents")?.let { v -> it.put("edgeTouchPageRatioOverrides", v) }; it.remove("swipeLinePercents") }
     }
 
     private fun sanitize(src: JSONObject): JSONObject {

@@ -73,15 +73,15 @@ internal object SettingsSearchIndex {
         ),
         SettingsIndexItem(
             id = "swipe_line",
-            title = "滑动分界线与手感",
-            subtitle = "全局触控热区、灵敏度、弹簧 ζ 阻尼比 / ω 弹力、单页分界线",
+            title = "边缘触控与手感",
+            subtitle = "全局边缘触控、灵敏度、弹簧 ζ 阻尼比 / ω 弹力、单页边缘触控",
             category = "交互与手势",
             keywords = listOf("分界线", "滑动", "热区", "灵敏度", "弹簧", "阻尼", "弹力", "zeta", "omega", "手势"),
             destination = SettingsDestination.SWIPE_LINE
         ),
         SettingsIndexItem(
             id = "drawer_mode",
-            title = "侧边栏模式",
+            title = "导航抽屉",
             subtitle = "整页切换、左层覆盖、右层推动及侧栏宽度比例",
             category = "交互与手势",
             keywords = listOf("侧边栏", "抽屉", "整页", "左层覆盖", "右层推动", "覆盖", "推动", "浅层", "深层", "下沉", "遮罩", "宽度", "比例", "drawer", "push", "overlay"),

@@ -99,7 +99,7 @@ class FollowDrawerState internal constructor(
     val posFraction: Float get() = fractionState.floatValue
 
     /** 当前弹簧规格(宿主按 jm_settings 的 ζ/ω 写入,k=ω²;settleDrag 与 open/close 共用,不走框架构造规格)。 */
-    internal var springSpec: AnimationSpec<Float> = spring(dampingRatio = 0.75f, stiffness = 196f, visibilityThreshold = SETTLE_EPS)
+    internal var springSpec: AnimationSpec<Float> = spring(dampingRatio = 0.88f, stiffness = 196f, visibilityThreshold = SETTLE_EPS)
     internal var openOffsetPx: Float = 0f
     internal var screenWidthPx: Float = 0f
     internal var gateDragging: Boolean by mutableStateOf(false)
@@ -293,7 +293,7 @@ fun rememberFollowDrawerState(): FollowDrawerState {
                 velocityThreshold = { velocityThresholdPx },
                 // 开合/settle 走弹簧(弹性沉降;阻尼 0.88(ken 定版):几乎不回弹、不晃,顺滑收尾);拖拽直驱不经此规格、仍 1:1。
                 // 刚度 MediumLow→Low→VeryLow(ken 两度指出落位返回过快、逐档放缓):阻尼 0.88 不变,开合与 settle 共用此规格、一处生效。
-                snapAnimationSpec = spring(dampingRatio = 0.75f, stiffness = 196f),
+                snapAnimationSpec = spring(dampingRatio = 0.88f, stiffness = 196f),
                 decayAnimationSpec = exponentialDecay()
             ),
             velocityThresholdPx,
@@ -329,8 +329,8 @@ fun FollowNavigationDrawer(
     drawerWidth: Dp = 304.dp,
     mode: FollowDrawerMode = FollowDrawerMode.FullPage,
     sensitivity: Int = 100,
-    springZeta: Float = 0.75f,
-    springOmega: Float = 14.0f,
+    zeta: Float = 0.88f,
+    omega: Float = 14.0f,
     overlay: OverlayConfig = DrawerSpec.defaultConfig(mode.key),
     content: @Composable () -> Unit
 ) {
@@ -355,8 +355,8 @@ fun FollowNavigationDrawer(
         SideEffect {
             state.velTh = with(density) { drawerSensitivityVelocityDp(sensitivity).dp.toPx() }
             state.fractionState.floatValue = drawerSensitivityFraction(sensitivity)
-            val z = DrawerSpec.clampZeta(springZeta)
-            val w = DrawerSpec.clampOmega(springOmega)
+            val z = DrawerSpec.clampZeta(zeta)
+            val w = DrawerSpec.clampOmega(omega)
             state.springSpec = spring(dampingRatio = z, stiffness = w * w, visibilityThreshold = SETTLE_EPS)
             state.openOffsetPx = widthPx
             state.screenWidthPx = with(density) { maxWidth.toPx() }

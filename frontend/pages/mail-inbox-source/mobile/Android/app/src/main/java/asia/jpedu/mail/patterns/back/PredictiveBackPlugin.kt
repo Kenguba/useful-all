@@ -124,8 +124,8 @@ fun Modifier.predictiveBackTransform(
 fun PagePredictiveBack(
     enabled: Boolean,
     state: PagePredictiveBackState,
-    springZeta: Float,
-    springOmega: Float,
+    zeta: Float,
+    omega: Float,
     layerKey: Any? = null,
     onCommit: () -> Unit
 ) {
@@ -133,7 +133,7 @@ fun PagePredictiveBack(
     val currentOnCommit by rememberUpdatedState(onCommit)
     var inGesture by remember { mutableStateOf(false) }
     suspend fun runCommit(seq: Long, v0: Float = 0f) {
-        try { state.animateSpring(1f, springZeta, springOmega, v0); currentOnCommit(); state.progressState.floatValue = 0f } finally { if (state.commitSeq == seq) state.committing = false }
+        try { state.animateSpring(1f, zeta, omega, v0); currentOnCommit(); state.progressState.floatValue = 0f } finally { if (state.commitSeq == seq) state.committing = false }
     }
     SideEffect {
         state.onTriggerCommit = if (enabled) ({ if (!state.committing) { state.committing = true; val seq = ++state.commitSeq; state.cancelJob?.cancel(); state.commitJob = scope.launch { runCommit(seq) } } }) else null
@@ -156,7 +156,7 @@ fun PagePredictiveBack(
             }
             if (!state.committing) { state.committing = true; runCommit(++state.commitSeq, rv(0f, 6f)) }
         } catch (_: CancellationException) {
-            if (sawProgress) state.cancelJob = scope.launch { state.animateSpring(0f, springZeta, springOmega, rv(-6f, 0f)) }
+            if (sawProgress) state.cancelJob = scope.launch { state.animateSpring(0f, zeta, omega, rv(-6f, 0f)) }
             else state.progressState.floatValue = 0f
         } finally {
             inGesture = false

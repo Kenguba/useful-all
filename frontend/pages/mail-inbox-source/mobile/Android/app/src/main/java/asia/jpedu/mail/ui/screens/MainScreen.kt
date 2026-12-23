@@ -215,7 +215,7 @@ import asia.jpedu.mail.ui.viewmodel.JmailViewModel
 import asia.jpedu.mail.ui.viewmodel.MailFolderState
 import asia.jpedu.mail.ui.viewmodel.MailQuickFilter
 import asia.jpedu.mail.ui.viewmodel.MainTab
-import asia.jpedu.mail.ui.viewmodel.swipeLinePercentFor
+import asia.jpedu.mail.ui.viewmodel.edgePctFor
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.PI
@@ -503,8 +503,8 @@ fun MainScreen(
     PagePredictiveBack(
         enabled = pageBackLayer != null,
         state = pageBackState,
-        springZeta = state.springZeta,
-        springOmega = state.springOmega,
+        zeta = state.zeta,
+        omega = state.omega,
         layerKey = pageBackLayer?.let { "$it:${folderLayerStack.size}:${folderLayerStack.lastOrNull()}:$activeOverlay" },
         onCommit = pageBackCommit
     )
@@ -528,19 +528,19 @@ fun MainScreen(
         )
     }
     // 面板宽按当前模式的宽度比例×屏宽(三档统一比例驱动,整页档默认 100 即全宽);FollowDrawer 锚点与 r 随此宽走。
-    val drawerMode = FollowDrawerMode.fromKey(state.drawerMode)
-    val drawerRatio = state.drawerRatios[drawerMode.key] ?: drawerMode.defaultRatio
-    val panelWidth = (LocalConfiguration.current.screenWidthDp * drawerRatio / 100).dp
+    val navMode = FollowDrawerMode.fromKey(state.navMode)
+    val navRatio = state.navRatios[navMode.key] ?: navMode.defaultRatio
+    val panelWidth = (LocalConfiguration.current.screenWidthDp * navRatio / 100).dp
 
     Box(modifier = Modifier.fillMaxSize()) {
     FollowNavigationDrawer(
         state = drawerState,
-        mode = drawerMode,
+        mode = navMode,
         drawerWidth = panelWidth,
-        sensitivity = state.drawerSensitivity,
-        springZeta = state.springZeta,
-        springOmega = state.springOmega,
-        overlay = state.drawerConfigs[drawerMode.key] ?: DrawerSpec.defaultConfig(drawerMode.key),
+        sensitivity = state.edgeSens,
+        zeta = state.zeta,
+        omega = state.omega,
+        overlay = state.drawerConfigs[navMode.key] ?: DrawerSpec.defaultConfig(navMode.key),
         drawerContent = { panelCornerDp ->
             // 自有 Surface 替代 ModalDrawerSheet(其 sizeIn 上限 360.dp 会把整页档钳住);Push 档方角衔接底衬不留缝,其余跟随屏幕圆角。
             val cs = MaterialTheme.colorScheme
@@ -603,8 +603,8 @@ fun MainScreen(
             }
             Surface(
                 color = drawerBg,
-                shape = if (drawerMode == Push) RoundedCornerShape(0.dp) else RoundedCornerShape(topEnd = panelCornerDp, bottomEnd = panelCornerDp),
-                modifier = if (drawerMode == FullPage) Modifier.fillMaxWidth().fillMaxHeight() else Modifier.width(panelWidth).fillMaxHeight()
+                shape = if (navMode == Push) RoundedCornerShape(0.dp) else RoundedCornerShape(topEnd = panelCornerDp, bottomEnd = panelCornerDp),
+                modifier = if (navMode == FullPage) Modifier.fillMaxWidth().fillMaxHeight() else Modifier.width(panelWidth).fillMaxHeight()
             ) {
                 Column(
                     modifier = Modifier
@@ -892,7 +892,7 @@ fun MainScreen(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     NavigationDrawerItem(
-                        label = { Text("滑动分界线", fontSize = 14.5.sp, fontWeight = FontWeight.Normal) },
+                        label = { Text("边缘触控", fontSize = 14.5.sp, fontWeight = FontWeight.Normal) },
                         icon = { DrawerLineIcon(DrawerIconKind.SWIPE_LINE, itemIconInk) },
                         selected = false,
                         onClick = { openFromDrawer { showSwipeLinePage = true } },
@@ -900,8 +900,8 @@ fun MainScreen(
                     )
 
                     NavigationDrawerItem(
-                        label = { Text("侧边栏模式", fontSize = 14.5.sp, fontWeight = FontWeight.Normal) },
-                        icon = { DrawerLineIcon(drawerModeIconKind(state.drawerMode), itemIconInk) },
+                        label = { Text("导航抽屉", fontSize = 14.5.sp, fontWeight = FontWeight.Normal) },
+                        icon = { DrawerLineIcon(drawerModeIconKind(state.navMode), itemIconInk) },
                         selected = false,
                         onClick = { openFromDrawer { showDrawerModePage = true } },
                         shape = navShape, colors = navColors, modifier = navMod
@@ -1238,11 +1238,11 @@ fun MainScreen(
                 IndependentLayerHost(pageBackState, backActive = pageBackLayer == "mode") {
                     val pPaused by remember(showSwipeLinePage, pageBackLayer) { derivedStateOf { showSwipeLinePage || (pageBackLayer == "mode" && pageBackState.progressState.floatValue > 0f) } }
                     DrawerModeSettingsScreen(
-                        modeKey = state.drawerMode,
-                        ratios = state.drawerRatios,
+                        modeKey = state.navMode,
+                        ratios = state.navRatios,
                         configs = state.drawerConfigs,
-                        onModeChange = viewModel::setDrawerMode,
-                        onRatioChange = viewModel::setDrawerRatio,
+                        onModeChange = viewModel::setNavMode,
+                        onRatioChange = viewModel::setNavRatio,
                         onModeParams = viewModel::setDrawerParams,
                         onExperience = back { showDrawerModePage = false },
                         onBack = back { showDrawerModePage = false },
@@ -1254,16 +1254,16 @@ fun MainScreen(
             if (showSwipeLinePage) {
                 IndependentLayerHost(pageBackState, backActive = pageBackLayer == "swipe") {
                     SwipeLineSettingsScreen(
-                        globalPercent = state.swipeLinePercent,
-                        pagePercents = state.swipeLinePercents,
-                        onPercentChange = { pageKey, v -> viewModel.setSwipeLinePercent(pageKey, v) },
-                        onClearPagePercent = { viewModel.clearSwipeLinePercent(it) },
-                        sensitivity = state.drawerSensitivity,
-                        onSensitivityChange = { viewModel.setDrawerSensitivity(it) },
-                        springZeta = state.springZeta,
-                        springOmega = state.springOmega,
-                        onZetaChange = { viewModel.setSpringZeta(it) },
-                        onOmegaChange = { viewModel.setSpringOmega(it) },
+                        globalPercent = state.edgePct,
+                        pagePercents = state.edgePcts,
+                        onPercentChange = { pageKey, v -> viewModel.setEdgePct(pageKey, v) },
+                        onClearPagePercent = { viewModel.clearEdgePct(it) },
+                        sensitivity = state.edgeSens,
+                        onSensitivityChange = { viewModel.setEdgeSens(it) },
+                        zeta = state.zeta,
+                        omega = state.omega,
+                        onZetaChange = { viewModel.setZeta(it) },
+                        onOmegaChange = { viewModel.setOmega(it) },
                         onBack = back { showSwipeLinePage = false }
                     )
                 }
@@ -1310,7 +1310,7 @@ private fun MainScaffoldContent(
     }
     val effectiveSingleMailbox = isAdmin && effectiveMailboxFilter != null
     val isMailboxTab = if (routeOverride != null) routeOverride is FolderRoute.Mailboxes else (isAdmin && state.currentTab == MainTab.MAILBOXES && !inSingleMailboxView)
-    val swipeLinePct = if (isOverlayLayer) 0 else state.swipeLinePercentFor(swipeLinePageKey(effectiveFolder, isMailboxTab))
+    val swipeLinePct = if (isOverlayLayer) 0 else state.edgePctFor(swipeLinePageKey(effectiveFolder, isMailboxTab))
     val zoneActive = remember { mutableStateOf(false) }
     val density = LocalDensity.current
     val showBottomBar = isAdmin && !isOverlayLayer && !effectiveSingleMailbox && !(state.isSelectionMode && !isFrozenLayer)
@@ -1729,7 +1729,7 @@ private fun MailListPane(
     swipeResetSignal: Int = 0,
     effectiveFolder: DrawerFolder = state.drawerFolder,
     effectiveMailboxFilter: String? = state.activeMailboxFilter,
-    swipeLinePct: Int = state.swipeLinePercentFor(swipeLinePageKey(effectiveFolder, false)),
+    swipeLinePct: Int = state.edgePctFor(swipeLinePageKey(effectiveFolder, false)),
     isFrozenLayer: Boolean = false,
     frozenFilter: Triple<String, MailQuickFilter, Boolean>? = null,
     topInset: Dp = 0.dp,
@@ -1973,7 +1973,7 @@ private fun SendboxListPane(
     onSelectSentMail: (SentMailItem) -> Unit,
     drawerState: FollowDrawerState,
     zoneActive: MutableState<Boolean>,
-    swipeLinePct: Int = state.swipeLinePercentFor(SessionStore.SL_SENT),
+    swipeLinePct: Int = state.edgePctFor(SessionStore.SL_SENT),
     frozenQuery: String? = null,
     isFrozenLayer: Boolean = false,
     topInset: Dp = 0.dp,
@@ -4011,7 +4011,7 @@ private fun MailboxListPane(
     onDeleteMailbox: (AddressItemDto) -> Unit,
     drawerState: FollowDrawerState,
     zoneActive: MutableState<Boolean>,
-    swipeLinePct: Int = state.swipeLinePercentFor(SessionStore.SL_MAILBOXES),
+    swipeLinePct: Int = state.edgePctFor(SessionStore.SL_MAILBOXES),
     isFrozenLayer: Boolean = false,
     topInset: Dp = 0.dp,
     bottomInset: Dp = 0.dp

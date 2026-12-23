@@ -424,20 +424,20 @@ class SessionStore(context: Context) {
     fun predictiveBack() = jmSettings.getBoolean("ui.predictiveBack", true)
     fun isAccountsExpanded() = jmSettings.getBoolean("ui.accountsPanelExpanded", false)
     fun setAccountsExpanded(v: Boolean) { jmSettings.put("ui.accountsPanelExpanded", v) }
-    fun swipeLinePercent() = jmSettings.getInt("ui.swipeLinePercent", 30).coerceIn(0, 100)
-    fun setSwipeLinePercent(v: Int) { jmSettings.put("ui.swipeLinePercent", v.coerceIn(0, 100)) }
-    fun swipeLinePercent(pageKey: String): Int? = jmSettings.getIntOrNull("pages.swipeLinePercents." + pageKey)?.coerceIn(0, 100)
-    fun setSwipeLinePercent(pageKey: String, v: Int) { jmSettings.put("pages.swipeLinePercents." + pageKey, v.coerceIn(0, 100)) }
-    fun clearSwipeLinePercent(pageKey: String) { jmSettings.remove("pages.swipeLinePercents." + pageKey) }
-    fun swipeLinePercents(): Map<String, Int> = SL_PAGES.mapNotNull { k -> swipeLinePercent(k)?.let { v -> k to v } }.toMap()
-    fun drawerMode() = FollowDrawerMode.fromKey(jmSettings.getString("ui.drawerMode", FollowDrawerMode.FullPage.key)).key
-    fun setDrawerMode(v: String) { jmSettings.put("ui.drawerMode", FollowDrawerMode.fromKey(v).key) }
-    fun drawerRatio(modeKey: String): Int {
+    fun edgePct() = jmSettings.getInt("ui.edgeTouchRatioPercent", 30).coerceIn(0, 100)
+    fun setEdgePct(v: Int) { jmSettings.put("ui.edgeTouchRatioPercent", v.coerceIn(0, 100)) }
+    fun edgePct(pageKey: String): Int? = jmSettings.getIntOrNull("pages.edgeTouchPageRatioOverrides." + pageKey)?.coerceIn(0, 100)
+    fun setEdgePct(pageKey: String, v: Int) { jmSettings.put("pages.edgeTouchPageRatioOverrides." + pageKey, v.coerceIn(0, 100)) }
+    fun clearEdgePct(pageKey: String) { jmSettings.remove("pages.edgeTouchPageRatioOverrides." + pageKey) }
+    fun edgePcts(): Map<String, Int> = SL_PAGES.mapNotNull { k -> edgePct(k)?.let { v -> k to v } }.toMap()
+    fun navMode() = FollowDrawerMode.fromKey(jmSettings.getString("ui.navigationDrawerMode", FollowDrawerMode.FullPage.key)).key
+    fun setNavMode(v: String) { jmSettings.put("ui.navigationDrawerMode", FollowDrawerMode.fromKey(v).key) }
+    fun navRatio(modeKey: String): Int {
         val def = FollowDrawerMode.fromKey(modeKey).defaultRatio
-        val v = jmSettings.getInt("ui.drawerRatios." + modeKey, def)
+        val v = jmSettings.getInt("ui.navigationDrawerRatios." + modeKey, def)
         return if (v == 0) def else v.coerceIn(1, 100)
     }
-    fun setDrawerRatio(modeKey: String, v: Int) { jmSettings.put("ui.drawerRatios." + modeKey, v.coerceIn(1, 100)) }
+    fun setNavRatio(modeKey: String, v: Int) { jmSettings.put("ui.navigationDrawerRatios." + modeKey, v.coerceIn(1, 100)) }
     fun drawerConfig(modeKey: String): OverlayConfig {
         val k = FollowDrawerMode.fromKey(modeKey).key; val ov = k == FollowDrawerMode.Overlay.key
         val def = if (ov) DrawerSpec.preset(jmSettings.getString("ui.overlayPreset", DrawerSpec.P_SHALLOW)) else DrawerSpec.PLAIN
@@ -452,12 +452,12 @@ class SessionStore(context: Context) {
         jmSettings.applyBatch(if (ov) mapOf("ui.overlayPreset" to def.preset, "ui.overlaySinkScale" to s.toDouble(), "ui.overlayMaskAlpha" to m.toDouble()) else mapOf("ui.drawerScales.$k" to s.toDouble(), "ui.drawerMasks.$k" to m.toDouble()))
         return OverlayConfig(def.preset, s, m)
     }
-    fun drawerSensitivity(): Int = jmSettings.getInt("ui.drawerSensitivity", 100).coerceIn(0, 100)
-    fun setDrawerSensitivity(v: Int) { jmSettings.put("ui.drawerSensitivity", v.coerceIn(0, 100)) }
-    fun springZeta(): Float = DrawerSpec.clampZeta(jmSettings.getDouble("ui.springZeta", 0.75).toFloat())
-    fun setSpringZeta(v: Float) { jmSettings.put("ui.springZeta", DrawerSpec.clampZeta(v).toDouble()) }
-    fun springOmega(): Float = DrawerSpec.clampOmega(jmSettings.getDouble("ui.springOmega", 14.0).toFloat())
-    fun setSpringOmega(v: Float) { jmSettings.put("ui.springOmega", DrawerSpec.clampOmega(v).toDouble()) }
+    fun edgeSens(): Int = jmSettings.getInt("ui.edgeTouchSensitivity", 100).coerceIn(0, 100)
+    fun setEdgeSens(v: Int) { jmSettings.put("ui.edgeTouchSensitivity", v.coerceIn(0, 100)) }
+    fun zeta(): Float = DrawerSpec.clampZeta(jmSettings.getDouble("ui.edgeTouchDampingRatio", 0.88).toFloat())
+    fun setZeta(v: Float) { jmSettings.put("ui.edgeTouchDampingRatio", DrawerSpec.clampZeta(v).toDouble()) }
+    fun omega(): Float = DrawerSpec.clampOmega(jmSettings.getDouble("ui.edgeTouchStiffness", 14.0).toFloat())
+    fun setOmega(v: Float) { jmSettings.put("ui.edgeTouchStiffness", DrawerSpec.clampOmega(v).toDouble()) }
     fun setLo(k: String, o: Boolean) { if (k.isNotBlank()) updMeta { if (o == (k in it.lo)) it else it.copy(lo = if (o) it.lo + k else it.lo - k) } }
     fun updMeta(f: (FcmMeta) -> FcmMeta): FcmMeta = synchronized(ML) { f(fcmMeta()).also { notifPrefs.edit().putString("fcm_m", gson.toJson(it)).commit() } }
     fun activeSessions(): LinkedHashMap<String, SessionData> = LinkedHashMap<String, SessionData>().apply {

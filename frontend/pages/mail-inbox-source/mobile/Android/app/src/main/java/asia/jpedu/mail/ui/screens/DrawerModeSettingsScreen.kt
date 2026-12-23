@@ -403,7 +403,7 @@ fun DrawerModeSettingsScreen(
             .background(palette.page)
     ) {
         MyTopAppBar(
-            title = "侧边栏模式",
+            title = "导航抽屉",
             onBack = onBack,
             containerColor = palette.page,
             contentColor = palette.ink

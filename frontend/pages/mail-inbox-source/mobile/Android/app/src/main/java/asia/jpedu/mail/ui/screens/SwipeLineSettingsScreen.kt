@@ -121,8 +121,8 @@ fun SwipeLineSettingsScreen(
     onClearPagePercent: (String) -> Unit,
     sensitivity: Int,
     onSensitivityChange: (Int) -> Unit,
-    springZeta: Float,
-    springOmega: Float,
+    zeta: Float,
+    omega: Float,
     onZetaChange: (Float) -> Unit,
     onOmegaChange: (Float) -> Unit,
     onBack: () -> Unit
@@ -143,7 +143,7 @@ fun SwipeLineSettingsScreen(
     val latestRect = rememberUpdatedState(previewRect)
     val latestGlobalStrip = rememberUpdatedState(globalStripRect)
     val latestPageStrip = rememberUpdatedState(pageStrip)
-    // 热区长条在全局卡与选中页卡复用同一套 HotZoneRow:全局写 pageKey=null,页卡改值即独立写入 pages.swipeLinePercents.<pageKey>
+    // 热区长条在全局卡与选中页卡复用同一套 HotZoneRow:全局写 pageKey=null,页卡改值即独立写入 pages.edgePcts.<pageKey>
     var sensInteracting by remember { mutableStateOf(false) }
     val haptic = LocalHapticFeedback.current
     val stepHaptic = rememberStepHaptic()
@@ -217,7 +217,7 @@ fun SwipeLineSettingsScreen(
     ) {
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
-            topBar = { MyTopAppBar(title = "滑动分界线", onBack = onBack) }
+            topBar = { MyTopAppBar(title = "边缘触控", onBack = onBack) }
         ) { innerPadding ->
             Column(
                 modifier = Modifier
@@ -250,8 +250,8 @@ fun SwipeLineSettingsScreen(
                     onSelect = { selectedKey = null },
                     sensitivity = sensitivity,
                     onSensitivityChange = onSensitivityChange,
-                    springZeta = springZeta,
-                    springOmega = springOmega,
+                    zeta = zeta,
+                    omega = omega,
                     onZetaChange = onZetaChange,
                     onOmegaChange = onOmegaChange,
                     onInteractionChange = { sensInteracting = it },
@@ -395,8 +395,8 @@ private fun GlobalSettingsCard(
     onSelect: () -> Unit,
     sensitivity: Int,
     onSensitivityChange: (Int) -> Unit,
-    springZeta: Float,
-    springOmega: Float,
+    zeta: Float,
+    omega: Float,
     onZetaChange: (Float) -> Unit,
     onOmegaChange: (Float) -> Unit,
     onInteractionChange: (Boolean) -> Unit,
@@ -422,7 +422,7 @@ private fun GlobalSettingsCard(
             Column(modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 12.dp)) {
                 Text("弹簧", style = MaterialTheme.typography.titleSmall)
                 Spacer(modifier = Modifier.height(6.dp))
-                SpringTrial(zeta = springZeta, omega = springOmega, onInteractionChange = onInteractionChange)
+                SpringTrial(zeta = zeta, omega = omega, onInteractionChange = onInteractionChange)
                 Spacer(modifier = Modifier.height(6.dp))
                 JmailCapsuleSlider(
                     title = "灵敏度", saved = sensitivity.toFloat(), range = 0f..100f,
@@ -443,13 +443,13 @@ private fun GlobalSettingsCard(
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 JmailCapsuleSlider(
-                    title = "ζ 阻尼比", saved = springZeta, range = 0.2f..1.2f,
+                    title = "ζ 阻尼比", saved = zeta, range = 0.2f..1.2f,
                     format = { "${(it * 100).roundToInt() / 100.0}" },
                     onSave = onZetaChange,
                     onInteractionChange = onInteractionChange
                 )
                 JmailCapsuleSlider(
-                    title = "ω 弹力", saved = springOmega, range = 3f..14f,
+                    title = "ω 弹力", saved = omega, range = 3f..14f,
                     format = { "${(it * 10).roundToInt() / 10.0}" },
                     onSave = onOmegaChange,
                     onInteractionChange = onInteractionChange

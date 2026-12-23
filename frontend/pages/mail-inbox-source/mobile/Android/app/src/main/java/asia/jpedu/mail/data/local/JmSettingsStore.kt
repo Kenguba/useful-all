@@ -45,15 +45,15 @@ class JmSettingsStore(
         }.getOrNull() ?: JSONObject()
         val ui = root.optJSONObject("ui") ?: JSONObject()
         legacyNotifPrefs?.let { np ->
-            if (!ui.has("drawerMode")) np.getString("drawer_mode", null)?.let { ui.put("drawerMode", it) }
-            val ratios = ui.optJSONObject("drawerRatios") ?: JSONObject()
+            if (!ui.has("navigationDrawerMode")) np.getString("drawer_mode", null)?.let { ui.put("navigationDrawerMode", it) }
+            val ratios = ui.optJSONObject("navigationDrawerRatios") ?: JSONObject()
             for (m in listOf("full_page", "overlay", "push")) {
                 if (!ratios.has(m) && np.contains("${m}_ratio")) ratios.put(m, np.getInt("${m}_ratio", FollowDrawerMode.fromKey(m).defaultRatio))
             }
-            if (ratios.length() > 0) ui.put("drawerRatios", ratios)
-            if (!ui.has("swipeLinePercent") && np.contains("swipe_line_percent")) ui.put("swipeLinePercent", np.getInt("swipe_line_percent", 30))
+            if (ratios.length() > 0) ui.put("navigationDrawerRatios", ratios)
+            if (!ui.has("edgeTouchRatioPercent") && np.contains("swipe_line_percent")) ui.put("edgeTouchRatioPercent", np.getInt("swipe_line_percent", 30))
             if (!ui.has("accountsPanelExpanded") && np.contains("accounts_panel_expanded")) ui.put("accountsPanelExpanded", np.getBoolean("accounts_panel_expanded", false))
-            val pageLines = root.optJSONObject("pages")?.optJSONObject("swipeLinePercents") ?: JSONObject()
+            val pageLines = root.optJSONObject("pages")?.optJSONObject("edgeTouchPageRatioOverrides") ?: JSONObject()
             val notifAccts = JSONObject()
             for ((k, v) in np.all) {
                 if (k.startsWith("swipe_line_percent|") && v is Int) {
@@ -66,7 +66,7 @@ class JmSettingsStore(
                     }
                 }
             }
-            if (pageLines.length() > 0) root.put("pages", JSONObject().put("swipeLinePercents", pageLines))
+            if (pageLines.length() > 0) root.put("pages", JSONObject().put("edgeTouchPageRatioOverrides", pageLines))
             if (notifAccts.length() > 0) {
                 val nObj = root.optJSONObject("notifications") ?: JSONObject()
                 nObj.put("accounts", notifAccts)
