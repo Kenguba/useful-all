@@ -1220,14 +1220,14 @@ window.selBait = false; try{ window.baitCount = parseInt(localStorage.getItem('a
     .then(function(r){ return r.json().then(function(j){ return {s: r.status, j: j}; }); })
     .then(function(res){
       if(res.s === 401){ setKey(''); restoreItem(it); if(window.selBait) window.renderBaitView(); showToast('口令不对，重新填一次'); return; }
-      if(!res.j || !res.j.ok) throw new Error('bad');
+      if(!res.j || !res.j.ok) throw new Error('HTTP '+res.s);
       baitData = baitData.filter(function(x){ return x.url !== it.url; });
       if(act === 'bait'){ it.s = 'banned'; it.b = '1'; baitData.push(it); }
       hiddenUrls.delete(it.url);
       updateCount();
       if(window.selBait) drawBait(document.getElementById('groups'));
     })
-    .catch(function(){ restoreItem(it); showToast('提交失败，已恢复到待审'); });
+    .catch(function(e){ restoreItem(it); showToast('提交失败（'+(e&&e.message||e)+'），已恢复到待审'); });
   }
   function restoreItem(it){
     hiddenUrls.delete(it.url);
@@ -1257,7 +1257,7 @@ window.selBait = false; try{ window.baitCount = parseInt(localStorage.getItem('a
     .then(function(r){ return r.json().then(function(j){ return {s: r.status, j: j}; }); })
     .then(function(res){
       if(res.s === 401){ setKey(''); throw new Error('key'); }
-      if(!res.j || !res.j.ok) throw new Error('bad');
+      if(!res.j || !res.j.ok) throw new Error('HTTP '+res.s);
     })
     .catch(function(){
       localQueued = localQueued.filter(function(x){ return x.url !== url; });
