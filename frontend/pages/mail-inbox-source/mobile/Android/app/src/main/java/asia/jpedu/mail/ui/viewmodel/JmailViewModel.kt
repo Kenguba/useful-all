@@ -9,6 +9,7 @@ import asia.jpedu.mail.data.persistence.AdminUsersTailMerge
 import asia.jpedu.mail.data.persistence.MailHeadMerge
 import asia.jpedu.mail.data.persistence.MergeContext
 import asia.jpedu.mail.data.persistence.SettingsImportPreview
+import asia.jpedu.mail.data.remote.ApiClientFactory
 import asia.jpedu.mail.data.remote.CloudBackupClient
 import asia.jpedu.mail.data.remote.CloudBackupEntry
 import asia.jpedu.mail.patterns.components.DeferredDeleteController
@@ -43,8 +44,10 @@ import asia.jpedu.mail.data.repository.JmailRepository
 import asia.jpedu.mail.notification.*
 import asia.jpedu.mail.patterns.gesture.DrawerSpec
 import asia.jpedu.mail.patterns.gesture.OverlayConfig
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -313,10 +316,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             session = repository.getSession(),
             appPreferences = repository.loadPreferences(),
             currentAccountNotifEnabled = acctNotifOn(repository.getSession()),
-            draft = repository.loadDraft(),
-            starredIds = repository.loadStarredIds(),
-            sentMails = repository.loadSentMails(),
-            savedAccounts = repository.loadSavedAccounts()
+            starredIds = repository.loadStarredIds()
         ).withStoredUiConfig()
     )
     val uiState: StateFlow<JmailUiState> = _uiState.asStateFlow()
@@ -379,14 +379,14 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     private var mailboxCache = LinkedHashMap<String, MailboxMailCache>()
 
     init {
-        val session = repository.getSession()
-        if (session.isLoggedIn) {
-            val saved = upsertAcct()
-            _uiState.update { it.copy(savedAccounts = saved) }
-            bootstrapAfterLogin()
-        } else {
-            MailPollScheduler.cancel(appCtx); syncFcm()
-            loadPublicOpenSettings(session.baseUrl, session.customAuth)
+        val s = repository.getSession()
+        viewModelScope.launch(Dispatchers.IO) {
+            val d = repository.loadDraft(); val sm = repository.loadSentMails(); val sa = if (s.isLoggedIn) upsertAcct() else repository.loadSavedAccounts()
+            _uiState.update { it.copy(draft = d, sentMails = sm, savedAccounts = sa) }
+        }
+        if (s.isLoggedIn) bootstrapAfterLogin() else {
+            viewModelScope.launch(Dispatchers.IO) { MailPollScheduler.cancel(appCtx); syncFcm() }
+            loadPublicOpenSettings(s.baseUrl, s.customAuth)
         }
     }
 
@@ -625,7 +625,6 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         pendingDeleteJob?.cancel(); pendingDeleteJob = null
         resetMailBuckets(false)
         val currentSession = repository.getSession()
-        var savedAddrs = emptyList<AddressItemDto>()
         val ep = sessionEpoch
         canonicalKey(currentSession)?.let { a ->
             val ex = acctCache.remove(a)
@@ -636,7 +635,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 sessionStore.loadMailListSnapshot(a, ALL_MAILBOX_KEY)?.let { putMailboxCache(ALL_MAILBOX_KEY, tc(it)) }
                 JmSettingsStore.io.execute { val r = sessionStore.loadMailListSnapshots(a); if (r.isNotEmpty()) viewModelScope.launch { if (ep == sessionEpoch) r.forEach { (b, s) -> if (b !in mailboxCache) putMailboxCache(b, tc(s)) } } }
             }
-            if (currentSession.authMode == AuthMode.ADMIN) savedAddrs = sessionStore.loadAddressBook(a)
+            if (currentSession.authMode == AuthMode.ADMIN) JmSettingsStore.io.execute { val r = sessionStore.loadAddressBook(a); if (r.isNotEmpty()) viewModelScope.launch { if (ep == sessionEpoch && _uiState.value.addresses.isEmpty()) _uiState.update { it.copy(addresses = r, addressesTotal = r.size) } } }
         } ?: run { mailboxCache = LinkedHashMap() }
         _uiState.update {
             it.withMailboxBucket(null, mailboxCache[ALL_MAILBOX_KEY], loadingIfUncached = true).copy(
@@ -665,8 +664,8 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 sendboxMails = emptyList(),
                 sendboxTotal = 0,
                 sendboxBadgeCount = 0,
-                addresses = savedAddrs,
-                addressesTotal = savedAddrs.size,
+                addresses = emptyList(),
+                addressesTotal = 0,
                 adminStatistics = null,
                 adminStorage = null,
                 adminStatisticsLoading = false,
@@ -689,32 +688,25 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 sendBalance = null
             )
         }
-        viewModelScope.launch {
-            repository.fetchOpenSettings().onSuccess { settings ->
-                val domains = settings.domains.ifEmpty {
-                    settings.defaultDomains.ifEmpty { listOf("jpedu.asia") }
-                }
-                _uiState.update { it.copy(openSettings = settings, availableDomains = domains) }
+        ApiClientFactory.warmUp(currentSession.baseUrl)
+        pendingNotifTap?.let(::handleNotificationTap); refreshMails()
+        if (currentSession.authMode == AuthMode.ADDRESS_JWT) viewModelScope.launch {
+            repository.refreshAddressSettingsIfNeeded().onSuccess { cfg ->
+                if (ep != sessionEpoch) return@onSuccess
+                val r = repository.getSession(); val sv = withContext(Dispatchers.IO) { upsertAcct() }
+                _uiState.update { it.copy(session = r, sendBalance = cfg.sendBalance, savedAccounts = sv, currentAccountNotifEnabled = acctNotifOn(r)) }
+                // 水位守卫:当前列表若还是磁盘快照恢复的存根,不许拿过期数据推进通知水位(等静默刷新以服务器数据覆盖后由 refreshMails 推进)
+                if (mailboxCache[ALL_MAILBOX_KEY]?.fromDisk != true) recordInboxWm(r, _uiState.value.mails)
+                pendingNotifTap?.let(::handleNotificationTap)
             }
-            if (currentSession.authMode == AuthMode.ADDRESS_JWT) {
-                repository.refreshAddressSettingsIfNeeded().onSuccess { cfg ->
-                    val refreshed = repository.getSession()
-                    val saved = upsertAcct()
-                    _uiState.update { it.copy(session = refreshed, sendBalance = cfg.sendBalance, savedAccounts = saved, currentAccountNotifEnabled = acctNotifOn(refreshed)) }
-                    // 水位守卫:当前列表若还是磁盘快照恢复的存根,不许拿过期数据推进通知水位(等静默刷新以服务器数据覆盖后由 refreshMails 推进)
-                    if (mailboxCache[ALL_MAILBOX_KEY]?.fromDisk != true) recordInboxWm(refreshed, _uiState.value.mails)
-                    pendingNotifTap?.let(::handleNotificationTap)
-                }
-            }
-            syncFcm()
         }
-        syncPoll()
-        pendingNotifTap?.let(::handleNotificationTap)
-        refreshMails()
-        refreshFolderCounts()
-        if (currentSession.authMode == AuthMode.ADMIN) {
-            refreshAddresses()
-            refreshAdminStatistics()
+        viewModelScope.launch {
+            delay(800); if (ep != sessionEpoch) return@launch
+            withContext(Dispatchers.IO) { syncPoll(); syncFcm() }
+            if (ep != sessionEpoch) return@launch
+            refreshFolderCounts()
+            if (currentSession.authMode == AuthMode.ADMIN) { refreshAddresses(); refreshAdminStatistics() }
+            repository.fetchOpenSettings().onSuccess { st -> if (ep == sessionEpoch) _uiState.update { it.copy(openSettings = st, availableDomains = st.domains.ifEmpty { st.defaultDomains.ifEmpty { listOf("jpedu.asia") } }) } }
         }
         if (sd) viewModelScope.launch {
             val id = currentBackupAccountId(); val k = cloudBackupClient.list(id).getOrNull()?.second ?: return@launch
@@ -2075,13 +2067,15 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun refreshFolderCounts() {
-        val epoch = sessionEpoch
-        folderCountsJob?.cancel()
+        val epoch = sessionEpoch; folderCountsJob?.cancel()
         folderCountsJob = viewModelScope.launch {
-            val a = repository.fetchMails(limit = 1, offset = 0).getOrNull()?.second
-            val t = repository.fetchMails(limit = 1, offset = 0, state = "trash").getOrNull()?.second
-            val s = repository.fetchMails(limit = 1, offset = 0, state = "spam").getOrNull()?.second
-            val sb = repository.fetchSendbox(limit = 1, offset = 0).getOrNull()?.second
+            val (a, t, s, sb) = coroutineScope {
+                val da = if (mailboxCache[ALL_MAILBOX_KEY]?.fromDisk != false) async { repository.fetchMails(1, 0).getOrNull()?.second } else null
+                val dt = async { repository.fetchMails(1, 0, state = "trash").getOrNull()?.second }
+                val ds = async { repository.fetchMails(1, 0, state = "spam").getOrNull()?.second }
+                val dsb = async { repository.fetchSendbox(1, 0).getOrNull()?.second }
+                listOf(da?.await(), dt.await(), ds.await(), dsb.await())
+            }
             if (epoch != sessionEpoch) return@launch
             val ptN = pendingTrashAction?.ids?.size ?: 0
             _uiState.update { it.copy(allMailBadgeCount = a?.let { v -> (v - ptN).coerceAtLeast(0) } ?: it.allMailBadgeCount, trashBadgeCount = t?.let { v -> v + ptN } ?: it.trashBadgeCount, spamBadgeCount = s ?: it.spamBadgeCount, sendboxBadgeCount = sb ?: it.sendboxBadgeCount) }

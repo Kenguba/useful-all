@@ -43,6 +43,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.FilledTonalButton
@@ -272,9 +273,9 @@ private data class DrawerModeInfo(
 
 // 文案逐字对位 jpdict 正本 DrawerModeSettings.Mode。
 private val drawerModeInfos = listOf(
-    DrawerModeInfo(FullPage.key, "整页切换", "Full-page", "菜单整页滑入，主页同步右移，如同翻页", "整页横滑", "原版宽度"),
-    DrawerModeInfo(Overlay.key, "左层覆盖", "Overlay", "菜单在左边盖到右边主页面，背景渐暗，轻触空白关闭", "左层覆盖", "双预设"),
-    DrawerModeInfo(Push.key, "右层推动", "Push", "主页面在右边，推开时盖在左边菜单上", "右层推动", "右侧在前")
+    DrawerModeInfo(FullPage.key, "整页展开", "Full Page", "菜单整页滑入，主页同步右移，如同翻页", "整页横滑", "原版宽度"),
+    DrawerModeInfo(Overlay.key, "覆盖展开", "Overlay", "菜单覆盖主页，背景渐暗，轻触空白关闭", "覆盖菜单", "主页静止"),
+    DrawerModeInfo(Push.key, "推动展开", "Push", "菜单推动主页右移，右侧在前且无遮罩", "推动主页", "右侧在前")
 )
 
 // 正本合上曲线:130ms smoothstep(t²(3−2t)),对 DrawerMotionController.closeThen。
@@ -2031,7 +2032,7 @@ private fun DrawerModeCard(
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val cardShape = JmailTokens.current.sRd24
+    val cardShape = RoundedCornerShape(22.dp)
     val cardGradient = if (checked) {
         Brush.verticalGradient(listOf(palette.cardSelTop, palette.cardSelBottom))
     } else {
@@ -2072,7 +2073,7 @@ private fun DrawerModeCard(
         Column(
             modifier = Modifier
                 .then(if (fillHeight) Modifier.fillMaxHeight() else Modifier)
-                .padding(horizontal = 9.dp, vertical = 6.dp)
+                .padding(horizontal = 9.dp, vertical = 10.dp)
         ) {
             DrawerModeThumbnail(
                 palette = palette,
@@ -2082,7 +2083,7 @@ private fun DrawerModeCard(
                     .fillMaxWidth()
                     .height(if (compactThumbnail) 59.dp else 64.dp)
             )
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(10.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = info.title,
@@ -2128,17 +2129,17 @@ private fun DrawerModeCard(
                 fontSize = 11.sp,
                 color = palette.muted
             )
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = info.description,
                 fontSize = 12.sp,
-                lineHeight = 15.sp,
+                lineHeight = 16.sp,
                 color = palette.muted,
                 minLines = 3,
                 modifier = if (fillHeight) Modifier.weight(1f) else Modifier
             )
-            Spacer(modifier = Modifier.height(4.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            Spacer(modifier = Modifier.height(12.dp))
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                 DrawerModeTag(palette = palette, text = info.firstTag, checked = checked)
                 DrawerModeTag(palette = palette, text = info.secondTag, checked = checked)
             }
@@ -2177,9 +2178,8 @@ private fun DrawerModeParamsDialog(
 
 @Composable
 private fun DrawerModeTag(palette: DrawerSettingsPalette, text: String, checked: Boolean) {
-    val tokens = JmailTokens.current
     Surface(
-        shape = tokens.sRd6,
+        shape = RoundedCornerShape(7.dp),
         color = if (checked) palette.accentPale else palette.stage,
         border = BorderStroke(
             1.dp,
@@ -2191,15 +2191,15 @@ private fun DrawerModeTag(palette: DrawerSettingsPalette, text: String, checked:
             color = if (checked) palette.selectionInk else palette.muted,
             maxLines = 1,
             style = TextStyle(
-                fontSize = tokens.fs8,
-                lineHeight = tokens.fs8,
+                fontSize = 9.sp,
+                lineHeight = 9.sp,
                 platformStyle = PlatformTextStyle(includeFontPadding = false),
                 lineHeightStyle = LineHeightStyle(
                     alignment = LineHeightStyle.Alignment.Center,
                     trim = LineHeightStyle.Trim.Both
                 )
             ),
-            modifier = Modifier.padding(tokens.pd2)
+            modifier = Modifier.padding(horizontal = 5.dp, vertical = 3.dp)
         )
     }
 }

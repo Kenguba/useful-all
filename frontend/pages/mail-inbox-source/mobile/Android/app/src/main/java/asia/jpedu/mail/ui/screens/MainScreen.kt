@@ -209,6 +209,7 @@ import asia.jpedu.mail.ui.components.JmailThemeTextField
 import asia.jpedu.mail.ui.components.MailboxListRow
 import asia.jpedu.mail.ui.components.SelectionTopBar
 import asia.jpedu.mail.ui.components.SenderAvatar
+import asia.jpedu.mail.ui.components.MailListRowSkeleton
 import asia.jpedu.mail.ui.components.SwipeableMailListRow
 import asia.jpedu.mail.ui.viewmodel.DrawerFolder
 import asia.jpedu.mail.ui.viewmodel.JmailUiState
@@ -1806,7 +1807,6 @@ private fun MailListPane(
 
             AutoLoadMore(listState, !isFrozenLayer && hasMore && !isLoading && !isLoadingMore && errMsg == null, onLoadMore)
             when {
-                isLoading && rawListEmpty -> Unit
                 !errMsg.isNullOrBlank() && rawListEmpty -> {
                     ErrorEmptyState(message = errMsg, onRetry = onRefresh)
                 }
@@ -1896,7 +1896,9 @@ private fun MailListPane(
                             }
                         }
 
-                        if (mails.isEmpty()) {
+                        if (isLoading && rawListEmpty) {
+                            items(8, key = { "skel_\$it" }) { MailListRowSkeleton() }
+                        } else if (mails.isEmpty()) {
                             item(key = "empty_mails") {
                                 Column(
                                     modifier = Modifier

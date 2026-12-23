@@ -1008,6 +1008,18 @@ fun MailListRow(
 }
 
 @Composable
+fun MailListRowSkeleton() {
+    val t = JmailTokens.current; val ph = MaterialTheme.colorScheme.surfaceVariant.copy(0.65f); val b = Modifier.clip(t.sRd6).background(ph)
+    Row(Modifier.fillMaxWidth().padding(10.dp, 3.dp).clip(t.sRd16).background(MaterialTheme.colorScheme.surface).padding(14.dp, 12.dp), verticalAlignment = Alignment.Top) {
+        Box(Modifier.padding(top = 2.dp).size(40.dp).clip(CircleShape).background(ph)); Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Box(b.fillMaxWidth(0.42f).height(14.dp)); Spacer(Modifier.weight(1f)); Box(b.width(38.dp).height(12.dp)) }
+            Box(b.fillMaxWidth(0.76f).height(14.dp)); Box(b.fillMaxWidth(0.92f).height(12.dp))
+        }
+    }
+}
+
+@Composable
 fun MailboxListRow(
     item: AddressItemDto,
     onClick: () -> Unit,

@@ -5,7 +5,9 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.ReportDrawnWhen
 import androidx.activity.compose.setContent
+import asia.jpedu.mail.data.local.JmSettingsStore
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
@@ -31,7 +33,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        MailNotificationDispatcher.ensureChannel(this)
+        JmSettingsStore.io.execute { MailNotificationDispatcher.ensureChannel(applicationContext) }
         if (savedInstanceState == null && ((intent?.flags ?: 0) and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) {
             MailNotificationDispatcher.extractTapPayload(intent)?.let { vm.handleNotificationTap(it) }
         }
@@ -49,6 +51,7 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             val state by vm.uiState.collectAsStateWithLifecycle()
+            ReportDrawnWhen { !state.session.isLoggedIn || state.mails.isNotEmpty() || !state.mailsLoading }
             val darkTheme = when (state.appPreferences.themeMode) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
                 ThemeMode.LIGHT -> false

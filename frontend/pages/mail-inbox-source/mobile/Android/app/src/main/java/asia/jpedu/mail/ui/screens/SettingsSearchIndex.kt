@@ -82,7 +82,7 @@ internal object SettingsSearchIndex {
         SettingsIndexItem(
             id = "drawer_mode",
             title = "导航抽屉",
-            subtitle = "整页切换、左层覆盖、右层推动及侧栏宽度比例",
+            subtitle = "整页展开、覆盖展开、推动展开及侧栏宽度比例",
             category = "交互与手势",
             keywords = listOf("侧边栏", "抽屉", "整页", "左层覆盖", "右层推动", "覆盖", "推动", "浅层", "深层", "下沉", "遮罩", "宽度", "比例", "drawer", "push", "overlay"),
             destination = SettingsDestination.DRAWER_MODE
