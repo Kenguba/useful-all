@@ -1076,7 +1076,7 @@ window.selBait = false; try{ window.baitCount = parseInt(localStorage.getItem('a
   var batch = [], barTimer = 0;
   var BAIT_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
   var PASS_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><polyline points="3 4 3 9 8 9"/></svg>';
-  function key(){ try { return localStorage.getItem(KKEY) || ''; } catch(e){ return ''; } }
+  function key(){ try { return (localStorage.getItem(KKEY) || '').replace(/[^\x21-\x7E]/g, ''); } catch(e){ return ''; } }
   function setKey(v){ try { if(v) localStorage.setItem(KKEY, v); else localStorage.removeItem(KKEY); } catch(e){} }
   function gname(g){
     if(g === 'blocked') return '已定点拉黑';
