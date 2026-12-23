@@ -98,6 +98,7 @@ import androidx.compose.material.icons.filled.ReportGmailerrorred
 import androidx.compose.material.icons.filled.RestoreFromTrash
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -1615,6 +1616,23 @@ private fun AutoLoadMore(st: LazyListState, on: Boolean, load: () -> Unit) {
 }
 
 @Composable
+private fun LoadMoreFooter(loading: Boolean, hasMore: Boolean, err: String?, retry: () -> Unit) {
+    val c = MaterialTheme.colorScheme; val sz = with(LocalDensity.current) { 13.sp.toDp() }
+    val act = err != null || (!loading && hasMore)
+    Box(Modifier.fillMaxWidth().padding(vertical = 14.dp).let { if (act) it.clickable(onClick = retry) else it }, Alignment.Center) {
+        when {
+            loading -> Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                CircularProgressIndicator(Modifier.size(sz), color = c.onSurfaceVariant, strokeWidth = 1.5.dp)
+                Text("正在加载更多邮件", fontSize = 13.sp, lineHeight = 13.sp, color = c.onSurfaceVariant)
+            }
+            err != null -> Text("加载失败，点我重试", fontSize = 13.sp, lineHeight = 13.sp, color = c.error)
+            !hasMore -> Text("已经全部加载完毕", fontSize = 13.sp, lineHeight = 13.sp, color = c.onSurfaceVariant)
+            else -> Text("加载更多邮件", fontSize = 13.sp, lineHeight = 13.sp, color = c.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
 private fun SwipeZoneFeedbackOverlay(zoneActive: MutableState<Boolean>, linePercent: Int, drawerState: FollowDrawerState) {
     val fade = animateFloatAsState(if (zoneActive.value) 1f else 0f, tween(300))
     val vis by remember(zoneActive, fade) { derivedStateOf { zoneActive.value || fade.value > 0f } }
@@ -1786,7 +1804,7 @@ private fun MailListPane(
                 }
             }
 
-            AutoLoadMore(listState, !isFrozenLayer && hasMore && !isLoading && !isLoadingMore, onLoadMore)
+            AutoLoadMore(listState, !isFrozenLayer && hasMore && !isLoading && !isLoadingMore && errMsg == null, onLoadMore)
             when {
                 isLoading && rawListEmpty -> Unit
                 !errMsg.isNullOrBlank() && rawListEmpty -> {
@@ -1935,26 +1953,8 @@ private fun MailListPane(
                             }
                         }
 
-                        if (hasMore && mails.isNotEmpty()) {
-                            item(key = "load_more_mails") {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = 14.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    if (isLoadingMore) {
-                                        LinearProgressIndicator(Modifier.fillMaxWidth())
-                                    } else {
-                                        FilledTonalButton(onClick = onLoadMore, shape = CircleShape) {
-                                            Text(
-                                                if (effQ.isNotBlank()) "加载更多以继续查找"
-                                                else "加载更多邮件"
-                                            )
-                                        }
-                                    }
-                                }
-                            }
+                        if (mails.isNotEmpty()) {
+                            item(key = "load_more_mails") { LoadMoreFooter(isLoadingMore, hasMore, errMsg, onLoadMore) }
                         }
                     }
                 }
@@ -1983,7 +1983,7 @@ private fun SendboxListPane(
     if (!isFrozenLayer) SideEffect { snap = state }
     val s = if (isFrozenLayer) snap else state
     val items = remember(s.sendboxMails, s.mailSearchQuery) { s.filteredSendboxMails }
-    AutoLoadMore(listState, !isFrozenLayer && s.sendboxHasMore && !s.sendboxLoading && !s.sendboxLoadingMore, onLoadMore)
+    AutoLoadMore(listState, !isFrozenLayer && s.sendboxHasMore && !s.sendboxLoading && !s.sendboxLoadingMore && s.sendboxError == null, onLoadMore)
     PullToRefreshContainer(s.sendboxRefreshing || (s.sendboxLoading && s.sendboxMails.isEmpty()), onRefresh, Modifier.fillMaxSize(), indicatorTopPadding = topInset) {
         when {
             s.sendboxLoading && s.sendboxMails.isEmpty() -> Unit
@@ -2075,23 +2075,8 @@ private fun SendboxListPane(
                             }
                         }
                     }
-                    if (s.sendboxHasMore) {
-                        item(key = "load_more_sendbox") {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 14.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                if (s.sendboxLoadingMore) {
-                                    LinearProgressIndicator(Modifier.fillMaxWidth())
-                                } else {
-                                    FilledTonalButton(onClick = onLoadMore, shape = CircleShape) {
-                                        Text("加载更多已发邮件")
-                                    }
-                                }
-                            }
-                        }
+                    if (items.isNotEmpty()) {
+                        item(key = "load_more_sendbox") { LoadMoreFooter(s.sendboxLoadingMore, s.sendboxHasMore, s.sendboxError, onLoadMore) }
                     }
                 }
             }

@@ -2144,7 +2144,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         val limit = pageSize
         val epoch = sessionEpoch
         val seq = stateFolderRequestSeq
-        _uiState.update { it.withStateFolder(folder) { f -> f.copy(loadingMore = true) } }
+        _uiState.update { it.withStateFolder(folder) { f -> f.copy(loadingMore = true, error = null) } }
         stateFolderLoadMoreJob?.cancel()
         val off = maxOf(cur.mails.size, mailboxCache[bKey]?.off ?: 0)
         stateFolderLoadMoreJob = viewModelScope.launch {
@@ -2168,7 +2168,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                     if (isStaleStateReq(epoch, seq)) return@onFailure
                     _uiState.update { s ->
                         if (isStaleStateReq(epoch, seq, folder, addrKey, s)) s
-                        else s.withStateFolder(folder) { f -> f.copy(loadingMore = false) }.copy(snackbarMessage = err.message ?: "加载更多失败", snackbarActionLabel = null, snackbarSeq = s.snackbarSeq + 1)
+                        else s.withStateFolder(folder) { f -> f.copy(loadingMore = false, error = err.message ?: "加载更多失败") }
                     }
                 }
         }
@@ -2250,7 +2250,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         val seq = mailsRequestSeq
         val epoch = sessionEpoch
         val off = maxOf(state.mails.size, mailboxCache[key]?.off ?: 0)
-        _uiState.update { it.copy(mailsLoadingMore = true) }
+        _uiState.update { it.copy(mailsLoadingMore = true, mailError = null).syncAllMail() }
         mailsLoadMoreJob?.cancel()
         mailsLoadMoreJob = viewModelScope.launch {
             repository.fetchMails(limit = limit, offset = off, addressFilter = addressFilter)
@@ -2273,9 +2273,8 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                     _uiState.update { st ->
                         if (isStaleMailReq(epoch, seq, key, st)) st else st.copy(
                             mailsLoadingMore = false,
-                            snackbarMessage = err.message ?: "加载更多失败",
-                            snackbarActionLabel = null
-                        )
+                            mailError = err.message ?: "加载更多失败"
+                        ).syncAllMail()
                     }
                 }
         }
@@ -2322,7 +2321,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         if (state.unknownMailsLoadingMore || !state.unknownMailsHasMore) return
         val limit = pageSize
         viewModelScope.launch {
-            _uiState.update { it.copy(unknownMailsLoadingMore = true) }
+            _uiState.update { it.copy(unknownMailsLoadingMore = true, unknownMailsError = null) }
             val nextOffset = state.unknownMails.size
             repository.fetchUnknownMails(limit = limit, offset = nextOffset)
                 .onSuccess { (moreItems, _) ->
@@ -2339,8 +2338,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                     _uiState.update {
                         it.copy(
                             unknownMailsLoadingMore = false,
-                            snackbarMessage = err.message ?: "加载更多未知邮件失败",
-                            snackbarActionLabel = null
+                            unknownMailsError = err.message ?: "加载更多未知邮件失败"
                         )
                     }
                 }
@@ -2389,7 +2387,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         if (state.sendboxLoadingMore || !state.sendboxHasMore) return
         val limit = pageSize
         viewModelScope.launch {
-            _uiState.update { it.copy(sendboxLoadingMore = true) }
+            _uiState.update { it.copy(sendboxLoadingMore = true, sendboxError = null) }
             val nextOffset = state.sendboxMails.size
             repository.fetchSendbox(limit = limit, offset = nextOffset, addressFilter = state.activeMailboxFilter)
                 .onSuccess { (moreItems, _) ->
@@ -2406,8 +2404,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                     _uiState.update {
                         it.copy(
                             sendboxLoadingMore = false,
-                            snackbarMessage = err.message ?: "加载更多已发邮件失败",
-                            snackbarActionLabel = null
+                            sendboxError = err.message ?: "加载更多已发邮件失败"
                         )
                     }
                 }
