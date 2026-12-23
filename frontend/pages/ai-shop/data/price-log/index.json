@@ -1,12 +1,12 @@
 {
  "v": 2,
  "format": "protocol-buffers",
- "updated_at": "2026-12-24 06:28",
+ "updated_at": "2026-12-24 06:34",
  "total": 355251,
  "shards": {
   "16688": {
    "keys": 51160,
-   "bytes": 2134971,
+   "bytes": 2134976,
    "json_bytes": 3205639
   },
   "aicdks": {
