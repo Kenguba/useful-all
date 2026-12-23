@@ -1125,9 +1125,10 @@ window.selBait = false; try{ window.baitCount = parseInt(localStorage.getItem('a
   };
   function loadBait(redraw){
     if(baitLoading) return; baitLoading = true;
-    fetch('data/bait.json?t=' + Date.now(), {cache: 'no-store'}).then(function(r){ return r.json(); }).then(function(j){
+    Promise.all([fetch('data/bait.json?t=' + Date.now(), {cache: 'no-store'}).then(function(r){ return r.json(); }), fetch('https://ai.jpedu.asia/api/reviews', {cache: 'no-store'}).then(function(r){ return r.json(); }).catch(function(){ return {}; })]).then(function(res){
+      var j = res[0], verdicts = res[1] || {};
       baitLoading = false;
-      baitData = (j && j.items) || [];
+      baitData = ((j && j.items) || []).filter(function(x){ var v = verdicts[x.url]; if(v && v.a === 'pass') return false; if(v && v.a === 'bait'){ x.s = 'banned'; x.b = '1'; } return true; });
       localQueued.forEach(function(q){
         if(baitData.some(function(x){ return x.url === q.url; })) return;
         var bi = baitData.findIndex(function(x){ return x.s === 'banned'; });
