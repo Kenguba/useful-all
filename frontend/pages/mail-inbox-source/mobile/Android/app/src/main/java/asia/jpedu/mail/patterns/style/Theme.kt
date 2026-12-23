@@ -126,6 +126,9 @@ data class JmailStylePack(
     val sp12: Dp = 12.dp,
     val spGrp: Dp = 24.dp,
     val ht44: Dp = 44.dp,
+    val slTrack: Dp = 12.dp,
+    val slThumb: Dp = 28.dp,
+    val bd2: Dp = 2.dp,
     val lightColors: ColorScheme = LightColorScheme,
     val darkColors: ColorScheme = DarkColorScheme,
     val pureBlackColors: ColorScheme = PureBlackColorScheme

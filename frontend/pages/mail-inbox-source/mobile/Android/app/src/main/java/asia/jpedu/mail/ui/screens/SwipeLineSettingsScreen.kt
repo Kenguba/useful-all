@@ -626,17 +626,16 @@ internal fun JmailCapsuleSlider(
         ) {
             // 轨道与拇指合为一画布:draft 仅在绘制阶段读(拖动零重组),文字按标签缓存;长按随进度胀到 1.15、认上 1.25 弹簧过渡
             val jelly = animateFloatAsState(targetValue = if (unlocked) 1.25f else 1f + 0.15f * holdP, animationSpec = spring(dampingRatio = 0.42f, stiffness = 380f), label = "thumbJelly")
-            val textCache = remember(onAccent) { mutableMapOf<String, TextLayoutResult>() }
-            Canvas(Modifier.fillMaxWidth().height(30.dp)) {
+            val textCache = remember(onAccent) { mutableMapOf<String, TextLayoutResult>() }; val st = JmailTokens.current
+            Canvas(Modifier.fillMaxWidth().height(36.dp)) {
                 val frac = ((draft - range.start) / span).coerceIn(0f, 1f)
-                val cy = size.height / 2f; val trackH = 16.dp.toPx(); val thumbR = 15.dp.toPx()
+                val cy = size.height / 2f; val trackH = st.slTrack.toPx(); val thumbR = 15.dp.toPx()
                 drawLine(trackColor, Offset(trackH / 2f, cy), Offset(size.width - trackH / 2f, cy), strokeWidth = trackH, cap = StrokeCap.Round)
                 val cx = thumbR + (size.width - 2f * thumbR) * frac
                 if (frac > 0f) drawLine(accent, Offset(trackH / 2f, cy), Offset(cx, cy), strokeWidth = trackH, cap = StrokeCap.Round)
-                drawCircle(accent, radius = 2.dp.toPx(), center = Offset(size.width - 6.dp.toPx(), cy))
-                val center = Offset(cx, cy); val r = 12.dp.toPx() * jelly.value
+                val center = Offset(cx, cy); val r = (st.slThumb / 2f).toPx() * jelly.value
                 drawCircle(color = Color.White, radius = r, center = center)
-                drawCircle(color = accent, radius = r - 2.dp.toPx(), center = center)
+                drawCircle(color = accent, radius = r - st.bd2.toPx(), center = center)
                 val tl = format(draft)
                 val tlay = textCache.getOrPut(tl) { tm.measure(tl, TextStyle(color = onAccent, fontSize = when { tl.length <= 2 -> 11.sp; tl.length == 3 -> 10.sp; else -> 8.5.sp }, fontWeight = FontWeight.Bold)) }
                 drawText(tlay, topLeft = Offset(center.x - tlay.size.width / 2f, center.y - tlay.size.height / 2f))

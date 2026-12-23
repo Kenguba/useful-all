@@ -310,9 +310,9 @@ fun DrawerModeSettingsScreen(
     val compactWidth = config.screenWidthDp <= 365
     val selected = drawerModeInfos.firstOrNull { it.key == modeKey } ?: drawerModeInfos[0]
     var previewModeKey by remember { mutableStateOf(modeKey) }
-    var previewOpen by remember { mutableStateOf(false) }
+    var previewOpen by remember { mutableStateOf(true) }
     var motionRunning by remember { mutableStateOf(false) }
-    val travel = remember { Animatable(0f) }
+    val travel = remember { Animatable(1f) }
     val scope = rememberCoroutineScope()
     var travelJob by remember { mutableStateOf<Job?>(null) }
     var seqJob by remember { mutableStateOf<Job?>(null) }
@@ -350,7 +350,8 @@ fun DrawerModeSettingsScreen(
             seqJob = scope.launch {
                 travel.snapTo(0f)
                 previewModeKey = targetKey
-                if (previewOpen) travel.snapTo(1f)
+                previewOpen = true
+                travel.snapTo(1f)
             }
             return
         }
@@ -361,9 +362,8 @@ fun DrawerModeSettingsScreen(
                 travel.animateTo(0f, tween(130, easing = SmoothStepEasing))
                 previewModeKey = targetKey
                 seqClosing = false
-                if (previewOpen) {
-                    travel.animateTo(1f, previewSpringSpec())
-                }
+                previewOpen = true
+                travel.animateTo(1f, previewSpringSpec())
             } finally {
                 seqClosing = false
                 motionRunning = false
@@ -489,7 +489,8 @@ fun DrawerModeSettingsScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max)) { drawerModeInfos.forEach { card(it, true, Modifier.weight(1f)) } }
                 }
             }
-            Spacer(modifier = Modifier.height(16.dp))
+            Text("参数设置", Modifier.fillMaxWidth().clickable { dialogModeKey = selected.key }.padding(vertical = 8.dp), palette.selectionBlue, 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(8.dp))
         }
         // 正本 CTA 上边距 10dp(滚动区底缘与按钮之间的固定间隔)。
         dialogModeKey?.let { dk ->
