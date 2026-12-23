@@ -16,6 +16,7 @@ object DrawerSpec {
     val PLAIN = OverlayConfig(P_CUSTOM, 0f, MASK_ALPHA)
     fun preset(p: String?) = if (p == P_DEEP) DEEP else SHALLOW
     fun defaultConfig(modeKey: String) = if (modeKey == FollowDrawerMode.Overlay.key) SHALLOW else PLAIN
+    const val SETTLE_VELOCITY_FACTOR = 0.2f
     const val MARK_ROTATE_MS = 300_000L
     val CORNER_MAX = 40.dp
     fun clampZeta(v: Float): Float = if (v.isFinite()) v.coerceIn(0.2f, 1.2f) else 0.88f

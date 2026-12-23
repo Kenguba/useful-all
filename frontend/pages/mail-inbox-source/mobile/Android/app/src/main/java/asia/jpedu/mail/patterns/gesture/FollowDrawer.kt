@@ -140,7 +140,7 @@ class FollowDrawerState internal constructor(
             return if (screenWidthPx > 0f) (o / screenWidthPx).coerceIn(0f, 1f) else 0f
         }
 
-    suspend fun open() = settleTo(FollowDrawerValue.Open, 10f * openOffsetPx)
+    suspend fun open() = settleTo(FollowDrawerValue.Open, 100f)
 
     suspend fun close() = settleTo(FollowDrawerValue.Closed)
 
