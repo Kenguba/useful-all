@@ -329,8 +329,8 @@ fun FollowNavigationDrawer(
     drawerWidth: Dp = 304.dp,
     mode: FollowDrawerMode = FollowDrawerMode.FullPage,
     sensitivity: Int = 100,
-    zeta: Float = 0.88f,
-    omega: Float = 14.0f,
+    edgeDamping: Float = 0.88f,
+    edgeStiffness: Float = 14.0f,
     overlay: OverlayConfig = DrawerSpec.defaultConfig(mode.key),
     content: @Composable () -> Unit
 ) {
@@ -355,8 +355,8 @@ fun FollowNavigationDrawer(
         SideEffect {
             state.velTh = with(density) { drawerSensitivityVelocityDp(sensitivity).dp.toPx() }
             state.fractionState.floatValue = drawerSensitivityFraction(sensitivity)
-            val z = DrawerSpec.clampZeta(zeta)
-            val w = DrawerSpec.clampOmega(omega)
+            val z = DrawerSpec.clampZeta(edgeDamping)
+            val w = DrawerSpec.clampOmega(edgeStiffness)
             state.springSpec = spring(dampingRatio = z, stiffness = w * w, visibilityThreshold = SETTLE_EPS)
             state.openOffsetPx = widthPx
             state.screenWidthPx = with(density) { maxWidth.toPx() }
@@ -407,11 +407,11 @@ fun FollowNavigationDrawer(
                 .drawWithContent {
                     val shift = placed[0].toFloat()
                     val tx = (if (mode == FollowDrawerMode.Overlay) 0f else state.offset) - shift
-                    withDrawerCardTransform(tx, state.ratio, overlay.scale) {
+                    withDrawerCardTransform(tx, state.ratio, overlay.overlayScale) {
                         drawContent()
                         if (mode == FollowDrawerMode.Push && state.progress > 0f) {
                             val mcr = screenCornerDp.toPx() * state.ratio
-                            drawRoundRect(Color.Black, alpha = overlay.mask * state.progress, cornerRadius = CornerRadius(mcr, mcr))
+                            drawRoundRect(Color.Black, alpha = overlay.overlayMask * state.progress, cornerRadius = CornerRadius(mcr, mcr))
                         }
                     }
                 }
@@ -532,8 +532,8 @@ private fun FollowDrawerScrim(
                 // 只改绘制,手势与命中坐标不动。
                 val tx = if (mode == FollowDrawerMode.FullPage) state.offset else 0f
                 val cr = screenCornerDp.toPx() * state.ratio
-                withDrawerCardTransform(tx, state.ratio, overlay.scale) {
-                    drawRoundRect(Color.Black, alpha = overlay.mask * state.progress, cornerRadius = CornerRadius(cr, cr))
+                withDrawerCardTransform(tx, state.ratio, overlay.overlayScale) {
+                    drawRoundRect(Color.Black, alpha = overlay.overlayMask * state.progress, cornerRadius = CornerRadius(cr, cr))
                 }
             }
     )

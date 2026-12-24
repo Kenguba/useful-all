@@ -1310,7 +1310,7 @@ private fun DrawerPreviewScene(
                     }
                     .graphicsLayer {
                         val r = if (sceneWpx > 0f) (travel.value * panelWpx / sceneWpx).coerceIn(0f, 1f) else 0f
-                        val s = 1f - cfg.scale * r
+                        val s = 1f - cfg.overlayScale * r
                         scaleX = s
                         scaleY = s
                         transformOrigin = TransformOrigin(0.5f, 0.5f)
@@ -1319,7 +1319,7 @@ private fun DrawerPreviewScene(
                     }
                     .then(
                         if (mode == Push) {
-                            Modifier.drawPreviewMask(travel, true, cfg.mask)
+                            Modifier.drawPreviewMask(travel, true, cfg.overlayMask)
                         } else {
                             Modifier
                         }
@@ -1333,7 +1333,7 @@ private fun DrawerPreviewScene(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .drawPreviewMask(travel, false, cfg.mask)
+                        .drawPreviewMask(travel, false, cfg.overlayMask)
                 )
                 // 面板:滑入覆盖,无影(与真实口径一致)。
                 Box(
@@ -2153,7 +2153,7 @@ private fun DrawerModeParamsDialog(
     onRatio: (Int) -> Unit, onParams: (Float, Float, String?) -> Unit, onDismiss: () -> Unit
 ) {
     val m = FollowDrawerMode.fromKey(key); val t = drawerModeInfos.firstOrNull { it.key == m.key }?.title ?: m.key
-    val def = if (m == Overlay) DrawerSpec.preset(cfg.preset) else DrawerSpec.PLAIN; val ac = p.selectionBlue
+    val def = if (m == Overlay) DrawerSpec.preset(cfg.overlayPreset) else DrawerSpec.PLAIN; val ac = p.selectionBlue
     JmailDialog(onDismiss = onDismiss) {
         Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(10.dp)) {
             Text("${t}参数设置", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = p.ink)
@@ -2161,17 +2161,17 @@ private fun DrawerModeParamsDialog(
                 val cs = MaterialTheme.colorScheme
                 Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
                     listOf(DrawerSpec.SHALLOW to "浅层下沉", DrawerSpec.DEEP to "深层下沉").forEach { (pr, lb) ->
-                        val sel = def.preset == pr.preset; val sh = JmailTokens.current.sRd10
-                        Surface(Modifier.weight(1f).clip(sh).clickable { onParams(pr.scale, pr.mask, pr.preset); onRatio(pr.ratio) }, shape = sh, color = if (sel) cs.primaryContainer else cs.secondaryContainer) {
+                        val sel = def.overlayPreset == pr.overlayPreset; val sh = JmailTokens.current.sRd10
+                        Surface(Modifier.weight(1f).clip(sh).clickable { onParams(pr.overlayScale, pr.overlayMask, pr.overlayPreset); onRatio(pr.ratio) }, shape = sh, color = if (sel) cs.primaryContainer else cs.secondaryContainer) {
                             Text(lb, Modifier.padding(vertical = 9.dp), color = if (sel) cs.onPrimaryContainer else cs.onSecondaryContainer, fontSize = 13.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium, textAlign = TextAlign.Center)
                         }
                     }
                 }
             }
-            JmailCapsuleSlider("下沉幅度", cfg.scale, 0f..0.25f, { "${(it * 100f).roundToInt()}%" }, { onParams(it, cfg.mask, null) }, longPress = false, debounce = 180L, accent = ac, trackColor = p.line)
-            JmailCapsuleSlider("遮罩浓度", cfg.mask, 0f..0.70f, { "${(it * 100f).roundToInt()}%" }, { onParams(cfg.scale, it, null) }, longPress = false, debounce = 180L, accent = ac, trackColor = p.line)
+            JmailCapsuleSlider("下沉幅度", cfg.overlayScale, 0f..0.25f, { "${(it * 100f).roundToInt()}%" }, { onParams(it, cfg.overlayMask, null) }, longPress = false, debounce = 180L, accent = ac, trackColor = p.line)
+            JmailCapsuleSlider("遮罩浓度", cfg.overlayMask, 0f..0.70f, { "${(it * 100f).roundToInt()}%" }, { onParams(cfg.overlayScale, it, null) }, longPress = false, debounce = 180L, accent = ac, trackColor = p.line)
             JmailCapsuleSlider("宽度比例", ratio.toFloat(), 1f..100f, { "${it.roundToInt()}%" }, { onRatio(it.roundToInt().coerceIn(1, 100)) }, longPress = false, debounce = 180L, accent = ac, trackColor = p.line)
-            FilledTonalButton(onClick = { onParams(def.scale, def.mask, def.preset); onRatio(if (m == Overlay) def.ratio else m.defaultRatio) }, modifier = Modifier.fillMaxWidth(), shape = CircleShape) { Text("恢复默认") }
+            FilledTonalButton(onClick = { onParams(def.overlayScale, def.overlayMask, def.overlayPreset); onRatio(if (m == Overlay) def.ratio else m.defaultRatio) }, modifier = Modifier.fillMaxWidth(), shape = CircleShape) { Text("恢复默认") }
         }
     }
 }

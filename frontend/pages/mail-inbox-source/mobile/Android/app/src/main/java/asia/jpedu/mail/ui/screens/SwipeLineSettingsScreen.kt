@@ -121,8 +121,8 @@ fun SwipeLineSettingsScreen(
     onClearPagePercent: (String) -> Unit,
     sensitivity: Int,
     onSensitivityChange: (Int) -> Unit,
-    zeta: Float,
-    omega: Float,
+    edgeDamping: Float,
+    edgeStiffness: Float,
     onZetaChange: (Float) -> Unit,
     onOmegaChange: (Float) -> Unit,
     onBack: () -> Unit
@@ -250,8 +250,8 @@ fun SwipeLineSettingsScreen(
                     onSelect = { selectedKey = null },
                     sensitivity = sensitivity,
                     onSensitivityChange = onSensitivityChange,
-                    zeta = zeta,
-                    omega = omega,
+                    edgeDamping = edgeDamping,
+                    edgeStiffness = edgeStiffness,
                     onZetaChange = onZetaChange,
                     onOmegaChange = onOmegaChange,
                     onInteractionChange = { sensInteracting = it },
@@ -395,8 +395,8 @@ private fun GlobalSettingsCard(
     onSelect: () -> Unit,
     sensitivity: Int,
     onSensitivityChange: (Int) -> Unit,
-    zeta: Float,
-    omega: Float,
+    edgeDamping: Float,
+    edgeStiffness: Float,
     onZetaChange: (Float) -> Unit,
     onOmegaChange: (Float) -> Unit,
     onInteractionChange: (Boolean) -> Unit,
@@ -422,7 +422,7 @@ private fun GlobalSettingsCard(
             Column(modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 12.dp)) {
                 Text("弹簧", style = MaterialTheme.typography.titleSmall)
                 Spacer(modifier = Modifier.height(6.dp))
-                SpringTrial(zeta = zeta, omega = omega, onInteractionChange = onInteractionChange)
+                SpringTrial(edgeDamping = edgeDamping, edgeStiffness = edgeStiffness, onInteractionChange = onInteractionChange)
                 Spacer(modifier = Modifier.height(6.dp))
                 JmailCapsuleSlider(
                     title = "灵敏度", saved = sensitivity.toFloat(), range = 0f..100f,
@@ -443,13 +443,13 @@ private fun GlobalSettingsCard(
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 JmailCapsuleSlider(
-                    title = "ζ 阻尼比", saved = zeta, range = 0.2f..1.2f,
+                    title = "ζ 阻尼比", saved = edgeDamping, range = 0.2f..1.2f,
                     format = { "${(it * 100).roundToInt() / 100.0}" },
                     onSave = onZetaChange,
                     onInteractionChange = onInteractionChange
                 )
                 JmailCapsuleSlider(
-                    title = "ω 弹力", saved = omega, range = 3f..14f,
+                    title = "ω 弹力", saved = edgeStiffness, range = 3f..14f,
                     format = { "${(it * 10).roundToInt() / 10.0}" },
                     onSave = onOmegaChange,
                     onInteractionChange = onInteractionChange
@@ -669,7 +669,7 @@ private fun Modifier.claimDrawerVeto(active: Boolean, onClaim: (Boolean) -> Unit
 
 // 弹簧试拖条:横拖小面板后松手,以当前 ζ/ω 的弹簧(刚度 k=ω²)带松手速度回 0,当场感受回弹;不碰真抽屉。
 @Composable
-private fun SpringTrial(zeta: Float, omega: Float, onInteractionChange: (Boolean) -> Unit) {
+private fun SpringTrial(edgeDamping: Float, edgeStiffness: Float, onInteractionChange: (Boolean) -> Unit) {
     val offset = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     var trackW by remember { mutableFloatStateOf(0f) }
@@ -691,7 +691,7 @@ private fun SpringTrial(zeta: Float, omega: Float, onInteractionChange: (Boolean
                 orientation = Orientation.Horizontal,
                 onDragStopped = { velocity ->
                     scope.launch {
-                        offset.animateTo(0f, spring(dampingRatio = zeta, stiffness = omega * omega), initialVelocity = (velocity * 0.45f).coerceIn(-2000f, 2000f))
+                        offset.animateTo(0f, spring(dampingRatio = edgeDamping, stiffness = edgeStiffness * edgeStiffness), initialVelocity = (velocity * 0.45f).coerceIn(-2000f, 2000f))
                     }
                 }
             )

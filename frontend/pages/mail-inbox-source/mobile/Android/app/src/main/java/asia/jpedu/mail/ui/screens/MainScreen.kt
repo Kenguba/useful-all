@@ -505,8 +505,8 @@ fun MainScreen(
     PagePredictiveBack(
         enabled = pageBackLayer != null,
         state = pageBackState,
-        zeta = state.zeta,
-        omega = state.omega,
+        edgeDamping = state.edgeDamping,
+        edgeStiffness = state.edgeStiffness,
         layerKey = pageBackLayer?.let { "$it:${folderLayerStack.size}:${folderLayerStack.lastOrNull()}:$activeOverlay" },
         onCommit = pageBackCommit
     )
@@ -530,19 +530,19 @@ fun MainScreen(
         )
     }
     // 面板宽按当前模式的宽度比例×屏宽(三档统一比例驱动,整页档默认 100 即全宽);FollowDrawer 锚点与 r 随此宽走。
-    val navMode = FollowDrawerMode.fromKey(state.navMode)
-    val navRatio = state.navRatios[navMode.key] ?: navMode.defaultRatio
-    val panelWidth = (LocalConfiguration.current.screenWidthDp * navRatio / 100).dp
+    val drawerMode = FollowDrawerMode.fromKey(state.drawerMode)
+    val drawerRatio = state.drawerRatios[drawerMode.key] ?: drawerMode.defaultRatio
+    val panelWidth = (LocalConfiguration.current.screenWidthDp * drawerRatio / 100).dp
 
     Box(modifier = Modifier.fillMaxSize()) {
     FollowNavigationDrawer(
         state = drawerState,
-        mode = navMode,
+        mode = drawerMode,
         drawerWidth = panelWidth,
-        sensitivity = state.edgeSens,
-        zeta = state.zeta,
-        omega = state.omega,
-        overlay = state.drawerConfigs[navMode.key] ?: DrawerSpec.defaultConfig(navMode.key),
+        sensitivity = state.edgeSensitivity,
+        edgeDamping = state.edgeDamping,
+        edgeStiffness = state.edgeStiffness,
+        overlay = state.drawerConfigs[drawerMode.key] ?: DrawerSpec.defaultConfig(drawerMode.key),
         drawerContent = { panelCornerDp ->
             // 自有 Surface 替代 ModalDrawerSheet(其 sizeIn 上限 360.dp 会把整页档钳住);Push 档方角衔接底衬不留缝,其余跟随屏幕圆角。
             val cs = MaterialTheme.colorScheme
@@ -605,8 +605,8 @@ fun MainScreen(
             }
             Surface(
                 color = drawerBg,
-                shape = if (navMode == Push) RoundedCornerShape(0.dp) else RoundedCornerShape(topEnd = panelCornerDp, bottomEnd = panelCornerDp),
-                modifier = if (navMode == FullPage) Modifier.fillMaxWidth().fillMaxHeight() else Modifier.width(panelWidth).fillMaxHeight()
+                shape = if (drawerMode == Push) RoundedCornerShape(0.dp) else RoundedCornerShape(topEnd = panelCornerDp, bottomEnd = panelCornerDp),
+                modifier = if (drawerMode == FullPage) Modifier.fillMaxWidth().fillMaxHeight() else Modifier.width(panelWidth).fillMaxHeight()
             ) {
                 Column(
                     modifier = Modifier
@@ -903,7 +903,7 @@ fun MainScreen(
 
                     NavigationDrawerItem(
                         label = { Text("导航抽屉", fontSize = 14.5.sp, fontWeight = FontWeight.Normal) },
-                        icon = { DrawerLineIcon(drawerModeIconKind(state.navMode), itemIconInk) },
+                        icon = { DrawerLineIcon(drawerModeIconKind(state.drawerMode), itemIconInk) },
                         selected = false,
                         onClick = { openFromDrawer { showDrawerModePage = true } },
                         shape = navShape, colors = navColors, modifier = navMod
@@ -1240,11 +1240,11 @@ fun MainScreen(
                 IndependentLayerHost(pageBackState, backActive = pageBackLayer == "mode") {
                     val pPaused by remember(showSwipeLinePage, pageBackLayer) { derivedStateOf { showSwipeLinePage || (pageBackLayer == "mode" && pageBackState.progressState.floatValue > 0f) } }
                     DrawerModeSettingsScreen(
-                        modeKey = state.navMode,
-                        ratios = state.navRatios,
+                        modeKey = state.drawerMode,
+                        ratios = state.drawerRatios,
                         configs = state.drawerConfigs,
-                        onModeChange = viewModel::setNavMode,
-                        onRatioChange = viewModel::setNavRatio,
+                        onModeChange = viewModel::setDrawerMode,
+                        onRatioChange = viewModel::setDrawerRatio,
                         onModeParams = viewModel::setDrawerParams,
                         onExperience = back { showDrawerModePage = false },
                         onBack = back { showDrawerModePage = false },
@@ -1256,16 +1256,16 @@ fun MainScreen(
             if (showSwipeLinePage) {
                 IndependentLayerHost(pageBackState, backActive = pageBackLayer == "swipe") {
                     SwipeLineSettingsScreen(
-                        globalPercent = state.edgePct,
-                        pagePercents = state.edgePcts,
-                        onPercentChange = { pageKey, v -> viewModel.setEdgePct(pageKey, v) },
-                        onClearPagePercent = { viewModel.clearEdgePct(it) },
-                        sensitivity = state.edgeSens,
-                        onSensitivityChange = { viewModel.setEdgeSens(it) },
-                        zeta = state.zeta,
-                        omega = state.omega,
-                        onZetaChange = { viewModel.setZeta(it) },
-                        onOmegaChange = { viewModel.setOmega(it) },
+                        globalPercent = state.edgePercent,
+                        pagePercents = state.pageRatios,
+                        onPercentChange = { pageKey, v -> viewModel.setEdgePercent(pageKey, v) },
+                        onClearPagePercent = { viewModel.clearEdgePercent(it) },
+                        sensitivity = state.edgeSensitivity,
+                        onSensitivityChange = { viewModel.setEdgeSensitivity(it) },
+                        edgeDamping = state.edgeDamping,
+                        edgeStiffness = state.edgeStiffness,
+                        onZetaChange = { viewModel.setEdgeDamping(it) },
+                        onOmegaChange = { viewModel.setEdgeStiffness(it) },
                         onBack = back { showSwipeLinePage = false }
                     )
                 }

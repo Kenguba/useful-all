@@ -118,15 +118,15 @@ private data class UndoMailStateAction(val ids: Set<Long>, val revertState: Int,
 data class JmailUiState(
     val session: SessionData = SessionData(),
     val appPreferences: AppPreferences = AppPreferences(),
-    val edgePct: Int = 30,
-    val edgePcts: Map<String, Int> = emptyMap(),
-    val navMode: String = "full_page",
-    val navRatios: Map<String, Int> = emptyMap(),
+    val edgePercent: Int = 30,
+    val pageRatios: Map<String, Int> = emptyMap(),
+    val drawerMode: String = "full_page",
+    val drawerRatios: Map<String, Int> = emptyMap(),
     val drawerConfigs: Map<String, OverlayConfig> = emptyMap(),
-    val edgeSens: Int = 100,
+    val edgeSensitivity: Int = 100,
     val predictiveBack: Boolean = true,
-    val zeta: Float = 0.88f,
-    val omega: Float = 14.0f,
+    val edgeDamping: Float = 0.88f,
+    val edgeStiffness: Float = 14.0f,
     val accountsPanelExpanded: Boolean = false,
     val currentAccountNotifEnabled: Boolean = true,
     val authLoading: Boolean = false,
@@ -304,7 +304,7 @@ data class JmailUiState(
 
 // 页有效值:配了页键用页值,否则回退全局(无页键与现行单值行为一致)
 fun JmailUiState.edgePctFor(pageKey: String?): Int =
-    if (pageKey == null) edgePct else edgePcts[pageKey] ?: edgePct
+    if (pageKey == null) edgePercent else pageRatios[pageKey] ?: edgePercent
 
 class JmailViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -908,15 +908,15 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     // 切号/登出重建 UiState 时统一回读 jm_settings 的 UI 配置(单点):漏读会让分界线、模式、比例、
     // 灵敏度与弹簧在内存里瞬间回默认、杀进程重启才恢复(开发 P0-5 核验属实,原位收口)
     private fun JmailUiState.withStoredUiConfig(): JmailUiState = copy(
-        edgePct = sessionStore.edgePct(),
-        edgePcts = sessionStore.edgePcts(),
-        navMode = sessionStore.navMode(),
-        navRatios = listOf("full_page", "overlay", "push").associateWith { sessionStore.navRatio(it) },
+        edgePercent = sessionStore.edgePercent(),
+        pageRatios = sessionStore.pageRatios(),
+        drawerMode = sessionStore.drawerMode(),
+        drawerRatios = listOf("full_page", "overlay", "push").associateWith { sessionStore.drawerRatio(it) },
         drawerConfigs = listOf("full_page", "overlay", "push").associateWith { sessionStore.drawerConfig(it) },
-        edgeSens = sessionStore.edgeSens(),
+        edgeSensitivity = sessionStore.edgeSensitivity(),
         predictiveBack = sessionStore.predictiveBack(),
-        zeta = sessionStore.zeta(),
-        omega = sessionStore.omega(),
+        edgeDamping = sessionStore.edgeDamping(),
+        edgeStiffness = sessionStore.edgeStiffness(),
         accountsPanelExpanded = sessionStore.isAccountsExpanded(),
         cloudBackupUrl = sessionStore.loadCloudBackupUrl()
     )
@@ -960,42 +960,42 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         sessionStore.setAccountsExpanded(v)
         _uiState.update { it.copy(accountsPanelExpanded = v) }
     }
-    fun setEdgePct(v: Int) {
-        val c = v.coerceIn(0, 100); sessionStore.setEdgePct(c); _uiState.update { it.copy(edgePct = c) }
+    fun setEdgePercent(v: Int) {
+        val c = v.coerceIn(0, 100); sessionStore.setEdgePercent(c); _uiState.update { it.copy(edgePercent = c) }
     }
     // pageKey=null 写全局键;clear 删页键即恢复跟随全局
-    fun setEdgePct(pageKey: String?, v: Int) {
-        if (pageKey == null) { setEdgePct(v); return }
-        val c = v.coerceIn(0, 100); sessionStore.setEdgePct(pageKey, c)
-        _uiState.update { it.copy(edgePcts = it.edgePcts + (pageKey to c)) }
+    fun setEdgePercent(pageKey: String?, v: Int) {
+        if (pageKey == null) { setEdgePercent(v); return }
+        val c = v.coerceIn(0, 100); sessionStore.setEdgePercent(pageKey, c)
+        _uiState.update { it.copy(pageRatios = it.pageRatios + (pageKey to c)) }
     }
-    fun clearEdgePct(pageKey: String) {
-        sessionStore.clearEdgePct(pageKey)
-        _uiState.update { it.copy(edgePcts = it.edgePcts - pageKey) }
+    fun clearEdgePercent(pageKey: String) {
+        sessionStore.clearEdgePercent(pageKey)
+        _uiState.update { it.copy(pageRatios = it.pageRatios - pageKey) }
     }
-    fun setNavMode(v: String) {
+    fun setDrawerMode(v: String) {
         val k = asia.jpedu.mail.patterns.gesture.FollowDrawerMode.fromKey(v).key
-        sessionStore.setNavMode(k); _uiState.update { it.copy(navMode = k) }
+        sessionStore.setDrawerMode(k); _uiState.update { it.copy(drawerMode = k) }
     }
-    fun setNavRatio(modeKey: String, v: Int) {
-        val c = v.coerceIn(1, 100); sessionStore.setNavRatio(modeKey, c)
-        _uiState.update { it.copy(navRatios = it.navRatios + (modeKey to c)) }
+    fun setDrawerRatio(modeKey: String, v: Int) {
+        val c = v.coerceIn(1, 100); sessionStore.setDrawerRatio(modeKey, c)
+        _uiState.update { it.copy(drawerRatios = it.drawerRatios + (modeKey to c)) }
     }
     fun setDrawerParams(modeKey: String, scale: Float, mask: Float, preset: String? = null) {
         val k = asia.jpedu.mail.patterns.gesture.FollowDrawerMode.fromKey(modeKey).key; val c = sessionStore.saveDrawerConfig(k, scale, mask, preset)
         _uiState.update { it.copy(drawerConfigs = it.drawerConfigs + (k to c)) }
     }
-    fun setEdgeSens(v: Int) {
-        val c = v.coerceIn(0, 100); sessionStore.setEdgeSens(c)
-        _uiState.update { it.copy(edgeSens = c) }
+    fun setEdgeSensitivity(v: Int) {
+        val c = v.coerceIn(0, 100); sessionStore.setEdgeSensitivity(c)
+        _uiState.update { it.copy(edgeSensitivity = c) }
     }
-    fun setZeta(v: Float) {
-        val c = DrawerSpec.clampZeta(v); sessionStore.setZeta(c)
-        _uiState.update { it.copy(zeta = c) }
+    fun setEdgeDamping(v: Float) {
+        val c = DrawerSpec.clampZeta(v); sessionStore.setEdgeDamping(c)
+        _uiState.update { it.copy(edgeDamping = c) }
     }
-    fun setOmega(v: Float) {
-        val c = DrawerSpec.clampOmega(v); sessionStore.setOmega(c)
-        _uiState.update { it.copy(omega = c) }
+    fun setEdgeStiffness(v: Float) {
+        val c = DrawerSpec.clampOmega(v); sessionStore.setEdgeStiffness(c)
+        _uiState.update { it.copy(edgeStiffness = c) }
     }
     fun consumeNotifPermPrompt(): Boolean = if (sessionStore.isNotifPermissionPrompted()) false else { sessionStore.setNotifPermissionPrompted(true); true }
 
