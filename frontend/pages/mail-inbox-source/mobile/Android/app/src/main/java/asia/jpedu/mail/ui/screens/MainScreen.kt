@@ -129,6 +129,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.neverEqualPolicy
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -321,6 +322,7 @@ fun MainScreen(
     LaunchedEffect(drawerState.isOpen) {
         if (drawerState.isOpen) {
             viewModel.refreshFolderCounts()
+            if (state.session.authMode == AuthMode.ADMIN && state.adminStatistics == null) viewModel.refreshAdminStatistics()
         } else if (drawerSearchQuery.isNotEmpty()) {
             drawerKeyboard?.hide()
             drawerSearchQuery = ""
@@ -1767,7 +1769,7 @@ private fun MailListPane(
         DrawerFolder.SPAM -> state.spamState
         else -> if (effectiveMailboxFilter == null) state.allMailState else MailFolderState(state.mails, state.mailsTotal, state.mailsLoading, state.mailsRefreshing, state.mailsLoadingMore, state.mailsHasMore, state.mailError)
     }
-    var snap by remember(effectiveFolder, effectiveMailboxFilter) { mutableStateOf(liveFs to state.filteredMailsFor(effectiveFolder, effectiveMailboxFilter, effQ, effF)) }
+    var snap by remember(effectiveFolder, effectiveMailboxFilter) { mutableStateOf(liveFs to state.filteredMailsFor(effectiveFolder, effectiveMailboxFilter, effQ, effF), neverEqualPolicy()) }
     val (fs, mails) = if (isFrozenLayer) snap else {
         val liveM = remember(liveFs.mails, liveFs.ownerKey, state.mails, state.mailsOwnerKey, state.pendingDeleteIds, state.starredIds, effectiveFolder, effectiveMailboxFilter, effQ, effF) { state.filteredMailsFor(effectiveFolder, effectiveMailboxFilter, effQ, effF) }
         SideEffect { snap = liveFs to liveM }

@@ -136,35 +136,35 @@ class SessionStore(context: Context) {
         maxBuckets = MAX_SNAPSHOT_BUCKETS,
         bucketed = true
     )
-    private val adminUsersRepo = PageCacheRepository<List<AdminUserItemDto>>(
+    private val adminUsersRepo by lazy { PageCacheRepository<List<AdminUserItemDto>>(
         store = kvStore,
         gson = gson,
         envelopeType = object : TypeToken<CacheEnvelope<List<AdminUserItemDto>>>() {}.type,
         pageKey = "admin_users",
         mergeStrategy = AdminUsersTailMerge
-    )
-    private val adminUserAddrsRepo = PageCacheRepository<List<AdminUserBoundAddressDto>>(
+    ) }
+    private val adminUserAddrsRepo by lazy { PageCacheRepository<List<AdminUserBoundAddressDto>>(
         store = kvStore,
         gson = gson,
         envelopeType = object : TypeToken<CacheEnvelope<List<AdminUserBoundAddressDto>>>() {}.type,
         pageKey = "admin_user_addrs",
         mergeStrategy = ReplaceMerge(),
         bucketed = true
-    )
-    private val addressBookRepo = PageCacheRepository<List<AddressItemDto>>(
+    ) }
+    private val addressBookRepo by lazy { PageCacheRepository<List<AddressItemDto>>(
         store = kvStore,
         gson = gson,
         envelopeType = object : TypeToken<CacheEnvelope<List<AddressItemDto>>>() {}.type,
         pageKey = "addr_book",
         mergeStrategy = ReplaceMerge()
-    )
-    private val senderBalancesRepo = PageCacheRepository<List<AddressSenderDto>>(
+    ) }
+    private val senderBalancesRepo by lazy { PageCacheRepository<List<AddressSenderDto>>(
         store = kvStore,
         gson = gson,
         envelopeType = object : TypeToken<CacheEnvelope<List<AddressSenderDto>>>() {}.type,
         pageKey = "sender_balances",
         mergeStrategy = ReplaceMerge()
-    )
+    ) }
 
     fun loadSession(): SessionData {
         val modeName = prefs.getString(KEY_AUTH_MODE, AuthMode.ADMIN.name)

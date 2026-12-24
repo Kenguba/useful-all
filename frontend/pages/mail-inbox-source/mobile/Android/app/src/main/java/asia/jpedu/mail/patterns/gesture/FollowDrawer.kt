@@ -16,7 +16,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -49,6 +51,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -368,6 +371,10 @@ fun FollowNavigationDrawer(
             }
         }
         val drawerVisible by remember(state) { derivedStateOf { state.offset > 0f } }
+        var drawerMounted by remember { mutableStateOf(drawerVisible) }
+        if (drawerVisible && !drawerMounted) SideEffect { drawerMounted = true }
+        LaunchedEffect(Unit) { if (!drawerMounted) { withFrameNanos {}; delay(300); drawerMounted = true } }
+        val showPanel = drawerMounted || drawerVisible
         val panel: @Composable () -> Unit = {
             Box(
                 modifier = Modifier
@@ -391,7 +398,7 @@ fun FollowNavigationDrawer(
                 drawerContent(screenCornerDp)
             }
         }
-        if (mode == FollowDrawerMode.Push) panel()
+        if (mode == FollowDrawerMode.Push && showPanel) panel()
         // 位移/下沉缩放只走绘制变换、不进 graphicsLayer:图层变换会经坐标逆映射污染手势
         // 坐标(缩放放大 1/s、位移令速度采样≈0);绘制变换不动坐标系。缩放严格 1-0.14×r
         // (r=侧栏宽/屏宽,见 state.ratio,钳 [0,1];侧栏全屏才到 0.86),正中锚、无额外缓动。
@@ -430,7 +437,7 @@ fun FollowNavigationDrawer(
         }
         if (mode == FollowDrawerMode.Push) FollowDrawerPushDismiss(state) { scope.launch { state.close() } }
         else FollowDrawerScrim(state, mode, screenCornerDp, overlay) { scope.launch { state.close() } }
-        if (mode != FollowDrawerMode.Push) panel()
+        if (mode != FollowDrawerMode.Push && showPanel) panel()
     }
 }
 

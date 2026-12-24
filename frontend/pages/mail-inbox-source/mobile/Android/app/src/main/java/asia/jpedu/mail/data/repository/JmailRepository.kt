@@ -53,7 +53,9 @@ class JmailRepository(private val sessionStore: SessionStore) {
     private var cachedSession: SessionData = sessionStore.loadSession()
 
     @Volatile
-    private var api: JmailApiService = ApiClientFactory.create { cachedSession }
+    private var _api: JmailApiService? = null
+    private val api: JmailApiService
+        get() = _api ?: synchronized(this) { _api ?: ApiClientFactory.create { cachedSession }.also { _api = it } }
 
     fun getSession(): SessionData = cachedSession
 
@@ -61,7 +63,7 @@ class JmailRepository(private val sessionStore: SessionStore) {
         val normalized = newSession.copy(baseUrl = SessionStore.normalizeBaseUrl(newSession.baseUrl))
         cachedSession = normalized
         sessionStore.saveSession(normalized)
-        api = ApiClientFactory.create { cachedSession }
+        _api = null
     }
 
     suspend fun loginAdmin(baseUrl: String, adminPassword: String, customAuth: String): Result<OpenSettingsResponse?> =

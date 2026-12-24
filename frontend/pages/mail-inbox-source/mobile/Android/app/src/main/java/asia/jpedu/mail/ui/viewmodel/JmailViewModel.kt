@@ -9,7 +9,6 @@ import asia.jpedu.mail.data.persistence.AdminUsersTailMerge
 import asia.jpedu.mail.data.persistence.MailHeadMerge
 import asia.jpedu.mail.data.persistence.MergeContext
 import asia.jpedu.mail.data.persistence.SettingsImportPreview
-import asia.jpedu.mail.data.remote.ApiClientFactory
 import asia.jpedu.mail.data.remote.CloudBackupClient
 import asia.jpedu.mail.data.remote.CloudBackupEntry
 import asia.jpedu.mail.patterns.components.DeferredDeleteController
@@ -364,6 +363,8 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     private var userSettingsJob: Job? = null; private var accountSettingsJob: Job? = null; private var ipBlacklistJob: Job? = null
     private var userSaveJob: Job? = null; private var accountSaveJob: Job? = null; private var ipBlacklistSaveJob: Job? = null
     private var adminUsersJob: Job? = null; private var adminUsersLoadMoreJob: Job? = null; private var adminUserAddrsJob: Job? = null
+    private class ListReq { var f: Job? = null; var m: Job? = null; var seq = 0L; fun reset(): Long { f?.cancel(); f = null; m?.cancel(); m = null; return ++seq } }
+    private val unkReq = ListReq(); private val sbReq = ListReq(); private val addrReq = ListReq()
     private var mailsRequestSeq = 0L
     private var stateFolderRequestSeq = 0L
     private var senderBalancesRequestSeq = 0L
@@ -419,6 +420,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         ipBlacklistJob?.cancel(); ipBlacklistJob = null; ipBlacklistSaveJob?.cancel(); ipBlacklistSaveJob = null; ipBlacklistSeq++
         adminUsersJob?.cancel(); adminUsersJob = null; adminUsersLoadMoreJob?.cancel(); adminUsersLoadMoreJob = null; adminUsersSeq++
         adminUserAddrsJob?.cancel(); adminUserAddrsJob = null; adminUserAddrsSeq++
+        unkReq.reset(); sbReq.reset(); addrReq.reset()
         stateFolderRequestSeq++
         senderBalancesRequestSeq++
         senderConfigRequestSeq++
@@ -472,7 +474,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         return MailboxMailCache(m, tot, f.size >= lim && m.size < tot, ++cacheGen, off = m.size)
     }
     private fun appendTail(c: List<ParsedMail>, more: List<ParsedMail>): List<ParsedMail> { val s = c.mapTo(HashSet(c.size * 2)) { it.id }; return c + more.filter { it.id !in s } }
-    private fun snapOf(items: List<ParsedMail>, total: Int, hasMore: Boolean) = MailListSnapshot(SessionStore.MAIL_SNAPSHOT_VERSION, System.currentTimeMillis(), total, hasMore, items.take(100).map(ParsedMail::toListItemSnapshot))
+    private fun snapOf(items: List<ParsedMail>, total: Int, hasMore: Boolean) = MailListSnapshot(SessionStore.MAIL_SNAPSHOT_VERSION, System.currentTimeMillis(), total, hasMore, items.take(50).map(ParsedMail::toListItemSnapshot))
     private fun persistMailSnapshot(b: String, m: List<ParsedMail>, t: Int, hm: Boolean) {
         val a = canonicalKey() ?: return; val ep = sessionEpoch; val s = snapOf(m, t, hm)
         JmSettingsStore.io.execute { if (ep == sessionEpoch) sessionStore.saveMailListSnapshot(a, b, s) }
@@ -489,7 +491,8 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     private fun preheatAddressBuckets(items: List<AddressItemDto>) {
         val ep = sessionEpoch
         viewModelScope.launch {
-            for (item in items.take(6)) {
+            delay(1500); if (ep != sessionEpoch) return@launch
+            for (item in items.take(3)) {
                 val key = mailboxKeyOf(item.name)
                 if (ep != sessionEpoch || key.isEmpty() || key in mailboxCache) continue
                 repository.fetchMails(limit = pageSize, addressFilter = item.name).onSuccess { (m, t) ->
@@ -688,7 +691,6 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 sendBalance = null
             )
         }
-        ApiClientFactory.warmUp(currentSession.baseUrl)
         pendingNotifTap?.let(::handleNotificationTap); refreshMails()
         if (currentSession.authMode == AuthMode.ADDRESS_JWT) viewModelScope.launch {
             repository.refreshAddressSettingsIfNeeded().onSuccess { cfg ->
@@ -704,8 +706,6 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             delay(800); if (ep != sessionEpoch) return@launch
             withContext(Dispatchers.IO) { syncPoll(); syncFcm() }
             if (ep != sessionEpoch) return@launch
-            refreshFolderCounts()
-            if (currentSession.authMode == AuthMode.ADMIN) { refreshAddresses(); refreshAdminStatistics() }
             repository.fetchOpenSettings().onSuccess { st -> if (ep == sessionEpoch) _uiState.update { it.copy(openSettings = st, availableDomains = st.domains.ifEmpty { st.defaultDomains.ifEmpty { listOf("jpedu.asia") } }) } }
         }
         if (sd) viewModelScope.launch {
@@ -2276,132 +2276,74 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
 
     fun refreshUnknownMails(isPullRefresh: Boolean = false) {
         if (_uiState.value.session.authMode != AuthMode.ADMIN) return
-        val limit = pageSize
-        viewModelScope.launch {
-            _uiState.update {
-                it.copy(
-                    unknownMailsLoading = !isPullRefresh && it.unknownMails.isEmpty(),
-                    unknownMailsRefreshing = isPullRefresh,
-                    unknownMailsError = null
-                )
-            }
-            repository.fetchUnknownMails(limit = limit, offset = 0)
+        val lim = pageSize; val ep = sessionEpoch; val seq = unkReq.reset()
+        _uiState.update { it.copy(unknownMailsLoading = !isPullRefresh && it.unknownMails.isEmpty(), unknownMailsRefreshing = isPullRefresh, unknownMailsLoadingMore = false, unknownMailsError = null) }
+        unkReq.f = viewModelScope.launch {
+            repository.fetchUnknownMails(limit = lim, offset = 0)
                 .onSuccess { (items, total) ->
-                    markFresh("unk"); _uiState.update {
-                        it.copy(
-                            unknownMails = items,
-                            unknownMailsTotal = total,
-                            unknownMailsHasMore = items.size >= limit && items.size < total,
-                            unknownMailsLoading = false,
-                            unknownMailsRefreshing = false,
-                            unknownMailsError = null
-                        )
-                    }
+                    if (ep != sessionEpoch || seq != unkReq.seq) return@onSuccess
+                    markFresh("unk")
+                    _uiState.update { if (ep != sessionEpoch || seq != unkReq.seq) it else it.copy(unknownMails = items, unknownMailsTotal = total, unknownMailsHasMore = items.size >= lim && items.size < total, unknownMailsLoading = false, unknownMailsRefreshing = false, unknownMailsLoadingMore = false, unknownMailsError = null) }
                 }
-                .onFailure { err ->
-                    _uiState.update {
-                        it.copy(
-                            unknownMailsLoading = false,
-                            unknownMailsRefreshing = false,
-                            unknownMailsError = err.message ?: "加载未知邮件失败"
-                        )
-                    }
-                }
+                .onFailure { err -> _uiState.update { if (ep != sessionEpoch || seq != unkReq.seq) it else it.copy(unknownMailsLoading = false, unknownMailsRefreshing = false, unknownMailsLoadingMore = false, unknownMailsError = err.message ?: "加载未知邮件失败") } }
         }
     }
 
     fun loadMoreUnknownMails() {
-        val state = _uiState.value
-        if (state.unknownMailsLoadingMore || !state.unknownMailsHasMore) return
-        val limit = pageSize
-        viewModelScope.launch {
-            _uiState.update { it.copy(unknownMailsLoadingMore = true, unknownMailsError = null) }
-            val nextOffset = state.unknownMails.size
-            repository.fetchUnknownMails(limit = limit, offset = nextOffset)
-                .onSuccess { (moreItems, _) ->
-                    val merged = (state.unknownMails + moreItems).distinctBy { it.id }
-                    _uiState.update {
-                        it.copy(
-                            unknownMails = merged,
-                            unknownMailsHasMore = moreItems.size >= limit && merged.size < it.unknownMailsTotal,
-                            unknownMailsLoadingMore = false
-                        )
+        val s = _uiState.value
+        if (s.unknownMailsLoading || s.unknownMailsLoadingMore || !s.unknownMailsHasMore) return
+        val lim = pageSize; val ep = sessionEpoch; val seq = unkReq.seq; val off = s.unknownMails.size
+        _uiState.update { it.copy(unknownMailsLoadingMore = true, unknownMailsError = null) }
+        unkReq.m?.cancel()
+        unkReq.m = viewModelScope.launch {
+            repository.fetchUnknownMails(limit = lim, offset = off)
+                .onSuccess { (more, _) ->
+                    _uiState.update { st ->
+                        if (ep != sessionEpoch || seq != unkReq.seq) st else {
+                            val m = appendTail(st.unknownMails, more)
+                            st.copy(unknownMails = m, unknownMailsHasMore = more.size >= lim && m.size < st.unknownMailsTotal, unknownMailsLoadingMore = false)
+                        }
                     }
                 }
-                .onFailure { err ->
-                    _uiState.update {
-                        it.copy(
-                            unknownMailsLoadingMore = false,
-                            unknownMailsError = err.message ?: "加载更多未知邮件失败"
-                        )
-                    }
-                }
+                .onFailure { err -> _uiState.update { if (ep != sessionEpoch || seq != unkReq.seq) it else it.copy(unknownMailsLoadingMore = false, unknownMailsError = err.message ?: "加载更多未知邮件失败") } }
         }
     }
 
     fun refreshSendbox(isPullRefresh: Boolean = false) {
-        val limit = pageSize
-        val addressFilter = _uiState.value.activeMailboxFilter
-        viewModelScope.launch {
-            _uiState.update {
-                it.copy(
-                    sendboxLoading = !isPullRefresh && it.sendboxMails.isEmpty(),
-                    sendboxRefreshing = isPullRefresh,
-                    sendboxError = null
-                )
-            }
-            repository.fetchSendbox(limit = limit, offset = 0, addressFilter = addressFilter)
+        val lim = pageSize; val af = _uiState.value.activeMailboxFilter; val fk = mailboxKeyOf(af)
+        val ep = sessionEpoch; val seq = sbReq.reset()
+        val ok = { st: JmailUiState -> ep == sessionEpoch && seq == sbReq.seq && mailboxKeyOf(st.activeMailboxFilter) == fk }
+        _uiState.update { it.copy(sendboxLoading = !isPullRefresh && it.sendboxMails.isEmpty(), sendboxRefreshing = isPullRefresh, sendboxLoadingMore = false, sendboxError = null) }
+        sbReq.f = viewModelScope.launch {
+            repository.fetchSendbox(limit = lim, offset = 0, addressFilter = af)
                 .onSuccess { (items, total) ->
-                    if (addressFilter == null) markFresh("sb"); _uiState.update {
-                        it.copy(
-                            sendboxMails = items,
-                            sendboxTotal = total,
-                            sendboxBadgeCount = if (addressFilter == null) total else it.sendboxBadgeCount,
-                            sendboxHasMore = items.size >= limit && items.size < total,
-                            sendboxLoading = false,
-                            sendboxRefreshing = false,
-                            sendboxError = null
-                        )
-                    }
+                    if (!ok(_uiState.value)) return@onSuccess
+                    if (af == null) markFresh("sb")
+                    _uiState.update { st -> if (!ok(st)) st else st.copy(sendboxMails = items, sendboxTotal = total, sendboxBadgeCount = if (af == null) total else st.sendboxBadgeCount, sendboxHasMore = items.size >= lim && items.size < total, sendboxLoading = false, sendboxRefreshing = false, sendboxLoadingMore = false, sendboxError = null) }
                 }
-                .onFailure { err ->
-                    _uiState.update {
-                        it.copy(
-                            sendboxLoading = false,
-                            sendboxRefreshing = false,
-                            sendboxError = err.message ?: "加载服务端发件箱失败"
-                        )
-                    }
-                }
+                .onFailure { err -> _uiState.update { st -> if (!ok(st)) st else st.copy(sendboxLoading = false, sendboxRefreshing = false, sendboxLoadingMore = false, sendboxError = err.message ?: "加载服务端发件箱失败") } }
         }
     }
 
     fun loadMoreSendbox() {
-        val state = _uiState.value
-        if (state.sendboxLoadingMore || !state.sendboxHasMore) return
-        val limit = pageSize
-        viewModelScope.launch {
-            _uiState.update { it.copy(sendboxLoadingMore = true, sendboxError = null) }
-            val nextOffset = state.sendboxMails.size
-            repository.fetchSendbox(limit = limit, offset = nextOffset, addressFilter = state.activeMailboxFilter)
-                .onSuccess { (moreItems, _) ->
-                    val merged = (state.sendboxMails + moreItems).distinctBy { it.id }
-                    _uiState.update {
-                        it.copy(
-                            sendboxMails = merged,
-                            sendboxHasMore = moreItems.size >= limit && merged.size < it.sendboxTotal,
-                            sendboxLoadingMore = false
-                        )
+        val s = _uiState.value
+        if (s.sendboxLoading || s.sendboxLoadingMore || !s.sendboxHasMore) return
+        val lim = pageSize; val af = s.activeMailboxFilter; val fk = mailboxKeyOf(af)
+        val ep = sessionEpoch; val seq = sbReq.seq; val off = s.sendboxMails.size
+        val ok = { st: JmailUiState -> ep == sessionEpoch && seq == sbReq.seq && mailboxKeyOf(st.activeMailboxFilter) == fk }
+        _uiState.update { it.copy(sendboxLoadingMore = true, sendboxError = null) }
+        sbReq.m?.cancel()
+        sbReq.m = viewModelScope.launch {
+            repository.fetchSendbox(limit = lim, offset = off, addressFilter = af)
+                .onSuccess { (more, _) ->
+                    _uiState.update { st ->
+                        if (!ok(st)) st else {
+                            val m = (st.sendboxMails + more).distinctBy { it.id }
+                            st.copy(sendboxMails = m, sendboxHasMore = more.size >= lim && m.size < st.sendboxTotal, sendboxLoadingMore = false)
+                        }
                     }
                 }
-                .onFailure { err ->
-                    _uiState.update {
-                        it.copy(
-                            sendboxLoadingMore = false,
-                            sendboxError = err.message ?: "加载更多已发邮件失败"
-                        )
-                    }
-                }
+                .onFailure { err -> _uiState.update { st -> if (!ok(st)) st else st.copy(sendboxLoadingMore = false, sendboxError = err.message ?: "加载更多已发邮件失败") } }
         }
     }
 
@@ -2438,72 +2380,42 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
 
     fun refreshAddresses(isPullRefresh: Boolean = false) {
         if (_uiState.value.session.authMode != AuthMode.ADMIN) return
-        val query = _uiState.value.addressSearchQuery
-        val limit = pageSize
-        viewModelScope.launch {
-            _uiState.update {
-                it.copy(
-                    addressesLoading = !isPullRefresh && it.addresses.isEmpty(),
-                    addressesRefreshing = isPullRefresh,
-                    addressError = null
-                )
-            }
-            repository.fetchAddresses(limit = limit, offset = 0, query = query)
+        val q = _uiState.value.addressSearchQuery; val lim = pageSize
+        val ep = sessionEpoch; val seq = addrReq.reset()
+        val ok = { st: JmailUiState -> ep == sessionEpoch && seq == addrReq.seq && st.addressSearchQuery == q }
+        _uiState.update { it.copy(addressesLoading = !isPullRefresh && it.addresses.isEmpty(), addressesRefreshing = isPullRefresh, addressesLoadingMore = false, addressError = null) }
+        addrReq.f = viewModelScope.launch {
+            repository.fetchAddresses(limit = lim, offset = 0, query = q)
                 .onSuccess { (items, total) ->
-                    _uiState.update {
-                        it.copy(
-                            addresses = items,
-                            addressesTotal = total,
-                            addressesHasMore = items.size >= limit && items.size < total,
-                            addressesLoading = false,
-                            addressesRefreshing = false,
-                            addressError = null
-                        )
-                    }
-                    if (query.isBlank()) {
+                    if (!ok(_uiState.value)) return@onSuccess
+                    _uiState.update { st -> if (!ok(st)) st else st.copy(addresses = items, addressesTotal = total, addressesHasMore = items.size >= lim && items.size < total, addressesLoading = false, addressesRefreshing = false, addressesLoadingMore = false, addressError = null) }
+                    if (q.isBlank() && ok(_uiState.value)) {
                         canonicalKey()?.let { sessionStore.saveAddressBook(it, items) }
                         preheatAddressBuckets(items)
                     }
                 }
-                .onFailure { err ->
-                    _uiState.update {
-                        it.copy(
-                            addressesLoading = false,
-                            addressesRefreshing = false,
-                            addressError = err.message ?: "加载邮箱列表失败"
-                        )
-                    }
-                }
+                .onFailure { err -> _uiState.update { st -> if (!ok(st)) st else st.copy(addressesLoading = false, addressesRefreshing = false, addressesLoadingMore = false, addressError = err.message ?: "加载邮箱列表失败") } }
         }
     }
 
     fun loadMoreAddresses() {
-        val state = _uiState.value
-        if (state.addressesLoadingMore || !state.addressesHasMore) return
-        val limit = pageSize
-        viewModelScope.launch {
-            _uiState.update { it.copy(addressesLoadingMore = true) }
-            val nextOffset = state.addresses.size
-            repository.fetchAddresses(limit = limit, offset = nextOffset, query = state.addressSearchQuery)
-                .onSuccess { (moreItems, _) ->
-                    val merged = (state.addresses + moreItems).distinctBy { it.id }
-                    _uiState.update {
-                        it.copy(
-                            addresses = merged,
-                            addressesHasMore = moreItems.size >= limit && merged.size < it.addressesTotal,
-                            addressesLoadingMore = false
-                        )
+        val s = _uiState.value
+        if (s.addressesLoading || s.addressesLoadingMore || !s.addressesHasMore) return
+        val lim = pageSize; val q = s.addressSearchQuery; val ep = sessionEpoch; val seq = addrReq.seq; val off = s.addresses.size
+        val ok = { st: JmailUiState -> ep == sessionEpoch && seq == addrReq.seq && st.addressSearchQuery == q }
+        _uiState.update { it.copy(addressesLoadingMore = true) }
+        addrReq.m?.cancel()
+        addrReq.m = viewModelScope.launch {
+            repository.fetchAddresses(limit = lim, offset = off, query = q)
+                .onSuccess { (more, _) ->
+                    _uiState.update { st ->
+                        if (!ok(st)) st else {
+                            val m = (st.addresses + more).distinctBy { it.id }
+                            st.copy(addresses = m, addressesHasMore = more.size >= lim && m.size < st.addressesTotal, addressesLoadingMore = false)
+                        }
                     }
                 }
-                .onFailure { err ->
-                    _uiState.update {
-                        it.copy(
-                            addressesLoadingMore = false,
-                            snackbarMessage = err.message ?: "加载更多邮箱失败",
-                            snackbarActionLabel = null
-                        )
-                    }
-                }
+                .onFailure { err -> _uiState.update { st -> if (!ok(st)) st else st.copy(addressesLoadingMore = false, snackbarMessage = err.message ?: "加载更多邮箱失败", snackbarActionLabel = null) } }
         }
     }
 
@@ -2791,8 +2703,8 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         val current = _uiState.value.selectedMail ?: return
         if (_uiState.value.reloadingMailDetail) return
         val ep = sessionEpoch
+        _uiState.update { it.copy(reloadingMailDetail = true) }
         viewModelScope.launch {
-            _uiState.update { it.copy(reloadingMailDetail = true) }
             repository.fetchSingleMail(current.id)
                 .onSuccess { fresh ->
                     if (ep != sessionEpoch) return@launch
@@ -3018,8 +2930,8 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             isHtml = draft.isHtml,
             content = body
         )
+        _uiState.update { it.copy(sendingMail = true) }
         viewModelScope.launch {
-            _uiState.update { it.copy(sendingMail = true) }
             repository.sendMailReserved(req, fromAddress = from, addressId = matchedId)
                 .onSuccess {
                     repository.clearDraft()

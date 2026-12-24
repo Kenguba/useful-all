@@ -8,18 +8,10 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.io.IOException
 import java.net.SocketTimeoutException
-import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
 object ApiClientFactory {
     private val baseClient = OkHttpClient.Builder().connectionPool(ConnectionPool(5, 5, TimeUnit.MINUTES)).retryOnConnectionFailure(true).connectTimeout(20, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS).writeTimeout(30, TimeUnit.SECONDS).build()
-    private val warmed = ConcurrentHashMap.newKeySet<String>()
-
-    fun warmUp(baseUrl: String) {
-        val u = baseUrl.trim().trimEnd('/').ifBlank { SessionData.DEFAULT_BASE_URL }
-        if (!warmed.add(u)) return
-        runCatching { baseClient.newCall(Request.Builder().url("$u/open_api/settings").head().build()).enqueue(object : Callback { override fun onFailure(c: Call, e: IOException) = Unit; override fun onResponse(c: Call, r: Response) { runCatching { r.close() } } }) }
-    }
 
     internal fun mapNetworkError(e: IOException): IOException {
         Log.w("JmailNet", e.message, e)

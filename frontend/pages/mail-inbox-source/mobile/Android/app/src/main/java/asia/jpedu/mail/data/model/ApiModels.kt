@@ -1,5 +1,6 @@
 package asia.jpedu.mail.data.model
 
+import androidx.compose.runtime.Immutable
 import com.google.gson.annotations.SerializedName
 
 enum class AuthMode {
@@ -216,6 +217,7 @@ data class GenericSuccessResponse(
     val message: String? = null
 )
 
+@Immutable
 data class MailAttachment(
     val filename: String,
     val mimeType: String,
@@ -236,6 +238,7 @@ data class MailAttachment(
     }
 }
 
+@Immutable
 data class ParsedMail(
     val id: Long,
     val recipientAddress: String,

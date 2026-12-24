@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="jmail_win_bg">#EEEDF3</color>
     <style name="Theme.Jmail" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/jmail_win_bg</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:scrollbars">none</item>
