@@ -123,7 +123,7 @@ class SessionStore(context: Context) {
 
     // 统一底层存储引擎：一套 KeyValueStore 按 settings.* 与 cache.<acct>.* 命名空间分离；构造与 init 零写盘。
     private val kvStore: KeyValueStore = SharedPrefsKeyValueStore { prefs }
-    private val jmSettings = JmSettingsStore(app, kvStore, notifPrefs) { prefs }
+    private val jmSettings = JmSettingsStore(app, kvStore)
 
     // 策略二：5 类页面数据缓存统一接入 PageCacheRepository<T> + MergeStrategy<T>
     private val mailCacheRepo = PageCacheRepository<List<MailListItemSnapshot>>(
@@ -418,46 +418,47 @@ class SessionStore(context: Context) {
     fun saveActiveNotices(key: String, r: List<ActiveNoticeRecord>) {
         notifPrefs.edit().apply { if (r.isEmpty()) remove(KEY_ACTIVE + key) else putString(KEY_ACTIVE + key, gson.toJson(r)) }.commit()
     }
-    fun isAccountNotifEnabled(k: String) = jmSettings.getBooleanEntry("notifications.accounts", k) ?: defaultAccountNotifEnabled()
-    fun setAccountNotifEnabled(k: String, v: Boolean) { jmSettings.putEntry("notifications.accounts", k, v) }
-    fun clearAccountNotifPref(k: String) { jmSettings.putEntry("notifications.accounts", k, null); notifPrefs.edit().remove(KEY_NA + k).apply() }
+    private fun mSuf(k: String) = when (k) { "overlay" -> "Overlay"; "push" -> "Push"; else -> "FullPage" }
+    fun isAccountNotifEnabled(k: String) = jmSettings.getBooleanEntry("notifications", "account_$k") ?: defaultAccountNotifEnabled()
+    fun setAccountNotifEnabled(k: String, v: Boolean) { jmSettings.putEntry("notifications", "account_$k", v) }
+    fun clearAccountNotifPref(k: String) { jmSettings.putEntry("notifications", "account_$k", null) }
     fun predictiveBack() = jmSettings.getBoolean("ui.predictiveBack", true)
     fun isAccountsExpanded() = jmSettings.getBoolean("ui.accountsPanelExpanded", false)
     fun setAccountsExpanded(v: Boolean) { jmSettings.put("ui.accountsPanelExpanded", v) }
-    fun edgePercent() = jmSettings.getInt("ui.edgeTouchRatioPercent", 30).coerceIn(0, 100)
-    fun setEdgePercent(v: Int) { jmSettings.put("ui.edgeTouchRatioPercent", v.coerceIn(0, 100)) }
-    fun edgePercent(pageKey: String): Int? = jmSettings.getIntOrNull("pages.edgeTouchPageRatioOverrides." + pageKey)?.coerceIn(0, 100)
-    fun setEdgePercent(pageKey: String, v: Int) { jmSettings.put("pages.edgeTouchPageRatioOverrides." + pageKey, v.coerceIn(0, 100)) }
-    fun clearEdgePercent(pageKey: String) { jmSettings.remove("pages.edgeTouchPageRatioOverrides." + pageKey) }
+    fun edgePercent() = jmSettings.getInt("drawer.edgeTouchRatioPercent", 30).coerceIn(0, 100)
+    fun setEdgePercent(v: Int) { jmSettings.put("drawer.edgeTouchRatioPercent", v.coerceIn(0, 100)) }
+    fun edgePercent(pageKey: String): Int? = jmSettings.getIntOrNull("drawer.edgeTouchPageRatioOverrides_" + pageKey)?.coerceIn(0, 100)
+    fun setEdgePercent(pageKey: String, v: Int) { jmSettings.put("drawer.edgeTouchPageRatioOverrides_" + pageKey, v.coerceIn(0, 100)) }
+    fun clearEdgePercent(pageKey: String) { jmSettings.remove("drawer.edgeTouchPageRatioOverrides_" + pageKey) }
     fun pageRatios(): Map<String, Int> = SL_PAGES.mapNotNull { k -> edgePercent(k)?.let { v -> k to v } }.toMap()
-    fun drawerMode() = FollowDrawerMode.fromKey(jmSettings.getString("ui.navigationDrawerMode", FollowDrawerMode.FullPage.key)).key
-    fun setDrawerMode(v: String) { jmSettings.put("ui.navigationDrawerMode", FollowDrawerMode.fromKey(v).key) }
+    fun drawerMode() = FollowDrawerMode.fromKey(jmSettings.getString("drawer.navigationDrawerMode", FollowDrawerMode.FullPage.key)).key
+    fun setDrawerMode(v: String) { jmSettings.put("drawer.navigationDrawerMode", FollowDrawerMode.fromKey(v).key) }
     fun drawerRatio(modeKey: String): Int {
-        val def = FollowDrawerMode.fromKey(modeKey).defaultRatio
-        val v = jmSettings.getInt("ui.navigationDrawerRatios." + modeKey, def)
-        return if (v == 0) def else v.coerceIn(1, 100)
+        val m = FollowDrawerMode.fromKey(modeKey)
+        val v = jmSettings.getInt("drawer.navigationDrawerRatio" + mSuf(m.key), m.defaultRatio)
+        return if (v == 0) m.defaultRatio else v.coerceIn(1, 100)
     }
-    fun setDrawerRatio(modeKey: String, v: Int) { jmSettings.put("ui.navigationDrawerRatios." + modeKey, v.coerceIn(1, 100)) }
+    fun setDrawerRatio(modeKey: String, v: Int) { jmSettings.put("drawer.navigationDrawerRatio" + mSuf(FollowDrawerMode.fromKey(modeKey).key), v.coerceIn(1, 100)) }
     fun drawerConfig(modeKey: String): OverlayConfig {
-        val k = FollowDrawerMode.fromKey(modeKey).key; val ov = k == FollowDrawerMode.Overlay.key
-        val def = if (ov) DrawerSpec.preset(jmSettings.getString("ui.overlayPreset", DrawerSpec.P_SHALLOW)) else DrawerSpec.PLAIN
-        val s = DrawerSpec.clampScale(jmSettings.getDouble(if (ov) "ui.overlaySinkScale" else "ui.drawerScales.$k", def.overlayScale.toDouble()).toFloat(), def.overlayScale)
-        val m = DrawerSpec.clampMask(jmSettings.getDouble(if (ov) "ui.overlayMaskAlpha" else "ui.drawerMasks.$k", def.overlayMask.toDouble()).toFloat(), def.overlayMask)
+        val k = FollowDrawerMode.fromKey(modeKey).key; val ov = k == FollowDrawerMode.Overlay.key; val sf = mSuf(k)
+        val def = if (ov) DrawerSpec.preset(jmSettings.getString("drawer.overlayPreset", DrawerSpec.P_SHALLOW)) else DrawerSpec.PLAIN
+        val s = DrawerSpec.clampScale(jmSettings.getDouble(if (ov) "drawer.overlaySinkScale" else "drawer.drawerScale$sf", def.overlayScale.toDouble()).toFloat(), def.overlayScale)
+        val m = DrawerSpec.clampMask(jmSettings.getDouble(if (ov) "drawer.overlayMaskAlpha" else "drawer.drawerMask$sf", def.overlayMask.toDouble()).toFloat(), def.overlayMask)
         return OverlayConfig(def.overlayPreset, s, m)
     }
     fun saveDrawerConfig(modeKey: String, scale: Float, mask: Float, preset: String? = null): OverlayConfig {
-        val k = FollowDrawerMode.fromKey(modeKey).key; val ov = k == FollowDrawerMode.Overlay.key
-        val def = if (ov) DrawerSpec.preset(preset ?: jmSettings.getString("ui.overlayPreset", DrawerSpec.P_SHALLOW)) else DrawerSpec.PLAIN
+        val k = FollowDrawerMode.fromKey(modeKey).key; val ov = k == FollowDrawerMode.Overlay.key; val sf = mSuf(k)
+        val def = if (ov) DrawerSpec.preset(preset ?: jmSettings.getString("drawer.overlayPreset", DrawerSpec.P_SHALLOW)) else DrawerSpec.PLAIN
         val s = DrawerSpec.clampScale(scale, def.overlayScale); val m = DrawerSpec.clampMask(mask, def.overlayMask)
-        jmSettings.applyBatch(if (ov) mapOf("ui.overlayPreset" to def.overlayPreset, "ui.overlaySinkScale" to s.toDouble(), "ui.overlayMaskAlpha" to m.toDouble()) else mapOf("ui.drawerScales.$k" to s.toDouble(), "ui.drawerMasks.$k" to m.toDouble()))
+        jmSettings.applyBatch(if (ov) mapOf("drawer.overlayPreset" to def.overlayPreset, "drawer.overlaySinkScale" to s.toDouble(), "drawer.overlayMaskAlpha" to m.toDouble()) else mapOf("drawer.drawerScale$sf" to s.toDouble(), "drawer.drawerMask$sf" to m.toDouble()))
         return OverlayConfig(def.overlayPreset, s, m)
     }
-    fun edgeSensitivity(): Int = jmSettings.getInt("ui.edgeTouchSensitivity", 100).coerceIn(0, 100)
-    fun setEdgeSensitivity(v: Int) { jmSettings.put("ui.edgeTouchSensitivity", v.coerceIn(0, 100)) }
-    fun edgeDamping(): Float = DrawerSpec.clampZeta(jmSettings.getDouble("ui.edgeTouchDampingRatio", 0.88).toFloat())
-    fun setEdgeDamping(v: Float) { jmSettings.put("ui.edgeTouchDampingRatio", DrawerSpec.clampZeta(v).toDouble()) }
-    fun edgeStiffness(): Float = DrawerSpec.clampOmega(jmSettings.getDouble("ui.edgeTouchStiffness", 14.0).toFloat())
-    fun setEdgeStiffness(v: Float) { jmSettings.put("ui.edgeTouchStiffness", DrawerSpec.clampOmega(v).toDouble()) }
+    fun edgeSensitivity(): Int = jmSettings.getInt("drawer.edgeTouchSensitivity", 100).coerceIn(0, 100)
+    fun setEdgeSensitivity(v: Int) { jmSettings.put("drawer.edgeTouchSensitivity", v.coerceIn(0, 100)) }
+    fun edgeDamping(): Float = DrawerSpec.clampZeta(jmSettings.getDouble("drawer.edgeTouchDampingRatio", 0.88).toFloat())
+    fun setEdgeDamping(v: Float) { jmSettings.put("drawer.edgeTouchDampingRatio", DrawerSpec.clampZeta(v).toDouble()) }
+    fun edgeStiffness(): Float = DrawerSpec.clampOmega(jmSettings.getDouble("drawer.edgeTouchStiffness", 14.0).toFloat())
+    fun setEdgeStiffness(v: Float) { jmSettings.put("drawer.edgeTouchStiffness", DrawerSpec.clampOmega(v).toDouble()) }
     fun setLo(k: String, o: Boolean) { if (k.isNotBlank()) updMeta { if (o == (k in it.lo)) it else it.copy(lo = if (o) it.lo + k else it.lo - k) } }
     fun updMeta(f: (FcmMeta) -> FcmMeta): FcmMeta = synchronized(ML) { f(fcmMeta()).also { notifPrefs.edit().putString("fcm_m", gson.toJson(it)).commit() } }
     fun activeSessions(): LinkedHashMap<String, SessionData> = LinkedHashMap<String, SessionData>().apply {
@@ -488,8 +489,7 @@ class SessionStore(context: Context) {
         val SL_PAGES = listOf(SL_ALL_MAIL, SL_STARRED, SL_SENT, SL_SPAM, SL_TRASH, SL_UNKNOWN_MAILS, SL_MAILBOXES)
         private const val KEY_WM = "wm|"
         private const val KEY_ACTIVE = "active|"
-        private val ML = Any(); internal const val KEY_NA = "notif|"
-        internal const val KEY_PREF_NOTIF_ENABLED = "pref_new_mail_notif_enabled"
+        private val ML = Any()
 
         fun hasCanonicalAccountKey(s: SessionData): Boolean =
             s.authMode == AuthMode.ADMIN || s.currentAddress.trim().isNotEmpty()
@@ -515,10 +515,6 @@ class SessionStore(context: Context) {
         private const val KEY_DRAFT_UPDATED = "draft_updated"
         private const val KEY_DRAFT_JSON = "draft_json"
         private val DRAFT_KEYS = listOf(KEY_DRAFT_FROM, KEY_DRAFT_FROM_NAME, KEY_DRAFT_TO, KEY_DRAFT_TO_NAME, KEY_DRAFT_SUBJECT, KEY_DRAFT_BODY, KEY_DRAFT_IS_HTML, KEY_DRAFT_UPDATED)
-        internal const val KEY_PREF_THEME = "pref_theme_mode"
-        internal const val KEY_PREF_DEFAULT_VIEW = "pref_default_mail_view"
-        internal const val KEY_PREF_PAGE_SIZE = "pref_page_size"
-        internal const val KEY_CLOUD_BACKUP_URL = "pref_cloud_backup_url"
         private const val KEY_STARRED_IDS = "starred_mail_ids"
         private const val KEY_SENT_MAILS = "local_sent_mails"
         private const val KEY_MAILCACHE = "mailcache|"

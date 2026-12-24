@@ -1,34 +1,30 @@
 {
   "schemaVersion": 1,
-  "ui": {
-    "themeMode": "SYSTEM",
-    "defaultMailView": "HTML",
-    "pageSize": 20,
+  "drawer": {
     "navigationDrawerMode": "full_page",
-    "navigationDrawerRatios": {
-      "full_page": 100,
-      "overlay": 90,
-      "push": 90
-    },
+    "navigationDrawerRatioFullPage": 100,
+    "navigationDrawerRatioOverlay": 90,
+    "navigationDrawerRatioPush": 90,
     "overlayPreset": "shallow",
     "overlaySinkScale": 0.02,
     "overlayMaskAlpha": 0.30,
     "edgeTouchRatioPercent": 30,
     "edgeTouchSensitivity": 100,
     "edgeTouchDampingRatio": 0.88,
-    "edgeTouchStiffness": 14.0,
+    "edgeTouchStiffness": 14.0
+  },
+  "ui": {
+    "themeMode": "SYSTEM",
+    "defaultMailView": "HTML",
+    "pageSize": 20,
     "accountsPanelExpanded": false,
     "predictiveBack": true
-  },
-  "pages": {
-    "edgeTouchPageRatioOverrides": {}
   },
   "backup": {
     "cloudBackupUrl": "https://api.mail.jpedu.asia/kv-backup"
   },
   "notifications": {
-    "defaultEnabled": true,
-    "accounts": {}
+    "defaultEnabled": true
   },
   "data": {}
 }
