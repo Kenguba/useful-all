@@ -1865,8 +1865,10 @@ function fallbackCopy(text) {
   document.body.removeChild(ta);
 }
 
+var shelfY = 0;
 function openArticle(i) {
   if (ARTICLES[i].href) { window.location.href = ARTICLES[i].href; return; }
+  if (current < 0) shelfY = window.scrollY;
   current = i;
   renderArticle(i);
   document.body.classList.add("reading");
@@ -1876,7 +1878,7 @@ function openArticle(i) {
 function closeArticle() {
   current = -1;
   document.body.classList.remove("reading");
-  window.scrollTo(0, 0);
+  window.scrollTo(0, shelfY);
   try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
 }
 
