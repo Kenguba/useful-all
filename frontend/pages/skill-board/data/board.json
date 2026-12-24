@@ -1,6 +1,6 @@
 {
  "date": "2026-12-24",
- "generatedAt": "2026-12-24T09:29:45.299614Z",
+ "generatedAt": "2026-12-24T09:35:41.923315Z",
  "stats": {
   "trackedSkills": "10,000+",
   "dataSources": 4,
@@ -124,8 +124,8 @@
   {
    "rank": 1,
    "repo": "morluto/rea",
-   "stars": 509352,
-   "starsDelta1d": 404,
+   "stars": 509355,
+   "starsDelta1d": 407,
    "blurb": "用 Agent 做软件逆向与二进制分析",
    "maintainer": "社区",
    "url": "https://github.com/morluto/rea"
@@ -133,7 +133,7 @@
   {
    "rank": 2,
    "repo": "mattpocock/skills",
-   "stars": 356533,
+   "stars": 356534,
    "starsDelta1d": 764,
    "blurb": "实战技能：作者 .agents 目录原样公开",
    "maintainer": "知名开发者",
@@ -142,7 +142,7 @@
   {
    "rank": 3,
    "repo": "obra/superpowers",
-   "stars": 343080,
+   "stars": 343082,
    "starsDelta1d": 534,
    "blurb": "技能框架 + 软件开发方法论",
    "maintainer": "知名开发者",
@@ -151,8 +151,8 @@
   {
    "rank": 4,
    "repo": "affaan-m/ECC",
-   "stars": 327633,
-   "starsDelta1d": 135,
+   "stars": 327638,
+   "starsDelta1d": 140,
    "blurb": "Agent 优化：技能、记忆、安全",
    "maintainer": "社区",
    "url": "https://github.com/affaan-m/ECC"
@@ -169,7 +169,7 @@
   {
    "rank": 6,
    "repo": "DietrichGebert/ponytail",
-   "stars": 219049,
+   "stars": 219053,
    "starsDelta1d": 509,
    "blurb": "让 Agent 像最懒的资深工程师",
    "maintainer": "社区",
@@ -178,7 +178,7 @@
   {
    "rank": 7,
    "repo": "anthropics/skills",
-   "stars": 211466,
+   "stars": 211468,
    "starsDelta1d": 371,
    "blurb": "官方 Agent Skills 公开仓库",
    "maintainer": "官方组织",
@@ -187,7 +187,7 @@
   {
    "rank": 8,
    "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
-   "stars": 169032,
+   "stars": 169038,
    "starsDelta1d": 1207,
    "blurb": "专业 UI/UX 设计智能技能",
    "maintainer": "社区",
@@ -205,7 +205,7 @@
   {
    "rank": 10,
    "repo": "shadcn-ui/ui",
-   "stars": 131468,
+   "stars": 131469,
    "starsDelta1d": 75,
    "blurb": "可组合 React 组件库",
    "maintainer": "官方组织",
@@ -216,8 +216,8 @@
   {
    "rank": 1,
    "repo": "alchaincyf/nuwa-skill",
-   "stars": 41135,
-   "starsDelta1d": 45,
+   "stars": 41134,
+   "starsDelta1d": 44,
    "blurb": "女娲：蒸馏任何人的思维方式——心智模型、决策启发式与表达 DNA",
    "maintainer": "知名开发者",
    "url": "https://github.com/alchaincyf/nuwa-skill"
@@ -225,8 +225,8 @@
   {
    "rank": 2,
    "repo": "alchaincyf/huashu-design",
-   "stars": 32778,
-   "starsDelta1d": 32,
+   "stars": 32779,
+   "starsDelta1d": 33,
    "blurb": "Huashu Design：在 Agent 里打一句话，拿回能交付的设计——网页 / App 原型 / 可编辑 PPTX / 动画 / 信息图",
    "maintainer": "知名开发者",
    "url": "https://github.com/alchaincyf/huashu-design"
@@ -234,8 +234,8 @@
   {
    "rank": 3,
    "repo": "suling-fun/software-copyright-materials-skill",
-   "stars": 150,
-   "starsDelta1d": 0,
+   "stars": 151,
+   "starsDelta1d": 1,
    "blurb": "软著申请：从真实项目生成代码、操作手册与申请表三份材料，校验后辅助在版权保护中心填报与签章",
    "maintainer": "社区",
    "url": "https://github.com/suling-fun/software-copyright-materials-skill"
