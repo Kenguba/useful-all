@@ -1,7 +1,7 @@
 {
  "v": 2,
  "format": "protocol-buffers",
- "updated_at": "2026-12-27 05:04",
+ "updated_at": "2026-12-27 05:13",
  "total": 356697,
  "shards": {
   "16688": {
@@ -31,7 +31,7 @@
   },
   "wzyp": {
    "keys": 133047,
-   "bytes": 5142557,
+   "bytes": 5142562,
    "json_bytes": 8213125
   }
  }
