@@ -1,6 +1,6 @@
 {
  "date": "2026-12-26",
- "generatedAt": "2026-12-26T11:54:42.376121Z",
+ "generatedAt": "2026-12-26T12:01:12.221908Z",
  "stats": {
   "trackedSkills": "10,000+",
   "dataSources": 4,
@@ -124,8 +124,8 @@
   {
    "rank": 1,
    "repo": "morluto/rea",
-   "stars": 511235,
-   "starsDelta1d": 401,
+   "stars": 511236,
+   "starsDelta1d": 402,
    "blurb": "用 Agent 做软件逆向与二进制分析",
    "maintainer": "社区",
    "url": "https://github.com/morluto/rea"
@@ -133,7 +133,7 @@
   {
    "rank": 2,
    "repo": "mattpocock/skills",
-   "stars": 357778,
+   "stars": 357781,
    "starsDelta1d": 589,
    "blurb": "实战技能：作者 .agents 目录原样公开",
    "maintainer": "知名开发者",
@@ -142,7 +142,7 @@
   {
    "rank": 3,
    "repo": "obra/superpowers",
-   "stars": 343910,
+   "stars": 343911,
    "starsDelta1d": 406,
    "blurb": "技能框架 + 软件开发方法论",
    "maintainer": "知名开发者",
@@ -151,8 +151,8 @@
   {
    "rank": 4,
    "repo": "affaan-m/ECC",
-   "stars": 329285,
-   "starsDelta1d": 338,
+   "stars": 329291,
+   "starsDelta1d": 344,
    "blurb": "Agent 优化：技能、记忆、安全",
    "maintainer": "社区",
    "url": "https://github.com/affaan-m/ECC"
@@ -169,7 +169,7 @@
   {
    "rank": 6,
    "repo": "DietrichGebert/ponytail",
-   "stars": 219892,
+   "stars": 219894,
    "starsDelta1d": 426,
    "blurb": "让 Agent 像最懒的资深工程师",
    "maintainer": "社区",
@@ -187,7 +187,7 @@
   {
    "rank": 8,
    "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
-   "stars": 172311,
+   "stars": 172319,
    "starsDelta1d": 1749,
    "blurb": "专业 UI/UX 设计智能技能",
    "maintainer": "社区",
@@ -225,8 +225,8 @@
   {
    "rank": 2,
    "repo": "alchaincyf/huashu-design",
-   "stars": 32857,
-   "starsDelta1d": 15,
+   "stars": 32858,
+   "starsDelta1d": 16,
    "blurb": "Huashu Design：在 Agent 里打一句话，拿回能交付的设计——网页 / App 原型 / 可编辑 PPTX / 动画 / 信息图",
    "maintainer": "知名开发者",
    "url": "https://github.com/alchaincyf/huashu-design"
