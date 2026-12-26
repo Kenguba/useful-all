@@ -1,6 +1,6 @@
 {
  "date": "2026-12-25",
- "generatedAt": "2026-12-26T00:11:46.498233Z",
+ "generatedAt": "2026-12-26T00:21:44.051993Z",
  "stats": {
   "trackedSkills": "10,000+",
   "dataSources": 4,
@@ -124,8 +124,8 @@
   {
    "rank": 1,
    "repo": "morluto/rea",
-   "stars": 510821,
-   "starsDelta1d": 897,
+   "stars": 510824,
+   "starsDelta1d": 900,
    "blurb": "用 Agent 做软件逆向与二进制分析",
    "maintainer": "社区",
    "url": "https://github.com/morluto/rea"
@@ -151,8 +151,8 @@
   {
    "rank": 4,
    "repo": "affaan-m/ECC",
-   "stars": 328926,
-   "starsDelta1d": 771,
+   "stars": 328929,
+   "starsDelta1d": 774,
    "blurb": "Agent 优化：技能、记忆、安全",
    "maintainer": "社区",
    "url": "https://github.com/affaan-m/ECC"
@@ -160,8 +160,8 @@
   {
    "rank": 5,
    "repo": "multica-ai/andrej-karpathy-skills",
-   "stars": 243183,
-   "starsDelta1d": 148,
+   "stars": 243185,
+   "starsDelta1d": 150,
    "blurb": "一个 CLAUDE.md 纠正编码坏习惯",
    "maintainer": "社区",
    "url": "https://github.com/multica-ai/andrej-karpathy-skills"
@@ -178,7 +178,7 @@
   {
    "rank": 7,
    "repo": "anthropics/skills",
-   "stars": 212245,
+   "stars": 212247,
    "starsDelta1d": 576,
    "blurb": "官方 Agent Skills 公开仓库",
    "maintainer": "官方组织",
@@ -187,7 +187,7 @@
   {
    "rank": 8,
    "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
-   "stars": 171742,
+   "stars": 171751,
    "starsDelta1d": 1485,
    "blurb": "专业 UI/UX 设计智能技能",
    "maintainer": "社区",
@@ -196,7 +196,7 @@
   {
    "rank": 9,
    "repo": "anthropics/claude-code",
-   "stars": 160451,
+   "stars": 160453,
    "starsDelta1d": 96,
    "blurb": "Claude Code 官方仓库",
    "maintainer": "官方组织",
@@ -205,7 +205,7 @@
   {
    "rank": 10,
    "repo": "shadcn-ui/ui",
-   "stars": 131623,
+   "stars": 131624,
    "starsDelta1d": 105,
    "blurb": "可组合 React 组件库",
    "maintainer": "官方组织",
