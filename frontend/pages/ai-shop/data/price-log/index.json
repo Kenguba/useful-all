@@ -1,12 +1,12 @@
 {
  "v": 2,
  "format": "protocol-buffers",
- "updated_at": "2026-12-27 14:15",
- "total": 356807,
+ "updated_at": "2026-12-27 14:23",
+ "total": 356808,
  "shards": {
   "16688": {
-   "keys": 52420,
-   "bytes": 2236677,
+   "keys": 52421,
+   "bytes": 2236744,
    "json_bytes": 3205639
   },
   "aicdks": {
@@ -31,7 +31,7 @@
   },
   "wzyp": {
    "keys": 133050,
-   "bytes": 5142717,
+   "bytes": 5142722,
    "json_bytes": 8213125
   }
  }
