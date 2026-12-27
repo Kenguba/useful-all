@@ -2,6 +2,42 @@
    新增一篇：加 articles 文件 + 本索引加一行，字段格式见 frontend/规范/视觉与排版.md「tech 文章拆分结构」 */
 var DOCS = [
  {
+  "id": "package-managers",
+  "title": "一口气看懂 12 个包管理器：每家都在修上一家的坑",
+  "shortTitle": "12 个包管理器",
+  "category": "开发工具",
+  "status": "已完成",
+  "date": "2026-12-28",
+  "tags": [
+   "包管理器",
+   "依赖管理",
+   "锁文件",
+   "npm",
+   "Yarn",
+   "pnpm",
+   "Bun",
+   "Maven",
+   "Gradle",
+   "Composer",
+   "pip",
+   "Conda",
+   "uv",
+   "Go Modules",
+   "Cargo"
+  ],
+  "desc": "npm、Yarn、pnpm、Bun、Maven、Gradle、Composer、pip、Conda、uv、Go Modules、Cargo 十二家一次看全：每家解决什么问题、留下什么坑、下一家怎么补",
+  "cover": {
+   "bg": "linear-gradient(150deg,#134e4a 0%,#04211e 70%)",
+   "ink": "#CCFBF1"
+  },
+  "chips": [
+   "包管理器",
+   "依赖管理",
+   "大白讲技术"
+  ],
+  "file": "articles/package-managers.js"
+ },
+ {
   "id": "collision-detection",
   "title": "游戏中的碰撞检测算法：从 SAT 到 GJK",
   "shortTitle": "碰撞检测：从 SAT 到 GJK",
