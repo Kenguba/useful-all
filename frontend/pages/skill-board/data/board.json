@@ -1,6 +1,6 @@
 {
  "date": "2026-12-27",
- "generatedAt": "2026-12-28T00:25:25.314167Z",
+ "generatedAt": "2026-12-28T00:31:44.216096Z",
  "stats": {
   "trackedSkills": "10,000+",
   "dataSources": 4,
@@ -124,8 +124,8 @@
   {
    "rank": 1,
    "repo": "morluto/rea",
-   "stars": 512726,
-   "starsDelta1d": 979,
+   "stars": 512728,
+   "starsDelta1d": 981,
    "blurb": "用 Agent 做软件逆向与二进制分析",
    "maintainer": "社区",
    "url": "https://github.com/morluto/rea"
@@ -142,7 +142,7 @@
   {
    "rank": 3,
    "repo": "obra/superpowers",
-   "stars": 344554,
+   "stars": 344556,
    "starsDelta1d": 402,
    "blurb": "技能框架 + 软件开发方法论",
    "maintainer": "知名开发者",
@@ -151,8 +151,8 @@
   {
    "rank": 4,
    "repo": "affaan-m/ECC",
-   "stars": 330439,
-   "starsDelta1d": 673,
+   "stars": 330440,
+   "starsDelta1d": 674,
    "blurb": "Agent 优化：技能、记忆、安全",
    "maintainer": "社区",
    "url": "https://github.com/affaan-m/ECC"
@@ -160,8 +160,8 @@
   {
    "rank": 5,
    "repo": "multica-ai/andrej-karpathy-skills",
-   "stars": 243470,
-   "starsDelta1d": 148,
+   "stars": 243474,
+   "starsDelta1d": 152,
    "blurb": "一个 CLAUDE.md 纠正编码坏习惯",
    "maintainer": "社区",
    "url": "https://github.com/multica-ai/andrej-karpathy-skills"
@@ -169,7 +169,7 @@
   {
    "rank": 6,
    "repo": "DietrichGebert/ponytail",
-   "stars": 220568,
+   "stars": 220569,
    "starsDelta1d": 365,
    "blurb": "让 Agent 像最懒的资深工程师",
    "maintainer": "社区",
@@ -187,7 +187,7 @@
   {
    "rank": 8,
    "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
-   "stars": 173835,
+   "stars": 173840,
    "starsDelta1d": 1226,
    "blurb": "专业 UI/UX 设计智能技能",
    "maintainer": "社区",
@@ -205,7 +205,7 @@
   {
    "rank": 10,
    "repo": "shadcn-ui/ui",
-   "stars": 131780,
+   "stars": 131783,
    "starsDelta1d": 78,
    "blurb": "可组合 React 组件库",
    "maintainer": "官方组织",
@@ -216,8 +216,8 @@
   {
    "rank": 1,
    "repo": "alchaincyf/nuwa-skill",
-   "stars": 41416,
-   "starsDelta1d": 107,
+   "stars": 41417,
+   "starsDelta1d": 108,
    "blurb": "女娲：蒸馏任何人的思维方式——心智模型、决策启发式与表达 DNA",
    "maintainer": "知名开发者",
    "url": "https://github.com/alchaincyf/nuwa-skill"
