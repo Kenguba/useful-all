@@ -332,7 +332,7 @@ fun FollowNavigationDrawer(
     drawerWidth: Dp = 304.dp,
     mode: FollowDrawerMode = FollowDrawerMode.FullPage,
     sensitivity: Int = 100,
-    edgeDamping: Float = 0.88f,
+    edgeDamping: Float = 0.88f, // 阻尼 0.88 为定版
     edgeStiffness: Float = 14.0f,
     overlay: OverlayConfig = DrawerSpec.defaultConfig(mode.key),
     content: @Composable () -> Unit
@@ -372,8 +372,10 @@ fun FollowNavigationDrawer(
         }
         val drawerVisible by remember(state) { derivedStateOf { state.offset > 0f } }
         var drawerMounted by remember { mutableStateOf(drawerVisible) }
-        if (drawerVisible && !drawerMounted) SideEffect { drawerMounted = true }
-        LaunchedEffect(Unit) { if (!drawerMounted) { withFrameNanos {}; delay(300); drawerMounted = true } }
+        if (!drawerMounted) LaunchedEffect(drawerVisible) {
+            if (!drawerVisible) do delay(200) while (state.gateDragging || withFrameNanos { System.nanoTime() - it } > 8_000_000L)
+            drawerMounted = true
+        }
         val showPanel = drawerMounted || drawerVisible
         val panel: @Composable () -> Unit = {
             Box(
