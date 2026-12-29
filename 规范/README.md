@@ -7,6 +7,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 多Agent、子Agent | [`协作与效率/README.md`](协作与效率/README.md) | 通用 | 跨栈 | 七仓同步(`diff`无) | 多Agent必读 | 向下 | `规范/协作与效率/README.md`（单Agent禁读） |
 | 删代码、减量 | [`安全删除代码量/README.md`](安全删除代码量/README.md) | 通用 | 跨栈 | +`stack_前端/后端/安卓` | 删改必读 | 向下 | `规范/安全删除代码量/README.md`（非删禁读） |
+| 全仓审查优化、进行性能优化、执行性能优化 | [`全仓审查优化/README.md`](全仓审查优化/README.md) | 通用 | 跨栈 | +`stack_前端/后端/安卓`（`diff`：无） | 触发句必读 | 向下 | `规范/全仓审查优化/README.md`（单点小改禁读） |
 | 性能、动画、缓存 | [`性能优化/README.md`](性能优化/README.md) | 通用 | 跨栈 | +`stack_界面`+`diff_` | 改性能必读 | 向下 | `规范/性能优化/README.md`（读完即停） |
 | 风格令牌、颜色、输入框 | [`统一风格style/README.md`](统一风格style/README.md) | 通用 | UI | +4子表+`diff_` | 改UI必读 | 向下 | `规范/统一风格style/README.md`（非UI禁读） |
 | 网盘同步、限流 | [`网盘同步/README.md`](网盘同步/README.md) | 通用 | 跨栈 | 七仓同步(`diff`无) | 同步必读 | 向下 | `规范/网盘同步/README.md`（非同步禁读） |
