@@ -28,10 +28,10 @@ jobs:
           target: google_apis
           script: |
             adb install -r jmail.apk
-            adb shell monkey -p asia.jpedu.mail -c android.intent.category.LAUNCHER 1
+            adb shell monkey -p com.jpedu.mail -c android.intent.category.LAUNCHER 1
             sleep 8
             adb exec-out screencap -p > screen.png
-            adb shell dumpsys package asia.jpedu.mail | grep -E 'versionName|versionCode' | head -3
+            adb shell dumpsys package com.jpedu.mail | grep -E 'versionName|versionCode' | head -3
             adb logcat -d -t 300 > logcat.txt || true
       - name: Upload results
         if: always()
