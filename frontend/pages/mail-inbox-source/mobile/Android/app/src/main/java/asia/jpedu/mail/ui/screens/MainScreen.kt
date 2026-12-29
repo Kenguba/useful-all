@@ -129,7 +129,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.neverEqualPolicy
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -1385,7 +1384,7 @@ private fun MainScaffoldContent(
                     SendboxListPane(
                         state = state,
                         listState = sendboxListState,
-                        onRefresh = { viewModel.refreshSendbox(isPullRefresh = true); viewModel.refreshFolderCounts() },
+                        onRefresh = { viewModel.refreshSendbox(isPullRefresh = true); viewModel.refreshFolderCounts(true) },
                         onLoadMore = { viewModel.loadMoreSendbox() },
                         onSelectSentMail = { viewModel.selectSentMail(it) },
                         drawerState = drawerState,
@@ -1404,13 +1403,13 @@ private fun MainScaffoldContent(
                         isAdmin = isAdmin,
                         onRefresh = {
                             when (effectiveFolder) {
-                                DrawerFolder.UNKNOWN_MAILS -> { viewModel.refreshUnknownMails(isPullRefresh = true); viewModel.refreshFolderCounts() }
+                                DrawerFolder.UNKNOWN_MAILS -> { viewModel.refreshUnknownMails(isPullRefresh = true); viewModel.refreshFolderCounts(true) }
                                 DrawerFolder.TRASH, DrawerFolder.SPAM -> {
                                     viewModel.refreshStateFolder(effectiveFolder, isPullRefresh = true)
-                                    viewModel.refreshFolderCounts()
+                                    viewModel.refreshFolderCounts(true)
                                 }
                                 else -> {
-                                    viewModel.refreshMails(isPullRefresh = true); viewModel.refreshFolderCounts()
+                                    viewModel.refreshMails(isPullRefresh = true); viewModel.refreshFolderCounts(true)
                                     if (isAdmin && state.addressSearchQuery.isBlank()) viewModel.refreshAddresses()
                                 }
                             }
@@ -1612,10 +1611,12 @@ private fun swipeLinePageKey(folder: DrawerFolder, isMailboxTab: Boolean): Strin
     else -> SessionStore.SL_ALL_MAIL
 }
 
+private class FreezeBox<T>(var v: T)
+
 @Composable
 private fun AutoLoadMore(st: LazyListState, on: Boolean, load: () -> Unit) {
     val cb by rememberUpdatedState(load); val en by rememberUpdatedState(on)
-    LaunchedEffect(st) { var hit = -1; snapshotFlow { st.layoutInfo.let { it.totalItemsCount to (it.visibleItemsInfo.lastOrNull()?.index ?: -1) } }.collect { (n, i) -> if (n > 0 && i >= n - 5) { if (en && hit != n) { hit = n; cb() } } else if (i < n - 6) hit = -1 } }
+    LaunchedEffect(st) { snapshotFlow { en && st.layoutInfo.let { it.totalItemsCount > 0 && (it.visibleItemsInfo.lastOrNull()?.index ?: -1) >= it.totalItemsCount - 5 } }.collect { if (it) cb() } }
 }
 
 @Composable
@@ -1769,11 +1770,10 @@ private fun MailListPane(
         DrawerFolder.SPAM -> state.spamState
         else -> if (effectiveMailboxFilter == null) state.allMailState else MailFolderState(state.mails, state.mailsTotal, state.mailsLoading, state.mailsRefreshing, state.mailsLoadingMore, state.mailsHasMore, state.mailError)
     }
-    var snap by remember(effectiveFolder, effectiveMailboxFilter) { mutableStateOf(liveFs to state.filteredMailsFor(effectiveFolder, effectiveMailboxFilter, effQ, effF), neverEqualPolicy()) }
-    val (fs, mails) = if (isFrozenLayer) snap else {
+    val snap = remember(effectiveFolder, effectiveMailboxFilter) { FreezeBox(liveFs to state.filteredMailsFor(effectiveFolder, effectiveMailboxFilter, effQ, effF)) }
+    val (fs, mails) = if (isFrozenLayer) snap.v else {
         val liveM = remember(liveFs.mails, liveFs.ownerKey, state.mails, state.mailsOwnerKey, state.pendingDeleteIds, state.starredIds, effectiveFolder, effectiveMailboxFilter, effQ, effF) { state.filteredMailsFor(effectiveFolder, effectiveMailboxFilter, effQ, effF) }
-        SideEffect { snap = liveFs to liveM }
-        liveFs to liveM
+        (liveFs to liveM).also { p -> SideEffect { snap.v = p } }
     }
     val isRefreshing = fs.refreshing
     val isLoading = fs.loading
@@ -1983,9 +1983,9 @@ private fun SendboxListPane(
     topInset: Dp = 0.dp,
     bottomInset: Dp = 0.dp
 ) {
-    var snap by remember { mutableStateOf(state) }
-    if (!isFrozenLayer) SideEffect { snap = state }
-    val s = if (isFrozenLayer) snap else state
+    val snap = remember { FreezeBox(state) }
+    if (!isFrozenLayer) SideEffect { snap.v = state }
+    val s = if (isFrozenLayer) snap.v else state
     val items = remember(s.sendboxMails, s.mailSearchQuery) { s.filteredSendboxMails }
     AutoLoadMore(listState, !isFrozenLayer && s.sendboxHasMore && !s.sendboxLoading && !s.sendboxLoadingMore && s.sendboxError == null, onLoadMore)
     PullToRefreshContainer(s.sendboxRefreshing || (s.sendboxLoading && s.sendboxMails.isEmpty()), onRefresh, Modifier.fillMaxSize(), indicatorTopPadding = topInset) {
@@ -4005,9 +4005,9 @@ private fun MailboxListPane(
     topInset: Dp = 0.dp,
     bottomInset: Dp = 0.dp
 ) {
-    var snap by remember { mutableStateOf(state) }
-    if (!isFrozenLayer) SideEffect { snap = state }
-    val s = if (isFrozenLayer) snap else state
+    val snap = remember { FreezeBox(state) }
+    if (!isFrozenLayer) SideEffect { snap.v = state }
+    val s = if (isFrozenLayer) snap.v else state
     PullToRefreshContainer(s.addressesRefreshing || (s.addressesLoading && s.addresses.isEmpty()), onRefresh, Modifier.fillMaxSize(), indicatorTopPadding = topInset) {
         when {
             s.addressesLoading && s.addresses.isEmpty() -> Unit
