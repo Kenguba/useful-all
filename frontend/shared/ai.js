@@ -704,7 +704,7 @@ $('#plusBtn').onclick=()=>{
     const isOpen=row.parentElement.dataset.open==='1';
     const isOpenR=row.parentElement.dataset.open==='r';
     drag={id:e.pointerId,row,wrap:row.parentElement,x:e.clientX,y:e.clientY,badges:e.target.closest('.offer-badges-line'),lastX:e.clientX,
-      base:isOpen?WIDTH:(isOpenR?-WIDTH_R:0),value:isOpen?WIDTH:(isOpenR?-WIDTH_R:0),wasOpen:isOpen,wasOpenR:isOpenR,axis:null,armed:true};
+      base:isOpen?WIDTH:(isOpenR?-WIDTH_R:0),value:isOpen?WIDTH:(isOpenR?-WIDTH_R:0),wasOpen:isOpen,wasOpenR:isOpenR,axis:null};
   });
   box.addEventListener('pointermove',e=>{
     const g=drag;
@@ -766,7 +766,6 @@ $('#plusBtn').onclick=()=>{
       suppressedRow=g.row;
       suppressUntil=performance.now()+350;
     }
-    else if(g.armed&&!cancelled){suppressedRow=g.row;suppressUntil=performance.now()+350;}
     g.wrap.classList.remove('is-dragging');
     try{if(g.row.hasPointerCapture(g.id))g.row.releasePointerCapture(g.id);}catch(_){}
   }
