@@ -25,7 +25,6 @@ import androidx.compose.ui.unit.sp
 
 val GmailBlue = Color(0xFF006BFF)
 val GmailBlueContainer = Color(0xFFD8E5FF)
-val GmailOnBlueContainer = GmailBlue
 val GmailRed = Color(0xFFC5221F)
 private val LightInk = Color(0xFF191C1F)
 private val DarkInk = Color(0xFFE6EAF0)
