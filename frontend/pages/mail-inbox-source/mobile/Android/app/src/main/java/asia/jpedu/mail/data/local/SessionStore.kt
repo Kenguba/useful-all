@@ -256,7 +256,6 @@ class SessionStore(context: Context) {
     fun exportSettingsJson(): String = jmSettings.exportJson()
     fun previewSettingsImport(payload: String) = jmSettings.previewImport(payload)
     fun importSettingsJson(payload: String): Result<Unit> = jmSettings.importJson(payload)
-    fun canUndoSettings(): Boolean = jmSettings.canUndo()
     fun undoSettings(): Boolean = jmSettings.undo()
 
     fun loadCloudBackupUrl(): String {
@@ -281,14 +280,9 @@ class SessionStore(context: Context) {
         prefs.edit().putString(KEY_STARRED_IDS, ids.joinToString(",")).apply()
     }
 
-    fun loadSentMails(): List<LocalSentMail> =
-        kvLoad(KEY_SENT_MAILS, object : TypeToken<List<LocalSentMail>>() {}.type, emptyList())
-
-    fun addSentMail(item: LocalSentMail): List<LocalSentMail> {
-        val updated = (listOf(item) + loadSentMails()).take(100)
-        kvSave(KEY_SENT_MAILS, updated)
-        return updated
-    }
+    private fun sentKey() = loadSession().let { if (it.isLoggedIn && hasCanonicalAccountKey(it)) "$KEY_SENT_MAILS|${accountKey(it)}" else "" }
+    fun loadSentMails(): List<LocalSentMail> = sentKey().let { if (it.isEmpty()) emptyList() else kvLoad(it, object : TypeToken<List<LocalSentMail>>() {}.type, emptyList()) }
+    fun addSentMail(item: LocalSentMail): List<LocalSentMail> = sentKey().let { k -> if (k.isEmpty()) emptyList() else (listOf(item) + loadSentMails()).take(100).also { kvSave(k, it) } }
 
     private fun isProtectedMailBucket(key: String) = key.isEmpty() || (key.startsWith("s:") && key.endsWith(":"))
 
