@@ -24,13 +24,6 @@ interface ExportableSettings {
     fun importJson(payload: String): Result<Unit>
 }
 
-/** ISP 接口隔离：仅设置命名空间实现自适应备忘录撤销。 */
-interface UndoableMemento {
-    fun canUndo(): Boolean
-    fun undo(): Boolean
-    fun clearHistory()
-}
-
 /**
  * 策略一：设置存储策略（命名空间 `settings.*`）。
  * 内部存储与备份格式完全同构（外部分组+组内一层扁平），零双向转换；
@@ -41,7 +34,7 @@ class SettingsStorageStrategy(
     private val defaultsProvider: () -> JSONObject = { JSONObject() },
     private val memento: AdaptiveDeltaMemento = AdaptiveDeltaMemento(),
     private val namespaceKey: String = SETTINGS_BUNDLE_KEY
-) : PersistenceStrategy<JSONObject>, ExportableSettings, UndoableMemento {
+) : PersistenceStrategy<JSONObject>, ExportableSettings {
 
     @Volatile private var cachedRoot: JSONObject? = null
     private val defaults: JSONObject by lazy { runCatching { defaultsProvider() }.getOrElse { JSONObject() } }
@@ -220,10 +213,8 @@ class SettingsStorageStrategy(
         save(JSONObject(before.toString()).also { mergeInto(it, clean) })
     }
 
-    override fun canUndo(): Boolean = memento.canUndo()
-
     @Synchronized
-    override fun undo(): Boolean {
+    fun undo(): Boolean {
         val entry = memento.popUndo() ?: return false
         when (entry) {
             is MementoEntry.DeltaEntry -> {
@@ -243,7 +234,6 @@ class SettingsStorageStrategy(
         return true
     }
 
-    override fun clearHistory() = memento.clear()
 
     private fun find(root: JSONObject, path: String): Any? = findBySegments(root, path.split('.'))
 

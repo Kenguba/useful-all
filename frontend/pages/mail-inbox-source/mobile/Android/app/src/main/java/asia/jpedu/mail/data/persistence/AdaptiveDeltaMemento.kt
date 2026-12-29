@@ -58,8 +58,5 @@ class AdaptiveDeltaMemento(
         stack.addLast(entry)
     }
 
-    @Synchronized fun canUndo(): Boolean = stack.isNotEmpty()
     @Synchronized fun popUndo(): MementoEntry? = if (stack.isEmpty()) null else stack.removeLast()
-    @Synchronized fun clear() = stack.clear()
-    @Synchronized fun size(): Int = stack.size
 }
