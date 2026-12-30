@@ -1718,8 +1718,8 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
     }
 
     // ================= 5. 生成卡片 HTML =================
-    function buildAppWindowCardHtml(proj, includeFloatingHeader) {
-      const serialText = `${proj.num} · ${L(proj.serial)}`;
+    function buildAppWindowCardHtml(proj, includeFloatingHeader, num) {
+      const serialText = `${num || proj.num} · ${L(proj.serial)}`;
       const title = L(proj.title);
       const shortApp = L(proj.shortApp);
       const status = L(proj.status);
@@ -2070,7 +2070,7 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
           data-stack-idx="${stackPos}"
           ${stackPos >= 0 ? `onclick="handleStackCardClick(${stackPos})"` : 'style="display:none"'}
         >
-          ${buildAppWindowCardHtml(proj, true)}
+          ${buildAppWindowCardHtml(proj, true, String(stackPos + 1).padStart(2, '0'))}
         </article>`;
       }).join('');
 
