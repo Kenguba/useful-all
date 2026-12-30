@@ -1669,15 +1669,15 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
       }[ch]));
     }
 
-    // 层叠序列口径：AI 资源导航不进层叠，只在全览显示（ken 2026-11-07 定）
-    const STACK_EXCLUDED_ID = 'ai-nav';
+    // 层叠不显示 AI 导航/AI 商铺/盘搜/IP，只在全览显示（ken 2026-12-30 定）
+    const STACK_EXCLUDED_IDS = new Set(['ai-nav', 'ai-shop', 'cloud-pan', 'ip-check']);
     let stackDomOrder = [];
     let stackNameWidths = [];
     let stackCardRefs = [];
     let stackLastSig = [];
     let stackMetrics = { vw: 376, cardH: 330, cardW: 290 };
     function getStackProjects() {
-      return getFilteredProjects().filter(p => p.id !== STACK_EXCLUDED_ID);
+      return getFilteredProjects().filter(p => !STACK_EXCLUDED_IDS.has(p.id));
     }
 
     function getFilteredProjects() {
@@ -2056,7 +2056,7 @@ html[data-mode="black"] #masterPhoneChassis .theme-swatch-item.active{background
         return;
       }
 
-      const stackList = filtered.filter(p => p.id !== STACK_EXCLUDED_ID);
+      const stackList = filtered.filter(p => !STACK_EXCLUDED_IDS.has(p.id));
       stackDomOrder = filtered.map(p => stackList.indexOf(p));
       activeStackIdx = Math.max(0, Math.min(stackList.length - 1, activeStackIdx));
       stackScrollPos = activeStackIdx;
