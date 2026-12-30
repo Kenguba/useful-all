@@ -1,6 +1,6 @@
 {
  "date": "2026-12-30",
- "generatedAt": "2026-12-30T18:18:44.687787Z",
+ "generatedAt": "2026-12-30T18:25:11.421297Z",
  "stats": {
   "trackedSkills": "10,000+",
   "dataSources": 4,
@@ -124,8 +124,8 @@
   {
    "rank": 1,
    "repo": "morluto/rea",
-   "stars": 516920,
-   "starsDelta1d": 1271,
+   "stars": 516926,
+   "starsDelta1d": 1277,
    "blurb": "用 Agent 做软件逆向与二进制分析",
    "maintainer": "社区",
    "url": "https://github.com/morluto/rea"
@@ -133,7 +133,7 @@
   {
    "rank": 2,
    "repo": "mattpocock/skills",
-   "stars": 362118,
+   "stars": 362121,
    "starsDelta1d": 1362,
    "blurb": "实战技能：作者 .agents 目录原样公开",
    "maintainer": "知名开发者",
@@ -142,7 +142,7 @@
   {
    "rank": 3,
    "repo": "obra/superpowers",
-   "stars": 345990,
+   "stars": 345995,
    "starsDelta1d": 517,
    "blurb": "技能框架 + 软件开发方法论",
    "maintainer": "知名开发者",
@@ -151,8 +151,8 @@
   {
    "rank": 4,
    "repo": "affaan-m/ECC",
-   "stars": 332109,
-   "starsDelta1d": 363,
+   "stars": 332112,
+   "starsDelta1d": 366,
    "blurb": "Agent 优化：技能、记忆、安全",
    "maintainer": "社区",
    "url": "https://github.com/affaan-m/ECC"
@@ -160,8 +160,8 @@
   {
    "rank": 5,
    "repo": "multica-ai/andrej-karpathy-skills",
-   "stars": 244101,
-   "starsDelta1d": 166,
+   "stars": 244104,
+   "starsDelta1d": 169,
    "blurb": "一个 CLAUDE.md 纠正编码坏习惯",
    "maintainer": "社区",
    "url": "https://github.com/multica-ai/andrej-karpathy-skills"
@@ -169,7 +169,7 @@
   {
    "rank": 6,
    "repo": "DietrichGebert/ponytail",
-   "stars": 222512,
+   "stars": 222517,
    "starsDelta1d": 707,
    "blurb": "让 Agent 像最懒的资深工程师",
    "maintainer": "社区",
@@ -187,7 +187,7 @@
   {
    "rank": 8,
    "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
-   "stars": 176483,
+   "stars": 176488,
    "starsDelta1d": 981,
    "blurb": "专业 UI/UX 设计智能技能",
    "maintainer": "社区",
@@ -196,7 +196,7 @@
   {
    "rank": 9,
    "repo": "anthropics/claude-code",
-   "stars": 160994,
+   "stars": 160995,
    "starsDelta1d": 98,
    "blurb": "Claude Code 官方仓库",
    "maintainer": "官方组织",
