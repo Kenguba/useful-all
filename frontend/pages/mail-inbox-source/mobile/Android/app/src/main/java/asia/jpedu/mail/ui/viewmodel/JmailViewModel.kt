@@ -243,6 +243,7 @@ data class JmailUiState(
     val overlayDismissSeq: Long = 0L,
     val cloudBackupUrl: String = CloudBackupClient.DEFAULT_BASE_URL,
     val hasCloudBackupToken: Boolean = false,
+    val cloudBackupTokenExpiresAt: Long = 0L,
     val cloudBackupBusy: Boolean = false,
     val cloudBackupListLoading: Boolean = false,
     val cloudBackupItems: List<CloudBackupEntry> = emptyList(), val cloudDef: String? = null,
@@ -327,7 +328,13 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     private var pendingTrashSeqs: Map<Long, Long> = emptyMap()
     private var snapshotSyncJob: Job? = null
     private var lastUndoStateAction: UndoMailStateAction? = null
-    private val cloudBackupClient = CloudBackupClient(baseUrlProvider = { _uiState.value.cloudBackupUrl }, authTokenProvider = { sessionStore.loadCloudBackupToken() })
+    private val cloudBackupClient: CloudBackupClient by lazy {
+        CloudBackupClient(
+            baseUrlProvider = { _uiState.value.cloudBackupUrl },
+            authTokenProvider = { currentBackupStoreKey().let { k -> if (k.isEmpty()) "" else sessionStore.loadCloudBackupToken(k) } },
+            onUnauthorizedRefresh = { refreshCloudBackupTokenSync(force = true) }
+        )
+    }
     private var cloudListJob: Job? = null
     private val lastBak = mutableMapOf<String, Pair<String, String>>()
     private fun bakBody(j: String) = org.json.JSONObject(j).apply { remove("exportedAt") }.toString()
@@ -698,6 +705,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 if (ep != sessionEpoch) return@onSuccess
                 val r = repository.getSession(); val sv = withContext(Dispatchers.IO) { upsertAcct() }
                 _uiState.update { it.copy(session = r, sendBalance = cfg.sendBalance, savedAccounts = sv, currentAccountNotifEnabled = acctNotifOn(r)) }
+                withContext(Dispatchers.IO) { refreshCloudBackupTokenSync(force = false) }
                 // 水位守卫:当前列表若还是磁盘快照恢复的存根,不许拿过期数据推进通知水位(等静默刷新以服务器数据覆盖后由 refreshMails 推进)
                 if (mailboxCache[ALL_MAILBOX_KEY]?.fromDisk != true) recordInboxWm(r, _uiState.value.mails)
                 pendingNotifTap?.let(::handleNotificationTap)
@@ -709,9 +717,12 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
             if (ep != sessionEpoch) return@launch
             repository.fetchOpenSettings().onSuccess { st -> if (ep == sessionEpoch) _uiState.update { it.copy(openSettings = st, availableDomains = st.domains.ifEmpty { st.defaultDomains.ifEmpty { listOf("jpedu.asia") } }) } }
         }
-        if (sd) viewModelScope.launch {
-            val id = currentBackupAccountId(); val k = cloudBackupClient.list(id).getOrNull()?.second ?: return@launch
-            cloudBackupClient.fetchByKey(k).onSuccess { if (sessionEpoch == ep && currentBackupAccountId() == id) { _uiState.update { s -> s.copy(cloudDef = k) }; importSettingsJson(it.data) } }
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { refreshCloudBackupTokenSync(force = false) }
+            if (sd && sessionEpoch == ep) {
+                val id = currentBackupAccountId(); val k = cloudBackupClient.list(id).getOrNull()?.second ?: return@launch
+                cloudBackupClient.fetchByKey(k).onSuccess { if (sessionEpoch == ep && currentBackupAccountId() == id) { _uiState.update { s -> s.copy(cloudDef = k) }; importSettingsJson(it.data) } }
+            }
         }
     }
 
@@ -920,7 +931,8 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         edgeStiffness = sessionStore.edgeStiffness(),
         accountsPanelExpanded = sessionStore.isAccountsExpanded(),
         cloudBackupUrl = sessionStore.loadCloudBackupUrl(),
-        hasCloudBackupToken = sessionStore.loadCloudBackupToken().isNotEmpty()
+        hasCloudBackupToken = currentBackupStoreKey(session).let { k -> k.isNotEmpty() && sessionStore.loadCloudBackupToken(k).isNotEmpty() },
+        cloudBackupTokenExpiresAt = currentBackupStoreKey(session).let { k -> if (k.isEmpty()) 0L else sessionStore.loadCloudBackupTokenExpiry(k) }
     )
 
     fun switchAccount(account: SavedAccount) {
@@ -1101,15 +1113,55 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         return CloudBackupClient.sanitizeAccountId(raw)
     }
 
-    fun saveCloudBackupUrl(raw: String, token: String? = null): Result<String> = CloudBackupClient.validateBaseUrl(raw).onSuccess { clean ->
-        sessionStore.saveCloudBackupUrl(clean)
-        if (token != null) sessionStore.saveCloudBackupToken(token)
-        cloudListJob?.cancel()
-        val hasTok = sessionStore.loadCloudBackupToken().isNotEmpty()
-        _uiState.update {
-            it.copy(cloudBackupUrl = clean, hasCloudBackupToken = hasTok, cloudBackupItems = emptyList(), cloudDef = null, cloudBackupError = null)
-                .toast(if (clean == CloudBackupClient.DEFAULT_BASE_URL && token == null) "已恢复默认云端备份链接" else "云端备份配置已保存")
+    private fun currentBackupStoreKey(s: SessionData = _uiState.value.session): String =
+        if (s.isLoggedIn && SessionStore.hasCanonicalAccountKey(s)) SessionStore.accountKey(s) else ""
+
+    private fun refreshCloudBackupTokenSync(force: Boolean = false): String? {
+        val s = _uiState.value.session
+        val acctKey = currentBackupStoreKey(s)
+        if (!s.isLoggedIn || acctKey.isEmpty()) return null
+        if (!force) {
+            val cached = sessionStore.loadCloudBackupToken(acctKey)
+            val exp = sessionStore.loadCloudBackupTokenExpiry(acctKey)
+            if (cached.isNotEmpty() && (exp <= 0L || exp - System.currentTimeMillis() > 5 * 60_000L)) {
+                _uiState.update { it.copy(hasCloudBackupToken = true, cloudBackupTokenExpiresAt = exp) }
+                return cached
+            }
         }
+        val authHdr = if (s.authMode == AuthMode.ADDRESS_JWT && s.addressJwt.isNotBlank()) "Bearer ${s.addressJwt.trim()}" else null
+        val adminAuth = if (s.authMode == AuthMode.ADMIN && s.adminPassword.isNotBlank()) s.adminPassword.trim() else null
+        if (authHdr == null && adminAuth == null) return null
+        val res = cloudBackupClient.exchangeTokenSync(authHdr, adminAuth, s.customAuth.trim().ifEmpty { null })
+        val issued = res.getOrNull() ?: return null
+        if (currentBackupStoreKey() == acctKey) {
+            sessionStore.saveCloudBackupToken(acctKey, issued.token, issued.expiresAtMs)
+            _uiState.update { it.copy(hasCloudBackupToken = true, cloudBackupTokenExpiresAt = issued.expiresAtMs) }
+        }
+        return issued.token
+    }
+
+    fun refreshCloudBackupToken() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(cloudBackupBusy = true) }
+            val tok = withContext(Dispatchers.IO) { refreshCloudBackupTokenSync(force = true) }
+            _uiState.update { it.copy(cloudBackupBusy = false) }
+            notifySettingsMessage(if (!tok.isNullOrEmpty()) "云端备份凭据已自动同步" else "同步云端凭据失败，请检查登录状态或网络")
+        }
+    }
+
+    fun saveCloudBackupUrl(raw: String): Result<String> = CloudBackupClient.validateBaseUrl(raw).onSuccess { clean ->
+        val changed = clean != _uiState.value.cloudBackupUrl
+        sessionStore.saveCloudBackupUrl(clean)
+        cloudListJob?.cancel()
+        val acctKey = currentBackupStoreKey()
+        if (changed && acctKey.isNotEmpty()) sessionStore.clearCloudBackupToken(acctKey)
+        val hasTok = acctKey.isNotEmpty() && sessionStore.loadCloudBackupToken(acctKey).isNotEmpty()
+        val expAt = if (hasTok) sessionStore.loadCloudBackupTokenExpiry(acctKey) else 0L
+        _uiState.update {
+            it.copy(cloudBackupUrl = clean, hasCloudBackupToken = hasTok, cloudBackupTokenExpiresAt = expAt, cloudBackupItems = emptyList(), cloudDef = null, cloudBackupError = null)
+                .toast(if (clean == CloudBackupClient.DEFAULT_BASE_URL) "已恢复默认云端备份链接" else "云端备份链接已保存")
+        }
+        if (changed) viewModelScope.launch { withContext(Dispatchers.IO) { refreshCloudBackupTokenSync(force = true) } }
     }
 
     fun uploadCloudBackup() {
