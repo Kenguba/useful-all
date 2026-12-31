@@ -9,13 +9,8 @@ Implements the protocol from Tencent/openclaw-weixin (docs/protocol_zh_CN.md):
 Messages land in inbox.jsonl; replies are taken from outbox/*.json files.
 Credentials live in creds.json (mode 600) and are never printed.
 """
-import argparse
-import base64
-import json
-import os
-import random
-import sys
-import time
+import argparse, base64, hashlib, ipaddress, json, os, random, socket, sys, time
+from urllib.parse import urlparse
 
 import requests
 
@@ -31,6 +26,24 @@ CDN_BASE = "https://novac2c.cdn.weixin.qq.com/c2c"
 MAX_MEDIA_BYTES = 25 * 1024 * 1024
 
 FIXED_BASE = "https://ilinkai.weixin.qq.com"
+ALLOWED_EXT = {".jpg",".jpeg",".png",".gif",".webp",".mp4",".silk",".bin",".pdf",".txt",".csv",".json",".md",".doc",".docx",".xls",".xlsx",".zip"}
+
+def _ok_https(u, dom):
+    p = urlparse(str(u))
+    h = (p.hostname or "").lower()
+    if p.scheme != "https" or p.username or p.password or p.port not in (None, 443) or (h != dom and not h.endswith("." + dom)):
+        raise ValueError(f"bad url: {u}")
+    return h
+
+def _ok_base(u):
+    return "https://" + _ok_https(u if "://" in str(u) else "https://" + str(u), "weixin.qq.com")
+
+def _ok_media(u):
+    h = _ok_https(u, "cdn.weixin.qq.com")
+    infos = socket.getaddrinfo(h, 443, type=socket.SOCK_STREAM)
+    if not infos or any(not ipaddress.ip_address(sa[0]).is_global for *_, sa in infos):
+        raise ValueError(f"bad ip: {h}")
+    return str(u)
 CHANNEL_VERSION = "2.4.10"
 BOT_AGENT = "Muse/1.0"
 APP_ID = "bot"
@@ -162,7 +175,7 @@ def cmd_login(_args):
             creds = {
                 "bot_token": st.get("bot_token"),
                 "ilink_bot_id": st.get("ilink_bot_id"),
-                "baseurl": st.get("baseurl") or base,
+                "baseurl": _ok_base(st.get("baseurl") or base),
                 "ilink_user_id": st.get("ilink_user_id"),
             }
             if not creds["bot_token"]:
@@ -172,7 +185,7 @@ def cmd_login(_args):
             log("LOGIN_OK")
             return 0
         if status == "scaned_but_redirect" and st.get("redirect_host"):
-            base = "https://" + st["redirect_host"]
+            base = _ok_base(st["redirect_host"])
             log(f"redirect to {base}")
             continue
         if status == "binded_redirect":
@@ -214,7 +227,7 @@ def send_text(creds, to_user_id, text, context_token=None):
     if context_token:
         msg["context_token"] = context_token
     resp = api_post(
-        creds.get("baseurl") or FIXED_BASE,
+        _ok_base(creds.get("baseurl") or FIXED_BASE),
         "ilink/bot/sendmessage",
         {"msg": msg, "base_info": base_info()},
         token=creds["bot_token"],
@@ -289,13 +302,13 @@ def download_item_media(item, message_id, idx):
             return None
     try:
         if full_url:
-            resp = requests.get(full_url, timeout=30)
+            resp = requests.get(_ok_media(full_url), timeout=30, allow_redirects=False)
         else:
             resp = requests.get(CDN_BASE + "/download",
-                                params={"encrypted_query_param": eqp}, timeout=30)
+                                params={"encrypted_query_param": eqp}, timeout=30, allow_redirects=False)
         resp.raise_for_status()
         data = resp.content
-    except requests.RequestException as e:
+    except (requests.RequestException, ValueError, OSError) as e:
         log(f"media download failed msg={message_id}: {e}")
         return None
     if len(data) > MAX_MEDIA_BYTES:
@@ -309,12 +322,13 @@ def download_item_media(item, message_id, idx):
             return None
     default_ext = {2: ".jpg", 3: ".silk", 5: ".mp4"}.get(t, ".bin")
     name_hint = sub.get("file_name") or ""
-    if t == 4 and "." in name_hint:
-        ext = "." + name_hint.rsplit(".", 1)[-1].lower()
-    else:
-        ext = _sniff_ext(data, default_ext)
+    ext = "." + name_hint.rsplit(".", 1)[-1].lower() if (t == 4 and "." in name_hint) else _sniff_ext(data, default_ext)
+    if ext not in ALLOWED_EXT: ext = ".bin"
     os.makedirs(MEDIA_DIR, exist_ok=True)
-    path = os.path.join(MEDIA_DIR, f"{message_id}_{idx}{ext}")
+    bd = os.path.realpath(MEDIA_DIR)
+    sid = hashlib.sha256(str(message_id or "").encode()).hexdigest()[:16]
+    path = os.path.realpath(os.path.join(bd, f"{sid}_{int(idx)}{ext}"))
+    if os.path.commonpath([bd, path]) != bd: raise ValueError("path escape")
     with open(path, "wb") as f:
         f.write(data)
     log(f"media saved msg={message_id}: {path} ({len(data)} bytes)")
@@ -357,7 +371,7 @@ def cmd_run(_args):
         return 1
     os.makedirs(OUTBOX_DIR, exist_ok=True)
     os.makedirs(SENT_DIR, exist_ok=True)
-    base = creds.get("baseurl") or FIXED_BASE
+    base = _ok_base(creds.get("baseurl") or FIXED_BASE)
     try:
         api_post(base, "ilink/bot/msg/notifystart", {"base_info": base_info()},
                  token=creds["bot_token"], timeout=10)
