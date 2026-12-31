@@ -242,6 +242,7 @@ data class JmailUiState(
     val snackbarSeq: Long = 0L,
     val overlayDismissSeq: Long = 0L,
     val cloudBackupUrl: String = CloudBackupClient.DEFAULT_BASE_URL,
+    val hasCloudBackupToken: Boolean = false,
     val cloudBackupBusy: Boolean = false,
     val cloudBackupListLoading: Boolean = false,
     val cloudBackupItems: List<CloudBackupEntry> = emptyList(), val cloudDef: String? = null,
@@ -326,7 +327,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     private var pendingTrashSeqs: Map<Long, Long> = emptyMap()
     private var snapshotSyncJob: Job? = null
     private var lastUndoStateAction: UndoMailStateAction? = null
-    private val cloudBackupClient = CloudBackupClient(baseUrlProvider = { _uiState.value.cloudBackupUrl })
+    private val cloudBackupClient = CloudBackupClient(baseUrlProvider = { _uiState.value.cloudBackupUrl }, authTokenProvider = { sessionStore.loadCloudBackupToken() })
     private var cloudListJob: Job? = null
     private val lastBak = mutableMapOf<String, Pair<String, String>>()
     private fun bakBody(j: String) = org.json.JSONObject(j).apply { remove("exportedAt") }.toString()
@@ -918,7 +919,8 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         edgeDamping = sessionStore.edgeDamping(),
         edgeStiffness = sessionStore.edgeStiffness(),
         accountsPanelExpanded = sessionStore.isAccountsExpanded(),
-        cloudBackupUrl = sessionStore.loadCloudBackupUrl()
+        cloudBackupUrl = sessionStore.loadCloudBackupUrl(),
+        hasCloudBackupToken = sessionStore.loadCloudBackupToken().isNotEmpty()
     )
 
     fun switchAccount(account: SavedAccount) {
@@ -1099,12 +1101,14 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
         return CloudBackupClient.sanitizeAccountId(raw)
     }
 
-    fun saveCloudBackupUrl(raw: String): Result<String> = CloudBackupClient.validateBaseUrl(raw).onSuccess { clean ->
+    fun saveCloudBackupUrl(raw: String, token: String? = null): Result<String> = CloudBackupClient.validateBaseUrl(raw).onSuccess { clean ->
         sessionStore.saveCloudBackupUrl(clean)
+        if (token != null) sessionStore.saveCloudBackupToken(token)
         cloudListJob?.cancel()
+        val hasTok = sessionStore.loadCloudBackupToken().isNotEmpty()
         _uiState.update {
-            it.copy(cloudBackupUrl = clean, cloudBackupItems = emptyList(), cloudDef = null, cloudBackupError = null)
-                .toast(if (clean == CloudBackupClient.DEFAULT_BASE_URL) "已恢复默认云端备份链接" else "云端备份链接已保存")
+            it.copy(cloudBackupUrl = clean, hasCloudBackupToken = hasTok, cloudBackupItems = emptyList(), cloudDef = null, cloudBackupError = null)
+                .toast(if (clean == CloudBackupClient.DEFAULT_BASE_URL && token == null) "已恢复默认云端备份链接" else "云端备份配置已保存")
         }
     }
 
