@@ -61,6 +61,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -2219,6 +2220,7 @@ private fun SettingsScreen(
     var showCloudListDialog by remember { mutableStateOf(false) }
     var showCloudUrlDialog by remember { mutableStateOf(false) }
     var cloudUrlDraft by remember { mutableStateOf(state.cloudBackupUrl) }
+    var cloudTokenDraft by remember { mutableStateOf("") }
     var cloudUrlError by remember { mutableStateOf<String?>(null) }
 
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
@@ -2350,6 +2352,7 @@ private fun SettingsScreen(
                                     .clip(JmailTokens.current.sRd6)
                                     .clickable(enabled = !state.cloudBackupBusy) {
                                         cloudUrlDraft = state.cloudBackupUrl
+                                        cloudTokenDraft = ""
                                         cloudUrlError = null
                                         showCloudUrlDialog = true
                                     }
@@ -2429,7 +2432,7 @@ private fun SettingsScreen(
         val keyboard = LocalSoftwareKeyboardController.current
         fun saveCloudUrl() {
             keyboard?.hide()
-            viewModel.saveCloudBackupUrl(cloudUrlDraft)
+            viewModel.saveCloudBackupUrl(cloudUrlDraft, cloudTokenDraft.takeIf { it.isNotEmpty() })
                 .onSuccess { showCloudUrlDialog = false }
                 .onFailure { cloudUrlError = it.message ?: "链接格式无效" }
         }
@@ -2446,6 +2449,18 @@ private fun SettingsScreen(
                 isError = cloudUrlError != null,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
                 keyboardActions = KeyboardActions(onGo = { saveCloudUrl() }),
+                containerColor = cs.surfaceVariant,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(Modifier.height(10.dp))
+            JmailThemeTextField(
+                value = cloudTokenDraft,
+                onValueChange = { cloudTokenDraft = it.replace("
+", "").replace("", "") },
+                placeholder = if (state.hasCloudBackupToken) "已配置凭据（留空保持不变）" else "输入服务端签发的备份凭据",
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { saveCloudUrl() }),
                 containerColor = cs.surfaceVariant,
                 modifier = Modifier.fillMaxWidth()
             )
