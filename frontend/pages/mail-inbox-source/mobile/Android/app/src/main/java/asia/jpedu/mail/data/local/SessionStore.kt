@@ -270,6 +270,13 @@ class SessionStore(context: Context) {
         jmSettings.put("backup.cloudBackupUrl", target)
     }
 
+    fun loadCloudBackupToken(): String = prefs.getString(KEY_CLOUD_BACKUP_TOKEN, "")?.trim().orEmpty()
+
+    fun saveCloudBackupToken(token: String?) {
+        val clean = token?.trim().orEmpty()
+        prefs.edit().apply { if (clean.isEmpty()) remove(KEY_CLOUD_BACKUP_TOKEN) else putString(KEY_CLOUD_BACKUP_TOKEN, clean) }.apply()
+    }
+
     fun loadStarredIds(): Set<Long> {
         val raw = prefs.getString(KEY_STARRED_IDS, "") ?: ""
         if (raw.isBlank()) return emptySet()
@@ -498,6 +505,7 @@ class SessionStore(context: Context) {
         private const val KEY_ADMIN_PASSWORD = "admin_password"
         private const val KEY_ADDRESS_JWT = "address_jwt"
         private const val KEY_CUSTOM_AUTH = "custom_auth"
+        private const val KEY_CLOUD_BACKUP_TOKEN = "cloud_backup_token"
         private const val KEY_CURRENT_ADDRESS = "current_address"
         private const val KEY_DRAFT_FROM = "draft_from"
         private const val KEY_DRAFT_FROM_NAME = "draft_from_name"
