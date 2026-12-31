@@ -19,7 +19,7 @@ data class CloudBackupPayload(val key: String, val data: String)
 
 class CloudBackupClient(
     private val baseUrlProvider: () -> String = { DEFAULT_BASE_URL },
-    private val authToken: String = DEFAULT_TOKEN,
+    private val authTokenProvider: () -> String = { "" },
     private val http: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(12, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS).writeTimeout(20, TimeUnit.SECONDS).build()
 ) {
@@ -65,9 +65,9 @@ class CloudBackupClient(
 
     private fun reqBuilder(path: String): Request.Builder {
         val root = rootUrl()
-        return Request.Builder().url("$root$path").apply {
-            if (root == DEFAULT_BASE_URL && authToken.isNotBlank()) header("Authorization", "Bearer $authToken")
-        }
+        val token = authTokenProvider().trim()
+        require(token.isNotEmpty()) { "请先在云端备份设置中配置服务端签发的备份凭据" }
+        return Request.Builder().url("$root$path").header("Authorization", "Bearer $token")
     }
 
     private fun execJson(req: Request, allow404: Boolean = false): JSONObject {
@@ -76,7 +76,7 @@ class CloudBackupClient(
             val parsed = runCatching { JSONObject(r.body?.string().orEmpty()) }.getOrNull()
             if (!r.isSuccessful) {
                 val msg = when (r.code) {
-                    401, 403 -> "云端鉴权失败，请检查备份密钥"
+                    401, 403 -> "云端凭据无效或已过期，请重新获取并更新"
                     404 -> "该账号在云端暂无备份"
                     405 -> "服务端暂未开放删除备份接口(HTTP 405)"
                     413 -> "配置数据超过云端大小限制"
@@ -92,7 +92,6 @@ class CloudBackupClient(
 
     companion object {
         const val DEFAULT_BASE_URL = "https://api.mail.jpedu.asia/kv-backup"
-        private const val DEFAULT_TOKEN = "bf87f24c5b2c6c29ce68baac9f63bc2992935a91b72ee2dc"
         private const val APP = "jmail"
 
         fun sanitizeAccountId(raw: String): String =
