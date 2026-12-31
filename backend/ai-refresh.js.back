@@ -289,11 +289,14 @@ async function escalateIfStale(env, board) {
   } catch (e) {}
 }
 
+const hostOk = (h, d) => h === d || h.endsWith('.' + d);
+const is16688 = u => u.protocol === 'https:' && hostOk(u.hostname, '16688.com.cn');
+const isHtmlStock = u => u.protocol === 'https:' && (hostOk(u.hostname, 'aicdks.com')
+  || ((hostOk(u.hostname, 'catfk.com') || hostOk(u.hostname, 'aibuji.com')) && u.pathname.startsWith('/item/')));
 function verifiable(url) {
   try {
     const u = new URL(url);
-    return u.hostname.includes('16688.com.cn') || u.hostname.includes('aicdks.com')
-      || (u.pathname.includes('/item/') && !u.hostname.includes('wzyp'));
+    return is16688(u) || isHtmlStock(u);
   } catch (e) {
     return false;
   }
@@ -318,7 +321,7 @@ async function fetchTimeout(url, opts, ms) {
 async function detailStock(url) {
   try {
     const u = new URL(url);
-    if (u.hostname.includes('16688.com.cn')) {
+    if (is16688(u)) {
       const m = url.match(/\/goods\/(G\d+)/);
       if (!m) return null;
       const r = await fetchTimeout('https://www.16688.com.cn/shopApi/goods/detail', {
@@ -333,8 +336,8 @@ async function detailStock(url) {
       const q = d && d.data ? d.data.stock_available_quantity : null;
       return (typeof q === 'number' && isFinite(q)) ? Math.trunc(q) : null;
     }
-    if (u.hostname.includes('aicdks.com') || (u.pathname.includes('/item/') && !u.hostname.includes('wzyp'))) {
-      const r = await fetchTimeout(url, { headers: { 'User-Agent': UA } });
+    if (isHtmlStock(u)) {
+      const r = await fetchTimeout(url, { headers: { 'User-Agent': UA }, redirect: 'manual' });
       if (r.status === 404) return -1;
       if (!r.ok) return null;
       const txt = stripTags(await r.text());
@@ -426,8 +429,11 @@ async function handleReviewsGet(env) {
     await env.REVIEW_DB.prepare('CREATE TABLE IF NOT EXISTS reviews (u TEXT PRIMARY KEY, a TEXT, t TEXT)').run();
     const rows = await env.REVIEW_DB.prepare('SELECT u, a, t FROM reviews').all();
     for (const r of rows.results || []) out[r.u] = { a: r.a, t: r.t };
-  } catch (e) {}
-  return json(out);
+    return json(out);
+  } catch (e) {
+    console.error('reviews db read failed:', e);
+    return json({ ok: false, error: 'db read failed' }, 502);
+  }
 }
 
 export default {
