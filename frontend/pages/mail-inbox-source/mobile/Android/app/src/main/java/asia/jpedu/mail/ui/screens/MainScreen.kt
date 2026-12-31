@@ -2455,8 +2455,7 @@ private fun SettingsScreen(
             Spacer(Modifier.height(10.dp))
             JmailThemeTextField(
                 value = cloudTokenDraft,
-                onValueChange = { cloudTokenDraft = it.replace("
-", "").replace("", "") },
+                onValueChange = { cloudTokenDraft = it.replace("\n", "").replace("\r", "") },
                 placeholder = if (state.hasCloudBackupToken) "已配置凭据（留空保持不变）" else "输入服务端签发的备份凭据",
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
