@@ -1,0 +1,11 @@
+services:
+  xyzt-kv-backup:
+    build: .
+    container_name: xyzt-kv-backup
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:4421:4421"
+    volumes:
+      - ./data:/data
+    env_file:
+      - .env
