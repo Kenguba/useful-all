@@ -25,6 +25,7 @@ import asia.jpedu.mail.patterns.gesture.OverlayConfig
 import asia.jpedu.mail.patterns.gesture.FollowDrawerMode
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import java.security.MessageDigest
 
 data class SessionData(
     val authMode: AuthMode = AuthMode.ADMIN,
@@ -192,11 +193,17 @@ class SessionStore(context: Context) {
     }
 
     fun clearCredentials() {
-        prefs.edit()
+        val cur = loadSession()
+        val ed = prefs.edit()
             .remove(KEY_ADMIN_PASSWORD)
             .remove(KEY_ADDRESS_JWT)
             .remove(KEY_CURRENT_ADDRESS)
-            .apply()
+            .remove(LEGACY_CLOUD_BACKUP_TOKEN)
+        if (cur.isLoggedIn && hasCanonicalAccountKey(cur)) {
+            val h = backupAcctHash(accountKey(cur))
+            ed.remove(KEY_CLOUD_BACKUP_TOK_PREFIX + h).remove(KEY_CLOUD_BACKUP_EXP_PREFIX + h)
+        }
+        ed.apply()
     }
 
     private fun <T> kvLoad(key: String, type: java.lang.reflect.Type, def: T): T =
@@ -270,11 +277,49 @@ class SessionStore(context: Context) {
         jmSettings.put("backup.cloudBackupUrl", target)
     }
 
-    fun loadCloudBackupToken(): String = prefs.getString(KEY_CLOUD_BACKUP_TOKEN, "")?.trim().orEmpty()
+    private fun backupAcctHash(accountKey: String): String =
+        MessageDigest.getInstance("SHA-256").digest(accountKey.trim().toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it) }.take(32)
 
-    fun saveCloudBackupToken(token: String?) {
+    fun loadCloudBackupToken(accountKey: String): String {
+        if (accountKey.isBlank()) return ""
+        val h = backupAcctHash(accountKey)
+        val tok = prefs.getString(KEY_CLOUD_BACKUP_TOK_PREFIX + h, "")?.trim().orEmpty()
+        if (tok.isEmpty()) return ""
+        val exp = prefs.getLong(KEY_CLOUD_BACKUP_EXP_PREFIX + h, 0L)
+        if (exp > 0L && System.currentTimeMillis() >= exp - 30_000L) return ""
+        return tok
+    }
+
+    fun loadCloudBackupTokenExpiry(accountKey: String): Long {
+        if (accountKey.isBlank()) return 0L
+        return prefs.getLong(KEY_CLOUD_BACKUP_EXP_PREFIX + backupAcctHash(accountKey), 0L)
+    }
+
+    fun saveCloudBackupToken(accountKey: String, token: String?, expiresAtMs: Long) {
+        if (accountKey.isBlank()) return
+        val h = backupAcctHash(accountKey)
         val clean = token?.trim().orEmpty()
-        prefs.edit().apply { if (clean.isEmpty()) remove(KEY_CLOUD_BACKUP_TOKEN) else putString(KEY_CLOUD_BACKUP_TOKEN, clean) }.apply()
+        prefs.edit().apply {
+            remove(LEGACY_CLOUD_BACKUP_TOKEN)
+            if (clean.isEmpty()) {
+                remove(KEY_CLOUD_BACKUP_TOK_PREFIX + h)
+                remove(KEY_CLOUD_BACKUP_EXP_PREFIX + h)
+            } else {
+                putString(KEY_CLOUD_BACKUP_TOK_PREFIX + h, clean)
+                putLong(KEY_CLOUD_BACKUP_EXP_PREFIX + h, expiresAtMs)
+            }
+        }.apply()
+    }
+
+    fun clearCloudBackupToken(accountKey: String) {
+        if (accountKey.isBlank()) return
+        val h = backupAcctHash(accountKey)
+        prefs.edit()
+            .remove(LEGACY_CLOUD_BACKUP_TOKEN)
+            .remove(KEY_CLOUD_BACKUP_TOK_PREFIX + h)
+            .remove(KEY_CLOUD_BACKUP_EXP_PREFIX + h)
+            .apply()
     }
 
     fun loadStarredIds(): Set<Long> {
@@ -401,7 +446,9 @@ class SessionStore(context: Context) {
     }
 
     fun removeSavedAccount(accountId: String): List<SavedAccount> {
-        val updated = loadSavedAccounts().filterNot { it.id == accountId }
+        val all = loadSavedAccounts()
+        all.filter { it.id == accountId }.forEach { clearCloudBackupToken(accountKey(it.toSession())) }
+        val updated = all.filterNot { it.id == accountId }
         kvSave(KEY_SAVED_ACCOUNTS, updated)
         return updated
     }
@@ -505,7 +552,9 @@ class SessionStore(context: Context) {
         private const val KEY_ADMIN_PASSWORD = "admin_password"
         private const val KEY_ADDRESS_JWT = "address_jwt"
         private const val KEY_CUSTOM_AUTH = "custom_auth"
-        private const val KEY_CLOUD_BACKUP_TOKEN = "cloud_backup_token"
+        private const val LEGACY_CLOUD_BACKUP_TOKEN = "cloud_backup_token"
+        private const val KEY_CLOUD_BACKUP_TOK_PREFIX = "cloud_backup_tok|"
+        private const val KEY_CLOUD_BACKUP_EXP_PREFIX = "cloud_backup_exp|"
         private const val KEY_CURRENT_ADDRESS = "current_address"
         private const val KEY_DRAFT_FROM = "draft_from"
         private const val KEY_DRAFT_FROM_NAME = "draft_from_name"
