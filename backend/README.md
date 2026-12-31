@@ -58,3 +58,9 @@
 - [wechat-bridge/](wechat-bridge/README.md) 是 用户 的微信与 Muse 之间的桥：微信 ClawBot（iLink）↔ Muse 虚拟机上的网关 ↔ Muse 本人，2026-11-07 接通。
 - 目录内 [gateway.py](wechat-bridge/gateway.py) 与 [wechat-gateway.service](wechat-bridge/wechat-gateway.service) 为运行版的留档副本（真源在虚拟机 ~/workspace/wechat-bridge/，以运行版为准、改完同步回此）；凭据、收件箱、媒体文件只在虚拟机上，不进仓库。
 - 搭建细节见 [wechat-bridge/ARCHITECTURE.md](wechat-bridge/ARCHITECTURE.md)，选型调研见 [wechat-bridge/可行方案.md](wechat-bridge/%E5%8F%AF%E8%A1%8C%E6%96%B9%E6%A1%88.md)。
+
+## 云端设置备份服务（xyzt-kv-backup/）
+
+- [xyzt-kv-backup/](xyzt-kv-backup/README.md) 是 Jmail 云端设置备份 KV 服务的脱敏源码留档（C++17 + LevelDB + OpenSSL 3），生产运行在新加坡机 Docker 容器 `/srv/deploy/xyzt-kv-backup`（`127.0.0.1:4421`）。
+- 静态共享 `KV_TOKEN` 已直接退役：客户端通过 `POST /api/auth/token` 经上游 `mail-api.xxxxx.asia` 核验身份并换取 24h 短期 HMAC-SHA256 令牌，热路径按 `token.sub` 严格隔离租户（跨号返回 `403`）。
+- 目录内含 `main.cpp`、`Dockerfile`、`docker-compose.yml`、`.env.example`、`deploy.sh` 与 `README.md`；真实 `.env`（含 `BACKUP_SIGNING_KEY`）与 `data/` 仅存服务器，严禁入仓。
