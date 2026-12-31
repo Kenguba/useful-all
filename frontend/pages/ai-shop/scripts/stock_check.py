@@ -157,7 +157,7 @@ def apply_stock(it, st, counter):
 
 
 def fetch_latest_board():
-    """写盘前取仓库里最新一版 board.json 当合并底版；取不到返回 None（用本地版）。"""
+    """写盘前取仓库里最新一版 board.json 当合并底版；取不到返回 None（放弃本轮写盘）。"""
     url = os.environ.get(
         'BOARD_RAW_URL',
         'https://raw.githubusercontent.com/Kenguba/useful-all/main/frontend/pages/ai-shop/data/board.json')
@@ -248,7 +248,11 @@ def main():
 
     # 落盘合并：以仓库最新一版 board 为底，只合并本轮核到的库存；
     # 底版版本已变（期间有新全量数据）则本轮结果过期，整轮作废不写。
-    base = fetch_latest_board() or board
+    base = fetch_latest_board()
+    if not base:
+        print('GUARD: failed to fetch latest remote board; refusing to write',
+              file=sys.stderr)
+        sys.exit(1)
     if base.get('updated_at') != board.get('updated_at'):
         print(f"board version changed during run ({board.get('updated_at')} "
               f"-> {base.get('updated_at')}); results expired, discard")
