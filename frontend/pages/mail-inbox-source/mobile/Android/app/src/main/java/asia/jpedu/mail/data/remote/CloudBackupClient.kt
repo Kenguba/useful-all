@@ -16,10 +16,12 @@ import java.util.concurrent.TimeUnit
 
 data class CloudBackupEntry(val key: String, val size: Int, val timestampMs: Long)
 data class CloudBackupPayload(val key: String, val data: String)
+data class CloudBackupToken(val token: String, val sub: String, val expiresAtMs: Long)
 
 class CloudBackupClient(
     private val baseUrlProvider: () -> String = { DEFAULT_BASE_URL },
     private val authTokenProvider: () -> String = { "" },
+    private val onUnauthorizedRefresh: (() -> String?)? = null,
     private val http: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(12, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS).writeTimeout(20, TimeUnit.SECONDS).build()
 ) {
@@ -63,20 +65,51 @@ class CloudBackupClient(
         catch (t: Throwable) { Result.failure(t) }
     }
 
+    fun exchangeTokenSync(authHeader: String?, adminAuth: String?, customAuth: String?): Result<CloudBackupToken> =
+        try {
+            val root = rootUrl()
+            val rb = Request.Builder().url("$root/api/auth/token").post("{}".toRequestBody(jsonMedia))
+            authHeader?.trim()?.takeIf { it.isNotEmpty() }?.let { rb.header("Authorization", it) }
+            adminAuth?.trim()?.takeIf { it.isNotEmpty() }?.let { rb.header("x-admin-auth", it) }
+            customAuth?.trim()?.takeIf { it.isNotEmpty() }?.let { rb.header("x-custom-auth", it) }
+            val j = execJson(rb.build(), allow404 = false, allowRetryAuth = false)
+            val tok = j.optString("token").trim().also { require(it.isNotEmpty()) { "服务端未返回备份凭据" } }
+            val sub = j.optString("sub").trim()
+            val expMs = j.optLong("expires_at", 0L)
+            Result.success(CloudBackupToken(tok, sub, expMs))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: IOException) {
+            Result.failure(ApiClientFactory.mapNetworkError(e))
+        } catch (t: Throwable) {
+            Result.failure(t)
+        }
+
+    suspend fun exchangeToken(authHeader: String?, adminAuth: String?, customAuth: String?): Result<CloudBackupToken> =
+        withContext(Dispatchers.IO) { exchangeTokenSync(authHeader, adminAuth, customAuth) }
+
     private fun reqBuilder(path: String): Request.Builder {
         val root = rootUrl()
-        val token = authTokenProvider().trim()
-        require(token.isNotEmpty()) { "请先在云端备份设置中配置服务端签发的备份凭据" }
+        val token = authTokenProvider().trim().ifEmpty { onUnauthorizedRefresh?.invoke()?.trim().orEmpty() }
+        require(token.isNotEmpty()) { "云端备份凭据未就绪，请重新同步凭据或检查登录状态" }
         return Request.Builder().url("$root$path").header("Authorization", "Bearer $token")
     }
 
-    private fun execJson(req: Request, allow404: Boolean = false): JSONObject {
+    private fun execJson(req: Request, allow404: Boolean = false, allowRetryAuth: Boolean = true): JSONObject {
         http.newCall(req).execute().use { r ->
             if (allow404 && r.code == 404) return JSONObject().put("ok", true)
+            if (r.code == 401 && allowRetryAuth && onUnauthorizedRefresh != null) {
+                val refreshed = onUnauthorizedRefresh.invoke()?.trim().orEmpty()
+                if (refreshed.isNotEmpty()) {
+                    val retryReq = req.newBuilder().header("Authorization", "Bearer $refreshed").build()
+                    return execJson(retryReq, allow404 = allow404, allowRetryAuth = false)
+                }
+            }
             val parsed = runCatching { JSONObject(r.body?.string().orEmpty()) }.getOrNull()
             if (!r.isSuccessful) {
                 val msg = when (r.code) {
-                    401, 403 -> "云端凭据无效或已过期，请重新获取并更新"
+                    401 -> "云端凭据已过期或未授权，请重新同步凭据"
+                    403 -> "无权访问其他账号的云端备份"
                     404 -> "该账号在云端暂无备份"
                     405 -> "服务端暂未开放删除备份接口(HTTP 405)"
                     413 -> "配置数据超过云端大小限制"
