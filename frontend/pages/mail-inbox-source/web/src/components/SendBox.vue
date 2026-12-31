@@ -5,6 +5,8 @@ import { useScopedI18n } from '@/i18n/app'
 import { useGlobalState } from '../store'
 import { useIsMobile } from '../utils/composables'
 import { utcToLocalDate } from '../utils';
+import { blockRemoteContent } from '../utils/remote-content-policy';
+import { sanitizeHtml } from '../utils/sanitize-html';
 import { SendRound } from '@vicons/material'
 
 const message = useMessage()
@@ -32,7 +34,7 @@ const props = defineProps({
   },
 })
 
-const { isDark, mailboxSplitSize, loading, useUTCDate } = useGlobalState()
+const { isDark, mailboxSplitSize, loading, useUTCDate, autoLoadRemoteImages } = useGlobalState()
 const data = ref([])
 
 const count = ref(0)
@@ -40,6 +42,11 @@ const page = ref(1)
 const pageSize = ref(20)
 
 const curMail = ref(null);
+const safeMailContent = computed(() => {
+  const c = curMail.value?.content;
+  if (typeof c !== 'string') return '';
+  return autoLoadRemoteImages.value ? sanitizeHtml(c) : blockRemoteContent(c).html;
+});
 const showCode = ref(false)
 
 const multiActionMode = ref(false)
@@ -273,7 +280,7 @@ onMounted(async () => {
             </n-space>
             <pre v-if="showCode" style="margin-top: 10px;">{{ curMail.raw }}</pre>
             <pre v-else-if="!curMail.is_html" style="margin-top: 10px;">{{ curMail.content }}</pre>
-            <div v-else v-html="curMail.content" style="margin-top: 10px;"></div>
+            <div v-else v-html="safeMailContent" style="margin-top: 10px;"></div>
           </n-card>
           <n-card :bordered="false" embedded class="mail-item" v-else>
             <n-result status="info" :title="count === 0 ? t('emptySent') : t('pleaseSelectMail')">
@@ -345,7 +352,7 @@ onMounted(async () => {
             </n-space>
             <pre v-if="showCode" style="margin-top: 10px;">{{ curMail.raw }}</pre>
             <pre v-else-if="!curMail.is_html" style="margin-top: 10px;">{{ curMail.content }}</pre>
-            <div v-else v-html="curMail.content" style="margin-top: 10px;"></div>
+            <div v-else v-html="safeMailContent" style="margin-top: 10px;"></div>
           </n-card>
         </n-drawer-content>
       </n-drawer>
