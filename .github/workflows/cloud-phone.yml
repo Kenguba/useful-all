@@ -30,7 +30,6 @@ jobs:
         env:
           APK_URL: ${{ inputs.apk_url }}
           APK_SHA256: ${{ inputs.apk_sha256 }}
-          CF_TUNNEL_TOKEN: ${{ secrets.CF_TUNNEL_TOKEN }}
         run: |
           docker pull budtmo/docker-android:emulator_11.0
           docker run -d -p 6080:6080 -e EMULATOR_DEVICE="Samsung Galaxy S10" -e WEB_VNC=true --device /dev/kvm --name android budtmo/docker-android:emulator_11.0
@@ -50,8 +49,8 @@ jobs:
           for i in $(seq 1 40); do curl -s -o /dev/null http://localhost:6080 && echo WEBUI_UP && break || sleep 10; done
           curl -sL -o cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
           chmod +x cloudflared
-          test -n "$CF_TUNNEL_TOKEN" || { echo "MISSING_CF_TUNNEL_TOKEN"; exit 1; }
-          nohup ./cloudflared tunnel --no-autoupdate run --token "$CF_TUNNEL_TOKEN" > /dev/null 2>&1 &
+          nohup ./cloudflared tunnel --no-autoupdate --url http://localhost:6080 > /tmp/tunnel.log 2>&1 &
           sleep 10
-          echo "=== AUTH TUNNEL HOLD (15m) ==="
+          grep -o 'https://[a-z-]*\.trycloudflare\.com' /tmp/tunnel.log | head -1
+          echo "=== PUBLIC TUNNEL HOLD (15m) ==="
           sleep 900
