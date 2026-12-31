@@ -1122,9 +1122,11 @@ window.selBait = false; try{ window.baitCount = parseInt(localStorage.getItem('a
     box.innerHTML = '<p class="sub">待审清单加载中…</p>';
     loadBait(true);
   };
+  var baitRevErr = false;
   function loadBait(redraw){
     if(baitLoading) return; baitLoading = true;
-    Promise.all([fetch('data/bait.json?t=' + Date.now(), {cache: 'no-store'}).then(function(r){ return r.json(); }), fetch('https://ai.jpedu.asia/api/reviews', {cache: 'no-store'}).then(function(r){ return r.json(); }).catch(function(){ return {}; })]).then(function(res){
+    Promise.all([fetch('data/bait.json?t=' + Date.now(), {cache: 'no-store'}).then(function(r){ return r.json(); }), fetch('https://ai.jpedu.asia/api/reviews', {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })]).then(function(res){
+      baitRevErr = res[1] === null;
       var j = res[0], verdicts = res[1] || {};
       baitLoading = false;
       baitData = ((j && j.items) || []).filter(function(x){ var v = verdicts[x.url]; if(v && v.a === 'pass') return false; if(v && v.a === 'bait'){ x.s = 'banned'; x.b = '1'; } return true; });
@@ -1143,7 +1145,7 @@ window.selBait = false; try{ window.baitCount = parseInt(localStorage.getItem('a
   function drawBait(box){
     var items = visibleItems();
     document.getElementById('listCount').textContent = '待审 ' + pendingItems().length + ' 条';
-    var head = key() ? '' : keyBarHtml();
+    var head = (key() ? '' : keyBarHtml()) + (baitRevErr ? '<p class="sub">终审服务暂不可用(502)，当前仅显示本地待审</p>' : '');
     if(!items.length){
       box.innerHTML = head + '<div class="site-list-group open"><div style="padding:15px"><div class="site-list-name">暂无待审条目</div><p class="sub" style="margin-top:6px">拦下的低价与定点拉黑复审都会出现在这里</p></div></div>';
       bindKeyBar(); return;
