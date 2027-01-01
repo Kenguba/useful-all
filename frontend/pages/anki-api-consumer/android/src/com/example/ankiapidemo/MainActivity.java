@@ -40,6 +40,7 @@ public class MainActivity extends Activity {
     }
     // 只申请手机里真登记了的权限；没登记就明说，拒绝过不再弹窗就去系统设置手动开
     private void askPermission() {
+        if (hasPermission()) { showResult("Anki 数据库权限已自动批准，不用弹窗。"); return; }
         java.util.ArrayList<String> ask = new java.util.ArrayList<>();
         for (String p : PERMISSIONS) {
             try {
