@@ -91,6 +91,7 @@ import asia.jpedu.mail.patterns.gesture.FollowDrawerValue
 import asia.jpedu.mail.patterns.gesture.rememberFollowDrawerState
 import asia.jpedu.mail.ui.components.MailListRow
 import asia.jpedu.mail.patterns.components.MyTopAppBar
+import asia.jpedu.mail.patterns.style.GmailBlue
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -102,7 +103,7 @@ import asia.jpedu.mail.patterns.style.JmailTokens
 // 页卡顺序与 SessionStore.SL_PAGES 一致;全局默认卡对应 pageKey=null。
 // 蓝线自页面顶端起贯通全高(线与手柄画在整页覆盖层上,x 按预览区实测位置对齐);
 // 仅保留正中压线的圆形拇指显示整数百分比(已去重上方药丸气泡);拖动时直接复用主列表 T1 区域高亮反馈(drawSwipeZoneFeedback + 同色拇指光晕),松手 300ms 淡出并立即保存。
-// 手柄拇指与侧边栏模式页的比例滑块共用 drawDrawerSliderThumb 同一画法、同一正本蓝(DrawerAccentBlue)。
+// 手柄拇指与侧边栏模式页的比例滑块共用 drawDrawerSliderThumb 同一画法、同一正本蓝(GmailBlue)。
 // 拖动状态用浮点百分比,取整只留给拇指显示与松手保存两处。
 // 触控热区调节(ken 定版):被调的是热区(线只是它的右边界),调节入口是全局卡内弹簧组之下的「触控热区」长条——
 // 系统长按抓住长条(变深色)才呼出整页竖线,之后手指窗口 x 换算百分比、线即手指位置;松手线收起落盘。
@@ -199,7 +200,7 @@ fun SwipeLineSettingsScreen(
     val activePageKey: String? = selectedKey?.takeIf { it != NO_SELECTION }
     val globalShownPercent: () -> Float = { if (dragging && dragTargetKey == null) dragPercent else latestGlobal.value.toFloat() }
     val activeShownPercent: () -> Float = { if (dragging) dragPercent else effectivePercent(activePageKey).toFloat() }
-    val primary = DrawerAccentBlue
+    val primary = GmailBlue
     val onPrimary = Color.White
     val previewDrawer = rememberFollowDrawerState()
     val px = with(LocalDensity.current) { 280.dp.toPx() }
@@ -474,7 +475,7 @@ private fun HotZoneRow(
     onHold: (Float) -> Unit,
     showChrome: Boolean = true
 ) {
-    val primary = DrawerAccentBlue
+    val primary = GmailBlue
     var stripLeft by remember { mutableFloatStateOf(0f) }
     var pressing by remember { mutableStateOf(false) }
     val vc = LocalViewConfiguration.current
@@ -562,7 +563,7 @@ internal fun JmailCapsuleSlider(
     onInteractionChange: (Boolean) -> Unit = {},
     longPress: Boolean = true,
     debounce: Long = 0L,
-    accent: Color = DrawerAccentBlue,
+    accent: Color = GmailBlue,
     onAccent: Color = Color.White,
     trackColor: Color = MaterialTheme.colorScheme.surfaceVariant
 ) {
@@ -702,7 +703,7 @@ private fun SpringTrial(edgeDamping: Float, edgeStiffness: Float, onInteractionC
                 .fillMaxHeight()
                 .fillMaxWidth(0.38f)
                 .clip(JmailTokens.current.sRd10)
-                .background(DrawerAccentBlue),
+                .background(GmailBlue),
             contentAlignment = Alignment.Center
         ) {
             Text("拖开我，松手看回弹", color = Color.White, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
@@ -788,7 +789,7 @@ private fun SwipeLinePageCard(
                         text = "${ownPercent}%",
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
-                        color = DrawerAccentBlue,
+                        color = GmailBlue,
                         modifier = Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 12.dp)
                     )
                 }

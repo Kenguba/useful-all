@@ -9,10 +9,12 @@ import androidx.activity.compose.ReportDrawnWhen
 import androidx.activity.compose.setContent
 import asia.jpedu.mail.data.local.JmSettingsStore
 import androidx.activity.enableEdgeToEdge
+import androidx.core.view.WindowCompat
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import asia.jpedu.mail.data.model.ThemeMode
@@ -57,6 +59,7 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.LIGHT -> false
                 ThemeMode.DARK, ThemeMode.PURE_BLACK -> true
             }
+            SideEffect { WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = !darkTheme }
             LaunchedEffect(state.session.isLoggedIn, state.currentAccountNotifEnabled) {
                 if (state.session.isLoggedIn && state.currentAccountNotifEnabled &&
                     Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&

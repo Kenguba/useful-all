@@ -164,11 +164,9 @@ import asia.jpedu.mail.patterns.style.JmailTokens
 // 轨道拖动擦洗预览开合,拇指长按 700ms 后拖动改宽度比例、松手保存;模式与比例即时保存、重启后有效。
 
 // 正本浅色强调蓝(供滑动分界线页 SwipeLineSettingsScreen 复用，签名与值保持不变)。
-internal val DrawerAccentBlue = Color(0xFF006BFF)
 
 private data class DrawerSettingsPalette(
     val dark: Boolean,
-    val page: Color,
     val ink: Color,
     val muted: Color,
     val accent: Color,
@@ -198,7 +196,6 @@ private data class DrawerSettingsPalette(
 
 private val LightDrawerPalette = DrawerSettingsPalette(
     dark = false,
-    page = Color(0xFFF2F2F2),
     ink = Color(0xFF171819),
     muted = Color(0xFF73777A),
     accent = Color(0xFF006BFE),
@@ -228,7 +225,6 @@ private val LightDrawerPalette = DrawerSettingsPalette(
 
 private val DarkDrawerPalette = DrawerSettingsPalette(
     dark = true,
-    page = Color(0xFF171E2B),
     ink = Color(0xFFEDF2FA),
     muted = Color(0xFFACB9CD),
     accent = Color(0xFFFFB51C),
@@ -398,15 +394,16 @@ fun DrawerModeSettingsScreen(
         }
     }
 
+    val pageBg = MaterialTheme.colorScheme.background
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(palette.page)
+            .background(pageBg)
     ) {
         MyTopAppBar(
             title = "导航抽屉",
             onBack = onBack,
-            containerColor = palette.page,
+            containerColor = pageBg,
             contentColor = palette.ink
         )
         Column(
