@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -68,6 +69,7 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.HorizontalDivider
@@ -91,6 +93,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -1435,3 +1438,25 @@ private fun CompactBottomBarItem(
     }
 }
 
+@Composable
+fun AutoLoadMore(st: LazyListState, enabled: Boolean, hasMore: Boolean, isLoading: Boolean, load: () -> Unit) {
+    val cb by rememberUpdatedState(load); val on by rememberUpdatedState(enabled && hasMore && !isLoading)
+    LaunchedEffect(st) { snapshotFlow { on && st.layoutInfo.let { it.totalItemsCount > 0 && (it.visibleItemsInfo.lastOrNull()?.index ?: -1) >= it.totalItemsCount - 5 } }.collect { if (it) cb() } }
+}
+
+@Composable
+fun LoadMoreFooter(loading: Boolean, hasMore: Boolean, err: String?, retry: () -> Unit, loadingText: String = "正在加载更多邮件", idleText: String = "加载更多邮件") {
+    val c = MaterialTheme.colorScheme; val sz = with(LocalDensity.current) { 13.sp.toDp() }
+    val act = err != null || (!loading && hasMore)
+    Box(Modifier.fillMaxWidth().padding(vertical = 14.dp).let { if (act) it.clickable(onClick = retry) else it }, Alignment.Center) {
+        when {
+            loading -> Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                CircularProgressIndicator(Modifier.size(sz), color = c.onSurfaceVariant, strokeWidth = 1.5.dp)
+                Text(loadingText, fontSize = 13.sp, lineHeight = 13.sp, color = c.onSurfaceVariant)
+            }
+            err != null -> Text("加载失败，点我重试", fontSize = 13.sp, lineHeight = 13.sp, color = c.error)
+            !hasMore -> Text("已经全部加载完毕", fontSize = 13.sp, lineHeight = 13.sp, color = c.onSurfaceVariant)
+            else -> Text(idleText, fontSize = 13.sp, lineHeight = 13.sp, color = c.onSurfaceVariant)
+        }
+    }
+}

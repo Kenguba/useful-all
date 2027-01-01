@@ -401,14 +401,14 @@ class SessionStore(context: Context) {
     fun removeAdminUserBoundAddresses(accountKey: String, userId: Long) =
         adminUserAddrsRepo.remove(accountKey, subKey = userId.toString())
 
-    fun saveAddressBook(accountKey: String, items: List<AddressItemDto>) =
-        addressBookRepo.save(accountKey, items, total = items.size)
+    fun saveAddressBook(accountKey: String, items: List<AddressItemDto>, total: Int = items.size, hasMore: Boolean = false) =
+        addressBookRepo.save(accountKey, items, total = total, hasMore = hasMore)
 
-    fun loadAddressBook(accountKey: String): List<AddressItemDto> =
+    fun loadAddressBook(accountKey: String): CacheEnvelope<List<AddressItemDto>>? =
         addressBookRepo.load(accountKey, legacyReader = {
             val legacy = kvLoad<List<AddressItemDto>>("$KEY_ADDRBOOK$accountKey", object : TypeToken<List<AddressItemDto>>() {}.type, emptyList())
             if (legacy.isEmpty()) null else CacheEnvelope(1, System.currentTimeMillis(), legacy.size, false, legacy)
-        })?.data ?: emptyList()
+        })
 
     fun saveSenderBalances(accountKey: String, items: List<AddressSenderDto>) =
         senderBalancesRepo.save(accountKey, items, total = items.size)

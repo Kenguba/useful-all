@@ -372,7 +372,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     private var userSaveJob: Job? = null; private var accountSaveJob: Job? = null; private var ipBlacklistSaveJob: Job? = null
     private var adminUsersJob: Job? = null; private var adminUsersLoadMoreJob: Job? = null; private var adminUserAddrsJob: Job? = null
     private class ListReq { var f: Job? = null; var m: Job? = null; var seq = 0L; fun reset(): Long { f?.cancel(); f = null; m?.cancel(); m = null; return ++seq } }
-    private val unkReq = ListReq(); private val sbReq = ListReq(); private val addrReq = ListReq()
+    private val unkReq = ListReq(); private val sbReq = ListReq(); private val addrReq = ListReq(); private var addrLoadedQuery = ""
     private var mailsRequestSeq = 0L
     private var stateFolderRequestSeq = 0L
     private var senderBalancesRequestSeq = 0L
@@ -646,7 +646,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 sessionStore.loadMailListSnapshot(a, ALL_MAILBOX_KEY)?.let { putMailboxCache(ALL_MAILBOX_KEY, tc(it)) }
                 JmSettingsStore.io.execute { val r = sessionStore.loadMailListSnapshots(a); if (r.isNotEmpty()) viewModelScope.launch { if (ep == sessionEpoch) r.forEach { (b, s) -> if (b !in mailboxCache) putMailboxCache(b, tc(s)) } } }
             }
-            if (currentSession.authMode == AuthMode.ADMIN) JmSettingsStore.io.execute { val r = sessionStore.loadAddressBook(a); if (r.isNotEmpty()) viewModelScope.launch { if (ep == sessionEpoch && _uiState.value.addresses.isEmpty()) _uiState.update { it.copy(addresses = r, addressesTotal = r.size) } } }
+            if (currentSession.authMode == AuthMode.ADMIN) JmSettingsStore.io.execute { val r = sessionStore.loadAddressBook(a); if (r != null && r.data.isNotEmpty()) viewModelScope.launch { if (ep == sessionEpoch && _uiState.value.addresses.isEmpty()) { addrLoadedQuery = ""; _uiState.update { it.copy(addresses = r.data, addressesTotal = maxOf(r.total, r.data.size), addressesHasMore = r.hasMore) } } } }
         } ?: run { mailboxCache = LinkedHashMap() }
         _uiState.update {
             it.withMailboxBucket(null, mailboxCache[ALL_MAILBOX_KEY], loadingIfUncached = true).copy(
@@ -1624,7 +1624,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                 selectedSentMail = null
             )
         }
-        if (tab == MainTab.MAILBOXES && _uiState.value.addresses.isEmpty()) {
+        if (tab == MainTab.MAILBOXES && (_uiState.value.addresses.isEmpty() || !isFresh("addr"))) {
             refreshAddresses()
         } else if (fetchAll) {
             refreshMails()
@@ -2442,16 +2442,18 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     fun refreshAddresses(isPullRefresh: Boolean = false) {
         if (_uiState.value.session.authMode != AuthMode.ADMIN) return
         val q = _uiState.value.addressSearchQuery; val lim = pageSize
-        val ep = sessionEpoch; val seq = addrReq.reset()
+        val ep = sessionEpoch; val seq = addrReq.reset(); addrLoadedQuery = q
         val ok = { st: JmailUiState -> ep == sessionEpoch && seq == addrReq.seq && st.addressSearchQuery == q }
         _uiState.update { it.copy(addressesLoading = !isPullRefresh && it.addresses.isEmpty(), addressesRefreshing = isPullRefresh, addressesLoadingMore = false, addressError = null) }
         addrReq.f = viewModelScope.launch {
             repository.fetchAddresses(limit = lim, offset = 0, query = q)
                 .onSuccess { (items, total) ->
                     if (!ok(_uiState.value)) return@onSuccess
-                    _uiState.update { st -> if (!ok(st)) st else st.copy(addresses = items, addressesTotal = total, addressesHasMore = items.size >= lim && items.size < total, addressesLoading = false, addressesRefreshing = false, addressesLoadingMore = false, addressError = null) }
+                    val hm = items.size >= lim && items.size < total
+                    _uiState.update { st -> if (!ok(st)) st else st.copy(addresses = items, addressesTotal = total, addressesHasMore = hm, addressesLoading = false, addressesRefreshing = false, addressesLoadingMore = false, addressError = null) }
                     if (q.isBlank() && ok(_uiState.value)) {
-                        canonicalKey()?.let { ak -> JmSettingsStore.io.execute { if (ep == sessionEpoch) sessionStore.saveAddressBook(ak, items) } }
+                        markFresh("addr")
+                        canonicalKey()?.let { ak -> JmSettingsStore.io.execute { if (ep == sessionEpoch) sessionStore.saveAddressBook(ak, items, total, hm) } }
                         preheatAddressBuckets(items)
                     }
                 }
@@ -2462,9 +2464,9 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
     fun loadMoreAddresses() {
         val s = _uiState.value
         if (s.addressesLoading || s.addressesLoadingMore || !s.addressesHasMore) return
-        val lim = pageSize; val q = s.addressSearchQuery; val ep = sessionEpoch; val seq = addrReq.seq; val off = s.addresses.size
-        val ok = { st: JmailUiState -> ep == sessionEpoch && seq == addrReq.seq && st.addressSearchQuery == q }
-        _uiState.update { it.copy(addressesLoadingMore = true) }
+        val lim = pageSize; val q = addrLoadedQuery; val ep = sessionEpoch; val seq = addrReq.seq; val off = s.addresses.size
+        val ok = { st: JmailUiState -> ep == sessionEpoch && seq == addrReq.seq && addrLoadedQuery == q }
+        _uiState.update { it.copy(addressesLoadingMore = true, addressError = null) }
         addrReq.m?.cancel()
         addrReq.m = viewModelScope.launch {
             repository.fetchAddresses(limit = lim, offset = off, query = q)
@@ -2476,7 +2478,7 @@ class JmailViewModel(application: Application) : AndroidViewModel(application) {
                         }
                     }
                 }
-                .onFailure { err -> _uiState.update { st -> if (!ok(st)) st else st.copy(addressesLoadingMore = false, snackbarMessage = err.message ?: "加载更多邮箱失败", snackbarActionLabel = null) } }
+                .onFailure { err -> _uiState.update { st -> if (!ok(st)) st else st.copy(addressesLoadingMore = false, addressError = err.message ?: "加载更多邮箱失败") } }
         }
     }
 

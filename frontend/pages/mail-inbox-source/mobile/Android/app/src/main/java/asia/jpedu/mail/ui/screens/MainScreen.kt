@@ -99,7 +99,6 @@ import androidx.compose.material.icons.filled.ReportGmailerrorred
 import androidx.compose.material.icons.filled.RestoreFromTrash
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -123,7 +122,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -194,6 +192,8 @@ import asia.jpedu.mail.ui.components.drawWordmarkMark
 import asia.jpedu.mail.patterns.back.*
 import asia.jpedu.mail.patterns.gesture.*
 import asia.jpedu.mail.patterns.gesture.FollowDrawerMode.*
+import asia.jpedu.mail.ui.components.AutoLoadMore
+import asia.jpedu.mail.ui.components.LoadMoreFooter
 import asia.jpedu.mail.ui.components.JmailActionDialog
 import asia.jpedu.mail.ui.components.JmailDialog
 import asia.jpedu.mail.patterns.components.MyTopAppBar
@@ -1451,7 +1451,7 @@ private fun MainScaffoldContent(
                     )
                 }
             }
-            Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().background(bg.copy(0.78f)).statusBarsPadding())
+            Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().background(if (isMailboxTab) bg else bg.copy(0.78f)).statusBarsPadding())
             Box(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
@@ -1613,29 +1613,6 @@ private fun swipeLinePageKey(folder: DrawerFolder, isMailboxTab: Boolean): Strin
 }
 
 private class FreezeBox<T>(var v: T)
-
-@Composable
-private fun AutoLoadMore(st: LazyListState, on: Boolean, load: () -> Unit) {
-    val cb by rememberUpdatedState(load); val en by rememberUpdatedState(on)
-    LaunchedEffect(st) { snapshotFlow { en && st.layoutInfo.let { it.totalItemsCount > 0 && (it.visibleItemsInfo.lastOrNull()?.index ?: -1) >= it.totalItemsCount - 5 } }.collect { if (it) cb() } }
-}
-
-@Composable
-private fun LoadMoreFooter(loading: Boolean, hasMore: Boolean, err: String?, retry: () -> Unit) {
-    val c = MaterialTheme.colorScheme; val sz = with(LocalDensity.current) { 13.sp.toDp() }
-    val act = err != null || (!loading && hasMore)
-    Box(Modifier.fillMaxWidth().padding(vertical = 14.dp).let { if (act) it.clickable(onClick = retry) else it }, Alignment.Center) {
-        when {
-            loading -> Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                CircularProgressIndicator(Modifier.size(sz), color = c.onSurfaceVariant, strokeWidth = 1.5.dp)
-                Text("正在加载更多邮件", fontSize = 13.sp, lineHeight = 13.sp, color = c.onSurfaceVariant)
-            }
-            err != null -> Text("加载失败，点我重试", fontSize = 13.sp, lineHeight = 13.sp, color = c.error)
-            !hasMore -> Text("已经全部加载完毕", fontSize = 13.sp, lineHeight = 13.sp, color = c.onSurfaceVariant)
-            else -> Text("加载更多邮件", fontSize = 13.sp, lineHeight = 13.sp, color = c.onSurfaceVariant)
-        }
-    }
-}
 
 @Composable
 private fun SwipeZoneFeedbackOverlay(zoneActive: MutableState<Boolean>, linePercent: Int, drawerState: FollowDrawerState) {
@@ -1808,7 +1785,7 @@ private fun MailListPane(
                 }
             }
 
-            AutoLoadMore(listState, !isFrozenLayer && hasMore && !isLoading && !isLoadingMore && errMsg == null, onLoadMore)
+            AutoLoadMore(listState, !isFrozenLayer && errMsg == null, hasMore, isLoading || isLoadingMore, onLoadMore)
             when {
                 !errMsg.isNullOrBlank() && rawListEmpty -> {
                     ErrorEmptyState(message = errMsg, onRetry = onRefresh)
@@ -1988,7 +1965,7 @@ private fun SendboxListPane(
     if (!isFrozenLayer) SideEffect { snap.v = state }
     val s = if (isFrozenLayer) snap.v else state
     val items = remember(s.sendboxMails, s.mailSearchQuery) { s.filteredSendboxMails }
-    AutoLoadMore(listState, !isFrozenLayer && s.sendboxHasMore && !s.sendboxLoading && !s.sendboxLoadingMore && s.sendboxError == null, onLoadMore)
+    AutoLoadMore(listState, !isFrozenLayer && s.sendboxError == null, s.sendboxHasMore, s.sendboxLoading || s.sendboxLoadingMore, onLoadMore)
     PullToRefreshContainer(s.sendboxRefreshing || (s.sendboxLoading && s.sendboxMails.isEmpty()), onRefresh, Modifier.fillMaxSize(), indicatorTopPadding = topInset) {
         when {
             s.sendboxLoading && s.sendboxMails.isEmpty() -> Unit
@@ -4031,6 +4008,7 @@ private fun MailboxListPane(
     val snap = remember { FreezeBox(state) }
     if (!isFrozenLayer) SideEffect { snap.v = state }
     val s = if (isFrozenLayer) snap.v else state
+    AutoLoadMore(listState, !isFrozenLayer && s.addressError == null, s.addressesHasMore, s.addressesLoading || s.addressesLoadingMore, onLoadMore)
     PullToRefreshContainer(s.addressesRefreshing || (s.addressesLoading && s.addresses.isEmpty()), onRefresh, Modifier.fillMaxSize(), indicatorTopPadding = topInset) {
         when {
             s.addressesLoading && s.addresses.isEmpty() -> Unit
@@ -4071,24 +4049,7 @@ private fun MailboxListPane(
                             onDelete = { onDeleteMailbox(item) }
                         )
                     }
-                    if (s.addressesHasMore) {
-                        item(key = "load_more_addresses") {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 14.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                if (s.addressesLoadingMore) {
-                                    LinearProgressIndicator(Modifier.fillMaxWidth())
-                                } else {
-                                    FilledTonalButton(onClick = onLoadMore, shape = CircleShape) {
-                                        Text("加载更多邮箱")
-                                    }
-                                }
-                            }
-                        }
-                    }
+                    item(key = "load_more_addresses") { LoadMoreFooter(s.addressesLoadingMore, s.addressesHasMore, s.addressError, onLoadMore, "正在加载更多邮箱", "加载更多邮箱") }
                 }
             }
         }

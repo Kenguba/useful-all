@@ -1,5 +1,7 @@
 package asia.jpedu.mail.data.persistence
 
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -130,5 +132,22 @@ class SettingsStorageStrategyTest {
         )
         assertTrue(res.isFailure)
         assertEquals("LIGHT", s.getString("ui.themeMode", ""))
+    }
+
+    @Test
+    fun addressBookCachePreservesRealTotalAndHasMore() {
+        val repo = PageCacheRepository<List<String>>(
+            store = MemoryKv(),
+            gson = Gson(),
+            envelopeType = object : TypeToken<CacheEnvelope<List<String>>>() {}.type,
+            pageKey = "addr_book",
+            mergeStrategy = ReplaceMerge()
+        )
+        val firstPage = (1..20).map { "u$it@jpedu.asia" }
+        repo.save("acct", firstPage, total = 107, hasMore = true)
+        val loaded = repo.load("acct")!!
+        assertEquals(20, loaded.data.size)
+        assertEquals(107, loaded.total)
+        assertTrue(loaded.hasMore)
     }
 }
