@@ -925,7 +925,7 @@ function renderDoc(id){
     '<div class="doc-foot-nav"><button id="backBtn2">' + L10N.back + '</button></div>';
   document.getElementById("backBtn").addEventListener("click", goHome);
   document.getElementById("backBtn2").addEventListener("click", goHome);
-  root.querySelectorAll(".toc a").forEach(function(a){
+  root.querySelectorAll(".toc a, a[data-sec]").forEach(function(a){
     a.addEventListener("click", function(ev){
       ev.preventDefault();
       var el = document.getElementById("sec-" + a.getAttribute("data-sec"));
