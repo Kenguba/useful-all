@@ -1,6 +1,6 @@
 {
  "date": "2027-01-01",
- "generatedAt": "2027-01-01T08:05:39.842688Z",
+ "generatedAt": "2027-01-01T08:11:39.278288Z",
  "stats": {
   "trackedSkills": "10,000+",
   "dataSources": 4,
@@ -124,8 +124,8 @@
   {
    "rank": 1,
    "repo": "morluto/rea",
-   "stars": 518628,
-   "starsDelta1d": 254,
+   "stars": 518629,
+   "starsDelta1d": 255,
    "blurb": "用 Agent 做软件逆向与二进制分析",
    "maintainer": "社区",
    "url": "https://github.com/morluto/rea"
@@ -133,7 +133,7 @@
   {
    "rank": 2,
    "repo": "mattpocock/skills",
-   "stars": 363882,
+   "stars": 363886,
    "starsDelta1d": 1220,
    "blurb": "实战技能：作者 .agents 目录原样公开",
    "maintainer": "知名开发者",
@@ -142,7 +142,7 @@
   {
    "rank": 3,
    "repo": "obra/superpowers",
-   "stars": 346678,
+   "stars": 346680,
    "starsDelta1d": 450,
    "blurb": "技能框架 + 软件开发方法论",
    "maintainer": "知名开发者",
@@ -169,7 +169,7 @@
   {
    "rank": 6,
    "repo": "DietrichGebert/ponytail",
-   "stars": 223390,
+   "stars": 223393,
    "starsDelta1d": 561,
    "blurb": "让 Agent 像最懒的资深工程师",
    "maintainer": "社区",
@@ -178,7 +178,7 @@
   {
    "rank": 7,
    "repo": "anthropics/skills",
-   "stars": 214119,
+   "stars": 214120,
    "starsDelta1d": 272,
    "blurb": "官方 Agent Skills 公开仓库",
    "maintainer": "官方组织",
@@ -187,7 +187,7 @@
   {
    "rank": 8,
    "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
-   "stars": 177531,
+   "stars": 177538,
    "starsDelta1d": 723,
    "blurb": "专业 UI/UX 设计智能技能",
    "maintainer": "社区",
