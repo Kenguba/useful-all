@@ -54,7 +54,7 @@ window.__TECH_ARTICLES["message-queue-architecture"]={
       "blocks": [
         {
           "t": "p",
-          "html": "先把市面主流消息系统摆全：产地、模型、C++ / Java / Node 三语言能不能对接、适合什么场景，一张表看完"
+          "html": "先把市面主流消息系统摆全：产地、模型、C++ / Java / Node 三语言能不能对接、适合什么场景，一张表看完，点名字可定位：三家主角跳到下面机制对照，其余跳官网"
         },
         {
           "t": "p",
@@ -70,67 +70,67 @@ window.__TECH_ARTICLES["message-queue-architecture"]={
           ],
           "rows": [
             [
-              "<b>Apache Kafka</b>",
+              "<a href=\"#/doc/message-queue-architecture\" data-sec=\"2\"><b>Apache Kafka</b></a>",
               "美国 · LinkedIn",
               "主题+分区，分布式日志",
               "C++·Node 社区成熟 / Java 官方"
             ],
             [
-              "<b>Redpanda</b>",
+              "<a href=\"https://www.redpanda.com/\" target=\"_blank\" rel=\"noopener\"><b>Redpanda</b></a>",
               "美国 · Redpanda Data",
               "兼容 Kafka 协议，C++ 本体",
               "同 Kafka 路径"
             ],
             [
-              "<b>Apache Pulsar</b>",
+              "<a href=\"https://pulsar.apache.org/\" target=\"_blank\" rel=\"noopener\"><b>Apache Pulsar</b></a>",
               "美国 · Yahoo",
               "队列+流二合一，存算分离",
               "三语言均官方"
             ],
             [
-              "<b>RabbitMQ</b>",
+              "<a href=\"#/doc/message-queue-architecture\" data-sec=\"2\"><b>RabbitMQ</b></a>",
               "英国 · Rabbit Technologies",
               "交换机+队列，复杂路由",
               "C++·Node 社区成熟 / Java 官方"
             ],
             [
-              "<b>Apache RocketMQ</b>",
+              "<a href=\"#/doc/message-queue-architecture\" data-sec=\"2\"><b>Apache RocketMQ</b></a>",
               "中国 · 阿里巴巴",
               "主题+分片，延时/事务消息",
               "Java 最成熟，C++·Node 相对弱"
             ],
             [
-              "<b>ActiveMQ Artemis</b>",
+              "<a href=\"https://activemq.apache.org/components/artemis/\" target=\"_blank\" rel=\"noopener\"><b>ActiveMQ Artemis</b></a>",
               "美国 · Red Hat / JBoss",
               "多协议代理，Java 生态",
               "Java 官方，C++·Node 相对弱"
             ],
             [
-              "<b>NATS + JetStream</b>",
+              "<a href=\"https://nats.io/\" target=\"_blank\" rel=\"noopener\"><b>NATS + JetStream</b></a>",
               "美国 · Apcera / Synadia",
               "发布订阅 + JetStream 持久层",
               "官方 C / Java / Node"
             ],
             [
-              "<b>Redis Streams</b>",
+              "<a href=\"https://redis.io/docs/latest/develop/data-types/streams/\" target=\"_blank\" rel=\"noopener\"><b>Redis Streams</b></a>",
               "意大利 · Salvatore Sanfilippo",
               "流+消费组，复用已有 Redis",
               "三语言社区成熟"
             ],
             [
-              "<b>Amazon SQS</b>",
+              "<a href=\"https://aws.amazon.com/sqs/\" target=\"_blank\" rel=\"noopener\"><b>Amazon SQS</b></a>",
               "美国 · Amazon",
               "云托管队列",
               "三语言均官方 SDK"
             ],
             [
-              "<b>Azure Service Bus</b>",
+              "<a href=\"https://azure.microsoft.com/en-us/products/service-bus/\" target=\"_blank\" rel=\"noopener\"><b>Azure Service Bus</b></a>",
               "美国 · Microsoft",
               "云托管队列/主题",
               "三语言均官方 SDK"
             ],
             [
-              "<b>Google Pub/Sub</b>",
+              "<a href=\"https://cloud.google.com/pubsub\" target=\"_blank\" rel=\"noopener\"><b>Google Pub/Sub</b></a>",
               "美国 · Google",
               "云托管发布订阅",
               "三语言均官方 SDK"
