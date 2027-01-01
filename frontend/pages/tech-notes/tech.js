@@ -504,14 +504,15 @@ var DOCS = [
   "file": "articles/taobao-seven-generations.js"
  },
  {
-  "id": "douyin-download-transcribe",
-  "title": "抖音视频本机下载与转写：成功链与失败链",
-  "shortTitle": "抖音下载与转写",
+  "id": "media-download",
+  "title": "媒体资源下载：成功链与失败链",
+  "shortTitle": "媒体资源下载",
   "category": "网络调试",
   "status": "已完成",
   "date": "2026-12-23",
   "tags": [
-   "抖音",
+   "媒体资源",
+   "feed接口",
    "下载",
    "嗅探",
    "play_addr",
@@ -521,16 +522,17 @@ var DOCS = [
    "faster-whisper",
    "ffmpeg"
   ],
-  "desc": "给一条抖音链接在本机下载、转写、核对字幕：真正能下的是分享页嗅探播放地址直下，和手机 1DM+ 一个原理；yt-dlp 与云浏览器两条路都撞墙，失败链一并记下别重试",
+  "desc": "给一条媒体链接在本机下载、转写、核对字幕：两条成功链，分享页嗅探播放地址直下和feed接口直下；yt-dlp 与云浏览器两条路都撞墙，失败链一并记下别重试",
   "cover": {
    "bg": "linear-gradient(150deg,#1d3a5f 0%,#0d1b2e 70%)",
    "ink": "#EBEBF5"
   },
   "chips": [
    "嗅探直下",
+   "feed接口",
    "转写核对"
   ],
-  "file": "articles/douyin-download-transcribe.js"
+  "file": "articles/media-download.js"
  }
 ];
 
