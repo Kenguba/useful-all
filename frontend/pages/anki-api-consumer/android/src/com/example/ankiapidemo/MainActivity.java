@@ -38,6 +38,34 @@ public class MainActivity extends Activity {
             if (checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED) return true;
         return false;
     }
+    // 只申请手机里真登记了的权限；没登记就明说，拒绝过不再弹窗就去系统设置手动开
+    private void askPermission() {
+        java.util.ArrayList<String> ask = new java.util.ArrayList<>();
+        for (String p : PERMISSIONS) {
+            try {
+                if (checkSelfPermission(p) != PackageManager.PERMISSION_GRANTED
+                        && getPackageManager().getPermissionInfo(p, 0) != null) ask.add(p);
+            } catch (Exception ignored) { }
+        }
+        if (ask.isEmpty()) {
+            showResult("手机里没有登记 Anki 数据库权限，系统不会弹窗。"
+                    + "先打开 Anki，在高级设置里启用 AnkiDroid API，再回来点申请权限。");
+            return;
+        }
+        boolean rationale = false;
+        for (String p : ask) rationale |= shouldShowRequestPermissionRationale(p);
+        android.content.SharedPreferences sp = getSharedPreferences("perm", MODE_PRIVATE);
+        if (sp.getBoolean("asked", false) && !rationale) {
+            showResult("系统已经不再弹窗了，正在打开本应用的系统设置，"
+                    + "在权限里把 Anki 数据库读写打开，再回来。");
+            startActivity(new android.content.Intent(
+                    android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:" + getPackageName())));
+            return;
+        }
+        sp.edit().putBoolean("asked", true).apply();
+        requestPermissions(ask.toArray(new String[0]), 1);
+    }
     private static final String DEFAULT_DECK = "API演示";
     private static final String SEP = "\u001f";
 
@@ -214,7 +242,7 @@ public class MainActivity extends Activity {
                 autoLoadPending = true;
                 android.widget.Toast.makeText(MainActivity.this,
                         "正在申请 Anki 数据库权限", android.widget.Toast.LENGTH_SHORT).show();
-                requestPermissions(new String[]{PERMISSIONS[0]}, 1);
+                askPermission();
             } });
         }
         @JavascriptInterface public void openAnki() {
@@ -435,9 +463,7 @@ public class MainActivity extends Activity {
         if (!hasPermission()) {
             if (autoReload) autoLoadPending = true;
             runOnUiThread(new Runnable() {
-                @Override public void run() {
-                    requestPermissions(new String[]{PERMISSIONS[0]}, 1);
-                }
+                @Override public void run() { askPermission(); }
             });
             showResult(autoReload
                     ? "先批准 Anki 数据库读写权限，批准后会自动查全部牌组装进列表。"
