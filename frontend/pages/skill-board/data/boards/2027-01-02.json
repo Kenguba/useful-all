@@ -1,6 +1,6 @@
 {
  "date": "2027-01-02",
- "generatedAt": "2027-01-02T20:05:39.218568Z",
+ "generatedAt": "2027-01-02T20:11:41.176291Z",
  "stats": {
   "trackedSkills": "10,000+",
   "dataSources": 4,
@@ -124,8 +124,8 @@
   {
    "rank": 1,
    "repo": "morluto/rea",
-   "stars": 520626,
-   "starsDelta1d": 1131,
+   "stars": 520629,
+   "starsDelta1d": 1134,
    "blurb": "用 Agent 做软件逆向与二进制分析",
    "maintainer": "社区",
    "url": "https://github.com/morluto/rea"
@@ -133,7 +133,7 @@
   {
    "rank": 2,
    "repo": "mattpocock/skills",
-   "stars": 366061,
+   "stars": 366064,
    "starsDelta1d": 1224,
    "blurb": "实战技能：作者 .agents 目录原样公开",
    "maintainer": "知名开发者",
@@ -151,8 +151,8 @@
   {
    "rank": 4,
    "repo": "affaan-m/ECC",
-   "stars": 333636,
-   "starsDelta1d": 472,
+   "stars": 333638,
+   "starsDelta1d": 474,
    "blurb": "Agent 优化：技能、记忆、安全",
    "maintainer": "社区",
    "url": "https://github.com/affaan-m/ECC"
@@ -160,8 +160,8 @@
   {
    "rank": 5,
    "repo": "multica-ai/andrej-karpathy-skills",
-   "stars": 244732,
-   "starsDelta1d": 200,
+   "stars": 244733,
+   "starsDelta1d": 201,
    "blurb": "一个 CLAUDE.md 纠正编码坏习惯",
    "maintainer": "社区",
    "url": "https://github.com/multica-ai/andrej-karpathy-skills"
@@ -169,7 +169,7 @@
   {
    "rank": 6,
    "repo": "DietrichGebert/ponytail",
-   "stars": 224459,
+   "stars": 224460,
    "starsDelta1d": 627,
    "blurb": "让 Agent 像最懒的资深工程师",
    "maintainer": "社区",
@@ -178,7 +178,7 @@
   {
    "rank": 7,
    "repo": "anthropics/skills",
-   "stars": 214528,
+   "stars": 214529,
    "starsDelta1d": 239,
    "blurb": "官方 Agent Skills 公开仓库",
    "maintainer": "官方组织",
@@ -187,7 +187,7 @@
   {
    "rank": 8,
    "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
-   "stars": 178468,
+   "stars": 178469,
    "starsDelta1d": 615,
    "blurb": "专业 UI/UX 设计智能技能",
    "maintainer": "社区",
@@ -205,7 +205,7 @@
   {
    "rank": 10,
    "repo": "shadcn-ui/ui",
-   "stars": 132337,
+   "stars": 132338,
    "starsDelta1d": 85,
    "blurb": "可组合 React 组件库",
    "maintainer": "官方组织",
