@@ -2100,7 +2100,7 @@ private fun SentMailDetailScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .padding(innerPadding).clipToBounds()
                 .verticalScroll(rememberScrollState())
                 .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -2146,7 +2146,7 @@ private fun SentMailDetailScreen(
                     AndroidView(
                         factory = { ctx ->
                             WebView(ctx).apply {
-                                isVerticalScrollBarEnabled = false
+                                applyDetailClip(); isVerticalScrollBarEnabled = false
                                 isHorizontalScrollBarEnabled = false
                                 settings.javaScriptEnabled = false
                                 settings.allowFileAccess = false
@@ -2155,7 +2155,7 @@ private fun SentMailDetailScreen(
                             }
                         },
                         update = { if (it.tag != htmlDoc) { it.tag = htmlDoc; it.loadDataWithBaseURL(null, htmlDoc, "text/html", "utf-8", null) } },
-                        modifier = Modifier.fillMaxWidth()
+                        onRelease = { it.stopLoading(); it.destroy() }, modifier = Modifier.fillMaxWidth().clipToBounds()
                     )
                 }
                 else -> {

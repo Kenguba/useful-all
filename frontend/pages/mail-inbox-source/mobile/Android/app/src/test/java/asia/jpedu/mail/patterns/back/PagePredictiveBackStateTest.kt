@@ -18,4 +18,18 @@ class PagePredictiveBackStateTest {
         assertEquals(11, hit)
         assertTrue(PredictiveBackSpec.PEEK_REMAIN_PX > 0f)
     }
+
+    @Test fun commitLocksEdgeUntilReset() {
+        val st = PagePredictiveBackState()
+        assertEquals(0f, st.progressState.floatValue, 1e-4f)
+        var seen = -1f
+        st.onTriggerCommit = { st.progressState.floatValue = 1f; seen = st.progressState.floatValue }
+        st.triggerCommit { seen = -2f }
+        assertEquals(1f, seen, 1e-4f)
+        assertEquals(1f, st.progressState.floatValue, 1e-4f)
+        assertEquals(1080f, HorizontalPageTransform.dx(st.progressState.floatValue, 1080f), 1e-4f)
+        assertEquals(2400f, VerticalPageTransform.dy(st.progressState.floatValue, 2400f), 1e-4f)
+        st.progressState.floatValue = 0f
+        assertEquals(0f, st.progressState.floatValue, 1e-4f)
+    }
 }
