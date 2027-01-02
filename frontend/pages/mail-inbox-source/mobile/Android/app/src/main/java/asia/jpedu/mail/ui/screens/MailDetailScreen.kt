@@ -80,6 +80,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -353,6 +354,7 @@ fun MailDetailScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .clipToBounds()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
@@ -527,6 +529,7 @@ fun MailDetailScreen(
                             }
                         },
                         update = { if (it.tag != htmlDoc) { it.tag = htmlDoc; it.loadDataWithBaseURL(null, htmlDoc, "text/html", "utf-8", null) } },
+                        onRelease = { it.stopLoading(); it.destroy() },
                         modifier = Modifier.fillMaxWidth()
                     )
                 }

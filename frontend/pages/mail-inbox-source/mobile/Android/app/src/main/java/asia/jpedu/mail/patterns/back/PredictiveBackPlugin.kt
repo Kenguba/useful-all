@@ -113,6 +113,7 @@ fun Modifier.predictiveBackTransform(
 ): Modifier {
     if (!active) return this
     return graphicsLayer {
+        clip = true
         val v = transform === VerticalPageTransform; state.vertical = v; state.spanPx = if (v) size.height else size.width
         val p = state.progressState.floatValue
         translationX = transform.dx(p, size.width)
@@ -154,7 +155,7 @@ fun PagePredictiveBack(
                 if (lt > 0L) { val dt = (t - lt) * 1e-9f; if (dt in 0.004f..0.15f) v = v * 0.4f + (p - lp) / dt * 0.6f }
                 lp = p; lt = t; state.progressState.floatValue = p
             }
-            if (!state.committing) { state.committing = true; runCommit(++state.commitSeq, rv(0f, 6f)) }
+            if (!state.committing) { state.committing = true; state.commitJob = scope.launch { runCommit(++state.commitSeq, rv(0f, 6f)) } }
         } catch (_: CancellationException) {
             if (sawProgress) state.cancelJob = scope.launch { state.animateSpring(0f, edgeDamping, edgeStiffness, rv(-6f, 0f)) }
             else state.progressState.floatValue = 0f

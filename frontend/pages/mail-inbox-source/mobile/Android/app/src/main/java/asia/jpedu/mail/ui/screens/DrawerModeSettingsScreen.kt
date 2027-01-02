@@ -662,7 +662,7 @@ private fun DrawerPreviewStage(
             // glow = clamp((progress − 0.5) × 12.5, 0, 1),过半才渐起,环色转暖金 #FFD187、alpha 至 0x48、
             // 半径外扩 1.5%,并带 12dp×glow 暖金辉光层(0x44FFB947,多层圆近似模糊)。
             Canvas(modifier = Modifier.fillMaxSize()) {
-                val glow = if (dragging) ((previewClamp(travel.value) - 0.5f) * 12.5f).coerceIn(0f, 1f) else 0f
+                val glow = if (dragging) ((previewClamp(travel.value) - 0.5f) * 2f).coerceIn(0f, 1f).let { it * it } else 0f
                 val ringCenter = Offset(size.width / 2f, size.height / 2f)
                 val ringBase = Color(0xFFC8D2E4)
                 val outerAlpha = if (palette.dark) 0x13 else 0x22
@@ -677,15 +677,16 @@ private fun DrawerPreviewStage(
                     style = Stroke(width = 0.65.dp.toPx())
                 )
                 if (glow > 0f) {
-                    val gR = innerRadius + 12.dp.toPx() * glow
+                    val f = 6.dp.toPx() * glow
+                    val gR = innerRadius + f
                     val m = innerRadius / gR
                     drawCircle(
                         Brush.radialGradient(
-                            (m * 0.92f) to Color.Transparent,
-                            m to Color(0x44FFB947).copy(alpha = (0x44 / 255f) * glow),
+                            (innerRadius - f) / gR to Color.Transparent,
+                            m to Color(0x18FFB947).copy(alpha = (0x18 / 255f) * glow),
                             1f to Color.Transparent,
                             center = ringCenter, radius = gR
-                        ), gR, ringCenter
+                        ), innerRadius, ringCenter, style = Stroke(f * 2f)
                     )
                 }
                 drawCircle(

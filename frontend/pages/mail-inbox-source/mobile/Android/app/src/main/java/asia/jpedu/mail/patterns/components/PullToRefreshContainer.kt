@@ -26,7 +26,7 @@ fun PullToRefreshContainer(isRefreshing: Boolean, onRefresh: () -> Unit, modifie
   var show by remember { mutableStateOf(isRefreshing) }; var t0 by remember { mutableLongStateOf(0L) }
   LaunchedEffect(isRefreshing) {
     if (isRefreshing) { if (!show) { t0 = System.nanoTime(); show = true } }
-    else if (show) { val rem = 350L - (System.nanoTime() - t0) / 1000000L; if (rem > 0) delay(rem); show = false }
+    else if (show) { delay(maxOf(180L, 350L - (System.nanoTime() - t0) / 1000000L)); show = false }
   }
   val a = animateFloatAsState(if (show) 1f else 0f, tween(if (show) 100 else 180), label = "p")
   val vis by remember { derivedStateOf { show || a.value > 0.01f } }

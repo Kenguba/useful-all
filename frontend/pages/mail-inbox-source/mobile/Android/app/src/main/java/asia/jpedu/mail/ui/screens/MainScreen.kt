@@ -1763,7 +1763,8 @@ private fun MailListPane(
     val allSelected = mails.isNotEmpty() && mails.all { it.id in state.selectedMailIds }
     var mailboxFilterMenuExpanded by remember { mutableStateOf(false) }
 
-    PullToRefreshContainer(isRefreshing || (isLoading && rawListEmpty), onRefresh, Modifier.fillMaxSize(), indicatorTopPadding = topInset) {
+    val hasFilter = effQ.isNotBlank() || effF != MailQuickFilter.ALL
+    PullToRefreshContainer(isRefreshing || (isLoading && rawListEmpty) || (isLoadingMore && mails.isEmpty() && hasFilter), onRefresh, Modifier.fillMaxSize(), indicatorTopPadding = topInset) {
         Column(modifier = Modifier.fillMaxSize()) {
             if (effectiveSel) {
                 Row(
@@ -1877,7 +1878,7 @@ private fun MailListPane(
                         }
 
                         if (isLoading && rawListEmpty) {
-                            items(8, key = { "skel_\$it" }) { MailListRowSkeleton() }
+                            items(8, key = { "skel_$it" }) { MailListRowSkeleton() }
                         } else if (mails.isEmpty()) {
                             item(key = "empty_mails") {
                                 Column(
@@ -1893,16 +1894,15 @@ private fun MailListPane(
                                             effectiveFolder == DrawerFolder.SPAM -> "暂无垃圾邮件"
                                             effectiveFolder == DrawerFolder.TRASH -> "垃圾箱为空"
                                             effectiveFolder == DrawerFolder.UNKNOWN_MAILS -> "暂无未知收件人邮件"
-                                            effQ.isNotBlank() || effF != MailQuickFilter.ALL ->
+                                            hasFilter ->
                                                 "当前已加载页中未找到匹配邮件"
                                             else -> "暂无邮件"
                                         },
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
-                                    if (hasMore && (effQ.isNotBlank() || effF != MailQuickFilter.ALL)) {
-                                        if (isLoadingMore) LinearProgressIndicator(Modifier.fillMaxWidth())
-                                        else FilledTonalButton(onClick = onLoadMore) { Text("从服务器加载更多以继续查找") }
+                                    if (hasMore && !isLoadingMore && hasFilter) {
+                                        FilledTonalButton(onClick = onLoadMore) { Text("从服务器加载更多以继续查找") }
                                     }
                                 }
                             }
