@@ -35,7 +35,7 @@ window.__TECH_ARTICLES["message-queue-architecture"]={
     "kafka": {
       "title": "Apache Kafka",
       "url": "https://kafka.apache.org/",
-      "html": "<b>是什么：</b>分布式日志，不是传统队列。消息按主题加分区只往后追加写，消费者自己记 offset 读到哪。<br><b>原理：</b>顺序写磁盘加页缓存加 sendfile 零拷贝换高吞吐；多副本 Leader/Follower，ISR 内选新 Leader；4.0 起 KRaft 替代 ZooKeeper。<br><b>强：</b>海量事件、日志流、保留期内回放重算。<br><b>弱：</b>路由弱，主题和分区太多会拖慢，事务管不到业务数据库。<br><b>适合：</b>行为埋点、事件流、审计回放。"
+      "html": "<img src=\"images/mq-kafka-sendfile.jpg\" alt=\"图：sendfile零拷贝，数据从页缓存直达网卡不经用户态（视频03:10帧）\" loading=\"lazy\" style=\"display:block;width:100%;height:auto;border-radius:12px;margin:8px 0 4px\"><span style=\"display:block;font-size:12px;opacity:.75;margin-bottom:8px\">图：sendfile零拷贝，数据从页缓存直达网卡不经用户态（视频03:10帧）</span><img src=\"images/mq-kafka-offset.jpg\" alt=\"图：两个消费组各记offset，同一份日志各读各的、可回放（视频03:40帧）\" loading=\"lazy\" style=\"display:block;width:100%;height:auto;border-radius:12px;margin:8px 0 4px\"><span style=\"display:block;font-size:12px;opacity:.75;margin-bottom:8px\">图：两个消费组各记offset，同一份日志各读各的、可回放（视频03:40帧）</span><b>是什么：</b>分布式日志，不是传统队列。消息按主题加分区只往后追加写，消费者自己记 offset 读到哪。<br><b>原理：</b>顺序写磁盘加页缓存加 sendfile 零拷贝换高吞吐；多副本 Leader/Follower，ISR 内选新 Leader；4.0 起 KRaft 替代 ZooKeeper。<br><b>强：</b>海量事件、日志流、保留期内回放重算。<br><b>弱：</b>路由弱，主题和分区太多会拖慢，事务管不到业务数据库。<br><b>适合：</b>行为埋点、事件流、审计回放。"
     },
     "redpanda": {
       "title": "Redpanda",
@@ -50,12 +50,12 @@ window.__TECH_ARTICLES["message-queue-architecture"]={
     "rabbitmq": {
       "title": "RabbitMQ",
       "url": "https://www.rabbitmq.com/",
-      "html": "<b>是什么：</b>交换机加队列的经典消息代理，像邮局分拣中心。<br><b>原理：</b>交换机按绑定规则精确、通配符、广播路由；一条 TCP 连接多 Channel 多路复用；发布确认与消费确认两段分开，未确认不删；quorum 队列做复制高可用。<br><b>强：</b>复杂路由、低延迟、优先级队列原生支持。<br><b>弱：</b>深积压是已知弱点，海量堆积不如日志型。<br><b>适合：</b>邮件发放、奖励结算、异步任务分发。"
+      "html": "<img src=\"images/mq-rabbit-backlog.jpg\" alt=\"图：积压一千万条时消息在内存和磁盘间倒腾，吞吐掉下来（视频01:35帧）\" loading=\"lazy\" style=\"display:block;width:100%;height:auto;border-radius:12px;margin:8px 0 4px\"><span style=\"display:block;font-size:12px;opacity:.75;margin-bottom:8px\">图：积压一千万条时消息在内存和磁盘间倒腾，吞吐掉下来（视频01:35帧）</span><b>是什么：</b>交换机加队列的经典消息代理，像邮局分拣中心。<br><b>原理：</b>交换机按绑定规则精确、通配符、广播路由；一条 TCP 连接多 Channel 多路复用；发布确认与消费确认两段分开，未确认不删；quorum 队列做复制高可用。<br><b>强：</b>复杂路由、低延迟、优先级队列原生支持。<br><b>弱：</b>深积压是已知弱点，海量堆积不如日志型。<br><b>适合：</b>邮件发放、奖励结算、异步任务分发。"
     },
     "rocketmq": {
       "title": "Apache RocketMQ",
       "url": "https://rocketmq.apache.org/",
-      "html": "<b>是什么：</b>阿里巴巴开源的业务消息系统，主题加分片。<br><b>原理：</b>所有主题同写一个 CommitLog 纯顺序写，ConsumeQueue 索引每条 20 字节；NameServer 无状态互不通信、Broker 向全部发心跳；事务消息半消息加 Broker 回查，定时消息可指定时刻。<br><b>强：</b>交易、延时、顺序、事务消息齐全。<br><b>弱：</b>Java 生态最成熟，C++ 和 Node 相对弱。<br><b>适合：</b>充值、交易、活动到期、超时取消。"
+      "html": "<img src=\"images/mq-rocket-commitlog.jpg\" alt=\"图：所有主题混写同一个CommitLog，ConsumeQueue索引每条20字节（视频05:15帧）\" loading=\"lazy\" style=\"display:block;width:100%;height:auto;border-radius:12px;margin:8px 0 4px\"><span style=\"display:block;font-size:12px;opacity:.75;margin-bottom:8px\">图：所有主题混写同一个CommitLog，ConsumeQueue索引每条20字节（视频05:15帧）</span><b>是什么：</b>阿里巴巴开源的业务消息系统，主题加分片。<br><b>原理：</b>所有主题同写一个 CommitLog 纯顺序写，ConsumeQueue 索引每条 20 字节；NameServer 无状态互不通信、Broker 向全部发心跳；事务消息半消息加 Broker 回查，定时消息可指定时刻。<br><b>强：</b>交易、延时、顺序、事务消息齐全。<br><b>弱：</b>Java 生态最成熟，C++ 和 Node 相对弱。<br><b>适合：</b>充值、交易、活动到期、超时取消。"
     },
     "artemis": {
       "title": "ActiveMQ Artemis",
@@ -401,6 +401,10 @@ window.__TECH_ARTICLES["message-queue-architecture"]={
         {
           "t": "p",
           "html": "最重要的一条：<b>任何一家的事务都管不到 PostgreSQL 业务库</b>。落库与发消息的一致性靠 outbox 模式加消费幂等——业务事务里同写一条 outbox 记录，中继再投递，消费端以唯一 op_id 去重；将来引入消息队列时，生产确认与消费确认分开、失败有限重试加退避超限进死信、延迟任务不靠轮询扫表、队列深度与消费滞后设积压告警、事件回放不替代现有动作账本的审计地位"
+        },
+        {
+          "t": "p",
+          "html": "<img src=\"images/mq-selection.jpg\" alt=\"图：三家选型一句话，中小规模重路由低延迟用RabbitMQ、海量日志流处理高吞吐用Kafka、电商交易用RocketMQ（视频06:30帧）\" loading=\"lazy\" style=\"display:block;width:100%;height:auto;border-radius:12px;margin:8px 0 4px\"><span style=\"display:block;font-size:12px;opacity:.75;margin-bottom:8px\">图：三家选型一句话，中小规模重路由低延迟用RabbitMQ、海量日志流处理高吞吐用Kafka、电商交易用RocketMQ（视频06:30帧）</span>"
         },
         {
           "t": "p",
