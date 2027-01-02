@@ -934,9 +934,18 @@ function renderDoc(id){
       var mask = document.createElement("div"); mask.id = "popMask"; mask.className = "pop-mask";
       mask.innerHTML = '<div class="pop-card" role="dialog" aria-modal="true"><button class="pop-x" aria-label="关闭">×</button><h3>' + pop.title + '</h3><div class="pop-body">' + pop.html + '</div>' + (pop.url ? '<a class="pop-link" href="' + pop.url + '" target="_blank" rel="noopener">官网</a>' : '') + '</div>';
       document.body.appendChild(mask);
-      function close(){ mask.remove(); }
-      mask.addEventListener("click", function(e){ if (e.target === mask) close(); });
-      mask.querySelector(".pop-x").addEventListener("click", close);
+      history.pushState({ pop: 1 }, "");
+      var closed = false;
+      function onPop(){ close(true); }
+      function close(fromBack){
+        if (closed) return; closed = true;
+        window.removeEventListener("popstate", onPop);
+        mask.remove();
+        if (!fromBack) history.back();
+      }
+      window.addEventListener("popstate", onPop);
+      mask.addEventListener("click", function(e){ if (e.target === mask) close(false); });
+      mask.querySelector(".pop-x").addEventListener("click", function(){ close(false); });
     });
   });
   root.querySelectorAll(".toc a, a[data-sec]").forEach(function(a){
