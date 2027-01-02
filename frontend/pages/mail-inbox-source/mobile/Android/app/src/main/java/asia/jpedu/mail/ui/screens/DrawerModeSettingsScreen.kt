@@ -106,7 +106,6 @@ import asia.jpedu.mail.patterns.gesture.OverlayConfig
 import asia.jpedu.mail.patterns.gesture.FollowDrawerMode
 import asia.jpedu.mail.patterns.components.MyTopAppBar
 import asia.jpedu.mail.patterns.gesture.FollowDrawerMode.*
-import asia.jpedu.mail.patterns.gesture.rememberScreenCornerDp
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextMeasurer
@@ -157,8 +156,8 @@ import asia.jpedu.mail.patterns.style.JmailTokens
 // (浅 PAGE #F2F2F2·INK #171819·MUTED #73777A,深 #171E2B·#EDF2FA·#ACB9CD,不随 13 套主题槽位),
 // 预览森林层改用正本位图 drawer_preview_forest 居中裁切、池面逐像素 Noise 渲染、萤火虫精灵位图,
 // 预览手势物理对正本(橡皮筋越界、95ms 指速采样三段落点、ω=26/ζ=0.87 弹簧、130ms smoothstep 合上、
-// 点已选卡重播、手势层铺满舞台、滑块 SeekBar 语义与键盘步进);预览几何保持 Jmail 现行 FollowDrawer 口径
-// (缩放 1-0.14×r、圆角设备圆角×r(Push 28dp×r)、mask 0.3×progress)。
+// 点已选卡重播、手势层铺满舞台、滑块 SeekBar 语义与键盘步进);预览几何对齐 jpdict
+// (Overlay/Push 缩放 1-0.14×f、圆角 12dp×f,FullPage 1/0dp,#020813 遮罩 0.56×f)。
 // 合入轮:复刻修正版(选中正本蓝 + CTA 正本坐标)与预览圆角同源一并落地;构建序号顺延一格。
 // 比例与交互逻辑严守红线:三档统一 0..100 由比例驱动(整页档默认 100、不锁定),默认 overlay/push 90;
 // 轨道拖动擦洗预览开合,拇指长按 700ms 后拖动改宽度比例、松手保存;模式与比例即时保存、重启后有效。
@@ -277,6 +276,9 @@ private val drawerModeInfos = listOf(
 // 正本合上曲线:130ms smoothstep(t²(3−2t)),对 DrawerMotionController.closeThen。
 private val SmoothStepEasing = Easing { fraction -> fraction * fraction * (3f - 2f * fraction) }
 
+internal fun previewClamp(v: Float) = v.coerceIn(0f, 1f)
+internal fun previewPct(v: Float, r: Int) = (previewClamp(v) * r).roundToInt()
+
 // 正本预览弹簧:ω=26、ζ=0.87(stiffness = ω² = 676),收敛阈值同正本 Spring.step。
 private fun previewSpringSpec() = spring<Float>(
     dampingRatio = 0.87f,
@@ -325,14 +327,11 @@ fun DrawerModeSettingsScreen(
         }
         travelJob = scope.launch {
             motionRunning = true
+            if (target == 0f && travel.value >= 0f) travel.updateBounds(0f)
             try {
-                travel.animateTo(
-                    targetValue = target,
-                    animationSpec = previewSpringSpec(),
-                    initialVelocity = initialVelocity ?: travel.velocity
-                )
+                travel.animateTo(target, previewSpringSpec(), initialVelocity ?: travel.velocity)
             } finally {
-                motionRunning = false
+                travel.updateBounds(null); motionRunning = false
             }
         }
     }
@@ -663,7 +662,7 @@ private fun DrawerPreviewStage(
             // glow = clamp((progress − 0.5) × 12.5, 0, 1),过半才渐起,环色转暖金 #FFD187、alpha 至 0x48、
             // 半径外扩 1.5%,并带 12dp×glow 暖金辉光层(0x44FFB947,多层圆近似模糊)。
             Canvas(modifier = Modifier.fillMaxSize()) {
-                val glow = if (dragging) ((travel.value - 0.5f) * 12.5f).coerceIn(0f, 1f) else 0f
+                val glow = if (dragging) ((previewClamp(travel.value) - 0.5f) * 12.5f).coerceIn(0f, 1f) else 0f
                 val ringCenter = Offset(size.width / 2f, size.height / 2f)
                 val ringBase = Color(0xFFC8D2E4)
                 val outerAlpha = if (palette.dark) 0x13 else 0x22
@@ -678,10 +677,15 @@ private fun DrawerPreviewStage(
                     style = Stroke(width = 0.65.dp.toPx())
                 )
                 if (glow > 0f) {
+                    val gR = innerRadius + 12.dp.toPx() * glow
+                    val m = innerRadius / gR
                     drawCircle(
-                        color = Color(0x44FFB947).copy(alpha = (0x44 / 255f) * glow),
-                        radius = innerRadius + 6.dp.toPx() * glow,
-                        center = ringCenter
+                        Brush.radialGradient(
+                            (m * 0.92f) to Color.Transparent,
+                            m to Color(0x44FFB947).copy(alpha = (0x44 / 255f) * glow),
+                            1f to Color.Transparent,
+                            center = ringCenter, radius = gR
+                        ), gR, ringCenter
                     )
                 }
                 drawCircle(
@@ -772,12 +776,7 @@ private fun DrawerPreviewStage(
                 if (aura > 0f && pos != null) {
                     val a = aura * 0.85f
                     drawCircle(color = Color(0x0BFFC261), radius = 35.5.dp.toPx(), center = pos, alpha = a)
-                    drawCircle(
-                        color = Color(0x4CFFC261),
-                        radius = 25.dp.toPx() + 10.dp.toPx(),
-                        center = pos,
-                        alpha = a * 0.35f
-                    )
+                    drawCircle(Brush.radialGradient(0f to Color(0x4CFFC261), 1f to Color.Transparent, center = pos, radius = 35.dp.toPx()), 35.dp.toPx(), pos, a * 0.55f)
                     drawCircle(
                         color = Color(0x7CF9C06A),
                         radius = 25.dp.toPx(),
@@ -799,12 +798,7 @@ private fun DrawerPreviewStage(
                         center = pos,
                         alpha = a
                     )
-                    drawCircle(
-                        color = Color(0xFFFFC86C),
-                        radius = 6.5.dp.toPx() + 5.dp.toPx(),
-                        center = pos,
-                        alpha = a * 0.4f
-                    )
+                    drawCircle(Brush.radialGradient(0f to Color(0xFFFFC86C), 1f to Color.Transparent, center = pos, radius = 14.dp.toPx()), 14.dp.toPx(), pos, a * 0.65f)
                     drawCircle(color = Color(0xFFFFF2CF), radius = 6.5.dp.toPx(), center = pos, alpha = a)
                 }
             }
@@ -1150,7 +1144,7 @@ private fun DrawerRatioSlider(
                 }
         ) {
             val cy = size.height / 2f
-            val progress = travel.value * sliderRatio
+            val progress = previewClamp(travel.value) * sliderRatio
             drawLine(
                 color = lineColor,
                 start = Offset(leftPx, cy),
@@ -1185,7 +1179,7 @@ private fun DrawerRatioSlider(
                 .height(48.dp)
         ) {
             val pctMeasured = textMeasurer.measure(
-                "${(travel.value * sliderRatio).roundToInt()}%",
+                "${previewPct(travel.value, sliderRatio)}%",
                 TextStyle(
                     color = primary,
                     fontSize = 16.dp.toSp(),
@@ -1205,9 +1199,9 @@ private fun DrawerRatioSlider(
 }
 
 // ---------------------------------------------------------------------------
-// 迷你场景:迷你面板 + 迷你主页,几何与真实 FollowDrawer 同公式(按迷你尺度缩放):
-// 面板宽 = 比例% × 场景宽;openPx = travel × 面板宽;r = openPx / 场景宽;
-// 主页缩放 1-0.14×r(FullPage 恒 1)、圆角设备圆角×r(Push 28dp×r)、mask 0.3×travel、面板/主页无影。
+// 迷你场景:迷你面板 + 迷你主页,几何对齐 jpdict:
+// 面板宽 = 比例% × 场景宽;f = clamp(travel, 0, 1);
+// 主页缩放 1-0.14×f(FullPage 恒 1)、圆角 12dp×f(FullPage 0dp)、#020813 遮罩 0.56×f、面板/主页无影。
 // 手势层与触摸光晕已提升到舞台层(对正本 DrawerPreviewView 铺满舞台),本场景只负责内容渲染;
 // 机身对正本 onSizeChanged:外形三档由舞台传入,rim 外扩 6dp 后 phone 内缩,实际内容区 = 外形 −12dp,
 // rim 本体带阴影(模糊 6dp、偏移 (0,4dp))、外加 1dp 深色缘(半径 30dp)。
@@ -1232,8 +1226,6 @@ private fun DrawerPreviewScene(
     val innerHDp = outerHDp - 12.dp
     val mini = innerWDp.value / screenWDp
     val mode = FollowDrawerMode.fromKey(modeKey)
-    val screenCornerDp = rememberScreenCornerDp()
-    val cornerBaseF = screenCornerDp.value
     val rimShadowColor = if (palette.dark) Color(0x44030B15) else Color(0x20426388)
     val rimEdgeColor = if (palette.dark) Color(0x38435E7C) else Color(0x28405F8F)
     Box(
@@ -1265,7 +1257,6 @@ private fun DrawerPreviewScene(
                 .size(innerWDp, innerHDp)
                 .clip(JmailTokens.current.sRd24)
                 .background(palette.stage)
-                .drawWithContent { if (mode != Push && travel.value > 0f) drawRect(Color.Black); drawContent() }
         ) {
             val sceneWpx = constraints.maxWidth.toFloat()
             val panelWpx = sceneWpx * ratio / 100f
@@ -1278,7 +1269,7 @@ private fun DrawerPreviewScene(
                         .width(panelWdp)
                         .fillMaxHeight()
                         .graphicsLayer {
-                            val rest = 1f - travel.value
+                            val rest = 1f - previewClamp(travel.value)
                             translationX = -12.dp.toPx() * mini * rest
                             translationY = 10.dp.toPx() * mini * rest
                             val sc = 1f - 0.042f * rest
@@ -1306,17 +1297,17 @@ private fun DrawerPreviewScene(
                         IntOffset(tx.roundToInt(), 0)
                     }
                     .graphicsLayer {
-                        val r = if (sceneWpx > 0f) (travel.value * panelWpx / sceneWpx).coerceIn(0f, 1f) else 0f
-                        val s = 1f - cfg.overlayScale * r
+                        val f = previewClamp(travel.value)
+                        val s = if (mode == FullPage) 1f else 1f - 0.14f * f
                         scaleX = s
                         scaleY = s
                         transformOrigin = TransformOrigin(0.5f, 0.5f)
-                        shape = RoundedCornerShape((cornerBaseF * mini * r).dp)
-                        clip = travel.value > 0f
+                        shape = RoundedCornerShape(if (mode == FullPage) 0.dp else (12f * f).dp)
+                        clip = mode != FullPage && f > 0f
                     }
                     .then(
                         if (mode == Push) {
-                            Modifier.drawPreviewMask(travel, true, cfg.overlayMask)
+                            Modifier.drawPreviewMask(travel, true, 0.56f)
                         } else {
                             Modifier
                         }
@@ -1326,11 +1317,11 @@ private fun DrawerPreviewScene(
             }
 
             if (mode != Push) {
-                // scrim:内容之上、面板之下,单层 0.3×travel。
+                // scrim:内容之上、面板之下,#020813 最高 0.56×f。
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .drawPreviewMask(travel, false, cfg.overlayMask)
+                        .drawPreviewMask(travel, false, 0.56f)
                 )
                 // 面板:滑入覆盖,无影(与真实口径一致)。
                 Box(
@@ -1357,7 +1348,7 @@ private fun DrawerPreviewScene(
 private fun Modifier.drawPreviewMask(travel: Animatable<Float, *>, afterContent: Boolean, alpha: Float): Modifier =
     drawWithContent {
         if (afterContent) drawContent()
-        drawRect(Color.Black, alpha = alpha * travel.value)
+        drawRect(Color(0xFF020813), alpha = alpha * previewClamp(travel.value))
     }
 
 // 菜单面板内容对正本 drawMenu:渐变底(浅 #E9F0FA→#DCE7F7 / 深 #40516B→#293950,自左上向右下)、
@@ -1401,7 +1392,7 @@ private fun PreviewPanelContent(
             fractions.forEachIndexed { i, frac ->
                 // 入场偏移在布局期(offset lambda)读 travel:拖动/动画逐帧只重排本行位置,
                 // 不再重组整个面板内容(原在组合期读 travel.value)。
-                val shiftDp = { -(1f - travel.value) * (3f + i * 2.4f) * mini }
+                val shiftDp = { -(1f - previewClamp(travel.value)) * (3f + i * 2.4f) * mini }
                 val rowTop = ph * (0.23f + i * 0.135f)
                 val rowH = ph * 0.105f
                 Box(
