@@ -32,4 +32,18 @@ class PagePredictiveBackStateTest {
         st.progressState.floatValue = 0f
         assertEquals(0f, st.progressState.floatValue, 1e-4f)
     }
+
+    @Test fun syncLayerKeyResetsLockedEdge() {
+        val st = PagePredictiveBackState()
+        st.syncLayerKey("overlay:1:DETAIL")
+        st.progressState.floatValue = 1f
+        st.syncLayerKey("overlay:1:DETAIL")
+        assertEquals(1f, st.progressState.floatValue, 1e-4f)
+        st.syncLayerKey("folder:1:MAIN")
+        assertEquals(0f, st.progressState.floatValue, 1e-4f)
+        assertEquals(0f, HorizontalPageTransform.dx(st.progressState.floatValue, 1080f), 1e-4f)
+        st.progressState.floatValue = 1f
+        st.syncLayerKey(null)
+        assertEquals(0f, st.progressState.floatValue, 1e-4f)
+    }
 }
