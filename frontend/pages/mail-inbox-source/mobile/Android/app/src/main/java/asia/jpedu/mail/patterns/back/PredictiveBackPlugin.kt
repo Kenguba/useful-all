@@ -134,7 +134,7 @@ fun PagePredictiveBack(
     val currentOnCommit by rememberUpdatedState(onCommit)
     var inGesture by remember { mutableStateOf(false) }
     suspend fun runCommit(seq: Long, v0: Float = 0f) {
-        try { state.animateSpring(1f, edgeDamping, edgeStiffness, v0); currentOnCommit(); state.progressState.floatValue = 0f } finally { if (state.commitSeq == seq) state.committing = false }
+        try { state.animateSpring(1f, edgeDamping, edgeStiffness, v0); state.progressState.floatValue = 1f; currentOnCommit() } finally { if (state.commitSeq == seq) state.committing = false }
     }
     SideEffect {
         state.onTriggerCommit = if (enabled) ({ if (!state.committing) { state.committing = true; val seq = ++state.commitSeq; state.cancelJob?.cancel(); state.commitJob = scope.launch { runCommit(seq) } } }) else null
