@@ -91,16 +91,16 @@ class PagePredictiveBackState {
     internal var cancelJob: Job? = null
     internal var commitJob: Job? = null
     internal var spanPx: Float = 0f
-    internal var vertical: Boolean = false
-    internal var committing: Boolean = false; internal var commitSeq: Long = 0L
+    internal var committing: Boolean = false; internal var commitSeq: Long = 0L; internal var boundKey: Any? = null
     internal var onTriggerCommit: (() -> Unit)? = null
+    internal fun syncLayerKey(key: Any?) { if (boundKey != key) { boundKey = key; progressState.floatValue = 0f } }
     fun triggerCommit(fallback: () -> Unit) { onTriggerCommit?.invoke() ?: fallback() }
 }
 
 private suspend fun PagePredictiveBackState.animateSpring(target: Float, edgeDamping: Float, edgeStiffness: Float, v0: Float = 0f) {
     animatable.snapTo(progressState.floatValue)
     val w = DrawerSpec.clampOmega(edgeStiffness)
-    animatable.animateTo(target, if (vertical && target >= 1f) tween(230, easing = FastOutLinearInEasing) else spring(DrawerSpec.clampZeta(edgeDamping), w * w, if (target >= 1f) 0.03f else 0.002f), v0) { progressState.floatValue = value }
+    animatable.animateTo(target, if (target >= 1f) tween(230, easing = FastOutLinearInEasing) else spring(DrawerSpec.clampZeta(edgeDamping), w * w, 0.002f), v0) { progressState.floatValue = value }
 }
 
 @Composable
@@ -114,7 +114,7 @@ fun Modifier.predictiveBackTransform(
     if (!active) return this
     return graphicsLayer {
         clip = true
-        val v = transform === VerticalPageTransform; state.vertical = v; state.spanPx = if (v) size.height else size.width
+        state.spanPx = if (transform === VerticalPageTransform) size.height else size.width
         val p = state.progressState.floatValue
         translationX = transform.dx(p, size.width)
         translationY = transform.dy(p, size.height)
@@ -137,6 +137,7 @@ fun PagePredictiveBack(
         try { state.animateSpring(1f, edgeDamping, edgeStiffness, v0); state.progressState.floatValue = 1f; currentOnCommit() } finally { if (state.commitSeq == seq) state.committing = false }
     }
     SideEffect {
+        state.syncLayerKey(layerKey)
         state.onTriggerCommit = if (enabled) ({ if (!state.committing) { state.committing = true; val seq = ++state.commitSeq; state.cancelJob?.cancel(); state.commitJob = scope.launch { runCommit(seq) } } }) else null
     }
     LaunchedEffect(layerKey) {
