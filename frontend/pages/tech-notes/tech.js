@@ -925,6 +925,20 @@ function renderDoc(id){
     '<div class="doc-foot-nav"><button id="backBtn2">' + L10N.back + '</button></div>';
   document.getElementById("backBtn").addEventListener("click", goHome);
   document.getElementById("backBtn2").addEventListener("click", goHome);
+  root.querySelectorAll("a[data-pop]").forEach(function(a){
+    a.addEventListener("click", function(ev){
+      ev.preventDefault();
+      var pop = d.popups && d.popups[a.getAttribute("data-pop")];
+      if (!pop) return;
+      var old = document.getElementById("popMask"); if (old) old.remove();
+      var mask = document.createElement("div"); mask.id = "popMask"; mask.className = "pop-mask";
+      mask.innerHTML = '<div class="pop-card" role="dialog" aria-modal="true"><button class="pop-x" aria-label="关闭">×</button><h3>' + pop.title + '</h3><div class="pop-body">' + pop.html + '</div>' + (pop.url ? '<a class="pop-link" href="' + pop.url + '" target="_blank" rel="noopener">官网</a>' : '') + '</div>';
+      document.body.appendChild(mask);
+      function close(){ mask.remove(); }
+      mask.addEventListener("click", function(e){ if (e.target === mask) close(); });
+      mask.querySelector(".pop-x").addEventListener("click", close);
+    });
+  });
   root.querySelectorAll(".toc a, a[data-sec]").forEach(function(a){
     a.addEventListener("click", function(ev){
       ev.preventDefault();
