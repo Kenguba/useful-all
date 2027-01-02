@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import android.view.ViewGroup.LayoutParams
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
@@ -140,7 +141,7 @@ fun MailDetailScreen(
     var moreMenuExpanded by remember { mutableStateOf(false) }
     var previewImageAttachment by remember { mutableStateOf<MailAttachment?>(null) }
     var previewVideoAttachment by remember { mutableStateOf<MailAttachment?>(null) }
-    var viewMode by remember(mail.id, defaultMailView) {
+    var viewMode by remember(mail.id, defaultMailView, !mail.htmlBody.isNullOrBlank()) {
         mutableStateOf(
             when {
                 defaultMailView == DefaultMailView.TEXT -> BodyViewMode.TEXT
@@ -503,7 +504,7 @@ fun MailDetailScreen(
                     AndroidView(
                         factory = { ctx ->
                             WebView(ctx).apply {
-                                isVerticalScrollBarEnabled = false
+                                applyDetailClip(); isVerticalScrollBarEnabled = false
                                 isHorizontalScrollBarEnabled = false
                                 settings.javaScriptEnabled = false
                                 settings.allowFileAccess = false
@@ -530,7 +531,7 @@ fun MailDetailScreen(
                         },
                         update = { if (it.tag != htmlDoc) { it.tag = htmlDoc; it.loadDataWithBaseURL(null, htmlDoc, "text/html", "utf-8", null) } },
                         onRelease = { it.stopLoading(); it.destroy() },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().clipToBounds()
                     )
                 }
                 BodyViewMode.TEXT -> {
@@ -972,3 +973,5 @@ private fun VideoAttachmentPreviewDialog(
         }
     }
 }
+
+internal fun WebView.applyDetailClip() { layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT); clipToOutline = true; setBackgroundColor(android.graphics.Color.TRANSPARENT) }
