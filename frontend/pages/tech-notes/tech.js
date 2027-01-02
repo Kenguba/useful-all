@@ -470,7 +470,7 @@ var DOCS = [
    "选型核查",
    "大白讲技术"
   ],
-  "file": "articles/message-queue-architecture.js?v=20270102e"
+  "file": "articles/message-queue-architecture.js?v=20270102f"
  },
  {
   "id": "taobao-seven-generations",
