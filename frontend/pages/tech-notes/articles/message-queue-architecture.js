@@ -30,7 +30,64 @@ window.__TECH_ARTICLES["message-queue-architecture"]={
     "选型核查",
     "大白讲技术"
   ],
-  "backup": "https://drive.google.com/file/d/1cV34_6fbCzNe_mV0gKssyXq5ZNYXP73T/view?usp=drivesdk",
+  "backup": "https://drive.google.com/file/d/184o1a92tOHS32TCx0Bz6RakPNWhzEMC4/view?usp=drivesdk",
+  "popups": {
+    "kafka": {
+      "title": "Apache Kafka",
+      "url": "https://kafka.apache.org/",
+      "html": "<b>是什么：</b>分布式日志，不是传统队列。消息按主题加分区只往后追加写，消费者自己记 offset 读到哪。<br><b>原理：</b>顺序写磁盘加页缓存加 sendfile 零拷贝换高吞吐；多副本 Leader/Follower，ISR 内选新 Leader；4.0 起 KRaft 替代 ZooKeeper。<br><b>强：</b>海量事件、日志流、保留期内回放重算。<br><b>弱：</b>路由弱，主题和分区太多会拖慢，事务管不到业务数据库。<br><b>适合：</b>行为埋点、事件流、审计回放。"
+    },
+    "redpanda": {
+      "title": "Redpanda",
+      "url": "https://www.redpanda.com/",
+      "html": "<b>是什么：</b>兼容 Kafka 协议的 C++ 本体实现，客户端还是 Kafka 那套。<br><b>原理：</b>每核一线程的架构减少锁竞争，不依赖 JVM 和 ZooKeeper，部署更轻。<br><b>强：</b>同 Kafka 路径下延迟和运维更省。<br><b>弱：</b>生态和资料比 Kafka 少，选它等于押兼容层。<br><b>适合：</b>想要 Kafka 模型又嫌 Kafka 重的场景。"
+    },
+    "pulsar": {
+      "title": "Apache Pulsar",
+      "url": "https://pulsar.apache.org/",
+      "html": "<b>是什么：</b>队列加流二合一，存算分离。<br><b>原理：</b>Broker 只管收发，存储交给 BookKeeper 分布式日志，扩容和存储分开扩；多租户和分层存储是它的招牌。<br><b>强：</b>多租户、海量主题、跨地域复制。<br><b>弱：</b>组件多、运维复杂，小规模用是杀鸡用牛刀。<br><b>适合：</b>平台级消息服务、多业务线共用一套。"
+    },
+    "rabbitmq": {
+      "title": "RabbitMQ",
+      "url": "https://www.rabbitmq.com/",
+      "html": "<b>是什么：</b>交换机加队列的经典消息代理，像邮局分拣中心。<br><b>原理：</b>交换机按绑定规则精确、通配符、广播路由；一条 TCP 连接多 Channel 多路复用；发布确认与消费确认两段分开，未确认不删；quorum 队列做复制高可用。<br><b>强：</b>复杂路由、低延迟、优先级队列原生支持。<br><b>弱：</b>深积压是已知弱点，海量堆积不如日志型。<br><b>适合：</b>邮件发放、奖励结算、异步任务分发。"
+    },
+    "rocketmq": {
+      "title": "Apache RocketMQ",
+      "url": "https://rocketmq.apache.org/",
+      "html": "<b>是什么：</b>阿里巴巴开源的业务消息系统，主题加分片。<br><b>原理：</b>所有主题同写一个 CommitLog 纯顺序写，ConsumeQueue 索引每条 20 字节；NameServer 无状态互不通信、Broker 向全部发心跳；事务消息半消息加 Broker 回查，定时消息可指定时刻。<br><b>强：</b>交易、延时、顺序、事务消息齐全。<br><b>弱：</b>Java 生态最成熟，C++ 和 Node 相对弱。<br><b>适合：</b>充值、交易、活动到期、超时取消。"
+    },
+    "artemis": {
+      "title": "ActiveMQ Artemis",
+      "url": "https://activemq.apache.org/components/artemis/",
+      "html": "<b>是什么：</b>多协议代理，Java 生态老牌。<br><b>原理：</b>一套内核同时支持 AMQP、MQTT、STOMP、OpenWire 等协议，地址模型做路由和队列。<br><b>强：</b>协议全、企业 Java 系统对接方便。<br><b>弱：</b>新项目热度不如三巨头，资料更新慢。<br><b>适合：</b>已有 Java 企业系统、要多协议接入。"
+    },
+    "nats": {
+      "title": "NATS + JetStream",
+      "url": "https://nats.io/",
+      "html": "<b>是什么：</b>轻量发布订阅加 JetStream 持久层。<br><b>原理：</b>核心 NATS 只管快发快收不存，JetStream 在上面加持久化、回放和确认；单二进制部署极轻。<br><b>强：</b>服务间轻量通知、边缘和物联网。<br><b>弱：</b>复杂路由和事务不如三巨头，生态小。<br><b>适合：</b>微服务通知、任务分发、边缘消息。"
+    },
+    "redis": {
+      "title": "Redis Streams",
+      "url": "https://redis.io/docs/latest/develop/data-types/streams/",
+      "html": "<b>是什么：</b>Redis 内置的流数据类型，消费组加确认。<br><b>原理：</b>消息追加进流，消费组记各自读到哪，未确认的留在待确认列表可重领；数据在内存加持久化兜底。<br><b>强：</b>已经有 Redis 就零新增组件，上手最快。<br><b>弱：</b>内存成本、积压和回放能力有限，不是专用队列。<br><b>适合：</b>轻量任务队列、已有 Redis 的中小场景。"
+    },
+    "sqs": {
+      "title": "Amazon SQS",
+      "url": "https://aws.amazon.com/sqs/",
+      "html": "<b>是什么：</b>AWS 云托管队列，不用自己运维。<br><b>原理：</b>标准队列至少一次加尽力顺序，FIFO 队列严格顺序加去重；可见性超时防重复处理。<br><b>强：</b>免运维、弹性扩缩、和 AWS 服务打通。<br><b>弱：</b>绑定 AWS，延迟和功能受云厂商限制。<br><b>适合：</b>已经上 AWS 的业务消息。"
+    },
+    "azure": {
+      "title": "Azure Service Bus",
+      "url": "https://azure.microsoft.com/en-us/products/service-bus/",
+      "html": "<b>是什么：</b>微软 Azure 云托管队列加主题订阅。<br><b>原理：</b>队列点对点、主题一对多，带会话顺序、死信和事务等企业功能。<br><b>强：</b>企业功能全、和 Azure 打通。<br><b>弱：</b>绑定 Azure，跨云迁移成本高。<br><b>适合：</b>已经上 Azure 的业务消息。"
+    },
+    "pubsub": {
+      "title": "Google Pub/Sub",
+      "url": "https://cloud.google.com/pubsub",
+      "html": "<b>是什么：</b>Google Cloud 云托管发布订阅。<br><b>原理：</b>主题加订阅，至少一次投递，靠确认和重试保证不丢，全球多地域自动复制。<br><b>强：</b>免运维、全球分发、和 Google 数据服务打通。<br><b>弱：</b>绑定 Google Cloud，顺序要额外配置。<br><b>适合：</b>已经上 Google Cloud 的事件分发。"
+    }
+  },
   "sections": [
     {
       "title": "为什么需要消息队列",
@@ -54,7 +111,7 @@ window.__TECH_ARTICLES["message-queue-architecture"]={
       "blocks": [
         {
           "t": "p",
-          "html": "先把市面主流消息系统摆全：产地、模型、C++ / Java / Node 三语言能不能对接、适合什么场景，一张表看完，点名字可定位：三家主角跳到下面机制对照，其余跳官网"
+          "html": "先把市面主流消息系统摆全：产地、模型、C++ / Java / Node 三语言能不能对接、适合什么场景，一张表看完，点名字弹出具体分析"
         },
         {
           "t": "p",
@@ -70,67 +127,67 @@ window.__TECH_ARTICLES["message-queue-architecture"]={
           ],
           "rows": [
             [
-              "<a href=\"#/doc/message-queue-architecture\" data-sec=\"2\"><b>Apache Kafka</b></a>",
+              "<a href=\"#/doc/message-queue-architecture\" data-pop=\"kafka\"><b>Apache Kafka</b></a>",
               "美国 · LinkedIn",
               "主题+分区，分布式日志",
               "C++·Node 社区成熟 / Java 官方"
             ],
             [
-              "<a href=\"https://www.redpanda.com/\" target=\"_blank\" rel=\"noopener\"><b>Redpanda</b></a>",
+              "<a href=\"#/doc/message-queue-architecture\" data-pop=\"redpanda\"><b>Redpanda</b></a>",
               "美国 · Redpanda Data",
               "兼容 Kafka 协议，C++ 本体",
               "同 Kafka 路径"
             ],
             [
-              "<a href=\"https://pulsar.apache.org/\" target=\"_blank\" rel=\"noopener\"><b>Apache Pulsar</b></a>",
+              "<a href=\"#/doc/message-queue-architecture\" data-pop=\"pulsar\"><b>Apache Pulsar</b></a>",
               "美国 · Yahoo",
               "队列+流二合一，存算分离",
               "三语言均官方"
             ],
             [
-              "<a href=\"#/doc/message-queue-architecture\" data-sec=\"2\"><b>RabbitMQ</b></a>",
+              "<a href=\"#/doc/message-queue-architecture\" data-pop=\"rabbitmq\"><b>RabbitMQ</b></a>",
               "英国 · Rabbit Technologies",
               "交换机+队列，复杂路由",
               "C++·Node 社区成熟 / Java 官方"
             ],
             [
-              "<a href=\"#/doc/message-queue-architecture\" data-sec=\"2\"><b>Apache RocketMQ</b></a>",
+              "<a href=\"#/doc/message-queue-architecture\" data-pop=\"rocketmq\"><b>Apache RocketMQ</b></a>",
               "中国 · 阿里巴巴",
               "主题+分片，延时/事务消息",
               "Java 最成熟，C++·Node 相对弱"
             ],
             [
-              "<a href=\"https://activemq.apache.org/components/artemis/\" target=\"_blank\" rel=\"noopener\"><b>ActiveMQ Artemis</b></a>",
+              "<a href=\"#/doc/message-queue-architecture\" data-pop=\"artemis\"><b>ActiveMQ Artemis</b></a>",
               "美国 · Red Hat / JBoss",
               "多协议代理，Java 生态",
               "Java 官方，C++·Node 相对弱"
             ],
             [
-              "<a href=\"https://nats.io/\" target=\"_blank\" rel=\"noopener\"><b>NATS + JetStream</b></a>",
+              "<a href=\"#/doc/message-queue-architecture\" data-pop=\"nats\"><b>NATS + JetStream</b></a>",
               "美国 · Apcera / Synadia",
               "发布订阅 + JetStream 持久层",
               "官方 C / Java / Node"
             ],
             [
-              "<a href=\"https://redis.io/docs/latest/develop/data-types/streams/\" target=\"_blank\" rel=\"noopener\"><b>Redis Streams</b></a>",
+              "<a href=\"#/doc/message-queue-architecture\" data-pop=\"redis\"><b>Redis Streams</b></a>",
               "意大利 · Salvatore Sanfilippo",
               "流+消费组，复用已有 Redis",
               "三语言社区成熟"
             ],
             [
-              "<a href=\"https://aws.amazon.com/sqs/\" target=\"_blank\" rel=\"noopener\"><b>Amazon SQS</b></a>",
+              "<a href=\"#/doc/message-queue-architecture\" data-pop=\"sqs\"><b>Amazon SQS</b></a>",
               "美国 · Amazon",
               "云托管队列",
               "三语言均官方 SDK"
             ],
             [
-              "<a href=\"https://azure.microsoft.com/en-us/products/service-bus/\" target=\"_blank\" rel=\"noopener\"><b>Azure Service Bus</b></a>",
+              "<a href=\"#/doc/message-queue-architecture\" data-pop=\"azure\"><b>Azure Service Bus</b></a>",
               "美国 · Microsoft",
               "云托管队列/主题",
               "三语言均官方 SDK"
             ],
             [
-              "<a href=\"https://cloud.google.com/pubsub\" target=\"_blank\" rel=\"noopener\"><b>Google Pub/Sub</b></a>",
+              "<a href=\"#/doc/message-queue-architecture\" data-pop=\"pubsub\"><b>Google Pub/Sub</b></a>",
               "美国 · Google",
               "云托管发布订阅",
               "三语言均官方 SDK"
