@@ -193,6 +193,7 @@ code.inl{font-family:var(--mono);font-size:.88em;color:var(--orange);background:
 .tablecard tr:last-child td{border-bottom:none}
 .tablecard td b{color:var(--t100)}
 .tablecard td a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.tablecard td a b{color:var(--blue)}
 .concept-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:0 0 16px}
 .concept{
   background:var(--card);border:1px solid var(--line2);border-radius:var(--radius);padding:16px 18px;
